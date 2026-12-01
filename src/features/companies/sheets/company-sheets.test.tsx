@@ -55,6 +55,12 @@ describe("CO-90 · company sheets", () => {
     expect(sheet).toHaveTextContent("Choose a department only for someone who is already a member");
   });
 
+  it("company-invite: a department prefill (People › Add to department) selects that department", async () => {
+    renderHost("/companies/euroly/people", "sheet=company-invite&department=d-design");
+    const sheet = await screen.findByRole("dialog", { name: "Invite to Euroly" });
+    expect(await within(sheet).findByRole("combobox", { name: "Department" })).toHaveTextContent("Design");
+  });
+
   it("company-invite: a department refusal (404) explains that departments admit existing members only", async () => {
     Element.prototype.scrollIntoView ??= () => {};
     const user = userEvent.setup();

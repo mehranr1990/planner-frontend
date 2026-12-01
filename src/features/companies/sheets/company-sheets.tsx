@@ -127,7 +127,18 @@ export function NewCompanySheet({ onDone }: { onDone: () => void }) {
 /** Department select value for the company itself (root context). */
 const WHOLE_COMPANY = "__company";
 
-export function CompanyInviteSheet({ companyId, onDone }: { companyId: string; onDone: () => void }) {
+export function CompanyInviteSheet({
+  companyId,
+  initialDepartmentId,
+  initialRole,
+  onDone,
+}: {
+  companyId: string;
+  /** Prefill (People › Add to department): a department id and an invite role. */
+  initialDepartmentId?: string;
+  initialRole?: string;
+  onDone: () => void;
+}) {
   const t = useTranslations("Company.sheets.invite");
   const labels = useCompanyLabels();
   const departments = useDepartments(companyId);
@@ -138,10 +149,10 @@ export function CompanyInviteSheet({ companyId, onDone }: { companyId: string; o
       repo.invite(id, vars),
   );
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<Exclude<CompanyRole, "owner">>("member");
+  const [role, setRole] = useState<Exclude<CompanyRole, "owner">>(INVITE_ROLES.find((value) => value === initialRole) ?? "member");
   // The company itself (root context) by default: the server admits new people only there; a
   // department invitation is accepted only for someone already a member (else 404, no disclosure).
-  const [departmentId, setDepartmentId] = useState(WHOLE_COMPANY);
+  const [departmentId, setDepartmentId] = useState(initialDepartmentId || WHOLE_COMPANY);
   const [position, setPosition] = useState("");
   const [supervisorId, setSupervisorId] = useState("none");
   const [touched, setTouched] = useState(false);

@@ -620,9 +620,14 @@ function RoleDialog({ person, ownerView, onClose }: { person: WorkProfile; owner
 /* Department seat: the person's current department(s); "Move" transfers one seat inside this company (OD-5). */
 function DepartmentSeatRow({ person, own }: { person: WorkProfile; own: boolean }) {
   const t = useTranslations("Company.people.transfer");
-  const { capabilities } = useCompany();
+  const { capabilities, company } = useCompany();
   const writable = useCompanyWritable();
+  const openSheet = useOpenCompanySheet();
+  const departments = useDepartments(company.id);
+  const nextDepartment = (departments.data ?? []).find((dept) => dept.kind === "department" && !person.departmentIds.includes(dept.id));
   const [open, setOpen] = useState(false);
+  // No direct "add to department" in the API: a department invitation the member accepts (they're already in the company).
+  const canAdd = writable && capabilities.invite && !own && person.status !== "left";
   // Managers move seats only between departments they manage; the server checks every move.
   const sources = person.departmentIds.filter((id) => capabilities.allDepartments || capabilities.managedDepartmentIds.includes(id));
   const canMove = writable && capabilities.transferStaff && !own && person.status !== "left" && sources.length > 0;
@@ -636,6 +641,12 @@ function DepartmentSeatRow({ person, own }: { person: WorkProfile; own: boolean 
         <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
           <Icon icon={ArrowRightLeft} size={14} />
           {t("move")}
+        </Button>
+      ) : null}
+      {canAdd ? (
+        <Button size="sm" variant="secondary" onClick={() => openSheet("company-invite", nextDepartment ? { department: nextDepartment.id } : undefined)}>
+          <Icon icon={Plus} size={14} />
+          {t("add")}
         </Button>
       ) : null}
       {open ? <TransferDialog person={person} sources={sources} onClose={() => setOpen(false)} /> : null}

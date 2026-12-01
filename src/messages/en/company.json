@@ -362,7 +362,8 @@
       "failed": "Couldn't move this person. Try again.",
       "cancel": "Cancel",
       "confirm": "Move",
-      "done": "{name} moved to {to}"
+      "done": "{name} moved to {to}",
+      "add": "Add to department"
     },
     "role": {
       "hint": "Role in the company or one of their departments",
@@ -586,6 +587,12 @@
       "changesTitle": "Changes requested",
       "changesBody": "Edit and resubmit; the chain restarts at the step that asked.",
       "failed": "Couldn’t save the expense.",
+      "currencyMissing": "The company currency isn’t chosen yet",
+      "currencyMissingBody": "Before expenses can be recorded, the company owner must choose the currency in company settings.",
+      "categoryUnavailable": "This category isn’t set up in this department. Choose another category.",
+      "projectUnavailable": "This project isn’t linked to this department.",
+      "receiptType": "The receipt must be an image or a PDF.",
+      "forbidden": "You don’t have permission to record expenses in this department.",
       "whatFor": "What for",
       "savedDraftOnly": "Saved as a draft",
       "savedDraftOnlyBody": "The receipt or the submission didn’t go through. Open the draft to try again."
@@ -1354,6 +1361,10 @@
     "noAccess": {
       "title": "Settings are for Owner and Org Admin",
       "body": "Ask an Org Admin if something needs to change."
+    },
+    "chainsUnavailable": {
+      "title": "Approval chains can’t be edited yet",
+      "body": "Chains with role approvers, amount conditions and escalation days aren’t supported by the server yet."
     },
     "tabs": {
       "label": "Settings sections",

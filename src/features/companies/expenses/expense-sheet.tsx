@@ -114,6 +114,8 @@ function ExpenseForm({
   const [receipt, setReceipt] = useState(initial.receipt);
   const [touched, setTouched] = useState(false);
   const [receiptRequired, setReceiptRequired] = useState(false);
+  // Nothing is recorded before the company currency is chosen (the repository refuses with currency-not-set).
+  const currencyMissing = !company.currency;
   const save = useCompanyMutation(company.id, (repo, id, vars: { input: ExpenseInput; submit: boolean }) =>
     repo.saveExpense(id, vars.input, vars.submit, expenseId),
   );
@@ -126,10 +128,20 @@ function ExpenseForm({
     department: touched && !departmentId ? t("departmentRequired") : null,
   };
 
+  const failureReason = (error: unknown) => {
+    if (!(error instanceof RepositoryError)) return undefined;
+    if (error.message === "currency-not-set") return t("currencyMissingBody");
+    if (error.message === "category-unavailable") return t("categoryUnavailable");
+    if (error.message === "project-unavailable") return t("projectUnavailable");
+    if (error.message === "receipt-type") return t("receiptType");
+    if (error.code === "forbidden") return t("forbidden");
+    return undefined;
+  };
+
   const run = (submit: boolean) => {
     setTouched(true);
     setReceiptRequired(false);
-    if (!title.trim() || !amountValid || !departmentId || !date) return;
+    if (currencyMissing || !title.trim() || !amountValid || !departmentId || !date) return;
     save.mutate(
       {
         input: {
@@ -278,12 +290,13 @@ function ExpenseForm({
         />
       </div>
       <p className="text-xs text-fg-secondary">{t("note")}</p>
-      {save.isError && !receiptRequired ? <InlineAlert tone="danger" title={t("failed")} /> : null}
+      {currencyMissing ? <InlineAlert tone="warning" title={t("currencyMissing")} description={t("currencyMissingBody")} /> : null}
+      {save.isError && !receiptRequired ? <InlineAlert tone="danger" title={t("failed")} description={failureReason(save.error)} /> : null}
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="secondary" disabled={save.isPending} onClick={() => run(false)}>
+        <Button type="button" variant="secondary" disabled={save.isPending || currencyMissing} onClick={() => run(false)}>
           {t("saveDraft")}
         </Button>
-        <Button type="submit" disabled={save.isPending}>
+        <Button type="submit" disabled={save.isPending || currencyMissing}>
           {changesNote ? t("resubmit") : t("submit")}
         </Button>
       </div>

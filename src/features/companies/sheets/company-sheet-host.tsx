@@ -22,10 +22,10 @@ export function CompanySheetHost() {
   const params = useSearchParams();
   const id = params.get(SHEET_PARAM);
   if (!isCompanySheetId(id)) return null;
-  return <CompanySheet key={id} id={id} expenseId={params.get("expense") ?? undefined} />;
+  return <CompanySheet key={id} id={id} expenseId={params.get("expense") ?? undefined} inviteDepartment={params.get("department") ?? undefined} inviteRole={params.get("role") ?? undefined} />;
 }
 
-function CompanySheet({ id, expenseId }: { id: CompanySheetId; expenseId: string | undefined }) {
+function CompanySheet({ id, expenseId, inviteDepartment, inviteRole }: { id: CompanySheetId; expenseId: string | undefined; inviteDepartment?: string; inviteRole?: string }) {
   const t = useTranslations("Company.sheets");
   const router = useRouter();
   const pathname = usePathname();
@@ -80,7 +80,7 @@ function CompanySheet({ id, expenseId }: { id: CompanySheetId; expenseId: string
         onCloseAutoFocus={onCloseAutoFocus}
       >
         {id === "company-new" ? <NewCompanySheet onDone={close} /> : null}
-        {id === "company-invite" && company ? <CompanyInviteSheet companyId={company.id} onDone={close} /> : null}
+        {id === "company-invite" && company ? <CompanyInviteSheet companyId={company.id} initialDepartmentId={inviteDepartment} initialRole={inviteRole} onDone={close} /> : null}
         {id === "department-new" && company ? <NewDepartmentSheet companyId={company.id} companyName={company.name} onDone={close} /> : null}
         {id === "expense-new" && company ? <ExpenseSheet company={company} defaultDepartmentId={myDepartmentIds[0]} expenseId={expenseId} onDone={close} /> : null}
       </SheetContent>

@@ -96,7 +96,8 @@ export function CompanySettingsScreen() {
       </>
     );
   }
-  if (!settings.data || !chains.data) {
+  // Only settings gate the page: chains are refused in live mode (not in the contract) and stay inside their tab.
+  if (!settings.data) {
     return (
       <>
         {header}
@@ -105,6 +106,15 @@ export function CompanySettingsScreen() {
     );
   }
   const data = settings.data;
+  const chainsContent = chains.data ? (
+    <Chains chains={chains.data} />
+  ) : chains.error instanceof RepositoryError && chains.error.code === "unsupported" ? (
+    <UnavailableState title={t("chainsUnavailable.title")} description={t("chainsUnavailable.body")} titleAs="h2" />
+  ) : chains.isError ? (
+    <ErrorState onRetry={() => void chains.refetch()} />
+  ) : (
+    <AccessLoading />
+  );
   return (
     <>
       {header}
@@ -115,7 +125,7 @@ export function CompanySettingsScreen() {
         tabs={[
           { value: "general", label: t("tabs.general"), content: <General key={data.name} settings={data} /> },
           { value: "policies", label: t("tabs.policies"), count: data.policies.length, content: <Policies settings={data} /> },
-          { value: "chains", label: t("tabs.chains"), count: SUBJECTS.length, content: <Chains chains={chains.data} /> },
+          { value: "chains", label: t("tabs.chains"), count: SUBJECTS.length, content: chainsContent },
           { value: "roles", label: t("tabs.roles"), content: <Roles settings={data} /> },
           { value: "lifecycle", label: t("tabs.lifecycle"), content: <Lifecycle settings={data} /> },
         ]}

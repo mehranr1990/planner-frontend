@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { act } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { resetToasts } from "@/components/ui/toast";
+import { routerPush } from "@/test/setup";
 import { renderCompanyScreen } from "../test-utils";
 import { CompanyPeopleScreen } from "./people-screen";
 
@@ -98,5 +99,13 @@ describe("CO-03 · People", () => {
     await user.click(within(dialog).getByRole("button", { name: "Save role" }));
     await waitFor(() => expect(setRole).toHaveBeenCalledWith("euroly", expect.any(String), null, "viewer"));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("Add to department opens the invitation prefilled with a department the person is not in yet", async () => {
+    const user = userEvent.setup();
+    renderCompanyScreen(<CompanyPeopleScreen />, { path: "/companies/euroly/people" });
+    const card = await screen.findByRole("region", { name: "Katy F." });
+    await user.click(await within(card).findByRole("button", { name: "Add to department" }));
+    await waitFor(() => expect(routerPush).toHaveBeenCalledWith(expect.stringMatching(/sheet=company-invite.*department=/), expect.anything()));
   });
 });
