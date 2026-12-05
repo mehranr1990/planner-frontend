@@ -14,8 +14,8 @@ import { getWeekDates, IRAN_WEEK, type WeekConfig } from "@/lib/dates/week";
 
 type DaysOf = Pick<Habit, "doneDays" | "restWeekdays" | "restDays" | "skippedDays">;
 
-export function isDoneOn(habit: Pick<Habit, "doneDays">, day: string): boolean {
-  return habit.doneDays.includes(day);
+export function isDoneOn(habit: Pick<Habit, "doneDays"> & Partial<Pick<Habit, "restDays">>, day: string): boolean {
+  return habit.doneDays.includes(day) && !habit.restDays?.includes(day);
 }
 
 /** A scheduled rest weekday (frequency) — not something the user marked. */

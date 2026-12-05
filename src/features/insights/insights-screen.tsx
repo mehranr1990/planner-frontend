@@ -31,6 +31,7 @@ import {
   useChangeText,
 } from "./pattern-panels";
 import { useInsightsFormat } from "./use-insights-format";
+import { DetailedStatistics } from "./detailed-statistics";
 
 /*
  * P15 · Insights (/personal/insights?tab=focus|time|signals|estimates|habits
@@ -151,6 +152,7 @@ export function InsightsScreen() {
           </div>
         </>
       )}
+      <DetailedStatistics/>
     </div>
   );
 }

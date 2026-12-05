@@ -1,0 +1,278 @@
+{
+  "origin": "https://planexa.ir:8443",
+  "observedAt": "2026-12-01T08:15:00.459Z",
+  "exactRevision": null,
+  "revisionLimitation": "No Git revision attestation is exposed by the HTTP response. Build ID and asset hashes are deployment fingerprints, not Git SHA proof.",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/sign-in",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0u59_mh3fb-c-.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/1bhl2-6f2q_ba.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/208hyjm25-j0-.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/00-f9varjmeiy.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/191oml0nk9g45.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/3eg-vw-62ae-p.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/069db2587y8xx.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0698608fi6-om.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0-vxe10gmj0k7.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/2xjv4lxd71_p5.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/1vwkrlgo_dgs0.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0cx08fyfer4wi.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/3s33mjit7rggx.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/05ismmwgv4_11.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0xek-u7te8ot9.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0yuqjiq4s1juz.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/30getrsh8qyka.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/health/live",
+      "status": 404,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/health/ready",
+      "status": 404,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/maintenance",
+      "status": 200,
+      "requestId": "983666a2-efc2-4960-a603-b6058577586f",
+      "topLevelKeys": [
+        "available",
+        "source",
+        "generation",
+        "observedAt",
+        "items"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/configuration",
+      "status": 401,
+      "requestId": "09bd3d4d-cdd2-4181-a5c2-0da82c52daca"
+    }
+  ],
+  "assets": [
+    {
+      "path": "/_next/static/chunks/0u59_mh3fb-c-.js",
+      "bytes": 31221,
+      "sha256": "31353e3c2d4f16c27a3280217a16bb36626d9292459307b2f7f741e6a11c1918",
+      "publicConfigSnippets": []
+    },
+    {
+      "path": "/_next/static/chunks/1bhl2-6f2q_ba.js",
+      "bytes": 229437,
+      "sha256": "94cb75da687b6d7c3961b78f6f7d5c5dec532015c372fdc1f1f4bb16e1de00e8",
+      "publicConfigSnippets": []
+    },
+    {
+      "path": "/_next/static/chunks/208hyjm25-j0-.js",
+      "bytes": 160944,
+      "sha256": "fb19697a63a578fd531620c450ac723b6d69cd74988a40de0d8c9ec24073ad8c",
+      "publicConfigSnippets": []
+    },
+    {
+      "path": "/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+      "bytes": 9974,
+      "sha256": "439be7f075d69bbf510ceca09cbc0856956be6f1268f40948a2566148e13de07",
+      "publicConfigSnippets": []
+    },
+    {
+      "path": "/_next/static/chunks/00-f9varjmeiy.js",
+      "bytes": 14317,
+      "sha256": "d269dd382b4c695059e18862e0e6fce9c9abea70d5c4336d90490aae7201a4f3",
+      "publicConfigSnippets": []
+    },
+    {
+      "path": "/_next/static/chunks/191oml0nk9g45.js",
+      "bytes": 24783,
+      "sha256": "ef0911f4a1b2efd897c5eb64c69cf8e3fa9c782420d7002f923e89a4e83262fc",
+      "publicConfigSnippets": []
+    },
+    {
+      "path": "/_next/static/chunks/3eg-vw-62ae-p.js",
+      "bytes": 23749,
+      "sha256": "b191a659732ecee7aa7e63026ad80212f9a0e01f4a371f74afb060faa8af241d",
+      "publicConfigSnippets": []
+    },
+    {
+      "path": "/_next/static/chunks/069db2587y8xx.js",
+      "bytes": 26296,
+      "sha256": "b4bd576b8d81fb9eacadb43e62cdcaece7c106aa3817d0ad332f1bb98cea457c",
+      "publicConfigSnippets": []
+    },
+    {
+      "path": "/_next/static/chunks/0698608fi6-om.js",
+      "bytes": 33984,
+      "sha256": "ab5069dcd3a1d3ffe7a0d272515a180daa2c8273f590c60cbb78c075d3751801",
+      "publicConfigSnippets": [
+        "\";let t=new URL(e);if(\"/\"!==t.pathname||t.search||t.hash)throw Error(\"NEXT_PUBLIC_API_ORIGIN must be an origin (scheme://host[:port]) without a path.\");return t.origin}()})},\"I\",0,()=>!0],752687)},25720"
+      ]
+    },
+    {
+      "path": "/_next/static/chunks/0-vxe10gmj0k7.js",
+      "bytes": 26198,
+      "sha256": "6a8bc3e9643561ba51842f11b30fb2a6e23f5cb94060fa0e3469f4241eab5cb2",
+      "publicConfigSnippets": []
+    },
+    {
+      "path": "/_next/static/chunks/2xjv4lxd71_p5.js",
+      "bytes": 716718,
+      "sha256": "747da1fef728c9245ef823366c28eecec1b8c4918355e0a0c244f28b4c46ed81",
+      "publicConfigSnippets": []
+    },
+    {
+      "path": "/_next/static/chunks/1vwkrlgo_dgs0.js",
+      "bytes": 110007,
+      "sha256": "0dff3f8e2ffdceb19afaf3a11db67cc3616d0dc8499a163dc45928f04da93826",
+      "publicConfigSnippets": []
+    },
+    {
+      "path": "/_next/static/chunks/0cx08fyfer4wi.js",
+      "bytes": 59005,
+      "sha256": "8c7b17f890a0559d3db7ddfe080057594bfee6cd8e2023aa25a9f67e662c9b9b",
+      "publicConfigSnippets": []
+    },
+    {
+      "path": "/_next/static/chunks/3s33mjit7rggx.js",
+      "bytes": 69129,
+      "sha256": "0495764f1c2480fdc58721405b7cfa18fc15a5c0180e71c1b9e4549303b02fa2",
+      "publicConfigSnippets": []
+    },
+    {
+      "path": "/_next/static/chunks/05ismmwgv4_11.js",
+      "bytes": 44239,
+      "sha256": "c1c25cf9b64f906dfac5fec69c60e0a082b125f681087b8b259b89a0b1913277",
+      "publicConfigSnippets": []
+    },
+    {
+      "path": "/_next/static/chunks/0xek-u7te8ot9.js",
+      "bytes": 473478,
+      "sha256": "90dab29c8b70f174194b04cf5853181ec6f8ea13088cab8470e5896db20ae955",
+      "publicConfigSnippets": []
+    },
+    {
+      "path": "/_next/static/chunks/0yuqjiq4s1juz.js",
+      "bytes": 22689,
+      "sha256": "4b3b3652ecf491f14fa53dfc7c6ca39ad1165153e553bc2d46d339dd05d6e1ac",
+      "publicConfigSnippets": []
+    },
+    {
+      "path": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "bytes": 112594,
+      "sha256": "0973c1d64c88adc8e3c950410cb58b288f72118d5965b78049438deb8f2f9683",
+      "publicConfigSnippets": []
+    },
+    {
+      "path": "/_next/static/chunks/30getrsh8qyka.js",
+      "bytes": 13446,
+      "sha256": "e4f40ae1c77e7095e799552504ad531c8caad3dfd59b8e1c9a9eaafd4c94bcfb",
+      "publicConfigSnippets": []
+    }
+  ],
+  "buildId": "n_7lnQtDq4NtTvKaM_ZuS"
+}

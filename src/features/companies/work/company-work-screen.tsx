@@ -409,7 +409,7 @@ function ReauthDialog({ request, consent, onClose }: { request: AttachRequest; c
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={t("title")} description={t("description", { subject: request.subjectName, company: company.name })}>
-        <form
+        <form method="post"
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();

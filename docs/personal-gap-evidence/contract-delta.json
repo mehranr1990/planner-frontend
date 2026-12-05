@@ -1,0 +1,6308 @@
+{
+  "approvedPath": "D:/New folder/planner-backend/docs/frontend-handoff/openapi.json",
+  "sha256": "108033d622c6a9ca46383661b85d202f3441de3420b5816daa352a2eac28edc0",
+  "previousOperations": 293,
+  "latestOperations": 1575,
+  "delta": [
+    {
+      "key": "POST /api/v1/teams/{id}/company-custody/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/company-custody/{transferId}/consent",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/company-custody/{transferId}/apply",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/security/alerts",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/security/policy",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/security/approvals",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/security/approvals/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/security/approvals/{id}/approve",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/security/approvals/{id}/reject",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/security/approvals/{id}/execute",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/security/admins/{id}/sessions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/security/admins/{id}/revoke-sessions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/security/admins/{id}/block-login",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/audit",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/audit/export",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/security/users/{id}/sessions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/security/users/{id}/revoke-sessions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/security/users/{id}/block-login",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/security/users/{id}/unblock-login",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/security/users/{id}/recovery",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/privacy/retention",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/privacy/retention/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/privacy/retention/changes/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/privacy/retention/changes/{id}/approve",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/privacy/retention/changes/{id}/apply",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/privacy/retention/expire",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/privacy/deletion-requests",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/privacy/deletion-requests/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/privacy/deletion-requests/{id}/approve",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/privacy/deletion-requests/{id}/execute",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/privacy/deletion-requests/{id}/recover",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/privacy/deletion-requests/{id}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/operations/health",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/operations/health/check",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/operations/health/repair",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/operations/incidents",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/operations/incidents/{id}/notes",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/operations/incidents/{id}/notes",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/operations/policies",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/operations/policies/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/operations/policies/{id}/publish",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/operations/jobs",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/operations/job-controls/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/operations/jobs/run",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/operations/jobs/{id}/retry",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/operations/jobs/{id}/cancel",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/operations/storage/usage",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/operations/storage/cleanup/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/operations/storage/cleanup/{id}/apply",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/operations/storage/files/{id}/content",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/operations/backups",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/operations/backups",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/operations/backups/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/operations/restores",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/operations/restores",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/operations/restores/{id}/approve",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/customers",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/customers",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/features",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/features",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/features/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/products",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/products",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/products/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/products/{id}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/products/{id}/publish",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/prices",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/prices",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/prices/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/customers/{id}/entitlements",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/customers/{id}/overrides",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/customers/{id}/overrides",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/overrides/{id}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/customers/{id}/financial-grants",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/customers/{id}/subscriptions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/customers/{id}/subscriptions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/subscriptions/{id}/terms",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/subscriptions/{id}/renew",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/subscriptions/{id}/change",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/subscriptions/{id}/cancel",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/subscriptions/{id}/pause",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/subscriptions/{id}/reactivate",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/subscriptions/{id}/renewal-price",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/methods",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/methods",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/methods/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/customers/{id}/invoices",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/customers/{id}/invoices",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/invoices/{id}/issue",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/invoices/{id}/correct",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/invoices/{id}/void",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/invoices/{id}/apply-credit",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/invoices/{id}/write-off",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/customers/{id}/refunds",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/customers/{id}/payments",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/customers/{id}/payments",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/payments/{id}/verify",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/payments/{id}/refund",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/customers/{id}/ledger",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/customers/{id}/credit",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/promotions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/promotions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/promotions/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/reports",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/customers/{id}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/commerce/policy",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/commerce/policy",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/configuration/catalog",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/configuration/definitions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/configuration/definitions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/configuration/definitions/{id}/drafts",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/configuration/drafts/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/configuration/drafts/{id}/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/configuration/drafts/{id}/publish",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/configuration/definitions/{id}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/configuration/definitions/{id}/effective",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/configuration/definitions/{id}/rollback",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/configuration/definitions/{id}/kill",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/configuration/versions/{id}/reopen",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/configuration/versions/{id}/readiness",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/configuration/definitions/{id}/kill-release-preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/configuration/versions/{id}/schedule-reopen",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/configuration/versions/{id}/reopen-schedule",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/configuration/definitions/{id}/events",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/analytics/financial",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/analytics/catalog",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/analytics/policy",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/analytics/policy",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/analytics/policy/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/analytics/query",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/analytics/compare",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/analytics/definitions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/analytics/definitions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/analytics/reports",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/analytics/reports",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/analytics/reports/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/analytics/reports/{id}/cancel",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/auth/sign-in/email",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/auth/sign-out",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/auth/two-factor/enable",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/auth/two-factor/verify-totp",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/auth/two-factor/verify-backup-code",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/auth/list-sessions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/auth/revoke-session",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/auth/revoke-sessions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/auth/revoke-other-sessions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/session",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/system-emails",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/system-emails/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/system-emails/{id}/retry",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/users/{id}/resend-verification",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/dashboard",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/dashboard/export",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/users",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/users/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/admin/users/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/users/{id}/suspend",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/users/{id}/reactivate",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/users/{id}/verify-email",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/users/{id}/revoke-sessions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/users/{id}/recovery",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/users/bulk/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/users/bulk/execute",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/workspaces",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/workspaces",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/workspaces/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/admin/workspaces/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/workspaces/{id}/owner-transfers",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/workspaces/{id}/memberships",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/workspaces/{id}/memberships",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/workspaces/{id}/memberships/remove",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/admin/workspaces/{id}/memberships/role",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/workspaces/{id}/invitations/cancel",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/workspaces/{id}/invitations/resend",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/workspaces/retention-policies",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/workspaces/{id}/suspend",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/workspaces/{id}/reactivate",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/users/{id}/memberships",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/workspaces/{id}/invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/files/uploads",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/files/{id}/complete",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/files/{id}/download",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/files/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/tasks",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/tasks",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/tasks/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/tasks/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/tasks/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/tasks/{id}/complete",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/tasks/{id}/reopen",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/tasks/{id}/restore",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/tasks/{id}/subtasks",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/tasks/{id}/subtasks",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/tasks/{id}/checklist-items",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/tasks/{id}/checklist-items",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/tasks/{id}/checklist-items/{itemId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/tasks/{id}/checklist-items/{itemId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/labels",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/labels",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/labels/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/labels/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/labels/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/tasks/{id}/labels",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PUT /api/v1/tasks/{id}/labels/{labelId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/tasks/{id}/labels/{labelId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/tasks/{id}/attachments",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PUT /api/v1/tasks/{id}/attachments/{fileId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/tasks/{id}/attachments/{fileId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/tasks/{id}/history",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/task-templates",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/task-templates",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/task-templates/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/task-templates/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/task-templates/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/saved-task-filters",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/saved-task-filters",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/saved-task-filters/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/saved-task-filters/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/saved-task-filters/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/task-templates/{id}/apply",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/saved-task-filters/{id}/tasks",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/tasks/bulk",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/task-recurrences",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/task-recurrences",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/task-recurrences/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/task-recurrences/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/task-recurrences/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/task-recurrences/{id}/catch-up",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/task-recurrences/{id}/occurrences",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/task-occurrences/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/task-occurrences/{id}/complete",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/task-occurrences/{id}/skip",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/task-occurrences/{id}/cancel",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/planning/days/{date}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/planning/days/{date}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/planning/days/{date}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PUT /api/v1/planning/days/{date}/items/{taskId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/planning/days/{date}/items/{taskId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/planning/days/{date}/items/{taskId}/move",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/planning/weeks/{date}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/planning/weeks/{date}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/planning/capacity/availability",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PUT /api/v1/planning/capacity/availability",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/planning/capacity",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/planning/reviews",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/planning/reviews",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/planning/reviews/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/planning/reviews/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/planning/reviews/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/planning/rollover/preview",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/planning/rollover/commit",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/calendar/events",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/calendar/events",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/calendar/events/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/calendar/events/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/calendar/events/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/calendar/time-blocks",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/calendar/time-blocks",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/calendar/time-blocks/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/calendar/time-blocks/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/calendar/time-blocks/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/calendar/events/{id}/series",
+      "state": "CHANGED"
+    },
+    {
+      "key": "GET /api/v1/calendar/views",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/calendar/conflicts",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/habits",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/habits",
+      "state": "CHANGED"
+    },
+    {
+      "key": "GET /api/v1/habits/{id}",
+      "state": "CHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/habits/{id}",
+      "state": "CHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/habits/{id}",
+      "state": "CHANGED"
+    },
+    {
+      "key": "GET /api/v1/habits/{id}/schedules",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/habits/{id}/entries",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/habits/{id}/entries",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/habits/{id}/entries/{entryId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/habits/{id}/entries/{entryId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/habits/{id}/entries/{entryId}/history",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/habits/{id}/stats",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/habits/water-summary",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/routines",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/routines",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/routines/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/routines/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/routines/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/routines/{id}/schedule",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/routines/{id}/schedule",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/routines/{id}/occurrences",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/routines/{id}/occurrences/{date}/execute",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/planning/working-hours",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/planning/working-hours",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/planning/capacity/schedule",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/focus/sessions/{id}/recovery",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/life-areas",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/life-areas",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/life-areas/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/life-areas/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/life-areas/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/goals",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/goals",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/goals/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/goals/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/goals/{id}/milestones",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/goals/{id}/milestones",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/goals/{id}/milestones/{childId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/goals/{id}/milestones/{childId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/goals/{id}/metrics",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/goals/{id}/metrics",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/goals/{id}/metrics/{childId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/goals/{id}/metrics/{childId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/goals/{id}/links/tasks",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/goals/{id}/links/tasks",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/goals/{id}/links/tasks/{childId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/goals/{id}/links/tasks/{childId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/goals/{id}/links/habits",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/goals/{id}/links/habits",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/goals/{id}/links/habits/{childId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/goals/{id}/links/habits/{childId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/goals/{id}/progress",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/goals/{id}/progress",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/goals/{id}/reviews",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/goals/{id}/reviews",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/focus/sessions",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/focus/sessions",
+      "state": "CHANGED"
+    },
+    {
+      "key": "GET /api/v1/focus/sessions/{id}",
+      "state": "CHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/focus/sessions/{id}",
+      "state": "CHANGED"
+    },
+    {
+      "key": "GET /api/v1/focus/sessions/{id}/history",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/focus/sessions/{id}/start",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/focus/sessions/{id}/pause",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/focus/sessions/{id}/resume",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/focus/sessions/{id}/finish",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/focus/sessions/{id}/stop",
+      "state": "CHANGED"
+    },
+    {
+      "key": "GET /api/v1/time-entries",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/time-entries",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/time-entries/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/time-entries/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/time-entries/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/time-entries/{id}/history",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/tasks/{id}/productivity",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/tasks/{id}/productivity",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/productivity/summary",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/notes",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/notes",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/notes/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/notes/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/notes/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/notes/{id}/history",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/notes/folders",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/notes/folders",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/notes/folders/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/notes/folders/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/notes/folders/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/journal/entries",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/journal/entries",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/journal/entries/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/journal/entries/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/journal/entries/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/journal/entries/{id}/history",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/journal/daily-checkins",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/journal/daily-checkins",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/journal/daily-checkins/{date}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/moods",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/moods",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/moods/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/moods/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/moods/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/moods/{id}/history",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/capture",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/capture",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/capture/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/capture/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/capture/{id}/triage",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/capture/parse",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/search/personal",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/files/voice/uploads",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/files/voice/{id}/complete",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/files/voice/{id}/download",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/files/voice/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/accounts",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/finance/accounts",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/accounts/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/finance/accounts/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/finance/accounts/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/categories",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/finance/categories",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/categories/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/finance/categories/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/finance/categories/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/budgets",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/finance/budgets",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/budgets/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/finance/budgets/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/finance/budgets/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/bills",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/finance/bills",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/bills/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/finance/bills/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/bills/{id}/history",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/savings-goals",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/finance/savings-goals",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/savings-goals/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/finance/savings-goals/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/finance/savings-goals/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/savings-goals/{id}/history",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/transactions",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/finance/transactions",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/finance/transfers",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/transactions/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/transactions/{id}/history",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/finance/transactions/{id}/reverse",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/finance/transactions/{id}/correct",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/finance/transactions/from-capture",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/budgets/{id}/periods",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/finance/budgets/{id}/periods",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/finance/budgets/{id}/periods/{periodId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/bills/{id}/preview",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/finance/bills/{id}/pay",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/reports",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/finance/export",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/reminders",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/reminders",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/notifications/unread-count",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/reminders/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/reminders/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/reminders/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/reminders/{id}/pause",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/reminders/{id}/resume",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/reminders/{id}/deliveries",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/notifications",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/notifications/preferences",
+      "state": "CHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/notifications/preferences",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/notifications/test",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/notifications/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/notifications/{id}/read",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/notifications/{id}/dismiss",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/notifications/{id}/snooze",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/push/subscriptions",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/push/subscriptions",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/push/subscriptions/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "DELETE /api/v1/push/subscriptions/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/insights/overview",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/insights/tasks",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/insights/habits",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/insights/goals",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/insights/time",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/insights/finance",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/rewards/preferences",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/rewards/preferences",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/rewards/progress",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/rewards/achievements",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/rewards/achievements/recalculate",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/sync/status",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/sync/pull",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/sync/push",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/me/export",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/me/deletion-policy",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/me/deletion-request/current",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/me/exports/{id}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/me/exports/{id}/archive",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/me/exports/{id}/download",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/me/exports/{id}/attachments/{fileId}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/me/deletion-request",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/me/deletion-request",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/me/deletion-request/confirm",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/me/deletion-request/cancel",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/spaces/{spaceId}/invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/spaces/{spaceId}/invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/spaces/{spaceId}/invitations/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/invitations/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/invitations/{id}/accept",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/invitations/{id}/decline",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/spaces/{spaceId}/invitations/{id}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/spaces/{spaceId}/memberships/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/spaces/{spaceId}/leave",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/spaces/{spaceId}/ownership-handovers",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/spaces/{spaceId}/ownership-handovers/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/spaces/{spaceId}/ownership-handovers/{id}/accept",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/spaces/{spaceId}/ownership-handovers/{id}/decline",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/spaces/{spaceId}/ownership-handovers/{id}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/projects/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}/metadata",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/projects/{id}/metadata",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}/access/me",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}/ownership-handovers",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}/members",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}/dashboard",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{id}/archive",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{id}/restore",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{id}/deletion-request",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}/lifecycle",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}/access-policy",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/projects/{id}/access-policy",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}/components/{kind}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{id}/components/{kind}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/projects/{id}/components/{kind}/{componentId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "DELETE /api/v1/projects/{id}/components/{kind}/{componentId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}/tasks",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{id}/tasks",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}/tasks/{taskId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/projects/{id}/tasks/{taskId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "DELETE /api/v1/projects/{id}/tasks/{taskId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}/tasks/{taskId}/association",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/projects/{id}/tasks/{taskId}/association",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}/goals",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{id}/goals",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}/goals/{goalId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/projects/{id}/goals/{goalId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}/goals/{goalId}/association",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/projects/{id}/goals/{goalId}/association",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/projects/{id}/goals/{goalId}/tasks/{taskId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}/member-assignments",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{id}/member-assignments",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{id}/member-assignments/{assignmentId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{id}/leave-collaboration",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{id}/resource-invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}/resource-invitations/{offerId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{id}/resource-invitations/{offerId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{id}/grants/{grantId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/resource-invitations/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/resource-invitations/{id}/accept",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/resource-invitations/{id}/decline",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/teams/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/access/me",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/memberships",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/teams/{id}/memberships/{accessId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/invitations/{offerId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/team-invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/invitations/{offerId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/leave",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/projects",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/teams/{id}/projects/{projectId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "DELETE /api/v1/teams/{id}/projects/{projectId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/team-invitations/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/team-invitations/{id}/accept",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/team-invitations/{id}/decline",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/tasks",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/tasks",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/tasks/{sourceId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/teams/{id}/tasks/{sourceId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/tasks/{sourceId}/schedule",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/teams/{id}/tasks/{sourceId}/schedule",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/goals",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/goals",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/goals/{sourceId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/teams/{id}/goals/{sourceId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/teams/{id}/goals/{goalId}/tasks/{taskId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/calendar/events",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/calendar/events",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/calendar/events/{eventId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/teams/{id}/calendar/events/{eventId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "DELETE /api/v1/teams/{id}/calendar/events/{eventId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/calendar/events/{eventId}/series",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/calendar",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/plans",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/plans",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/plans/{planId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/teams/{id}/plans/{planId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/teams/{id}/plans/{planId}/review",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/work-items",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/work-items",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/teams/{id}/work-items/{itemId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "DELETE /api/v1/teams/{id}/work-items/{itemId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/capacity",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/capacity",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/teams/{id}/capacity/{capacityId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/workload",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/portfolio",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/dashboard",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/cases",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/cases",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/cases/{caseId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/cases/{caseId}/entries",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/cases/{caseId}/entries",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/cases/{caseId}/reviews",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/cases/{caseId}/disclosures",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/cases/{caseId}/disclosures",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/disclosures/{disclosureId}/review",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/disclosures/{disclosureId}/consent",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/disclosures/{disclosureId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/disclosures",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/disclosures/{disclosureId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/meetings",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/meetings",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/meetings/{meetingId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/teams/{id}/meetings/{meetingId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/meetings/{meetingId}/invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/meetings/{meetingId}/invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/meetings/{meetingId}/invitations/{invitationId}/respond",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/meetings/{meetingId}/invitations/{invitationId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/settings",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/teams/{id}/settings",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/presence",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/presence/me",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/teams/{id}/presence/me",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/checkins/{period}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/teams/{id}/checkins/{period}/reply",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/checkins/{period}/replies/{replyId}/comments",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/task-planning",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/teams/{id}/tasks/{sourceId}/board-state",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/teams/{id}/tasks/{sourceId}/estimate",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/plans/{planId}/summary",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/teams/{id}/plans/{planId}/planning",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/plans/{planId}/items/{itemId}/carry-over",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/teams/{id}/backlog/order",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/thanks",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/thanks",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/teams/{id}/thanks/{thanksId}/hidden",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/thanks/{thanksId}/remove",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/feedback",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/feedback/requests",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/feedback/notes",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/activity",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/settings",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/companies/{id}/settings/currency",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/directory",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/companies/{id}/contexts/{scopeId}/staff-profiles/{profileId}/work-details",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/reports/kpis",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/association-summaries",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/association-candidates",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/resource-types",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/resource-types",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}/contexts/{scopeId}/resource-types/{typeId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/companies/{id}/contexts/{scopeId}/resources/{resourceId}/type",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/resource-workflows",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/resource-workflows",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/resource-workflows/{versionId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}/contexts/{scopeId}/resource-workflows/{versionId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/resource-workflows/{versionId}/publish",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/resource-workflows/{versionId}/archive",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/resource-requests",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/resources/{resourceId}/requests",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/resource-requests/{requestId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/resource-requests/{requestId}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/resource-requests/{requestId}/decision",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/resource-requests/{requestId}/withdraw",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/assignments",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/tasks/{sourceId}/assignments",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/assignments/{assignmentId}/accept",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/assignments/{assignmentId}/remove",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/assignments/{assignmentId}/decline",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/assignments/{assignmentId}/reassign",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/assignments/{assignmentId}/remind",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/assignments/{assignmentId}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/my-work",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/now-working-on",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/memberships/{accessId}/removal-preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/task-points",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/teams/{id}/tasks/{sourceId}/points",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/plans/{planId}/points",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/capacity/summary",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/time-off",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/time-off",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/time-off/{timeOffId}/decision",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/time-off/{timeOffId}/cancel",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/time-off/{timeOffId}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/teams/{id}/goals/{goalId}/period",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/goals/{goalId}/key-results",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/goals/{goalId}/key-results",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/teams/{id}/goals/{goalId}/key-results/{keyResultId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/goals/{goalId}/key-results/{keyResultId}/checkins",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/goals/{goalId}/key-results/{keyResultId}/checkins",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/member-profiles",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/teams/{id}/member-profiles/{accessId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/notifications",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/notifications/{notificationId}/read",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/reminder-settings",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/teams/{id}/reminder-settings",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/checkins/{period}/remind",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/project-summaries",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/analytics/cycle-time",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/analytics/estimate-accuracy",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/companies/{id}/settings/legal",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/expenses/{expenseId}/review-history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/budgets/{budgetId}/change-requests",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/budgets/{budgetId}/change-requests",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/budget-change-requests/{requestId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/budget-change-requests/{requestId}/decision",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/budget-change-requests/{requestId}/withdraw",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/retention-policies",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/spaces/{spaceId}/retention",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/spaces/{spaceId}/retention",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/project-invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/invitations/{invitationId}/proof",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/team-invitations/{invitationId}/proof",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/company-invitations/{invitationId}/proof",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/invitation-notifications/unread-count",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/invitation-notifications",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/invitation-notifications/{kind}/{id}/read",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/file-folders",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/file-folders",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/teams/{id}/file-folders/{folderId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/file-folders/{folderId}/remove",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/files",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/files",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/files/{fileId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/teams/{id}/files/{fileId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/files/{fileId}/remove",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/files/{fileId}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/files/{fileId}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/files/{fileId}/versions/{versionId}/complete",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/files/{fileId}/versions/{versionId}/download",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/tasks/{sourceId}/checklist",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/tasks/{sourceId}/checklist",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/dependencies",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/dependencies",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/dependencies/{dependencyId}/retire",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/task-readiness",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/exports",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/settings",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/conversations/{id}/settings",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/conversations/{id}/preferences",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/reports",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{id}/reports",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{id}/reports/{reportId}/resolve",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/messaging/search",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/meetings/{id}/busy-visibility",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meeting-busy",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/announcements/{id}/versions/{versionId}/remind",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/announcement-reminders",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/announcement-reminders/{reminderId}/read",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/goals",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/goals",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/goals/{goalId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}/contexts/{scopeId}/goals/{goalId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/goals/{goalId}/key-results",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}/contexts/{scopeId}/goals/{goalId}/key-results/{keyResultId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/goals/{goalId}/key-results/{keyResultId}/checkins",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/goals/{goalId}/key-results/{keyResultId}/checkins",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/companies/{id}/contexts/{scopeId}/resources/{resourceId}/room",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/rooms",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/reports/utilization",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/knowledge/documents/{documentId}/page",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/knowledge/documents/{documentId}/page/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/knowledge/documents/{documentId}/page/publish",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/knowledge/documents/{documentId}/page/acknowledge",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/knowledge/documents/{documentId}/page/acknowledgements",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/knowledge/documents/{documentId}/page/remind",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/notifications",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/notifications/{notificationId}/read",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/payment-runs/eligible",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/payment-runs",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/payment-runs",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/payment-runs/{runId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/payment-runs/{runId}/confirm",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/payment-runs/{runId}/cancel",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/employee-grants",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/employee-grants",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/employee-grants/{grantId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/employee-files/{subjectAccessId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/employee-files/{subjectAccessId}/access-requests",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/employee-files/{subjectAccessId}/documents",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/employee-files/{subjectAccessId}/documents/{documentId}/complete",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/employee-files/{subjectAccessId}/documents/{documentId}/download",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/employee-files/{subjectAccessId}/documents/{documentId}/remove",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/employee-files/{subjectAccessId}/pack",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/department-transfers/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/department-transfers",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/brain-dump/pages",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/brain-dump/pages/{period}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/brain-dump/pages/{period}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/brain-dump/pages/{period}/lines",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/brain-dump/pages/{period}/sort",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/brain-dump/pages/{period}/strike",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/brain-dump/pages/{period}/unsort",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/brain-dump/pages/{period}/send-to-inbox",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/brain-dump/pages/{period}/remove",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/brain-dump/pages/{period}/restore",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/insights/patterns",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/context-moves/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/context-moves",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/companies/{id}/contexts/{scopeId}/allocations/{allocationId}/title",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/tasks/{id}/category",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/tasks/{id}/category",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{id}/email-invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/email-invitations/{invitationId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{id}/email-invitations/{invitationId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversation-invitations/{invitationId}/claim-email",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/conversations/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{id}/invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/access/me",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/members",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{id}/invitations/{invitationId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversation-invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversation-invitations/{invitationId}/accept",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversation-invitations/{invitationId}/decline",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/conversations/{id}/members/{memberId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{id}/members/{memberId}/remove",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{id}/leave",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/messages",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{id}/messages",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/email-invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/{id}/email-invitations/{invitationId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/email-invitations/{invitationId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/invitations/{invitationId}/claim-email",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/{id}/access/me",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/invitations/{invitationId}/respond",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/meetings/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/{id}/invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/invitations/{invitationId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/{id}/members",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/meetings/{id}/members/{memberId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/members/{memberId}/remove",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/leave",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/{id}/agenda",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/agenda",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/meetings/{id}/agenda/{entryId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/{id}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/{id}/versions/{versionId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/meetings/{id}/versions/{versionId}/reviewer",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/versions/{versionId}/submit",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/versions/{versionId}/review",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/versions/{versionId}/finalize",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/versions/{versionId}/withdraw",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/{id}/actions/{actionId}/release",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/meetings/{id}/actions/{actionId}/release",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/{id}/actions/{actionId}/tasks",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/actions/{actionId}/tasks",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/announcements/scopes/{kind}/{scopeId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/announcements",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/announcements/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/announcements/{id}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/announcements/{id}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/announcements/{id}/versions/{versionId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/announcements/{id}/versions/{versionId}/publish",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/announcements/{id}/versions/{versionId}/withdraw",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/announcements/{id}/versions/{versionId}/pin",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/announcements/{id}/versions/{versionId}/acknowledge",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/announcements/{id}/versions/{versionId}/acknowledgements",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/{id}/attachments",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/attachments",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/{id}/attachments/{attachmentId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/attachments/{attachmentId}/complete",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/attachments/{attachmentId}/cancel",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/{id}/attachments/{attachmentId}/download",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/attachments/{attachmentId}/share",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/announcements/{id}/attachments",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/announcements/{id}/attachments",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/announcements/{id}/attachments/{attachmentId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/announcements/{id}/attachments/{attachmentId}/complete",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/announcements/{id}/attachments/{attachmentId}/cancel",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/announcements/{id}/attachments/{attachmentId}/download",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/meetings/{meetingId}/extend",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social/privacy",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/social/privacy",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social/discovery",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social/connections",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social/connections",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social/connections/{id}/{action}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social/blocks",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social/blocks",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social/blocks/{id}/unblock",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social/restore-replay",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social/circles",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social/circles",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social/circles/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/social/circles/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "DELETE /api/v1/social/circles/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social/circles/{id}/members",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/social/circles/{id}/members/{connectionId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "DELETE /api/v1/social/circles/{id}/members/{connectionId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups/discover",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/social-groups/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups/{id}/access/me",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups/{id}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups/{id}/memberships",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/social-groups/{id}/memberships/{accessId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups/{id}/invitations/{offerId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/invitations/{offerId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups/{id}/join-requests",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/join-requests",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/join-requests/{requestId}/{action}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/leave",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/handovers",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups/{id}/handovers/{handoverId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/handovers/{handoverId}/decline",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/handovers/{handoverId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/handovers/{handoverId}/accept",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-group-invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-group-invitations/{id}/proof",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-group-invitations/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-group-invitations/{id}/accept",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-group-invitations/{id}/decline",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-activities",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-activities/calendar",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-activities/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/social-activities/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "DELETE /api/v1/social-activities/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/lifecycle/{action}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/join",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/rsvp",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/leave",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-activities/{id}/participants",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/participants/{participantId}/remove",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/social-activities/{id}/participants/{participantId}/role",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-activities/{id}/items",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/items",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/social-activities/{id}/items/{itemId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "DELETE /api/v1/social-activities/{id}/items/{itemId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/items/{itemId}/task",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-activities/{id}/polls",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/polls",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/social-activities/{id}/polls/{pollId}/vote",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/polls/{pollId}/close",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-activities/{id}/free-busy",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/social-activities/{id}/free-busy",
+      "state": "ADDED"
+    },
+    {
+      "key": "DELETE /api/v1/social-activities/{id}/free-busy",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/social-activities/{id}/conversation",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/social-activities/{id}/reminder",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/restore",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/items/{itemId}/restore",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/succession",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/succession/{action}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/conversation/open",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/conversation/join",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups/{id}/conversation",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/conversation/open",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/conversation/join",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-notices",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-notices/{id}/read",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups/{id}/expenses",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/expenses",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups/{id}/expenses/{expenseId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups/{id}/expenses/{expenseId}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/expenses/{expenseId}/revisions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/expenses/{expenseId}/decisions/{action}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups/{id}/balances",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups/{id}/balances/me",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups/{id}/settlements",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/settlements",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/settlements/{settlementId}/decisions/{action}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/expenses/{expenseId}/finance-posting/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/expenses/{expenseId}/finance-posting",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-activities/{id}/expenses",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/expenses",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-activities/{id}/expenses/{expenseId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-activities/{id}/expenses/{expenseId}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/expenses/{expenseId}/revisions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/expenses/{expenseId}/decisions/{action}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-activities/{id}/balances",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-activities/{id}/balances/me",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-activities/{id}/settlements",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/settlements",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/settlements/{settlementId}/decisions/{action}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/expenses/{expenseId}/finance-posting/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-activities/{id}/expenses/{expenseId}/finance-posting",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-assets",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-assets",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-assets/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/social-assets/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-assets/{id}/actions/{action}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-loans",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-loans",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-loans/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-loans/{id}/actions/{action}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-loans/{id}/due-date",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-loans/{id}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-loans/{id}/evidence",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-loans/{id}/evidence",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-lost-found",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-lost-found",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-lost-found/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-lost-found/{id}/actions/{action}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-lost-found/{id}/matches",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-lost-found/{id}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-lost-found/{id}/evidence",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-lost-found/{id}/evidence",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-lost-found/{id}/claims",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-lost-found/{id}/claims",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-lost-found/{id}/claims/{claimId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-lost-found/{id}/claims/{claimId}/actions/{action}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-lost-found/{id}/claims/{claimId}/evidence",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-lost-found/{id}/claims/{claimId}/evidence",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-goals",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-goals",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-goals/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/social-goals/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-goals/{id}/actions/{action}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-goals/{id}/join",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-goals/{id}/withdraw",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-goals/{id}/participants",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-goals/{id}/entries",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-goals/{id}/entries",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-goals/{id}/entries/{entryId}/actions/{action}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-goals/{id}/corrections",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-goals/{id}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups/{id}/exit-check",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/delete",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/social-groups/{id}/lifecycle-job",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/lifecycle-job/recovery-proof",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/social-groups/{id}/lifecycle-job/recover",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/recovery",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{id}/restore-admission",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{id}/restore-admission",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/contact-block",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/messaging/blocks",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/messaging/blocks",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/messaging/blocks/replay",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{projectId}/lifecycle-job",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{projectId}/lifecycle-job/recovery-proof",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{projectId}/lifecycle-job/recover",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/{projectId}/lifecycle-job",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{projectId}/lifecycle-job/recovery-proof",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/meetings/{projectId}/lifecycle-job/recover",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{id}/advanced-actions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/timeline",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/message-changes",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/threads/{messageId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/pins",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/mentions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/message-reports",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/message-details/{messageId}/revisions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/message-search",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/message-details/{messageId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/message-policy",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{id}/attachments",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/attachments/{attachmentId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{id}/attachments/{attachmentId}/complete",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{id}/attachments/{attachmentId}/cancel",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{id}/media-messages",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{id}/media-forwards",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/media-messages/{messageId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/conversations/{id}/media-messages/{messageId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/media-timeline",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/media-changes",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/media-search",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/media-threads/{messageId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/media-messages/{messageId}/revisions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/media-messages/{messageId}/attachments/{attachmentId}/download",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/progress",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/conversations/{id}/acknowledgements",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/conversations/{id}/receipt-settings",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/messages/{messageId}/receipts",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/conversations/{id}/notification-settings",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/conversations/{id}/notification-settings",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/messaging-notifications/settings",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/messaging-notifications/settings",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/messaging-notifications",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/messaging-notifications/{noticeId}/read",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/messaging-notifications/{noticeId}/deliveries",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/archive",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/restore",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/delete",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/status",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/ownership-handovers",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/ownership-handovers",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/ownership-handovers/{handoverId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/ownership-handovers/{handoverId}/accept",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/ownership-handovers/{handoverId}/decline",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/ownership-handovers/{handoverId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/lifecycle-job",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/lifecycle-job/recovery-proof",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/lifecycle-job/recover",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/company-invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/access/me",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/departments",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/departments",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/departments/{departmentId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}/departments/{departmentId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/departments/{departmentId}/units",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/departments/{departmentId}/units",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/units/{unitId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}/units/{unitId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/members",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/invitations/{invitationId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/invitations/{invitationId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}/contexts/{scopeId}/members/{accessId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/leave",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/policy",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/companies/{id}/contexts/{scopeId}/policy",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/company-invitations/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/company-invitations/{invitationId}/accept",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/company-invitations/{invitationId}/decline",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/staff-profiles",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/staff-profiles",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/staff-profiles/{profileId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}/contexts/{scopeId}/staff-profiles/{profileId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/companies/{id}/contexts/{scopeId}/staff-profiles/{profileId}/work-contact",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/staff-profiles/{profileId}/erase",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/availability",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/availability",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}/contexts/{scopeId}/availability/{availabilityId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/resources",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/resources",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/resources/{resourceId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}/contexts/{scopeId}/resources/{resourceId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/resources/{resourceId}/retire",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/resources/{resourceId}/allocations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/resources/{resourceId}/allocations",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/allocations/{allocationId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/allocations/{allocationId}/cancel",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/allocations/{allocationId}/return",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/employee-cases",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/employee-cases",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/employee-cases/{caseId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/employee-cases/{caseId}/entries",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/employee-cases/{caseId}/entries",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/employee-cases/{caseId}/erase",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/categories",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/categories",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}/contexts/{scopeId}/finance/categories/{target}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/project-references",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/project-references",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/budgets",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/budgets",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/budgets/{target}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/budgets/{target}/adjustments",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}/contexts/{scopeId}/finance/budgets/{target}/archive",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/budgets/{budgetId}/commitments",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/budgets/{budgetId}/commitments",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/commitments/{target}/release",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/expenses",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/expenses",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/expenses/{target}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}/contexts/{scopeId}/expenses/{target}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/expenses/{target}/submit",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/companies/{id}/contexts/{scopeId}/expenses/{target}/reviewer",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/expenses/{target}/decision",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/expenses/{target}/cancel",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/expenses/{target}/corrections",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/expenses/{target}/reversals",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/expenses/{target}/revisions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/expenses/{expenseId}/revisions/{versionId}/receipts",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/expenses/{expenseId}/revisions/{versionId}/receipts",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/expenses/{expenseId}/revisions/{versionId}/receipts/{receiptId}/remove",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/receipts/reconcile",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/expenses/{expenseId}/revisions/{versionId}/receipts/{receiptId}/complete",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/expenses/{expenseId}/revisions/{versionId}/receipts/{receiptId}/download",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/approval-workflows",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/approval-workflows",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/approval-workflows/{target}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/approval-workflows/{target}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/approval-workflows/{target}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/approval-workflow-versions/{target}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}/contexts/{scopeId}/finance/approval-workflow-versions/{target}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/approval-workflow-versions/{target}/publish",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/approval-workflow-versions/{target}/archive",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/expenses/{target}/workflow-submit",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/reimbursements/{target}/submit",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/approvals",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/approvals/{target}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/approvals/{target}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/approvals/{target}/decision",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/approvals/{target}/escalate",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/approvals/{target}/restart",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/reimbursements",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/reimbursements",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/reimbursements/{target}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}/contexts/{scopeId}/reimbursements/{target}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/reimbursements/{target}/cancel",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/reimbursements/{target}/close",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/reimbursements/{target}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/expenses/{target}/reimbursement-balances",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/reimbursements/{target}/payment-acknowledgements",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/reimbursements/{target}/payment-acknowledgements",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/payment-acknowledgements/{target}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/payment-acknowledgements/{target}/decision",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/payment-acknowledgements/{target}/cancel",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/payment-acknowledgements/{target}/corrections",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/payment-acknowledgements/{target}/corrections",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/acknowledgement-corrections/{target}/decision",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/acknowledgement-corrections/{target}/cancel",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/exports",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/exports",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/exports/{exportId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/knowledge/folders",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/knowledge/folders",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}/contexts/{scopeId}/knowledge/folders/{target}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/knowledge/documents",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/knowledge/documents",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/knowledge/documents/{target}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/companies/{id}/contexts/{scopeId}/knowledge/documents/{target}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/knowledge/documents/{documentId}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/knowledge/documents/{documentId}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/knowledge/documents/{documentId}/versions/{target}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/knowledge/documents/{documentId}/versions/{target}/publish",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/knowledge/documents/{documentId}/versions/{target}/remove",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/knowledge/files/reconcile",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/reports/operations",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/reports/finance",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/reports/portfolio",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/audit",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/knowledge/documents/{documentId}/versions/{target}/complete",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/knowledge/documents/{documentId}/versions/{target}/download",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/archive",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/restore",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/delete",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/status",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/ownership-handovers",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/ownership-handovers",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/ownership-handovers/{handoverId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/ownership-handovers/{handoverId}/accept",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/ownership-handovers/{handoverId}/decline",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/ownership-handovers/{handoverId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/lifecycle-job",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/lifecycle-job/recovery-proof",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/lifecycle-job/recover",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/associations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/associations",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/attachments",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/associations/{kind}/{target}/accept",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/associations/{kind}/{target}/attachment-requests",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/associations/{kind}/{target}/attachment-requests/accept",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/associations/{kind}/{target}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/associations/{kind}/{target}/detach",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/assignment-policy",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/tasks/{taskId}/assignments",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/tasks/{taskId}/assignments",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/tasks/{taskId}/assignments/{assignmentId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/tasks/{taskId}/assignments/{assignmentId}/accept",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/tasks/{taskId}/assignments/{assignmentId}/decline",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/tasks/{taskId}/assignments/{assignmentId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/tasks/{taskId}/assignments/{assignmentId}/reassign",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/tasks/{taskId}/schedule",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/projects/{projectId}/tasks/{taskId}/schedule",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/me/work/assignments",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/me/work/tasks",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/me/work/goals",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/me/work/notifications",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/me/work/notifications/{id}/read",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/me/calendar/overlays",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/me/calendar/time-blocks/{blockId}/shared-task",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/me/calendar/time-blocks/{blockId}/shared-task",
+      "state": "ADDED"
+    },
+    {
+      "key": "DELETE /api/v1/me/calendar/time-blocks/{blockId}/shared-task",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/workflows",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/workflows",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/workflows/{workflowId}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/workflows/{workflowId}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/tasks/{taskId}/workflow",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/projects/{projectId}/tasks/{taskId}/workflow",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/tasks/{taskId}/workflow/transitions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/tasks/{taskId}/workflow/approvals",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/tasks/{taskId}/workflow/approvals/{approvalId}/approve",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/tasks/{taskId}/workflow/approvals/{approvalId}/reject",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/custom-fields",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/custom-fields",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/custom-fields/{fieldId}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/custom-fields/{fieldId}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/custom-fields/{fieldId}/deprecate",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/tasks/{taskId}/field-values",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/projects/{projectId}/tasks/{taskId}/field-values/{fieldId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/task-search",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/dependencies",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/dependencies",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/projects/{projectId}/dependencies/{dependencyId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "DELETE /api/v1/projects/{projectId}/dependencies/{dependencyId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/reschedule-previews",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/reschedule-previews/{previewId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/reschedule-previews/{previewId}/apply",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/tasks/{taskId}/metadata-history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/capacity-templates/{accessId}/effective",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/capacity-templates/{accessId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/projects/{projectId}/capacity-templates/{accessId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/reports/snapshots",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/reports/snapshots",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/change-plans/csv/inspection",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/register-items",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/register-items",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/register-items/{itemId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/projects/{projectId}/register-items/{itemId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "DELETE /api/v1/projects/{projectId}/register-items/{itemId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/register-items/{itemId}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/templates",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/templates",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/templates/{templateId}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/templates/{templateId}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/templates/{templateId}/deprecate",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/templates/{templateId}/previews",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/change-plans/bulk",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/change-plans/csv",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/change-plans/{planId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/change-plans/{planId}/apply",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/tasks/{taskId}/estimate",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/projects/{projectId}/tasks/{taskId}/estimate",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/tasks/{taskId}/work-logs",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/tasks/{taskId}/work-logs",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/tasks/{taskId}/work-logs/{logId}/void",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/capacity-days",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/capacity-days",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/capacity-days/{recordId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/projects/{projectId}/capacity-days/{recordId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/work-allocations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/work-allocations",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/work-allocations/{recordId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/projects/{projectId}/work-allocations/{recordId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/workload",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/reports/current",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/reports/snapshots/{snapshotId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/exports",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/files/reconcile",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/content/{targetKind}/{targetId}/comments/{commentId}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/transfers",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/transfers/{transferId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/transfers/{transferId}/accept",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/transfers/{transferId}/apply",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/transfers/{transferId}/cancel",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/lifecycle-job",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/lifecycle-job/recovery-proof",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/lifecycle-job/recover",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/documents",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/documents",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/documents/{documentId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/projects/{projectId}/documents/{documentId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "DELETE /api/v1/projects/{projectId}/documents/{documentId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/documents/{documentId}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/comments",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/content/{targetKind}/{targetId}/comments",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/projects/{projectId}/content/{targetKind}/{targetId}/comments/{commentId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "DELETE /api/v1/projects/{projectId}/content/{targetKind}/{targetId}/comments/{commentId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/content/{targetKind}/{targetId}/activity",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/files",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/content/{targetKind}/{targetId}/files",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/content/{targetKind}/{targetId}/files/{fileId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "DELETE /api/v1/projects/{projectId}/content/{targetKind}/{targetId}/files/{fileId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/content/{targetKind}/{targetId}/files/{fileId}/complete",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/content/{targetKind}/{targetId}/files/{fileId}/download",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/views",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/content-grant-offers",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/me",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/me",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/me/settings",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "PATCH /api/v1/me/settings",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/me/spaces",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "POST /api/v1/auth/sign-up/email",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/auth/sign-in/email",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/auth/sign-out",
+      "state": "CHANGED"
+    },
+    {
+      "key": "GET /api/v1/auth/get-session",
+      "state": "CHANGED"
+    },
+    {
+      "key": "GET /api/v1/auth/list-sessions",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/auth/revoke-session",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/auth/revoke-sessions",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/auth/revoke-other-sessions",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/auth/request-password-reset",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/auth/reset-password",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/auth/send-verification-email",
+      "state": "CHANGED"
+    },
+    {
+      "key": "GET /api/v1/auth/verify-email",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/auth/change-email",
+      "state": "CHANGED"
+    },
+    {
+      "key": "POST /api/v1/auth/change-password",
+      "state": "CHANGED"
+    },
+    {
+      "key": "GET /api/v1/auth/reset-password/{token}",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /health/live",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /health/ready",
+      "state": "UNCHANGED"
+    },
+    {
+      "key": "GET /api/v1/communications/preferences",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/communications/preferences",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/support/queues",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/support/tickets",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/support/tickets",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/support/tickets/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/support/tickets/{id}/replies",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/support/tickets/{id}/reopen",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/support/tickets/{id}/feedback",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/support/tickets/{id}/email-token",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/support/tickets/{id}/evidence",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/support/tickets/{id}/evidence",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/moderation/reports",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/moderation/reports",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/moderation/reports/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/moderation/reports/{id}/appeal",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/moderation/reports/{id}/evidence",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/moderation/reports/{id}/evidence",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/communications/inbox",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/communications/inbox/{id}/read",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/support/notices",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/support/notices/{id}/read",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/commerce/subscriptions/{id}/offer",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/commerce/customers/{id}/promotions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/commerce/customers/{id}/refunds",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/commerce/scopes/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/commerce/customers/{id}/entitlements",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/commerce/customers/{id}/catalog",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/commerce/customers/{id}/subscriptions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/commerce/subscriptions/{id}/cancel",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/commerce/subscriptions/{id}/renew",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/commerce/customers/{id}/invoices",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/commerce/customers/{id}/payments",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/commerce/customers/{id}/terms",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/commerce/customers/{id}/credit",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/commerce/customers/{id}/notices",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/commerce/catalog",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/platform/configuration",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/platform/maintenance",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/analytics/navigation",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/moderation/escalations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/moderation/escalations/{id}/read",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/communications/{id}/targets",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/support/notices",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/support/notices/{id}/read",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/communications/templates",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/communications/templates",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/communications/templates/{id}/approve",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/communications/templates/{id}/archive",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/communications/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/communications",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/communications/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/communications/{id}/test",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/communications/{id}/approve",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/communications/{id}/send",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/communications/{id}/cancel",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/support/queues",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/support/queues",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/admin/support/queues/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/support/tickets",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/support/tickets/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/support/tickets/{id}/replies",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/support/tickets/{id}/assign",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/support/tickets/{id}/state",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/support/tickets/{id}/archive",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/support/tickets/{id}/evidence",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/moderation/cases",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/moderation/cases/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/moderation/reports",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/moderation/cases/{id}/state",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/moderation/cases/{id}/content",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/moderation/cases/{id}/evidence",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/moderation/cases/{id}/penalty",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/admin/engagement/policies",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/admin/engagement/policies/{id}/preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/admin/engagement/policies/{id}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{id}/tasks/{taskId}/subtasks",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/tasks/order",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/tasks/{taskId}/checklist",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/tasks/{taskId}/checklist",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/tasks/{taskId}/assignments/{assignmentId}/revert",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/tasks/{taskId}/assignments/{assignmentId}/remind",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/workflow-drafts",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/workflow-drafts",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/workflow-drafts/{draftId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/projects/{projectId}/workflow-drafts/{draftId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/workflow-drafts/{draftId}/publish-preview",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/workflow-drafts/{draftId}/publish",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/workflow-drafts/{draftId}/discard",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/spaces/{spaceId}/invitations/{id}/resend",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/health",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/structure/progress",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/activity",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/scope-history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/analytics",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/register-items/{itemId}/checklist",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/register-items/{itemId}/close",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/register-items/{itemId}/convert",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/files/config",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/file-folders",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/file-folders",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/projects/{projectId}/file-folders/{folderId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "DELETE /api/v1/projects/{projectId}/file-folders/{folderId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/file-library",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/files/{fileId}/metadata",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/projects/{projectId}/files/{fileId}/folder",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/files/{fileId}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/projects/{projectId}/files/{fileId}/versions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/{projectId}/files/{fileId}/versions/{versionId}/download",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/projects/templates/catalog",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/projects/{projectId}/association-history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/calendar/occupancy",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/files/config",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/assignments/{assignmentId}/revert",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/project-association-requests",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/projects/{projectId}/association-request",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/projects/{projectId}/association-requests",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/projects/{projectId}/association-request/decision",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/visible-tasks",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/calendar/sources",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/cross-team-workload",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/plans/{planId}/burndown",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/plans/{planId}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/sprint-velocity",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/sent-invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/teams/{id}/invitations/{offerId}/resend",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/memberships/{accessId}/weekly-capacity",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/teams/{id}/memberships/{accessId}/weekly-capacity",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/availability",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/forecast",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/meetings/{meetingId}/rsvp-summary",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/teams/{id}/time-off/{timeOffId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/plans/{planId}/point-capacity",
+      "state": "ADDED"
+    },
+    {
+      "key": "PUT /api/v1/teams/{id}/plans/{planId}/point-capacity",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/teams/{id}/recorded-activity",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/organization-chart",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/department-transfers/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/reports/department-analytics",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/recovery-cases",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/recovery-cases",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/retention/readiness",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/sent-invitations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/invitations/{offerId}/resend",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/resources/{resourceId}/asset-tag",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/resources/{resourceId}/asset-tag",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/resources/{resourceId}/custody",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/resources/{resourceId}/custody",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/resources/{resourceId}/custody/{custodyId}/return",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/resources/{resourceId}/maintenance",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/resources/{resourceId}/maintenance",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/resources/{resourceId}/maintenance/{maintenanceId}/state",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/reports/kpi-observations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/reports/kpi-observations",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/review-cycles",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/review-cycles",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/review-cycles/{cycleId}/state",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/review-cycles/{cycleId}/assignments",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/performance-reviews",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/performance-reviews/{reviewId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/performance-reviews/{reviewId}/submit",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/performance-reviews/{reviewId}/complete",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/performance-reviews/{reviewId}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/one-on-ones",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/one-on-ones",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/one-on-ones/{recordId}",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/one-on-ones/{recordId}/revisions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/one-on-ones/{recordId}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/one-on-ones/{recordId}/actions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/one-on-ones/{recordId}/actions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/one-on-ones/{recordId}/actions/{actionId}/state",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/custom-roles",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/custom-roles",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/custom-roles/{roleId}/revisions",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/custom-roles/{roleId}/archive",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/custom-roles/{roleId}/assignments",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/role-assignments/{assignmentId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/temporary-grants",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/temporary-grants/{grantId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/access-inventory",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/access-reviews",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/access-reviews",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/approval-delegations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/approval-delegations",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/approval-delegations/{delegationId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/approval-policies",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/approval-policies",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/approval-policies/{policyId}/state",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/expenses/{expenseId}/submit-by-policy",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/reimbursements/{requestId}/submit-by-policy",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/approvals/{approvalId}/timeline",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/budget-alerts",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/budget-alerts",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/budget-alerts/{ruleId}/revoke",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/security-audit",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/recovery-policy-drafts",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/recovery-policy-drafts",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/approvals/{approvalId}/decision-receipts",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/reports/resource-usage",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/budget-change-requests/{requestId}/bind-workflow",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/companies/{id}/contexts/{scopeId}/finance/budget-change-requests/{requestId}/submit-by-policy",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/finance/approvals/{approvalId}/action-state",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/companies/{id}/contexts/{scopeId}/effective-read-permissions",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/{id}/agenda/{entryId}/details",
+      "state": "ADDED"
+    },
+    {
+      "key": "PATCH /api/v1/meetings/{id}/agenda/{entryId}/details",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/{id}/agenda/{entryId}/history",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/meetings/{id}/agenda-summary",
+      "state": "ADDED"
+    },
+    {
+      "key": "GET /api/v1/announcements/{id}/versions/{versionId}/schedule",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/announcements/{id}/versions/{versionId}/schedule",
+      "state": "ADDED"
+    },
+    {
+      "key": "POST /api/v1/announcements/{id}/versions/{versionId}/schedule/cancel",
+      "state": "ADDED"
+    }
+  ]
+}

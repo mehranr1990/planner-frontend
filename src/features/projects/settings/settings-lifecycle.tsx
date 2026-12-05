@@ -176,7 +176,7 @@ export function ReauthDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent title={title} size="sm" data-scope={scope}>
-        <form
+        <form method="post"
           className="flex flex-col gap-3"
           onSubmit={(event) => {
             event.preventDefault();

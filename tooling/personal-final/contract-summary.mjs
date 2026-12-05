@@ -1,0 +1,4 @@
+import fs from 'node:fs';
+const o=JSON.parse(fs.readFileSync('frontend-handoff/openapi.json','utf8'));
+function schema(s,depth=0){if(!s)return null;if(s.enum)return s.enum.length>20?`enum(${s.enum.length})`:s.enum;if(s.const)return s.const;if(s.anyOf)return s.anyOf.map(x=>schema(x,depth));if(s.type==='array')return [schema(s.items,depth)];if(s.properties){if(depth>2)return Object.keys(s.properties);return Object.fromEntries(Object.entries(s.properties).map(([k,v])=>[k+(s.required?.includes(k)?'!':''),schema(v,depth+1)]));}return s.type;}
+for(const [p,item]of Object.entries(o.paths))if(process.argv.slice(2).some(x=>p.includes(x)))for(const [m,v]of Object.entries(item))if(v.responses){const r=Object.entries(v.responses).find(([s])=>s.startsWith('2'))?.[1];console.log(m.toUpperCase(),p,JSON.stringify({body:schema(v.requestBody?.content?.['application/json']?.schema),response:schema(r?.content?.['application/json']?.schema)}));}

@@ -22,6 +22,7 @@ import { ReflectCard } from "./reflect-card";
 import { RouteList } from "./route-list";
 import { TomorrowCard } from "./tomorrow-card";
 import { useShutdown, type FinishedSummary } from "./use-shutdown";
+import { RolloverDialog } from "./rollover-dialog";
 
 /*
  * P10 · Daily shutdown. A contextual flow (no nav item), optional and never
@@ -42,6 +43,7 @@ function stepFromParam(value: string | null): Step {
 }
 
 export function ShutdownScreen() {
+  const tRuntime=useTranslations("Personal.runtime");
   const t = useTranslations("Shutdown");
   const format = useTasksFormat();
   const router = useRouter();
@@ -111,6 +113,7 @@ export function ShutdownScreen() {
 
   return (
     <div className="flex flex-col gap-6 pb-6">
+      {session.rolloverIntent ? <RolloverDialog fromDate={session.today} groups={session.rolloverIntent} tasks={session.unfinished} onClose={session.cancelRollover} onComplete={session.finishRollover} /> : null}
       {header}
       <AnimatePresence mode="wait" initial={false}>
         {session.finished ? (
@@ -129,6 +132,8 @@ export function ShutdownScreen() {
             transition={{ duration: 0.5 }}
             className="flex flex-col gap-4"
           >
+            {session.rolloverCommitted ? <p role="status" className="rounded-xl bg-surface p-3 text-sm">{tRuntime("rolloverFinalizationReceipt")}</p> : null}
+            <fieldset disabled={session.rolloverCommitted} className="contents">
             <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
               <div className={cn("flex min-w-0 flex-col gap-4", onStep("route"))}>
                 <OutcomeCard outcome={session.counts} onPlanTomorrow={() => goTo("tomorrow")} />
@@ -164,6 +169,8 @@ export function ShutdownScreen() {
                     days={session.days}
                     today={session.today}
                     work={session.work}
+                    availabilityKnown={session.availabilityKnown}
+                    availabilityWindows={session.availabilityWindows}
                     blocks={session.tomorrowBlocks}
                     pending={session.pending}
                     placements={session.placements}
@@ -182,6 +189,7 @@ export function ShutdownScreen() {
               </div>
             </div>
 
+            </fieldset>
             <div className="flex flex-wrap items-center justify-end gap-3">
               <p className="text-xs text-fg-muted max-lg:hidden">{t("finish.hint")}</p>
               {step !== "reflect" ? (

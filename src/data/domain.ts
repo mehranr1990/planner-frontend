@@ -17,6 +17,7 @@ export type Scope = "personal" | "project" | "team" | "company";
 export type TaskPriority = "urgent" | "high" | "medium" | "low";
 
 export type EnergyLevel = "low" | "medium" | "high";
+export type TaskContext = "DEEP_WORK" | "ADMIN_WORK";
 
 export type TaskStatus = "open" | "done";
 
@@ -31,6 +32,8 @@ export interface Area {
 
 export interface Task {
   id: string;
+  parentTaskId?: string | null;
+  context?: TaskContext | null;
   title: string;
   scope: Scope;
   area?: Area;
@@ -55,6 +58,8 @@ export interface Task {
   subtasks?: { done: number; total: number };
   labels?: string[];
   recurring?: boolean;
+  recurrenceSeriesId?: string;
+  recurrenceOccurrenceId?: string;
   goalId?: string;
   /** Title of the linked goal, resolved by the data layer from `goalId` ("linked goal: Launch Planner v1"). */
   goalTitle?: string;
@@ -95,6 +100,7 @@ export type TaskActivity = { id: string; /** Instant. */ at: string } & (
   | { kind: "scheduled"; time: string }
   | { kind: "subtaskDone"; title: string }
   | { kind: "priority"; priority: TaskPriority }
+  | { kind: "metadata"; fields: ("energy" | "context")[] }
   | { kind: "completed" }
   | { kind: "reopened" }
 );
@@ -117,6 +123,7 @@ export type TaskSort = "smart" | "manual" | "priority" | "duration" | "created";
  * nothing. Fields combine with AND, the values inside one field with OR.
  */
 export interface TaskFilters {
+  workContexts?: TaskContext[];
   areaIds?: string[];
   /** The "Context" filter. */
   scopes?: Scope[];
@@ -134,6 +141,14 @@ export type TimeBlockKind = "task" | "event" | "routine" | "break";
 
 export interface TimeBlock {
   id: string;
+  allDay?: boolean;
+  calendarKind?: "EVENT" | "TIME_BLOCK";
+  calendarResourceId?: string;
+  calendarSchedule?: { kind: "TIMED"; timezone: string; localStart: string; localEnd: string } | { kind: "ALL_DAY"; timezone: string; startDate: string; endDate: string };
+  sourceName?: string;
+  sourceHref?: string;
+  recurrenceKey?: string;
+  exceptionRevision?: number;
   title: string;
   /** Instants with offset. */
   start: string;
@@ -188,6 +203,10 @@ export type InboxDestination = "task" | "event" | "note" | "journal" | "reminder
 
 export interface InboxItem {
   id: string;
+  voiceFileId?: string;
+  origin?: InboxSource | null;
+  destinationId?: string;
+  destinationDay?: string;
   text: string;
   source: InboxSource;
   /** Instant the item was captured. */
@@ -586,7 +605,8 @@ export interface SignalsDay {
   day: string;
   /** Shared 0–10 daily scores. */
   mood: number;
-  energy: number;
+  /** Null when the account did not record an energy value. */
+  energy: number | null;
   focus: number;
 }
 

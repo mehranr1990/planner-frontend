@@ -2,7 +2,7 @@
 
 import { Lock, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,6 +14,7 @@ import { resolveJournalDay } from "./domain/journal";
 import { JournalComposer } from "./journal-composer";
 import { JournalRecent } from "./journal-recent";
 import { JournalTrend } from "./journal-trend";
+import { JournalRecords } from "./journal-records";
 
 /*
  * P14 · Journal (/personal/journal/:date?). Writing first: the composer takes
@@ -76,6 +77,7 @@ export function JournalScreen({ date }: { date: string | null }) {
           <div className="flex min-w-0 flex-col gap-5">
             <JournalTrend day={day} />
             <JournalRecent day={day} today={today} searchRef={searchRef} />
+            <Suspense fallback={null}><JournalRecords day={day}/></Suspense>
           </div>
         </div>
       )}

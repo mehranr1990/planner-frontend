@@ -1,0 +1,60 @@
+{
+  "browser": "Chrome, direct interactive DOM/network inspection",
+  "timezone": "Asia/Tehran",
+  "requests": [],
+  "observations": [
+    {
+      "diagnostic": "Public maintenance read while designated accounts denied",
+      "status": 200,
+      "body": {
+        "available": true,
+        "source": "DATABASE",
+        "generation": "34",
+        "observedAt": "2026-12-01T12:59:24.827Z",
+        "items": []
+      }
+    },
+    {
+      "diagnostic": "Readiness probes to distinguish platform admission from email verification",
+      "results": [
+        {
+          "path": "/api/v1/health/ready",
+          "status": 404,
+          "requestId": "9315b498-8dd7-470e-a40a-9b810a15bfa0",
+          "body": {
+            "error": {
+              "code": "NOT_FOUND",
+              "message": "Resource not found",
+              "requestId": "9315b498-8dd7-470e-a40a-9b810a15bfa0"
+            }
+          }
+        },
+        {
+          "path": "/api/v1/health/live",
+          "status": 404,
+          "requestId": "c237662e-4f13-4fa6-bab4-66ff35ca5a43",
+          "body": {
+            "error": {
+              "code": "NOT_FOUND",
+              "message": "Resource not found",
+              "requestId": "c237662e-4f13-4fa6-bab4-66ff35ca5a43"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "findings": {
+    "ownerReportsAdminActiveAndPreviouslyVerified": true,
+    "adminCurrentReferenceActiveRequiresEmailVerified": true,
+    "adminVerificationUpdatesSameUserBoolean": true,
+    "adminVerificationRevokesSessionsButDoesNotRevokeVerification": true,
+    "clientGeneric403DoesNotAttestUnverified": true,
+    "otherAdmissionGates": [
+      "Personal Space missing or accessClosedAt",
+      "PrivacyGate restore quarantine",
+      "effective account suspension"
+    ],
+    "liveRootCause": "not established without matching current Admin record and operational diagnostic evidence"
+  }
+}

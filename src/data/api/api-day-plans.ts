@@ -95,17 +95,19 @@ export function createDayPlans(client: ApiClient): DayPlans {
   const hasItem = (plan: ApiDay | null, taskId: string) => !!plan?.items.some((item) => item.taskId === taskId);
 
   async function select(date: string, taskId: string, taskRevision: number, plannedMinutes: number | null) {
+    const minutes = plannedMinutes === null ? null : Math.min(plannedMinutes, 1440);
+    const matches = (plan: ApiDay | null) => plan?.items.some(item => item.taskId === taskId && item.selectedTaskRevision === taskRevision && item.plannedMinutes === minutes);
     const day = await ensure(date);
-    if (hasItem(day.plan, taskId)) return day.plan;
+    if (matches(day.plan)) return day.plan;
     return write(
       date,
       (etag, plan) =>
-        hasItem(plan, taskId)
+        matches(plan)
           ? Promise.resolve({ data: plan, etag: etag as string | undefined })
           : client.request("put", "/api/v1/planning/days/{date}/items/{taskId}", {
               path: { date, taskId },
               header: { "If-Match": etag },
-              body: { taskRevision, plannedMinutes: plannedMinutes === null ? null : Math.min(plannedMinutes, 1440) },
+              body: { taskRevision, plannedMinutes: minutes },
             }),
       (data) => data as ApiDay,
     );
@@ -149,16 +151,22 @@ export function createDayPlans(client: ApiClient): DayPlans {
         );
         return;
       }
-      const target = await current(to, true);
+      // Editing/completing a selected Task makes its selection STALE. Refresh that
+      // reference before moving; a fresh Task revision alone does not clear STALE.
+      const selected = source.plan!.items.find(item => item.taskId === taskId)!;
+      if (selected.selectedTaskRevision !== taskRevision) await select(from, taskId, taskRevision, selected.plannedMinutes);
       await write(
         from,
-        (etag) =>
-          client.request("post", "/api/v1/planning/days/{date}/items/{taskId}/move", {
+        async (etag) => {
+          // Both plans have independent revisions. Re-read the destination on retry.
+          const target = await current(to, true);
+          return client.request("post", "/api/v1/planning/days/{date}/items/{taskId}/move", {
             path: { date: from, taskId },
             header: { "If-Match": etag },
             // targetRevision 0 = no Day yet on the target date (created by the move).
             body: { targetDate: to, targetRevision: target.plan?.revision ?? 0, taskRevision },
-          }),
+          });
+        },
         (data) => (data as { source: ApiDay }).source,
       );
       cache.delete(to);

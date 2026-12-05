@@ -439,6 +439,10 @@ describe("mobile chrome", () => {
       "/personal/insights",
       "/personal/inbox",
       "/personal/brain-dump",
+      "/personal/notes",
+      "/personal/planning",
+      "/personal/work",
+      "/personal/support",
       "/personal/settings",
     ]);
     expect(await within(grid).findByRole("link", { name: "Inbox, 6 to triage" })).toBeInTheDocument();
@@ -467,7 +471,7 @@ describe("mobile chrome", () => {
     const grid = within(sheet).getByRole("list", { name: "Modules" });
     expect(within(grid).queryByRole("link", { name: "Finance" })).not.toBeInTheDocument();
     expect(within(grid).queryByRole("link", { name: "Brain Dump" })).not.toBeInTheDocument();
-    expect(within(grid).getAllByRole("link")).toHaveLength(6);
+    expect(within(grid).getAllByRole("link")).toHaveLength(10);
   });
 
   it("Projects More lists every project module not in the bar, no Assistant (SH01)", async () => {

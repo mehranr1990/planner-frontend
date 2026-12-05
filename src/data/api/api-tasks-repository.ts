@@ -119,7 +119,9 @@ export function toDomainTask(entry: Entry): Task {
     title: server.title,
     scope: "personal",
     priority: PRIORITY_FROM_API[server.priority],
-    energy: null,
+    energy: server.energy ? ({ LOW: "low", MEDIUM: "medium", HIGH: "high" } as const)[server.energy] : null,
+    context: server.context ?? null,
+    parentTaskId: server.parentTaskId ?? null,
     durationMinutes: entry.duration?.minutes ?? null,
     date,
     time: planned && planned.day === date ? planned.time : null,
@@ -150,7 +152,6 @@ function invalid(message: string): never {
 /** Live API gaps: refuse instead of pretending to save (see task-capabilities.ts). */
 function assertSupported(input: Pick<TaskPatch, "energy" | "area" | "project" | "scope" | "goalId">) {
   const unsupported =
-    input.energy != null ||
     input.area != null ||
     input.project != null ||
     (input.scope !== undefined && input.scope !== "personal") ||
@@ -199,6 +200,7 @@ export type ApiTasksRepository = TasksRepository & {
   peek(id: string): Task | undefined;
   /** Server revision of a loaded task (for references such as Day plan items). */
   revisionOf(id: string): number;
+  updateScheduleAtRevision(id:string,patch:Pick<TaskPatch,"date"|"time">,revision:number):Promise<Task>;
 };
 
 export function createApiTasksRepository(client: ApiClient, options: ApiTasksRepositoryOptions): ApiTasksRepository {
@@ -213,7 +215,7 @@ export function createApiTasksRepository(client: ApiClient, options: ApiTasksRep
   const aliasOf = new Map<string, string>();
   const resolve = (id: string) => aliasOf.get(id) ?? id;
 
-  const domain = (id: string) => toDomainTask(entries.get(id)!);
+  const domain = (id: string) => { const task=toDomainTask(entries.get(id)!);const occurrence=occurrenceOf.get(id);return occurrence?{...task,recurrenceSeriesId:occurrence.seriesId,recurrenceOccurrenceId:occurrence.id}:task; };
 
   /** Active = not retired and repeating after this occurrence (endDate is inclusive). */
   const repeatsAfter = (occurrence: ApiOccurrence) => {
@@ -505,6 +507,8 @@ export function createApiTasksRepository(client: ApiClient, options: ApiTasksRep
     const out: TaskActivity[] = [];
     for (const row of rows) {
       const base = { id: row.id, at: row.createdAt };
+      const metadata = row.fields.filter((field): field is "energy" | "context" => field === "energy" || field === "context");
+      if (metadata.length) out.push({ ...base, id: `${row.id}:metadata`, kind: "metadata", fields: metadata });
       if (row.kind === "CREATED") out.push({ ...base, kind: "created", source: "manual" });
       else if (row.kind === "COMPLETED") out.push({ ...base, kind: "completed" });
       else if (row.kind === "REOPENED") out.push({ ...base, kind: "reopened" });
@@ -740,6 +744,8 @@ export function createApiTasksRepository(client: ApiClient, options: ApiTasksRep
     if (patch.title !== undefined && !patch.title.trim()) invalid("Empty title");
     checkDuration(patch.durationMinutes);
     const body: ApiTaskPatch = {};
+    if (patch.energy !== undefined) body.energy = patch.energy === null ? null : ({ low: "LOW", medium: "MEDIUM", high: "HIGH" } as const)[patch.energy];
+    if (patch.context !== undefined) body.context = patch.context;
     if (patch.title !== undefined && patch.title.trim() !== current.title) body.title = patch.title.trim();
     if (patch.priority !== undefined) body.priority = patch.priority ? PRIORITY_TO_API[patch.priority] : "NONE";
     if (patch.description !== undefined) {
@@ -774,7 +780,10 @@ export function createApiTasksRepository(client: ApiClient, options: ApiTasksRep
         failedBefore.push("plan");
       }
     }
-    await patchServer(id, body);
+    if (patch.energy !== undefined || patch.context !== undefined) {
+      const result = await client.request("patch", "/api/v1/tasks/{id}", { path: { id }, header: { "If-Match": await etagOf(id) }, body });
+      remember(result.data, result.etag);
+    } else await patchServer(id, body);
 
     let shown = id;
     const wantsRepeat = patch.recurring !== undefined && patch.recurring !== !!entries.get(id)?.recurring;
@@ -841,6 +850,8 @@ export function createApiTasksRepository(client: ApiClient, options: ApiTasksRep
       checkDuration(input.durationMinutes);
       const body: RequestBody<"/api/v1/tasks", "post"> = {
         title,
+        ...(input.energy !== undefined ? { energy: input.energy === null ? null : ({ low: "LOW", medium: "MEDIUM", high: "HIGH" } as const)[input.energy] } : {}),
+        ...(input.context !== undefined ? { context: input.context } : {}),
         priority: input.priority ? PRIORITY_TO_API[input.priority] : "NONE",
         ...scheduleFields(input.date, input.deadline),
       };
@@ -871,6 +882,16 @@ export function createApiTasksRepository(client: ApiClient, options: ApiTasksRep
     },
     async update(requested, patch) {
       return domain(await applyPatch(resolve(requested), patch));
+    },
+    async updateScheduleAtRevision(requested,patch,revision){
+      const id=resolve(requested);
+      const fresh=await client.request("get","/api/v1/tasks/{id}",{path:{id}});
+      remember(fresh.data,fresh.etag);
+      if(fresh.data.revision!==revision)throw new RepositoryError("conflict","Task changed after rollover confirmation");
+      const body=serverPatchFor(domain(id),patch);
+      const unchanged=Object.entries(body).every(([key,value])=>JSON.stringify(fresh.data[key as keyof typeof fresh.data])===JSON.stringify(value));
+      if(!unchanged){const result=await client.request("patch","/api/v1/tasks/{id}",{path:{id},header:{"If-Match":revisionTag(revision)},body});remember(result.data,result.etag);}
+      return domain(id);
     },
     async setDone(requested, done) {
       const id = resolve(requested);

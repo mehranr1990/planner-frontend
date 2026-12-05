@@ -1,0 +1,28 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/sign-up/email",
+    "status": 200,
+    "requestId": "df294f65-d2f9-4821-bb3c-ff9d5b132e26",
+    "cookieAttributes": []
+  },
+  {
+    "identity": "client-1",
+    "registrationAccepted": true,
+    "userId": "d344c479-cb42-423b-83aa-fe1c88b95169",
+    "emailVerified": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/sign-up/email",
+    "status": 200,
+    "requestId": "bfb64b5f-4e7e-4a1d-a0df-2ed1fec97e5c",
+    "cookieAttributes": []
+  },
+  {
+    "identity": "client-2",
+    "registrationAccepted": true,
+    "userId": "70c7182a-9234-487f-9f62-de065e7317df",
+    "emailVerified": false
+  }
+]

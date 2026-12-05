@@ -16,7 +16,11 @@ import {
   useRestoreInbox,
   useRevertJournal,
   useSnoozeInbox,
+  useAtomicConvertInbox,
+  useUpdateTask,
 } from "@/data/queries";
+import { useRepositories } from "@/data/provider";
+import { useQueryClient } from "@tanstack/react-query";
 import { usePlannerSettings } from "@/features/planner-settings/use-planner-settings";
 import { dayLabel } from "@/features/tasks/create/parsed-chips";
 import { useTasksFormat } from "@/features/tasks/ui/use-tasks-format";
@@ -26,13 +30,12 @@ import { usePlannerNow } from "@/features/my-day/my-day-context";
 import { suggestFor, type InboxTarget, type ProcessOutcome } from "./domain/inbox";
 
 /*
- * Every Inbox decision, each with an Undo toast. Task: created through the
- * Tasks seam (quick-parse date, time, duration, priority; "from Inbox" in
- * Activity), then the item is marked processed. Journal: the text is
- * appended to today's entry (P14), Undo restores the entry as it was. Event /
- * Note / Reminder have no data model yet: the item is marked processed with
- * its destination (kept for that module) and the toast says so. Brain Dump:
- * the text is appended to today's page (P08), Undo takes the line off again.
+ * Live Task/Note use immutable atomic server triage, with no impossible Undo.
+ * Task duration is a separate metadata write with explicit partial feedback.
+ * Demo mode retains its reversible create-and-process flow. Journal and Brain
+ * Dump still append through their existing seams; their persistent capture
+ * linkage and conversion Undo require a separate contract decision. Unsupported
+ * live Event/Reminder destinations are refused before changing the capture.
  */
 
 export interface InboxActions {
@@ -47,17 +50,23 @@ export function useInboxActions({
   today,
   onOutcome,
   onUndo,
+  onCompose,
 }: {
   today: string;
   /** Records a decision (the processing summary). */
   onOutcome?: (ids: readonly string[], outcome: ProcessOutcome) => void;
   /** Forgets one after Undo. */
   onUndo?: (ids: readonly string[]) => void;
+  onCompose?: (items: readonly InboxItem[], target: InboxTarget) => void;
 }): InboxActions {
   const t = useTranslations("Inbox");
   const format = useTasksFormat();
   const { planning } = usePlannerSettings();
   const createTask = useCreateTask();
+  const { inbox } = useRepositories();
+  const convert = useAtomicConvertInbox();
+  const updateTask = useUpdateTask();
+  const queryClient = useQueryClient();
   const removeTasks = useRemoveTasks();
   const processItem = useProcessInbox();
   const snoozeItems = useSnoozeInbox();
@@ -101,6 +110,27 @@ export function useInboxActions({
         if (items.length === 0) return;
         const ids = items.map((item) => item.id);
         try {
+          if (inbox.convert && target !== "task" && target !== "note") {
+            if (!onCompose) throw new Error("Destination details required");
+            onCompose(items, target);
+            return;
+          }
+          if (inbox.atomicConvert && (target === "task" || target === "note")) {
+            let metadataFailed = false;
+            for (const item of items) {
+              const { parsed } = suggestFor(item, today);
+              const result = await convert.mutateAsync({ id: item.id, to: target, sourceText: item.text, title: target === "task" ? parsed.title || item.text : item.text.split("\n")[0]!, date: parsed.date ?? today, time: parsed.time ?? null, priority: parsed.priority ?? null });
+              if (target === "task" && result.taskId) {
+                try { await updateTask.mutateAsync({ id: result.taskId, patch: { durationMinutes: parsed.durationMinutes ?? planning.defaultDurationMinutes } }); }
+                catch { metadataFailed = true; }
+              }
+              onOutcome?.([item.id], target);
+            }
+            await Promise.all([["tasks"], ["personal-notes"], ["personal-content-search"]].map(queryKey => queryClient.invalidateQueries({ queryKey })));
+            // The approved server conversion is immutable. Never offer an Undo that deletes a target then fails to restore its source.
+            toast({ tone: metadataFailed ? "danger" : "neutral", title: metadataFailed ? t("toast.convertedMetadataFailed") : t("toast.sentTo", { target: t(`target.${target}`) }) });
+            return;
+          }
           if (target === "task") {
             const created: string[] = [];
             let last: { date: string; durationMinutes: number | null } | null = null;
@@ -215,6 +245,6 @@ export function useInboxActions({
         }
       },
     }),
-    [today, instant, planning.defaultDurationMinutes, createTask, processItem, addLine, removeLines, appendJournal, revertJournal, snoozeItems, archiveItems, dropItem, restoreItems, removeTasks, onOutcome, t, format, count, undoable, whenText, failed],
+    [today, instant, planning.defaultDurationMinutes, createTask, processItem, addLine, removeLines, appendJournal, revertJournal, snoozeItems, archiveItems, dropItem, restoreItems, removeTasks, onOutcome, onCompose, t, format, count, undoable, whenText, failed, inbox, convert, updateTask, queryClient],
   );
 }

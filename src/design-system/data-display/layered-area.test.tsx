@@ -8,6 +8,17 @@ const SERIES = [
 ];
 
 describe("LayeredArea", () => {
+  it("leaves gaps for missing samples without showing zero or joining across them", () => {
+    const geometry = layeredPaths([4, null, 8], { height: 260 });
+    expect(geometry.points).toHaveLength(2);
+    expect(geometry.line.match(/M/g)).toHaveLength(2);
+    expect(layeredPaths([null, null], { height: 260 }).line).toBe("");
+    const { container } = render(<LayeredArea label="Signals" series={[{ id: "energy", label: "Energy", color: "green", values: [4, null, 8] }]} pointLabels={["Mon", "Tue", "Wed"]} defaultSelected={1} />);
+    expect(screen.getByRole("img")).toHaveAccessibleName("Signals. Tue: Energy —");
+    expect(container.querySelectorAll("circle")).toHaveLength(0);
+    expect(container.querySelector('[data-slot="tooltip"]')).toHaveTextContent("Energy—");
+  });
+
   it("maps 0–10 onto the shared scale, closes the area at the baseline and mirrors x for RTL", () => {
     const ltr = layeredScales(3, { height: 260 });
     const rtl = layeredScales(3, { height: 260, direction: "rtl" });

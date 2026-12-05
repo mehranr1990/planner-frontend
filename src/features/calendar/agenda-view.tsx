@@ -39,7 +39,7 @@ export function AgendaView({ days, data }: { days: readonly string[]; data: Cale
         <h2 id={headingId} className="text-[1.1875rem] font-semibold [&:lang(fa)]:font-bold">
           {t("title.agenda", { count: format.number(AGENDA_DAYS) })}
         </h2>
-        <LayerChips counts={data.counts} />
+        <LayerChips counts={data.counts} externalUnknown={!!data.externalError || data.externalPending || data.externalHasMore} />
       </div>
       <AgendaList
         days={days}
@@ -107,8 +107,7 @@ function AgendaRow({ block }: { block: DayBlock }) {
   return (
     <li className="group relative flex items-center gap-3 rounded-[16px] bg-raised/60 px-3 py-2 hover:bg-raised">
       <ClockText className="flex w-12 shrink-0 flex-col text-xs leading-4 font-bold">
-        <span>{format.clock(block.startMinutes)}</span>
-        <span className="font-semibold text-fg-muted">{format.clock(block.endMinutes)}</span>
+        {block.allDay ? <span>{t("allDay")}</span> : <><span>{format.clock(block.startMinutes)}</span><span className="font-semibold text-fg-muted">{format.clock(block.endMinutes)}</span></>}
       </ClockText>
       <span aria-hidden className={cn("w-1 self-stretch rounded-full", style.dot)} />
       <button
@@ -127,7 +126,7 @@ function AgendaRow({ block }: { block: DayBlock }) {
           checked={block.done}
           disabled={block.done}
           aria-label={t("agenda.markDone", { title: block.title })}
-          onCheckedChange={() => void markDone({ id: block.id, title: block.title })}
+          onCheckedChange={() => void markDone({ id: block.id, title: block.title, taskId:block.taskId })}
           className="relative z-10 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 data-[state=checked]:opacity-100 max-lg:opacity-100"
         />
       ) : null}

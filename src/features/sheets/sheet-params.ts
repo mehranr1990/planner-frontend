@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback } from "react";
+import { stagePrivateDraft } from "@/features/personal-runtime/private-drafts";
 
 /*
  * The global sheet contract (P00PersonalIA Routes · P18): any Personal route
@@ -41,6 +42,7 @@ export const sheetScopedParams: Partial<Record<SheetId, readonly string[]>> = {
  */
 export function sheetHref(pathname: string, search: string, id: SheetId | null, drop: readonly string[] = []): string {
   const params = new URLSearchParams(search);
+  params.delete("text");params.delete("title");
   for (const key of drop) params.delete(key);
   if (id) params.set(SHEET_PARAM, id);
   else params.delete(SHEET_PARAM);
@@ -90,9 +92,10 @@ export function useOpenSheet(): (id: SheetId, extra?: Readonly<Record<string, st
   const pathname = usePathname();
   return useCallback(
     (id: SheetId, extra?: Readonly<Record<string, string>>) => {
+      stagePrivateDraft(`sheet:${id}`,{text:extra?.text,title:extra?.title});
       // Sheet-scoped parameters (e.g. ?goal= for editing) ride along with the sheet.
       const search = new URLSearchParams(window.location.search);
-      for (const [key, value] of Object.entries(extra ?? {})) search.set(key, value);
+      for (const [key, value] of Object.entries(extra ?? {})) if(key!=="text"&&key!=="title")search.set(key, value);
       const href = sheetHref(pathname, search.toString(), id);
       rememberOpened(href);
       router.push(href, { scroll: false });

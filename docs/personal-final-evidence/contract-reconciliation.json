@@ -1,0 +1,242 @@
+{
+  "tracked": 364,
+  "changed": [
+    {
+      "method": "POST",
+      "path": "/api/v1/tasks",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/tasks",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/tasks/{id}",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/tasks/{id}",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/tasks/{id}",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/tasks/{id}/complete",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/tasks/{id}/reopen",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/tasks/{id}/restore",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/tasks/{id}/subtasks",
+      "previousClassification": "BLOCKED"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/tasks/{id}/subtasks",
+      "previousClassification": "BLOCKED"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/tasks/{id}/checklist-items",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/tasks/{id}/checklist-items/{itemId}",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/tasks/{id}/checklist-items/{itemId}",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/tasks/{id}/labels/{labelId}",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/tasks/{id}/labels/{labelId}",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/tasks/{id}/attachments/{fileId}",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/tasks/{id}/attachments/{fileId}",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/tasks/{id}/history",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/task-templates",
+      "previousClassification": "BLOCKED"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/task-templates",
+      "previousClassification": "BLOCKED"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/task-templates/{id}",
+      "previousClassification": "BLOCKED"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/task-templates/{id}",
+      "previousClassification": "BLOCKED"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/task-templates/{id}/apply",
+      "previousClassification": "BLOCKED"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/saved-task-filters/{id}/tasks",
+      "previousClassification": "BLOCKED"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/tasks/bulk",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/habits/{id}/entries",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/habits/{id}/entries",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/habits/{id}/entries/{entryId}",
+      "previousClassification": "BLOCKED"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/habits/{id}/entries/{entryId}",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/habits/{id}/entries/{entryId}/history",
+      "previousClassification": "BLOCKED"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/goals",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/goals/{id}",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/goals/{id}",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/goals/{id}/milestones/{childId}",
+      "previousClassification": "BLOCKED"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/goals/{id}/metrics/{childId}",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/goals/{id}/links/tasks/{childId}",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/goals/{id}/links/habits/{childId}",
+      "previousClassification": "BLOCKED"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/capture",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/capture",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/capture/{id}",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/capture/{id}",
+      "previousClassification": "FRONTEND LIVE VERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/capture/{id}/triage",
+      "previousClassification": "BLOCKED"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/search/personal",
+      "previousClassification": "BLOCKED"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sync/pull",
+      "previousClassification": "INTENTIONALLY UNSUPPORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sync/push",
+      "previousClassification": "INTENTIONALLY UNSUPPORTED"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/goals/{id}/target-history",
+      "previousClassification": "NOT PREVIOUSLY LIVE VERIFIED"
+    }
+  ],
+  "historicallyFrontendLive": 180,
+  "unchangedHistoricallyFrontendLive": 150
+}

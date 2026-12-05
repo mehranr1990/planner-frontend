@@ -65,7 +65,7 @@ export function ForgotPasswordScreen() {
   return (
     <AuthPage title={t("forgot.title")} subtitle={t("forgot.subtitle")}>
       {problem ? <ProblemNotice problem={problem} /> : null}
-      <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+      <form method="post" noValidate onSubmit={submit} className="flex flex-col gap-4">
         <AuthTextField
           name="email"
           type="email"
@@ -151,7 +151,7 @@ export function ResetPasswordScreen({ token: initialToken, error }: { token?: st
   return (
     <AuthPage title={t("reset.title")} subtitle={t("reset.subtitle")}>
       {problem ? <ProblemNotice problem={problem} /> : null}
-      <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+      <form method="post" noValidate onSubmit={submit} className="flex flex-col gap-4">
         <AuthTextField
           name="new-password"
           type="password"
@@ -213,7 +213,7 @@ export function VerifyEmailScreen({ error }: { error?: string }) {
         {resend === "sent" ? (
           <AuthNotice tone="success">{t("verify.resent")}</AuthNotice>
         ) : (
-          <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+          <form method="post" noValidate onSubmit={submit} className="flex flex-col gap-4">
             <AuthTextField
               name="email"
               type="email"
@@ -310,6 +310,7 @@ export function CancelDeletionScreen() {
       {problem ? <ProblemNotice problem={problem} /> : null}
       {status ? <AuthNotice tone="info">{t("status", { state: tState(status) })}</AuthNotice> : null}
       <form
+        method="post"
         noValidate
         onSubmit={(event: FormEvent) => {
           event.preventDefault();

@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { PillGroup } from "@/components/ui/pills";
 import { useSetTaskDone, useTask } from "@/data/queries";
+import { useConfirmTaskCompletion } from "@/features/tasks/use-confirm-task-completion";
 import { usePlannerSettings } from "@/features/planner-settings/use-planner-settings";
 import type { PlannerSettings } from "@/features/planner-settings/planner-settings";
 import { useIsClient } from "@/hooks/use-is-client";
@@ -26,6 +27,7 @@ import { focusStore, useFocusTimer, type FocusClock } from "./focus-store";
 import { FocusTimerCard } from "./focus-timer-card";
 import { useFocusFormat } from "./use-focus-format";
 import { useFocusSync } from "./use-focus-sync";
+import { FocusRecords } from "./focus-records";
 
 /*
  * Focus (P09), full-screen in the (focus) route group: the shell retreats to
@@ -66,6 +68,7 @@ export function FocusScreen({ clock = systemClock }: { clock?: FocusClock }) {
   const { session, now } = useFocusTimer(clock);
   const task = useTask(session?.taskId ?? null);
   const setDone = useSetTaskDone();
+  const confirmCompletion=useConfirmTaskCompletion();
   const format = useFocusFormat();
   const announcement = useAnnouncement(session);
   useFocusSync(session);
@@ -87,9 +90,9 @@ export function FocusScreen({ clock = systemClock }: { clock?: FocusClock }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paramTask]);
 
-  const finishTask = () => {
+  const finishTask = async () => {
     const taskId = session?.taskId;
-    if (taskId) setDone.mutate({ id: taskId, done: true });
+    if (taskId) {if(!await confirmCompletion(taskId))return;setDone.mutate({ id: taskId, done: true });}
     act(timer.complete);
   };
 
@@ -171,7 +174,7 @@ export function FocusScreen({ clock = systemClock }: { clock?: FocusClock }) {
           session={session}
           task={task.data ?? undefined}
           marking={setDone.isPending}
-          onMarkDone={() => session.taskId && setDone.mutate({ id: session.taskId, done: true })}
+          onMarkDone={async () => {if(session.taskId&&await confirmCompletion(session.taskId))setDone.mutate({ id: session.taskId, done: true });}}
           onAnotherRound={() => {
             start(session.taskId);
             router.replace(focusRouteFor(session.taskId));
@@ -186,6 +189,7 @@ export function FocusScreen({ clock = systemClock }: { clock?: FocusClock }) {
           }}
         />
       )}
+      <FocusRecords />
     </main>
   );
 }

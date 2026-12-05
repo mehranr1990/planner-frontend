@@ -32,6 +32,7 @@ import type {
   WeeklyReview,
 } from "./domain";
 import { useRepositories } from "./provider";
+import { RepositoryError } from "./repositories";
 import { blockKeys, brainDumpKeys, financeKeys, goalKeys, inboxKeys, moduleKeys, planKeys, reviewKeys, taskKeys } from "./query-keys";
 import type {
   GoalInput,
@@ -171,11 +172,11 @@ function combineBlocks(results: UseQueryResult<TimeBlock[], Error>[]): BlocksFor
 }
 
 /** Several days' blocks (Calendar week, month, agenda), sharing useBlocks' per-day cache entries. */
-export function useBlocksForDays(days: readonly string[]): BlocksForDays {
+export function useBlocksForDays(days: readonly string[], calendar = false): BlocksForDays {
   const { blocks } = useRepositories();
   const hydrated = useIsClient();
   const result = useQueries({
-    queries: days.map((day) => ({ queryKey: blockKeys.day(day), queryFn: () => blocks.listForDay(day) })),
+    queries: days.map((day) => ({ queryKey: calendar && blocks.listCalendarForDay ? [...blockKeys.all, "calendar", day] : blockKeys.day(day), queryFn: () => calendar && blocks.listCalendarForDay ? blocks.listCalendarForDay(day) : blocks.listForDay(day) })),
     combine: combineBlocks,
   });
   return hydrated ? result : { ...result, data: [], isPending: true, isError: false };
@@ -738,7 +739,7 @@ export function useInsightPattern<Id extends InsightPatternId>(id: Id, day: stri
 export function useInboxItems(state: InboxState) {
   const { inbox } = useRepositories();
   const hydrated = useIsClient();
-  return afterHydration(useQuery({ queryKey: inboxKeys.list(state), queryFn: () => inbox.list(state) }), hydrated);
+  return afterHydration(useQuery({ queryKey: inboxKeys.list(state), queryFn: () => inbox.list(state), refetchInterval: state === "snoozed" || state === "untriaged" ? 30_000 : false, refetchOnWindowFocus: true }), hydrated);
 }
 
 /**
@@ -763,6 +764,10 @@ export const useProcessInbox = () =>
   useInboxMutation((inbox, { id, ...outcome }: { id: string; to: NonNullable<InboxItem["processedTo"]>; taskId?: string }) =>
     inbox.process(id, outcome),
   );
+export const useAtomicConvertInbox = () => useInboxMutation((inbox, { id, ...input }: { id: string; to: "task" | "note"; title: string; sourceText?: string; date?: string | null; time?: string | null; priority?: Task["priority"] }) => {
+  if (!inbox.atomicConvert) throw new RepositoryError("unsupported", "Atomic conversion is unavailable");
+  return inbox.atomicConvert(id, input);
+});
 export const useDropInbox = () => useInboxMutation((inbox, { id }: { id: string }) => inbox.drop(id));
 export const useRestoreInbox = () => useInboxMutation((inbox, { ids }: { ids: readonly string[] }) => inbox.restore(ids));
 

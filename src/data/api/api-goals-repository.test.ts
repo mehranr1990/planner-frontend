@@ -190,7 +190,7 @@ describe("goals adapter", () => {
     await t.goals.create({ title: "Someday" });
     expect(t.calls.find((call) => call.method === "POST")!.body).toMatchObject({ horizon: "LONG_TERM", targetDate: null, lifeAreaId: null });
     const before = t.calls.length;
-    await expect(t.goals.create({ title: "X", target: "Run 10k" })).rejects.toMatchObject({ code: "unsupported" });
+    await expect(t.goals.create({ title: "X", target: "x".repeat(2001) })).rejects.toMatchObject({ code: "invalid" });
     await expect(t.goals.create({ title: " " })).rejects.toMatchObject({ code: "invalid" });
     await expect(t.goals.create({ title: "X", measure: { current: 0, target: 0, unit: "km" } })).rejects.toMatchObject({ code: "invalid" });
     expect(t.calls.length).toBe(before);
@@ -237,7 +237,10 @@ describe("goals adapter", () => {
     expect(goal.area).toBeUndefined();
     expect(t.writes().slice(4)).toEqual(["PATCH /goals/ga", expect.stringMatching(/^DELETE \/goals\/ga\/metrics\//)]);
     expect(t.fakeGoals.get("ga")!.metrics.length).toBe(0);
-    await expect(t.goals.update("ga", { target: "text" })).rejects.toMatchObject({ code: "unsupported" });
+    expect((await t.goals.update("ga", { target: "text" })).target).toBe("text");
+    expect(t.fakeGoals.get("ga")!.dto.targetText).toBe("text");
+    expect((await t.goals.update("ga", { target: null })).target).toBeUndefined();
+    expect(t.fakeGoals.get("ga")!.dto.targetText).toBeNull();
   });
 
   it("maps the lifecycle and unknown goals", async () => {

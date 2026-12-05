@@ -62,6 +62,7 @@ export function FiltersPanel({ withViewOptions = false }: { withViewOptions?: bo
     <div className="flex flex-col gap-4">
       <Section title={text.kind("area")}>{chips("area", (areas ?? []).map((area) => area.id))}</Section>
       <Section title={text.kind("context")}>{chips("context", SCOPES)}</Section>
+      <Section title={text.kind("workContext")}>{chips("workContext", ["DEEP_WORK", "ADMIN_WORK"])}</Section>
       <Section title={text.kind("priority")}>{chips("priority", PRIORITIES)}</Section>
       <Section title={text.kind("energy")}>{chips("energy", ENERGIES)}</Section>
       <Section title={text.kind("labels")}>

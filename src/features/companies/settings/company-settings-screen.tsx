@@ -623,7 +623,7 @@ function Lifecycle({ settings }: { settings: CompanySettings }) {
         ) : eligible.length === 0 ? (
           <InlineAlert tone="warning" title={t("noEligible")} />
         ) : (
-          <form
+          <form method="post"
             className="flex flex-col gap-3"
             onSubmit={(event) => {
               event.preventDefault();
@@ -693,7 +693,7 @@ function Lifecycle({ settings }: { settings: CompanySettings }) {
       {deleting ? (
         <Dialog open onOpenChange={(open) => (open ? undefined : setDeleting(false))}>
           <DialogContent title={t("deleteTitle", { company: company.name })} description={settings.retentionYears === null ? t("deleteNoteNoPolicy") : t("deleteNote", { years: settings.retentionYears })}>
-            <form
+            <form method="post"
               className="flex flex-col gap-4"
               onSubmit={(event) => {
                 event.preventDefault();

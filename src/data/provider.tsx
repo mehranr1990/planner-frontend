@@ -5,6 +5,7 @@ import { getApiClient, isLiveApi } from "@/api/runtime";
 import { createApiBillsRepository, createApiFinanceReportsRepository } from "./api/api-bills-repository";
 import { createApiBlocksRepository } from "./api/api-blocks-repository";
 import { createApiInvitationFeed } from "./api/api-invitation-feed";
+import { createApiPersonalGapServices } from "./api/api-personal-gap-services";
 import { createApiNotificationsRepository } from "./api/api-notifications-repository";
 import { createApiRemindersRepository } from "./api/api-reminders-repository";
 import { createApiRoutinesRepository } from "./api/api-routines-repository";
@@ -56,6 +57,8 @@ export function createRepositories(): Repositories {
     // Teams: same rule; the mock Teams adapters are never served in live mode.
     ...createApiTeamRepositories(client),
     tasks: withGoalLinks(withBlockFollow(tasks, blocks.followTask), goals),
+    personalGap: createApiPersonalGapServices(client),
+    invalidatePlanning: () => dayPlans.invalidate(),
     blocks,
     plan: createApiPlanRepository(dayPlans, tasks, createApiFocus(client)),
     habits: createApiHabitsRepository(client, { today: getPlannerToday }),

@@ -1,17 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { draftFromParams, safeReturnPath, splitLabels, suggestedStarts, taskCreateHref } from "./create-draft";
+import { readPrivateDraft,clearPrivateDrafts } from "@/features/personal-runtime/private-drafts";
 
 const DEFAULTS = { durationMinutes: 30, energy: "medium" } as const;
 
 describe("task create draft", () => {
-  it("round-trips a Quick Add draft through the URL", () => {
+  it("hands off private text in memory and keeps scheduling values in the URL", () => {
     const href = taskCreateHref(
       { title: "Call mom", date: "2026-10-14", time: "18:00", durationMinutes: 15, priority: "high", areaId: "a1" },
       "/personal/my-day",
     );
     const params = new URL(href, "http://x").searchParams;
     expect(draftFromParams(params, DEFAULTS)).toEqual({
-      title: "Call mom",
+      title: "",
       scope: "personal",
       date: "2026-10-14",
       time: "18:00",
@@ -21,6 +22,10 @@ describe("task create draft", () => {
       areaId: "a1",
     });
     expect(params.get("from")).toBe("/personal/my-day");
+    expect(params.has("title")).toBe(false);
+    expect(href).not.toContain("mom");
+    expect(readPrivateDraft("task-create")?.data.taskDraft?.title).toBe("Call mom");
+    clearPrivateDrafts();
   });
 
   it("drops invalid values and falls back to the planner defaults", () => {

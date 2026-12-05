@@ -12,6 +12,14 @@ export type BlockScope = Scope | "social";
 
 export interface DayBlock {
   id: string;
+  allDay?: boolean;
+  calendarKind?: "EVENT" | "TIME_BLOCK";
+  calendarResourceId?: string;
+  calendarSchedule?: TimeBlock["calendarSchedule"];
+  sourceName?: string;
+  sourceHref?: string;
+  recurrenceKey?: string;
+  exceptionRevision?: number;
   title: string;
   scope: BlockScope;
   kind: TimeBlockKind;
@@ -50,6 +58,13 @@ export function toDayBlocks(blocks: readonly TimeBlock[], day: string, tasks: re
     const task = block.taskId ? tasksById.get(block.taskId) : undefined;
     result.push({
       id: block.id,
+      ...(block.allDay ? { allDay: true } : {}),
+      ...(block.calendarKind ? { calendarKind: block.calendarKind } : {}),
+      ...(block.calendarResourceId ? { calendarResourceId: block.calendarResourceId } : {}),
+        ...(block.calendarSchedule ? { calendarSchedule: block.calendarSchedule } : {}),
+        ...(block.sourceName ? { sourceName: block.sourceName } : {}),
+        ...(block.sourceHref ? { sourceHref: block.sourceHref } : {}),
+      ...(block.recurrenceKey ? { recurrenceKey: block.recurrenceKey, exceptionRevision: block.exceptionRevision ?? 0 } : {}),
       title: block.title,
       scope: block.scope,
       kind: block.kind,

@@ -19,6 +19,9 @@ import { isEditableScope } from "./domain/layers";
 import { socialActivityIdOf } from "./domain/social-blocks";
 import type { CalendarData } from "./use-calendar-data";
 import { useCalendarFormat } from "./use-calendar-format";
+import { useOpenCalendarEvent } from "./event-dialog";
+import { RecurrencePanel } from "@/features/tasks/recurrence-panel";
+import { SharedTaskLink } from "./calendar-records";
 
 /*
  * The selected event (P04): a scope-tinted Signature card. Notch: Reschedule
@@ -46,6 +49,8 @@ function findBlock(byDay: CalendarData["byDay"], id: string | null): { day: stri
 
 export function SelectedEventPanel({ data }: { data: CalendarData }) {
   const t = useTranslations("Calendar");
+  const tRuntime = useTranslations("Personal.runtime");
+  const openEvent = useOpenCalendarEvent();
   const format = useCalendarFormat();
   const router = useRouter();
   const markDone = useMarkDone();
@@ -95,21 +100,23 @@ export function SelectedEventPanel({ data }: { data: CalendarData }) {
           <bdi dir="auto">{block.title}</bdi>
         </h2>
         <p className="text-sm font-semibold text-fg-secondary">
-          {format.kicker(day)} · <ClockText>{activityId ? format.clock(block.startMinutes) : format.clockRange(block.startMinutes, block.endMinutes)}</ClockText>
+          {format.kicker(day)} · <ClockText>{block.allDay ? t("allDay") : activityId ? format.clock(block.startMinutes) : format.clockRange(block.startMinutes, block.endMinutes)}</ClockText>
         </p>
       </SignatureCardHeader>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-[18px] bg-surface/70 p-3 text-sm">
         <dt className="text-fg-muted">{t("selected.scope")}</dt>
-        <dd className="text-end font-semibold">{scopeName}</dd>
+        <dd className="text-end font-semibold">{block.sourceName ?? scopeName}</dd>
         <dt className="text-fg-muted">{t("selected.type")}</dt>
-        <dd className="text-end font-semibold">{t(`selected.kinds.${block.kind}`)}</dd>
-        {activityId ? null : (
+        <dd className="text-end font-semibold">{block.calendarKind ? tRuntime(block.calendarKind) : t(`selected.kinds.${block.kind}`)}</dd>
+        {activityId || block.allDay ? null : (
           <>
             <dt className="text-fg-muted">{t("selected.duration")}</dt>
             <dd className="text-end font-semibold">{format.duration(block.durationMinutes)}</dd>
           </>
         )}
       </dl>
+      {block.scope === "personal" && block.calendarKind === "TIME_BLOCK" && block.calendarResourceId ? <SharedTaskLink blockId={block.calendarResourceId}/> : null}
+      {taskId && data.tasks.get(taskId)?.recurrenceSeriesId ? <RecurrencePanel initialSeriesId={data.tasks.get(taskId)!.recurrenceSeriesId} initialOccurrenceId={data.tasks.get(taskId)!.recurrenceOccurrenceId}/> : null}
       {editable ? (
         <div className="flex flex-wrap gap-2">
           {taskId ? (
@@ -117,11 +124,12 @@ export function SelectedEventPanel({ data }: { data: CalendarData }) {
               <Link href={focusHref(taskId)}>{t("selected.startFocus")}</Link>
             </Button>
           ) : null}
-          {!block.done ? (
-            <Button variant="secondary" className="flex-1" onClick={() => void markDone({ id: block.id, title: block.title })}>
+          {taskId && !block.done ? (
+            <Button variant="secondary" className="flex-1" onClick={() => void markDone({ id: block.id, title: block.title,taskId:block.taskId })}>
               {t("selected.markDone")}
             </Button>
           ) : null}
+          {block.calendarKind === "EVENT" && block.calendarResourceId ? <Button variant="secondary" onClick={() => openEvent(block.calendarResourceId, day)}>{tRuntime("editCalendarEvent")}</Button> : null}
         </div>
       ) : activityId ? (
         <div className="flex flex-col gap-2">
@@ -131,7 +139,7 @@ export function SelectedEventPanel({ data }: { data: CalendarData }) {
           </Button>
         </div>
       ) : (
-        <p className="text-sm font-semibold text-fg-muted">{t("layers.managed", { module: scopeName })}</p>
+        <div className="flex flex-col gap-2"><p className="text-sm font-semibold text-fg-muted">{t("layers.managed", { module: block.sourceName ?? scopeName })}</p>{block.sourceHref ? <Button asChild variant="secondary"><Link href={block.sourceHref}>{tRuntime("openSource")}</Link></Button> : null}</div>
       )}
     </SignatureCard>
   );

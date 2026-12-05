@@ -41,7 +41,7 @@ function AddOwn({ label, disabled, onAdd }: { label: string; disabled: boolean; 
     setText("");
   };
   return (
-    <form onSubmit={submit} className="flex items-center gap-2">
+    <form method="post" onSubmit={submit} className="flex items-center gap-2">
       <Input aria-label={label} placeholder={label} value={text} onChange={(event) => setText(event.target.value)} dir="auto" disabled={disabled} className="min-w-0 flex-1" />
       <Button type="submit" variant="secondary" disabled={disabled || !text.trim()}>
         <Plus aria-hidden size={16} />

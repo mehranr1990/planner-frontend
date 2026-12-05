@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { personalPageMetadata } from "@/features/personal/page-metadata";
 import { ModuleGate } from "@/features/planner-settings/module-hidden-state";
 import { TasksScreen } from "@/features/tasks/tasks-screen";
+import { LabelsPanel } from "@/features/tasks/labels-panel";
+import { RecurrencePanel } from "@/features/tasks/recurrence-panel";
 
 // Localised from the preferences cookie, like every shell route: opt out of
 // instant validation (see the root layout).
@@ -19,6 +21,8 @@ export default function TasksPage() {
     <ModuleGate module="tasks">
       <Suspense fallback={null}>
         <TasksScreen />
+        <LabelsPanel />
+        <RecurrencePanel />
       </Suspense>
     </ModuleGate>
   );

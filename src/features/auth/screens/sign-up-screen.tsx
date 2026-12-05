@@ -87,7 +87,7 @@ export function SignUpScreen() {
   return (
     <AuthPage title={t("signUp.title")} subtitle={t("signUp.subtitle")}>
       {problem ? <ProblemNotice problem={problem} /> : null}
-      <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+      <form method="post" noValidate onSubmit={submit} className="flex flex-col gap-4">
         <AuthTextField
           name="name"
           autoComplete="name"

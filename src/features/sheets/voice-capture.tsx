@@ -13,7 +13,10 @@ import { useCaptureInbox } from "@/data/queries";
 import { usePreferences } from "@/features/preferences/use-preferences";
 import { convertDigits } from "@/lib/locale/digits";
 import { QUICK_ADD_TEXT_PARAM, sheetHref, type SheetId } from "./sheet-params";
+import { stagePrivateDraft } from "@/features/personal-runtime/private-drafts";
 import { useSpeechCapture } from "./use-speech-capture";
+import { isLiveApi } from "@/api/runtime";
+import { VoiceRecorder } from "./voice-recorder";
 
 /*
  * Voice capture (P18 · G): recording · paused · transcribing · transcript
@@ -29,6 +32,10 @@ function clock(seconds: number): string {
 }
 
 export function VoiceCapture({ onClose }: { onClose(): void }) {
+  return isLiveApi() ? <VoiceRecorder onClose={onClose} /> : <SpeechCapture onClose={onClose} />;
+}
+
+function SpeechCapture({ onClose }: { onClose(): void }) {
   const t = useTranslations("Personal.sheets.voice");
   const { locale, digits } = usePreferences();
   const router = useRouter();
@@ -56,8 +63,9 @@ export function VoiceCapture({ onClose }: { onClose(): void }) {
   };
 
   const switchTo = (id: SheetId, extra?: Record<string, string>) => {
+    stagePrivateDraft(`sheet:${id}`,{text:extra?.text,title:extra?.title});
     const params = new URLSearchParams(window.location.search);
-    for (const [key, value] of Object.entries(extra ?? {})) params.set(key, value);
+    for (const [key, value] of Object.entries(extra ?? {})) if(key!=="text"&&key!=="title")params.set(key, value);
     router.replace(sheetHref(pathname, `?${params.toString()}`, id), { scroll: false });
   };
 

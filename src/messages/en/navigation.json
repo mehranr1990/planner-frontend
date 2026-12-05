@@ -80,7 +80,9 @@
     "album": "Album",
     "challenges": "Challenges",
     "socialHome": "Home",
-    "socialLending": "Lending"
+    "socialLending": "Lending",
+    "notes": "Notes",
+    "support": "Support"
   },
   "rail": {
     "landmark": "{context} navigation",

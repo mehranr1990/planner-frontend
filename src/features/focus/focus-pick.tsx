@@ -39,7 +39,7 @@ export function FocusPick({ onStart }: { onStart: (taskId: string | null) => voi
         </h2>
         <p className="text-sm text-fg-secondary">{t("description")}</p>
       </div>
-      <form onSubmit={submit}>
+      <form method="post" onSubmit={submit}>
         <label htmlFor={`${id}-input`} className="sr-only">
           {t("description")}
         </label>

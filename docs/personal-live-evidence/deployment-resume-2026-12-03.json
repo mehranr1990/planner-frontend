@@ -1,0 +1,8 @@
+{
+  "observedAt": "2026-12-03T08:16:27.515Z",
+  "origin": "https://planexa.ir:8443",
+  "status": 200,
+  "buildId": "n_7lnQtDq4NtTvKaM_ZuS",
+  "exactRevision": null,
+  "limitation": "Build fingerprint only; no deployed Git SHA attestation"
+}

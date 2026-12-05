@@ -108,6 +108,7 @@ export function hasActiveFilters(filters: TaskFilters | undefined): boolean {
     Boolean(filters.scopes?.length) ||
     Boolean(filters.priorities?.length) ||
     Boolean(filters.energies?.length) ||
+    Boolean(filters.workContexts?.length) ||
     Boolean(filters.labels?.length) ||
     filters.hasDate !== undefined ||
     Boolean(filters.recurring)
@@ -120,6 +121,7 @@ export function matchesFilters(task: Task, filters: TaskFilters | undefined): bo
   if (filters.scopes?.length && !filters.scopes.includes(task.scope)) return false;
   if (filters.priorities?.length && !(task.priority && filters.priorities.includes(task.priority))) return false;
   if (filters.energies?.length && !(task.energy && filters.energies.includes(task.energy))) return false;
+  if (filters.workContexts?.length && !(task.context && filters.workContexts.includes(task.context))) return false;
   if (filters.labels?.length) {
     const labels = (task.labels ?? []).map(normalizeSearchText);
     if (!filters.labels.some((label) => labels.includes(normalizeSearchText(label)))) return false;
@@ -148,6 +150,7 @@ export function normalizeFilters(filters: TaskFilters | undefined): TaskFilters 
   if (scopes) normalized.scopes = scopes;
   if (priorities) normalized.priorities = priorities;
   if (energies) normalized.energies = energies;
+  if (f.workContexts?.length) normalized.workContexts = list(f.workContexts);
   if (labels) normalized.labels = labels;
   if (f.hasDate !== undefined) normalized.hasDate = f.hasDate;
   if (f.recurring) normalized.recurring = true;

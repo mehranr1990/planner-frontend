@@ -1,0 +1,267 @@
+[
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "a18551cb-d2ae-4e3e-9248-46730a467785",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:24:45.488Z",
+    "recordedAt": "2026-12-03T08:24:46.106Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-in/email",
+    "query": {},
+    "status": 200,
+    "requestId": "c7dcbe48-9f0f-48ef-9bb6-192613ff63f3",
+    "cookieAttributes": [
+      "Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Path=/; HttpOnly; Secure; SameSite=Lax"
+    ],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:24:46.190Z",
+    "recordedAt": "2026-12-03T08:24:46.322Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "adcb232b-f26e-4670-be8f-42874a126766",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:24:46.892Z",
+    "recordedAt": "2026-12-03T08:24:46.930Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/spaces",
+    "query": {},
+    "status": 200,
+    "requestId": "2212b0b9-349b-43e1-a657-6dca77fb03f2",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:24:47.593Z",
+    "recordedAt": "2026-12-03T08:24:47.624Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/settings",
+    "query": {},
+    "status": 200,
+    "requestId": "a954366a-9136-4d55-9b99-d96ca79ac078",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:24:48.298Z",
+    "recordedAt": "2026-12-03T08:24:48.330Z"
+  },
+  {
+    "identity": "client-1",
+    "authenticated": true,
+    "userId": "d344c479-cb42-423b-83aa-fe1c88b95169",
+    "spaceId": "04711584-bed0-4c19-95fd-a2bb701d84f3",
+    "timezone": "Asia/Tehran"
+  },
+  {
+    "workflow": "authentication",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-in/email",
+    "query": {},
+    "status": 200,
+    "requestId": "d8fc03d7-efcd-4041-8608-ee0f4a72f26b",
+    "cookieAttributes": [
+      "Max-Age=604800; Path=/; HttpOnly; Secure; SameSite=Lax"
+    ],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:24:49.005Z",
+    "recordedAt": "2026-12-03T08:24:49.119Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "7026d86a-83e1-4880-b3bf-47ae26c977c2",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:24:49.708Z",
+    "recordedAt": "2026-12-03T08:24:49.739Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/spaces",
+    "query": {},
+    "status": 200,
+    "requestId": "22b7420e-b625-4540-97ec-a8ec2c95ef30",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:24:50.412Z",
+    "recordedAt": "2026-12-03T08:24:50.438Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/settings",
+    "query": {},
+    "status": 200,
+    "requestId": "5c3752d8-b245-4b60-b0ea-666c41690c39",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:24:51.118Z",
+    "recordedAt": "2026-12-03T08:24:51.163Z"
+  },
+  {
+    "identity": "client-2",
+    "authenticated": true,
+    "userId": "70c7182a-9234-487f-9f62-de065e7317df",
+    "spaceId": "27a4d2b9-bbe6-4730-aec5-86952691c582",
+    "timezone": "Asia/Tehran"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "b426546c-8b13-40c9-8b54-e141dac2927f",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:24:51.819Z",
+    "recordedAt": "2026-12-03T08:24:51.860Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/spaces",
+    "query": {},
+    "status": 200,
+    "requestId": "2971da11-b0b4-4fc6-b05d-6c0c72105124",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:24:52.523Z",
+    "recordedAt": "2026-12-03T08:24:52.548Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/settings",
+    "query": {},
+    "status": 200,
+    "requestId": "6bcc85e0-723e-4863-bc97-9b1be400ed87",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:24:53.228Z",
+    "recordedAt": "2026-12-03T08:24:53.255Z"
+  },
+  {
+    "sessionAvailable": true,
+    "spaceAvailable": true,
+    "timezone": "Asia/Tehran",
+    "language": "en",
+    "owner": "d344c479-cb42-423b-83aa-fe1c88b95169",
+    "space": "04711584-bed0-4c19-95fd-a2bb701d84f3"
+  },
+  {
+    "workflow": "Post-repair existing export readiness and genuine download",
+    "method": "GET",
+    "path": "/api/v1/me/exports/a612f39c-f21d-4f0a-b30e-68e40afadcd2",
+    "query": {},
+    "status": 200,
+    "requestId": "ff61aa85-97b4-40c1-9bcd-5a8d030a44a3",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:24:53.934Z",
+    "recordedAt": "2026-12-03T08:24:53.961Z"
+  },
+  {
+    "fixture": {
+      "kind": "export",
+      "id": "a612f39c-f21d-4f0a-b30e-68e40afadcd2",
+      "state": "FAILED",
+      "owner": "client-1",
+      "preserve": true
+    }
+  },
+  {
+    "workflow": "Post-repair existing export readiness and genuine download",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-out",
+    "query": {},
+    "status": 200,
+    "requestId": "210e2fa5-83e0-493d-8486-ae99e5b7df64",
+    "cookieAttributes": [
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+    ],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:24:54.645Z",
+    "recordedAt": "2026-12-03T08:24:54.689Z"
+  },
+  {
+    "workflow": "Post-repair existing export readiness and genuine download",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "628f0548-7a1d-4ad2-8cee-5401440ea5e9",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:24:55.358Z",
+    "recordedAt": "2026-12-03T08:24:55.376Z"
+  },
+  {
+    "workflow": "Post-repair existing export readiness and genuine download",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-out",
+    "query": {},
+    "status": 200,
+    "requestId": "0c895739-bd47-464d-8039-beea1ee9f0ee",
+    "cookieAttributes": [
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+    ],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:24:56.067Z",
+    "recordedAt": "2026-12-03T08:24:56.108Z"
+  },
+  {
+    "workflow": "Post-repair existing export readiness and genuine download",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "3d5276e3-53a8-4fdb-a9db-256862d9eed4",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:24:56.768Z",
+    "recordedAt": "2026-12-03T08:24:56.788Z"
+  }
+]

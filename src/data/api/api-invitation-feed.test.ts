@@ -26,6 +26,12 @@ function setup() {
 }
 
 describe("live invitation notification feed", () => {
+  it("uses the authoritative unread total rather than counting loaded pages", async () => {
+    const api = fakeApi(call => call.path.endsWith('/unread-count') ? json({ total: 137 }) : err(404));
+    expect(await createApiInvitationFeed(api.client).unreadCount!()).toBe(137);
+    expect(api.calls).toHaveLength(1);
+    expect(api.calls[0]).toMatchObject({ method: 'GET', path: '/invitation-notifications/unread-count' });
+  });
   it("lists one kind with limit / after and maps every field", async () => {
     const { client, calls } = setup();
     const feed = createApiInvitationFeed(client);

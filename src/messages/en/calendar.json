@@ -20,6 +20,12 @@
   "layers": {
     "label": "Show",
     "group": "Calendar layers",
+    "scope": {
+      "day": "Counts of distinct items cover the selected day, including hidden layers.",
+      "week": "Counts of distinct items cover the full week, including hidden layers. Select a day to see its items.",
+      "month": "Counts of distinct items cover the selected calendar month, including hidden layers. Select a day to see its agenda.",
+      "agenda": "Counts of distinct items cover the next 14 days, including hidden layers."
+    },
     "count": "{name}, {count}",
     "alwaysOn": "Personal is always shown",
     "names": {
@@ -83,5 +89,6 @@
   "mini": {
     "label": "Jump to a date",
     "thisWeek": "This week"
-  }
+  },
+  "allDay": "All day"
 }

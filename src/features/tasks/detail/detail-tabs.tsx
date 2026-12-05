@@ -28,13 +28,14 @@ const fieldClass =
 
 export function DetailTabs({ task, today, onPatch }: { task: Task; today: string; onPatch(patch: TaskPatch): void }) {
   const t = useTranslations("Tasks.detail");
+  const tRuntime = useTranslations("Personal.runtime");
   const format = useTasksFormat();
   const checklist = task.checklist ?? [];
   const doneCount = checklist.filter((item) => item.done).length;
 
   const panels: Record<DetailTab, Omit<FolderTab, "value">> = {
     subtasks: {
-      label: t("tabs.subtasks"),
+      label: tRuntime("checklist"),
       count: checklist.length ? `${format.number(doneCount)}/${format.number(checklist.length)}` : undefined,
       content: <SubtasksPanel task={task} onPatch={onPatch} />,
     },
@@ -122,7 +123,7 @@ function SubtasksPanel({ task, onPatch }: { task: Task; onPatch(patch: TaskPatch
           </li>
         ))}
       </ul>
-      <form
+      <form method="post"
         onSubmit={(event) => {
           event.preventDefault();
           const title = draft.trim();
@@ -167,7 +168,7 @@ function NotesPanel({ task, today }: { task: Task; today: string }) {
           </li>
         ))}
       </ul>
-      <form
+      <form method="post"
         onSubmit={(event) => {
           event.preventDefault();
           const body = draft.trim();
@@ -198,10 +199,13 @@ function NotesPanel({ task, today }: { task: Task; today: string }) {
 
 function ActivityPanel({ items, today }: { items: readonly TaskActivity[]; today: string }) {
   const t = useTranslations("Tasks.detail.activity");
+  const tRuntime = useTranslations("Personal.runtime");
   const format = useTasksFormat();
   const stamp = useStamp(today);
   const text = (item: TaskActivity): ReactNode => {
     switch (item.kind) {
+      case "metadata":
+        return tRuntime("metadataChanged", { fields: item.fields.map(f => tRuntime(f === "context" ? "workContext" : "energy")).join(" · ") });
       case "created":
         return t(`created.${item.source}`);
       case "scheduled":

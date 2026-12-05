@@ -30,6 +30,7 @@ import { BillsPanel } from "@/features/personal-services/bills-panel";
 import { ReportsPanel } from "@/features/personal-services/reports-panel";
 import { TransactionsPanel } from "./finance-transactions";
 import { useFinanceFormat } from "./use-finance-format";
+import { FinanceManagement } from "./finance-management";
 
 /*
  * P13 · Finance (/personal/finance, ?tab=overview|trends|breakdown|transactions,
@@ -189,6 +190,7 @@ export function FinanceScreen() {
           }))}
         />
       )}
+      {!locked ? <FinanceManagement/> : null}
     </div>
   );
 }
@@ -240,7 +242,7 @@ function EmptyFinance({ month, onAdd, billsHref, reportsHref }: { month: Finance
         </Button>
       </nav>
       {open ? (
-        <form onSubmit={save} className="flex w-full max-w-sm flex-col items-stretch gap-2 text-start">
+        <form method="post" onSubmit={save} className="flex w-full max-w-sm flex-col items-stretch gap-2 text-start">
           <label htmlFor={inputId} className="text-sm font-bold text-fg">
             {t("budgetLabel", { unit: format.unit })}
           </label>

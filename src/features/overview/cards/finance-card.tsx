@@ -25,7 +25,7 @@ import { CardError, CardHead, CardLoading } from "../ui/card-parts";
 export function FinanceCard({ today, className }: { today: string; className?: string }) {
   const t = useTranslations("Overview.finance");
   const format = useMyDayFormat();
-  const { locale, digits, calendar, currency } = usePreferences();
+  const { locale, digits, currency } = usePreferences();
   const query = useFinanceMonth(today);
   // Settings › Privacy: a locked Finance never shows amounts here.
   const locked = usePlannerSettings().privacy.financeLock;
@@ -55,7 +55,8 @@ export function FinanceCard({ today, className }: { today: string; className?: s
           const expected = month.dayOfMonth / month.daysInMonth;
           const over = ratio > 1;
           const ahead = !over && ratio > expected;
-          const monthName = formatDate(dayToLocalDate(month.monthStart), "monthYear", { locale, digits, calendar }).split(" ")[0]!;
+          // Finance totals are Jalali budget periods, even when other dates use Gregorian.
+          const monthName = formatDate(dayToLocalDate(month.monthStart), "monthYear", { locale, digits, calendar: "jalali" }).split(" ")[0]!;
           const bill = month.nextBill;
           const billIn = bill ? diffDays(today, bill.dueDay) : 0;
           return (

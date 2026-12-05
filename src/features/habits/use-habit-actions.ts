@@ -34,6 +34,7 @@ export function useHabitActions(today: string) {
   const restore = useCallback(
     (habit: Habit, day: string, before: { done: boolean; mark: HabitDayMark }) => {
       if (before.done) setDone.mutate({ id: habit.id, day, done: true }, { onError: failed });
+      else if (before.mark === null) setDone.mutate({ id: habit.id, day, done: false }, { onError: failed });
       else setMark.mutate({ id: habit.id, day, mark: before.mark }, { onError: failed });
     },
     [setDone, setMark, failed],

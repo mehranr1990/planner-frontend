@@ -9,6 +9,7 @@ import { routerReplace, setMockPathname, setMockSearch } from "@/test/setup";
 import { resetToasts } from "@/components/ui/toast";
 import { SheetHost } from "./sheet-host";
 import { sheetHref, sheetIds } from "./sheet-params";
+import { stagePrivateDraft,readPrivateDraft } from "@/features/personal-runtime/private-drafts";
 
 function open(search: string, options?: Parameters<typeof renderWithProviders>[1]) {
   setMockPathname("/personal/tasks");
@@ -105,7 +106,8 @@ describe("SheetHost (P18 container rule)", () => {
       const transcript = await within(panel).findByRole("textbox", { name: "Transcript" });
       expect(transcript).toHaveValue("Call mom tomorrow");
       await user.click(within(panel).getByRole("button", { name: "Create task" }));
-      expect(routerReplace).toHaveBeenCalledWith("/personal/tasks?sheet=quick-add&text=Call+mom+tomorrow", { scroll: false });
+      expect(routerReplace).toHaveBeenCalledWith("/personal/tasks?sheet=quick-add", { scroll: false });
+      expect(readPrivateDraft("sheet:quick-add")?.data.text).toBe("Call mom tomorrow");
     } finally {
       vi.unstubAllGlobals();
     }
@@ -168,7 +170,9 @@ describe("SheetHost (P18 container rule)", () => {
     const href = routerReplace.mock.calls.at(-1)![0] as string;
     const params = new URL(href, "http://x").searchParams;
     expect(href.startsWith("/personal/tasks/create?")).toBe(true);
-    expect(Object.fromEntries(params)).toMatchObject({ title: "Call mom", time: "18:00", duration: "15", from: "/personal/tasks?view=board" });
+    expect(Object.fromEntries(params)).toMatchObject({ time: "18:00", duration: "15", from: "/personal/tasks?view=board" });
+    expect(params.has("title")).toBe(false);
+    expect(readPrivateDraft("task-create")?.data.taskDraft?.title).toBe("Call mom");
   });
 
   it("Add expense parses the Quick Add line, saves through the seam and offers Undo", async () => {
@@ -176,8 +180,9 @@ describe("SheetHost (P18 container rule)", () => {
     const user = userEvent.setup();
     const repositories = createMockRepositories();
     setMockPathname("/personal/tasks");
-    setMockSearch("sheet=expense&text=250k+lunch+%23food");
-    window.history.replaceState(null, "", "/personal/tasks?sheet=expense&text=250k+lunch+%23food");
+    stagePrivateDraft("sheet:expense",{text:"250k lunch #food"});
+    setMockSearch("sheet=expense");
+    window.history.replaceState(null, "", "/personal/tasks?sheet=expense");
     renderWithProviders(
       <DataProvider repositories={repositories}>
         <SheetHost />

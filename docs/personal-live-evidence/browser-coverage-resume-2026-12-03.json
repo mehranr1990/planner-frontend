@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-03",
+  "areas": [
+    [
+      "Authentication / sessions",
+      "PASS",
+      "Both adapter identities; primary browser sign-in/sign-out and protected-route redirect"
+    ],
+    [
+      "Overview / My Day / Calendar",
+      "EARLIER READY READS",
+      "December 1 ready-state evidence retained; actual adapter mutations covered separately"
+    ],
+    [
+      "Tasks / Habits / Goals / Finance",
+      "EARLIER BROWSER MUTATIONS + RESUMED CHECKS",
+      "Earlier creation/completion/expense evidence retained; profile/Life-area/finance-export adapter rechecks passed"
+    ],
+    [
+      "Inbox",
+      "BROWSER MUTATION PASS",
+      "Controlled capture posted and appeared in real triage list"
+    ],
+    [
+      "Brain Dump",
+      "BROWSER MUTATION + READBACK PASS",
+      "Autosave, navigate away/back, retained QA text"
+    ],
+    [
+      "Journal / Mood / Energy",
+      "BROWSER MUTATION + READBACK PASS",
+      "Writing/check-in and preserved text after shutdown reflection"
+    ],
+    [
+      "Insights",
+      "ERROR STATE VERIFIED",
+      "Real summary plus failing pattern calculations; no retry button used"
+    ],
+    [
+      "Weekly review",
+      "BROWSER DRAFT SAVE PASS",
+      "Ready wizard; custom QA win saved, fresh supplementary GET confirmed it. Browser completion not claimed"
+    ],
+    [
+      "Shutdown / rollover",
+      "BROWSER FINISH PASS; LOCAL CAPACITY FIX",
+      "Two QA tasks moved to tomorrow; reflection persisted. UNKNOWN capacity discrepancy corrected locally"
+    ],
+    [
+      "Focus",
+      "BROWSER LIFECYCLE PASS",
+      "Timer-only session started, paused, resumed, finished; about one minute; no task completion"
+    ],
+    [
+      "Settings / profile / privacy / security",
+      "BROWSER LANGUAGE MUTATION + READY READS",
+      "Persian RTL/English LTR restored; account/device/privacy controls inspected; profile update/restore adapter passed"
+    ],
+    [
+      "Notifications / preferences",
+      "BROWSER READ + MUTATION PASS",
+      "Real empty notification dialog; in-app preferences toggled and restored with 200"
+    ],
+    [
+      "Reminders",
+      "BROWSER CREATE PASS",
+      "Controlled in-app reminder scheduled 23:55 Tehran; no email/push enabled"
+    ],
+    [
+      "Attachments / storage",
+      "BROWSER UPLOAD + BYTE DOWNLOAD PASS",
+      "Harmless retained task file; actual downloaded QA bytes verified"
+    ],
+    [
+      "Notes",
+      "TASK-LINKED BROWSER MUTATION PASS",
+      "General Notes/folders remain missing integration; Quick Note is not certified as a backend Note"
+    ],
+    [
+      "Search",
+      "DESTINATION PALETTE PASS",
+      "Journal destination filtered and selected; content-search API remains unbound"
+    ],
+    [
+      "Support / moderation / communications / platform",
+      "NO CLIENT SURFACE",
+      "Supplementary API fixture readbacks only; no Admin audit expanded"
+    ],
+    [
+      "Full account export",
+      "BACKEND JOB FAILED",
+      "Creation/status passed; asynchronous FAILED state prevents download certification"
+    ]
+  ],
+  "observationsFile": "browser-resume-2026-12-03.json",
+  "noE2ESuite": true
+}

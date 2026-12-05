@@ -152,7 +152,7 @@ export function InlineEditRow({ task, onClose }: { task: Task; onClose(): void }
         <Popover>
           <PopoverTrigger className={cn(chipClass, "bg-transparent inset-ring inset-ring-outline")}>{t("addLabel")}</PopoverTrigger>
           <PopoverContent className="w-56 p-2">
-            <form
+            <form method="post"
               onSubmit={(event) => {
                 event.preventDefault();
                 const next = label.trim();

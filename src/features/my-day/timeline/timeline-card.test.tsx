@@ -9,6 +9,7 @@ import { routerPush } from "@/test/setup";
 import { ContextProbe, mockViewport, persian, readProbe, renderMyDay, type RenderMyDayOptions } from "../states/test-utils";
 import { MyDayDndProvider } from "./my-day-dnd";
 import { TimelineCard } from "./timeline-card";
+import { myDayStateFixtures } from "@/fixtures/personal/my-day-states";
 
 const DAY = "2026-10-13";
 
@@ -142,6 +143,25 @@ describe("TimelineCard · desktop, normal day", () => {
 });
 
 describe("TimelineCard · other days and states", () => {
+  it("does not invent free hours or fitting tasks when live capacity is unknown", async () => {
+    const base = createMockRepositories({ fixtures: myDayStateFixtures("partial") });
+    const repositories: Repositories = { ...base, workingHours: { ...base.workingHours, capacity: async () => ({ state: "UNKNOWN", days: [{ date: DAY, state: "UNKNOWN", availableMinutes: null, busyMinutes: 0, reservedMinutes: null, remainingMinutes: null, overbookedMinutes: null }], availableMinutes: null, reservedMinutes: null, remainingMinutes: null, overbookedMinutes: null }) } };
+    renderTimeline({ repositories });
+    await waitFor(() => expect(blocks().length).toBeGreaterThan(0));
+    expect(document.querySelector('[data-slot="gap-hint"]')).toBeNull();
+    expect(document.querySelector('[data-slot="free-slot"]')).toBeNull();
+  });
+
+  it("keeps live free-gap hints inside actual working-hour intervals and date exceptions", async () => {
+    const base = createMockRepositories({ fixtures: myDayStateFixtures("partial") });
+    const repositories: Repositories = { ...base, workingHours: { ...base.workingHours, capacity: async () => ({ state: "CONFIGURED", days: [{ date: DAY, state: "CONFIGURED", availableMinutes: 120, busyMinutes: 0, reservedMinutes: 0, remainingMinutes: 120, overbookedMinutes: 0 }], availableMinutes: 120, reservedMinutes: 0, remainingMinutes: 120, overbookedMinutes: 0 }), get: async () => ({ revision: 1, timezone: "Asia/Tehran", firstDayOfWeek: 6, workingHours: { intervalsByWeekday: Array.from({ length: 7 }, () => [{ start: "09:00", end: "17:00" }]), exceptions: [{ date: DAY, intervals: [{ start: "18:00", end: "20:00" }] }] } }) } };
+    renderTimeline({ repositories });
+    await waitFor(() => expect(document.querySelector('[data-slot="gap-hint"]')).not.toBeNull());
+    const hints = [...document.querySelectorAll('[data-slot="gap-hint"]')].map(node => node.textContent).join(" ");
+    expect(hints).toContain("2h free");
+    expect(hints).not.toContain("8h free");
+  });
+
   it("draws no now line or Now chip on another day", async () => {
     renderTimeline({ initialDay: "2026-10-14" });
     await waitFor(() => expect(blocks()).toHaveLength(2));

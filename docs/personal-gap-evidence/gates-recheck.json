@@ -1,0 +1,23 @@
+[
+  {
+    "name": "typecheck",
+    "command": "npm run typecheck",
+    "startedAt": "2026-12-03T10:02:23.545Z",
+    "finishedAt": "2026-12-03T10:02:30.365Z",
+    "exitCode": 0
+  },
+  {
+    "name": "lint",
+    "command": "npm run lint",
+    "startedAt": "2026-12-03T10:04:32.099Z",
+    "finishedAt": "2026-12-03T10:05:13.161Z",
+    "exitCode": 0
+  },
+  {
+    "name": "audit",
+    "command": "npm run audit:prod -- --json",
+    "startedAt": "2026-12-04T07:49:53.815Z",
+    "finishedAt": "2026-12-04T07:49:56.622Z",
+    "exitCode": 0
+  }
+]

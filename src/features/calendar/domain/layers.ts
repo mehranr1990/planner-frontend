@@ -22,9 +22,15 @@ export function visibleBlocks<T extends { scope: Scope }>(blocks: readonly T[], 
   return hidden.size === 0 ? [...blocks] : blocks.filter((block) => !hidden.has(block.scope));
 }
 
-export function layerCounts(blocks: Iterable<{ scope: Scope }>): Record<Scope, number> {
+export function layerCounts(blocks: Iterable<{ scope: Scope; id?: string }>): Record<Scope, number> {
   const counts: Record<Scope, number> = { personal: 0, project: 0, team: 0, company: 0, social: 0 };
-  for (const block of blocks) counts[block.scope] += 1;
+  const seen=new Set<string>();
+  for (const block of blocks) {
+    const identity=block.id===undefined?undefined:`${block.scope}:${block.id}`;
+    if(identity!==undefined&&seen.has(identity))continue;
+    if(identity!==undefined)seen.add(identity);
+    counts[block.scope] += 1;
+  }
   return counts;
 }
 

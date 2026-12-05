@@ -28,6 +28,9 @@ import { useAccount } from "@/features/auth/account-provider";
 import { AccountSettingsPanel } from "@/features/auth/account-settings-panel";
 import { AccountDeletionRow, AccountExportRow } from "@/features/personal-services/account-data";
 import { NotificationPreferencesPanel } from "@/features/personal-services/notification-settings";
+import { RetentionSettings } from "@/features/personal-services/runtime-settings";
+import { WorkingIntervals } from "@/features/planning/working-intervals";
+import { useWorkingHours } from "@/data/personal-services-queries";
 import { RemindersList } from "@/features/personal-services/reminders-list";
 import { useReconcileWorkHours, useWorkingHoursSync } from "@/features/personal-services/working-hours-sync";
 import { optionalModuleIds } from "@/features/planner-settings/modules";
@@ -90,6 +93,8 @@ const groupDomId = (id: SettingsGroupId) => `settings-${id}`;
 
 function useSettingsSave() {
   const t = useTranslations("Settings.page");
+  const tr = useTranslations("Personal.runtime");
+  const currentHours = useWorkingHours();
   const settings = usePlannerSettings();
   const preferences = usePreferences();
   const { update } = usePlannerSettingsActions();
@@ -106,6 +111,8 @@ function useSettingsSave() {
 
   return {
     planner(patch: PlannerSettingsPatch) {
+      const replacesHours = patch.workHours !== undefined || patch.week?.workDays !== undefined || patch.week?.halfDays !== undefined;
+      if (replacesHours && currentHours.data?.workingHours?.intervalsByWeekday.some(day => day.length > 1) && !window.confirm(tr("replaceIntervalsHelp"))) return;
       const undo = undoPatchFor(settings, patch);
       update(patch);
       // Work hours and day kinds are also the server's working hours (capacity).
@@ -428,6 +435,7 @@ function PlanningGroup() {
 
   return (
     <>
+      <WorkingIntervals />
       <Row label={t("workHours")}>
         <TimeRange
           key={`${workHours.start}-${workHours.end}`}
@@ -768,6 +776,7 @@ function DataGroup() {
         </Button>
       </Row>
       {account ? <AccountDeletionRow /> : <MockDeleteRow />}
+      <RetentionSettings />
     </>
   );
 }

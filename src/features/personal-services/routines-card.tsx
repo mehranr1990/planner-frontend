@@ -373,7 +373,7 @@ function RoutineForm({ routine, habits, onDone }: { routine?: Routine; habits: H
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+    <form method="post" onSubmit={submit} className="flex flex-col gap-4" noValidate>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={titleId} className="text-sm font-bold text-fg">
           {t("name")}

@@ -6,7 +6,8 @@
   "tabs": {
     "untriaged": "Triage",
     "snoozed": "Snoozed",
-    "archived": "Archived"
+    "archived": "Archived",
+    "dropped": "Dropped"
   },
   "list": {
     "toTriage": "To triage",
@@ -120,7 +121,8 @@
     "restored": "Back in the inbox",
     "undo": "Undo",
     "undoAlt": "Find the item in its tab and restore it",
-    "failed": "Something went wrong. Try again."
+    "failed": "Something went wrong. Try again.",
+    "convertedMetadataFailed": "Task created. Its duration could not be saved; review it in Tasks."
   },
   "zero": {
     "title": "Inbox zero",

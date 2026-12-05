@@ -1,0 +1,494 @@
+[
+  {
+    "workflow": "profile",
+    "method": "GET",
+    "path": "/api/v1/me",
+    "status": 401,
+    "requestId": "78fbe3af-03a6-4362-a50e-d8158807335c",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:40.128Z"
+  },
+  {
+    "workflow": "profile",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "settings",
+    "method": "GET",
+    "path": "/api/v1/me/settings",
+    "status": 401,
+    "requestId": "b32e51c5-8912-4516-87a0-7d58c1bc3d1a",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:40.383Z"
+  },
+  {
+    "workflow": "settings",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "space provisioning",
+    "method": "GET",
+    "path": "/api/v1/me/spaces",
+    "status": 401,
+    "requestId": "337cf7fb-c83b-43a6-bd9f-ade7dd694d32",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:41.082Z"
+  },
+  {
+    "workflow": "space provisioning",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "sessions",
+    "method": "GET",
+    "path": "/api/v1/auth/list-sessions",
+    "status": 401,
+    "requestId": "f147a87f-acc3-4cd7-bf47-f2db669a3483",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:41.802Z"
+  },
+  {
+    "workflow": "sessions",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "tasks and subtasks",
+    "method": "GET",
+    "path": "/api/v1/task-recurrences",
+    "status": 401,
+    "requestId": "2456fef7-9601-4cc5-8e34-d4a96d88fc77",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:42.505Z"
+  },
+  {
+    "workflow": "tasks and subtasks",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "My Day",
+    "method": "GET",
+    "path": "/api/v1/planning/days/2026-12-01",
+    "status": 401,
+    "requestId": "bb2c8198-0039-4f73-9bee-9cbdc75112d8",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:43.212Z"
+  },
+  {
+    "workflow": "My Day",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "calendar",
+    "method": "GET",
+    "path": "/api/v1/calendar/views",
+    "status": 401,
+    "requestId": "b2ef204a-e067-4fef-ba6c-1e9345629e75",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:43.920Z"
+  },
+  {
+    "workflow": "calendar",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "habits",
+    "method": "GET",
+    "path": "/api/v1/habits",
+    "status": 401,
+    "requestId": "4c940d32-79e7-4610-859b-9ef6ffa35e4f",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:44.631Z"
+  },
+  {
+    "workflow": "habits",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "goals",
+    "method": "GET",
+    "path": "/api/v1/goals",
+    "status": 401,
+    "requestId": "6896f0eb-0a19-4e08-b617-024d0285b487",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:45.346Z"
+  },
+  {
+    "workflow": "goals",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "inbox",
+    "method": "GET",
+    "path": "/api/v1/life-areas",
+    "status": 401,
+    "requestId": "e2b25219-9ef6-453b-881f-4dfbfff580fb",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:46.077Z"
+  },
+  {
+    "workflow": "inbox",
+    "method": "GET",
+    "path": "/api/v1/capture",
+    "status": 401,
+    "requestId": "93d67aa6-4a05-4126-9fae-300509390a0c",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:46.765Z"
+  },
+  {
+    "workflow": "inbox",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "brain dump",
+    "method": "GET",
+    "path": "/api/v1/capture",
+    "status": 401,
+    "requestId": "9a450eaa-95c4-4145-9e4c-f49976f3a528",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:47.475Z"
+  },
+  {
+    "workflow": "brain dump",
+    "method": "GET",
+    "path": "/api/v1/brain-dump/pages/2026-12-01",
+    "status": 401,
+    "requestId": "d5e79c18-a0c7-4665-95ac-c1086774fea8",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:48.181Z"
+  },
+  {
+    "workflow": "brain dump",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "journal mood energy",
+    "method": "GET",
+    "path": "/api/v1/journal/daily-checkins/2026-12-01",
+    "status": 401,
+    "requestId": "5bb6ed89-b07b-4033-ba0c-99c55f90cde6",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:48.890Z"
+  },
+  {
+    "workflow": "journal mood energy",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "finance",
+    "method": "GET",
+    "path": "/api/v1/finance/budgets",
+    "status": 401,
+    "requestId": "16c11800-d02f-45d6-8931-033a25901386",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:49.600Z"
+  },
+  {
+    "workflow": "finance",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "weekly review",
+    "method": "GET",
+    "path": "/api/v1/planning/reviews",
+    "status": 401,
+    "requestId": "89d20bf8-a248-431f-aded-4685cb83f237",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:50.305Z"
+  },
+  {
+    "workflow": "weekly review",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "insights",
+    "method": "GET",
+    "path": "/api/v1/insights/time",
+    "status": 401,
+    "requestId": "dfbcd63a-d972-4280-8a29-37adddbf77a8",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:51.327Z"
+  },
+  {
+    "workflow": "insights",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "focus",
+    "method": "GET",
+    "path": "/api/v1/productivity/summary",
+    "status": 401,
+    "requestId": "53280c01-2f9d-490d-b371-e53862cc6fd1",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:51.720Z"
+  },
+  {
+    "workflow": "focus",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "notifications",
+    "method": "GET",
+    "path": "/api/v1/notifications/unread-count",
+    "status": 401,
+    "requestId": "c5e10dcc-f879-4344-b3e3-6f3dcc3bfff3",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:52.425Z"
+  },
+  {
+    "workflow": "notifications",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "notification preferences",
+    "method": "GET",
+    "path": "/api/v1/notifications/preferences",
+    "status": 401,
+    "requestId": "0c6c8504-2b7a-49b3-8409-05a32f9fdb11",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:53.130Z"
+  },
+  {
+    "workflow": "notification preferences",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "reminders",
+    "method": "GET",
+    "path": "/api/v1/reminders",
+    "status": 401,
+    "requestId": "d1f71599-4025-4fde-8f1a-30d9d8a0edef",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:53.847Z"
+  },
+  {
+    "workflow": "reminders",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "routines",
+    "method": "GET",
+    "path": "/api/v1/routines",
+    "status": 401,
+    "requestId": "d5707761-63a6-48dd-8922-5ce123f3528f",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:54.545Z"
+  },
+  {
+    "workflow": "routines",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "working hours",
+    "method": "GET",
+    "path": "/api/v1/planning/working-hours",
+    "status": 401,
+    "requestId": "77d4d3ca-d130-4b01-82e1-5c5b9eb25bb9",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:55.254Z"
+  },
+  {
+    "workflow": "working hours",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "capacity",
+    "method": "GET",
+    "path": "/api/v1/planning/capacity/schedule",
+    "status": 401,
+    "requestId": "cc3e4105-fded-4f93-a3d4-eddc3424681e",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:55.967Z"
+  },
+  {
+    "workflow": "capacity",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "attachments",
+    "method": "GET",
+    "path": "/api/v1/tasks/00000000-0000-4000-8000-000000000000/attachments",
+    "status": 401,
+    "requestId": "25b0382f-a467-4b06-93ec-60d63f64fe4a",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:56.663Z"
+  },
+  {
+    "workflow": "attachments",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "bills",
+    "method": "GET",
+    "path": "/api/v1/finance/bills",
+    "status": 401,
+    "requestId": "0c949191-0310-4b88-84cf-499ff8bf5611",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:57.385Z"
+  },
+  {
+    "workflow": "bills",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "finance reports",
+    "method": "GET",
+    "path": "/api/v1/finance/reports",
+    "status": 401,
+    "requestId": "4ee8bbbf-da21-410c-9b1b-f6730f6a8a59",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:58.088Z"
+  },
+  {
+    "workflow": "finance reports",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "account security",
+    "method": "GET",
+    "path": "/api/v1/me/deletion-policy",
+    "status": 401,
+    "requestId": "1086de4e-9d9f-4314-98a8-c461f3db36e7",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:58.794Z"
+  },
+  {
+    "workflow": "account security",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  },
+  {
+    "workflow": "shared invitations",
+    "method": "GET",
+    "path": "/api/v1/me/deletion-request/current",
+    "status": 401,
+    "requestId": "f4a5f4ba-45b0-4a2f-93f2-d9329f8238a4",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:16:59.503Z"
+  },
+  {
+    "workflow": "shared invitations",
+    "method": "GET",
+    "path": "/api/v1/invitation-notifications",
+    "status": 401,
+    "requestId": "527ed784-2ea1-41f6-855a-5bb588cf590b",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "recordedAt": "2026-12-01T08:17:00.207Z"
+  },
+  {
+    "workflow": "shared invitations",
+    "result": "denial",
+    "status": 401,
+    "code": "UNAUTHORIZED"
+  }
+]

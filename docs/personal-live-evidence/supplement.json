@@ -1,0 +1,499 @@
+[
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "9786a071-14a7-43d6-a72a-fc4b141113ab",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:12.778Z",
+    "recordedAt": "2026-12-01T08:42:13.640Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-in/email",
+    "query": {},
+    "status": 200,
+    "requestId": "6d4a8acb-e0a5-4abd-a0c3-a9fb5cfd063b",
+    "cookieAttributes": [
+      "Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Path=/; HttpOnly; Secure; SameSite=Lax"
+    ],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:13.642Z",
+    "recordedAt": "2026-12-01T08:42:13.965Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "c1b9c373-9825-4d97-abcc-5409abd3e11e",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:14.355Z",
+    "recordedAt": "2026-12-01T08:42:14.622Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/spaces",
+    "query": {},
+    "status": 200,
+    "requestId": "f1b64830-3854-446a-a826-97c4a791e977",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:15.059Z",
+    "recordedAt": "2026-12-01T08:42:15.308Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/settings",
+    "query": {},
+    "status": 200,
+    "requestId": "f62fcd50-6286-49cf-aa0f-507d4c5fee78",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:15.761Z",
+    "recordedAt": "2026-12-01T08:42:16.008Z"
+  },
+  {
+    "identity": "client-1",
+    "authenticated": true,
+    "userId": "d344c479-cb42-423b-83aa-fe1c88b95169",
+    "spaceId": "04711584-bed0-4c19-95fd-a2bb701d84f3",
+    "timezone": "Asia/Tehran"
+  },
+  {
+    "workflow": "authentication",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-in/email",
+    "query": {},
+    "status": 200,
+    "requestId": "cb3ddd81-e14e-45c4-9ee2-591366406a2d",
+    "cookieAttributes": [
+      "Max-Age=604800; Path=/; HttpOnly; Secure; SameSite=Lax"
+    ],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:16.466Z",
+    "recordedAt": "2026-12-01T08:42:16.815Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "b3c26f84-db65-4d10-ba26-4fbc249036f8",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:17.169Z",
+    "recordedAt": "2026-12-01T08:42:17.416Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/spaces",
+    "query": {},
+    "status": 200,
+    "requestId": "31b44ad6-edec-4209-a7b7-6fbb63abe0ac",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:17.885Z",
+    "recordedAt": "2026-12-01T08:42:18.135Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/settings",
+    "query": {},
+    "status": 200,
+    "requestId": "cce6ae6d-8f0d-415e-a25f-4f26e6a380c5",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:18.591Z",
+    "recordedAt": "2026-12-01T08:42:18.832Z"
+  },
+  {
+    "identity": "client-2",
+    "authenticated": true,
+    "userId": "70c7182a-9234-487f-9f62-de065e7317df",
+    "spaceId": "27a4d2b9-bbe6-4730-aec5-86952691c582",
+    "timezone": "Asia/Tehran"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "3dd1e848-3ef9-4de3-adbf-429f5d68e1ef",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:19.292Z",
+    "recordedAt": "2026-12-01T08:42:19.547Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/spaces",
+    "query": {},
+    "status": 200,
+    "requestId": "c0dd42ba-2286-4807-914c-010fe4764e4c",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:19.999Z",
+    "recordedAt": "2026-12-01T08:42:20.255Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/settings",
+    "query": {},
+    "status": 200,
+    "requestId": "ab69e6e7-52c9-46ce-ad56-824d6f56cf1b",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:20.714Z",
+    "recordedAt": "2026-12-01T08:42:20.960Z"
+  },
+  {
+    "sessionAvailable": true,
+    "spaceAvailable": true,
+    "timezone": "Asia/Tehran",
+    "language": "en",
+    "owner": "d344c479-cb42-423b-83aa-fe1c88b95169",
+    "space": "04711584-bed0-4c19-95fd-a2bb701d84f3"
+  },
+  {
+    "workflow": "API ONLY: support ticket and evidence reusable fixture",
+    "method": "GET",
+    "path": "/api/v1/support/queues",
+    "query": {},
+    "status": 200,
+    "requestId": "a7eb9372-c08a-4ea0-9ffd-f3f52353ac92",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:21.417Z",
+    "recordedAt": "2026-12-01T08:42:21.672Z"
+  },
+  {
+    "workflow": "API ONLY: support ticket and evidence reusable fixture",
+    "method": "POST",
+    "path": "/api/v1/support/tickets",
+    "query": {},
+    "status": 200,
+    "requestId": "e7392002-4603-40b7-8f9a-cae3fef55195",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:22.118Z",
+    "recordedAt": "2026-12-01T08:42:22.415Z"
+  },
+  {
+    "fixture": {
+      "kind": "support-ticket",
+      "id": "ec7e67d6-25dc-40ca-8cdc-aa6202d6518b",
+      "owner": "client-1",
+      "state": "NEW",
+      "preserve": true
+    }
+  },
+  {
+    "workflow": "API ONLY: support ticket and evidence reusable fixture",
+    "method": "POST",
+    "path": "/api/v1/support/tickets/ec7e67d6-25dc-40ca-8cdc-aa6202d6518b/evidence",
+    "query": {},
+    "status": 200,
+    "requestId": "0c136253-693b-4e4a-aa94-ac437bed7c1a",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:22.823Z",
+    "recordedAt": "2026-12-01T08:42:23.156Z"
+  },
+  {
+    "fixture": {
+      "kind": "support-evidence",
+      "id": "fe2a47fd-fa27-4a91-9f5b-ecc8f8500e34",
+      "ticketId": "ec7e67d6-25dc-40ca-8cdc-aa6202d6518b",
+      "owner": "client-1",
+      "preserve": true
+    }
+  },
+  {
+    "workflow": "API ONLY: support ticket and evidence reusable fixture",
+    "method": "GET",
+    "path": "/api/v1/support/tickets/ec7e67d6-25dc-40ca-8cdc-aa6202d6518b",
+    "query": {},
+    "status": 200,
+    "requestId": "e139768d-387d-462e-bf23-636af125a1f9",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:23.530Z",
+    "recordedAt": "2026-12-01T08:42:23.788Z"
+  },
+  {
+    "workflow": "API ONLY: support ticket and evidence reusable fixture",
+    "method": "GET",
+    "path": "/api/v1/support/tickets/ec7e67d6-25dc-40ca-8cdc-aa6202d6518b/evidence",
+    "query": {},
+    "status": 400,
+    "requestId": "4642c4ae-5bc5-4422-8f84-118ef140fb1f",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:24.232Z",
+    "recordedAt": "2026-12-01T08:42:24.499Z"
+  },
+  {
+    "diagnostic": "support ticket and evidence reusable fixture",
+    "result": "BLOCKED",
+    "status": 400,
+    "code": "VALIDATION_ERROR"
+  },
+  {
+    "workflow": "API ONLY: moderation resource report and evidence reusable fixture",
+    "method": "POST",
+    "path": "/api/v1/moderation/reports",
+    "query": {},
+    "status": 200,
+    "requestId": "40003574-56cc-45fa-96fe-402342b7078c",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:24.933Z",
+    "recordedAt": "2026-12-01T08:42:25.222Z"
+  },
+  {
+    "fixture": {
+      "kind": "moderation-report",
+      "id": "9a47ef66-794c-447f-980c-69b14442f2cf",
+      "targetId": "9385ed62-4566-4f84-8bca-e651e388df8d",
+      "owner": "client-1",
+      "state": "NEW",
+      "preserve": true
+    }
+  },
+  {
+    "workflow": "API ONLY: moderation resource report and evidence reusable fixture",
+    "method": "POST",
+    "path": "/api/v1/moderation/reports/9a47ef66-794c-447f-980c-69b14442f2cf/evidence",
+    "query": {},
+    "status": 200,
+    "requestId": "981b2e45-08a2-4504-be3f-fe43516c38e4",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:25.636Z",
+    "recordedAt": "2026-12-01T08:42:25.926Z"
+  },
+  {
+    "fixture": {
+      "kind": "moderation-evidence",
+      "id": "b81bd7a4-5036-4984-9e0a-8aafcdb0e2a9",
+      "reportId": "9a47ef66-794c-447f-980c-69b14442f2cf",
+      "owner": "client-1",
+      "preserve": true
+    }
+  },
+  {
+    "workflow": "API ONLY: moderation resource report and evidence reusable fixture",
+    "method": "GET",
+    "path": "/api/v1/moderation/reports/9a47ef66-794c-447f-980c-69b14442f2cf",
+    "query": {},
+    "status": 200,
+    "requestId": "c04d0b01-b2d5-4618-88f7-ee4fb43f5f27",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:26.339Z",
+    "recordedAt": "2026-12-01T08:42:26.606Z"
+  },
+  {
+    "workflow": "API ONLY: moderation resource report and evidence reusable fixture",
+    "method": "GET",
+    "path": "/api/v1/moderation/reports/9a47ef66-794c-447f-980c-69b14442f2cf/evidence",
+    "query": {},
+    "status": 400,
+    "requestId": "eff73f15-8754-4d89-867f-6ae5994af605",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:27.040Z",
+    "recordedAt": "2026-12-01T08:42:27.295Z"
+  },
+  {
+    "diagnostic": "moderation resource report and evidence reusable fixture",
+    "result": "BLOCKED",
+    "status": 400,
+    "code": "VALIDATION_ERROR"
+  },
+  {
+    "workflow": "API ONLY: shared read /api/v1/communications/preferences",
+    "method": "GET",
+    "path": "/api/v1/communications/preferences",
+    "query": {},
+    "status": 200,
+    "requestId": "94e800dc-bd8e-4a72-a991-6ff834593849",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:27.744Z",
+    "recordedAt": "2026-12-01T08:42:28.005Z"
+  },
+  {
+    "diagnostic": "shared read /api/v1/communications/preferences",
+    "result": "PASS"
+  },
+  {
+    "workflow": "API ONLY: shared read /api/v1/communications/inbox",
+    "method": "GET",
+    "path": "/api/v1/communications/inbox",
+    "query": {},
+    "status": 200,
+    "requestId": "c1ab7c5a-6c31-480f-a174-b1d77a40542b",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:28.446Z",
+    "recordedAt": "2026-12-01T08:42:28.711Z"
+  },
+  {
+    "diagnostic": "shared read /api/v1/communications/inbox",
+    "result": "PASS"
+  },
+  {
+    "workflow": "API ONLY: shared read /api/v1/support/notices",
+    "method": "GET",
+    "path": "/api/v1/support/notices",
+    "query": {},
+    "status": 200,
+    "requestId": "31caf54d-38bc-4609-8164-1b4d21458d9d",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:29.148Z",
+    "recordedAt": "2026-12-01T08:42:29.402Z"
+  },
+  {
+    "diagnostic": "shared read /api/v1/support/notices",
+    "result": "PASS"
+  },
+  {
+    "workflow": "API ONLY: shared read /api/v1/platform/configuration",
+    "method": "GET",
+    "path": "/api/v1/platform/configuration",
+    "query": {},
+    "status": 200,
+    "requestId": "149e153d-d364-4a26-9e2c-69094620af17",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:29.851Z",
+    "recordedAt": "2026-12-01T08:42:30.122Z"
+  },
+  {
+    "diagnostic": "shared read /api/v1/platform/configuration",
+    "result": "PASS"
+  },
+  {
+    "workflow": "API ONLY: shared read /api/v1/platform/maintenance",
+    "method": "GET",
+    "path": "/api/v1/platform/maintenance",
+    "query": {},
+    "status": 200,
+    "requestId": "5df32dcb-b301-4e54-b8dc-d44c0d04563a",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:30.555Z",
+    "recordedAt": "2026-12-01T08:42:30.802Z"
+  },
+  {
+    "diagnostic": "shared read /api/v1/platform/maintenance",
+    "result": "PASS"
+  },
+  {
+    "supportTicketPreserved": "ec7e67d6-25dc-40ca-8cdc-aa6202d6518b"
+  },
+  {
+    "workflow": "API ONLY: shared read /api/v1/platform/maintenance",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-out",
+    "query": {},
+    "status": 200,
+    "requestId": "72d361d5-53e7-4408-b082-8f718a6eadef",
+    "cookieAttributes": [
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+    ],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:31.256Z",
+    "recordedAt": "2026-12-01T08:42:31.516Z"
+  },
+  {
+    "workflow": "API ONLY: shared read /api/v1/platform/maintenance",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "b4e34648-c32f-4048-8720-2e2eb290298c",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:31.958Z",
+    "recordedAt": "2026-12-01T08:42:32.200Z"
+  },
+  {
+    "workflow": "API ONLY: shared read /api/v1/platform/maintenance",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-out",
+    "query": {},
+    "status": 200,
+    "requestId": "8cc66fb1-9f3e-473b-b281-964f40f99bd9",
+    "cookieAttributes": [
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+    ],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:32.661Z",
+    "recordedAt": "2026-12-01T08:42:32.917Z"
+  },
+  {
+    "workflow": "API ONLY: shared read /api/v1/platform/maintenance",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "68bb6c13-1797-4863-aa62-5b7dd188481b",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:42:33.363Z",
+    "recordedAt": "2026-12-01T08:42:33.609Z"
+  }
+]

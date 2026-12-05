@@ -80,7 +80,9 @@
     "album": "آلبوم",
     "challenges": "چالش‌ها",
     "socialHome": "خانه",
-    "socialLending": "امانت"
+    "socialLending": "امانت",
+    "notes": "یادداشت‌ها",
+    "support": "پشتیبانی"
   },
   "rail": {
     "landmark": "ناوبری {context}",

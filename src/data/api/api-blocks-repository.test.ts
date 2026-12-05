@@ -6,6 +6,8 @@ import { RepositoryError } from "../repositories";
 import { createApiBlocksRepository } from "./api-blocks-repository";
 import { withBlockFollow } from "./api-task-block-follow";
 import type { ApiTasksRepository } from "./api-tasks-repository";
+import { fakeApi, json as transportJson } from "./test-support";
+import { dayOfInstant } from "@/lib/dates/clock-time";
 
 /* Fake of the Calendar contract: views (paged), time blocks and events with an ETag per revision, If-Match on writes. */
 interface Row {
@@ -153,6 +155,19 @@ const writes = <T extends { method: string }>(calls: T[]) => calls.filter((call)
 afterEach(() => setPlannerTimeZone(APP_TIME_ZONE));
 
 describe("Calendar blocks (live adapter)", () => {
+  it("includes all-day Events in the Calendar collection without adding them to the timed My Day collection", async () => {
+    setPlannerTimeZone("America/New_York");
+    const schedule={kind:"ALL_DAY",timezone:"Asia/Tehran",startDate:DAY,endDate:"2026-11-05",startAt:null,endAt:null};
+    const api=fakeApi(()=>transportJson({items:[{identity:"event:occurrence",resourceId:"event",seriesId:"series",recurrenceKey:`${DAY}T00:00`,exceptionRevision:3,kind:"EVENT",title:"All-day",status:"ACTIVE",taskId:null,taskDisposition:null,schedule}],nextCursor:null}));
+    const blocks=createApiBlocksRepository(api.client,{tasks:fakeTasks() as unknown as ApiTasksRepository});
+    expect(await blocks.listForDay(DAY)).toEqual([]);
+    const rows=await blocks.listCalendarForDay!(DAY);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({allDay:true,calendarKind:"EVENT",calendarResourceId:"event",calendarSchedule:schedule,recurrenceKey:`${DAY}T00:00`,exceptionRevision:3});
+    expect(dayOfInstant(rows[0]!.start)).toBe(DAY);
+    expect(dayOfInstant(rows[0]!.end)).toBe("2026-11-05");
+    expect(api.calls.every(c=>c.query.timezone==="America/New_York")).toBe(true);
+  });
   it("reads the day view in the planner zone, follows the cursor and maps kinds", async () => {
     const { blocks, backend } = setup(2);
     backend.add({ id: "e1", kind: "EVENT", title: "Standup", localStart: `${DAY}T11:00`, localEnd: `${DAY}T11:30` });

@@ -31,7 +31,7 @@ import { ShellContextSwitcher } from "./shell-context-switcher";
  */
 
 /** The More grid, in PM01 order. Hidden modules drop out (P17). */
-const MORE_ITEMS: readonly NavItemId[] = ["goals", "habits", "finance", "journal", "insights", "inbox", "braindump", "settings"];
+const MORE_ITEMS: readonly NavItemId[] = ["goals", "habits", "finance", "journal", "insights", "inbox", "braindump", "notes", "planning", "work", "support", "settings"];
 
 export function PersonalMobileHeader() {
   return (

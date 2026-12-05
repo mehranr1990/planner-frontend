@@ -42,7 +42,7 @@ export function FocusQuickNote({ taskId }: { taskId: string | null }) {
       <h2 id={`${id}-title`} className="text-[0.9375rem] font-bold">
         {t("title")}
       </h2>
-      <form onSubmit={save} className="flex flex-col gap-2">
+      <form method="post" onSubmit={save} className="flex flex-col gap-2">
         <label htmlFor={`${id}-body`} className="sr-only">
           {t("label")}
         </label>
@@ -88,7 +88,7 @@ export function FocusParkPanel({ parked, onPark }: { parked: readonly string[]; 
       <h2 id={`${id}-title`} className="text-[0.9375rem] font-bold">
         {t("title")}
       </h2>
-      <form onSubmit={submit}>
+      <form method="post" onSubmit={submit}>
         <label htmlFor={`${id}-input`} className="sr-only">
           {t("label")}
         </label>

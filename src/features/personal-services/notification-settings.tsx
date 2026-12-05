@@ -16,6 +16,9 @@ import { BrowserPushControl, forgetIfThisBrowser, isThisBrowser } from "@/featur
 import { dayOfInstant, isClockTimeString } from "./reminder-model";
 import { useServiceError } from "./service-error";
 import { useServiceFormat } from "./use-service-format";
+import { TestNotification } from "./runtime-settings";
+import { CommunicationsPreferences } from "./communications-panel";
+import { UpdatePushDevice } from "@/features/push/update-push-device";
 
 /*
  * Settings · Notifications: the server's delivery preferences (channels the
@@ -103,6 +106,8 @@ export function NotificationPreferencesPanel() {
       </UtilityField>
       {prefs.modules ? <ModuleChannelMatrix prefs={prefs} modules={prefs.modules} disabled={update.isPending} onSave={save} /> : null}
       <PushDevices prefs={prefs} onChannel={save} />
+      <TestNotification prefs={prefs} />
+      <CommunicationsPreferences />
     </>
   );
 }
@@ -209,6 +214,7 @@ function PushDevices({ prefs, onChannel }: { prefs: NotificationPreferences; onC
                   <span className="text-xs font-normal text-fg-muted"> · {format.day(dayOfInstant(device.createdAt))}</span>
                 </span>
               </span>
+              {isThisBrowser(device) ? <UpdatePushDevice device={device}/> : null}
               <Button
                 size="sm"
                 variant="outline"

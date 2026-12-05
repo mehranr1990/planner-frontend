@@ -1,0 +1,2602 @@
+{
+  "basis": "Full checkpoint plus replacement of affected whole-file results by the latest failure-specific follow-up, and addition of one new completion-guard test file. No duplicate test counting; not a second full-suite execution. B02 tests remain excluded.",
+  "passed": 2702,
+  "failed": 0,
+  "skipped": 33,
+  "total": 2735,
+  "testFiles": 364,
+  "runs": [
+    {
+      "file": "test-results/personal-final/gates/unit.json",
+      "passed": 2691,
+      "failed": 7,
+      "skipped": 33
+    },
+    {
+      "file": "test-results/personal-final/gates/unit-recheck.json",
+      "passed": 114,
+      "failed": 5,
+      "skipped": 0
+    },
+    {
+      "file": "test-results/personal-final/gates/unit-recheck-2.json",
+      "passed": 48,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "file": "test-results/personal-final/gates/unit-recheck-3.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "test-results/personal-final/gates/unit-final-changed.json",
+      "passed": 57,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "file": "test-results/personal-final/gates/unit-final-records.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "test-results/personal-final/gates/unit-final-blocks.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "files": [
+    {
+      "file": "src/api/client.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/api/config.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/api/session.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "src/api/session.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/app/layout.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/app/page.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/project-key.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/queries.mutations.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/queries.tasks.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/queries.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/social-money.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/task-query.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/use-planner-clock.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/lib/cn.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/messages/messages.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/styles/logical-css.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/styles/tokens.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/app/(app)/pages.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/context/case-flow.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/context/people-workload.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/feedback/inline-alert.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/feedback/state-views.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/navigation/breadcrumbs.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/navigation/context-chips.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/navigation/context-nav-list.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/navigation/context-switcher.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/navigation/floating-rail.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit-recheck-2.json",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/navigation/mobile-bottom-nav.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/navigation/nav-link.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/app/styleguide/metadata.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/shell/app-shell.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/shell/context-overview.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/shell/invitations-notice-section.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/shell/schedule-island.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/shell/schedule.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/shell/shell-frame.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit-recheck.json",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/shell/shell-provider.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/shell/today-schedule-island.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/alert-dialog.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/avatar.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/badge.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/button.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/calendar.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/checkbox.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/chip.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/date-picker.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/dialog.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/dropdown-menu.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/field.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/floating-panel.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/form-error-summary.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/input.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/pills.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/popover.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/radio-group.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/search-field.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/segmented.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/select.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/sheet.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/skeleton.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/slider.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/spinner.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/switch.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/tabs.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/textarea.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/toast.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/tooltip.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/components/ui/use-is-desktop.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/data-display/budget-flow.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/data-display/budget-river.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/data-display/carry-over-flow.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/data-display/context-ribbon.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/data-display/focus-clock.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/data-display/goal-milestone-path.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/data-display/habit-field.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/data-display/habit-streak-ribbon.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/data-display/layered-area.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/data-display/mood-terrain.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/data-display/progress-ring.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/data-display/weekly-story.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/feedback/segmented-progress.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-announcements-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-blocks-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-blocks.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "src/data/api/api-brain-dump-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-company-completion.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "src/data/api/api-company-completion.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-company-create.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "src/data/api/api-company-gap-closure.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-company-operations.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-company-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-day-plans.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-finance-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-finance.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "src/data/api/api-five-features.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-focus.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "src/data/api/api-focus.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-goals-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-goals.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "src/data/api/api-habits-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-habits.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "src/data/api/api-inbox-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-inbox.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "src/data/api/api-insights-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-invitation-feed.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-journal-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-journal.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "src/data/api/api-meetings-agenda-details.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-meetings-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-messaging-gap-closure.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-messaging-p5.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "src/data/api/api-messaging-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-personal-completion.live.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 6
+    },
+    {
+      "file": "src/data/api/api-personal-gap-services.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-personal-remaining.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 5
+    },
+    {
+      "file": "src/data/api/api-personal-services.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-planning.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "src/data/api/api-project-completion.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-project-create-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-project-files-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-project-gap-closure.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-project-member-invites.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-project-milestones-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-project-repositories.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-projects-completion.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 3
+    },
+    {
+      "file": "src/data/api/api-retention.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-review-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-social-group-chat.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-social-modules.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-social-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-social-shared.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-tasks-recurrence.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "src/data/api/api-tasks-recurrence.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-tasks-repository.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "src/data/api/api-tasks-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-team-project-create.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "src/data/api/api-team-repositories.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-team-schedule-repositories.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-team-work-repositories.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/api/api-teams-completion.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "src/data/api/api-working-hours-repository.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/surfaces/folder-tabs-card.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/surfaces/metric-tile.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/surfaces/notch-path.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/surfaces/notched-card.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/surfaces/product-card.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/surfaces/ring-card.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/surfaces/signature-card.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/design-system/surfaces/utility-card.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/brain-dump/brain-dump-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/auth/account-lifecycle-api.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 2
+    },
+    {
+      "file": "src/features/auth/account-settings-map.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/auth/auth-gate.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/auth/auth.live.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "src/features/auth/native-form-security.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/auth/navigation.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/calendar/calendar-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit-final-changed.json",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-brain-dump.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-companies.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-finance.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-goals.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-habits.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-insights.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-journal.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-messaging.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-project-board.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-project-calendar.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-project-files.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-project-gantt.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-project-members.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-project-reports.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-project-risks.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-project-schedule.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-project-settings.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-project-sheets.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-project-tasks.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-project-work.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-project-workload.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-projects.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-repositories.detail.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-repositories.inbox.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-repositories.modules.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-repositories.mutations.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-repositories.tasks.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-repositories.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-review.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-social.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-team-checkins.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-team-recognition.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-team-reports.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-team-settings.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/data/mock/mock-teams.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/finance/finance-management.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/finance/finance-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/focus/focus-recovery.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/focus/focus-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/habits/habit-sheet.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/habits/habits-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit-recheck-2.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/goals/goals-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/inbox/inbox-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/insights/insights-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/journal/journal-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/journal/private-search.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/messages/messages-gap-closure-ui.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/messages/messages-ui.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/drag.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/my-day-context.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/my-day-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/navigation/contexts.test.ts",
+      "evidence": "test-results/personal-final/gates/unit-recheck-2.json",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/navigation/paths.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/navigation/use-active-navigation.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/notes/notes-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit-final-changed.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/overview/overview-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/personal/page-metadata.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/personal/personal-gap.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/personal/platform-bindings.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/personal-runtime/record-workflows.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit-final-blocks.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/personal-runtime/workflows.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit-recheck.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/personal-services/personal-services-ui.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/planner-settings/module-hidden-state.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/planner-settings/modules.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/planner-settings/planner-settings.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/planner-settings/use-planner-settings.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/project-gate.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/reschedule/reschedule-tasks.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/push/push.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/push/sw.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/preferences/preferences-store.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/sheets/sheet-host.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/sheets/sheet-params.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/sheets/voice-wav.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/settings/settings-model.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/shutdown/shutdown-finalization.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/shutdown/shutdown-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/review/review-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/styleguide/components-view.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/styleguide/navigation-view.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/styleguide/rules-view.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/styleguide/styleguide-view.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/tasks-context.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/tasks-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/use-task-save-error.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/use-tasks-query.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/social/social-ui.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/fixtures/personal/fixtures.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/fixtures/personal/my-day-states.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/teams/team-gate.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/lib/dates/clock-time.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/lib/dates/date-param.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/lib/dates/format.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/lib/dates/month-grid.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/lib/dates/week.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/lib/dates/zone.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/lib/locale/decimal.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/lib/locale/digits.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/lib/locale/direction.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/lib/locale/money.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/auth/screens/auth-screens.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/brain-dump/domain/brain-dump.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/calendar/domain/calendar-domain.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/calendar/domain/calendar-planning.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/calendar/domain/social-blocks.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/finance/domain/finance.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/companies/all/all-companies-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/companies/budgets/budgets-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/companies/approvals/approvals-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/companies/departments/departments-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/companies/expenses/expenses-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/companies/file/employee-file-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/companies/goals/company-goals-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/companies/knowledge/knowledge-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/companies/overview/company-overview-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/companies/people/people-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/companies/reports/reports-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/companies/resources/resources-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/companies/settings/company-settings-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/companies/sheets/company-sheets.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/companies/reimbursements/reimbursements-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/companies/work/company-work-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/focus/domain/timer.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/inbox/domain/inbox.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/domain/capacity.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/domain/day-blocks.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/domain/energy-now.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/domain/gaps-window.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/domain/overlap.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/domain/placement.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/domain/reschedule.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/domain/unscheduled-priorities.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/header/header.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/reschedule/reschedule-host.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/rail/now-focus-cards.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit-recheck.json",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/rail/priorities-card.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/rail/unscheduled.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/states/empty-day-state.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/ui/ui.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/overview/domain/overview-domain.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/overview/domain/slot-dismissals.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/timeline/apply-drop.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/timeline/drop-plan.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/timeline/geometry.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/timeline/resize-keyboard.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/my-day/timeline/timeline-card.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/all/all-projects-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/analytics/analytics-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/board/board-model.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/board/project-board-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/calendar/project-calendar-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/files/files-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/gantt/gantt-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/flow/flow-layout.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/flow/project-flow-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/members/members-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/milestones/milestones-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/overview/overview-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/risks/risk-detail.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/risks/risk-model.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/risks/risks-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/schedule/schedule-preview-dialog.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/schedule/time-scale.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/settings/settings-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/sheets/project-sheets.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/task-detail/project-task-detail.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/tasks/project-quick-parse.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/tasks/project-tasks-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/timeline/timeline-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/projects/workload/workload-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/shutdown/domain/shutdown.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/review/domain/weekly.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/styleguide/my-day/demo-params.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/styleguide/my-day/my-day-demo.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/create/create-draft.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/create/task-create-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/detail/task-detail-view.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/domain/board.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/domain/completion.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/domain/detail.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/domain/filters.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/domain/group.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/domain/keyboard.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/domain/progress-when.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/domain/quick-parse.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/domain/reorder.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/domain/selection.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/domain/url-state.test.ts",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/ui/ui.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/teams/all/all-teams-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/teams/analytics/team-analytics-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/teams/calendar/team-calendar-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/teams/goals/team-goals-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/teams/files/team-files-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/teams/checkins/checkins-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/teams/overview/overview-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/teams/people/people-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/teams/projects/team-projects-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/teams/planning/planning-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/teams/recognition/recognition-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/teams/settings/team-settings-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/teams/sheets/team-sheets.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/teams/sprint/sprint-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/teams/task-detail/team-task-detail.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/teams/work/team-work-screen.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/styleguide/sections/components/my-day-states-section.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "src/features/tasks/use-confirm-task-completion.test.tsx",
+      "evidence": "test-results/personal-final/gates/unit-final-records.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}

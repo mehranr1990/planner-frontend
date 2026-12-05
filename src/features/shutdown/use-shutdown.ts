@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/toast";
 import type { EnergyLevel, MoodLevel, Task } from "@/data/domain";
 import {
@@ -14,6 +15,7 @@ import {
   useTasks,
 } from "@/data/queries";
 import { workWindow } from "@/features/my-day/domain/capacity";
+import { useDayData } from "@/features/my-day/timeline/use-day-data";
 import { toDayBlocks } from "@/features/my-day/domain/day-blocks";
 import { protectedSpan } from "@/features/my-day/domain/placement";
 import { usePlannerNow } from "@/features/my-day/my-day-context";
@@ -22,6 +24,9 @@ import { useSlotDismissals } from "@/features/overview/domain/slot-dismissals";
 import { planningDurationMinutes, planningTags } from "@/features/planner-settings/planner-settings";
 import { usePlannerSettings } from "@/features/planner-settings/use-planner-settings";
 import { formatClockTime } from "@/lib/dates/clock-time";
+import { useRepositories } from "@/data/provider";
+type RolloverReceipt={steps:Set<string>;revisions:Record<string,number>;review:boolean};
+const REVIEW_CANCELED=Symbol("rollover review canceled");
 import {
   autoArrange,
   initialDraft,
@@ -64,10 +69,16 @@ export interface FinishedSummary {
 
 export function useShutdown() {
   const t = useTranslations("Shutdown");
+  const tr=useTranslations("Personal.runtime");
+  const queryClient=useQueryClient();
   const format = useMyDayFormat();
   const now = usePlannerNow();
   const today = now.day;
   const settings = usePlannerSettings();
+  const { personalGap, tasks:taskRepository } = useRepositories();
+  const [rolloverCommitted,setRolloverCommitted]=useState(false);
+  const finalizeRollover=useRef<(()=>Promise<void>)|null>(null);
+  const [rolloverIntent, setRolloverIntent] = useState<{ toDate: string; ids: string[] }[] | null>(null);
   const days = useMemo(() => routeDays(today, settings.week), [today, settings.week]);
   const work = useMemo(() => workWindow(settings.workHours), [settings.workHours]);
   // Suggestions (Auto-arrange, "Tomorrow is full") plan like My Day: buffered lengths, protected window avoided.
@@ -82,6 +93,9 @@ export function useShutdown() {
   const todayQuery = useTasks({ view: "today", day: today });
   const allQuery = useTasks({ view: "all" });
   const blocksQuery = useBlocks(days.tomorrow);
+  const tomorrowData = useDayData(days.tomorrow);
+  const availabilityKnown = tomorrowData.model.capacity.known;
+  const availabilityWindows = tomorrowData.availabilityWindows;
 
   const unfinished = useMemo(() => (todayQuery.data ?? []).filter((task) => task.status === "open"), [todayQuery.data]);
   const doneCount = useMemo(() => (todayQuery.data ?? []).filter((task) => task.status === "done").length, [todayQuery.data]);
@@ -162,11 +176,20 @@ export function useShutdown() {
     });
   }, []);
   const arrange = useCallback(
-    () => setPlacements(autoArrange(tomorrowBlocks, pending, placements, work, guarded)),
-    [tomorrowBlocks, pending, placements, work, guarded],
+    () => {
+      if (!availabilityKnown) return;
+      setPlacements((availabilityWindows ?? [work]).reduce((placed, window) => autoArrange(tomorrowBlocks, pending, placed, window, guarded), placements));
+    },
+    [tomorrowBlocks, pending, placements, work, guarded, availabilityKnown, availabilityWindows],
   );
 
-  const load = useMemo(() => tomorrowLoad(tomorrowBlocks, pending, work.totalMinutes), [tomorrowBlocks, pending, work.totalMinutes]);
+  const load = useMemo(() => {
+    const local = tomorrowLoad(tomorrowBlocks, pending, work.totalMinutes);
+    if (availabilityWindows === undefined) return local;
+    const capacity = tomorrowData.model.capacity;
+    const plannedMinutes = capacity.plannedMinutes + tomorrowLoad([], pending, 0).plannedMinutes;
+    return { plannedMinutes, totalMinutes: capacity.totalMinutes, overMinutes: capacity.known ? Math.max(0, plannedMinutes - capacity.totalMinutes) : 0 };
+  }, [tomorrowBlocks, pending, work.totalMinutes, tomorrowData.model.capacity, availabilityWindows]);
   const [keepOverload, setKeepOverload] = useState(false);
   const suggestion = useMemo(() => (keepOverload ? [] : overloadSuggestion(load, pending)), [keepOverload, load, pending]);
   const applySuggestion = useCallback(
@@ -189,47 +212,74 @@ export function useShutdown() {
 
   const counts = useMemo(() => outcome(doneCount, unfinished, draft), [doneCount, unfinished, draft]);
 
-  const finish = useCallback(async () => {
+  const applyFinish = useCallback(async (applied?: readonly string[],receipt?:RolloverReceipt) => {
     setFinishing(true);
+    const once=async(key:string,action:()=>Promise<unknown>)=>{if(receipt?.steps.has(key))return;await action();receipt?.steps.add(key);};
     try {
       // Calendar routes, grouped by their patch so each group is one bulk write.
       const { groups, toInbox, toDrop } = routeWrites(unfinished, draft, days);
-      for (const { ids, patch } of groups) await bulkUpdate.mutateAsync({ ids, patch });
+      for (const { ids, patch } of groups) {
+        const selected = applied && patch.date ? ids.filter(id => applied.includes(id)) : ids;
+        if(receipt&&patch.date&&taskRepository.updateScheduleAtRevision){
+          for(const id of selected)await once(`task:${id}`,async()=>{
+            if(receipt.review){
+              const fresh=await personalGap!.taskRecords.getById({path:{id}});
+              if(!window.confirm(tr("rolloverReviewTask",{title:fresh.title,current:fresh.scheduledDate?format.dayMonth(fresh.scheduledDate):tr("none"),target:format.dayMonth(patch.date!)})))throw REVIEW_CANCELED;
+              receipt.revisions[id]=fresh.revision;
+            }
+            return taskRepository.updateScheduleAtRevision!(id,patch,receipt.revisions[id]!);
+          });
+        }else if (selected.length) await once(`group:${selected.join(",")}`,()=>bulkUpdate.mutateAsync({ ids: selected, patch }));
+      }
       for (const task of pending) {
+        if (applied && groups.some(group => group.ids.includes(task.id)) && !applied.includes(task.id)) continue;
         const start = placements[task.id];
         if (start === undefined) continue;
-        await schedule.mutateAsync({ taskId: task.id, day: days.tomorrow, start: formatClockTime(start), durationMinutes: task.durationMinutes });
+        await once(`schedule:${task.id}`,()=>schedule.mutateAsync({ taskId: task.id, day: days.tomorrow, start: formatClockTime(start), durationMinutes: task.durationMinutes }));
       }
-      for (const task of toInbox) await capture.mutateAsync({ text: task.title, source: "quick-add" });
+      for (const task of toInbox) await once(`capture:${task.id}`,()=>capture.mutateAsync({ text: task.title, source: "quick-add" }));
       const gone = [...toInbox.map((task) => task.id), ...toDrop];
-      if (gone.length > 0) await removeTasks.mutateAsync({ ids: gone });
+      if (gone.length > 0) await once("remove",()=>removeTasks.mutateAsync({ ids: gone }));
       if (reflection.mood !== null) {
-        await saveReflection.mutateAsync({
+        const mood=reflection.mood;
+        await once("reflection",()=>saveReflection.mutateAsync({
           day: today,
-          mood: reflection.mood,
+          mood,
           energy: reflection.energy,
           wentWell: reflection.wentWell,
           note: reflection.note,
-        });
+        }));
       }
       dismissSlot("evening");
       const starts = [
         ...tomorrowBlocks.filter((block) => block.kind !== "break").map((block) => ({ minutes: block.startMinutes, title: block.title })),
-        ...pending.flatMap((task) => (placements[task.id] === undefined ? [] : [{ minutes: placements[task.id]!, title: task.title }])),
+          ...pending.filter(task => !applied || applied.includes(task.id)).flatMap((task) => (placements[task.id] === undefined ? [] : [{ minutes: placements[task.id]!, title: task.title }])),
       ].sort((a, b) => a.minutes - b.minutes);
-      setFinished({ done: counts.completed, tomorrow: counts.tomorrow, dropped: counts.dropped, mood: reflection.mood, first: starts[0] ?? null });
-    } catch {
+      setFinished({ done: counts.completed, tomorrow: applied ? applied.length : counts.tomorrow, dropped: counts.dropped, mood: reflection.mood, first: starts[0] ?? null });
+    } catch(error) {
+      if(receipt)receipt.review=true;
+      if(error===REVIEW_CANCELED)return;
       toast({ tone: "danger", title: t("finish.failed") });
     } finally {
+      if(receipt)await Promise.all([["tasks"],["blocks"],["plan"]].map(queryKey=>queryClient.invalidateQueries({queryKey})));
       setFinishing(false);
     }
-  }, [unfinished, draft, days, pending, placements, reflection, today, tomorrowBlocks, counts, bulkUpdate, schedule, capture, removeTasks, saveReflection, dismissSlot, t]);
+  }, [unfinished, draft, days, pending, placements, reflection, today, tomorrowBlocks, counts, bulkUpdate, schedule, capture, removeTasks, saveReflection, dismissSlot, t,tr,format,taskRepository,personalGap,queryClient]);
+
+  const finish = useCallback(async () => {
+    if(finalizeRollover.current){await finalizeRollover.current();return;}
+    const groups = routeWrites(unfinished, draft, days).groups.filter(group => !!group.patch.date).map(group => ({ toDate: group.patch.date!, ids: group.ids }));
+    if (personalGap && groups.length) { setRolloverIntent(groups); return; }
+    await applyFinish();
+  }, [unfinished, draft, days, personalGap, applyFinish]);
 
   return {
     now,
     today,
     days,
     work,
+    availabilityKnown,
+    availabilityWindows,
     status: todayQuery.isError ? ("error" as const) : todayQuery.isPending ? ("loading" as const) : ("ready" as const),
     retry: () => void todayQuery.refetch(),
     unfinished,
@@ -238,7 +288,7 @@ export function useShutdown() {
     setRoutes,
     counts,
     tomorrowBlocks,
-    tomorrowLoading: blocksQuery.isPending || allQuery.isPending,
+    tomorrowLoading: blocksQuery.isPending || allQuery.isPending || tomorrowData.status === "pending",
     pending,
     placements,
     place,
@@ -250,6 +300,10 @@ export function useShutdown() {
     reflection,
     setReflection,
     finish,
+    rolloverIntent,
+    cancelRollover: () => setRolloverIntent(null),
+    finishRollover: async (ids: readonly string[],revisions:Readonly<Record<string,number>>) => { setRolloverIntent(null);setRolloverCommitted(true);const receipt:RolloverReceipt={steps:new Set(),revisions:{...revisions},review:false};const run=()=>applyFinish(ids,receipt);finalizeRollover.current=run;await run(); },
+    rolloverCommitted,
     finishing,
     finished,
   };

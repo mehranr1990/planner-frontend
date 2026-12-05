@@ -94,6 +94,11 @@ export function useMarkInvitationRead() {
   const { invitationFeed } = useRepositories();
   return useInvalidating(({ kind, id }: { kind: InvitationFeedKind; id: string }) => invitationFeed.markRead(kind, id), [serviceKeys.invitationFeed]);
 }
+export function useInvitationUnreadCount() {
+  const { invitationFeed } = useRepositories();
+  const hydrated = useIsClient();
+  return useQuery({ queryKey: [...serviceKeys.invitationFeed, "unread-count"], queryFn: () => invitationFeed.unreadCount!(), enabled: hydrated && !!invitationFeed.unreadCount, refetchInterval: UNREAD_POLL_MS, retry: false });
+}
 
 export function useUnreadCount() {
   const { notifications } = useRepositories();

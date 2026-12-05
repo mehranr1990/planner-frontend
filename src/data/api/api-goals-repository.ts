@@ -5,7 +5,7 @@ import { addDaysToDay, dayOfInstant, diffDays, parseDay } from "@/lib/dates/cloc
 import { getPlannerTimeZone } from "@/lib/dates/zone";
 import type { Goal, GoalLifecycle, GoalMeasure, Task } from "../domain";
 import { RepositoryError, type GoalInput, type GoalPatch, type GoalsRepository } from "../repositories";
-import { invalid, mapErrors, pageAll, retryOnConflict, revisionTag, unsupported } from "./api-shared";
+import { invalid, mapErrors, pageAll, retryOnConflict, revisionTag } from "./api-shared";
 import type { ApiTasksRepository } from "./api-tasks-repository";
 
 /*
@@ -151,6 +151,7 @@ export function createApiGoalsRepository(client: ApiClient, { today, tasks }: Ap
       lifecycle,
       ...(area ? { area } : {}),
       dueDay: dto.targetDate,
+      ...(dto.targetText ? { target: dto.targetText } : {}),
       ...(metric ? { measure: { current: Number(metric.current), target: Number(metric.target), unit: metric.unit } } : {}),
       ...(milestones.length ? { milestones: milestones.map((item) => ({ id: item.id, title: item.title, dueDay: item.targetDate, doneDay: item.completedAt ? dayOfInstant(item.completedAt) : null })) } : {}),
       ...(dto.description ? { notes: dto.description } : {}),
@@ -247,13 +248,14 @@ export function createApiGoalsRepository(client: ApiClient, { today, tasks }: Ap
         if (!item.title.trim()) invalid("A milestone needs a title");
         checkDay(item.dueDay);
       }
-      if (input.target?.trim()) unsupported("The API has no free-text target");
+      if (input.target && input.target.trim().length > 2000) invalid("Target text exceeds 2000 characters");
       const dueDay = input.dueDay ?? null;
       const { data } = await mapErrors(async () =>
         client.request("post", "/api/v1/goals", {
           header: { "Idempotency-Key": newIdempotencyKey() },
           body: {
             title,
+            targetText: input.target?.trim() || null,
             description: input.notes?.trim() || null,
             horizon: dueDay && dueDay <= addDaysToDay(today(), 365) ? "SHORT_TERM" : "LONG_TERM",
             status: "ACTIVE",
@@ -281,9 +283,10 @@ export function createApiGoalsRepository(client: ApiClient, { today, tasks }: Ap
       if (patch.title !== undefined && !patch.title.trim()) invalid("A goal needs a title");
       checkDay(patch.dueDay);
       checkMeasure(patch.measure);
-      if (patch.target?.trim()) unsupported("The API has no free-text target");
+      if (patch.target && patch.target.trim().length > 2000) invalid("Target text exceeds 2000 characters");
       const { dto } = await knownOrLoad(id);
       const body: GoalPatchBody = {};
+      if (patch.target !== undefined) body.targetText = patch.target?.trim() || null;
       if (patch.title !== undefined && patch.title.trim() !== dto.title) body.title = patch.title.trim();
       if (patch.notes !== undefined && (patch.notes.trim() || null) !== dto.description) body.description = patch.notes.trim() || null;
       if (patch.dueDay !== undefined && patch.dueDay !== dto.targetDate) body.targetDate = patch.dueDay;
@@ -293,7 +296,12 @@ export function createApiGoalsRepository(client: ApiClient, { today, tasks }: Ap
       }
       const metricId = dto.progressMode === "METRIC" ? dto.metricId : null;
       if (patch.measure === null && metricId) Object.assign(body, { progressMode: "WEIGHTED", metricId: null } satisfies GoalPatchBody);
-      if (Object.keys(body).length) await patchGoal(id, body);
+      if (Object.keys(body).length) {
+        if (patch.target !== undefined) {
+          const result = await client.request("patch", "/api/v1/goals/{id}", { path: { id }, header: { "If-Match": revisionTag(dto.revision) }, body });
+          known.get(id)!.dto = result.data;
+        } else await patchGoal(id, body);
+      }
       if (patch.measure !== undefined) {
         const measure = patch.measure;
         if (measure && metricId) {

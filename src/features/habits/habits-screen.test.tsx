@@ -9,6 +9,7 @@ import { renderWithProviders } from "@/test/render";
 import { routerPush, findToastAction } from "@/test/setup";
 import { bestStreak, cellState, completion, fieldDays, habitStreak, ribbonCopy, streakWeek, trimBeforeStart } from "./domain/habits";
 import { HabitSheet } from "./habit-sheet";
+import { readPrivateDraft } from "@/features/personal-runtime/private-drafts";
 import { HabitsScreen } from "./habits-screen";
 
 const TODAY = sampleDays.today;
@@ -102,7 +103,8 @@ describe("HabitsScreen (P12)", () => {
     await user.click(screen.getByRole("button", { name: "Ideas" }));
     await user.click(screen.getByRole("button", { name: "Read 20 pages" }));
     expect(routerPush).toHaveBeenCalledWith(expect.stringContaining("sheet=habit"), { scroll: false });
-    expect(routerPush.mock.lastCall?.[0]).toContain("title=Read");
+    expect(routerPush.mock.lastCall?.[0]).not.toContain("title=");
+    expect(readPrivateDraft("sheet:habit")?.data.title).toBe("Read 20 pages");
   });
 
   it("speaks Persian with Persian digits in RTL", async () => {

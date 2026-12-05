@@ -1,0 +1,482 @@
+{
+  "purpose": "Read-only diagnosis of two designated Client accounts; Admin auth is separate",
+  "requests": [
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/session",
+      "status": 401,
+      "requestId": "b21c7d20-b592-4d96-87a6-c008dfa58105"
+    },
+    {
+      "method": "POST",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/auth/sign-in/email",
+      "status": 200,
+      "requestId": "22be4a12-cc2b-4f78-a56a-8ac2e0c39f78"
+    },
+    {
+      "method": "POST",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/auth/two-factor/verify-totp",
+      "status": 200,
+      "requestId": "65af4aad-0f04-48a8-99d2-be21a61507be"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/session",
+      "status": 200,
+      "requestId": "93f0b8c4-8e73-4409-b541-12856659fdd7"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/platform/maintenance",
+      "status": 200,
+      "requestId": "921148e8-8090-49b7-b1cb-ec62091627c9"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/operations/health",
+      "status": 200,
+      "requestId": "110e4218-ae4c-4e0c-9c62-640678002cbd"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/users",
+      "status": 200,
+      "requestId": "38e03259-3587-4f1b-85fa-361c690378d5"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/platform/maintenance",
+      "status": 200,
+      "requestId": "d20c8dc4-ae75-4c70-8777-f27e71c223ad"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/operations/health",
+      "status": 200,
+      "requestId": "dbfc34de-3722-47cf-9b0f-255a7fa3a0a9"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/users/d344c479-cb42-423b-83aa-fe1c88b95169",
+      "status": 200,
+      "requestId": "75f34384-086c-4949-bebb-5c426ad04210"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/users/d344c479-cb42-423b-83aa-fe1c88b95169/memberships",
+      "status": 200,
+      "requestId": "754fd031-72e4-4ab0-93dc-81048e6e2fd3"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/session",
+      "status": 200,
+      "requestId": "d4adc63a-97bb-4fe9-ad04-753a06b20269"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/platform/maintenance",
+      "status": 200,
+      "requestId": "88cd189f-e1fa-4831-9b98-61cf0026107d"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/operations/health",
+      "status": 200,
+      "requestId": "e4777669-11f6-4f05-b00e-dc5096694c13"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/users/70c7182a-9234-487f-9f62-de065e7317df",
+      "status": 200,
+      "requestId": "afc4a5df-fc59-4c5d-b876-f48fee0a5a64"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/users/70c7182a-9234-487f-9f62-de065e7317df/memberships",
+      "status": 200,
+      "requestId": "427a22a3-d739-4394-a281-01534d3803ad"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/platform/maintenance",
+      "status": 200,
+      "requestId": "2ec4052b-77a9-4dd8-889e-7967c76d1386"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/operations/health",
+      "status": 200,
+      "requestId": "34624f6e-5b09-4720-9692-e9ef5c3bd4f4"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/operations/health",
+      "status": 200,
+      "requestId": "236c2d62-252e-45d7-b3d1-f27b5285d6b4"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/session",
+      "status": 200,
+      "requestId": "83c5f6c2-04f1-4c06-9190-855527db7815"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/platform/maintenance",
+      "status": 200,
+      "requestId": "6a0b1b8c-e3f4-420f-9594-06a4f4fae790"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/operations/health",
+      "status": 200,
+      "requestId": "cc678777-705a-43b0-aaa6-2be598723109"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/platform/maintenance",
+      "status": 200,
+      "requestId": "0d26b71a-5c82-4913-959e-f89c347d640b"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/operations/health",
+      "status": 200,
+      "requestId": "9eb4ce71-866b-4243-9ead-399e043e6b73"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/operations/health",
+      "status": 200,
+      "requestId": "9cbe9d1e-d4a2-423d-9199-374de45a3ee3"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/session",
+      "status": 200,
+      "requestId": "e2b38066-4da8-440e-b311-335ededbe859"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/platform/maintenance",
+      "status": 200,
+      "requestId": "6f7e4e70-1056-4ec5-9ef5-d1ca9c803ac4"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/operations/health",
+      "status": 200,
+      "requestId": "4e754c40-1588-4399-8215-d2971bf21f16"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/platform/maintenance",
+      "status": 200,
+      "requestId": "de516abb-5711-4068-b3aa-c82dd0b20837"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/operations/health",
+      "status": 200,
+      "requestId": "5d8c2649-52d4-4a85-8a5b-ccb856644d47"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/session",
+      "status": 200,
+      "requestId": "44e81375-a0ab-4440-93e8-0f5d858581a7"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/platform/maintenance",
+      "status": 200,
+      "requestId": "e8c214a6-01d7-4194-841d-47101fd6017d"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/operations/health",
+      "status": 200,
+      "requestId": "8eb97591-cbbd-4f2e-8af0-f4c31477ef90"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/platform/maintenance",
+      "status": 200,
+      "requestId": "0a2c1371-4e3d-4565-8fb5-8928c4eec513"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/operations/health",
+      "status": 200,
+      "requestId": "d1b445b2-7a9d-4ab0-b16e-d4e1b19424b0"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/session",
+      "status": 200,
+      "requestId": "6526a7dd-de70-4995-b426-783f18ae814f"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/platform/maintenance",
+      "status": 200,
+      "requestId": "a25c3471-d005-4975-a243-059edada68ce"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/operations/health",
+      "status": 200,
+      "requestId": "a2e24b36-f68f-41b3-bb66-3683ad42cb42"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/platform/maintenance",
+      "status": 200,
+      "requestId": "73b2aa83-ae3b-4ec4-bdf1-fed3a8cdce2e"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/operations/health",
+      "status": 200,
+      "requestId": "99bf8523-51c3-4bf3-bbeb-80b488361f1e"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/session",
+      "status": 200,
+      "requestId": "5dabbf37-5e9b-49a6-a0ce-f341c241cf08"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/platform/maintenance",
+      "status": 200,
+      "requestId": "eddf3441-9f04-45e6-86fb-b89bf6e2d173"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/operations/health",
+      "status": 200,
+      "requestId": "89e49571-62ee-4d58-b03d-6a439d3b29f7"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/platform/maintenance",
+      "status": 200,
+      "requestId": "e35c409a-be36-44c8-9614-5b252fd4de2f"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/operations/health",
+      "status": 200,
+      "requestId": "3df5f896-78e2-4d50-9470-7ce42a831c02"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/session",
+      "status": 200,
+      "requestId": "25435fde-aa65-455c-9422-83edb49bad58"
+    },
+    {
+      "method": "GET",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/platform/maintenance",
+      "status": 200,
+      "requestId": "f28e92d8-005b-4e90-9795-c38930d246d1"
+    },
+    {
+      "method": "POST",
+      "origin": "https://admin.planexa.ir:8443",
+      "path": "/api/v1/admin/auth/sign-out",
+      "status": 200,
+      "requestId": "a9002e09-aa31-479e-a5bd-bda5a35e97e2"
+    }
+  ],
+  "observations": [
+    {
+      "label": "Admin authentication reached MFA, no account changes",
+      "url": "https://admin.planexa.ir:8443/auth/mfa/challenge?next=%2Fusers",
+      "recordedAt": "2026-12-01T13:07:15.835Z",
+      "snapshot": "- text: Mehran Planner Platform Admin · separate from the Planner app\n- heading \"Verify it’s you\" [level=1]\n- text: Password accepted. No admin content is available until MFA succeeds. Code from your authenticator app\n- group:\n  - textbox \"Digit\"\n  - textbox \"Digit\"\n  - textbox \"Digit\"\n  - textbox \"Digit\"\n  - textbox \"Digit\"\n  - textbox \"Digit\"\n- button \"Verify and continue\" [disabled]\n- button \"Use a backup code instead\"\n- link \"Lost access to MFA?\":\n  - /url: /auth/recovery\n- alert: Mehran Planner Admin"
+    },
+    {
+      "label": "Admin MFA completed; read-only account diagnosis",
+      "url": "https://admin.planexa.ir:8443/users",
+      "recordedAt": "2026-12-01T13:08:06.537Z",
+      "snapshot": "- link \"Skip to content\":\n  - /url: \"#main\"\n- navigation \"Platform Admin\":\n  - text: Mehran Planner Platform Admin Home\n  - link \"Dashboard\":\n    - /url: /dashboard\n  - text: Identity\n  - link \"Users\":\n    - /url: /users\n  - link \"Workspaces\":\n    - /url: /workspaces\n  - link \"Memberships\":\n    - /url: /memberships\n  - text: Security\n  - link \"Security\":\n    - /url: /security\n  - link \"Audit\":\n    - /url: /audit\n  - link \"Privacy & Retention\":\n    - /url: /privacy\n  - text: Operations\n  - link \"System Health\":\n    - /url: /operations/health\n  - link \"Jobs\":\n    - /url: /operations/jobs\n  - link \"Storage\":\n    - /url: /operations/storage\n  - link \"Backup & Restore\":\n    - /url: /operations/backups\n  - text: Communication\n  - link \"Email & Push\":\n    - /url: /communications\n  - link \"Support\":\n    - /url: /support\n  - link \"Moderation\":\n    - /url: /moderation\n  - text: Commerce\n  - link \"Plans\":\n    - /url: /plans\n  - link \"Subscriptions\":\n    - /url: /subscriptions\n  - link \"Billing\":\n    - /url: /billing\n  - text: Configuration\n  - link \"Feature Flags\":\n    - /url: /feature-flags\n  - link \"Product Configuration\":\n    - /url: /configuration\n  - link \"Platform Settings\":\n    - /url: /settings\n  - text: Insights\n  - link \"Product Analytics\":\n    - /url: /analytics\n  - text: Account\n  - link \"My account\":\n    - /url: /account/profile\n  - link \"Admin operators\":\n    - /url: /admin-operators\n  - link \"Page coverage\":\n    - /url: /_coverage\n  - img \"SUPER_ADMIN\": S\n  - text: e1ce47b9 SUPER_ADMIN\n- main:\n  - search:\n    - searchbox \"Global scoped search\"\n  - text: Production\n  - link \"Health unavailable\":\n    - /url: /operations/health\n  - text: Asia/Tehran · UTC+03:30\n  - button \"Notifications\"\n  - button \"SUPER_ADMIN\"\n  - text: Loading\n- status: Verified · returned to your original destination\n- alert"
+    },
+    {
+      "label": "Admin current Client-1 verification metadata",
+      "recordedAt": "2026-12-01T13:08:54.891Z",
+      "status": 200,
+      "result": {
+        "id": "d344c479-cb42-423b-83aa-fe1c88b95169",
+        "emailVerified": true,
+        "status": "ACTIVE",
+        "registration": {
+          "registeredAt": "2026-12-01T08:14:05.696Z",
+          "verificationStatus": "VERIFIED",
+          "emailVerifiedAt": "2026-12-01T08:18:28.568Z",
+          "verificationDateEvidence": "RECORDED",
+          "loginStatus": "RECORDED_SUCCESS",
+          "firstSuccessfulLoginAt": "2026-12-01T08:20:54.529Z",
+          "firstLoginEvidence": "COMPLETE_HISTORY",
+          "firstRecordedSuccessfulLoginAt": "2026-12-01T08:20:54.529Z",
+          "lastSuccessfulLoginAt": "2026-12-01T08:56:45.113Z",
+          "loginHistory": "COMPLETE",
+          "loginEvidence": "OBSERVED_AUTH"
+        },
+        "suspension": null,
+        "revision": 2
+      }
+    },
+    {
+      "label": "Admin Client-1 detail DOM, emails redacted",
+      "recordedAt": "2026-12-01T13:09:21.667Z",
+      "snapshot": "- main:\n  - search:\n    - searchbox \"Global scoped search\"\n  - text: Production\n  - link \"Degraded\":\n    - /url: /operations/health\n  - text: Asia/Tehran · UTC+03:30\n  - button \"Notifications\"\n  - button \"SUPER_ADMIN\"\n  - navigation \"Breadcrumb\":\n    - text: Identity\n    - link \"Users\":\n      - /url: /users\n    - text: \"[QA] Personal verification client-1\"\n  - heading \"[QA] Personal verification client-1\" [level=1]\n  - text: Active\n  - paragraph: Safe identity metadata, account state, memberships and audit history for one user.\n  - text: Module 03 · P1 Partially implemented Last updated\n  - time: 16:38\n  - button \"Refresh\"\n  - navigation \"Users\":\n    - tab \"Directory\" [selected]\n    - tab \"Bulk operations\"\n  - text: \"Required capability:\"\n  - code: admin.users.read\n  - text: · you can view and act · server enforcement is authoritative\n  - img \"[QA] Personal verification client-1\": \"[P\"\n  - text: \"[QA] Personal verification client-1 Active Verified d344c479-cb42-423b-83aa-fe1c88b95169\"\n  - button \"Copy ID\"\n  - text: [redacted email]\n  - link \"Audit trail\":\n    - /url: /audit?target=d344c479-cb42-423b-83aa-fe1c88b95169\n  - button \"Suspend\"\n  - button \"Revoke sessions\"\n  - button \"Send recovery email\"\n  - status: \"Privacy boundary: passwords, MFA secrets, recovery links, private tasks, chats and files are never shown in the admin app.\"\n  - tablist:\n    - tab \"Overview\" [selected]\n    - tab \"Workspaces & memberships\"\n    - tab \"Activity & audit\"\n  - text: Identity\n  - button \"Edit name\"\n  - term: Name\n  - definition: \"[QA] Personal verification client-1\"\n  - term: Email\n  - definition: [redacted email]\n  - term: Email verification\n  - definition: Verified\n  - term: Registered\n  - definition:\n    - time: 1 Dec 2026, 11:44\n  - term: Account status\n  - definition: Active\n  - term: Revision\n  - definition: \"2\"\n  - text: Last known session Visible to roles with session metadata access\n  - term: Active sessions\n  - definition: \"3\"\n  - term: MFA (user)\n  - definition: Unavailable · Ordinary identity provider has no configured MFA\n  - term: Last sign-in\n  - definition: Unavailable\n  - text: Aggregate usage Counts only. Tasks, chats and files are never opened. Unavailable · No privacy-safe account usage projection Registration and sign-in evidence\n  - status: Missing historical evidence is UNKNOWN. No recorded sign-in does not mean the user has never signed in. Active sessions are independent of login history.\n  - term: Registered at\n  - definition:\n    - time: 1 Dec 2026, 11:44\n  - term: Verification status\n  - definition: Verified\n  - term: Email verified at\n  - definition:\n    - time: 1 Dec 2026, 11:48\n  - term: Verification date evidence\n  - definition: Recorded\n  - term: Login status\n  - definition: Recorded success\n  - term: First successful login at\n  - definition:\n    - time: 1 Dec 2026, 11:50\n  - term: First login evidence\n  - definition: Complete history\n  - term: First recorded successful login at\n  - definition:\n    - time: 1 Dec 2026, 11:50\n  - term: Last successful login at\n  - definition:\n    - time: 1 Dec 2026, 12:26\n  - term: Login history\n  - definition: Complete\n  - term: Login evidence\n  - definition: Observed auth\n  - text: Related records\n  - status: Some per-user relationship shortcuts are unavailable because these APIs do not accept a user filter. Open the owning module with an exact authorized record or customer ID.\n  - link \"Owned Workspaces\":\n    - /url: /memberships?user=d344c479-cb42-423b-83aa-fe1c88b95169&role=OWNER&status=ACTIVE\n  - separator\n  - text: Support tickets — Requires an exact record in its owning module\n  - separator\n  - text: Moderation cases — Requires an exact record in its owning module\n  - separator\n  - text: Subscriptions (as recipient) — Requires an exact record in its owning module\n  - separator\n  - text: Privacy requests — Requires an exact record in its owning module"
+    },
+    {
+      "label": "Admin current Client-2 verification metadata",
+      "recordedAt": "2026-12-01T13:09:23.347Z",
+      "status": 200,
+      "result": {
+        "id": "70c7182a-9234-487f-9f62-de065e7317df",
+        "emailVerified": true,
+        "status": "ACTIVE",
+        "registration": {
+          "registeredAt": "2026-12-01T08:14:10.873Z",
+          "verificationStatus": "VERIFIED",
+          "emailVerifiedAt": "2026-12-01T08:20:01.734Z",
+          "verificationDateEvidence": "RECORDED",
+          "loginStatus": "RECORDED_SUCCESS",
+          "firstSuccessfulLoginAt": "2026-12-01T08:20:55.226Z",
+          "firstLoginEvidence": "COMPLETE_HISTORY",
+          "firstRecordedSuccessfulLoginAt": "2026-12-01T08:20:55.226Z",
+          "lastSuccessfulLoginAt": "2026-12-01T08:52:18.129Z",
+          "loginHistory": "COMPLETE",
+          "loginEvidence": "OBSERVED_AUTH"
+        },
+        "suspension": null,
+        "revision": 2
+      }
+    },
+    {
+      "label": "Admin operational health, targeted authorization diagnosis",
+      "result": {
+        "httpStatus": 200,
+        "requestId": "236c2d62-252e-45d7-b3d1-f27b5285d6b4",
+        "status": "DEGRADED",
+        "observedAt": "2026-12-01T13:10:03.210Z",
+        "checks": [
+          {
+            "name": "database",
+            "status": "UP",
+            "latencyMs": 2,
+            "code": null
+          },
+          {
+            "name": "delivery",
+            "status": "UP",
+            "latencyMs": 1595,
+            "code": null
+          },
+          {
+            "name": "maintenance",
+            "status": "UP",
+            "latencyMs": 0,
+            "code": null
+          },
+          {
+            "name": "queue",
+            "status": "UP",
+            "latencyMs": 4,
+            "code": null
+          },
+          {
+            "name": "restore",
+            "status": "DOWN",
+            "latencyMs": 0,
+            "code": "RESTORE_UNAVAILABLE"
+          },
+          {
+            "name": "storage",
+            "status": "UP",
+            "latencyMs": 2,
+            "code": null
+          },
+          {
+            "name": "worker",
+            "status": "DOWN",
+            "latencyMs": 2,
+            "code": "WORKER_UNAVAILABLE"
+          }
+        ]
+      }
+    },
+    {
+      "label": "Admin health screen for Client authentication blocker",
+      "recordedAt": "2026-12-01T13:11:13.380Z",
+      "snapshot": "- main:\n  - search:\n    - searchbox \"Global scoped search\"\n  - text: Production\n  - link \"Degraded\":\n    - /url: /operations/health\n  - text: Asia/Tehran · UTC+03:30\n  - button \"Notifications\"\n  - button \"SUPER_ADMIN\"\n  - navigation \"Breadcrumb\":\n    - text: Operations\n    - link \"System Health\":\n      - /url: /operations/health\n  - heading \"Service health\" [level=1]\n  - paragraph: Readiness of the services the platform depends on, with error, latency and throughput trends. No arbitrary commands are available here.\n  - text: Module 09 · P3 Partially implemented\n  - navigation \"System Health\":\n    - tab \"Service health\" [selected]\n    - tab \"Incidents\"\n    - tab \"Alert policies\"\n  - text: \"Required capability:\"\n  - code: admin.health.read\n  - text: · you can view and act · server enforcement is authoritative Actions\n  - button \"Check check\"\n  - button \"Repair repair\"\n  - text: Health\n  - button \"Refresh\"\n  - button \"Apply\"\n  - term: Status\n  - definition: Degraded\n  - term: Observed at\n  - definition:\n    - time: 1 Dec 2026, 16:41\n  - term: Worker last seen at\n  - definition:\n    - time: 1 Dec 2026, 13:00\n  - text: Checks Checks\n  - table:\n    - rowgroup:\n      - row \"Name Status Latency ms Code Actions\":\n        - columnheader \"Name\"\n        - columnheader \"Status\"\n        - columnheader \"Latency ms\"\n        - columnheader \"Code\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"database Up 1 UNKNOWN Open\":\n        - cell \"database\"\n        - cell \"Up\"\n        - cell \"1\"\n        - cell \"UNKNOWN\"\n        - cell \"Open\":\n          - button \"Open\"\n      - row \"delivery Up 1,907 UNKNOWN Open\":\n        - cell \"delivery\"\n        - cell \"Up\"\n        - cell \"1,907\"\n        - cell \"UNKNOWN\"\n        - cell \"Open\":\n          - button \"Open\"\n      - row \"maintenance Up 0 UNKNOWN Open\":\n        - cell \"maintenance\"\n        - cell \"Up\"\n        - cell \"0\"\n        - cell \"UNKNOWN\"\n        - cell \"Open\":\n          - button \"Open\"\n      - row \"queue Up 8 UNKNOWN Open\":\n        - cell \"queue\"\n        - cell \"Up\"\n        - cell \"8\"\n        - cell \"UNKNOWN\"\n        - cell \"Open\":\n          - button \"Open\"\n      - row \"restore Down 0 Restore unavailable Open\":\n        - cell \"restore\"\n        - cell \"Down\"\n        - cell \"0\"\n        - cell \"Restore unavailable\"\n        - cell \"Open\":\n          - button \"Open\"\n      - row \"storage Up 1 UNKNOWN Open\":\n        - cell \"storage\"\n        - cell \"Up\"\n        - cell \"1\"\n        - cell \"UNKNOWN\"\n        - cell \"Open\":\n          - button \"Open\"\n      - row \"worker Down 7 Worker unavailable Open\":\n        - cell \"worker\"\n        - cell \"Down\"\n        - cell \"7\"\n        - cell \"Worker unavailable\"\n        - cell \"Open\":\n          - button \"Open\"\n  - text: Api\n  - term: Instance id\n  - definition: 46c60c45-313d-4802-8939-402678e5c843\n  - term: Since\n  - definition:\n    - time: 1 Dec 2026, 13:52\n  - term: Requests\n  - definition: \"985\"\n  - term: Errors\n  - definition: \"674\"\n  - term: In flight\n  - definition: \"1\"\n  - term: Mean latency ms\n  - definition: \"42\"\n  - term: Requests per minute\n  - definition: \"6\"\n  - text: Storage\n  - term: Total bytes\n  - definition: \"1081101176832\"\n  - term: Free bytes\n  - definition: \"991134769152\""
+    },
+    {
+      "label": "Authorization diagnosis conclusion",
+      "recordedAt": "2026-12-01T13:12:02.676Z",
+      "finding": "Both designated ordinary identities ACTIVE and VERIFIED, no suspension. Admin health reports restore DOWN / RESTORE_UNAVAILABLE; current reference SystemHealth checks PrivacyGate directly and SpacesService.admit asserts it before user-specific checks. This establishes a service admission blocker, not loss of email verification. Why the control/replay check failed is not exposed by this read-only evidence.",
+      "apiSinceDisplayed": "1 Dec 2026, 13:52 Asia/Tehran",
+      "workerLastSeenDisplayed": "1 Dec 2026, 13:00 Asia/Tehran",
+      "noBusinessMutations": true
+    },
+    {
+      "label": "Admin isolated session cleanup",
+      "recordedAt": "2026-12-01T13:15:19.225Z",
+      "signOutStatus": 200,
+      "url": "https://admin.planexa.ir:8443/auth/sign-in?next=%2Foperations%2Fhealth"
+    }
+  ]
+}

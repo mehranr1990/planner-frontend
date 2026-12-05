@@ -2,11 +2,12 @@
 
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useId } from "react";
 import { Button, IconButton } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { ToggleChip } from "@/components/ui/chip";
 import type { BlockScope as Scope } from "@/features/my-day/domain/day-blocks";
-import { useOpenSheet } from "@/features/sheets/sheet-params";
+import { useOpenCalendarEvent } from "./event-dialog";
 import type { CalendarSystem } from "@/lib/dates/format";
 import { cn } from "@/lib/cn";
 import { useCalendar } from "./calendar-context";
@@ -26,7 +27,7 @@ export function CalendarHeader({ days }: { days: readonly string[] }) {
   const t = useTranslations("Calendar");
   const format = useCalendarFormat();
   const { view, anchor, today, calendar, setView, setCalendar, shift, goToToday } = useCalendar();
-  const openSheet = useOpenSheet();
+  const openEvent = useOpenCalendarEvent();
   const first = days[0] ?? anchor;
   const last = days.at(-1) ?? anchor;
 
@@ -80,7 +81,7 @@ export function CalendarHeader({ days }: { days: readonly string[] }) {
             { value: "gregorian", label: t("toolbar.gregorian") },
           ]}
         />
-        <Button className="max-lg:hidden" onClick={() => openSheet("quick-add")}>
+        <Button onClick={() => openEvent("new", anchor)}>
           <Plus aria-hidden className="size-4.5" />
           {t("toolbar.new")}
         </Button>
@@ -90,12 +91,14 @@ export function CalendarHeader({ days }: { days: readonly string[] }) {
 }
 
 /** "Show · Personal 7 · Projects 4 …": Personal is always on; the rest are toggles that persist. */
-export function LayerChips({ counts, className }: { counts: Record<Scope, number>; className?: string }) {
+export function LayerChips({ counts, className, externalUnknown = false }: { counts: Record<Scope, number>; className?: string; externalUnknown?: boolean }) {
   const t = useTranslations("Calendar.layers");
   const format = useCalendarFormat();
-  const { hidden, toggleLayer } = useCalendar();
+  const { hidden, toggleLayer, view } = useCalendar();
+  const scopeId = useId();
   return (
-    <div role="group" aria-label={t("group")} className={cn("flex flex-wrap items-center gap-1.5", className)}>
+    <div role="group" aria-label={t("group")} aria-describedby={scopeId} title={t(`scope.${view}`)} className={cn("flex flex-wrap items-center gap-1.5", className)}>
+      <span id={scopeId} className="sr-only">{t(`scope.${view}`)}</span>
       <span aria-hidden className="pe-1 text-sm font-semibold text-fg-muted">
         {t("label")}
       </span>
@@ -110,11 +113,11 @@ export function LayerChips({ counts, className }: { counts: Record<Scope, number
             selected={!hidden.has(scope)}
             onSelectedChange={() => toggleLayer(scope)}
             disabled={locked}
-            aria-label={t("count", { name, count: format.number(counts[scope]) })}
+            aria-label={t("count", { name, count: scope === "project" && externalUnknown ? "—" : format.number(counts[scope]) })}
             title={locked ? t("alwaysOn") : undefined}
             className={cn(locked && "disabled:opacity-100")}
           >
-            {name} <span className="tabular font-bold opacity-70 dark:opacity-90">{format.number(counts[scope])}</span>
+            {name} <span className="tabular font-bold opacity-70 dark:opacity-90">{scope === "project" && externalUnknown ? "—" : format.number(counts[scope])}</span>
           </ToggleChip>
         );
       })}

@@ -1,0 +1,211 @@
+{
+  "browser": "Chrome, direct interactive DOM/network inspection",
+  "timezone": "Asia/Tehran",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/sign-in",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/media/3146272aa7a4924e-s.p.21se6xk6bxqs6.woff2",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/media/413d8ff922cbc3a2-s.p.2avnhkksosb5d.woff2",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/media/9e6813202f725814-s.p.2qijkc4_gtkq0.woff2",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/3rwaf_j_-rmvx.css",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/24lsfbdmtgdpm.css",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/30getrsh8qyka.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0u59_mh3fb-c-.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/1bhl2-6f2q_ba.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/208hyjm25-j0-.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/00-f9varjmeiy.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/191oml0nk9g45.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/3eg-vw-62ae-p.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/069db2587y8xx.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0698608fi6-om.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0-vxe10gmj0k7.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/2xjv4lxd71_p5.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/1vwkrlgo_dgs0.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0cx08fyfer4wi.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/3s33mjit7rggx.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/05ismmwgv4_11.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0xek-u7te8ot9.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0yuqjiq4s1juz.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.ico",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "status": 200,
+      "requestId": "49177a11-0bd4-4fed-bda5-7f6019e81984"
+    },
+    {
+      "method": "GET",
+      "path": "/forgot-password",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/sign-up",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/cancel-deletion",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/forgot-password",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/sign-up",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/cancel-deletion",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/01ln8_85670hx.js",
+      "status": 200,
+      "requestId": null
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0o8ktm4apas-9.js",
+      "status": 200,
+      "requestId": null
+    }
+  ],
+  "observations": []
+}

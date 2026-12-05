@@ -7,6 +7,10 @@ import { monthGridOf, rangeDays, shiftAnchor, visibleWeekDays, weekColumnsFor, w
 
 const TUESDAY = "2026-10-13"; // Tue 21 Mehr 1405
 
+it("counts a multi-day item once per loaded Calendar range, retaining distinct recurring occurrences",()=>{
+  expect(layerCounts([{id:"event",scope:"personal"},{id:"event",scope:"personal"},{id:"series:one",scope:"personal"},{id:"series:two",scope:"personal"}])).toMatchObject({personal:3});
+});
+
 function block(id: string, startMinutes: number, scope: DayBlock["scope"] = "personal"): DayBlock {
   return {
     id,
@@ -59,10 +63,12 @@ describe("calendar navigation", () => {
     ]);
   });
 
-  it("loads the Jalali month grid of Mehr 1405 (1 Mehr is a Wednesday)", () => {
+  it("loads only the visible Jalali month, excluding blank adjacent-month cells from counters", () => {
     const days = rangeDays("month", TUESDAY, "jalali");
-    expect(days[0]).toBe("2026-09-19");
-    expect(days).toHaveLength(35);
+    expect(days[0]).toBe("2026-09-23");
+    expect(days.at(-1)).toBe("2026-10-22");
+    expect(days).toHaveLength(30);
+    expect(rangeDays("month", TUESDAY, "gregorian")).toHaveLength(31);
     expect(monthGridOf(TUESDAY, "jalali")[0]![4]).toMatchObject({ dayOfMonth: 1, inMonth: true });
     expect(rangeDays("agenda", TUESDAY, "jalali")).toHaveLength(14);
   });

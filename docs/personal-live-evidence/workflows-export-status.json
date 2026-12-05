@@ -1,0 +1,222 @@
+{
+  "steps": [
+    {
+      "name": "Post-repair existing export readiness and genuine download",
+      "result": "PASS",
+      "first": 15,
+      "last": 17
+    }
+  ],
+  "fixtures": [],
+  "requests": [
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "query": {},
+      "status": 200,
+      "requestId": "7c417bcf-235c-4bbb-8e30-7177a901a7c9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-03T08:23:13.017Z",
+      "recordedAt": "2026-12-03T08:23:13.638Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "query": {},
+      "status": 200,
+      "requestId": "6e0cb167-5d71-4b34-ad50-72125aca5e07",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-03T08:23:13.722Z",
+      "recordedAt": "2026-12-03T08:23:13.844Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "query": {},
+      "status": 200,
+      "requestId": "84dc6188-a6f6-49a6-8474-06b36087df73",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-03T08:23:14.431Z",
+      "recordedAt": "2026-12-03T08:23:14.456Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "query": {},
+      "status": 200,
+      "requestId": "9704c8a4-2f8b-46df-98d2-b08978a99693",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-03T08:23:15.138Z",
+      "recordedAt": "2026-12-03T08:23:15.169Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "query": {},
+      "status": 200,
+      "requestId": "c0602d27-b437-4d99-9a11-69d0f4b3ee1a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-03T08:23:15.839Z",
+      "recordedAt": "2026-12-03T08:23:15.867Z"
+    },
+    {
+      "identity": "client-1",
+      "authenticated": true,
+      "userId": "d344c479-cb42-423b-83aa-fe1c88b95169",
+      "spaceId": "04711584-bed0-4c19-95fd-a2bb701d84f3",
+      "timezone": "Asia/Tehran"
+    },
+    {
+      "workflow": "authentication",
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "query": {},
+      "status": 200,
+      "requestId": "c215e5ee-fd59-4908-a6bd-b21247961b76",
+      "cookieAttributes": [
+        "Max-Age=604800; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-03T08:23:16.551Z",
+      "recordedAt": "2026-12-03T08:23:16.670Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "query": {},
+      "status": 200,
+      "requestId": "3cff4451-8e8c-445e-9828-cd5b0d1fb42c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-03T08:23:17.261Z",
+      "recordedAt": "2026-12-03T08:23:17.285Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "query": {},
+      "status": 200,
+      "requestId": "cc4ec790-539f-41d6-80e6-fedf3161fa83",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-03T08:23:17.973Z",
+      "recordedAt": "2026-12-03T08:23:17.999Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "query": {},
+      "status": 200,
+      "requestId": "fb3c4289-7bd0-41ea-b54a-70915e90314a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-03T08:23:18.681Z",
+      "recordedAt": "2026-12-03T08:23:18.714Z"
+    },
+    {
+      "identity": "client-2",
+      "authenticated": true,
+      "userId": "70c7182a-9234-487f-9f62-de065e7317df",
+      "spaceId": "27a4d2b9-bbe6-4730-aec5-86952691c582",
+      "timezone": "Asia/Tehran"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "query": {},
+      "status": 200,
+      "requestId": "f5bd93cd-6cff-40bb-a567-316b1ddf5e97",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-03T08:23:19.387Z",
+      "recordedAt": "2026-12-03T08:23:19.420Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "query": {},
+      "status": 200,
+      "requestId": "1a8b3a68-b20d-48b0-8d16-3b6b88282694",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-03T08:23:20.089Z",
+      "recordedAt": "2026-12-03T08:23:20.116Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "query": {},
+      "status": 200,
+      "requestId": "7ea056cd-71dd-4d16-a0ce-cf324ee7ffe1",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-03T08:23:20.795Z",
+      "recordedAt": "2026-12-03T08:23:20.829Z"
+    },
+    {
+      "sessionAvailable": true,
+      "spaceAvailable": true,
+      "timezone": "Asia/Tehran",
+      "language": "en",
+      "owner": "d344c479-cb42-423b-83aa-fe1c88b95169",
+      "space": "04711584-bed0-4c19-95fd-a2bb701d84f3"
+    },
+    {
+      "workflow": "Post-repair existing export readiness and genuine download",
+      "method": "GET",
+      "path": "/api/v1/me/exports/a612f39c-f21d-4f0a-b30e-68e40afadcd2",
+      "query": {},
+      "status": 200,
+      "requestId": "49dac9f0-c614-4a83-9471-10adba2f5ab3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-03T08:23:21.499Z",
+      "recordedAt": "2026-12-03T08:23:21.528Z"
+    },
+    {
+      "fixture": {
+        "kind": "export",
+        "id": "a612f39c-f21d-4f0a-b30e-68e40afadcd2",
+        "state": "FAILED",
+        "owner": "client-1",
+        "preserve": true
+      }
+    },
+    {
+      "exportStatusOnly": true,
+      "downloadNotAttempted": "automatic approval rejected private payload transfer; explicit permission pending"
+    }
+  ]
+}

@@ -1,0 +1,343 @@
+{
+  "subtasks": [
+    {
+      "method": "get",
+      "path": "/api/v1/tasks/{id}/subtasks",
+      "name": "list"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/tasks/{id}/subtasks",
+      "name": "create"
+    }
+  ],
+  "templates": [
+    {
+      "method": "get",
+      "path": "/api/v1/task-templates",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/task-templates",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/task-templates/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/task-templates/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/task-templates/{id}",
+      "name": "removeById"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/task-templates/{id}/apply",
+      "name": "createByIdApply"
+    }
+  ],
+  "filters": [
+    {
+      "method": "get",
+      "path": "/api/v1/saved-task-filters",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/saved-task-filters",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/saved-task-filters/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/saved-task-filters/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/saved-task-filters/{id}",
+      "name": "removeById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/saved-task-filters/{id}/tasks",
+      "name": "getByIdTasks"
+    }
+  ],
+  "rollover": [
+    {
+      "method": "post",
+      "path": "/api/v1/planning/rollover/preview",
+      "name": "createPlanningRolloverPreview"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/planning/rollover/commit",
+      "name": "createPlanningRolloverCommit"
+    }
+  ],
+  "statistics": [
+    {
+      "method": "get",
+      "path": "/api/v1/habits/{id}/stats",
+      "name": "getHabitsByIdStats"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/tasks/{id}/productivity",
+      "name": "getTasksByIdProductivity"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/tasks/{id}/productivity",
+      "name": "updateTasksByIdProductivity"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/productivity/summary",
+      "name": "getProductivitySummary"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/insights/overview",
+      "name": "getInsightsOverview"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/insights/tasks",
+      "name": "getInsightsTasks"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/insights/habits",
+      "name": "getInsightsHabits"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/insights/goals",
+      "name": "getInsightsGoals"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/insights/time",
+      "name": "getInsightsTime"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/insights/finance",
+      "name": "getInsightsFinance"
+    }
+  ],
+  "notes": [
+    {
+      "method": "get",
+      "path": "/api/v1/notes",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/notes",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/notes/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/notes/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/notes/{id}",
+      "name": "removeById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/notes/{id}/history",
+      "name": "getByIdHistory"
+    }
+  ],
+  "folders": [
+    {
+      "method": "get",
+      "path": "/api/v1/notes/folders",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/notes/folders",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/notes/folders/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/notes/folders/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/notes/folders/{id}",
+      "name": "removeById"
+    }
+  ],
+  "search": [
+    {
+      "method": "get",
+      "path": "/api/v1/search/personal",
+      "name": "personal"
+    }
+  ],
+  "communications": [
+    {
+      "method": "get",
+      "path": "/api/v1/communications/preferences",
+      "name": "getPreferences"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/communications/preferences",
+      "name": "updatePreferences"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/communications/inbox",
+      "name": "getInbox"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/communications/inbox/{id}/read",
+      "name": "createInboxByIdRead"
+    }
+  ],
+  "support": [
+    {
+      "method": "get",
+      "path": "/api/v1/support/queues",
+      "name": "getQueues"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/support/tickets",
+      "name": "getTickets"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/support/tickets",
+      "name": "createTickets"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/support/tickets/{id}",
+      "name": "getTicketsById"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/support/tickets/{id}/replies",
+      "name": "createTicketsByIdReplies"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/support/tickets/{id}/reopen",
+      "name": "createTicketsByIdReopen"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/support/tickets/{id}/feedback",
+      "name": "createTicketsByIdFeedback"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/support/tickets/{id}/email-token",
+      "name": "createTicketsByIdEmailToken"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/support/tickets/{id}/evidence",
+      "name": "getTicketsByIdEvidence"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/support/tickets/{id}/evidence",
+      "name": "createTicketsByIdEvidence"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/support/notices",
+      "name": "getNotices"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/support/notices/{id}/read",
+      "name": "createNoticesByIdRead"
+    }
+  ],
+  "moderation": [
+    {
+      "method": "get",
+      "path": "/api/v1/moderation/reports",
+      "name": "getReports"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/moderation/reports",
+      "name": "createReports"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/moderation/reports/{id}",
+      "name": "getReportsById"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/moderation/reports/{id}/appeal",
+      "name": "createReportsByIdAppeal"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/moderation/reports/{id}/evidence",
+      "name": "getReportsByIdEvidence"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/moderation/reports/{id}/evidence",
+      "name": "createReportsByIdEvidence"
+    }
+  ],
+  "platform": [
+    {
+      "method": "get",
+      "path": "/api/v1/platform/configuration",
+      "name": "getConfiguration"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/platform/maintenance",
+      "name": "getMaintenance"
+    }
+  ],
+  "telemetry": [
+    {
+      "method": "post",
+      "path": "/api/v1/analytics/navigation",
+      "name": "createAnalyticsNavigation"
+    }
+  ]
+}

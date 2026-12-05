@@ -32,6 +32,12 @@ export function withBlockFollow(tasks: ApiTasksRepository, followTask: (task: Ta
   return {
     ...tasks,
 
+    async updateScheduleAtRevision(id,patch,revision){
+      const task=await tasks.updateScheduleAtRevision(id,patch,revision);
+      if(!(await follow(task)))throw new RepositoryError("partial","Task saved, its time block did not follow",{task,failed:["time"]});
+      return task;
+    },
+
     async update(id, patch) {
       const task = await tasks.update(id, patch);
       if (touchesSchedule(patch) && !(await follow(task))) {

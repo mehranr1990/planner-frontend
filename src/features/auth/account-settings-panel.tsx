@@ -17,6 +17,7 @@ import {
   changePassword,
   listSessions,
   revokeOtherSessions,
+  revokeAllSessions,
   revokeSession,
   updateMe,
   type AuthSession,
@@ -32,7 +33,7 @@ import {
   type AuthProblem,
 } from "./auth-ui";
 import { AUTH_ROUTES, callbackUrl } from "./navigation";
-import { accountKeys, sessionQueryKey, useSignOut } from "./session";
+import { accountKeys, sessionQueryKey, useSignOut, leaveToSignIn } from "./session";
 
 /*
  * Settings → Data & account, live API only: profile name, email change,
@@ -71,6 +72,7 @@ export function AccountSettingsPanel() {
       <PasswordBlock />
       <TimezoneBlock />
       <SessionsBlock />
+      <RevokeAllSessionsBlock />
       <SignOutBlock />
     </>
   );
@@ -106,7 +108,7 @@ function ProfileBlock() {
   return (
     <Block title={t("account.profile")}>
       {problem ? <ProblemNotice problem={problem} /> : null}
-      <form noValidate onSubmit={submit} className="flex flex-wrap items-end gap-3">
+      <form method="post" noValidate onSubmit={submit} className="flex flex-wrap items-end gap-3">
         <div className="min-w-48 flex-1">
           <AuthTextField
             name="account-name"
@@ -169,7 +171,7 @@ function EmailBlock() {
       {sent ? <AuthNotice tone="success">{t("account.changeEmailSent")}</AuthNotice> : null}
       {problem ? <ProblemNotice problem={problem} overrides={{ forbidden: t("account.freshSession") }} /> : null}
       {open ? (
-        <form noValidate onSubmit={submit} className="flex flex-col gap-3">
+        <form method="post" noValidate onSubmit={submit} className="flex flex-col gap-3">
           <AuthTextField
             name="account-new-email"
             type="email"
@@ -242,7 +244,7 @@ function PasswordBlock() {
     <Block title={t("account.password")}>
       {problem ? <ProblemNotice problem={problem} overrides={{ forbidden: t("account.freshSession") }} /> : null}
       {open ? (
-        <form noValidate onSubmit={submit} className="flex flex-col gap-3">
+        <form method="post" noValidate onSubmit={submit} className="flex flex-col gap-3">
           <AuthTextField
             name="account-current-password"
             type="password"
@@ -433,6 +435,14 @@ function SessionsBlock() {
       )}
     </Block>
   );
+}
+
+function RevokeAllSessionsBlock() {
+  const t = useTranslations("Personal.runtime");
+  const client = useQueryClient();
+  const [pending, setPending] = useState(false);
+  const [problem, setProblem] = useState<AuthProblem | null>(null);
+  return <Block title={t("revokeAllSessions")} hint={t("revokeAllSessionsHelp")}><Button variant="outline" disabled={pending} onClick={async () => { if (!window.confirm(t("revokeAllSessionsConfirm"))) return; setPending(true); setProblem(null); try { await revokeAllSessions(getApiClient()); leaveToSignIn(client, "signed-out"); } catch (error) { setProblem(toAuthProblem(error)); setPending(false); } }}>{t("revokeAllSessions")}</Button>{problem ? <ProblemNotice problem={problem} /> : null}</Block>;
 }
 
 function SignOutBlock() {

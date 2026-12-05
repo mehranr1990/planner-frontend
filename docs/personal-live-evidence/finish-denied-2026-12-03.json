@@ -1,0 +1,51 @@
+[
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "a0c5d391-c347-4c7b-81fe-2408c0949afa",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T07:47:26.115Z",
+    "recordedAt": "2026-12-03T07:47:26.905Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-in/email",
+    "query": {},
+    "status": 403,
+    "requestId": "a6fd88a4-cf42-4368-8b9f-44e97bc58262",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T07:47:26.911Z",
+    "recordedAt": "2026-12-03T07:47:27.053Z"
+  },
+  {
+    "identity": "client-1",
+    "authenticated": false,
+    "status": 403
+  },
+  {
+    "workflow": "authentication",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-in/email",
+    "query": {},
+    "status": 403,
+    "requestId": "69f78432-7077-4557-8a42-63e0c3e7dcfc",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T07:47:27.625Z",
+    "recordedAt": "2026-12-03T07:47:27.712Z"
+  },
+  {
+    "identity": "client-2",
+    "authenticated": false,
+    "status": 403
+  }
+]

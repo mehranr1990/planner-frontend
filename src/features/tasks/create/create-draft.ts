@@ -4,6 +4,7 @@ import type { MinuteSpan } from "@/features/my-day/domain/day-blocks";
 import { suggestFreeSlot } from "@/features/my-day/domain/placement";
 import { TASK_CREATE_HREF } from "@/features/personal/routes";
 import { ENERGIES, PRIORITIES } from "../domain/filters";
+import { stagePrivateDraft } from "@/features/personal-runtime/private-drafts";
 
 /** The Labels field: comma-separated (Latin or Persian comma), trimmed, empties dropped. */
 export function splitLabels(text: string): string[] {
@@ -39,13 +40,14 @@ export function suggestedStarts(
 
 /*
  * The Quick Add → Task Create handoff (P05 · "Add details opens the full
- * page with the parsed values"). The draft travels in the query string so the
- * page is linkable and SSR-safe; every value is validated on the way in.
+ * page with the parsed values"). Private draft text travels in browser memory;
+ * only validated routing and scheduling values belong in the query string.
  * `from` is where creation started: Done returns there (Personal paths only).
  */
 
 export interface TaskDraft {
   title: string;
+  context?: import("@/data/domain").TaskContext | null;
   scope: Scope;
   /** "YYYY-MM-DD" or null (no date). */
   date: string | null;
@@ -76,7 +78,7 @@ export function draftFromParams(params: Pick<URLSearchParams, "get">, defaults: 
   const time = params.get("time");
   const duration = Number(params.get("duration"));
   return {
-    title: (params.get("title") ?? "").slice(0, 300),
+    title: "",
     scope: pick(params.get("scope"), SCOPES) ?? "personal",
     date: validDate,
     time: validDate && time !== null && parseClockTime(time) !== null ? time : null,
@@ -89,8 +91,8 @@ export function draftFromParams(params: Pick<URLSearchParams, "get">, defaults: 
 
 /** `/personal/tasks/create?title=…&date=…` with only the values that are set. */
 export function taskCreateHref(draft: Partial<TaskDraft>, from?: string | null): string {
+  stagePrivateDraft("task-create",{taskDraft:draft});
   const params = new URLSearchParams();
-  if (draft.title) params.set("title", draft.title);
   if (draft.scope && draft.scope !== "personal") params.set("scope", draft.scope);
   if (draft.date) params.set("date", draft.date);
   if (draft.date && draft.time) params.set("time", draft.time);

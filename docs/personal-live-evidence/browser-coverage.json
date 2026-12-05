@@ -1,0 +1,118 @@
+{
+  "authNotice": "At the latest Client checkpoint (16:29 Asia/Tehran), fresh sign-in for both designated accounts returned HTTP 403. Request IDs: 9823fe59-fdc9-45bd-92ed-a1d5deb543ea, 42e7acc9-f11f-46c1-bb65-0f5e57289492. The deployed browser also returned 403 and offered email-verification guidance. Later owner-authorized Admin reads confirmed both exact user IDs ACTIVE and VERIFIED, with no suspension. Admin health returned restore DOWN / RESTORE_UNAVAILABLE and worker DOWN. The reference SystemHealth maps its restore check directly to PrivacyGate.assert; SpacesService.admit asserts that same gate before user-specific checks. This identifies a service admission blocker rather than lost email verification. The underlying failing control/replay check is not exposed and remains unresolved. No server repair, restore, gate override or business mutation was performed. Earlier successful auth, ownership-denial and persisted workflow evidence remains valid at its recorded time. Later browser workflows and final authenticated fixture/session/export checks are BLOCKED; the finish phase exited 1 before those steps ran. One later recheck followed the owner's report of Admin ACTIVE/verified status; no repeated login loop was attempted.",
+  "rows": [
+    [
+      "Authentication / Personal context",
+      "EARLIER PASS; FINAL BLOCKED",
+      "Anonymous protected-route redirect; actual form sign-in and correct Client-1 context. Final fresh form sign-in refused with 403. Client-2 ownership isolation was adapter-only."
+    ],
+    [
+      "Dashboard",
+      "READ / DEFECT OBSERVED",
+      "Ready authenticated Overview rendered real QA totals. Budget-month label defect P-F03."
+    ],
+    [
+      "My Day / priorities / capacity",
+      "READ / DEFECT OBSERVED",
+      "Ready Top 3 and timeline rendered retained QA task/event. Unknown capacity contradicted free-hour hints; Now remained at mount minute (P-F04/P-F05). Reordering and rescheduling were adapter checks."
+    ],
+    [
+      "Tasks / detail / completion",
+      "MUTATION PASS",
+      "Created browser task, saw it after navigation; opened a retained QA priority detail and completed it (POST 200). Edit/reschedule/checklist/notes were adapter checks."
+    ],
+    [
+      "Calendar",
+      "READ PASS",
+      "Ready day view contained actual QA event; current date 1 Dec 2026 / 10 Azar 1405. Browser calendar mutation not claimed."
+    ],
+    [
+      "Habits",
+      "MUTATION PASS",
+      "Created a QA habit through the real dialog, completed today, and observed 1 of 1 today. Routine lifecycle was adapter-only."
+    ],
+    [
+      "Goals",
+      "MUTATION PASS",
+      "Created a title-only QA goal, then saw the active goal in the real list. Milestones/metric/lifecycle were adapter-only."
+    ],
+    [
+      "Finance / expenses",
+      "MUTATION PASS",
+      "Real form posted 100 Toman and Recent displayed it. Switching to Rial displayed 1,000 IRR; Azar budget period correct. Bill/report/export were adapter-only."
+    ],
+    [
+      "Inbox",
+      "BLOCKED AFTER ATTEMPT",
+      "Actual capture POST and list GET returned 403; form retained its text and showed an error. Capture success is not claimed."
+    ],
+    [
+      "Brain Dump",
+      "BLOCKED",
+      "No ready authenticated browser workflow completed before access was denied. Real adapter save/sort/readback covered separately."
+    ],
+    [
+      "Focus / recovery",
+      "BLOCKED",
+      "No browser timer workflow completed. Real session transition and duplicate-entry prevention were adapter checks."
+    ],
+    [
+      "Journal / Mood / Energy",
+      "BLOCKED",
+      "No browser writing/check-in completed. Real persistence and recoverable remove/restore were adapter checks."
+    ],
+    [
+      "Insights / statistics",
+      "BLOCKED",
+      "No ready browser workflow completed. Summary/time adapter evidence and pattern 500s are separate."
+    ],
+    [
+      "Weekly review",
+      "BLOCKED",
+      "No browser wizard completed. Past-week draft/completion persistence was adapter-only."
+    ],
+    [
+      "Daily shutdown / rollover",
+      "BLOCKED",
+      "No browser shutdown completed. Reflection and task movement were adapter checks; backend rollover preview/commit are unbound."
+    ],
+    [
+      "Settings / profile / privacy / security",
+      "BLOCKED",
+      "No browser settings mutation completed. Timezone/language restore, session revocation and isolation were adapter checks; profile PATCH returned 500."
+    ],
+    [
+      "Notifications / preferences / reminders",
+      "BLOCKED",
+      "Shell button presence is not a notification workflow. Delivered reminder/read/unread/snooze/dismiss were adapter-only; preferences GET returned 500."
+    ],
+    [
+      "Attachments / storage",
+      "BLOCKED",
+      "No browser upload completed. Actual adapter upload/list/download/detach/temp-remove passed; reusable files preserved."
+    ],
+    [
+      "Notes / content search / context-energy tags",
+      "MISSING OR LIMITED BINDING",
+      "No browser workflow claimed. Source shows task-linked Notes and destination commands, but no general Note/content-search adapters; unsupported task fields are disabled."
+    ],
+    [
+      "Support / moderation / communications / platform",
+      "MISSING CLIENT SURFACE",
+      "No browser UI exists for the new contract operations. Preserved fixtures and configuration reads are API-only diagnostics."
+    ]
+  ],
+  "successfulBrowserMutationModules": [
+    "Tasks",
+    "Habits",
+    "Goals",
+    "Finance"
+  ],
+  "browserFixtureIds": [
+    "b358749a-2d90-4b2e-bcd8-359dfa8647e7",
+    "4a4ab5ab-e8aa-48b5-84b9-bc6c790954b8",
+    "00aef332-918b-4126-b50e-63cdbb0914fe",
+    "cb1997d7-898a-4818-a7ec-fdc35d97a8d9",
+    "62514436-b86e-40b3-ac1f-6921a1e04198"
+  ]
+}

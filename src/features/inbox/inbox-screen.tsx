@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { Archive, CheckSquare, ChevronDown, Clock, ListChecks, Mic, Plus, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -27,6 +28,9 @@ import { InboxRow } from "./inbox-row";
 import { InboxDone, ProcessCard } from "./process-card";
 import { SnoozeMenu } from "./snooze-menu";
 import { useInboxActions } from "./use-inbox-actions";
+import { CaptureConvertDialog } from "./capture-convert-dialog";
+import { VoiceAttachmentHost } from "./voice-attachment";
+import { ProcessedCaptures } from "./processed-captures";
 
 /*
  * P07 · Inbox: captured items waiting for a decision. Desktop shows both
@@ -38,8 +42,8 @@ import { useInboxActions } from "./use-inbox-actions";
  * suggestion · → skip (← in RTL).
  */
 
-type Tab = "untriaged" | "snoozed" | "archived";
-const TABS: readonly Tab[] = ["untriaged", "snoozed", "archived"];
+type Tab = "untriaged" | "snoozed" | "archived" | "dropped";
+const TABS: readonly Tab[] = ["untriaged", "snoozed", "archived", "dropped"];
 const SOURCES: readonly InboxSource[] = ["quick-add", "voice", "share", "note", "brain-dump"];
 
 function isTab(value: string | null): value is Tab {
@@ -55,6 +59,7 @@ function ownsKeys(target: EventTarget | null): boolean {
 
 export function InboxScreen() {
   const t = useTranslations("Inbox");
+  const tRuntime = useTranslations("Personal.runtime");
   const format = useTasksFormat();
   const router = useRouter();
   const pathname = usePathname();
@@ -92,10 +97,12 @@ export function InboxScreen() {
       return next;
     });
   }, []);
-  const actions = useInboxActions({ today, onOutcome, onUndo });
+  const [conversion, setConversion] = useState<{ items: readonly InboxItem[]; target: InboxTarget } | null>(null);
+  const onCompose = useCallback((items: readonly InboxItem[], target: InboxTarget) => setConversion({ items, target }), []);
+  const actions = useInboxActions({ today, onOutcome, onUndo, onCompose });
 
   const all = useMemo(() => items.data ?? [], [items.data]);
-  const visible = useMemo(() => (source === "all" ? all : all.filter((item) => item.source === source)), [all, source]);
+  const visible = useMemo(() => (source === "all" ? all : all.filter((item) => item.origin !== null && item.source === source)), [all, source]);
   const groups = useMemo(() => groupInbox(visible, today), [visible, today]);
   const ordered = useMemo(() => [...groups.today, ...groups.earlier], [groups]);
   const current = tab === "untriaged" ? (ordered.find((item) => item.id === currentId) ?? ordered[0] ?? null) : null;
@@ -238,10 +245,15 @@ export function InboxScreen() {
       </section>
     ) : null;
 
-  const listTitle = tab === "untriaged" ? t("list.toTriage") : tab === "snoozed" ? t("list.snoozed") : t("list.archived");
+  const listTitle = tab === "untriaged" ? t("list.toTriage") : tab === "snoozed" ? t("list.snoozed") : tab === "dropped" ? t("tabs.dropped") : t("list.archived");
 
   return (
     <div data-screen="inbox" className="flex min-w-0 flex-col gap-4 lg:gap-4.5">
+      {conversion ? <CaptureConvertDialog items={conversion.items} target={conversion.target} onClose={() => setConversion(null)} onConverted={(id, target) => onOutcome([id], target)} /> : null}
+      {current ? <Button variant="secondary" onClick={() => setConversion({ items: [current], target: "task" })}>{tRuntime("advancedConversion")}</Button> : null}
+      {current && current.state === "untriaged" ? <Button asChild variant="secondary"><Link href={`/personal/finance?capture=${encodeURIComponent(current.id)}`}>{tRuntime("expenseFromCapture")}</Link></Button> : null}
+      {current ? <VoiceAttachmentHost key={current.id} captureId={current.id} fileId={current.voiceFileId} /> : null}
+      <ProcessedCaptures />
       <PageHeader
         breadcrumb={<p className="text-sm font-semibold text-fg-muted">{t("kicker")}</p>}
         title={t("title")}
@@ -260,6 +272,7 @@ export function InboxScreen() {
                 { value: "untriaged", label: t("tabs.untriaged") },
                 { value: "snoozed", label: t("tabs.snoozed"), count: snoozedCount || undefined },
                 { value: "archived", label: t("tabs.archived") },
+                { value: "dropped", label: t("tabs.dropped") },
               ]}
             />
           </div>
@@ -437,7 +450,7 @@ function CaptureField() {
   };
 
   return (
-    <form onSubmit={submit} className="mt-2 flex min-h-13 items-center gap-2 rounded-pill bg-subtle ps-4 pe-1.5">
+    <form method="post" onSubmit={submit} className="mt-2 flex min-h-13 items-center gap-2 rounded-pill bg-subtle ps-4 pe-1.5">
       <Plus aria-hidden="true" size={16} className="shrink-0 text-fg-muted" />
       <input
         ref={inputRef}

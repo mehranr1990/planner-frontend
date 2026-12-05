@@ -168,9 +168,9 @@ describe("FloatingRail", () => {
       expect(within(nav).queryByRole("button", { name: /navigation/ })).not.toBeInTheDocument();
       expect(groupsOf(nav)).toEqual([
         ["/personal", "/personal/my-day", "/personal/tasks", "/personal/calendar", "/personal/goals", "/personal/habits"],
-        ["/personal/finance", "/personal/journal", "/personal/insights"],
-        ["/personal/inbox", "/personal/brain-dump"],
-        ["/personal/settings"],
+        ["/personal/finance", "/personal/journal", "/personal/insights", "/personal/notes"],
+        ["/personal/inbox", "/personal/brain-dump", "/personal/planning", "/personal/work"],
+        ["/personal/support", "/personal/settings"],
       ]);
       expect(nav.querySelectorAll('[data-slot="rail-separator"]')).toHaveLength(2);
       expect(within(nav).getByRole("link", { name: "My Day" })).toHaveAttribute("aria-current", "page");
@@ -199,10 +199,11 @@ describe("FloatingRail", () => {
       });
       expect(groupsOf(nav)).toEqual([
         ["/personal", "/personal/my-day", "/personal/tasks", "/personal/calendar", "/personal/habits"],
-        ["/personal/inbox", "/personal/brain-dump"],
-        ["/personal/settings"],
+        ["/personal/notes"],
+        ["/personal/inbox", "/personal/brain-dump", "/personal/planning", "/personal/work"],
+        ["/personal/support", "/personal/settings"],
       ]);
-      expect(nav.querySelectorAll('[data-slot="rail-separator"]')).toHaveLength(1);
+      expect(nav.querySelectorAll('[data-slot="rail-separator"]')).toHaveLength(2);
     });
 
     it("renders Persian labels in RTL with the same order", () => {

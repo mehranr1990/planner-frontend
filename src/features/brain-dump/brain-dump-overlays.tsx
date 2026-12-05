@@ -50,7 +50,7 @@ export function ConvertPopover({
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverAnchor asChild>{children}</PopoverAnchor>
       <PopoverContent align="start" className="w-[22rem]" aria-labelledby="bd-convert-title">
-        <form onSubmit={submit} className="flex flex-col gap-3">
+        <form method="post" onSubmit={submit} className="flex flex-col gap-3">
           <h3 id="bd-convert-title" className="type-title text-fg">
             {t("convert.title")}
           </h3>

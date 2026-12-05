@@ -1,12 +1,14 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, configure, screen, waitFor } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
+import { clearPrivateDrafts } from "@/features/personal-runtime/private-drafts";
 
 // findBy*/waitFor poll up to 1s by default: too tight for Radix-heavy renders when the machine is busy.
 configure({ asyncUtilTimeout: 5000 });
 
 afterEach(() => {
   cleanup();
+  clearPrivateDrafts();
   window.localStorage.clear();
   document.cookie = "mp-preferences=; Max-Age=0; Path=/";
   document.cookie = "mp-planner=; Max-Age=0; Path=/";

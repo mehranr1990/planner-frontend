@@ -33,6 +33,8 @@ describe("SignInScreen", () => {
       "POST /api/v1/auth/sign-in/email": () => json({ redirect: false, token: "t", user: USER }),
     });
     renderWithProviders(<SignInScreen next="/personal/calendar" />);
+    // Before hydration, a native submit must not put credentials in the URL.
+    expect(screen.getByLabelText(/Password/).closest("form")).toHaveAttribute("method", "post");
     await fillSignIn();
     await waitFor(() => expect(hardNavigate).toHaveBeenCalledWith("/personal/calendar"));
     const [call] = api.find("POST", "/api/v1/auth/sign-in/email");
@@ -62,7 +64,7 @@ describe("SignInScreen", () => {
     expect(hardNavigate).not.toHaveBeenCalled();
   });
 
-  it("offers a verification resend when sign-in is refused (403, unverified)", async () => {
+  it("keeps generic 403 guidance applicable to verified accounts and offers optional verification resend", async () => {
     const api = mockApi({
       "GET /api/v1/auth/get-session": () => json(null),
       "POST /api/v1/auth/sign-in/email": () => apiError(403, "FORBIDDEN"),
@@ -70,7 +72,10 @@ describe("SignInScreen", () => {
     });
     renderWithProviders(<SignInScreen />);
     await fillSignIn();
-    expect(await screen.findByRole("alert")).toHaveTextContent("verify your email first");
+    const notice = await screen.findByRole("alert");
+    expect(notice).toHaveTextContent("Sign-in is currently blocked for this account.");
+    expect(notice).toHaveTextContent("If it is already verified, contact support with the reference below.");
+    expect(notice).not.toHaveTextContent("verify your email first");
     await userEvent.click(screen.getByRole("button", { name: "Resend verification email" }));
     expect(await screen.findByText(/a new email is on its way/)).toBeInTheDocument();
     expect(api.find("POST", "/api/v1/auth/send-verification-email")[0]!.body).toEqual({
@@ -96,6 +101,7 @@ describe("SignUpScreen", () => {
   it("creates the account and shows verification pending (no sign-in)", async () => {
     const api = mockApi({ "POST /api/v1/auth/sign-up/email": () => json({ token: null, user: { ...USER, emailVerified: false } }) });
     renderWithProviders(<SignUpScreen />);
+    expect(screen.getByLabelText(/^Password/).closest("form")).toHaveAttribute("method", "post");
     await userEvent.type(screen.getByLabelText(/Name/), "Mehran");
     await userEvent.type(screen.getByLabelText(/Email/), "user@example.com");
     await userEvent.type(screen.getByLabelText(/Password/), "short");
@@ -119,6 +125,7 @@ describe("ResetPasswordScreen", () => {
     window.history.replaceState(null, "", "/reset-password?token=one-time");
     const api = mockApi({ "POST /api/v1/auth/reset-password": () => json({ status: true }) });
     renderWithProviders(<ResetPasswordScreen token="one-time" />);
+    expect(screen.getByLabelText(/^New password/).closest("form")).toHaveAttribute("method", "post");
     await waitFor(() => expect(window.location.search).toBe(""));
     await userEvent.type(screen.getByLabelText(/^New password/), "new-Passw0rd");
     await userEvent.type(screen.getByLabelText(/Repeat new password/), "new-Passw0rd");

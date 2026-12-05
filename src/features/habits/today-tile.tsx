@@ -73,7 +73,7 @@ export function TodayTile({ habit, today, selected, actions }: { habit: Habit; t
   return (
     <li className="relative grid min-w-0" data-habit-tile={habit.id} data-state={done ? "done" : rest ? "rest" : skipped ? "skipped" : "open"}>
       {logging && habit.target ? (
-        <form onSubmit={submitLog} className="flex min-h-26 flex-col justify-between gap-2 rounded-card bg-surface p-3.5 inset-ring inset-ring-line">
+        <form method="post" onSubmit={submitLog} className="flex min-h-26 flex-col justify-between gap-2 rounded-card bg-surface p-3.5 inset-ring inset-ring-line">
           <label className="text-xs font-bold text-fg" htmlFor={`log-${habit.id}`}>
             {t("logLabel", { habit: habit.title, unit: habit.target.label || habit.target.unit })}
           </label>

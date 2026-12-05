@@ -16,6 +16,10 @@
     "shortcutOther": "Ctrl K"
   },
   "palette": {
+    "content": "محتوای فضای شخصی",
+    "contentLoading": "در حال جست‌وجوی محتوای فضای شخصی…",
+    "contentFailed": "جست‌وجوی محتوای شخصی در دسترس نیست. رفتن به صفحه‌ها همچنان ممکن است.",
+    "contentMore": "نتایج محتوایی بیشتر",
     "title": "جستجو و فرمان‌ها",
     "inputLabel": "جستجوی صفحه‌ها",
     "placeholder": "جستجوی صفحه‌ها و حوزه‌ها…",
@@ -24,7 +28,9 @@
     "hintOpen": "↵ برای باز کردن",
     "hintClose": "Esc برای بستن",
     "resultCount": "{count, plural, =0 {صفحه‌ای پیدا نشد} other {{formatted} صفحه پیدا شد}}",
-    "quickAdd": "افزودن سریع"
+    "quickAdd": "افزودن سریع",
+    "includeJournal": "شامل روزنوشت خصوصی",
+    "includeMood": "شامل حال‌وهوای خصوصی"
   },
   "quickCreate": {
     "label": "ساخت سریع",

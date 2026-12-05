@@ -43,6 +43,7 @@ export function rowIcon(item: InboxItem, target: InboxTarget | null) {
 
 export function useCapturedText() {
   const t = useTranslations("Inbox");
+  const tr = useTranslations("Personal.runtime");
   const format = useTasksFormat();
   return (item: InboxItem, today: string): { source: string; when: string; detail: string | null } => {
     const day = dayOfInstant(item.capturedAt);
@@ -58,7 +59,7 @@ export function useCapturedText() {
         : item.source === "share" || item.source === "brain-dump"
           ? t(`sourceDetail.${item.source}`)
           : null;
-    return { source: t(`source.${item.source}`), when, detail };
+    return { source: item.origin === null ? tr("unknownOrigin") : t(`source.${item.source}`), when, detail };
   };
 }
 

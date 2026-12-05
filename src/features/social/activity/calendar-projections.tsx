@@ -10,6 +10,7 @@ import { useSocialProjections } from "@/data/social-queries";
 import { socialHref } from "../paths";
 import { RsvpTag } from "../social-ui";
 import { useActivityText } from "./activity-parts";
+import { RuntimeError } from "@/features/personal-runtime/runtime-ui";
 
 /*
  * SO-05 calendar projection: Going / Maybe social activities in the visible
@@ -26,7 +27,9 @@ export function SocialCalendarProjections({ days, untimedOnly = false, className
   const to = days.at(-1) ?? from;
   const rows = useSocialProjections(from, to);
   const items = untimedOnly ? (rows.data ?? []).filter((p) => !p.startTime) : (rows.data ?? []);
-  if (!available || !items.length) return null;
+  if (!available) return null;
+  if (rows.isError) return <RuntimeError error={rows.error} retry={() => void rows.refetch()} />;
+  if (!items.length) return null;
   return (
     <section aria-labelledby="cal-social" data-scope="social" className={className}>
       <div className="mb-2 flex items-center gap-2">

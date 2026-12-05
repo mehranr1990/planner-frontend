@@ -1,0 +1,44 @@
+[
+  {
+    "name": "api-types",
+    "command": "npm run api:types:check",
+    "startedAt": "2026-12-03T09:58:54.351Z",
+    "finishedAt": "2026-12-03T09:59:10.482Z",
+    "exitCode": 0
+  },
+  {
+    "name": "typecheck",
+    "command": "npm run typecheck",
+    "startedAt": "2026-12-03T09:59:10.483Z",
+    "finishedAt": "2026-12-03T10:01:06.948Z",
+    "exitCode": 2
+  },
+  {
+    "name": "lint",
+    "command": "npm run lint",
+    "startedAt": "2026-12-03T10:01:06.948Z",
+    "finishedAt": "2026-12-03T10:03:40.874Z",
+    "exitCode": 1
+  },
+  {
+    "name": "unit",
+    "command": "npm test -- --maxWorkers=2 --reporter=json --outputFile=test-results/personal-gap/gates/unit.json",
+    "startedAt": "2026-12-03T10:03:40.874Z",
+    "finishedAt": "2026-12-03T10:14:34.002Z",
+    "exitCode": 0
+  },
+  {
+    "name": "build",
+    "command": "npm run build",
+    "startedAt": "2026-12-03T10:14:34.002Z",
+    "finishedAt": "2026-12-03T10:15:56.346Z",
+    "exitCode": 0
+  },
+  {
+    "name": "audit",
+    "command": "npm run audit:prod -- --json",
+    "startedAt": "2026-12-03T10:15:56.346Z",
+    "finishedAt": "2026-12-03T10:16:19.907Z",
+    "exitCode": 1
+  }
+]

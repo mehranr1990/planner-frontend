@@ -1,0 +1,493 @@
+{
+  "metadata": {
+    "UNCHANGED": 259,
+    "CHANGED": 32,
+    "ADDED": 72
+  },
+  "changed": [
+    {
+      "key": "POST /api/v1/calendar/events/{id}/series",
+      "changedSchemaLocations": [
+        "/requestBody/content/application/json/schema/oneOf"
+      ]
+    },
+    {
+      "key": "POST /api/v1/habits",
+      "changedSchemaLocations": [
+        "/requestBody/content/application/json/schema/properties/icon",
+        "/requestBody/content/application/json/schema/properties/reminder",
+        "/requestBody/content/application/json/schema/properties/category",
+        "/requestBody/content/application/json/schema/properties/unitLabel",
+        "/requestBody/content/application/json/schema/properties/timeOfDay",
+        "/requestBody/content/application/json/schema/properties/preferredTime",
+        "/responses/201/content/application/json/schema/properties/icon",
+        "/responses/201/content/application/json/schema/properties/reminder",
+        "/responses/201/content/application/json/schema/properties/category",
+        "/responses/201/content/application/json/schema/properties/unitLabel",
+        "/responses/201/content/application/json/schema/properties/timeOfDay",
+        "/responses/201/content/application/json/schema/properties/preferredTime"
+      ]
+    },
+    {
+      "key": "GET /api/v1/habits",
+      "changedSchemaLocations": [
+        "/responses/200/content/application/json/schema/properties/items/items/properties/icon",
+        "/responses/200/content/application/json/schema/properties/items/items/properties/reminder",
+        "/responses/200/content/application/json/schema/properties/items/items/properties/category",
+        "/responses/200/content/application/json/schema/properties/items/items/properties/unitLabel",
+        "/responses/200/content/application/json/schema/properties/items/items/properties/timeOfDay",
+        "/responses/200/content/application/json/schema/properties/items/items/properties/preferredTime"
+      ]
+    },
+    {
+      "key": "GET /api/v1/habits/{id}",
+      "changedSchemaLocations": [
+        "/responses/200/content/application/json/schema/properties/icon",
+        "/responses/200/content/application/json/schema/properties/reminder",
+        "/responses/200/content/application/json/schema/properties/category",
+        "/responses/200/content/application/json/schema/properties/unitLabel",
+        "/responses/200/content/application/json/schema/properties/timeOfDay",
+        "/responses/200/content/application/json/schema/properties/preferredTime"
+      ]
+    },
+    {
+      "key": "PATCH /api/v1/habits/{id}",
+      "changedSchemaLocations": [
+        "/requestBody/content/application/json/schema/properties/icon",
+        "/requestBody/content/application/json/schema/properties/reminder",
+        "/requestBody/content/application/json/schema/properties/category",
+        "/requestBody/content/application/json/schema/properties/unitLabel",
+        "/requestBody/content/application/json/schema/properties/timeOfDay",
+        "/requestBody/content/application/json/schema/properties/preferredTime",
+        "/responses/200/content/application/json/schema/properties/icon",
+        "/responses/200/content/application/json/schema/properties/reminder",
+        "/responses/200/content/application/json/schema/properties/category",
+        "/responses/200/content/application/json/schema/properties/unitLabel",
+        "/responses/200/content/application/json/schema/properties/timeOfDay",
+        "/responses/200/content/application/json/schema/properties/preferredTime"
+      ]
+    },
+    {
+      "key": "DELETE /api/v1/habits/{id}",
+      "changedSchemaLocations": [
+        "/responses/200/content/application/json/schema/properties/icon",
+        "/responses/200/content/application/json/schema/properties/reminder",
+        "/responses/200/content/application/json/schema/properties/category",
+        "/responses/200/content/application/json/schema/properties/unitLabel",
+        "/responses/200/content/application/json/schema/properties/timeOfDay",
+        "/responses/200/content/application/json/schema/properties/preferredTime"
+      ]
+    },
+    {
+      "key": "POST /api/v1/focus/sessions",
+      "changedSchemaLocations": [
+        "/requestBody/content/application/json/schema/properties/recoverable",
+        "/responses/201/content/application/json/schema/properties/recovery",
+        "/responses/201/content/application/json/schema/properties/recoveryState"
+      ]
+    },
+    {
+      "key": "GET /api/v1/focus/sessions",
+      "changedSchemaLocations": [
+        "/responses/200/content/application/json/schema/properties/items/items/properties/recovery",
+        "/responses/200/content/application/json/schema/properties/items/items/properties/recoveryState"
+      ]
+    },
+    {
+      "key": "GET /api/v1/focus/sessions/{id}",
+      "changedSchemaLocations": [
+        "/responses/200/content/application/json/schema/properties/recovery",
+        "/responses/200/content/application/json/schema/properties/recoveryState"
+      ]
+    },
+    {
+      "key": "PATCH /api/v1/focus/sessions/{id}",
+      "changedSchemaLocations": [
+        "/responses/200/content/application/json/schema/properties/recovery",
+        "/responses/200/content/application/json/schema/properties/recoveryState"
+      ]
+    },
+    {
+      "key": "GET /api/v1/focus/sessions/{id}/history",
+      "changedSchemaLocations": [
+        "/responses/200/content/application/json/schema/properties/items/items/properties/recovery"
+      ]
+    },
+    {
+      "key": "POST /api/v1/focus/sessions/{id}/start",
+      "changedSchemaLocations": [
+        "/responses/200/content/application/json/schema/properties/recovery",
+        "/responses/200/content/application/json/schema/properties/recoveryState"
+      ]
+    },
+    {
+      "key": "POST /api/v1/focus/sessions/{id}/pause",
+      "changedSchemaLocations": [
+        "/responses/200/content/application/json/schema/properties/recovery",
+        "/responses/200/content/application/json/schema/properties/recoveryState"
+      ]
+    },
+    {
+      "key": "POST /api/v1/focus/sessions/{id}/resume",
+      "changedSchemaLocations": [
+        "/responses/200/content/application/json/schema/properties/recovery",
+        "/responses/200/content/application/json/schema/properties/recoveryState"
+      ]
+    },
+    {
+      "key": "POST /api/v1/focus/sessions/{id}/finish",
+      "changedSchemaLocations": [
+        "/responses/200/content/application/json/schema/properties/recovery",
+        "/responses/200/content/application/json/schema/properties/recoveryState"
+      ]
+    },
+    {
+      "key": "POST /api/v1/focus/sessions/{id}/stop",
+      "changedSchemaLocations": [
+        "/responses/200/content/application/json/schema/properties/recovery",
+        "/responses/200/content/application/json/schema/properties/recoveryState"
+      ]
+    },
+    {
+      "key": "GET /api/v1/notifications/preferences",
+      "changedSchemaLocations": [
+        "/responses/200/content/application/json/schema/properties/moduleChannels",
+        "/responses/200/content/application/json/schema/required"
+      ]
+    },
+    {
+      "key": "PATCH /api/v1/notifications/preferences",
+      "changedSchemaLocations": [
+        "/requestBody/content/application/json/schema/properties/moduleChannels",
+        "/responses/200/content/application/json/schema/properties/moduleChannels",
+        "/responses/200/content/application/json/schema/required"
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/sign-up/email",
+      "changedSchemaLocations": [
+        "/responses/403/description",
+        "/description"
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/sign-in/email",
+      "changedSchemaLocations": [
+        "/responses/403/description",
+        "/responses/403/headers/X-Request-Id",
+        "/responses/403/headers/X-Account-Suspension-Reason"
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/sign-out",
+      "changedSchemaLocations": [
+        "/responses/403/description"
+      ]
+    },
+    {
+      "key": "GET /api/v1/auth/get-session",
+      "changedSchemaLocations": [
+        "/responses/403/description"
+      ]
+    },
+    {
+      "key": "GET /api/v1/auth/list-sessions",
+      "changedSchemaLocations": [
+        "/responses/403/description"
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/revoke-session",
+      "changedSchemaLocations": [
+        "/responses/403/description"
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/revoke-sessions",
+      "changedSchemaLocations": [
+        "/responses/403/description"
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/revoke-other-sessions",
+      "changedSchemaLocations": [
+        "/responses/403/description"
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/request-password-reset",
+      "changedSchemaLocations": [
+        "/responses/403/description"
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/reset-password",
+      "changedSchemaLocations": [
+        "/responses/403/description"
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/send-verification-email",
+      "changedSchemaLocations": [
+        "/responses/403/description"
+      ]
+    },
+    {
+      "key": "GET /api/v1/auth/verify-email",
+      "changedSchemaLocations": [
+        "/responses/403/description"
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/change-email",
+      "changedSchemaLocations": [
+        "/responses/403/description"
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/change-password",
+      "changedSchemaLocations": [
+        "/responses/403/description"
+      ]
+    }
+  ],
+  "verificationBaseline": "0f9ff0a",
+  "verificationChanges": [
+    {
+      "key": "GET /api/v1/invitation-notifications/unread-count",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "GET /api/v1/communications/preferences",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "PATCH /api/v1/communications/preferences",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "GET /api/v1/support/queues",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "POST /api/v1/support/tickets",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "GET /api/v1/support/tickets",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "GET /api/v1/support/tickets/{id}",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "POST /api/v1/support/tickets/{id}/replies",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "POST /api/v1/support/tickets/{id}/reopen",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "POST /api/v1/support/tickets/{id}/feedback",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "POST /api/v1/support/tickets/{id}/email-token",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "POST /api/v1/support/tickets/{id}/evidence",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "GET /api/v1/support/tickets/{id}/evidence",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "POST /api/v1/moderation/reports",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "GET /api/v1/moderation/reports",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "GET /api/v1/moderation/reports/{id}",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "POST /api/v1/moderation/reports/{id}/appeal",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "POST /api/v1/moderation/reports/{id}/evidence",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "GET /api/v1/moderation/reports/{id}/evidence",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "GET /api/v1/communications/inbox",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "POST /api/v1/communications/inbox/{id}/read",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "GET /api/v1/support/notices",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "POST /api/v1/support/notices/{id}/read",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "GET /api/v1/platform/configuration",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "GET /api/v1/platform/maintenance",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    },
+    {
+      "key": "POST /api/v1/analytics/navigation",
+      "state": "ADDED",
+      "changedSchemaLocations": []
+    }
+  ],
+  "addedSinceVerificationBaseline": [
+    {
+      "key": "GET /api/v1/invitation-notifications/unread-count",
+      "operationId": "clientInvitationsgetinvitationnotificationsunreadcount"
+    },
+    {
+      "key": "GET /api/v1/communications/preferences",
+      "operationId": "engagementgetcommunicationspreferences"
+    },
+    {
+      "key": "PATCH /api/v1/communications/preferences",
+      "operationId": "engagementpatchcommunicationspreferences"
+    },
+    {
+      "key": "GET /api/v1/support/queues",
+      "operationId": "engagementgetsupportqueues"
+    },
+    {
+      "key": "POST /api/v1/support/tickets",
+      "operationId": "engagementpostsupporttickets"
+    },
+    {
+      "key": "GET /api/v1/support/tickets",
+      "operationId": "engagementgetsupporttickets"
+    },
+    {
+      "key": "GET /api/v1/support/tickets/{id}",
+      "operationId": "engagementgetsupportticketsid"
+    },
+    {
+      "key": "POST /api/v1/support/tickets/{id}/replies",
+      "operationId": "engagementpostsupportticketsidreplies"
+    },
+    {
+      "key": "POST /api/v1/support/tickets/{id}/reopen",
+      "operationId": "engagementpostsupportticketsidreopen"
+    },
+    {
+      "key": "POST /api/v1/support/tickets/{id}/feedback",
+      "operationId": "engagementpostsupportticketsidfeedback"
+    },
+    {
+      "key": "POST /api/v1/support/tickets/{id}/email-token",
+      "operationId": "engagementpostsupportticketsidemailtoken"
+    },
+    {
+      "key": "POST /api/v1/support/tickets/{id}/evidence",
+      "operationId": "engagementpostsupportticketsidevidence"
+    },
+    {
+      "key": "GET /api/v1/support/tickets/{id}/evidence",
+      "operationId": "engagementgetsupportticketsidevidence"
+    },
+    {
+      "key": "POST /api/v1/moderation/reports",
+      "operationId": "engagementpostmoderationreports"
+    },
+    {
+      "key": "GET /api/v1/moderation/reports",
+      "operationId": "engagementgetmoderationreports"
+    },
+    {
+      "key": "GET /api/v1/moderation/reports/{id}",
+      "operationId": "engagementgetmoderationreportsid"
+    },
+    {
+      "key": "POST /api/v1/moderation/reports/{id}/appeal",
+      "operationId": "engagementpostmoderationreportsidappeal"
+    },
+    {
+      "key": "POST /api/v1/moderation/reports/{id}/evidence",
+      "operationId": "engagementpostmoderationreportsidevidence"
+    },
+    {
+      "key": "GET /api/v1/moderation/reports/{id}/evidence",
+      "operationId": "engagementgetmoderationreportsidevidence"
+    },
+    {
+      "key": "GET /api/v1/communications/inbox",
+      "operationId": "engagementgetcommunicationsinbox"
+    },
+    {
+      "key": "POST /api/v1/communications/inbox/{id}/read",
+      "operationId": "engagementpostcommunicationsinboxidread"
+    },
+    {
+      "key": "GET /api/v1/support/notices",
+      "operationId": "engagementgetsupportnotices"
+    },
+    {
+      "key": "POST /api/v1/support/notices/{id}/read",
+      "operationId": "engagementpostsupportnoticesidread"
+    },
+    {
+      "key": "GET /api/v1/platform/configuration",
+      "operationId": "platformConfigurationgetplatformconfiguration"
+    },
+    {
+      "key": "GET /api/v1/platform/maintenance",
+      "operationId": "platformConfigurationgetplatformmaintenance"
+    },
+    {
+      "key": "POST /api/v1/analytics/navigation",
+      "operationId": "productAnalyticspostanalyticsnavigation"
+    }
+  ]
+}

@@ -20,7 +20,7 @@ import type { MessagingNotice } from "@/data/messaging-domain";
 import { useMessagingMutation, useMessagingNotices } from "@/data/messaging-queries";
 import { RepositoryError } from "@/data/repositories";
 import type { NotificationFilter, PlannerNotification } from "@/data/personal-services";
-import { useNotificationAction, useNotificationInbox, useUnreadCount, type NotificationAction } from "@/data/personal-services-queries";
+import { useNotificationAction, useNotificationInbox, useUnreadCount, useInvitationUnreadCount, type NotificationAction } from "@/data/personal-services-queries";
 import { companyHref } from "@/features/navigation/contexts";
 import { announcementsHref, messagesHref } from "@/features/messages/paths";
 import { getCompanyIdFromPathname } from "@/features/navigation/paths";
@@ -31,6 +31,7 @@ import { addDaysToDay, instantAtTime } from "@/lib/dates/clock-time";
 import { cn } from "@/lib/cn";
 import { InvitationsNoticeSection, useHasUnreadInvitations } from "./invitations-notice-section";
 import { useRouteScopedOpen, useShellScope } from "./use-shell-ui";
+import { CommunicationsPanel } from "@/features/personal-services/communications-panel";
 
 /*
  * Bell + notifications popover (Shell board): the one notification inbox.
@@ -41,8 +42,8 @@ import { useRouteScopedOpen, useShellScope } from "./use-shell-ui";
  * company's notifications for the viewer (server-created; read only, no
  * snooze / dismiss in the contract) and counts them in the badge.
  * The invitation notification feed (all six kinds) sits on top (answer in place)
- * and its unread items mark the badge (a dot / label note, never a count:
- * the feed is paged and has no total).
+ * and its authoritative unread-count endpoint contributes to the badge.
+ * Older/demo adapters without that endpoint contribute only an unread marker.
  */
 
 export interface NotificationsPopoverProps {
@@ -54,6 +55,8 @@ export const NOTIFICATION_SETTINGS_HREF = "/personal/settings#settings-notificat
 
 export function NotificationsPopover({ triggerClassName }: NotificationsPopoverProps) {
   const t = useTranslations("Shell.notifications");
+  const tr = useTranslations("Personal.runtime");
+  const [communications, setCommunications] = useState(false);
   const ts = useTranslations("Services.inbox");
   const scope = useShellScope();
   const titleId = useId();
@@ -66,9 +69,11 @@ export function NotificationsPopover({ triggerClassName }: NotificationsPopoverP
   const personalUnread = useUnreadCount().data ?? 0;
   const messaging = useMessagingNotices();
   const messagingUnread = messaging.data ? messaging.data.notices.filter((item) => !item.read).length + messaging.data.reminders.filter((item) => !item.read).length : 0;
-  // The invitation feed has no total-count read (paged, 25 per kind): its unread items add a marker, never a number.
+  // Never estimate an unread total from a partially loaded invitation feed.
   const newInvitations = useHasUnreadInvitations();
-  const unread = personalUnread + companyUnread + messagingUnread;
+  const invitationUnread = useInvitationUnreadCount();
+  const markerOnly = invitationUnread.data === undefined && newInvitations;
+  const unread = personalUnread + companyUnread + messagingUnread + (invitationUnread.data ?? 0);
   const inbox = useNotificationInbox(filter, open);
   const action = useNotificationAction();
   const message = useServiceError();
@@ -80,7 +85,7 @@ export function NotificationsPopover({ triggerClassName }: NotificationsPopoverP
     });
 
   const counted = unread > 0 ? ts("labelWithCount", { count: unread, formatted: format.number(Math.min(unread, 99)) }) : t("label");
-  const label = newInvitations ? ts(unread > 0 ? "labelWithInvitations" : "labelInvitationsOnly", { label: counted }) : counted;
+  const label = markerOnly ? ts(unread > 0 ? "labelWithInvitations" : "labelInvitationsOnly", { label: counted }) : counted;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -88,7 +93,7 @@ export function NotificationsPopover({ triggerClassName }: NotificationsPopoverP
         <PopoverTrigger asChild>
           <IconButton icon={Bell} label={label} className={cn(triggerClassName)} />
         </PopoverTrigger>
-        {unread > 0 || newInvitations ? (
+        {unread > 0 || markerOnly ? (
           <span aria-hidden="true">
             {unread > 0 ? <Badge label={label} count={unread} tone="primary" placement="corner" /> : <Badge label={label} dot tone="primary" placement="corner" />}
           </span>
@@ -109,6 +114,8 @@ export function NotificationsPopover({ triggerClassName }: NotificationsPopoverP
             ]}
           />
         </div>
+        <div className="flex gap-2"><button type="button" className="rounded-lg px-2 py-1 text-sm hover:bg-subtle" aria-pressed={!communications} onClick={() => setCommunications(false)}>{t("title")}</button><button type="button" className="rounded-lg px-2 py-1 text-sm hover:bg-subtle" aria-pressed={communications} onClick={() => setCommunications(true)}>{tr("communications")}</button></div>
+        {communications ? <CommunicationsPanel /> : <>
         <InvitationsNoticeSection onNavigate={() => setOpen(false)} />
         <MessagingSection query={messaging} unreadOnly={filter === "unread"} onNavigate={() => setOpen(false)} />
         {companyId ? <CompanySection companyId={companyId} query={company} unreadOnly={filter === "unread"} onNavigate={() => setOpen(false)} /> : null}
@@ -142,6 +149,7 @@ export function NotificationsPopover({ triggerClassName }: NotificationsPopoverP
             ))}
           </ul>
         )}
+        </>}
         <Link href={NOTIFICATION_SETTINGS_HREF} onClick={() => setOpen(false)} className="self-end rounded-pill px-2 py-1 text-xs font-semibold text-fg-secondary hover:text-fg">
           {ts("settings")}
         </Link>

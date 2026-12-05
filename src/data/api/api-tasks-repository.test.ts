@@ -146,7 +146,27 @@ describe("device-zone time mapping (Asia/Tehran in tests)", () => {
   });
 });
 
+it("keeps rollover schedule writes on the confirmed revision and never replays a 409",async()=>{
+  const {repo,backend,writes}=setup();const task=await repo.create({title:"Rollover source",date:"2026-11-03"});
+  backend.conflictOnce();
+  await expect(repo.updateScheduleAtRevision(task.id,{date:"2026-11-04",time:null},1)).rejects.toMatchObject({status:409});
+  const patches=writes().filter(c=>c.method==="PATCH");expect(patches).toHaveLength(1);expect(patches[0]!.headers.get("If-Match")).toBe('"1"');
+  expect(backend.tasks.get(task.id)!.scheduledDate).toBe("2026-11-03");
+  await expect(repo.updateScheduleAtRevision(task.id,{date:"2026-11-04"},1)).rejects.toMatchObject({code:"conflict"});
+  expect(writes().filter(c=>c.method==="PATCH")).toHaveLength(1);
+});
+
 describe("createApiTasksRepository", () => {
+  it("persists and clears Personal energy/context through a fresh adapter", async () => {
+    const { repo, backend, writes } = setup();
+    const task = await repo.create({ title: "Metadata", energy: "high", context: "DEEP_WORK" });
+    expect(task).toMatchObject({ energy: "high", context: "DEEP_WORK" });
+    expect(writes()[0].body).toMatchObject({ energy: "HIGH", context: "DEEP_WORK" });
+    const fresh = createApiTasksRepository(createApiClient({ origin: "http://api.test", fetch: backend.fetchImpl }), { today: () => "2026-11-03" });
+    expect(await fresh.get(task.id)).toMatchObject({ energy: "high", context: "DEEP_WORK" });
+    await fresh.update(task.id, { energy: null, context: null });
+    expect(await repo.get(task.id)).toMatchObject({ energy: null, context: null });
+  });
   it("reads the category with the detail, sets and clears it with the Task revision, and follows the bump", async () => {
     const { repo, backend, writes } = setup();
     const created = await repo.create({ title: "Draft post" });
@@ -333,10 +353,10 @@ describe("createApiTasksRepository", () => {
     const { repo, writes } = setup();
     const { id } = await repo.create({ title: "A" });
     const before = writes().length;
-    for (const patch of [{ energy: "high" as const }, { area: { id: "a", name: "Work" } }, { project: "P" }, { scope: "team" as const }, { goalId: "g1" }]) {
+    for (const patch of [{ area: { id: "a", name: "Work" } }, { project: "P" }, { scope: "team" as const }, { goalId: "g1" }]) {
       await expect(repo.update(id, patch)).rejects.toMatchObject({ code: "unsupported" });
     }
-    await expect(repo.create({ title: "B", energy: "low" })).rejects.toMatchObject({ code: "unsupported" });
+    await expect(repo.create({ title: "B", scope: "team" })).rejects.toMatchObject({ code: "unsupported" });
     // Repeat is supported since Phase 02 (api-tasks-recurrence.test.ts); manual order needs Day plans (Phase 03), absent here.
     await expect(repo.reorder({ ids: [id] })).rejects.toMatchObject({ code: "unsupported" });
     expect(writes()).toHaveLength(before);

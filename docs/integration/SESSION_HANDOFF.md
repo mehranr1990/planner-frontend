@@ -2,6 +2,24 @@
 
 Start of every session: read `CLAUDE.md`, this file, `INTEGRATION_STATE.md`, then only the matrix rows for the next task. Treat this as a navigation aid; if the repo disagrees, investigate and correct the docs.
 
+## Latest Personal checkpoint — accepted for Git publication 2026-12-05
+
+The owner accepted the combined Personal work and explicitly authorized commit plus normal non-force push to origin/main. Publication does not authorize deployment, production migration, Backend edits, production mutations, automated E2E or subagents. See [final implementation](../personal-final-implementation.md), [final matrix](../personal-final-operation-matrix.md), [local acceptance](../personal-final-local-acceptance.md) and [publication review](../personal-publication-review.md).
+
+Current approved Backend reference: `defa7b056c07c369b9182c2e72bb2c9769a2f51f`, 1,576 operations, checksum `6741c06eb594de2c8bae693130de5e5115d8dddcc2ffe5de78c467036759197c`. Personal denominator 364; 350 unique adapter bindings; 333 meaningful application/composite connections. U03 remains OWNER-DEFERRED; B02 OWNER-DEFERRED / UNRESOLVED; Personal retention is contract-blocked and four public-config mappings require documentation. Existing QA fixtures and historical evidence are preserved.
+
+Quality evidence reused: **2702 passed, 0 failed, 33 skipped**, reconciled from the initial full checkpoint and affected whole-file follow-ups. This is not a new uninterrupted full-suite run. API type check, typecheck, lint, build and production audit passed; publication performs targeted staged-content/form/security checks only. New deployed live acceptance: zero. Follow [the targeted live recheck plan](../personal-final-live-recheck-plan.md) after separately authorized deployment.
+
+## Historical Personal checkpoint — delivered 2026-12-04
+
+Read [Personal gap completion](../personal-gap-completion.md), [363-operation matrix](../personal-gap-matrix.md), [Backend handoff](../personal-backend-handoff.md) and [UX decisions](../personal-ux-decisions.md) before the historical module log below. Current approved Backend reference is `7f8582224af97d713ae6c09183917f38ce1db48d`; the base Client contract/types now cover 1575 operations. The 26 Personal additions since `0f9ff0a` are enumerated in the new evidence.
+
+59 previously unmapped Personal operations have local typed bindings (201 → 260); five newly bound operations reach existing UI, plus the already-bound Notes POST now serves Quick Note. Six UI operations are connected/extended locally. Another 54 new bindings await approved UI. None of these new local paths has deployed live acceptance. Keep the retained live baseline separate: 180 FRONTEND LIVE VERIFIED, 17 API ONLY, 145 BLOCKED, 6 PARTIAL, 3 local fixes pending live recheck, 8 deferred, 4 safety-restricted.
+
+All eight earlier frontend corrections, existing evidence and reusable support/moderation/attachment fixtures are preserved and unpublished. Task/Note Inbox conversion now uses atomic triage; older journal/Brain Dump/drop/origin limitations remain documented. Do not recreate fixtures, rerun the complete live mutation suite, run automated E2E, activate rewards/sync or expand Shared workflows. No subagents, Backend/infrastructure edits, dependency upgrades, commit, push or deployment are authorized by this checkpoint.
+
+Final unit checkpoint: **2623 passed, 0 failed, 31 skipped**. Types generation check, typecheck, lint, production build and production dependency audit passed after recorded failure-specific follow-ups. Audit found zero production vulnerabilities. Exact logs, statuses, source file list and local/live distinctions are linked from the completion report. Historical infrastructure failures below are not current frontend defects; the five Insights pattern failures and asynchronous export FAILED remain last-recorded Backend dependencies.
+
 ## Working mode (owner, 2026-11-11/12)
 
 Strict low-token, **main session only — no subagents / parallel agents** (10 earlier parallel agents failed on a session limit and wrote nothing; never restart them). One Personal module at a time: adapter + contract-fake unit test + wire in `provider.tsx` + docs, then the next module without asking. No commit / push / deploy / dependency installs / backend changes. Stop after Personal (no Projects/Teams/Companies).

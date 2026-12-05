@@ -21,8 +21,8 @@ export interface LayeredAreaSeries {
   label: string;
   /** CSS colour, e.g. "var(--viz-mood)". */
   color: string;
-  /** 0–10 values, one per point, oldest first. */
-  values: readonly number[];
+  /** 0–10 values, one per point, oldest first; null leaves a gap. */
+  values: readonly (number | null)[];
 }
 
 export interface LayeredAreaProps {
@@ -62,12 +62,22 @@ export function layeredScales(n: number, { height, direction = "ltr", compact = 
 }
 
 /** Line and closed area for one series. */
-export function layeredPaths(values: readonly number[], options: { height: number; direction?: Direction; compact?: boolean }) {
+export function layeredPaths(values: readonly (number | null)[], options: { height: number; direction?: Direction; compact?: boolean }) {
   const { x, y, base } = layeredScales(values.length, options);
-  const points: Point[] = values.map((value, i) => [x(i), y(value)]);
-  if (!points.length) return { line: "", area: "", points };
-  const line = smoothPath(points);
-  return { line, area: `${line} L${points[points.length - 1]![0]} ${base} L${points[0]![0]} ${base} Z`, points };
+  const segments: Point[][] = [];
+  let segment: Point[] = [];
+  values.forEach((value, i) => {
+    if (value === null) {
+      if (segment.length) segments.push(segment);
+      segment = [];
+    } else segment.push([x(i), y(value)]);
+  });
+  if (segment.length) segments.push(segment);
+  return {
+    line: segments.map(points => smoothPath(points)).join(" "),
+    area: segments.map(points => `${smoothPath(points)} L${points[points.length - 1]![0]} ${base} L${points[0]![0]} ${base} Z`).join(" "),
+    points: segments.flat(),
+  };
 }
 
 export function LayeredArea({
@@ -86,6 +96,7 @@ export function LayeredArea({
   const n = pointLabels.length;
   const [selected, setSelected] = useState(() => Math.max(0, Math.min(n - 1, defaultSelected ?? n - 1)));
   const sel = Math.max(0, Math.min(n - 1, selected));
+  const displayValue = (value: number | null | undefined) => value == null ? "—" : formatValue(value);
   const { x, y, base } = layeredScales(n, { height, direction, compact });
   const geometry = series.map((item) => ({ item, ...layeredPaths(item.values, { height, direction, compact }) }));
   // Emphasised layer last = on top.
@@ -110,7 +121,7 @@ export function LayeredArea({
       <div
         role="img"
         tabIndex={0}
-        aria-label={`${label}. ${pointLabels[sel]}: ${series.map((item) => `${item.label} ${formatValue(item.values[sel] ?? 0)}`).join(", ")}`}
+        aria-label={`${label}. ${pointLabels[sel]}: ${series.map((item) => `${item.label} ${displayValue(item.values[sel])}`).join(", ")}`}
         onKeyDown={onKeyDown}
         className="rounded-tile focus-visible:focus-ring"
       >
@@ -143,8 +154,8 @@ export function LayeredArea({
             );
           })}
           <line x1={x(sel)} x2={x(sel)} y1={TOP} y2={base} className="stroke-fg-muted" strokeDasharray="3 4" data-slot="guide" />
-          {series.map((item) => (
-            <circle key={item.id} cx={x(sel)} cy={y(item.values[sel] ?? 0)} r={5} fill={item.color} className="stroke-surface" strokeWidth={2} />
+          {series.map((item) => item.values[sel] == null ? null : (
+            <circle key={item.id} cx={x(sel)} cy={y(item.values[sel])} r={5} fill={item.color} className="stroke-surface" strokeWidth={2} />
           ))}
           {axisTicks.map((i) => (
             <text key={i} x={x(i)} y={height - 8} textAnchor="middle" className="fill-fg-muted text-[11px] font-semibold">
@@ -178,7 +189,7 @@ export function LayeredArea({
           <span key={item.id} className="flex items-center gap-2 font-semibold text-fg-secondary">
             <span className="size-2 rounded-full" style={{ background: item.color }} />
             {item.label}
-            <b className="ms-auto tabular text-fg">{formatValue(item.values[sel] ?? 0)}</b>
+            <b className="ms-auto tabular text-fg">{displayValue(item.values[sel])}</b>
           </span>
         ))}
       </div>

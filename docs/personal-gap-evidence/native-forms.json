@@ -1,0 +1,240 @@
+{
+  "inspected": 39,
+  "unsafe": [],
+  "forms": [
+    {
+      "file": "src/features/auth/account-settings-panel.tsx",
+      "line": 109,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/auth/account-settings-panel.tsx",
+      "line": 172,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/auth/account-settings-panel.tsx",
+      "line": 245,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/auth/screens/recovery-screens.tsx",
+      "line": 68,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/auth/screens/recovery-screens.tsx",
+      "line": 154,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/auth/screens/recovery-screens.tsx",
+      "line": 216,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/auth/screens/recovery-screens.tsx",
+      "line": 312,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/auth/screens/sign-in-screen.tsx",
+      "line": 87,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/auth/screens/sign-up-screen.tsx",
+      "line": 90,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/brain-dump/brain-dump-overlays.tsx",
+      "line": 53,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/companies/settings/company-settings-screen.tsx",
+      "line": 626,
+      "method": "post",
+      "scope": "shared credential form only"
+    },
+    {
+      "file": "src/features/companies/settings/company-settings-screen.tsx",
+      "line": 696,
+      "method": "post",
+      "scope": "shared credential form only"
+    },
+    {
+      "file": "src/features/companies/work/company-work-screen.tsx",
+      "line": 412,
+      "method": "post",
+      "scope": "shared credential form only"
+    },
+    {
+      "file": "src/features/finance/expense-sheet.tsx",
+      "line": 116,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/finance/finance-screen.tsx",
+      "line": 243,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/focus/focus-pick.tsx",
+      "line": 42,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/focus/focus-side-panels.tsx",
+      "line": 45,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/focus/focus-side-panels.tsx",
+      "line": 91,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/goals/goal-panels.tsx",
+      "line": 205,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/goals/goal-panels.tsx",
+      "line": 503,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/goals/goal-sheet.tsx",
+      "line": 109,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/habits/habit-sheet.tsx",
+      "line": 163,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/habits/today-tile.tsx",
+      "line": 76,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/inbox/inbox-screen.tsx",
+      "line": 440,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/journal/journal-composer.tsx",
+      "line": 102,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/journal/mood-check-in.tsx",
+      "line": 53,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/personal-services/account-data.tsx",
+      "line": 114,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/personal-services/account-data.tsx",
+      "line": 245,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/personal-services/bills-panel.tsx",
+      "line": 311,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/personal-services/reminder-dialog.tsx",
+      "line": 157,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/personal-services/routines-card.tsx",
+      "line": 376,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/projects/settings/settings-lifecycle.tsx",
+      "line": 179,
+      "method": "post",
+      "scope": "shared credential form only"
+    },
+    {
+      "file": "src/features/review/review-steps.tsx",
+      "line": 44,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/social/live/group-live.tsx",
+      "line": 219,
+      "method": "post",
+      "scope": "shared credential form only"
+    },
+    {
+      "file": "src/features/social/live/group-live.tsx",
+      "line": 416,
+      "method": "post",
+      "scope": "shared credential form only"
+    },
+    {
+      "file": "src/features/tasks/create/task-create-screen.tsx",
+      "line": 294,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/tasks/detail/detail-tabs.tsx",
+      "line": 125,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/tasks/detail/detail-tabs.tsx",
+      "line": 170,
+      "method": "post",
+      "scope": "Personal/auth"
+    },
+    {
+      "file": "src/features/tasks/list/inline-edit.tsx",
+      "line": 155,
+      "method": "post",
+      "scope": "Personal/auth"
+    }
+  ]
+}

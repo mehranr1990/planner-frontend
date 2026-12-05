@@ -2,6 +2,8 @@ import { Suspense, type ReactNode } from "react";
 import { DrawerGate } from "@/features/personal/drawer-gate";
 import { PushOpen } from "@/features/push/push-open";
 import { SheetHost } from "@/features/sheets/sheet-host";
+import { PersonalPlatformNotice } from "@/features/personal/platform-notice";
+import { PersonalNavigationTelemetry } from "@/features/personal/navigation-telemetry";
 
 /*
  * Personal routes (P00PersonalIA). `drawer` is the @drawer parallel slot:
@@ -15,6 +17,8 @@ import { SheetHost } from "@/features/sheets/sheet-host";
 export default function PersonalLayout({ children, drawer }: { children: ReactNode; drawer: ReactNode }) {
   return (
     <>
+      <PersonalPlatformNotice />
+      <PersonalNavigationTelemetry />
       {children}
       <DrawerGate>{drawer}</DrawerGate>
       <Suspense fallback={null}>

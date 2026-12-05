@@ -1,0 +1,562 @@
+{
+  "steps": [
+    {
+      "name": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "result": "PASS",
+      "first": 15,
+      "last": 32
+    },
+    {
+      "name": "Existing Personal calendar event edit adapter GET/PATCH/readback",
+      "result": "PASS",
+      "first": 39,
+      "last": 42
+    }
+  ],
+  "fixtures": [],
+  "requests": [
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "query": {},
+      "status": 200,
+      "requestId": "0e4d35d1-2128-4337-b2c4-b1ad99e00f1e",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:24.855Z",
+      "recordedAt": "2026-12-01T08:49:25.743Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "query": {},
+      "status": 200,
+      "requestId": "31d6a4e7-9ee4-4b5b-abe0-53b9f55a3bc0",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:25.745Z",
+      "recordedAt": "2026-12-01T08:49:26.076Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "query": {},
+      "status": 200,
+      "requestId": "64bbe55a-3439-4b01-a2da-f03830e7b86c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:26.459Z",
+      "recordedAt": "2026-12-01T08:49:26.711Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "query": {},
+      "status": 200,
+      "requestId": "316655ab-c166-410a-a6a3-96819dc6b9a9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:27.162Z",
+      "recordedAt": "2026-12-01T08:49:27.413Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "query": {},
+      "status": 200,
+      "requestId": "545d3df7-b99f-4e95-a827-2c12d8d68f6d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:27.864Z",
+      "recordedAt": "2026-12-01T08:49:28.113Z"
+    },
+    {
+      "identity": "client-1",
+      "authenticated": true,
+      "userId": "d344c479-cb42-423b-83aa-fe1c88b95169",
+      "spaceId": "04711584-bed0-4c19-95fd-a2bb701d84f3",
+      "timezone": "Asia/Tehran"
+    },
+    {
+      "workflow": "authentication",
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "query": {},
+      "status": 200,
+      "requestId": "2c3ef279-b777-47d5-a05f-979ee3e54d2a",
+      "cookieAttributes": [
+        "Max-Age=604800; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:28.565Z",
+      "recordedAt": "2026-12-01T08:49:28.898Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "query": {},
+      "status": 200,
+      "requestId": "732abc89-924d-4306-91ad-84705b6b8893",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:29.278Z",
+      "recordedAt": "2026-12-01T08:49:29.532Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "query": {},
+      "status": 200,
+      "requestId": "58c60ba5-5383-460e-943c-ddd83bb35374",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:29.982Z",
+      "recordedAt": "2026-12-01T08:49:30.248Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "query": {},
+      "status": 200,
+      "requestId": "dfd133a9-dbb4-4fcf-8542-5867eed1673f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:30.689Z",
+      "recordedAt": "2026-12-01T08:49:30.948Z"
+    },
+    {
+      "identity": "client-2",
+      "authenticated": true,
+      "userId": "70c7182a-9234-487f-9f62-de065e7317df",
+      "spaceId": "27a4d2b9-bbe6-4730-aec5-86952691c582",
+      "timezone": "Asia/Tehran"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "query": {},
+      "status": 200,
+      "requestId": "a50484f0-bf5a-492d-bc78-11b1ccfb1552",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:31.396Z",
+      "recordedAt": "2026-12-01T08:49:31.657Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "query": {},
+      "status": 200,
+      "requestId": "0f2c06ca-af48-4c02-8a0a-b1d221c963f5",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:32.101Z",
+      "recordedAt": "2026-12-01T08:49:32.343Z"
+    },
+    {
+      "workflow": "authentication",
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "query": {},
+      "status": 200,
+      "requestId": "9c6fc8aa-37b5-48ea-91ab-4627c8148f44",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:32.816Z",
+      "recordedAt": "2026-12-01T08:49:33.071Z"
+    },
+    {
+      "sessionAvailable": true,
+      "spaceAvailable": true,
+      "timezone": "Asia/Tehran",
+      "language": "en",
+      "owner": "d344c479-cb42-423b-83aa-fe1c88b95169",
+      "space": "04711584-bed0-4c19-95fd-a2bb701d84f3"
+    },
+    {
+      "workflow": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "method": "GET",
+      "path": "/api/v1/goals",
+      "query": {
+        "limit": "100"
+      },
+      "status": 200,
+      "requestId": "16c3f3c1-97c7-4fee-b293-f3c6a9b3236b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:33.517Z",
+      "recordedAt": "2026-12-01T08:49:33.784Z"
+    },
+    {
+      "workflow": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "method": "GET",
+      "path": "/api/v1/life-areas",
+      "query": {
+        "limit": "100"
+      },
+      "status": 200,
+      "requestId": "576392e0-c1bf-4859-ba2e-f6309afcfe0c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:34.221Z",
+      "recordedAt": "2026-12-01T08:49:34.484Z"
+    },
+    {
+      "workflow": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "method": "GET",
+      "path": "/api/v1/goals/c7789d81-0c09-4da3-8902-470f528094af/milestones",
+      "query": {},
+      "status": 200,
+      "requestId": "5ff4c2b0-c798-40c9-96e4-63d30904e4dc",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:34.935Z",
+      "recordedAt": "2026-12-01T08:49:35.205Z"
+    },
+    {
+      "workflow": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "method": "GET",
+      "path": "/api/v1/goals/c7789d81-0c09-4da3-8902-470f528094af/progress",
+      "query": {},
+      "status": 200,
+      "requestId": "a7a238bb-17b0-4849-85f0-d4014f41c428",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:35.638Z",
+      "recordedAt": "2026-12-01T08:49:35.906Z"
+    },
+    {
+      "workflow": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "method": "GET",
+      "path": "/api/v1/goals/c7789d81-0c09-4da3-8902-470f528094af/links/tasks",
+      "query": {},
+      "status": 200,
+      "requestId": "097510be-7122-4153-a383-9aac3465df17",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:36.338Z",
+      "recordedAt": "2026-12-01T08:49:36.603Z"
+    },
+    {
+      "workflow": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "method": "GET",
+      "path": "/api/v1/goals/c7789d81-0c09-4da3-8902-470f528094af/links/habits",
+      "query": {},
+      "status": 200,
+      "requestId": "85dfac90-795e-46a4-ab48-e061682ac35b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:37.053Z",
+      "recordedAt": "2026-12-01T08:49:37.323Z"
+    },
+    {
+      "workflow": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "method": "GET",
+      "path": "/api/v1/goals/e3dc20a5-3272-49d8-b2b7-5cd406ed4acf/milestones",
+      "query": {},
+      "status": 200,
+      "requestId": "2472266c-1f59-4295-8bf0-42a5f8cddbad",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:37.757Z",
+      "recordedAt": "2026-12-01T08:49:38.023Z"
+    },
+    {
+      "workflow": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "method": "GET",
+      "path": "/api/v1/goals/e3dc20a5-3272-49d8-b2b7-5cd406ed4acf/progress",
+      "query": {},
+      "status": 200,
+      "requestId": "7eb1ce99-7dbf-47ce-969a-8a5e77a12aa1",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:38.471Z",
+      "recordedAt": "2026-12-01T08:49:38.734Z"
+    },
+    {
+      "workflow": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "method": "GET",
+      "path": "/api/v1/goals/e3dc20a5-3272-49d8-b2b7-5cd406ed4acf/links/tasks",
+      "query": {},
+      "status": 200,
+      "requestId": "23431d14-6de3-4829-b86f-5f13772d57e8",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:39.173Z",
+      "recordedAt": "2026-12-01T08:49:39.443Z"
+    },
+    {
+      "workflow": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "method": "GET",
+      "path": "/api/v1/goals/e3dc20a5-3272-49d8-b2b7-5cd406ed4acf/links/habits",
+      "query": {},
+      "status": 200,
+      "requestId": "ccd03751-9939-48a7-b8c0-67cd4fdd9077",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:39.875Z",
+      "recordedAt": "2026-12-01T08:49:40.143Z"
+    },
+    {
+      "workflow": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "method": "GET",
+      "path": "/api/v1/life-areas",
+      "query": {
+        "limit": "100"
+      },
+      "status": 200,
+      "requestId": "f556e5c3-96a9-4835-84ae-1686fda078d6",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:40.577Z",
+      "recordedAt": "2026-12-01T08:49:40.839Z"
+    },
+    {
+      "workflow": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "method": "GET",
+      "path": "/api/v1/goals/e3dc20a5-3272-49d8-b2b7-5cd406ed4acf",
+      "query": {},
+      "status": 200,
+      "requestId": "074bce9a-2d00-40e6-b5b1-5811d3902e66",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:41.277Z",
+      "recordedAt": "2026-12-01T08:49:41.546Z"
+    },
+    {
+      "workflow": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "method": "GET",
+      "path": "/api/v1/goals/e3dc20a5-3272-49d8-b2b7-5cd406ed4acf/milestones",
+      "query": {},
+      "status": 200,
+      "requestId": "22ba96f4-f407-484e-95cc-77dcbf074791",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:41.978Z",
+      "recordedAt": "2026-12-01T08:49:42.249Z"
+    },
+    {
+      "workflow": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "method": "GET",
+      "path": "/api/v1/goals/e3dc20a5-3272-49d8-b2b7-5cd406ed4acf/progress",
+      "query": {},
+      "status": 200,
+      "requestId": "5e545359-b92c-4944-b352-2f7bb9b0b091",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:42.682Z",
+      "recordedAt": "2026-12-01T08:49:42.950Z"
+    },
+    {
+      "workflow": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "method": "GET",
+      "path": "/api/v1/goals/e3dc20a5-3272-49d8-b2b7-5cd406ed4acf/links/tasks",
+      "query": {},
+      "status": 200,
+      "requestId": "2d74c36d-4cd2-47d3-9a8e-2845c6c02f5d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:43.384Z",
+      "recordedAt": "2026-12-01T08:49:43.658Z"
+    },
+    {
+      "workflow": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "method": "GET",
+      "path": "/api/v1/goals/e3dc20a5-3272-49d8-b2b7-5cd406ed4acf/links/habits",
+      "query": {},
+      "status": 200,
+      "requestId": "e056b8e8-0e67-444b-b3c4-b2498dabe02a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:44.091Z",
+      "recordedAt": "2026-12-01T08:49:44.361Z"
+    },
+    {
+      "workflow": "Metric removal readback uses the domain's absent optional measure, then archives the QA goal",
+      "method": "PATCH",
+      "path": "/api/v1/goals/e3dc20a5-3272-49d8-b2b7-5cd406ed4acf",
+      "query": {},
+      "status": 200,
+      "requestId": "0765f673-681f-44a1-8168-003bf8942bed",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:44.795Z",
+      "recordedAt": "2026-12-01T08:49:45.095Z"
+    },
+    {
+      "fixture": {
+        "kind": "goal",
+        "id": "e3dc20a5-3272-49d8-b2b7-5cd406ed4acf",
+        "owner": "client-1",
+        "state": "archived",
+        "preserve": true
+      }
+    },
+    {
+      "workflow": "API ONLY: retained support ticket reply/list readback",
+      "method": "GET",
+      "path": "/api/v1/support/tickets/ec7e67d6-25dc-40ca-8cdc-aa6202d6518b",
+      "query": {},
+      "status": 200,
+      "requestId": "8294c58e-7a06-4a72-9a54-f8d1a5069be5",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:45.497Z",
+      "recordedAt": "2026-12-01T08:49:45.764Z"
+    },
+    {
+      "workflow": "API ONLY: retained support ticket reply/list readback",
+      "method": "POST",
+      "path": "/api/v1/support/tickets/ec7e67d6-25dc-40ca-8cdc-aa6202d6518b/replies",
+      "query": {},
+      "status": 200,
+      "requestId": "bfda8ea6-a22c-4203-8854-63473d96c62b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:46.199Z",
+      "recordedAt": "2026-12-01T08:49:46.488Z"
+    },
+    {
+      "workflow": "API ONLY: retained support ticket reply/list readback",
+      "method": "GET",
+      "path": "/api/v1/support/tickets",
+      "query": {},
+      "status": 200,
+      "requestId": "2d7d1164-e7a2-4cab-8aca-261218755e6c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:46.908Z",
+      "recordedAt": "2026-12-01T08:49:47.171Z"
+    },
+    {
+      "diagnostic": "support reply/list",
+      "result": "PASS"
+    },
+    {
+      "workflow": "API ONLY: harmless Personal event fixture for existing calendar edit adapter",
+      "method": "POST",
+      "path": "/api/v1/calendar/events",
+      "query": {},
+      "status": 201,
+      "requestId": "ebf86b12-5805-4ffe-affb-125d294bbac4",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:47.624Z",
+      "recordedAt": "2026-12-01T08:49:47.913Z"
+    },
+    {
+      "fixture": {
+        "kind": "calendar-event",
+        "id": "ebcffa24-1084-4fcf-90c7-7b0bb5298981",
+        "owner": "client-1",
+        "preserve": true
+      }
+    },
+    {
+      "workflow": "Existing Personal calendar event edit adapter GET/PATCH/readback",
+      "method": "GET",
+      "path": "/api/v1/calendar/views",
+      "query": {
+        "from": "2026-12-01",
+        "to": "2026-12-02",
+        "limit": "100"
+      },
+      "status": 200,
+      "requestId": "562e4ef7-3b34-4851-822d-c4b450cbc9c2",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:48.329Z",
+      "recordedAt": "2026-12-01T08:49:48.600Z"
+    },
+    {
+      "workflow": "Existing Personal calendar event edit adapter GET/PATCH/readback",
+      "method": "GET",
+      "path": "/api/v1/calendar/events/ebcffa24-1084-4fcf-90c7-7b0bb5298981",
+      "query": {},
+      "status": 200,
+      "requestId": "6a0624f6-5c6e-4968-9ab0-9d48b839257c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:49.029Z",
+      "recordedAt": "2026-12-01T08:49:49.290Z"
+    },
+    {
+      "workflow": "Existing Personal calendar event edit adapter GET/PATCH/readback",
+      "method": "PATCH",
+      "path": "/api/v1/calendar/events/ebcffa24-1084-4fcf-90c7-7b0bb5298981",
+      "query": {},
+      "status": 200,
+      "requestId": "6344555b-24bb-46a4-9ed7-886f5a33a190",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:49.745Z",
+      "recordedAt": "2026-12-01T08:49:50.018Z"
+    },
+    {
+      "workflow": "Existing Personal calendar event edit adapter GET/PATCH/readback",
+      "method": "GET",
+      "path": "/api/v1/calendar/views",
+      "query": {
+        "from": "2026-12-01",
+        "to": "2026-12-02",
+        "limit": "100"
+      },
+      "status": 200,
+      "requestId": "dc5f5400-a1f4-473e-a8a3-19bcc7fc1985",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "requestStartedAt": "2026-12-01T08:49:50.461Z",
+      "recordedAt": "2026-12-01T08:49:50.728Z"
+    }
+  ]
+}

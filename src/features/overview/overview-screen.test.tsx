@@ -21,6 +21,13 @@ function renderOverview(options: Parameters<typeof renderWithProviders>[1] & { n
 }
 
 describe("OverviewScreen (P01)", () => {
+  it("names the actual Jalali budget period when the account displays Gregorian dates", async () => {
+    renderOverview({ preferences: { locale: "en", direction: "ltr", calendar: "gregorian" } });
+    const finance = screen.getByRole("region", { name: "Finance" });
+    expect(await within(finance).findByText("Spent in Mehr")).toBeInTheDocument();
+    expect(within(finance).queryByText("Spent in September")).not.toBeInTheDocument();
+  });
+
   it("greets, shows the Today switch and the hero with its one notch action and ring", async () => {
     renderOverview();
     expect(screen.getByRole("heading", { level: 1, name: /Good afternoon/ })).toBeInTheDocument();

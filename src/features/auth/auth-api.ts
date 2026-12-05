@@ -70,6 +70,11 @@ export async function revokeOtherSessions(client: ApiClient) {
   await client.request("post", "/api/v1/auth/revoke-other-sessions", { body: {} });
 }
 
+export async function revokeAllSessions(client: ApiClient) {
+  const { data } = await client.request("post", "/api/v1/auth/revoke-sessions", { body: {} });
+  if (!data.status) throw new Error("revocation refused");
+}
+
 export async function getMe(client: ApiClient, signal?: AbortSignal): Promise<AccountUser> {
   const { data } = await client.request("get", "/api/v1/me", { signal });
   return data;

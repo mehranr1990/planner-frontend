@@ -18,7 +18,7 @@ export interface TaskFieldSupport {
 }
 
 const ALL: TaskFieldSupport = { energy: true, area: true, project: true, scope: true, goal: true, recurring: true, manualOrder: true };
-const LIVE: TaskFieldSupport = { energy: false, area: false, project: false, scope: false, goal: false, recurring: true, manualOrder: true };
+const LIVE: TaskFieldSupport = { energy: true, area: false, project: false, scope: false, goal: false, recurring: true, manualOrder: true };
 
 export function taskFieldSupport(): TaskFieldSupport {
   return isLiveApi() ? LIVE : ALL;

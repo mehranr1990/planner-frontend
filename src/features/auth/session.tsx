@@ -8,6 +8,7 @@ import { probeSession, type SessionState } from "@/api/session";
 import { FOCUS_STORAGE_KEY } from "@/features/focus/focus-store";
 import { SLOT_DISMISSALS_KEY } from "@/features/overview/domain/slot-dismissals";
 import { OPENED_KEY } from "@/features/sheets/sheet-params";
+import { clearPrivateDrafts } from "@/features/personal-runtime/private-drafts";
 import { signOut } from "./auth-api";
 import { hardNavigate, signInHref, type SignInReason } from "./navigation";
 
@@ -71,6 +72,7 @@ export function useSession(options: { enabled?: boolean } = {}): SessionStatus {
 export const ACCOUNT_STORAGE_KEYS: readonly string[] = [FOCUS_STORAGE_KEY, SLOT_DISMISSALS_KEY, OPENED_KEY];
 
 function clearPrivateStorage() {
+  clearPrivateDrafts();
   for (const storage of [window.localStorage, window.sessionStorage]) {
     try {
       for (const key of ACCOUNT_STORAGE_KEYS) storage.removeItem(key);

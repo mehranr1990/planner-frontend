@@ -20,10 +20,14 @@ import { usePreferences } from "@/features/preferences/use-preferences";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/locale/digits";
 import { useShellScope } from "./use-shell-ui";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { useRepositories } from "@/data/provider";
+import { Switch } from "@/components/ui/switch";
 
 /*
- * Command palette (Shell board, "Search and commands"). Step 2 lists
- * destinations only: each context's overview (navigable) and its planned
+ * Command palette (Shell board, "Search and commands") lists destinations
+ * and, in live Personal mode, paginated content from the search adapter.
+ * Each context's overview is navigable; planned
  * pages (listed, disabled, "Coming soon"). ARIA combobox pattern: focus stays
  * in the search field, arrows move aria-activedescendant through the
  * listbox, Enter opens, Escape clears the text first and then closes.
@@ -47,6 +51,7 @@ interface PaletteEntry {
 }
 
 interface PaletteGroup {
+  key?: string;
   context: ContextId;
   label: string;
   entries: PaletteEntry[];
@@ -93,12 +98,18 @@ function PaletteBody({ onNavigate }: { onNavigate: () => void }) {
   const { digits } = usePreferences();
   const router = useRouter();
   const settings = usePlannerSettings();
+  const { personalGap } = useRepositories();
   const openSheet = useOpenSheet();
   // The sheet host lives in the Personal layout: offer Quick add there only.
   const inPersonal = useShellScope() === "personal";
   const baseId = useId();
   const listboxId = `${baseId}-listbox`;
   const [query, setQuery] = useState("");
+  const [journalOptIn, setJournalOptIn] = useState(false);
+  const [moodOptIn, setMoodOptIn] = useState(false);
+  const privateAllowed = isModuleVisible(settings, "journal") && !settings.privacy.journalLock;
+  const includeJournal = journalOptIn && privateAllowed;
+  const includeMood = moodOptIn && privateAllowed;
   const [activeKey, setActiveKey] = useState<string | null>(null);
 
   const allGroups = useMemo<PaletteGroup[]>(
@@ -133,7 +144,20 @@ function PaletteBody({ onNavigate }: { onNavigate: () => void }) {
   );
 
   const normalized = query.trim().toLocaleLowerCase();
-  const groups = useMemo(
+  const [contentQuery, setContentQuery] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setContentQuery(normalized.slice(0, 200)), 300);
+    return () => clearTimeout(timer);
+  }, [normalized]);
+  const content = useInfiniteQuery({
+    queryKey: ["personal-content-search", contentQuery, settings.modules.goals, includeJournal, includeMood, privateAllowed],
+    enabled: inPersonal && !!personalGap && contentQuery.length >= 2 && normalized === contentQuery,
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) => personalGap!.search.personal({ query: { q: contentQuery, types: ["TASK", "NOTE", ...(isModuleVisible(settings, "goals") ? ["GOAL"] : []), "CAPTURE", ...(includeJournal ? ["JOURNAL"] : []), ...(includeMood ? ["MOOD"] : [])].join(","), includeJournal: includeJournal ? "true" : "false", includeMood: includeMood ? "true" : "false", limit: "25", cursor: pageParam }, signal }),
+    getNextPageParam: page => page.nextCursor ?? undefined,
+    retry: false, gcTime: 0, staleTime: 0, refetchOnWindowFocus: false,
+  });
+  const destinationGroups = useMemo(
     () =>
       allGroups
         .map((group) => ({
@@ -143,7 +167,14 @@ function PaletteBody({ onNavigate }: { onNavigate: () => void }) {
         .filter((group) => group.entries.length > 0),
     [allGroups, normalized],
   );
-  const flat = useMemo(() => groups.flatMap((group) => group.entries), [groups]);
+  const contentEntries: PaletteEntry[] = normalized === contentQuery ? (content.data?.pages.flatMap(page => page.items) ?? []).map(hit => {
+    const moduleId = hit.kind === "TASK" ? "tasks" : hit.kind === "GOAL" ? "goals" : hit.kind === "NOTE" ? "notes" : hit.kind === "JOURNAL" || hit.kind === "MOOD" ? "journal" : "inbox";
+    const item = appContexts.find(context => context.id === "personal")!.nav.find(item => item.id === moduleId)!;
+    const href = hit.kind === "TASK" ? `/personal/tasks/${encodeURIComponent(hit.id)}` : hit.kind === "GOAL" ? `/personal/goals/${encodeURIComponent(hit.id)}` : hit.kind === "NOTE" ? `/personal/notes/${encodeURIComponent(hit.id)}` : hit.kind === "JOURNAL" && hit.localDate ? `/personal/journal/${encodeURIComponent(hit.localDate)}?entry=${encodeURIComponent(hit.id)}` : hit.kind === "MOOD" ? `/personal/journal?mood=${encodeURIComponent(hit.id)}` : "/personal/inbox";
+    return { key: `content-${hit.kind}-${hit.id}`, context: "personal", item: { ...item, href }, label: `${hit.title ?? hit.kind} · ${hit.snippet}`, available: hit.kind !== "JOURNAL" || !!hit.localDate };
+  }) : [];
+  const groups: PaletteGroup[] = [...destinationGroups, ...(contentEntries.length ? [{ key: "personal-content", context: "personal" as const, label: t("content"), entries: contentEntries }] : [])];
+  const flat = groups.flatMap((group) => group.entries);
   const active =
     flat.find((entry) => entry.key === activeKey) ?? flat.find((entry) => entry.available) ?? flat[0];
   const optionId = (entry: PaletteEntry) => `${baseId}-${entry.key}`;
@@ -213,9 +244,11 @@ function PaletteBody({ onNavigate }: { onNavigate: () => void }) {
         aria-activedescendant={hasResults && active ? optionId(active) : undefined}
         placeholder={t("placeholder")}
         autoComplete="off"
+        maxLength={200}
         spellCheck={false}
         className="min-h-14"
       />
+      {inPersonal && personalGap && privateAllowed ? <div className="flex flex-wrap gap-3"><Switch label={t("includeJournal")} checked={journalOptIn} onCheckedChange={setJournalOptIn} /><Switch label={t("includeMood")} checked={moodOptIn} onCheckedChange={setMoodOptIn} /></div> : null}
 
       {hasResults ? (
         <div
@@ -225,9 +258,9 @@ function PaletteBody({ onNavigate }: { onNavigate: () => void }) {
           className="-mx-1 flex max-h-[min(26rem,55dvh)] flex-col gap-3 overflow-y-auto overscroll-contain px-1"
         >
           {groups.map((group) => (
-            <div key={group.context} role="group" aria-labelledby={`${baseId}-${group.context}-label`} data-scope={group.context}>
+            <div key={group.key ?? group.context} role="group" aria-labelledby={`${baseId}-${group.key ?? group.context}-label`} data-scope={group.context}>
               <div
-                id={`${baseId}-${group.context}-label`}
+                id={`${baseId}-${group.key ?? group.context}-label`}
                 role="presentation"
                 className="flex items-center gap-2 px-3 pt-1 pb-1.5 type-label text-fg-muted"
               >
@@ -278,6 +311,11 @@ function PaletteBody({ onNavigate }: { onNavigate: () => void }) {
       <p role="status" aria-live="polite" aria-atomic="true" data-slot="result-count" className="sr-only">
         {announcement}
       </p>
+      {inPersonal && personalGap && contentQuery.length >= 2 && normalized === contentQuery ? <div className="text-sm text-fg-muted">
+        {content.isFetching ? <p role="status">{t("contentLoading")}</p> : null}
+        {content.isError ? <p role="alert">{t("contentFailed")}</p> : null}
+        {content.hasNextPage ? <Button variant="ghost" onClick={() => void content.fetchNextPage()} disabled={content.isFetching}>{t("contentMore")}</Button> : null}
+      </div> : null}
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-1 pt-3">
         <p aria-hidden="true" className="flex flex-1 flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-fg-muted">

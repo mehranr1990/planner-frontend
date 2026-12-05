@@ -1,4 +1,5 @@
 "use client";
+import { TaskEnergyPicker, WorkContextPicker } from "../work-context-picker";
 
 import { Calendar, Check, ChevronDown, Clock, Plus, Rows3 } from "lucide-react";
 import Link from "next/link";
@@ -26,12 +27,12 @@ import { usePlannerSettings } from "@/features/planner-settings/use-planner-sett
 import { useIsClient } from "@/hooks/use-is-client";
 import { cn } from "@/lib/cn";
 import { dayToLocalDate, localDateToDay, minutesFromDayStart, minutesOfInstant, parseClockTime, formatClockTime } from "@/lib/dates/clock-time";
-import { ENERGIES } from "../domain/filters";
 import { quickParse } from "../domain/quick-parse";
 import { Kbd } from "../list/task-parts";
 import { useScheduleOptionsFor } from "../list/use-task-actions";
 import { useTasksFormat } from "../ui/use-tasks-format";
 import { draftFromParams, safeReturnPath, splitLabels, suggestedStarts, type TaskDraft } from "./create-draft";
+import { usePrivateDraft } from "@/features/personal-runtime/private-drafts";
 import { dayLabel, ParsedChips } from "./parsed-chips";
 
 /*
@@ -93,7 +94,8 @@ export function TaskCreateScreen() {
   const params = useSearchParams();
   const settings = usePlannerSettings();
   const defaults = { durationMinutes: settings.planning.defaultDurationMinutes, energy: settings.planning.defaultEnergy };
-  const initial = useMemo(() => draftFromParams(params, defaults), [params]); // eslint-disable-line react-hooks/exhaustive-deps
+  const privateDraft=usePrivateDraft("task-create");
+  const initial = useMemo(() => ({...draftFromParams(params, defaults),...privateDraft?.taskDraft}), [params,privateDraft]); // eslint-disable-line react-hooks/exhaustive-deps
   const returnTo = safeReturnPath(params.get("from")) ?? DEFAULT_RETURN;
   const [draft, setDraft] = useState<TaskDraft>(initial);
   const [extras, setExtras] = useState<Extras>(NO_EXTRAS);
@@ -253,6 +255,7 @@ function CreateForm({ draft, setDraft, extras, setExtras, scheduled, setSchedule
       time: draft.date ? draft.time : null,
       durationMinutes: draft.durationMinutes,
       priority: draft.priority,
+      context: draft.context ?? null,
       ...(support.energy ? { energy: draft.energy } : {}),
       ...(support.area ? { area } : {}),
       labels: labels.length ? labels : undefined,
@@ -291,7 +294,7 @@ function CreateForm({ draft, setDraft, extras, setExtras, scheduled, setSchedule
   };
 
   return (
-    <form
+    <form method="post"
       noValidate
       onSubmit={submit}
       onKeyDown={(event) => {
@@ -373,14 +376,10 @@ function CreateForm({ draft, setDraft, extras, setExtras, scheduled, setSchedule
                 />
               </Group>
               <Group label={t("fields.energy")}>
-                <PillGroup
-                  label={t("fields.energy")}
-                  value={draft.energy ?? "medium"}
-                  onValueChange={(energy) => patch({ energy })}
-                  options={ENERGIES.map((energy) => ({ value: energy, label: format.energy(energy), disabled: !support.energy }))}
-                />
+                <TaskEnergyPicker value={draft.energy} onChange={energy => patch({ energy })} disabled={!support.energy} />
                 {support.energy ? null : <p className="mt-1.5 text-xs text-fg-muted">{tUndo("unavailable")}</p>}
               </Group>
+              <WorkContextPicker value={draft.context ?? null} onChange={context => patch({ context })} />
             </div>
           </div>
 

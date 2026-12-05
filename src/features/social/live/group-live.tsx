@@ -216,7 +216,7 @@ export function HandoverPanel({ groupId, handoverId }: { groupId: string; handov
       <p className="text-sm text-fg-secondary">{h.state === "pending" ? t("handover.pending", { until: format.relative(h.expiresAt) }) : t(`handover.state.${h.state}`)}</p>
       {respond.isError ? <InlineAlert tone="danger" title={errorText(respond.error)} /> : null}
       {h.state === "pending" && h.toMe ? (
-        <form
+        <form method="post"
           className="flex flex-wrap items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault();
@@ -413,7 +413,7 @@ export function RecoveryScreen({ groupId }: { groupId: string }) {
           {j.recoverable ? (
             <>
               <InlineAlert tone="warning" title={t("recover.deadline", { when: format.relative(j.recoveryDeadline) })} />
-              <form
+              <form method="post"
                 className="flex flex-col gap-3"
                 onSubmit={(e) => {
                   e.preventDefault();

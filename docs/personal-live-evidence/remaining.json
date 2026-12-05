@@ -1,0 +1,837 @@
+[
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "848053a5-20ee-4708-839d-59407980305b",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:46.725Z",
+    "recordedAt": "2026-12-01T08:40:47.591Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-in/email",
+    "query": {},
+    "status": 200,
+    "requestId": "c3e84d6b-547a-4977-bb94-94e1c3bebaea",
+    "cookieAttributes": [
+      "Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Path=/; HttpOnly; Secure; SameSite=Lax"
+    ],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:47.597Z",
+    "recordedAt": "2026-12-01T08:40:47.936Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "ef7baa79-f75a-43bc-838e-1002c6afdd49",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:48.300Z",
+    "recordedAt": "2026-12-01T08:40:48.555Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/spaces",
+    "query": {},
+    "status": 200,
+    "requestId": "032a1e3c-66f3-450d-86fa-80a0ae1dff1a",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:49.002Z",
+    "recordedAt": "2026-12-01T08:40:49.257Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/settings",
+    "query": {},
+    "status": 200,
+    "requestId": "d1b09cfc-fff3-405d-ab63-454cc5bdb612",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:49.706Z",
+    "recordedAt": "2026-12-01T08:40:49.956Z"
+  },
+  {
+    "identity": "client-1",
+    "authenticated": true,
+    "userId": "d344c479-cb42-423b-83aa-fe1c88b95169",
+    "spaceId": "04711584-bed0-4c19-95fd-a2bb701d84f3",
+    "timezone": "Asia/Tehran"
+  },
+  {
+    "workflow": "authentication",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-in/email",
+    "query": {},
+    "status": 200,
+    "requestId": "e273ecdf-60af-4c4b-a80b-cc2d1317a323",
+    "cookieAttributes": [
+      "Max-Age=604800; Path=/; HttpOnly; Secure; SameSite=Lax"
+    ],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:50.421Z",
+    "recordedAt": "2026-12-01T08:40:51.089Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "a3b57a66-57d1-4377-9d51-f6623288768c",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:51.125Z",
+    "recordedAt": "2026-12-01T08:40:51.381Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/spaces",
+    "query": {},
+    "status": 200,
+    "requestId": "2fc10438-4a6a-491a-89bf-8c19369f58ed",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:51.827Z",
+    "recordedAt": "2026-12-01T08:40:52.078Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/settings",
+    "query": {},
+    "status": 200,
+    "requestId": "0d2c4ce6-1f93-4aa5-86f7-657f5d6fa6c8",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:52.529Z",
+    "recordedAt": "2026-12-01T08:40:52.784Z"
+  },
+  {
+    "identity": "client-2",
+    "authenticated": true,
+    "userId": "70c7182a-9234-487f-9f62-de065e7317df",
+    "spaceId": "27a4d2b9-bbe6-4730-aec5-86952691c582",
+    "timezone": "Asia/Tehran"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "c947d978-8712-4d5c-ba36-b91855840d52",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:53.231Z",
+    "recordedAt": "2026-12-01T08:40:53.488Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/spaces",
+    "query": {},
+    "status": 200,
+    "requestId": "aff9f9e7-a28f-455b-90b5-028d961b3acc",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:53.935Z",
+    "recordedAt": "2026-12-01T08:40:54.176Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/settings",
+    "query": {},
+    "status": 200,
+    "requestId": "3c537389-3f31-4092-8c1f-7e6a3640195f",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:54.641Z",
+    "recordedAt": "2026-12-01T08:40:54.894Z"
+  },
+  {
+    "sessionAvailable": true,
+    "spaceAvailable": true,
+    "timezone": "Asia/Tehran",
+    "language": "en",
+    "owner": "d344c479-cb42-423b-83aa-fe1c88b95169",
+    "space": "04711584-bed0-4c19-95fd-a2bb701d84f3"
+  },
+  {
+    "workflow": "Bill decimal formatting diagnostic, persisted version, preview and archive",
+    "method": "GET",
+    "path": "/api/v1/finance/bills",
+    "query": {
+      "limit": "100"
+    },
+    "status": 200,
+    "requestId": "7fc92628-2f49-44e3-a122-ec32732b4be9",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:55.341Z",
+    "recordedAt": "2026-12-01T08:40:55.601Z"
+  },
+  {
+    "workflow": "Bill decimal formatting diagnostic, persisted version, preview and archive",
+    "method": "GET",
+    "path": "/api/v1/finance/bills/8a4bd1c2-f318-425f-ace0-b11afd68632e/history",
+    "query": {
+      "limit": "100"
+    },
+    "status": 200,
+    "requestId": "5803cc07-04d7-4753-88bb-ba224736707b",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:56.045Z",
+    "recordedAt": "2026-12-01T08:40:56.310Z"
+  },
+  {
+    "billDiagnostic": {
+      "id": "8a4bd1c2-f318-425f-ace0-b11afd68632e",
+      "amount": "1305.00",
+      "currency": "IRR",
+      "effectiveFrom": "2026-12-02",
+      "historyAmounts": [
+        "1255.00",
+        "1305.00"
+      ]
+    }
+  },
+  {
+    "workflow": "Bill decimal formatting diagnostic, persisted version, preview and archive",
+    "method": "GET",
+    "path": "/api/v1/finance/bills/8a4bd1c2-f318-425f-ace0-b11afd68632e/preview",
+    "query": {
+      "limit": "100",
+      "from": "2026-12-01",
+      "to": "2026-12-11"
+    },
+    "status": 200,
+    "requestId": "85db5fb1-1ae3-45ff-a3ba-ca271a6656f8",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:56.745Z",
+    "recordedAt": "2026-12-01T08:40:57.018Z"
+  },
+  {
+    "workflow": "Bill decimal formatting diagnostic, persisted version, preview and archive",
+    "method": "PATCH",
+    "path": "/api/v1/finance/bills/8a4bd1c2-f318-425f-ace0-b11afd68632e",
+    "query": {},
+    "status": 200,
+    "requestId": "392c02c8-4fd4-4f06-9b13-1b46bf595665",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:57.459Z",
+    "recordedAt": "2026-12-01T08:40:57.732Z"
+  },
+  {
+    "workflow": "Bill decimal formatting diagnostic, persisted version, preview and archive",
+    "method": "GET",
+    "path": "/api/v1/finance/bills",
+    "query": {
+      "limit": "100"
+    },
+    "status": 200,
+    "requestId": "c178b7a0-5d03-4651-9c36-2b6d5d7b0e33",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:58.163Z",
+    "recordedAt": "2026-12-01T08:40:58.421Z"
+  },
+  {
+    "workflow": "Bill due today: record a synthetic payment through the real adapter",
+    "method": "GET",
+    "path": "/api/v1/finance/accounts",
+    "query": {
+      "limit": "100"
+    },
+    "status": 200,
+    "requestId": "cd088bed-10fe-48ff-abe0-55f678966fa0",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:58.864Z",
+    "recordedAt": "2026-12-01T08:40:59.134Z"
+  },
+  {
+    "workflow": "Bill due today: record a synthetic payment through the real adapter",
+    "method": "POST",
+    "path": "/api/v1/finance/bills",
+    "query": {},
+    "status": 201,
+    "requestId": "33654a34-96d2-485e-a961-1c32eef9e037",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:40:59.566Z",
+    "recordedAt": "2026-12-01T08:40:59.843Z"
+  },
+  {
+    "workflow": "Bill due today: record a synthetic payment through the real adapter",
+    "method": "GET",
+    "path": "/api/v1/finance/bills/a2f8ba85-bdff-499b-81e1-4f516567931b/preview",
+    "query": {
+      "limit": "100",
+      "from": "2026-12-01",
+      "to": "2026-12-02"
+    },
+    "status": 200,
+    "requestId": "0933b026-c1e2-4f6d-ba09-64d441d55f26",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:00.269Z",
+    "recordedAt": "2026-12-01T08:41:00.536Z"
+  },
+  {
+    "workflow": "Bill due today: record a synthetic payment through the real adapter",
+    "method": "POST",
+    "path": "/api/v1/finance/bills/a2f8ba85-bdff-499b-81e1-4f516567931b/pay",
+    "query": {},
+    "status": 200,
+    "requestId": "9bd03378-69a1-41f1-9589-bb9cd70b607c",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:00.971Z",
+    "recordedAt": "2026-12-01T08:41:01.262Z"
+  },
+  {
+    "workflow": "Bill due today: record a synthetic payment through the real adapter",
+    "method": "GET",
+    "path": "/api/v1/finance/bills/a2f8ba85-bdff-499b-81e1-4f516567931b/preview",
+    "query": {
+      "limit": "100",
+      "from": "2026-12-01",
+      "to": "2026-12-02"
+    },
+    "status": 200,
+    "requestId": "dde8f9e7-effe-4e58-a1dc-497812d82a0a",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:01.679Z",
+    "recordedAt": "2026-12-01T08:41:01.943Z"
+  },
+  {
+    "workflow": "Bill due today: record a synthetic payment through the real adapter",
+    "method": "PATCH",
+    "path": "/api/v1/finance/bills/a2f8ba85-bdff-499b-81e1-4f516567931b",
+    "query": {},
+    "status": 200,
+    "requestId": "7c92cd4c-eb66-44d0-9326-b120365da454",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:02.384Z",
+    "recordedAt": "2026-12-01T08:41:02.653Z"
+  },
+  {
+    "fixture": {
+      "kind": "bill",
+      "id": "a2f8ba85-bdff-499b-81e1-4f516567931b",
+      "owner": "client-1",
+      "state": "paid/archived",
+      "amountRial": "10",
+      "preserve": true
+    }
+  },
+  {
+    "workflow": "Delivered reminder: notification get/read/unread/snooze/dismiss and exact unread count",
+    "method": "GET",
+    "path": "/api/v1/notifications",
+    "query": {
+      "limit": "50"
+    },
+    "status": 200,
+    "requestId": "ee515284-54d9-4519-9e18-fa7c502657bf",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:03.098Z",
+    "recordedAt": "2026-12-01T08:41:03.362Z"
+  },
+  {
+    "workflow": "Delivered reminder: notification get/read/unread/snooze/dismiss and exact unread count",
+    "method": "GET",
+    "path": "/api/v1/reminders",
+    "query": {
+      "limit": "100"
+    },
+    "status": 200,
+    "requestId": "689827d9-076e-4a5c-bd79-c1d5def39389",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:03.803Z",
+    "recordedAt": "2026-12-01T08:41:04.064Z"
+  },
+  {
+    "fixture": {
+      "kind": "notification",
+      "id": "e160e0b2-5d22-43cc-8d46-51d69c4246c0",
+      "reminderId": "da9e55fe-91e6-4000-83f1-83335524794d",
+      "owner": "client-1",
+      "preserve": true
+    }
+  },
+  {
+    "workflow": "Delivered reminder: notification get/read/unread/snooze/dismiss and exact unread count",
+    "method": "GET",
+    "path": "/api/v1/notifications/unread-count",
+    "query": {},
+    "status": 200,
+    "requestId": "c6cbf4b0-3ad5-4ff3-864e-f3c5232a3fc5",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:04.509Z",
+    "recordedAt": "2026-12-01T08:41:04.758Z"
+  },
+  {
+    "workflow": "Delivered reminder: notification get/read/unread/snooze/dismiss and exact unread count",
+    "method": "GET",
+    "path": "/api/v1/notifications/e160e0b2-5d22-43cc-8d46-51d69c4246c0",
+    "query": {},
+    "status": 200,
+    "requestId": "1339a56b-5e72-4ff3-a07f-26b8417421af",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:05.215Z",
+    "recordedAt": "2026-12-01T08:41:05.477Z"
+  },
+  {
+    "workflow": "Delivered reminder: notification get/read/unread/snooze/dismiss and exact unread count",
+    "method": "GET",
+    "path": "/api/v1/reminders/da9e55fe-91e6-4000-83f1-83335524794d",
+    "query": {},
+    "status": 200,
+    "requestId": "0d9fe3d9-d4ff-415c-b6a1-46aa9555c747",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:05.921Z",
+    "recordedAt": "2026-12-01T08:41:06.186Z"
+  },
+  {
+    "workflow": "Delivered reminder: notification get/read/unread/snooze/dismiss and exact unread count",
+    "method": "PATCH",
+    "path": "/api/v1/notifications/e160e0b2-5d22-43cc-8d46-51d69c4246c0/read",
+    "query": {},
+    "status": 200,
+    "requestId": "cf053e51-6970-4cb4-a215-94509552bbc2",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:06.625Z",
+    "recordedAt": "2026-12-01T08:41:06.896Z"
+  },
+  {
+    "workflow": "Delivered reminder: notification get/read/unread/snooze/dismiss and exact unread count",
+    "method": "GET",
+    "path": "/api/v1/notifications/unread-count",
+    "query": {},
+    "status": 200,
+    "requestId": "55928f70-5f61-4a5c-a042-636998779d94",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:07.330Z",
+    "recordedAt": "2026-12-01T08:41:07.593Z"
+  },
+  {
+    "workflow": "Delivered reminder: notification get/read/unread/snooze/dismiss and exact unread count",
+    "method": "PATCH",
+    "path": "/api/v1/notifications/e160e0b2-5d22-43cc-8d46-51d69c4246c0/read",
+    "query": {},
+    "status": 200,
+    "requestId": "f995ea5c-bd84-4ed6-b7be-cba2ea776d71",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:08.032Z",
+    "recordedAt": "2026-12-01T08:41:08.305Z"
+  },
+  {
+    "workflow": "Delivered reminder: notification get/read/unread/snooze/dismiss and exact unread count",
+    "method": "GET",
+    "path": "/api/v1/notifications/unread-count",
+    "query": {},
+    "status": 200,
+    "requestId": "812ba90c-84e8-4185-a688-29dec8897750",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:08.744Z",
+    "recordedAt": "2026-12-01T08:41:08.999Z"
+  },
+  {
+    "workflow": "Delivered reminder: notification get/read/unread/snooze/dismiss and exact unread count",
+    "method": "POST",
+    "path": "/api/v1/notifications/e160e0b2-5d22-43cc-8d46-51d69c4246c0/snooze",
+    "query": {},
+    "status": 200,
+    "requestId": "0a4b79f3-8a17-4d64-b493-efb7a71cfb33",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:09.445Z",
+    "recordedAt": "2026-12-01T08:41:09.729Z"
+  },
+  {
+    "workflow": "Delivered reminder: notification get/read/unread/snooze/dismiss and exact unread count",
+    "method": "POST",
+    "path": "/api/v1/notifications/e160e0b2-5d22-43cc-8d46-51d69c4246c0/dismiss",
+    "query": {},
+    "status": 409,
+    "requestId": "1243e22f-5587-49e3-9337-61543051a4df",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:10.147Z",
+    "recordedAt": "2026-12-01T08:41:10.411Z"
+  },
+  {
+    "workflow": "Delivered reminder: notification get/read/unread/snooze/dismiss and exact unread count",
+    "method": "GET",
+    "path": "/api/v1/notifications/e160e0b2-5d22-43cc-8d46-51d69c4246c0",
+    "query": {},
+    "status": 200,
+    "requestId": "c0b93cd6-956b-4cd1-8d77-5c0122ec0ba5",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:10.851Z",
+    "recordedAt": "2026-12-01T08:41:11.114Z"
+  },
+  {
+    "workflow": "Delivered reminder: notification get/read/unread/snooze/dismiss and exact unread count",
+    "method": "POST",
+    "path": "/api/v1/notifications/e160e0b2-5d22-43cc-8d46-51d69c4246c0/dismiss",
+    "query": {},
+    "status": 200,
+    "requestId": "4d6dab55-06de-4446-baa2-5aeababbf83a",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:11.558Z",
+    "recordedAt": "2026-12-01T08:41:11.843Z"
+  },
+  {
+    "workflow": "Delivered reminder: notification get/read/unread/snooze/dismiss and exact unread count",
+    "method": "GET",
+    "path": "/api/v1/reminders",
+    "query": {
+      "limit": "100"
+    },
+    "status": 200,
+    "requestId": "a131f478-cd14-48c0-bbb1-0fa272a9768e",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:12.264Z",
+    "recordedAt": "2026-12-01T08:41:12.509Z"
+  },
+  {
+    "workflow": "Delivered reminder: notification get/read/unread/snooze/dismiss and exact unread count",
+    "method": "DELETE",
+    "path": "/api/v1/reminders/da9e55fe-91e6-4000-83f1-83335524794d",
+    "query": {},
+    "status": 200,
+    "requestId": "c8c3b4d2-18eb-41d4-9d7a-3832640fe9b1",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:12.968Z",
+    "recordedAt": "2026-12-01T08:41:13.253Z"
+  },
+  {
+    "workflow": "Account deletion policy metadata only",
+    "method": "GET",
+    "path": "/api/v1/me/deletion-policy",
+    "query": {},
+    "status": 200,
+    "requestId": "e9b54f86-ed32-4b08-b73b-68ef1352daf0",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:13.669Z",
+    "recordedAt": "2026-12-01T08:41:13.929Z"
+  },
+  {
+    "workflow": "Account deletion policy metadata only",
+    "method": "GET",
+    "path": "/api/v1/me/deletion-request/current",
+    "query": {},
+    "status": 200,
+    "requestId": "b55b1737-2145-4e0d-9917-d02b3a63cc9f",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:14.370Z",
+    "recordedAt": "2026-12-01T08:41:14.625Z"
+  },
+  {
+    "deletionReadiness": {
+      "policyConfigured": true,
+      "currentState": null
+    }
+  },
+  {
+    "emailRequests": "NOT TESTED — SAFETY RESTRICTION: automatic approval review rejected the password-reset email; no recovery or verification message was requested in this phase"
+  },
+  {
+    "workflow": "Personal calendar meeting projection and organizer-only meeting",
+    "method": "GET",
+    "path": "/api/v1/me",
+    "query": {},
+    "status": 200,
+    "requestId": "a9bfc220-6bc0-4ea9-80cf-7f984a4c285c",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:15.073Z",
+    "recordedAt": "2026-12-01T08:41:15.321Z"
+  },
+  {
+    "workflow": "Personal calendar meeting projection and organizer-only meeting",
+    "method": "GET",
+    "path": "/api/v1/meetings",
+    "query": {
+      "limit": "100"
+    },
+    "status": 200,
+    "requestId": "a7a05727-5592-423c-878f-3b7150e57dd6",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:15.776Z",
+    "recordedAt": "2026-12-01T08:41:16.048Z"
+  },
+  {
+    "workflow": "Personal calendar meeting projection and organizer-only meeting",
+    "method": "GET",
+    "path": "/api/v1/retention-policies",
+    "query": {},
+    "status": 200,
+    "requestId": "a7274e04-e750-4c64-8629-6bb9d4235768",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:16.481Z",
+    "recordedAt": "2026-12-01T08:41:16.751Z"
+  },
+  {
+    "workflow": "Personal calendar meeting projection and organizer-only meeting",
+    "method": "POST",
+    "path": "/api/v1/meetings",
+    "query": {},
+    "status": 201,
+    "requestId": "e2b46aa9-d59e-47ad-a3a7-c57b33010d75",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:17.184Z",
+    "recordedAt": "2026-12-01T08:41:17.688Z"
+  },
+  {
+    "fixture": {
+      "kind": "personal-meeting",
+      "id": "32733d2b-349a-4642-b9f8-729372dfa287",
+      "owner": "client-1",
+      "preserve": true
+    }
+  },
+  {
+    "workflow": "Personal calendar meeting projection and organizer-only meeting",
+    "method": "GET",
+    "path": "/api/v1/meetings",
+    "query": {
+      "limit": "100"
+    },
+    "status": 200,
+    "requestId": "1c0df8a5-784c-43eb-8d5f-f0053675c3e2",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:17.890Z",
+    "recordedAt": "2026-12-01T08:41:18.213Z"
+  },
+  {
+    "workflow": "Personal calendar meeting projection and organizer-only meeting",
+    "method": "GET",
+    "path": "/api/v1/meetings/32733d2b-349a-4642-b9f8-729372dfa287/access/me",
+    "query": {},
+    "status": 200,
+    "requestId": "a4c66470-fa5e-400d-b65b-23f5e29ba2c1",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:18.592Z",
+    "recordedAt": "2026-12-01T08:41:18.897Z"
+  },
+  {
+    "workflow": "Personal calendar meeting projection and organizer-only meeting",
+    "method": "GET",
+    "path": "/api/v1/meetings/32733d2b-349a-4642-b9f8-729372dfa287",
+    "query": {},
+    "status": 200,
+    "requestId": "43e0a4aa-c666-4000-b97d-8c8d4bb70664",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:19.294Z",
+    "recordedAt": "2026-12-01T08:41:19.670Z"
+  },
+  {
+    "workflow": "Personal calendar meeting projection and organizer-only meeting",
+    "method": "GET",
+    "path": "/api/v1/meetings/32733d2b-349a-4642-b9f8-729372dfa287/members",
+    "query": {
+      "limit": "100"
+    },
+    "status": 200,
+    "requestId": "db8c930c-077a-4c0a-b88d-827510ee4c57",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:19.997Z",
+    "recordedAt": "2026-12-01T08:41:20.328Z"
+  },
+  {
+    "workflow": "Personal calendar meeting projection and organizer-only meeting",
+    "method": "GET",
+    "path": "/api/v1/meetings/32733d2b-349a-4642-b9f8-729372dfa287/versions",
+    "query": {
+      "limit": "100"
+    },
+    "status": 200,
+    "requestId": "eaffa7ed-1ce5-4aff-8318-d35899e49af4",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:20.711Z",
+    "recordedAt": "2026-12-01T08:41:21.008Z"
+  },
+  {
+    "workflow": "Personal calendar read-only Social overlay without entering Social workflows",
+    "method": "GET",
+    "path": "/api/v1/me",
+    "query": {},
+    "status": 200,
+    "requestId": "a4ee47b3-6da2-4352-817c-8e32570eceeb",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:21.419Z",
+    "recordedAt": "2026-12-01T08:41:21.665Z"
+  },
+  {
+    "workflow": "Personal calendar read-only Social overlay without entering Social workflows",
+    "method": "GET",
+    "path": "/api/v1/social-activities/calendar",
+    "query": {
+      "from": "2026-11-30T20:30:00.000Z",
+      "to": "2026-12-02T20:29:00.000Z"
+    },
+    "status": 200,
+    "requestId": "b6b0dbf9-e5fe-4e61-b3f4-21a6849168a7",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:22.120Z",
+    "recordedAt": "2026-12-01T08:41:22.411Z"
+  },
+  {
+    "workflow": "Personal calendar read-only Social overlay without entering Social workflows",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-out",
+    "query": {},
+    "status": 200,
+    "requestId": "cdd82239-8278-4bce-ab74-158135a7bacf",
+    "cookieAttributes": [
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+    ],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:22.823Z",
+    "recordedAt": "2026-12-01T08:41:23.094Z"
+  },
+  {
+    "workflow": "Personal calendar read-only Social overlay without entering Social workflows",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "c40833bf-efd4-4d0d-9faf-1e10ab565829",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:23.524Z",
+    "recordedAt": "2026-12-01T08:41:23.763Z"
+  },
+  {
+    "workflow": "Personal calendar read-only Social overlay without entering Social workflows",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-out",
+    "query": {},
+    "status": 200,
+    "requestId": "e6870c17-b798-4703-a2f1-871dc6315acf",
+    "cookieAttributes": [
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+    ],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:24.226Z",
+    "recordedAt": "2026-12-01T08:41:24.486Z"
+  },
+  {
+    "workflow": "Personal calendar read-only Social overlay without entering Social workflows",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "4c9d6eb6-0e7d-4ff9-922d-9513d5a5d510",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-01T08:41:24.931Z",
+    "recordedAt": "2026-12-01T08:41:25.180Z"
+  }
+]

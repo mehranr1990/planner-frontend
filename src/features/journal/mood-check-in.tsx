@@ -50,7 +50,7 @@ export function MoodCheckIn({ onClose }: { onClose(): void }) {
   };
 
   return (
-    <form onSubmit={save} className="flex flex-col gap-4" data-mood-check-in>
+    <form method="post" onSubmit={save} className="flex flex-col gap-4" data-mood-check-in>
       <div className="flex flex-col gap-2">
         <p id={`${ids}-q`} className="text-sm font-bold text-fg">
           {t("question")}

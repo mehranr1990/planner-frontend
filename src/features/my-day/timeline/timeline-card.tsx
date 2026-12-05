@@ -157,6 +157,8 @@ function SingleDayBody({ desktop, emptyState, shrunk }: { desktop: boolean; empt
   }
 
   const state = model.capacity.state;
+  const availableWindows = data.availabilityWindows ?? [{ startMinutes: workStart, endMinutes: workEnd }];
+  const slotWindows = data.availabilityWindows ?? [window];
   const lastEnd = blocks.reduce((latest, block) => Math.max(latest, block.endMinutes), 0);
   // Gap hints count tasks by their planning length (estimate buffers), never their stored one.
   const fitting = (unscheduled.data ?? []).map((task) => ({
@@ -173,10 +175,12 @@ function SingleDayBody({ desktop, emptyState, shrunk }: { desktop: boolean; empt
     tasks: data.tasks,
     nowMinutes,
     freeSlotMinutes:
-      state === "normal" ? suggestFreeSlot(blocks, lastEnd, defaultDuration, window, guarded) : null,
+      model.capacity.known && state === "normal"
+        ? slotWindows.map(range => suggestFreeSlot(blocks, Math.max(lastEnd, range.startMinutes), defaultDuration, range, guarded)).find(start => start !== null) ?? null
+        : null,
     gapHints:
-      state === "partial"
-        ? gapHints(blocks, { startMinutes: workStart, endMinutes: workEnd }, fitting, energy, defaultDuration, guarded)
+      model.capacity.known && state === "partial"
+        ? availableWindows.flatMap(range => gapHints(blocks, range, fitting, energy, defaultDuration, guarded))
         : [],
   };
 

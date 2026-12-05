@@ -8,7 +8,7 @@ import type { ApiTasksRepository } from "./api-tasks-repository";
 
 /* Fake of the Day plan contract: Day ETag per revision, 404 for a missing day, POST creates, items, PATCH taskIds, move. */
 function fake() {
-  const days = new Map<string, { revision: number; items: { taskId: string; position: number; plannedMinutes: number | null; task: Record<string, unknown> }[] }>();
+  const days = new Map<string, { revision: number; items: { taskId: string; position: number; plannedMinutes: number | null; selectedTaskRevision: number; task: Record<string, unknown> }[] }>();
   const calls: { method: string; path: string; ifMatch: string | null; body: Record<string, unknown> }[] = [];
   let conflictOnce = false;
   const now = "2026-11-04T00:00:00.000Z";
@@ -19,7 +19,7 @@ function fake() {
     const d = days.get(date)!;
     return {
       id: `d-${date}`, spaceId: "s", createdByUserId: "u", revision: d.revision, createdAt: now, updatedAt: now, localDate: date, timezone: "Asia/Tehran",
-      items: d.items.map((i) => ({ id: `i-${i.taskId}`, taskId: i.taskId, position: i.position, plannedMinutes: i.plannedMinutes, selectedTaskRevision: 1, revision: 1, createdAt: now, updatedAt: now, disposition: "READY", task: i.task })),
+      items: d.items.map((i) => ({ id: `i-${i.taskId}`, taskId: i.taskId, position: i.position, plannedMinutes: i.plannedMinutes, selectedTaskRevision: i.selectedTaskRevision, revision: 1, createdAt: now, updatedAt: now, disposition: "READY", task: i.task })),
       blockedItems: [],
     };
   };
@@ -45,8 +45,17 @@ function fake() {
       return err(409);
     }
     if (headers.get("If-Match") !== `"${day.revision}"`) return err(409);
+    if (action === "move") {
+      const target = days.get(body.targetDate);
+      if (body.targetRevision !== (target?.revision ?? 0)) return err(409);
+      if (day.items.find(item => item.taskId === taskId)?.selectedTaskRevision !== body.taskRevision) return err(409);
+    }
     day.revision += 1;
-    if (method === "PUT") day.items.push({ taskId: taskId!, position: body.position ?? day.items.length, plannedMinutes: body.plannedMinutes, task: task(taskId!) });
+    if (method === "PUT") {
+      const previous = day.items.find(i => i.taskId === taskId);
+      day.items = day.items.filter(i => i.taskId !== taskId);
+      day.items.push({ taskId: taskId!, position: body.position ?? previous?.position ?? day.items.length, plannedMinutes: body.plannedMinutes, selectedTaskRevision: body.taskRevision, task: task(taskId!) });
+    }
     if (method === "PATCH") (body.taskIds as string[]).forEach((id, position) => (day.items.find((i) => i.taskId === id)!.position = position));
     if (method === "DELETE") day.items = day.items.filter((i) => i.taskId !== taskId);
     if (action === "move") {
@@ -105,7 +114,7 @@ describe("Day plans", () => {
     await plans.move("2026-11-04", "2026-11-05", "t1", 2);
     const move = writes(backend.calls).find((c) => c.path.endsWith("/move"))!;
     expect(move.body).toEqual({ targetDate: "2026-11-05", targetRevision: 0, taskRevision: 2 });
-    expect(move.ifMatch).toBe('"2"');
+    expect(move.ifMatch).toBe('"3"'); // refreshed selection after the Task revision changed
     expect(backend.days.get("2026-11-05")!.items.map((i) => i.taskId)).toEqual(["t1"]);
     await plans.move("2026-11-05", null, "t1", 2);
     expect(writes(backend.calls).at(-1)).toMatchObject({ method: "DELETE", path: "/api/v1/planning/days/2026-11-05/items/t1" });
@@ -113,6 +122,38 @@ describe("Day plans", () => {
     const before = writes(backend.calls).length;
     await plans.move("2026-11-04", "2026-11-06", "t1", 2);
     expect(writes(backend.calls)).toHaveLength(before);
+  });
+
+  it("refreshes a stale selection without duplicating it or losing its position and minutes", async () => {
+    const { plans, backend } = setup();
+    await plans.select("2026-11-04", "a", 1, 45);
+    await plans.select("2026-11-04", "b", 1, 15);
+    await plans.select("2026-11-04", "a", 2, 45);
+    const plan = await plans.get("2026-11-04", true);
+    expect(plan!.items.filter(item => item.taskId === "a")).toHaveLength(1);
+    expect(plan!.items.find(item => item.taskId === "a")).toMatchObject({ selectedTaskRevision: 2, plannedMinutes: 45, position: 0 });
+    const putCount = backend.calls.filter(call => call.method === "PUT").length;
+    await plans.select("2026-11-04", "a", 2, 45);
+    expect(backend.calls.filter(call => call.method === "PUT")).toHaveLength(putCount);
+  });
+
+  it("refreshes the destination revision when another writer changes the target Day", async () => {
+    const backend = fake();
+    let changeTarget = true;
+    const fetchImpl: typeof fetch = async (input, init) => {
+      if (String(input).endsWith("/move") && changeTarget) {
+        changeTarget = false;
+        backend.days.get("2026-11-05")!.revision += 1;
+      }
+      return backend.fetchImpl(input, init);
+    };
+    const plans = createDayPlans(createApiClient({ origin: "http://api.test", fetch: fetchImpl }));
+    await plans.select("2026-11-04", "a", 1, 45);
+    await plans.select("2026-11-05", "b", 1, 15);
+    await plans.move("2026-11-04", "2026-11-05", "a", 1);
+    const attempts = backend.calls.filter(call => call.path.endsWith("/move"));
+    expect(attempts.map(call => call.body.targetRevision)).toEqual([2, 3]);
+    expect(backend.days.get("2026-11-05")!.items.map(item => item.taskId)).toEqual(["b", "a"]);
   });
 });
 

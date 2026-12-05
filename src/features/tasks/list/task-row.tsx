@@ -22,6 +22,7 @@ import { useTasksFormat } from "../ui/use-tasks-format";
 import { InlineEditRow } from "./inline-edit";
 import { useList } from "./list-context";
 import { TaskCheck, taskDotClass } from "./task-parts";
+import { TaskHierarchy } from "./task-hierarchy";
 
 /*
  * One task row (P03). Desktop (lg+): a 52px grid row inside the list card,
@@ -265,6 +266,7 @@ export function TaskRow({ task, basis, draggable, gripVisible = false }: TaskRow
           <Maximize2 aria-hidden="true" size={14} />
         </Link>
       </div>
+      {task.scope === "personal" ? <TaskHierarchy id={task.id}/> : null}
     </li>
   );
 }

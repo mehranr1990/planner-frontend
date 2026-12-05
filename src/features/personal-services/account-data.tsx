@@ -111,7 +111,7 @@ export function AccountExportRow() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent title={t("export.title")} description={t("export.description")} size="md">
           {!job ? (
-            <form onSubmit={(event) => void start(event)} className="flex flex-col gap-3">
+            <form method="post" onSubmit={(event) => void start(event)} className="flex flex-col gap-3">
               <label htmlFor={passwordId} className="text-sm font-bold text-fg">
                 {t("password")}
               </label>
@@ -242,7 +242,7 @@ function DeletionFlow({ policy, onCancel }: { policy: string; onCancel(): void }
 
   if (step.kind === "request") {
     return (
-      <form onSubmit={(event) => void request(event)} className="flex flex-col gap-3">
+      <form method="post" onSubmit={(event) => void request(event)} className="flex flex-col gap-3">
         <ul className="flex list-disc flex-col gap-1 ps-5 text-sm text-fg-secondary">
           <li>{t("delete.consequence1")}</li>
           <li>{t("delete.consequence2")}</li>

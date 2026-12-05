@@ -1,0 +1,73 @@
+[
+  {
+    "name": "typecheck",
+    "command": "npm run typecheck",
+    "startedAt": "2026-12-05T12:24:11.833Z",
+    "finishedAt": "2026-12-05T12:24:23.316Z",
+    "exitCode": 0
+  },
+  {
+    "name": "lint",
+    "command": "node node_modules/eslint/bin/eslint.js .",
+    "startedAt": "2026-12-05T12:24:23.317Z",
+    "finishedAt": "2026-12-05T12:24:56.196Z",
+    "exitCode": 0
+  },
+  {
+    "name": "typecheck",
+    "command": "npm run typecheck",
+    "startedAt": "2026-12-05T12:27:21.213Z",
+    "finishedAt": "2026-12-05T12:27:42.992Z",
+    "exitCode": 2
+  },
+  {
+    "name": "lint",
+    "command": "node node_modules/eslint/bin/eslint.js .",
+    "startedAt": "2026-12-05T12:27:42.992Z",
+    "finishedAt": "2026-12-05T12:28:17.222Z",
+    "exitCode": 0
+  },
+  {
+    "name": "build",
+    "command": "npm run build",
+    "startedAt": "2026-12-05T12:28:17.222Z",
+    "finishedAt": "2026-12-05T12:28:49.235Z",
+    "exitCode": 1
+  },
+  {
+    "name": "typecheck",
+    "command": "npm run typecheck",
+    "startedAt": "2026-12-05T12:29:35.718Z",
+    "finishedAt": "2026-12-05T12:29:57.507Z",
+    "exitCode": 2
+  },
+  {
+    "name": "lint",
+    "command": "node node_modules/eslint/bin/eslint.js .",
+    "startedAt": "2026-12-05T12:29:57.508Z",
+    "finishedAt": "2026-12-05T12:30:30.297Z",
+    "exitCode": 0
+  },
+  {
+    "name": "build",
+    "command": "npm run build",
+    "startedAt": "2026-12-05T12:30:30.298Z",
+    "finishedAt": "2026-12-05T12:30:59.070Z",
+    "exitCode": 0
+  },
+  {
+    "name": "typecheck",
+    "command": "npm run typecheck",
+    "logFile": "test-results/personal-final/gates/typecheck-recheck-4.log",
+    "startedAt": "2026-12-05T12:31:40.715Z",
+    "finishedAt": "2026-12-05T12:31:46.172Z",
+    "exitCode": 0
+  },
+  {
+    "name": "unit",
+    "command": "Failure-specific whole-file reruns; see unit-reconciled.json for exact artifacts and distinct counts",
+    "finishedAt": "2026-12-05T12:32:29.648Z",
+    "exitCode": 0,
+    "evidence": "docs/personal-final-evidence/unit-reconciled.json"
+  }
+]

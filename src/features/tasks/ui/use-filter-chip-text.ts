@@ -24,12 +24,15 @@ export interface FilterChipText {
 export function useFilterChipText(): FilterChipText {
   const t = useTranslations("Tasks.filters");
   const tLabels = useTranslations("Tasks.labels");
+  const tRuntime = useTranslations("Personal.runtime");
   const { locale } = usePreferences();
   const { data: areas } = useAreas();
 
   const value = useCallback(
     (kind: FilterKind, raw: string): string => {
       switch (kind) {
+        case "workContext":
+          return tRuntime(raw as "DEEP_WORK" | "ADMIN_WORK");
         case "area":
           return areas?.find((area) => area.id === raw)?.name ?? raw;
         case "context":
@@ -46,10 +49,10 @@ export function useFilterChipText(): FilterChipText {
           return raw;
       }
     },
-    [areas, t, tLabels],
+    [areas, t, tLabels, tRuntime],
   );
 
-  const kind = useCallback((name: FilterKind) => t(`kind.${name}`), [t]);
+  const kind = useCallback((name: FilterKind) => name === "workContext" ? tRuntime("workContext") : t(`kind.${name}`), [t, tRuntime]);
 
   const chip = useCallback(
     (item: FilterChip): string => {

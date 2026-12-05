@@ -1,0 +1,482 @@
+[
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "7d2f3073-d02c-4f75-8dcc-8df71b2a6e5c",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:44.220Z",
+    "recordedAt": "2026-12-03T08:15:44.852Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-in/email",
+    "query": {},
+    "status": 200,
+    "requestId": "fc19d206-61e2-4d6b-b676-8269815bfc21",
+    "cookieAttributes": [
+      "Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Path=/; HttpOnly; Secure; SameSite=Lax"
+    ],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:44.923Z",
+    "recordedAt": "2026-12-03T08:15:45.059Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "e79632a3-110d-44ec-8f51-1db0a871a635",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:45.630Z",
+    "recordedAt": "2026-12-03T08:15:45.657Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/spaces",
+    "query": {},
+    "status": 200,
+    "requestId": "ee04144b-2159-439a-afb9-66604801a442",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:46.338Z",
+    "recordedAt": "2026-12-03T08:15:46.371Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/settings",
+    "query": {},
+    "status": 200,
+    "requestId": "d10258db-8ec7-4e14-863e-5bfb40824326",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:47.042Z",
+    "recordedAt": "2026-12-03T08:15:47.070Z"
+  },
+  {
+    "identity": "client-1",
+    "authenticated": true,
+    "userId": "d344c479-cb42-423b-83aa-fe1c88b95169",
+    "spaceId": "04711584-bed0-4c19-95fd-a2bb701d84f3",
+    "timezone": "Asia/Tehran"
+  },
+  {
+    "workflow": "authentication",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-in/email",
+    "query": {},
+    "status": 200,
+    "requestId": "fe672a27-ca5f-40a8-90a6-74751f18bb21",
+    "cookieAttributes": [
+      "Max-Age=604800; Path=/; HttpOnly; Secure; SameSite=Lax"
+    ],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:47.757Z",
+    "recordedAt": "2026-12-03T08:15:47.863Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "2edcff5b-a564-476e-813b-b0cefc348003",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:48.464Z",
+    "recordedAt": "2026-12-03T08:15:48.488Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/spaces",
+    "query": {},
+    "status": 200,
+    "requestId": "44c79dac-35f3-4c0d-a8f3-4c28239d8b9c",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:49.167Z",
+    "recordedAt": "2026-12-03T08:15:49.200Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/settings",
+    "query": {},
+    "status": 200,
+    "requestId": "2d991be6-56c2-42dc-8a0f-2bdb77726220",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:49.869Z",
+    "recordedAt": "2026-12-03T08:15:49.899Z"
+  },
+  {
+    "identity": "client-2",
+    "authenticated": true,
+    "userId": "70c7182a-9234-487f-9f62-de065e7317df",
+    "spaceId": "27a4d2b9-bbe6-4730-aec5-86952691c582",
+    "timezone": "Asia/Tehran"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "4694ed13-2cd8-43fe-81ef-d72b2f4f077a",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:50.573Z",
+    "recordedAt": "2026-12-03T08:15:50.603Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/spaces",
+    "query": {},
+    "status": 200,
+    "requestId": "c8a6b722-ba39-452d-9f61-926ebe5c41b4",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:51.289Z",
+    "recordedAt": "2026-12-03T08:15:51.317Z"
+  },
+  {
+    "workflow": "authentication",
+    "method": "GET",
+    "path": "/api/v1/me/settings",
+    "query": {},
+    "status": 200,
+    "requestId": "69b47815-d14b-4f52-9814-ae4437bb8715",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:51.992Z",
+    "recordedAt": "2026-12-03T08:15:52.017Z"
+  },
+  {
+    "sessionAvailable": true,
+    "spaceAvailable": true,
+    "timezone": "Asia/Tehran",
+    "language": "en",
+    "owner": "d344c479-cb42-423b-83aa-fe1c88b95169",
+    "space": "04711584-bed0-4c19-95fd-a2bb701d84f3"
+  },
+  {
+    "workflow": "Post-repair profile update/readback and restore",
+    "method": "GET",
+    "path": "/api/v1/me",
+    "query": {},
+    "status": 200,
+    "requestId": "1e9d1492-001b-425f-80a3-ce896fc43f8a",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:52.698Z",
+    "recordedAt": "2026-12-03T08:15:52.760Z"
+  },
+  {
+    "workflow": "Post-repair profile update/readback and restore",
+    "method": "PATCH",
+    "path": "/api/v1/me",
+    "query": {},
+    "status": 200,
+    "requestId": "56f94d74-d824-4558-b37f-fd787d1e0fef",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:53.401Z",
+    "recordedAt": "2026-12-03T08:15:53.474Z"
+  },
+  {
+    "workflow": "Post-repair profile update/readback and restore",
+    "method": "GET",
+    "path": "/api/v1/me",
+    "query": {},
+    "status": 200,
+    "requestId": "614c1c1d-4b29-43c1-952c-8a158c7e15af",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:54.103Z",
+    "recordedAt": "2026-12-03T08:15:54.127Z"
+  },
+  {
+    "workflow": "Post-repair profile update/readback and restore",
+    "method": "PATCH",
+    "path": "/api/v1/me",
+    "query": {},
+    "status": 200,
+    "requestId": "6c988b37-3d3f-4229-9979-6bdc3459efd1",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:54.806Z",
+    "recordedAt": "2026-12-03T08:15:54.858Z"
+  },
+  {
+    "workflow": "Post-repair profile update/readback and restore",
+    "method": "GET",
+    "path": "/api/v1/me",
+    "query": {},
+    "status": 200,
+    "requestId": "ce1ec42c-1001-4623-a8a0-94c88492a380",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:55.521Z",
+    "recordedAt": "2026-12-03T08:15:55.544Z"
+  },
+  {
+    "workflow": "Post-repair actual goal adapter creates Life area and archives QA goal",
+    "method": "GET",
+    "path": "/api/v1/life-areas",
+    "query": {
+      "limit": "100"
+    },
+    "status": 200,
+    "requestId": "0162c39b-4a79-453e-bd62-5f7079c7f91a",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:56.227Z",
+    "recordedAt": "2026-12-03T08:15:56.255Z"
+  },
+  {
+    "workflow": "Post-repair actual goal adapter creates Life area and archives QA goal",
+    "method": "POST",
+    "path": "/api/v1/life-areas",
+    "query": {},
+    "status": 201,
+    "requestId": "78014079-416e-4af9-9d4f-dfe52a2dfce1",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:56.936Z",
+    "recordedAt": "2026-12-03T08:15:56.984Z"
+  },
+  {
+    "workflow": "Post-repair actual goal adapter creates Life area and archives QA goal",
+    "method": "POST",
+    "path": "/api/v1/goals",
+    "query": {},
+    "status": 201,
+    "requestId": "7bc77726-79b0-438a-a462-c9115b8b9f11",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:57.647Z",
+    "recordedAt": "2026-12-03T08:15:57.720Z"
+  },
+  {
+    "fixture": {
+      "kind": "goal",
+      "id": "5000e8c0-84ef-4923-823e-b9790930a6e2",
+      "owner": "client-1",
+      "preserve": true,
+      "state": "created with retained QA Life area"
+    }
+  },
+  {
+    "workflow": "Post-repair actual goal adapter creates Life area and archives QA goal",
+    "method": "GET",
+    "path": "/api/v1/goals/5000e8c0-84ef-4923-823e-b9790930a6e2",
+    "query": {},
+    "status": 200,
+    "requestId": "b4daeb09-f623-4396-9634-e4a338edde14",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:58.347Z",
+    "recordedAt": "2026-12-03T08:15:58.378Z"
+  },
+  {
+    "workflow": "Post-repair actual goal adapter creates Life area and archives QA goal",
+    "method": "GET",
+    "path": "/api/v1/goals/5000e8c0-84ef-4923-823e-b9790930a6e2/milestones",
+    "query": {},
+    "status": 200,
+    "requestId": "81cacc17-4196-4d41-8580-fec85024dcca",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:59.052Z",
+    "recordedAt": "2026-12-03T08:15:59.084Z"
+  },
+  {
+    "workflow": "Post-repair actual goal adapter creates Life area and archives QA goal",
+    "method": "GET",
+    "path": "/api/v1/goals/5000e8c0-84ef-4923-823e-b9790930a6e2/progress",
+    "query": {},
+    "status": 200,
+    "requestId": "cebbc1cf-0c7e-4aac-9f4d-18763037a7b9",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:15:59.766Z",
+    "recordedAt": "2026-12-03T08:15:59.802Z"
+  },
+  {
+    "workflow": "Post-repair actual goal adapter creates Life area and archives QA goal",
+    "method": "GET",
+    "path": "/api/v1/goals/5000e8c0-84ef-4923-823e-b9790930a6e2/links/tasks",
+    "query": {},
+    "status": 200,
+    "requestId": "4b119d67-2ca2-4e5e-99b4-fba6fe0ab155",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:16:00.470Z",
+    "recordedAt": "2026-12-03T08:16:00.511Z"
+  },
+  {
+    "workflow": "Post-repair actual goal adapter creates Life area and archives QA goal",
+    "method": "GET",
+    "path": "/api/v1/goals/5000e8c0-84ef-4923-823e-b9790930a6e2/links/habits",
+    "query": {},
+    "status": 200,
+    "requestId": "af61176e-64a6-4c31-a5e1-787b3442ec10",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:16:01.173Z",
+    "recordedAt": "2026-12-03T08:16:01.205Z"
+  },
+  {
+    "workflow": "Post-repair actual goal adapter creates Life area and archives QA goal",
+    "method": "PATCH",
+    "path": "/api/v1/goals/5000e8c0-84ef-4923-823e-b9790930a6e2",
+    "query": {},
+    "status": 200,
+    "requestId": "67f05377-1955-48f1-b117-d8572c18dbca",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:16:01.874Z",
+    "recordedAt": "2026-12-03T08:16:01.924Z"
+  },
+  {
+    "fixture": {
+      "kind": "goal",
+      "id": "5000e8c0-84ef-4923-823e-b9790930a6e2",
+      "owner": "client-1",
+      "preserve": true,
+      "state": "archived"
+    }
+  },
+  {
+    "workflow": "Post-repair account export request and status through actual adapter",
+    "method": "POST",
+    "path": "/api/v1/me/export",
+    "query": {},
+    "status": 201,
+    "requestId": "413a1f6b-1ba6-4c78-982d-c5ccfa45530b",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:16:02.582Z",
+    "recordedAt": "2026-12-03T08:16:02.689Z"
+  },
+  {
+    "fixture": {
+      "kind": "export",
+      "id": "a612f39c-f21d-4f0a-b30e-68e40afadcd2",
+      "owner": "client-1",
+      "preserve": true,
+      "state": "QUEUED"
+    }
+  },
+  {
+    "workflow": "Post-repair account export request and status through actual adapter",
+    "method": "GET",
+    "path": "/api/v1/me/exports/a612f39c-f21d-4f0a-b30e-68e40afadcd2",
+    "query": {},
+    "status": 200,
+    "requestId": "393c0670-f111-41f9-8cdc-16d7cb0fcdbd",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:16:03.286Z",
+    "recordedAt": "2026-12-03T08:16:03.316Z"
+  },
+  {
+    "workflow": "Post-repair account export request and status through actual adapter",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-out",
+    "query": {},
+    "status": 200,
+    "requestId": "0ea4fc35-1f1c-40cb-929f-9ab310e8599e",
+    "cookieAttributes": [
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+    ],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:16:03.994Z",
+    "recordedAt": "2026-12-03T08:16:04.026Z"
+  },
+  {
+    "workflow": "Post-repair account export request and status through actual adapter",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "a13fcebb-80c6-417e-af66-efb29d80f995",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:16:04.699Z",
+    "recordedAt": "2026-12-03T08:16:04.719Z"
+  },
+  {
+    "workflow": "Post-repair account export request and status through actual adapter",
+    "method": "POST",
+    "path": "/api/v1/auth/sign-out",
+    "query": {},
+    "status": 200,
+    "requestId": "7b4e8096-e6cf-4708-8c6a-9e8aa46473ad",
+    "cookieAttributes": [
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+    ],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:16:05.408Z",
+    "recordedAt": "2026-12-03T08:16:05.453Z"
+  },
+  {
+    "workflow": "Post-repair account export request and status through actual adapter",
+    "method": "GET",
+    "path": "/api/v1/auth/get-session",
+    "query": {},
+    "status": 200,
+    "requestId": "890cb5a7-f796-464d-ae41-219380bff21f",
+    "cookieAttributes": [],
+    "credentials": "include",
+    "cache": "no-store",
+    "requestStartedAt": "2026-12-03T08:16:06.116Z",
+    "recordedAt": "2026-12-03T08:16:06.138Z"
+  }
+]

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ApiHttpError } from "@/api/errors";
 import { createApiHabitsRepository } from "./api-habits-repository";
 import { err, fakeApi, json } from "./test-support";
+import { habitStreak, isDoneOn } from "@/features/habits/domain/habits";
 
 /* Fake of the Habits contract: habit revision ETag, entries with habitRevision + own revision, one checkbox / skip per date. */
 const TODAY = "2026-11-12"; // a Thursday
@@ -82,11 +83,11 @@ function setup() {
     if (method === "GET") return json({ items: own.filter((e) => e.localDate >= call.query.from! && e.localDate < call.query.to!).map(entryView), nextCursor: null });
     if (body.habitRevision !== habit.revision) return err(409);
     if (method === "POST") {
-      const kind = body.action === "SKIP" ? "SKIP" : habit.type;
+      const kind = body.action === "SKIP" ? "SKIP" : body.action === "REST" ? "REST" : habit.type;
       const day = own.filter((e) => e.localDate === body.localDate && e.state === "RECORDED");
       if ((kind !== "QUANTITY" && day.some((e) => e.kind === kind)) || (kind === "SKIP" && day.length)) return err(409);
       if (kind !== "SKIP" && day.some((e) => e.kind === "SKIP")) return err(409);
-      const entry: FakeEntry = { id: `e${entries.length + 1}`, habitId: id, revision: 1, kind, state: "RECORDED", localDate: body.localDate as string, value: kind === "SKIP" ? null : ((body.value as string) ?? "1") };
+      const entry: FakeEntry = { id: `e${entries.length + 1}`, habitId: id, revision: 1, kind, state: "RECORDED", localDate: body.localDate as string, value: kind === "SKIP" || kind === "REST" ? null : ((body.value as string) ?? "1") };
       entries.push(entry);
       return json(entryView(entry), 201, '"1"');
     }
@@ -210,7 +211,7 @@ describe("live Habits adapter", () => {
     expect((await repo.setDone("h1", TODAY, true)).doneDays).toEqual([TODAY]); // a new logical entry after the void
   });
 
-  it("skips a done day (void first), then clears the mark; rest days are refused", async () => {
+  it("skips a done day (void first), clears the mark, and records a distinct REST entry", async () => {
     const { repo, writes } = setup();
     await repo.create({ title: "A" });
     await repo.setDone("h1", TODAY, true);
@@ -219,8 +220,26 @@ describe("live Habits adapter", () => {
     expect(writes().slice(-2)).toEqual(["PATCH /habits/h1/entries/e1", "POST /habits/h1/entries"]);
     expect(await repo.setDayMark("h1", TODAY, null)).toMatchObject({ doneDays: [], skippedDays: [] });
     const before = writes().length;
-    await expect(repo.setDayMark("h1", TODAY, "rest")).rejects.toMatchObject({ code: "unsupported" });
-    expect(writes()).toHaveLength(before);
+    expect(await repo.setDayMark("h1", TODAY, "rest")).toMatchObject({ restDays: [TODAY], skippedDays: [] });
+    expect(writes()).toHaveLength(before + 1);
+  });
+
+  it("preserves recorded logs on REST, gives no streak credit, and voids only the REST mark", async () => {
+    const { repo, calls, entries } = setup();
+    await repo.create({ title: "A" });
+    await repo.setDone("h1", TODAY, true);
+    const rested = await repo.setDayMark("h1", TODAY, "rest");
+    expect(rested).toMatchObject({ doneDays: [TODAY], restDays: [TODAY], skippedDays: [] });
+    expect(isDoneOn(rested, TODAY)).toBe(false);
+    expect(habitStreak(rested, TODAY)).toBe(0);
+    const restored = await repo.setDayMark("h1", TODAY, null);
+    expect(restored.restDays).toEqual([]);
+    expect(isDoneOn(restored, TODAY)).toBe(true);
+    expect(entries.find(e => e.id === "e1")?.state).toBe("RECORDED");
+    expect(calls.at(-1)).toMatchObject({ method: "PATCH", path: "/habits/h1/entries/e2", ifMatch: '"1"', body: { habitRevision: 1, void: true } });
+    const before = calls.length;
+    await expect(repo.setDayMark("h1", "2099-01-01", "rest")).rejects.toMatchObject({code:"invalid"});
+    expect(calls).toHaveLength(before);
   });
 
   it("logs an amount as the day's total; the full target marks the day done", async () => {

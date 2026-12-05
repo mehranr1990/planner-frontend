@@ -19,6 +19,7 @@ import { cn } from "@/lib/cn";
 import { daysLeft, defaultTab, GOAL_TABS, isDelayed, isGoalTab, isReached, type GoalTab } from "./domain/goals";
 import { GOAL_SHEET_PARAM } from "./goal-sheet";
 import { JourneyPanel, LinkedPanel, NotesPanel, ResultsPanel } from "./goal-panels";
+import { GoalManagement } from "./goal-management";
 
 /*
  * The selected goal (P11): ONE FolderTabsCard object — Journey · Key results
@@ -116,6 +117,7 @@ export function GoalDetail({ goal, today, backHref }: { goal: Goal; today: strin
             ),
           }))}
         />
+        <GoalManagement id={goal.id} />
       </motion.div>
     </AnimatePresence>
   );

@@ -1,6 +1,6 @@
 import type { ApiClient, RequestBodyIn, ResponseDataIn } from "@/api/client";
 import { newIdempotencyKey, typedAs } from "@/api/client";
-import type { paths as PersonalPaths } from "@/api/generated/openapi-p6-personal";
+import type { paths as PersonalPaths } from "@/api/generated/openapi";
 import { addDaysToDay, parseClockTime, parseDay, weekdayOfDay } from "@/lib/dates/clock-time";
 import { getPlannerTimeZone } from "@/lib/dates/zone";
 import type { Habit, HabitIcon, HabitReminder, HabitTimeOfDay } from "../domain";
@@ -124,6 +124,7 @@ function sameDays(a: readonly number[], b: readonly number[]): boolean {
 export function createApiHabitsRepository(apiClient: ApiClient, { today }: ApiHabitsOptions): HabitsRepository {
   const client = typedAs<PersonalPaths>(apiClient);
   const known = new Map<string, Known>();
+  const pendingPosts = new Map<string, string>();
   /** List order (creation order), so "first active" is stable. */
   let order: string[] = [];
 
@@ -151,10 +152,12 @@ export function createApiHabitsRepository(apiClient: ApiClient, { today }: ApiHa
     const target = Number(dto.latestSchedule.target);
     const done = new Set<string>();
     const skipped = new Set<string>();
+    const rested = new Set<string>();
     const amounts: Record<string, number> = {};
     for (const entry of entries.values()) {
       if (entry.state !== "RECORDED") continue;
       if (entry.kind === "SKIP") skipped.add(entry.localDate);
+      else if (entry.kind === "REST") rested.add(entry.localDate);
       else if (quantity) amounts[entry.localDate] = Math.round(((amounts[entry.localDate] ?? 0) + Number(entry.value ?? 0)) * 1000) / 1000;
       else if (Number(entry.value ?? 1) >= 1) done.add(entry.localDate);
     }
@@ -168,6 +171,7 @@ export function createApiHabitsRepository(apiClient: ApiClient, { today }: ApiHa
       restWeekdays: restWeekdaysOf(dto.latestSchedule.schedule),
       startDay: dto.latestSchedule.schedule.startDate,
       skippedDays: [...skipped].sort(),
+      restDays: [...rested].sort(),
       target: quantity ? { amount: target, unit: unitLabel(dto.unit), label: dto.unitLabel ?? null } : null,
       ...(quantity ? { amounts } : {}),
       archived: isArchived(dto),
@@ -214,18 +218,21 @@ export function createApiHabitsRepository(apiClient: ApiClient, { today }: ApiHa
     entry.entries.set(data.id, data);
   }
 
-  async function post(entry: Known, day: string, body: { action?: "LOG" | "SKIP"; value?: string }): Promise<void> {
+  async function post(entry: Known, day: string, body: { action?: "LOG" | "SKIP" | "REST"; value?: string }): Promise<void> {
+    const fingerprint=JSON.stringify({id:entry.dto.id,revision:entry.dto.revision,day,body});
+    const key=pendingPosts.get(fingerprint)??newIdempotencyKey();pendingPosts.set(fingerprint,key);
     const { data } = await client.request("post", "/api/v1/habits/{id}/entries", {
       path: { id: entry.dto.id },
-      header: { "Idempotency-Key": newIdempotencyKey() },
+      header: { "Idempotency-Key": key },
       body: { habitRevision: entry.dto.revision, localDate: day, ...body },
     });
+    pendingPosts.delete(fingerprint);
     entry.entries.set(data.id, data);
   }
 
   /** Makes the day's logged total exactly `amount` (one entry; extra logs are voided). */
   async function setAmount(entry: Known, day: string, amount: number): Promise<void> {
-    const [first, ...rest] = recorded(entry, day).filter((item) => item.kind !== "SKIP");
+    const [first, ...rest] = recorded(entry, day).filter((item) => item.kind !== "SKIP" && item.kind !== "REST");
     for (const item of rest) await voidEntry(entry, item);
     const value = decimal(amount);
     if (!first) return post(entry, day, { value });
@@ -239,10 +246,11 @@ export function createApiHabitsRepository(apiClient: ApiClient, { today }: ApiHa
   }
 
   /** Runs a day change against the habit's current state; a 409 reloads it and repeats the intent once. */
-  async function onDay(id: string, day: string, change: (entry: Known) => Promise<void>): Promise<Habit> {
+  async function onDay(id: string, day: string, change: (entry: Known) => Promise<void>, resend = true): Promise<Habit> {
     if (parseDay(day) === null) invalid(`Bad day "${day}"`);
     await knownOrLoad(id);
-    await mapErrors(() => retryOnConflict(() => change(known.get(id)!), () => reload(id)));
+    if (resend) await mapErrors(() => retryOnConflict(() => change(known.get(id)!), () => reload(id)));
+    else await mapErrors(() => change(known.get(id)!));
     return toHabit(known.get(id)!);
   }
 
@@ -331,7 +339,7 @@ export function createApiHabitsRepository(apiClient: ApiClient, { today }: ApiHa
       return onDay(id, day, async (entry) => {
         const items = recorded(entry, day);
         if (!done) {
-          for (const item of items) await voidEntry(entry, item);
+          for (const item of items.filter(item => item.kind !== "REST")) await voidEntry(entry, item);
           return;
         }
         for (const item of items.filter((item) => item.kind === "SKIP")) await voidEntry(entry, item);
@@ -347,13 +355,21 @@ export function createApiHabitsRepository(apiClient: ApiClient, { today }: ApiHa
     },
 
     async setDayMark(id, day, mark: HabitDayMark) {
-      if (mark === "rest") unsupported("One-off rest days are not stored by the API");
       return onDay(id, day, async (entry) => {
         const items = recorded(entry, day);
+        const rest = items.find(item => item.kind === "REST");
         const skip = items.find((item) => item.kind === "SKIP");
-        for (const item of items) if (item !== skip || mark !== "skip") await voidEntry(entry, item);
+        if (mark === "rest") {
+          if (day > today() || isArchived(entry.dto)) invalid("REST requires an active habit and a nonfuture due date");
+          if (skip) invalid("Clear SKIP before recording REST");
+          if (!rest) await post(entry, day, { action: "REST" });
+          return;
+        }
+        if (mark === null) { for (const item of items.filter(item => item.kind === "REST" || item.kind === "SKIP")) await voidEntry(entry, item); return; }
+        if (rest) invalid("Clear REST before recording SKIP");
+        for (const item of items) if (item !== skip) await voidEntry(entry, item);
         if (mark === "skip" && !skip) await post(entry, day, { action: "SKIP" });
-      });
+      }, false);
     },
 
     async logAmount(id, day, amount) {

@@ -33,7 +33,7 @@ const PERIOD_DAYS: Record<InsightsPeriod, number> = { "4w": 28, "3m": 91, year: 
 const CONTEXTS: readonly InsightContext[] = ["personal", "projects", "teams", "companies", "other"];
 
 const moodScore = (mood: number) => (mood - 1) * 2.5;
-const energyScore = (energy: number | null) => (energy === null || energy === 3 ? 5 : energy < 3 ? 2.5 : 8);
+const energyScore = (energy: number | null) => (energy === null ? null : energy === 3 ? 5 : energy < 3 ? 2.5 : 8);
 const focusScore = (minutes: number) => Math.min(10, Math.round((minutes / 60) * 2.5 * 10) / 10);
 const r1 = (value: number) => Math.round(value * 10) / 10;
 

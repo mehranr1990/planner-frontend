@@ -106,7 +106,7 @@ function GoalForm({ goal, initialTitle, onClose }: { goal: Goal | null; initialT
   };
 
   return (
-    <form className="flex flex-col gap-4" data-goal-sheet={goal ? "edit" : "new"} onSubmit={(event) => void submit(event)} noValidate>
+    <form method="post" className="flex flex-col gap-4" data-goal-sheet={goal ? "edit" : "new"} onSubmit={(event) => void submit(event)} noValidate>
       <Field invalid={titleError}>
         <FieldLabel>{t("title")}</FieldLabel>
         <Input
@@ -134,7 +134,7 @@ function GoalForm({ goal, initialTitle, onClose }: { goal: Goal | null; initialT
       </Field>
       <Field>
         <FieldLabel>{t("target")}</FieldLabel>
-        <Input value={draft.target} dir="auto" placeholder={t("targetPlaceholder")} onChange={(event) => set({ target: event.target.value })} />
+        <Input value={draft.target} dir="auto" maxLength={2000} placeholder={t("targetPlaceholder")} onChange={(event) => set({ target: event.target.value })} />
       </Field>
       <DayField label={t("due")} emptyLabel={t("noDue")} value={draft.dueDay} onChange={(dueDay) => set({ dueDay })} clearLabel={t("clearDate")} />
 

@@ -29,7 +29,7 @@ import {
  * off, and turning it on again re-subscribes).
  */
 
-type Status = PushSupport | "server-off" | "denied" | "on" | "off" | "checking";
+type Status = PushSupport | "server-off" | "denied" | "on" | "off" | "checking" | "worker-error";
 
 export function BrowserPushControl({
   prefs,
@@ -42,6 +42,8 @@ export function BrowserPushControl({
   onChannel: (patch: NotificationPreferencesPatch) => void;
 }) {
   const t = useTranslations("Services.preferences.browser");
+  const tr = useTranslations("Personal.runtime");
+  const [checkEpoch,setCheckEpoch]=useState(0);
   const locale = useLocale();
   const message = useServiceError();
   const register = useRegisterPushDevice();
@@ -66,11 +68,11 @@ export function BrowserPushControl({
           settle(on ? "on" : "off");
           if (on) void refreshWorker(locale).catch(() => undefined);
         })
-        .catch(() => settle("off"));
+        .catch(() => settle("worker-error"));
     return () => {
       live = false;
     };
-  }, [serverKey, devices, locale]);
+  }, [serverKey, devices, locale, checkEpoch]);
 
   async function enable() {
     if (!serverKey) return;
@@ -133,7 +135,7 @@ export function BrowserPushControl({
         <div className="flex min-w-0 flex-col">
           <span className="text-sm">{t("title")}</span>
           <span className="text-xs font-normal text-fg-muted" role="status" aria-live="polite">
-            {hint}
+            {status === "worker-error" ? tr("pushWorkerUnavailable") : hint}
           </span>
         </div>
       </div>
@@ -145,7 +147,7 @@ export function BrowserPushControl({
         <Button size="sm" variant="secondary" disabled={busy} onClick={() => void enable()}>
           {t("turnOn")}
         </Button>
-      ) : null}
+      ) : status === "worker-error" ? <Button variant="secondary" disabled={busy} onClick={()=>setCheckEpoch(v=>v+1)}>{tr("retry")}</Button> : null}
     </div>
   );
 }

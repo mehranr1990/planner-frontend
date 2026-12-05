@@ -70,6 +70,11 @@ describe("insights adapter", () => {
     expect(await insights.pattern("habits", DAY, "4w")).toEqual({ status: "unavailable", reason: "TASK_CATEGORIES_NOT_RECORDED" });
   });
 
+  it("preserves missing energy instead of fabricating a medium score", async () => {
+    const api = fakeApi(() => json({ status: "ready", pattern: { id: "signals", days: [{ day: DAY, mood: 4, energy: null, focusMinutes: 0 }], moodWithFocus: null, moodWithoutFocus: 4 } }));
+    expect(await createApiInsightsRepository(api.client).pattern("signals", DAY, "4w")).toMatchObject({ pattern: { days: [{ day: DAY, mood: 7.5, energy: null, focus: 0 }] } });
+  });
+
   it("maps estimates categories and the suggestion as served", async () => {
     const api = fakeApi(() => json({ status: "ready", pattern: { id: "estimates", categories: [{ id: "writing", ratio: 1.4, tasks: 3, estimatedMinutes: 100, actualMinutes: 140 }], suggestion: { category: "writing", bufferPercent: 40 }, excluded: { uncategorized: 1, unestimated: 0, untracked: 2 } } }));
     expect(await createApiInsightsRepository(api.client).pattern("estimates", DAY, "year")).toEqual({

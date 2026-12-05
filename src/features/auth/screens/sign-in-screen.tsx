@@ -84,7 +84,7 @@ export function SignInScreen({ reason, next }: { reason?: string; next?: string 
           </Button>
         )
       ) : null}
-      <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+      <form method="post" noValidate onSubmit={submit} className="flex flex-col gap-4">
         <AuthTextField
           name="email"
           type="email"

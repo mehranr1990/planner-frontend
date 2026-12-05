@@ -44,6 +44,7 @@ export const toInvitationNotice = (item: ApiItem): InvitationNotice => ({
 export function createApiInvitationFeed(client: ApiClient): InvitationFeedRepository {
   const api = typedAs<PersonalPaths>(client);
   return {
+    unreadCount: () => mapErrors(async () => (await client.request("get", "/api/v1/invitation-notifications/unread-count", {})).data.total),
     list: (kind, after) =>
       mapErrors(async () => {
         const query = { kind: TO_API[kind], limit: PAGE, ...(after ? { after } : {}) };

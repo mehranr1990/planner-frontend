@@ -16,6 +16,8 @@ export const navItemIds = [
   "insights",
   "inbox",
   "braindump",
+  "notes",
+  "support",
   "settings",
   "board",
   "timeline",

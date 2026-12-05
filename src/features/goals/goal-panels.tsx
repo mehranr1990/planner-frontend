@@ -202,7 +202,7 @@ function AddMilestoneForm({ goal, index, onDone }: { goal: Goal; index: number; 
     add.mutate({ goalId: goal.id, title, dueDay: null, index }, { onSuccess: onDone });
   };
   return (
-    <form onSubmit={submit} className="flex flex-wrap items-center gap-2 rounded-field bg-subtle p-2" data-add-milestone={index}>
+    <form method="post" onSubmit={submit} className="flex flex-wrap items-center gap-2 rounded-field bg-subtle p-2" data-add-milestone={index}>
       <Input
         aria-label={t("addMilestoneLabel")}
         placeholder={t("addMilestonePlaceholder")}
@@ -500,7 +500,7 @@ export function NotesPanel({ goal }: { goal: Goal }) {
   const [text, setText] = useState(goal.notes ?? "");
   const dirty = text.trim() !== (goal.notes ?? "");
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();

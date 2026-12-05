@@ -381,6 +381,7 @@ export function createMockRepositories({ fixtures, latencyMs = 0 }: MockReposito
     task.durationMinutes = durationMinutes;
     if (patch.priority !== undefined) task.priority = patch.priority;
     if (patch.energy !== undefined) task.energy = patch.energy;
+    if (patch.context !== undefined) task.context = patch.context;
     if (patch.scope !== undefined) task.scope = patch.scope;
     if (patch.recurring !== undefined) task.recurring = patch.recurring;
     if (patch.category !== undefined) {
@@ -572,6 +573,7 @@ export function createMockRepositories({ fixtures, latencyMs = 0 }: MockReposito
           scope: input.scope ?? "personal",
           priority: input.priority ?? null,
           energy: input.energy ?? null,
+          context: input.context ?? null,
           durationMinutes: input.durationMinutes ?? null,
           date: input.date ?? null,
           time: input.time ?? null,

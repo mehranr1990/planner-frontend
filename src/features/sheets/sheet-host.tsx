@@ -10,8 +10,8 @@ import { ModuleHiddenState } from "@/features/planner-settings/module-hidden-sta
 import { isModuleVisible } from "@/features/planner-settings/planner-settings";
 import { usePlannerSettings } from "@/features/planner-settings/use-planner-settings";
 import { EXPENSE_SHEET_TX_PARAM, ExpenseSheet } from "@/features/finance/expense-sheet";
-import { GOAL_SHEET_PARAM, GOAL_SHEET_TITLE_PARAM, GoalSheet } from "@/features/goals/goal-sheet";
-import { HABIT_SHEET_PARAM, HABIT_SHEET_TITLE_PARAM, HabitSheet } from "@/features/habits/habit-sheet";
+import { GOAL_SHEET_PARAM, GoalSheet } from "@/features/goals/goal-sheet";
+import { HABIT_SHEET_PARAM, HabitSheet } from "@/features/habits/habit-sheet";
 import { MoodCheckIn } from "@/features/journal/mood-check-in";
 import { QuickAdd } from "@/features/tasks/create/quick-add";
 import { RescheduleSheet } from "@/features/reschedule/reschedule-sheet";
@@ -19,7 +19,6 @@ import { QuickNote } from "./quick-note";
 import {
   consumeOpenedSheet,
   isSheetId,
-  QUICK_ADD_TEXT_PARAM,
   SHEET_PARAM,
   sheetHref,
   sheetScopedParams,
@@ -27,6 +26,7 @@ import {
 } from "./sheet-params";
 import { usePageHydrated } from "./use-page-hydrated";
 import { VoiceCapture } from "./voice-capture";
+import { usePrivateDraft } from "@/features/personal-runtime/private-drafts";
 
 /*
  * The global sheet host (P00PersonalIA Routes · P18): `?sheet=<id>` on any
@@ -71,11 +71,8 @@ export function SheetHost() {
     <OpenSheet
       key={value}
       id={value}
-      initialText={params.get(QUICK_ADD_TEXT_PARAM) ?? undefined}
       goalId={params.get(GOAL_SHEET_PARAM)}
-      goalTitle={params.get(GOAL_SHEET_TITLE_PARAM) ?? undefined}
       habitId={params.get(HABIT_SHEET_PARAM)}
-      habitTitle={params.get(HABIT_SHEET_TITLE_PARAM) ?? undefined}
       transactionId={params.get(EXPENSE_SHEET_TX_PARAM)}
     />
   ) : null;
@@ -105,6 +102,8 @@ function OpenSheet({
   const router = useRouter();
   const pathname = usePathname();
   const settings = usePlannerSettings();
+  const privateDraft=usePrivateDraft(`sheet:${id}`);
+  initialText=privateDraft?.text??initialText;goalTitle=privateDraft?.title??goalTitle;habitTitle=privateDraft?.title??habitTitle;
   // The opener (top-bar +, FAB, palette) still has focus when the sheet mounts.
   const opener = useRef<Element | null>(typeof document === "undefined" ? null : document.activeElement);
 
@@ -136,7 +135,7 @@ function OpenSheet({
   ) : id === "reschedule" ? (
     <RescheduleSheet onClose={close} />
   ) : id === "note" ? (
-    <QuickNote onClose={close} />
+    <QuickNote onClose={close} initialText={initialText} />
   ) : id === "mood" ? (
     <MoodCheckIn onClose={close} />
   ) : (

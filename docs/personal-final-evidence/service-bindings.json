@@ -1,0 +1,1492 @@
+{
+  "taskRecords": [
+    {
+      "method": "get",
+      "path": "/api/v1/tasks",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/tasks",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/tasks/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/tasks/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/tasks/{id}",
+      "name": "removeById"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/tasks/{id}/complete",
+      "name": "createByIdComplete"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/tasks/{id}/reopen",
+      "name": "createByIdReopen"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/tasks/{id}/restore",
+      "name": "createByIdRestore"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/tasks/{id}/checklist-items",
+      "name": "getByIdChecklistItems"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/tasks/{id}/checklist-items",
+      "name": "createByIdChecklistItems"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/tasks/{id}/checklist-items/{itemId}",
+      "name": "updateByIdChecklistItemsByItemId"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/tasks/{id}/checklist-items/{itemId}",
+      "name": "removeByIdChecklistItemsByItemId"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/tasks/{id}/labels",
+      "name": "getByIdLabels"
+    },
+    {
+      "method": "put",
+      "path": "/api/v1/tasks/{id}/labels/{labelId}",
+      "name": "setByIdLabelsByLabelId"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/tasks/{id}/labels/{labelId}",
+      "name": "removeByIdLabelsByLabelId"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/tasks/{id}/attachments",
+      "name": "getByIdAttachments"
+    },
+    {
+      "method": "put",
+      "path": "/api/v1/tasks/{id}/attachments/{fileId}",
+      "name": "setByIdAttachmentsByFileId"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/tasks/{id}/attachments/{fileId}",
+      "name": "removeByIdAttachmentsByFileId"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/tasks/{id}/history",
+      "name": "getByIdHistory"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/tasks/bulk",
+      "name": "createBulk"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/tasks/{id}/category",
+      "name": "getByIdCategory"
+    },
+    {
+      "method": "put",
+      "path": "/api/v1/tasks/{id}/category",
+      "name": "setByIdCategory"
+    }
+  ],
+  "subtasks": [
+    {
+      "method": "get",
+      "path": "/api/v1/tasks/{id}/subtasks",
+      "name": "list"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/tasks/{id}/subtasks",
+      "name": "create"
+    }
+  ],
+  "labels": [
+    {
+      "method": "get",
+      "path": "/api/v1/labels",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/labels",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/labels/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/labels/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/labels/{id}",
+      "name": "removeById"
+    }
+  ],
+  "templates": [
+    {
+      "method": "get",
+      "path": "/api/v1/task-templates",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/task-templates",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/task-templates/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/task-templates/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/task-templates/{id}",
+      "name": "removeById"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/task-templates/{id}/apply",
+      "name": "createByIdApply"
+    }
+  ],
+  "filters": [
+    {
+      "method": "get",
+      "path": "/api/v1/saved-task-filters",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/saved-task-filters",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/saved-task-filters/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/saved-task-filters/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/saved-task-filters/{id}",
+      "name": "removeById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/saved-task-filters/{id}/tasks",
+      "name": "getByIdTasks"
+    }
+  ],
+  "recurrence": [
+    {
+      "method": "get",
+      "path": "/api/v1/task-recurrences",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/task-recurrences",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/task-recurrences/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/task-recurrences/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/task-recurrences/{id}",
+      "name": "removeById"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/task-recurrences/{id}/catch-up",
+      "name": "createByIdCatchUp"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/task-recurrences/{id}/occurrences",
+      "name": "getByIdOccurrences"
+    }
+  ],
+  "occurrences": [
+    {
+      "method": "get",
+      "path": "/api/v1/task-occurrences/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/task-occurrences/{id}/complete",
+      "name": "createByIdComplete"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/task-occurrences/{id}/skip",
+      "name": "createByIdSkip"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/task-occurrences/{id}/cancel",
+      "name": "createByIdCancel"
+    }
+  ],
+  "planning": [
+    {
+      "method": "get",
+      "path": "/api/v1/planning/days/{date}",
+      "name": "getDaysByDate"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/planning/days/{date}",
+      "name": "createDaysByDate"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/planning/days/{date}",
+      "name": "updateDaysByDate"
+    },
+    {
+      "method": "put",
+      "path": "/api/v1/planning/days/{date}/items/{taskId}",
+      "name": "setDaysByDateItemsByTaskId"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/planning/days/{date}/items/{taskId}",
+      "name": "removeDaysByDateItemsByTaskId"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/planning/days/{date}/items/{taskId}/move",
+      "name": "createDaysByDateItemsByTaskIdMove"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/planning/weeks/{date}",
+      "name": "getWeeksByDate"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/planning/weeks/{date}",
+      "name": "createWeeksByDate"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/planning/capacity/availability",
+      "name": "getCapacityAvailability"
+    },
+    {
+      "method": "put",
+      "path": "/api/v1/planning/capacity/availability",
+      "name": "setCapacityAvailability"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/planning/capacity",
+      "name": "getCapacity"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/planning/reviews",
+      "name": "getReviews"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/planning/reviews",
+      "name": "createReviews"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/planning/reviews/{id}",
+      "name": "getReviewsById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/planning/reviews/{id}",
+      "name": "updateReviewsById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/planning/reviews/{id}",
+      "name": "removeReviewsById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/planning/working-hours",
+      "name": "getWorkingHours"
+    },
+    {
+      "method": "put",
+      "path": "/api/v1/planning/working-hours",
+      "name": "setWorkingHours"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/planning/capacity/schedule",
+      "name": "getCapacitySchedule"
+    }
+  ],
+  "rollover": [
+    {
+      "method": "post",
+      "path": "/api/v1/planning/rollover/preview",
+      "name": "createPlanningRolloverPreview"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/planning/rollover/commit",
+      "name": "createPlanningRolloverCommit"
+    }
+  ],
+  "calendar": [
+    {
+      "method": "get",
+      "path": "/api/v1/calendar/events",
+      "name": "getEvents"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/calendar/events",
+      "name": "createEvents"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/calendar/events/{id}",
+      "name": "getEventsById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/calendar/events/{id}",
+      "name": "updateEventsById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/calendar/events/{id}",
+      "name": "removeEventsById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/calendar/time-blocks",
+      "name": "getTimeBlocks"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/calendar/time-blocks",
+      "name": "createTimeBlocks"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/calendar/time-blocks/{id}",
+      "name": "getTimeBlocksById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/calendar/time-blocks/{id}",
+      "name": "updateTimeBlocksById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/calendar/time-blocks/{id}",
+      "name": "removeTimeBlocksById"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/calendar/events/{id}/series",
+      "name": "createEventsByIdSeries"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/calendar/views",
+      "name": "getViews"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/calendar/conflicts",
+      "name": "getConflicts"
+    }
+  ],
+  "habits": [
+    {
+      "method": "get",
+      "path": "/api/v1/habits",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/habits",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/habits/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/habits/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/habits/{id}",
+      "name": "removeById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/habits/{id}/schedules",
+      "name": "getByIdSchedules"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/habits/{id}/entries",
+      "name": "getByIdEntries"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/habits/{id}/entries",
+      "name": "createByIdEntries"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/habits/{id}/entries/{entryId}",
+      "name": "getByIdEntriesByEntryId"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/habits/{id}/entries/{entryId}",
+      "name": "updateByIdEntriesByEntryId"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/habits/{id}/entries/{entryId}/history",
+      "name": "getByIdEntriesByEntryIdHistory"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/habits/water-summary",
+      "name": "getWaterSummary"
+    }
+  ],
+  "statistics": [
+    {
+      "method": "get",
+      "path": "/api/v1/habits/{id}/stats",
+      "name": "getHabitsByIdStats"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/tasks/{id}/productivity",
+      "name": "getTasksByIdProductivity"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/tasks/{id}/productivity",
+      "name": "updateTasksByIdProductivity"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/productivity/summary",
+      "name": "getProductivitySummary"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/insights/overview",
+      "name": "getInsightsOverview"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/insights/tasks",
+      "name": "getInsightsTasks"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/insights/habits",
+      "name": "getInsightsHabits"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/insights/goals",
+      "name": "getInsightsGoals"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/insights/time",
+      "name": "getInsightsTime"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/insights/finance",
+      "name": "getInsightsFinance"
+    }
+  ],
+  "focus": [
+    {
+      "method": "post",
+      "path": "/api/v1/focus/sessions/{id}/recovery",
+      "name": "createByIdRecovery"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/focus/sessions",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/focus/sessions",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/focus/sessions/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/focus/sessions/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/focus/sessions/{id}/history",
+      "name": "getByIdHistory"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/focus/sessions/{id}/start",
+      "name": "createByIdStart"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/focus/sessions/{id}/pause",
+      "name": "createByIdPause"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/focus/sessions/{id}/resume",
+      "name": "createByIdResume"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/focus/sessions/{id}/finish",
+      "name": "createByIdFinish"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/focus/sessions/{id}/stop",
+      "name": "createByIdStop"
+    }
+  ],
+  "lifeAreas": [
+    {
+      "method": "get",
+      "path": "/api/v1/life-areas",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/life-areas",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/life-areas/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/life-areas/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/life-areas/{id}",
+      "name": "removeById"
+    }
+  ],
+  "goals": [
+    {
+      "method": "get",
+      "path": "/api/v1/goals",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/goals",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/goals/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/goals/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/goals/{id}/milestones",
+      "name": "getByIdMilestones"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/goals/{id}/milestones",
+      "name": "createByIdMilestones"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/goals/{id}/milestones/{childId}",
+      "name": "updateByIdMilestonesByChildId"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/goals/{id}/milestones/{childId}",
+      "name": "removeByIdMilestonesByChildId"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/goals/{id}/metrics",
+      "name": "getByIdMetrics"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/goals/{id}/metrics",
+      "name": "createByIdMetrics"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/goals/{id}/metrics/{childId}",
+      "name": "updateByIdMetricsByChildId"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/goals/{id}/metrics/{childId}",
+      "name": "removeByIdMetricsByChildId"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/goals/{id}/links/tasks",
+      "name": "getByIdLinksTasks"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/goals/{id}/links/tasks",
+      "name": "createByIdLinksTasks"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/goals/{id}/links/tasks/{childId}",
+      "name": "updateByIdLinksTasksByChildId"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/goals/{id}/links/tasks/{childId}",
+      "name": "removeByIdLinksTasksByChildId"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/goals/{id}/links/habits",
+      "name": "getByIdLinksHabits"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/goals/{id}/links/habits",
+      "name": "createByIdLinksHabits"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/goals/{id}/links/habits/{childId}",
+      "name": "updateByIdLinksHabitsByChildId"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/goals/{id}/links/habits/{childId}",
+      "name": "removeByIdLinksHabitsByChildId"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/goals/{id}/progress",
+      "name": "getByIdProgress"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/goals/{id}/progress",
+      "name": "createByIdProgress"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/goals/{id}/reviews",
+      "name": "getByIdReviews"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/goals/{id}/reviews",
+      "name": "createByIdReviews"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/goals/{id}/target-history",
+      "name": "getByIdTargetHistory"
+    }
+  ],
+  "time": [
+    {
+      "method": "get",
+      "path": "/api/v1/time-entries",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/time-entries",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/time-entries/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/time-entries/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/time-entries/{id}",
+      "name": "removeById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/time-entries/{id}/history",
+      "name": "getByIdHistory"
+    }
+  ],
+  "notes": [
+    {
+      "method": "get",
+      "path": "/api/v1/notes",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/notes",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/notes/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/notes/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/notes/{id}",
+      "name": "removeById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/notes/{id}/history",
+      "name": "getByIdHistory"
+    }
+  ],
+  "folders": [
+    {
+      "method": "get",
+      "path": "/api/v1/notes/folders",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/notes/folders",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/notes/folders/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/notes/folders/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/notes/folders/{id}",
+      "name": "removeById"
+    }
+  ],
+  "journal": [
+    {
+      "method": "get",
+      "path": "/api/v1/journal/entries",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/journal/entries",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/journal/entries/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/journal/entries/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/journal/entries/{id}",
+      "name": "removeById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/journal/entries/{id}/history",
+      "name": "getByIdHistory"
+    }
+  ],
+  "moods": [
+    {
+      "method": "get",
+      "path": "/api/v1/moods",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/moods",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/moods/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/moods/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/moods/{id}",
+      "name": "removeById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/moods/{id}/history",
+      "name": "getByIdHistory"
+    }
+  ],
+  "captures": [
+    {
+      "method": "get",
+      "path": "/api/v1/capture",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/capture",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/capture/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/capture/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/capture/{id}/triage",
+      "name": "createByIdTriage"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/capture/parse",
+      "name": "createParse"
+    }
+  ],
+  "search": [
+    {
+      "method": "get",
+      "path": "/api/v1/search/personal",
+      "name": "personal"
+    }
+  ],
+  "finance": [
+    {
+      "method": "get",
+      "path": "/api/v1/finance/accounts",
+      "name": "getAccounts"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/finance/accounts",
+      "name": "createAccounts"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/accounts/{id}",
+      "name": "getAccountsById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/finance/accounts/{id}",
+      "name": "updateAccountsById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/finance/accounts/{id}",
+      "name": "removeAccountsById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/categories",
+      "name": "getCategories"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/finance/categories",
+      "name": "createCategories"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/categories/{id}",
+      "name": "getCategoriesById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/finance/categories/{id}",
+      "name": "updateCategoriesById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/finance/categories/{id}",
+      "name": "removeCategoriesById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/budgets",
+      "name": "getBudgets"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/finance/budgets",
+      "name": "createBudgets"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/budgets/{id}",
+      "name": "getBudgetsById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/finance/budgets/{id}",
+      "name": "updateBudgetsById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/finance/budgets/{id}",
+      "name": "removeBudgetsById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/bills",
+      "name": "getBills"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/finance/bills",
+      "name": "createBills"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/bills/{id}",
+      "name": "getBillsById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/finance/bills/{id}",
+      "name": "updateBillsById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/bills/{id}/history",
+      "name": "getBillsByIdHistory"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/savings-goals",
+      "name": "getSavingsGoals"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/finance/savings-goals",
+      "name": "createSavingsGoals"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/savings-goals/{id}",
+      "name": "getSavingsGoalsById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/finance/savings-goals/{id}",
+      "name": "updateSavingsGoalsById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/finance/savings-goals/{id}",
+      "name": "removeSavingsGoalsById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/savings-goals/{id}/history",
+      "name": "getSavingsGoalsByIdHistory"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/transactions",
+      "name": "getTransactions"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/finance/transactions",
+      "name": "createTransactions"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/finance/transfers",
+      "name": "createTransfers"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/transactions/{id}",
+      "name": "getTransactionsById"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/transactions/{id}/history",
+      "name": "getTransactionsByIdHistory"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/finance/transactions/{id}/reverse",
+      "name": "createTransactionsByIdReverse"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/finance/transactions/{id}/correct",
+      "name": "createTransactionsByIdCorrect"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/finance/transactions/from-capture",
+      "name": "createTransactionsFromCapture"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/budgets/{id}/periods",
+      "name": "getBudgetsByIdPeriods"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/finance/budgets/{id}/periods",
+      "name": "createBudgetsByIdPeriods"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/finance/budgets/{id}/periods/{periodId}",
+      "name": "updateBudgetsByIdPeriodsByPeriodId"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/bills/{id}/preview",
+      "name": "getBillsByIdPreview"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/finance/bills/{id}/pay",
+      "name": "createBillsByIdPay"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/reports",
+      "name": "getReports"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/finance/export",
+      "name": "getExport"
+    }
+  ],
+  "reminders": [
+    {
+      "method": "get",
+      "path": "/api/v1/reminders",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/reminders",
+      "name": "create"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/reminders/{id}",
+      "name": "getById"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/reminders/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/reminders/{id}",
+      "name": "removeById"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/reminders/{id}/pause",
+      "name": "createByIdPause"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/reminders/{id}/resume",
+      "name": "createByIdResume"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/reminders/{id}/deliveries",
+      "name": "getByIdDeliveries"
+    }
+  ],
+  "notificationTests": [
+    {
+      "method": "post",
+      "path": "/api/v1/notifications/test",
+      "name": "create"
+    }
+  ],
+  "push": [
+    {
+      "method": "get",
+      "path": "/api/v1/push/subscriptions",
+      "name": "getAll"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/push/subscriptions",
+      "name": "create"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/push/subscriptions/{id}",
+      "name": "updateById"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/push/subscriptions/{id}",
+      "name": "removeById"
+    }
+  ],
+  "retention": [
+    {
+      "method": "get",
+      "path": "/api/v1/retention-policies",
+      "name": "getAll"
+    }
+  ],
+  "brainDump": [
+    {
+      "method": "get",
+      "path": "/api/v1/brain-dump/pages",
+      "name": "getPages"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/brain-dump/pages/{period}",
+      "name": "getPagesByPeriod"
+    },
+    {
+      "method": "put",
+      "path": "/api/v1/brain-dump/pages/{period}",
+      "name": "setPagesByPeriod"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/brain-dump/pages/{period}/lines",
+      "name": "createPagesByPeriodLines"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/brain-dump/pages/{period}/sort",
+      "name": "createPagesByPeriodSort"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/brain-dump/pages/{period}/strike",
+      "name": "createPagesByPeriodStrike"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/brain-dump/pages/{period}/unsort",
+      "name": "createPagesByPeriodUnsort"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/brain-dump/pages/{period}/send-to-inbox",
+      "name": "createPagesByPeriodSendToInbox"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/brain-dump/pages/{period}/remove",
+      "name": "createPagesByPeriodRemove"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/brain-dump/pages/{period}/restore",
+      "name": "createPagesByPeriodRestore"
+    }
+  ],
+  "work": [
+    {
+      "method": "get",
+      "path": "/api/v1/me/work/assignments",
+      "name": "getAssignments"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/me/work/tasks",
+      "name": "getTasks"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/me/work/goals",
+      "name": "getGoals"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/me/work/notifications",
+      "name": "getNotifications"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/me/work/notifications/{id}/read",
+      "name": "createNotificationsByIdRead"
+    }
+  ],
+  "sharedCalendar": [
+    {
+      "method": "get",
+      "path": "/api/v1/me/calendar/overlays",
+      "name": "getOverlays"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/me/calendar/time-blocks/{blockId}/shared-task",
+      "name": "getTimeBlocksByBlockIdSharedTask"
+    },
+    {
+      "method": "put",
+      "path": "/api/v1/me/calendar/time-blocks/{blockId}/shared-task",
+      "name": "setTimeBlocksByBlockIdSharedTask"
+    },
+    {
+      "method": "delete",
+      "path": "/api/v1/me/calendar/time-blocks/{blockId}/shared-task",
+      "name": "removeTimeBlocksByBlockIdSharedTask"
+    }
+  ],
+  "communications": [
+    {
+      "method": "get",
+      "path": "/api/v1/communications/preferences",
+      "name": "getPreferences"
+    },
+    {
+      "method": "patch",
+      "path": "/api/v1/communications/preferences",
+      "name": "updatePreferences"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/communications/inbox",
+      "name": "getInbox"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/communications/inbox/{id}/read",
+      "name": "createInboxByIdRead"
+    }
+  ],
+  "support": [
+    {
+      "method": "get",
+      "path": "/api/v1/support/queues",
+      "name": "getQueues"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/support/tickets",
+      "name": "getTickets"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/support/tickets",
+      "name": "createTickets"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/support/tickets/{id}",
+      "name": "getTicketsById"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/support/tickets/{id}/replies",
+      "name": "createTicketsByIdReplies"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/support/tickets/{id}/reopen",
+      "name": "createTicketsByIdReopen"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/support/tickets/{id}/feedback",
+      "name": "createTicketsByIdFeedback"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/support/tickets/{id}/email-token",
+      "name": "createTicketsByIdEmailToken"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/support/tickets/{id}/evidence",
+      "name": "getTicketsByIdEvidence"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/support/tickets/{id}/evidence",
+      "name": "createTicketsByIdEvidence"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/support/notices",
+      "name": "getNotices"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/support/notices/{id}/read",
+      "name": "createNoticesByIdRead"
+    }
+  ],
+  "moderation": [
+    {
+      "method": "get",
+      "path": "/api/v1/moderation/reports",
+      "name": "getReports"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/moderation/reports",
+      "name": "createReports"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/moderation/reports/{id}",
+      "name": "getReportsById"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/moderation/reports/{id}/appeal",
+      "name": "createReportsByIdAppeal"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/moderation/reports/{id}/evidence",
+      "name": "getReportsByIdEvidence"
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/moderation/reports/{id}/evidence",
+      "name": "createReportsByIdEvidence"
+    }
+  ],
+  "platform": [
+    {
+      "method": "get",
+      "path": "/api/v1/platform/configuration",
+      "name": "getConfiguration"
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/platform/maintenance",
+      "name": "getMaintenance"
+    }
+  ],
+  "telemetry": [
+    {
+      "method": "post",
+      "path": "/api/v1/analytics/navigation",
+      "name": "createAnalyticsNavigation"
+    }
+  ]
+}

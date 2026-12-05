@@ -1,0 +1,548 @@
+{
+  "basis": "Old generated base at fixed frontend revision versus latest approved handoff; contract schemas only, no request payloads",
+  "changes": [
+    {
+      "key": "POST /api/v1/calendar/events/{id}/series",
+      "changes": [
+        {
+          "location": "/requestBody/content/application/json/schema/oneOf",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/habits",
+      "changes": [
+        {
+          "location": "/requestBody/content/application/json/schema/properties/icon",
+          "change": "ADDED"
+        },
+        {
+          "location": "/requestBody/content/application/json/schema/properties/reminder",
+          "change": "ADDED"
+        },
+        {
+          "location": "/requestBody/content/application/json/schema/properties/category",
+          "change": "ADDED"
+        },
+        {
+          "location": "/requestBody/content/application/json/schema/properties/unitLabel",
+          "change": "ADDED"
+        },
+        {
+          "location": "/requestBody/content/application/json/schema/properties/timeOfDay",
+          "change": "ADDED"
+        },
+        {
+          "location": "/requestBody/content/application/json/schema/properties/preferredTime",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/201/content/application/json/schema/properties/icon",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/201/content/application/json/schema/properties/reminder",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/201/content/application/json/schema/properties/category",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/201/content/application/json/schema/properties/unitLabel",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/201/content/application/json/schema/properties/timeOfDay",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/201/content/application/json/schema/properties/preferredTime",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "GET /api/v1/habits",
+      "changes": [
+        {
+          "location": "/responses/200/content/application/json/schema/properties/items/items/properties/icon",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/items/items/properties/reminder",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/items/items/properties/category",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/items/items/properties/unitLabel",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/items/items/properties/timeOfDay",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/items/items/properties/preferredTime",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "GET /api/v1/habits/{id}",
+      "changes": [
+        {
+          "location": "/responses/200/content/application/json/schema/properties/icon",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/reminder",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/category",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/unitLabel",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/timeOfDay",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/preferredTime",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "PATCH /api/v1/habits/{id}",
+      "changes": [
+        {
+          "location": "/requestBody/content/application/json/schema/properties/icon",
+          "change": "ADDED"
+        },
+        {
+          "location": "/requestBody/content/application/json/schema/properties/reminder",
+          "change": "ADDED"
+        },
+        {
+          "location": "/requestBody/content/application/json/schema/properties/category",
+          "change": "ADDED"
+        },
+        {
+          "location": "/requestBody/content/application/json/schema/properties/unitLabel",
+          "change": "ADDED"
+        },
+        {
+          "location": "/requestBody/content/application/json/schema/properties/timeOfDay",
+          "change": "ADDED"
+        },
+        {
+          "location": "/requestBody/content/application/json/schema/properties/preferredTime",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/icon",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/reminder",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/category",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/unitLabel",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/timeOfDay",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/preferredTime",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "DELETE /api/v1/habits/{id}",
+      "changes": [
+        {
+          "location": "/responses/200/content/application/json/schema/properties/icon",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/reminder",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/category",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/unitLabel",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/timeOfDay",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/preferredTime",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/focus/sessions",
+      "changes": [
+        {
+          "location": "/requestBody/content/application/json/schema/properties/recoverable",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/201/content/application/json/schema/properties/recovery",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/201/content/application/json/schema/properties/recoveryState",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "GET /api/v1/focus/sessions",
+      "changes": [
+        {
+          "location": "/responses/200/content/application/json/schema/properties/items/items/properties/recovery",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/items/items/properties/recoveryState",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "GET /api/v1/focus/sessions/{id}",
+      "changes": [
+        {
+          "location": "/responses/200/content/application/json/schema/properties/recovery",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/recoveryState",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "PATCH /api/v1/focus/sessions/{id}",
+      "changes": [
+        {
+          "location": "/responses/200/content/application/json/schema/properties/recovery",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/recoveryState",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "GET /api/v1/focus/sessions/{id}/history",
+      "changes": [
+        {
+          "location": "/responses/200/content/application/json/schema/properties/items/items/properties/recovery",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/focus/sessions/{id}/start",
+      "changes": [
+        {
+          "location": "/responses/200/content/application/json/schema/properties/recovery",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/recoveryState",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/focus/sessions/{id}/pause",
+      "changes": [
+        {
+          "location": "/responses/200/content/application/json/schema/properties/recovery",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/recoveryState",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/focus/sessions/{id}/resume",
+      "changes": [
+        {
+          "location": "/responses/200/content/application/json/schema/properties/recovery",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/recoveryState",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/focus/sessions/{id}/finish",
+      "changes": [
+        {
+          "location": "/responses/200/content/application/json/schema/properties/recovery",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/recoveryState",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/focus/sessions/{id}/stop",
+      "changes": [
+        {
+          "location": "/responses/200/content/application/json/schema/properties/recovery",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/recoveryState",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "GET /api/v1/notifications/preferences",
+      "changes": [
+        {
+          "location": "/responses/200/content/application/json/schema/properties/moduleChannels",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/required",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "PATCH /api/v1/notifications/preferences",
+      "changes": [
+        {
+          "location": "/requestBody/content/application/json/schema/properties/moduleChannels",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/properties/moduleChannels",
+          "change": "ADDED"
+        },
+        {
+          "location": "/responses/200/content/application/json/schema/required",
+          "change": "ADDED"
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/sign-up/email",
+      "changes": [
+        {
+          "location": "/responses/403/description",
+          "change": "CHANGED",
+          "previous": "Verification, fresh session or trusted origin required",
+          "approved": "Verification, fresh session, account admission or trusted origin required"
+        },
+        {
+          "location": "/description",
+          "change": "ADDED",
+          "approved": "Creates the account and Personal settings atomically. New accounts default to Asia/Tehran; existing settings and saved schedules are unchanged. Change an IANA timezone through PATCH /api/v1/me/settings."
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/sign-in/email",
+      "changes": [
+        {
+          "location": "/responses/403/description",
+          "change": "CHANGED",
+          "previous": "Verification, fresh session or trusted origin required",
+          "approved": "Verification, fresh session, account admission or trusted origin required"
+        },
+        {
+          "location": "/responses/403/headers/X-Request-Id",
+          "change": "REMOVED",
+          "previous": {
+            "description": "Server request UUID",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        {
+          "location": "/responses/403/headers/X-Account-Suspension-Reason",
+          "change": "ADDED",
+          "approved": {
+            "description": "URI-encoded public suspension explanation, supplied only after valid credentials. Confidential Admin notes are excluded.",
+            "schema": {
+              "type": "string",
+              "maxLength": 4500
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/sign-out",
+      "changes": [
+        {
+          "location": "/responses/403/description",
+          "change": "CHANGED",
+          "previous": "Verification, fresh session or trusted origin required",
+          "approved": "Verification, fresh session, account admission or trusted origin required"
+        }
+      ]
+    },
+    {
+      "key": "GET /api/v1/auth/get-session",
+      "changes": [
+        {
+          "location": "/responses/403/description",
+          "change": "CHANGED",
+          "previous": "Verification, fresh session or trusted origin required",
+          "approved": "Verification, fresh session, account admission or trusted origin required"
+        }
+      ]
+    },
+    {
+      "key": "GET /api/v1/auth/list-sessions",
+      "changes": [
+        {
+          "location": "/responses/403/description",
+          "change": "CHANGED",
+          "previous": "Verification, fresh session or trusted origin required",
+          "approved": "Verification, fresh session, account admission or trusted origin required"
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/revoke-session",
+      "changes": [
+        {
+          "location": "/responses/403/description",
+          "change": "CHANGED",
+          "previous": "Verification, fresh session or trusted origin required",
+          "approved": "Verification, fresh session, account admission or trusted origin required"
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/revoke-sessions",
+      "changes": [
+        {
+          "location": "/responses/403/description",
+          "change": "CHANGED",
+          "previous": "Verification, fresh session or trusted origin required",
+          "approved": "Verification, fresh session, account admission or trusted origin required"
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/revoke-other-sessions",
+      "changes": [
+        {
+          "location": "/responses/403/description",
+          "change": "CHANGED",
+          "previous": "Verification, fresh session or trusted origin required",
+          "approved": "Verification, fresh session, account admission or trusted origin required"
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/request-password-reset",
+      "changes": [
+        {
+          "location": "/responses/403/description",
+          "change": "CHANGED",
+          "previous": "Verification, fresh session or trusted origin required",
+          "approved": "Verification, fresh session, account admission or trusted origin required"
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/reset-password",
+      "changes": [
+        {
+          "location": "/responses/403/description",
+          "change": "CHANGED",
+          "previous": "Verification, fresh session or trusted origin required",
+          "approved": "Verification, fresh session, account admission or trusted origin required"
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/send-verification-email",
+      "changes": [
+        {
+          "location": "/responses/403/description",
+          "change": "CHANGED",
+          "previous": "Verification, fresh session or trusted origin required",
+          "approved": "Verification, fresh session, account admission or trusted origin required"
+        }
+      ]
+    },
+    {
+      "key": "GET /api/v1/auth/verify-email",
+      "changes": [
+        {
+          "location": "/responses/403/description",
+          "change": "CHANGED",
+          "previous": "Verification, fresh session or trusted origin required",
+          "approved": "Verification, fresh session, account admission or trusted origin required"
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/change-email",
+      "changes": [
+        {
+          "location": "/responses/403/description",
+          "change": "CHANGED",
+          "previous": "Verification, fresh session or trusted origin required",
+          "approved": "Verification, fresh session, account admission or trusted origin required"
+        }
+      ]
+    },
+    {
+      "key": "POST /api/v1/auth/change-password",
+      "changes": [
+        {
+          "location": "/responses/403/description",
+          "change": "CHANGED",
+          "previous": "Verification, fresh session or trusted origin required",
+          "approved": "Verification, fresh session, account admission or trusted origin required"
+        }
+      ]
+    }
+  ]
+}

@@ -46,6 +46,10 @@ describe("navigation contexts", () => {
         "insights",
         "inbox",
         "braindump",
+        "notes",
+        "support",
+        "work",
+        "planning",
         "settings",
       ],
       // The collection (/projects, D7); a project's own nav comes from getProjectContext.
@@ -117,10 +121,10 @@ describe("navigation contexts", () => {
     expect(personal.rail).toEqual({
       groups: [
         ["overview", "myday", "tasks", "calendar", "goals", "habits"],
-        ["finance", "journal", "insights"],
-        ["inbox", "braindump"],
+        ["finance", "journal", "insights", "notes"],
+        ["inbox", "braindump", "planning", "work"],
       ],
-      footer: ["settings"],
+      footer: ["support", "settings"],
     });
     // Every Personal item appears exactly once in the rail.
     const railIds = [...personal.rail!.groups.flat(), ...personal.rail!.footer];

@@ -62,8 +62,11 @@ export function createApiBlocksRepository(client: ApiClient, { tasks }: ApiBlock
     localEnd: `${addDaysToDay(day, Math.floor(endMinutes / 1440))}T${formatClockTime(endMinutes % 1440)}`,
   });
 
-  function toBlock(item: ApiViewItem): TimeBlock | null {
-    if (item.status !== "ACTIVE" || item.schedule.kind !== "TIMED" || !item.schedule.startAt || !item.schedule.endAt) return null;
+  function toBlock(item: ApiViewItem, includeAllDay = false): TimeBlock | null {
+    if (item.status !== "ACTIVE") return null;
+    const allDay = item.schedule.kind === "ALL_DAY";
+    if (allDay && !includeAllDay) return null;
+    if (item.schedule.kind === "TIMED" && (!item.schedule.startAt || !item.schedule.endAt)) return null;
     if (item.taskId && item.taskDisposition && HIDDEN_DISPOSITIONS.has(item.taskDisposition)) return null;
     const id = item.seriesId ? item.identity : item.resourceId;
     known.set(id, { kind: item.kind, resourceId: item.resourceId, seriesId: item.seriesId, taskId: item.taskId, etag: known.get(id)?.etag });
@@ -71,8 +74,13 @@ export function createApiBlocksRepository(client: ApiClient, { tasks }: ApiBlock
     const block: TimeBlock = {
       id,
       title: task?.title ?? item.title,
-      start: item.schedule.startAt,
-      end: item.schedule.endAt,
+      start: item.schedule.kind === "TIMED" ? item.schedule.startAt! : instantAt(item.schedule.startDate, 0),
+      end: item.schedule.kind === "TIMED" ? item.schedule.endAt! : instantAt(item.schedule.endDate, 0),
+      calendarKind: item.kind,
+      calendarResourceId: item.resourceId,
+      calendarSchedule: item.schedule,
+      ...(item.recurrenceKey ? { recurrenceKey: item.recurrenceKey, exceptionRevision: item.exceptionRevision ?? 0 } : {}),
+      ...(allDay ? { allDay: true } : {}),
       scope: "personal",
       kind: item.kind === "TIME_BLOCK" && item.taskId ? "task" : "event",
     };
@@ -83,7 +91,7 @@ export function createApiBlocksRepository(client: ApiClient, { tasks }: ApiBlock
     return block;
   }
 
-  async function listForDay(day: string): Promise<TimeBlock[]> {
+  async function listForDay(day: string, includeAllDay = false): Promise<TimeBlock[]> {
     const out: TimeBlock[] = [];
     let cursor: string | undefined;
     do {
@@ -91,7 +99,7 @@ export function createApiBlocksRepository(client: ApiClient, { tasks }: ApiBlock
         query: { from: day, to: addDaysToDay(day, 1), timezone: getPlannerTimeZone(), limit: PAGE, cursor },
       });
       for (const item of data.items) {
-        const block = toBlock(item);
+        const block = toBlock(item, includeAllDay);
         if (block) out.push(block);
       }
       cursor = data.nextCursor ?? undefined;
@@ -208,6 +216,7 @@ export function createApiBlocksRepository(client: ApiClient, { tasks }: ApiBlock
 
   return {
     listForDay,
+    listCalendarForDay: (day) => listForDay(day, true),
 
     async schedule(taskId, placement) {
       const task = (await tasks.get(taskId)) ?? null;

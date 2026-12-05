@@ -1,0 +1,1317 @@
+{
+  "basis": "Combined current worktree versus HEAD, including preserved owner and earlier implementation work; not exclusive attribution to this batch",
+  "files": [
+    {
+      "status": " M",
+      "file": "docs/integration/INTEGRATION_STATE.md"
+    },
+    {
+      "status": " M",
+      "file": "docs/integration/SESSION_HANDOFF.md"
+    },
+    {
+      "status": " M",
+      "file": "frontend-handoff/openapi.json"
+    },
+    {
+      "status": " M",
+      "file": "src/api/generated/openapi.d.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/app/(app)/personal/layout.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/app/(app)/personal/tasks/page.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/app/(auth)/layout.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/components/navigation/floating-rail.test.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/components/shell/command-palette.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/components/shell/notifications-popover.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/components/shell/personal-mobile.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/components/shell/shell-frame.test.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/data/api/api-blocks-repository.test.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/api/api-blocks-repository.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/api/api-day-plans.test.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/api/api-day-plans.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/api/api-goals-repository.test.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/api/api-goals-repository.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/api/api-habits-repository.test.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/api/api-habits-repository.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/api/api-inbox-repository.test.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/api/api-inbox-repository.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/api/api-insights-repository.test.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/api/api-insights-repository.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/api/api-invitation-feed.test.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/api/api-invitation-feed.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/api/api-task-block-follow.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/api/api-tasks-repository.test.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/api/api-tasks-repository.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/domain.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/mock/mock-repositories.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/personal-services-queries.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/personal-services.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/provider.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/data/queries.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/repositories.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/task-capabilities.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/data/task-query.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/design-system/data-display/layered-area.test.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/design-system/data-display/layered-area.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/auth/account-settings-panel.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/auth/auth-api.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/auth/screens/auth-screens.test.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/auth/screens/recovery-screens.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/auth/screens/sign-in-screen.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/auth/screens/sign-up-screen.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/auth/session.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/brain-dump/brain-dump-overlays.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/calendar/agenda-view.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/calendar/calendar-screen.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/calendar/calendar-toolbar.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/calendar/domain/calendar-domain.test.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/calendar/domain/layers.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/calendar/domain/navigation.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/calendar/month-view.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/calendar/selected-event-panel.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/calendar/use-calendar-data.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/calendar/week-view.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/companies/settings/company-settings-screen.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/companies/work/company-work-screen.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/finance/expense-sheet.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/finance/finance-screen.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/focus/focus-pick.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/focus/focus-screen.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/focus/focus-side-panels.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/goals/goal-detail.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/goals/goal-panels.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/goals/goal-sheet.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/goals/goals-screen.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/habits/domain/habits.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/habits/habit-sheet.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/habits/habits-screen.test.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/habits/selected-habit.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/habits/today-tile.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/habits/use-habit-actions.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/inbox/inbox-row.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/inbox/inbox-screen.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/inbox/use-inbox-actions.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/insights/insights-screen.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/journal/journal-composer.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/journal/journal-screen.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/journal/mood-check-in.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/messages/meetings/calendar-meetings.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/my-day/domain/day-blocks.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/my-day/my-day-context.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/my-day/rail/use-mark-done.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/my-day/timeline/timeline-card.test.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/my-day/timeline/timeline-card.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/my-day/timeline/use-day-data.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/navigation/contexts.test.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/navigation/contexts.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/navigation/types.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/overview/cards/finance-card.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/overview/cards/tasks-card.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/overview/overview-screen.test.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/personal-services/account-data.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/personal-services/bills-panel.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/personal-services/notification-settings.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/personal-services/reminder-dialog.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/personal-services/routines-card.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/projects/settings/settings-lifecycle.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/push/browser-push-control.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/review/review-steps.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/settings/settings-screen.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/sheets/quick-note.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/sheets/sheet-host.test.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/sheets/sheet-host.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/sheets/sheet-params.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/sheets/voice-capture.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/shutdown/shutdown-screen.test.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/shutdown/shutdown-screen.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/shutdown/tomorrow-card.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/shutdown/use-shutdown.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/social/activity/calendar-projections.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/social/live/group-live.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/tasks/create/create-draft.test.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/tasks/create/create-draft.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/tasks/create/quick-add.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/tasks/create/task-create-screen.test.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/tasks/create/task-create-screen.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/tasks/detail/detail-tabs.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/tasks/detail/task-detail-view.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/tasks/domain/filters.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/tasks/list/inline-edit.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/tasks/list/task-row.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/tasks/list/use-task-actions.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/features/tasks/toolbar/filters-panel.tsx"
+    },
+    {
+      "status": " M",
+      "file": "src/features/tasks/ui/use-filter-chip-text.ts"
+    },
+    {
+      "status": " M",
+      "file": "src/messages/en/auth.json"
+    },
+    {
+      "status": " M",
+      "file": "src/messages/en/calendar.json"
+    },
+    {
+      "status": " M",
+      "file": "src/messages/en/inbox.json"
+    },
+    {
+      "status": " M",
+      "file": "src/messages/en/navigation.json"
+    },
+    {
+      "status": " M",
+      "file": "src/messages/en/personal.json"
+    },
+    {
+      "status": " M",
+      "file": "src/messages/en/shell.json"
+    },
+    {
+      "status": " M",
+      "file": "src/messages/fa/auth.json"
+    },
+    {
+      "status": " M",
+      "file": "src/messages/fa/calendar.json"
+    },
+    {
+      "status": " M",
+      "file": "src/messages/fa/inbox.json"
+    },
+    {
+      "status": " M",
+      "file": "src/messages/fa/navigation.json"
+    },
+    {
+      "status": " M",
+      "file": "src/messages/fa/personal.json"
+    },
+    {
+      "status": " M",
+      "file": "src/messages/fa/shell.json"
+    },
+    {
+      "status": " M",
+      "file": "src/test/setup.ts"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-backend-handoff.md"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-browser-workflows.md"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-calendar-evidence/viewports.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-backend-blockers.md"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-evidence/changed-files.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-evidence/contract-reconciliation.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-evidence/gates-recheck.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-evidence/gates.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-evidence/git-status.txt"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-evidence/inventory.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-evidence/preserved-evidence.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-evidence/service-bindings.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-evidence/unit-reconciled.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-evidence/verification-manifest.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-evidence/viewports.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-implementation.md"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-live-recheck-plan.md"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-local-acceptance.md"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-operation-matrix.md"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-progress.md"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-final-ui-inventory.md"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-gap-completion.md"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-gap-evidence/changed-files.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-gap-evidence/contract-delta.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-gap-evidence/contract-schema-details.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-gap-evidence/gates-recheck.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-gap-evidence/gates.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-gap-evidence/git-status.txt"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-gap-evidence/matrix.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-gap-evidence/native-forms.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-gap-evidence/personal-contract-changes.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-gap-evidence/preserved-evidence-manifest.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-gap-evidence/service-bindings.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-gap-matrix.md"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-api-matrix.md"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-defects.md"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/admin-account-diagnostic.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/admin-credential-scan.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/anonymous.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/authorization-diagnostic.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/browser-anonymous.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/browser-coverage-resume-2026-12-03.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/browser-coverage.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/browser-denied-2026-12-03.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/browser-resume-2026-12-03.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/browser.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/coverage.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/credential-scan-2026-12-03.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/credential-scan-final-2026-12-03.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/credential-scan.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/deployment-resume-2026-12-03.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/deployment.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/export-ready.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/export-status.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/final-tail.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/final.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/finish-2026-12-01.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/finish-2026-12-03.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/finish-denied-2026-12-03.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/finish.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/gates-before-shutdown-2026-12-03.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/gates-final-2026-12-01.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/gates-final.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/gates.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/initial-supplement.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/inventory.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/post-repair.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/recheck.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/registration.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/remaining.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/session.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/supplement.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/verification.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/workflows-export-ready.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/workflows-export-status.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/workflows-final-tail.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/workflows-final.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/workflows-finish.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/workflows-post-repair.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/workflows-recheck.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/workflows-remaining.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-evidence/workflows.json"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-live-verification.md"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-qa-fixtures.md"
+    },
+    {
+      "status": "??",
+      "file": "docs/personal-ux-decisions.md"
+    },
+    {
+      "status": "??",
+      "file": "src/app/(app)/personal/notes/[id]/page.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/app/(app)/personal/notes/page.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/app/(app)/personal/planning/page.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/app/(app)/personal/support/page.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/app/(app)/personal/work/page.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/data/api/api-personal-gap-services.test.ts"
+    },
+    {
+      "status": "??",
+      "file": "src/data/api/api-personal-gap-services.ts"
+    },
+    {
+      "status": "??",
+      "file": "src/data/use-planner-clock.test.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/data/use-planner-clock.ts"
+    },
+    {
+      "status": "??",
+      "file": "src/features/auth/native-form-security.test.ts"
+    },
+    {
+      "status": "??",
+      "file": "src/features/calendar/calendar-records.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/calendar/calendar-screen.test.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/calendar/event-dialog.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/finance/currency-codes.ts"
+    },
+    {
+      "status": "??",
+      "file": "src/features/finance/finance-ledger.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/finance/finance-management.test.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/finance/finance-management.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/focus/focus-records.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/focus/time-records.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/goals/goal-management.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/goals/life-areas-panel.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/habits/habit-records.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/inbox/capture-convert-dialog.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/inbox/processed-captures.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/inbox/voice-attachment.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/insights/detailed-statistics.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/journal/journal-records.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/journal/private-search.test.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/notes/notes-screen.test.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/notes/notes-screen.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/personal-runtime/evidence-panel.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/personal-runtime/private-drafts.ts"
+    },
+    {
+      "status": "??",
+      "file": "src/features/personal-runtime/record-workflows.test.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/personal-runtime/runtime-ui.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/personal-runtime/workflows.test.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/personal-services/communications-panel.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/personal-services/runtime-settings.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/personal-work/work-screen.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/personal/navigation-telemetry.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/personal/personal-gap.test.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/personal/platform-bindings.test.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/personal/platform-notice.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/planning/planning-screen.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/planning/working-intervals.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/push/update-push-device.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/sheets/voice-recorder.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/sheets/voice-wav.test.ts"
+    },
+    {
+      "status": "??",
+      "file": "src/features/sheets/voice-wav.ts"
+    },
+    {
+      "status": "??",
+      "file": "src/features/shutdown/rollover-dialog.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/shutdown/shutdown-finalization.test.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/support/moderation-reports.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/support/support-screen.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/tasks/detail/child-tasks-panel.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/tasks/labels-panel.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/tasks/list/task-hierarchy.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/tasks/recurrence-panel.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/tasks/use-confirm-task-completion.test.tsx"
+    },
+    {
+      "status": "??",
+      "file": "src/features/tasks/use-confirm-task-completion.ts"
+    },
+    {
+      "status": "??",
+      "file": "src/features/tasks/work-context-picker.tsx"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-final/contract-summary.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-final/fixture.config.mts"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-final/gates.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-final/generate-currencies.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-final/inspect-contract.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-final/inspect-inventory.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-final/inventory.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-final/read-unit.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-final/read-viewports.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-final/reconcile-unit.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-final/render-fixtures.test.tsx"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-final/report.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-final/static-viewports.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-final/update-messages.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-final/verification-manifest.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-gap/contract.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-gap/finalize.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-gap/gates.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-gap/generate-services.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-gap/report.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-gap/secure-forms.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/admin-browser.cjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/authenticated-workflows.ts"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/browser.cjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/deployment.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/final-checks.ts"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/finish.ts"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/gates-final.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/gates.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/inventory.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/post-repair.ts"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/receive-env.cjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/recheck.ts"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/remaining.ts"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/report-finalize.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/report.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/resume-report.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/run.mjs"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/runner.live.test.ts"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/send-admin-env.ps1"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/send-env.ps1"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/supplement.ts"
+    },
+    {
+      "status": "??",
+      "file": "tooling/personal-live/vitest.config.mts"
+    }
+  ]
+}

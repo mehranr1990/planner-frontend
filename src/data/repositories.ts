@@ -1,6 +1,7 @@
 import type { ProjectRepositories } from "./project-repositories";
 import type { TeamRepositories } from "./team-repositories";
 import type { PersonalServiceRepositories } from "./personal-services";
+import type { PersonalGapServices } from "./api/api-personal-gap-services";
 import type {
   Area,
   BrainDumpDestination,
@@ -135,6 +136,7 @@ export interface TaskCountsQuery {
 /** What a new task needs: only the title is required. Dates are "YYYY-MM-DD", times "HH:mm". */
 export interface NewTaskInput {
   title: string;
+  context?: import("./domain").TaskContext | null;
   date?: string | null;
   /** Needs a date. A time alone never creates a timeline block: that is blocks.schedule. */
   time?: string | null;
@@ -162,6 +164,7 @@ export interface NewTaskInput {
  */
 export interface TaskPatch {
   title?: string;
+  context?: import("./domain").TaskContext | null;
   date?: string | null;
   time?: string | null;
   durationMinutes?: number | null;
@@ -219,6 +222,8 @@ export interface TasksRepository {
   create(input: NewTaskInput): Promise<Task>;
   /** Applies a patch (see TaskPatch); rejects "not-found" or "invalid" and then changes nothing. */
   update(id: string, patch: TaskPatch): Promise<Task>;
+  /** Exact revision schedule write for confirmed rollover; never retries a stale revision. */
+  updateScheduleAtRevision?(id:string,patch:Pick<TaskPatch,"date"|"time">,revision:number):Promise<Task>;
   /**
    * Completes or reopens a task. Its timeline block follows (done flag);
    * completedAt comes from the planner clock and is cleared when reopened.
@@ -263,6 +268,8 @@ export interface BlockPlacement {
 }
 
 export interface BlocksRepository {
+  /** Calendar includes all-day items; the hour-based My Day seam stays timed. */
+  listCalendarForDay?(day: string): Promise<TimeBlock[]>;
   /** Blocks overlapping the calendar day, in start order. */
   listForDay(day: string): Promise<TimeBlock[]>;
   /**
@@ -292,6 +299,9 @@ export interface BlocksRepository {
 }
 
 export interface InboxRepository {
+  convert?(id: string, input: import("@/api/client").RequestBody<"/api/v1/capture/{id}/triage", "post">, sourceText?: string): Promise<InboxItem>;
+  /** Atomic owner-side conversion when supported. Converted captures are immutable; no fake Undo. */
+  atomicConvert?(id: string, input: { to: "task" | "note"; title: string; sourceText?: string; date?: string | null; time?: string | null; priority?: TaskPriority | null }): Promise<InboxItem>;
   /** Items in one state (all states when omitted), newest capture first. */
   list(state?: InboxState): Promise<InboxItem[]>;
   /** Untriaged items only — the rail and More badge (P07: "not snoozed"). */
@@ -580,6 +590,9 @@ export interface ReviewRepository {
 }
 
 export interface Repositories extends ProjectRepositories, TeamRepositories, PersonalServiceRepositories {
+  invalidatePlanning?(): void;
+  /** Latest typed Personal capabilities. Live-only; unsupported demo capabilities are never used as live fallback. */
+  personalGap?: PersonalGapServices;
   tasks: TasksRepository;
   blocks: BlocksRepository;
   inbox: InboxRepository;

@@ -59,6 +59,10 @@ import { DELETE_TOAST_MS, useTaskActions } from "../list/use-task-actions";
 import { priorityStyle } from "../ui/priority-style";
 import { useTasksFormat } from "../ui/use-tasks-format";
 import { DetailTabs } from "./detail-tabs";
+import { ChildTasksPanel, readChildTasks } from "./child-tasks-panel";
+import { ReportAction } from "@/features/support/moderation-reports";
+import { RecurrencePanel } from "../recurrence-panel";
+import { useRepositories } from "@/data/provider";
 
 /*
  * P06 Task detail, shared by the intercepted drawer and the full page.
@@ -105,6 +109,8 @@ function TaskDetailContent({ task, variant, closeControl, onDismiss }: TaskDetai
   const t = useTranslations("Tasks.detail");
   const tEdit = useTranslations("Tasks.edit");
   const tUndo = useTranslations("Tasks.undo");
+  const tRuntime = useTranslations("Personal.runtime");
+  const { personalGap } = useRepositories();
   const router = useRouter();
   const format = useTasksFormat();
   const actions = useTaskActions();
@@ -128,7 +134,7 @@ function TaskDetailContent({ task, variant, closeControl, onDismiss }: TaskDetai
   const blockers = openBlockers(task);
   const apply = (patch: TaskPatch) => actions.update(task, patch, { silent: true });
 
-  const complete = (anyway = false) => {
+  const complete = async (anyway = false) => {
     if (done) {
       clearTimeout(holdTimer.current);
       setPhase("idle");
@@ -139,8 +145,14 @@ function TaskDetailContent({ task, variant, closeControl, onDismiss }: TaskDetai
       setPhase("warning");
       return;
     }
+    if (personalGap) {
+      try {
+        const children = await readChildTasks(personalGap, task.id);
+        if (children.some(child => child.status !== "DONE" && child.status !== "CANCELED") && !window.confirm(tRuntime("unfinishedChildren"))) return;
+      } catch { toast({ tone: "danger", title: tRuntime("failed") }); return; }
+    }
     setPhase("completed");
-    actions.setDone(task, true);
+    actions.setDone(task, true, { childrenConfirmed: true });
     if (variant === "drawer") holdTimer.current = setTimeout(onDismiss, COMPLETION_HOLD_MS);
   };
 
@@ -151,6 +163,7 @@ function TaskDetailContent({ task, variant, closeControl, onDismiss }: TaskDetai
         scope: task.scope,
         priority: task.priority,
         energy: task.energy,
+        context: task.context,
         durationMinutes: task.durationMinutes,
         date: task.date,
         time: task.time,
@@ -317,6 +330,8 @@ function TaskDetailContent({ task, variant, closeControl, onDismiss }: TaskDetai
         </div>
       </SignatureCard>
 
+      {task.scope === "personal" ? <ReportAction kind="TASK" id={task.id} /> : null}
+      {task.recurrenceSeriesId ? <RecurrencePanel initialSeriesId={task.recurrenceSeriesId} initialOccurrenceId={task.recurrenceOccurrenceId}/> : null}
       <div aria-live="polite" className="empty:hidden">
         {phase === "completed" && done && !next ? (
           <StateCard>
@@ -412,6 +427,7 @@ function TaskDetailContent({ task, variant, closeControl, onDismiss }: TaskDetai
                   </DropdownMenuItem>
                 ))
               : null}
+            {support.energy ? <DropdownMenuItem onSelect={() => apply({ energy: null })}>{tRuntime("none")}</DropdownMenuItem> : null}
           </PropertyRow>
           <PropertyRow icon={Flag} label={t("priority")} value={format.priority(task.priority)}>
             {[...PRIORITIES, null].map((value) => (
@@ -463,6 +479,7 @@ function TaskDetailContent({ task, variant, closeControl, onDismiss }: TaskDetai
       <DescriptionField key={task.description ?? ""} task={task} onSave={(description) => apply({ description })} />
 
       <DetailTabs task={task} today={today} onPatch={apply} />
+      <ChildTasksPanel task={task} onContext={context => apply({ context })} />
 
       <p className="text-xs text-fg-muted max-lg:hidden">{t("keyboard")}</p>
 

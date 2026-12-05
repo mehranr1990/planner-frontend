@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from "react";
 import { getPlannerNow, getPlannerToday } from "@/data/clock";
+import { usePlannerMinuteTick } from "@/data/use-planner-clock";
+import { isLiveApi } from "@/api/runtime";
 import type { EnergyLevel } from "@/data/domain";
 import type { UnscheduledRange } from "@/data/repositories";
 import { usePlannerSettings } from "@/features/planner-settings/use-planner-settings";
@@ -108,11 +110,10 @@ const PlannerNowContext = createContext<string | null>(null);
 
 export function usePlannerNow(): PlannerNow {
   const override = useContext(PlannerNowContext);
-  return useMemo(() => {
-    if (override) return { instant: override, day: dayOfInstant(override), minutes: minutesOfInstant(override) };
-    const instant = getPlannerNow();
-    return { instant, day: getPlannerToday(), minutes: minutesOfInstant(instant) };
-  }, [override]);
+  usePlannerMinuteTick(!override && isLiveApi());
+  if (override) return { instant: override, day: dayOfInstant(override), minutes: minutesOfInstant(override) };
+  const instant = getPlannerNow();
+  return { instant, day: getPlannerToday(), minutes: minutesOfInstant(instant) };
 }
 
 // ── URL ↔ state ──────────────────────────────────────────────────────────
@@ -219,6 +220,7 @@ export type MyDayProviderProps =
 
 export function MyDayProvider(props: MyDayProviderProps) {
   const { children, initialEnergy, initialFilter, initialSelectedBlockId, initialReschedule, now = null } = props;
+  usePlannerMinuteTick(!now && isLiveApi());
   const today = now ? dayOfInstant(now) : getPlannerToday();
   const common = { today, initialEnergy, initialFilter, initialSelectedBlockId, initialReschedule };
   return (

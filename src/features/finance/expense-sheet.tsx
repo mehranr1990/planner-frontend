@@ -113,7 +113,7 @@ function ExpenseForm({ onClose, initialText, editing }: { onClose(): void; initi
   };
 
   return (
-    <form className="flex flex-col gap-4" data-expense-sheet={editing ? "edit" : "new"} onSubmit={(event) => void submit(event)} noValidate>
+    <form method="post" className="flex flex-col gap-4" data-expense-sheet={editing ? "edit" : "new"} onSubmit={(event) => void submit(event)} noValidate>
       <div className="flex flex-col items-center gap-1 rounded-card bg-subtle px-4 py-5 text-center">
         <label htmlFor={amountId} className="sr-only">
           {t("sheet.amount")} ({format.unit})

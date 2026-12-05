@@ -11,6 +11,8 @@ import { useMeetingsForCalendar } from "@/data/messaging-queries";
 import { instantAt } from "@/lib/dates/clock-time";
 import { useOpenMessagingSheet, sourceParam } from "../sheets/messaging-sheet-params";
 import { MeetingRow } from "./meeting-parts";
+import { LoadingState } from "@/components/feedback/state-views";
+import { RuntimeError } from "@/features/personal-runtime/runtime-ui";
 
 /*
  * Meetings in a source calendar (MT-01 owner decision): Personal, project and
@@ -40,7 +42,7 @@ export function CalendarMeetings({ source, days, className }: { source: MsgSourc
           {t("new")}
         </Button>
       </div>
-      {rows.data?.length ? (
+      {rows.isPending ? <LoadingState /> : rows.isError ? <RuntimeError error={rows.error} retry={() => void rows.refetch()} /> : rows.data?.length ? (
         <ul className="flex flex-col gap-2">
           {rows.data.map((m) => (
             <li key={m.id}>

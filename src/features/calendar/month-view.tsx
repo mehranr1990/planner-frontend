@@ -10,7 +10,7 @@ import { ProductCard } from "@/design-system/surfaces/product-card";
 import { dayDropId } from "@/features/my-day/drag";
 import { blockStyle } from "@/features/my-day/ui/scope-style";
 import { usePlannerSettings } from "@/features/planner-settings/use-planner-settings";
-import { useOpenSheet } from "@/features/sheets/sheet-params";
+import { useOpenCalendarEvent } from "./event-dialog";
 import { cn } from "@/lib/cn";
 import { useCalendar } from "./calendar-context";
 import { LayerChips } from "./calendar-toolbar";
@@ -35,7 +35,7 @@ export function MonthView({ data }: { data: CalendarData }) {
   const { direction } = usePreferences();
   const { anchor, today, calendar, setAnchor, shift } = useCalendar();
   const { week } = usePlannerSettings();
-  const openSheet = useOpenSheet();
+  const openEvent = useOpenCalendarEvent();
   const headingId = useId();
   const hintId = useId();
   const grid = useRef<HTMLDivElement | null>(null);
@@ -63,7 +63,7 @@ export function MonthView({ data }: { data: CalendarData }) {
     }
     if (event.key === "n" || event.key === "N") {
       event.preventDefault();
-      openSheet("quick-add");
+      openEvent("new", anchor);
       return;
     }
     const next = moveInGrid(index, event.key, flat.length, direction === "rtl");
@@ -80,7 +80,7 @@ export function MonthView({ data }: { data: CalendarData }) {
           {format.date(anchor, "monthYear")}{" "}
           <span className="text-sm font-semibold text-fg-muted">{format.altRange(flat[0]!.day, flat.at(-1)!.day)}</span>
         </h2>
-        <LayerChips counts={data.counts} />
+        <LayerChips counts={data.counts} externalUnknown={!!data.externalError || data.externalPending || data.externalHasMore} />
       </div>
       <p id={hintId} className="sr-only">
         {t("month.hint")}
@@ -109,9 +109,10 @@ export function MonthView({ data }: { data: CalendarData }) {
               <div
                 key={cell.day}
                 role="columnheader"
-                className={cn("px-2 text-xs font-semibold", cell.isWeekend ? "text-weekend-text" : "text-fg-muted")}
+                className={cn("min-w-0 px-0.5 text-center text-xs font-semibold sm:px-2 sm:text-start", cell.isWeekend ? "text-weekend-text" : "text-fg-muted")}
               >
-                {format.date(cell.day, "weekdayShort")}
+                <span className="sm:hidden">{format.date(cell.day, "weekdayNarrow")}</span>
+                <span className="max-sm:hidden">{format.date(cell.day, "weekdayShort")}</span>
               </div>
             ))}
           </div>
@@ -123,7 +124,7 @@ export function MonthView({ data }: { data: CalendarData }) {
                   cell={cell}
                   selected={cell.day === anchor}
                   onSelect={() => setAnchor(cell.day)}
-                  onCreate={() => openSheet("quick-add")}
+                  onCreate={() => openEvent("new", cell.day)}
                 />
               ))}
             </div>
@@ -170,7 +171,7 @@ function MonthDay({
         }
       }}
       className={cn(
-        "flex min-h-14 min-w-0 cursor-pointer flex-col gap-1 rounded-[16px] p-1.5 inset-ring inset-ring-hairline transition-colors sm:min-h-24 sm:p-2",
+        "flex min-h-14 min-w-0 cursor-pointer flex-col gap-1 rounded-[16px] p-1 inset-ring inset-ring-hairline transition-colors sm:min-h-24 sm:p-2",
         cell.isWeekend ? "bg-danger-soft/40" : "bg-surface hover:bg-raised",
         selected && "inset-ring-2 inset-ring-scope-deep",
         isOver && "bg-scope-soft",
@@ -179,7 +180,7 @@ function MonthDay({
       <div className="flex items-start justify-between gap-1">
         <span
           className={cn(
-            "grid size-7 place-items-center rounded-full text-sm font-bold tabular",
+            "grid size-5 place-items-center rounded-full text-sm font-bold tabular sm:size-7",
             cell.isToday ? "bg-scope-deep text-on-accent" : cell.isWeekend && "text-weekend-text",
           )}
         >

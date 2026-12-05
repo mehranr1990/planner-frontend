@@ -14,6 +14,7 @@ import { usePreferences } from "@/features/preferences/use-preferences";
 import { bestStreak, dayOfWeekday, daysOfData, isDoneOn, isRestDay, monthHistory, RING_MIN_DAYS, scheduledWeekdays } from "./domain/habits";
 import { HabitRibbon } from "./habit-ribbon";
 import { useHabitFormat } from "./ui/use-habit-format";
+import { HabitRecords } from "./habit-records";
 
 /*
  * The selected habit (P12): head = the screen's one signature card, its
@@ -80,6 +81,7 @@ export function SelectedHabit({
         </SignatureCard>
         <HabitRibbon habit={habit} today={today} compact={compact} cta={false} />
         <HabitRing habit={habit} today={today} frequency={frequency} onEdit={onEdit} onArchive={onArchive} />
+        <HabitRecords id={habit.id} />
       </motion.section>
     </AnimatePresence>
   );

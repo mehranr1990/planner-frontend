@@ -42,11 +42,14 @@ function TaskChip({ task, today }: { task: Task; today: string }) {
   return <span className="rounded-pill bg-subtle px-2.5 py-1 text-[0.6875rem] font-bold text-fg-secondary">{format.when(when).text}</span>;
 }
 
+import { useConfirmTaskCompletion } from "@/features/tasks/use-confirm-task-completion";
+
 export function TasksCard({ today, className }: { today: string; className?: string }) {
   const t = useTranslations("Overview.tasks");
   const format = useTasksFormat();
   const query = useTasks({ view: "today", day: today });
   const setDone = useSetTaskDone();
+  const confirmCompletion=useConfirmTaskCompletion();
   const openSheet = useOpenSheet();
 
   const all = query.data ?? [];
@@ -56,8 +59,10 @@ export function TasksCard({ today, className }: { today: string; className?: str
     .sort((a, b) => (b.completedAt ?? "").localeCompare(a.completedAt ?? ""))[0];
   const rows = [...open.slice(0, OPEN_ROWS), ...(lastDone ? [lastDone] : [])];
 
-  const toggle = (task: Task, done: boolean) =>
+  const toggle = async (task: Task, done: boolean) => {
+    if(done&&!await confirmCompletion(task.id))return;
     setDone.mutate({ id: task.id, done }, { onError: () => toast({ tone: "danger", title: t("failed") }) });
+  };
 
   return (
     <ProductCard as="section" aria-labelledby="overview-tasks-title" className={cn("flex flex-col gap-2", className)}>

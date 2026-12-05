@@ -18,6 +18,7 @@ import { activeList, completedList, type GoalListTab } from "./domain/goals";
 import { GoalDetail } from "./goal-detail";
 import { GoalList } from "./goal-list";
 import { GOAL_SHEET_TITLE_PARAM } from "./goal-sheet";
+import { LifeAreasPanel } from "./life-areas-panel";
 
 /*
  * P11 · Goals (/personal/goals[/:id]). Desktop: the list (product cards,
@@ -85,6 +86,7 @@ export function GoalsScreen({ goalId }: { goalId: string | null }) {
         }
       />
 
+      <LifeAreasPanel />
       {error ? (
         <UtilityCard role="alert" className="flex flex-col items-start gap-3">
           <p className="text-sm text-fg-secondary">{t("detail.error")}</p>

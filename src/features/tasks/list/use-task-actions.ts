@@ -18,6 +18,8 @@ import { nextWorkingDay } from "@/lib/dates/week";
 import { useCompletionLifecycle, type CompletionLifecycle } from "../use-completion";
 import { useTasksFormat } from "../ui/use-tasks-format";
 import { useTaskSaveError } from "../use-task-save-error";
+import { useRepositories } from "@/data/provider";
+import { readChildTasks } from "../detail/child-tasks-panel";
 
 /*
  * Every mutation the list makes, each with its toast and Undo: complete /
@@ -88,7 +90,7 @@ export function revertPatch(task: Task, patch: TaskPatch): TaskPatch {
 
 export interface TaskActions {
   lifecycle: CompletionLifecycle;
-  setDone(task: Task, done: boolean): void;
+  setDone(task: Task, done: boolean, options?: { childrenConfirmed?: boolean }): void;
   completeMany(tasks: readonly Task[]): void;
   update(task: Task, patch: TaskPatch, options?: { silent?: boolean }): void;
   updateMany(tasks: readonly Task[], patch: TaskPatch): void;
@@ -97,6 +99,8 @@ export interface TaskActions {
 
 export function useTaskActions(): TaskActions {
   const t = useTranslations("Tasks.undo");
+  const tr = useTranslations("Personal.runtime");
+  const { personalGap } = useRepositories();
   const format = useTasksFormat();
   const lifecycle = useCompletionLifecycle();
   const setDoneMutation = useSetTaskDone();
@@ -120,7 +124,10 @@ export function useTaskActions(): TaskActions {
   const count = useCallback((n: number) => ({ count: n, n: format.number(n) }), [format]);
 
   const setDone = useCallback(
-    (task: Task, done: boolean) => {
+    async (task: Task, done: boolean, options?: { childrenConfirmed?: boolean }) => {
+      if (done && personalGap && task.scope === "personal" && !options?.childrenConfirmed) {
+        try { const children = await readChildTasks(personalGap, task.id); if (children.some(c => c.status !== "DONE" && c.status !== "CANCELED") && !window.confirm(tr("unfinishedChildren"))) return; } catch { failed(); return; }
+      }
       if (done) complete(task.id);
       else reopen(task.id);
       setDoneAsync({ id: task.id, done }).then(
@@ -140,14 +147,17 @@ export function useTaskActions(): TaskActions {
         },
       );
     },
-    [complete, reopen, setDoneAsync, t, undoAction, failed],
+    [complete, reopen, setDoneAsync, t, undoAction, failed, personalGap, tr],
   );
 
   const completeMany = useCallback(
-    (tasks: readonly Task[]) => {
+    async (tasks: readonly Task[]) => {
       const open = tasks.filter((task) => task.status === "open");
       if (open.length === 0) return;
       if (open.length === 1) return setDone(open[0]!, true);
+      if (personalGap) {
+        try { const children = await Promise.all(open.filter(task => task.scope === "personal").map(task => readChildTasks(personalGap, task.id))); if (children.flat().some(c => c.status !== "DONE" && c.status !== "CANCELED") && !window.confirm(tr("unfinishedChildren"))) return; } catch { failed(); return; }
+      }
       open.forEach((task) => complete(task.id));
       Promise.all(open.map((task) => setDoneAsync({ id: task.id, done: true }))).then(
         () =>
@@ -163,7 +173,7 @@ export function useTaskActions(): TaskActions {
         failed,
       );
     },
-    [setDone, complete, reopen, setDoneAsync, t, count, undoAction, failed],
+    [setDone, complete, reopen, setDoneAsync, t, count, undoAction, failed, personalGap, tr],
   );
 
   const update = useCallback(

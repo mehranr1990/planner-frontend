@@ -16,7 +16,7 @@ import { BLOCK_HELP_ID } from "@/features/my-day/timeline/time-block";
 import { TimelineGrid, type DayColumnData } from "@/features/my-day/timeline/timeline-grid";
 import { buildDayModel } from "@/features/my-day/timeline/timeline-model";
 import { usePlannerSettings } from "@/features/planner-settings/use-planner-settings";
-import { useOpenSheet } from "@/features/sheets/sheet-params";
+import { useOpenCalendarEvent } from "./event-dialog";
 import { cn } from "@/lib/cn";
 import { weekdayOfDay } from "@/lib/dates/clock-time";
 import { useCalendar } from "./calendar-context";
@@ -24,6 +24,7 @@ import { LayerChips } from "./calendar-toolbar";
 import { visibleWeekDays, weekColumnsFor, weekWorkMinutes } from "./domain/navigation";
 import type { CalendarData } from "./use-calendar-data";
 import { useCalendarFormat } from "./use-calendar-format";
+import { useMyDay } from "@/features/my-day/my-day-context";
 
 /*
  * Week (and Day) view: a Signature card ("+" = new event via Quick Add) with
@@ -54,10 +55,11 @@ export function WeekView({ days, data }: { days: readonly string[]; data: Calend
   const tBlock = useTranslations("MyDay.block");
   const format = useCalendarFormat();
   const desktop = useIsDesktop();
-  const openSheet = useOpenSheet();
+  const openEvent = useOpenCalendarEvent();
   const now = usePlannerNow();
   const settings = usePlannerSettings();
   const { anchor, view, setAnchor } = useCalendar();
+  const { selectBlock } = useMyDay();
   const [width, measure] = useElementWidth();
   const headingId = useId();
 
@@ -73,7 +75,7 @@ export function WeekView({ days, data }: { days: readonly string[]; data: Calend
         const nowMinutes = day === now.day ? now.minutes : null;
         return {
           day,
-          model: buildDayModel([...(data.byDay.get(day) ?? [])], { totalMinutes, nowMinutes }),
+          model: buildDayModel([...(data.byDay.get(day) ?? [])].filter(block => !block.allDay), { totalMinutes, nowMinutes }),
           tasks: data.tasks,
           nowMinutes,
         };
@@ -137,13 +139,13 @@ export function WeekView({ days, data }: { days: readonly string[]; data: Calend
       as="section"
       aria-labelledby={headingId}
       contentClassName="flex flex-col gap-3.5 pb-4.5"
-      action={<SignatureCardAction label={t("week.newEvent")} icon={Plus} onClick={() => openSheet("quick-add")} />}
+      action={<SignatureCardAction label={t("week.newEvent")} icon={Plus} onClick={() => openEvent("new", anchor)} />}
     >
       <SignatureCardHeader className="flex-wrap gap-y-2">
         <h2 id={headingId} className="sr-only">
           {view === "day" ? t("toolbar.day") : t("week.title")}
         </h2>
-        <LayerChips counts={data.counts} />
+        <LayerChips counts={data.counts} externalUnknown={!!data.externalError || data.externalPending || data.externalHasMore} />
       </SignatureCardHeader>
 
       {!desktop && view === "week" ? <WeekStrip days={days} /> : null}
@@ -154,6 +156,7 @@ export function WeekView({ days, data }: { days: readonly string[]; data: Calend
             <DayHeader key={day} day={day} onOpen={view === "week" && desktop ? () => setAnchor(day) : undefined} />
           ))}
         </div>
+        {shown.some(day => data.byDay.get(day)?.some(block => block.allDay)) ? <div className="flex gap-2"><span className="w-12 shrink-0 text-xs font-semibold text-fg-muted">{t("allDay")}</span><div className="grid min-w-0 flex-1 gap-2" style={gridTemplate}>{shown.map(day => <div key={day} className="flex min-w-0 flex-col gap-1">{data.byDay.get(day)?.filter(block => block.allDay).map(block => <button key={block.id} type="button" className="rounded-xl bg-personal-soft p-2 text-start text-xs font-semibold text-fg" onClick={() => selectBlock(block.id)}><bdi dir="auto" className="line-clamp-2 break-words">{block.title}</bdi></button>)}</div>)}</div></div> : null}
         {body}
       </div>
       <p id={BLOCK_HELP_ID} className="sr-only">

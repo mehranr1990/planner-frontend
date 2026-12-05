@@ -14,17 +14,18 @@ import { hasActiveFilters, normalizeFilters } from "@/data/task-query";
  *   ?recurring=1
  */
 
-export type FilterKind = "area" | "context" | "priority" | "energy" | "labels" | "hasDate" | "recurring";
+export type FilterKind = "area" | "context" | "workContext" | "priority" | "energy" | "labels" | "hasDate" | "recurring";
 
 /** Filters that hold a list of values. */
-export type ListFilterKind = "area" | "context" | "priority" | "energy" | "labels";
+export type ListFilterKind = "area" | "context" | "workContext" | "priority" | "energy" | "labels";
 
-export const FILTER_KINDS: readonly FilterKind[] = ["area", "context", "priority", "energy", "labels", "hasDate", "recurring"];
+export const FILTER_KINDS: readonly FilterKind[] = ["area", "context", "workContext", "priority", "energy", "labels", "hasDate", "recurring"];
 
 /** The URL param of each filter. */
 export const FILTER_PARAMS: Record<FilterKind, string> = {
   area: "area",
   context: "context",
+  workContext: "workContext",
   priority: "priority",
   energy: "energy",
   labels: "label",
@@ -39,6 +40,7 @@ export const ENERGIES: readonly EnergyLevel[] = ["low", "medium", "high"];
 const FIELD = {
   area: "areaIds",
   context: "scopes",
+  workContext: "workContexts",
   priority: "priorities",
   energy: "energies",
   labels: "labels",
@@ -76,6 +78,7 @@ export function filtersFromParams(params: ParamReader): TaskFilters {
   const filters: TaskFilters = {
     areaIds: listParam(params, FILTER_PARAMS.area),
     scopes: onlyKnown(listParam(params, FILTER_PARAMS.context), SCOPES),
+    workContexts: onlyKnown(listParam(params, FILTER_PARAMS.workContext), ["DEEP_WORK", "ADMIN_WORK"] as const),
     priorities: onlyKnown(listParam(params, FILTER_PARAMS.priority), PRIORITIES),
     energies: onlyKnown(listParam(params, FILTER_PARAMS.energy), ENERGIES),
     labels: listParam(params, FILTER_PARAMS.labels),
@@ -91,7 +94,7 @@ export function writeFiltersToParams(params: URLSearchParams, filters: TaskFilte
   for (const kind of FILTER_KINDS) params.delete(FILTER_PARAMS[kind]);
   const normalized = normalizeFilters(filters);
   if (!normalized) return;
-  for (const kind of ["area", "context", "priority", "energy", "labels"] as const) {
+  for (const kind of ["area", "context", "workContext", "priority", "energy", "labels"] as const) {
     for (const value of normalized[FIELD[kind]] ?? []) params.append(FILTER_PARAMS[kind], value);
   }
   if (normalized.hasDate !== undefined) params.set(FILTER_PARAMS.hasDate, normalized.hasDate ? "1" : "0");

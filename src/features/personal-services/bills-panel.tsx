@@ -308,7 +308,7 @@ function BillForm({ bill, today, onDone }: { bill?: Bill; today: string; onDone(
   const show = (error: string | null) => (submitted && error ? <p className="text-xs font-semibold text-danger-text">{error}</p> : null);
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+    <form method="post" onSubmit={submit} className="flex flex-col gap-4" noValidate>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={ids.name} className="text-sm font-bold text-fg">
           {t("name")}

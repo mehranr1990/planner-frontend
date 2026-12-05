@@ -450,6 +450,8 @@ export interface InvitationFeedPage {
 }
 
 export interface InvitationFeedRepository {
+  /** Authoritative total, independent of which pages have been loaded. Absent on older/demo sources. */
+  unreadCount?(): Promise<number>;
   /** One page of one kind's feed (newest server order). */
   list(kind: InvitationFeedKind, after?: string | null): Promise<InvitationFeedPage>;
   /** Recipient-only read mark; does not answer the offer or change its revision. */

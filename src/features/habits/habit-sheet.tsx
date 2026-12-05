@@ -160,7 +160,7 @@ function HabitForm({ habit, initialTitle, onClose }: { habit: Habit | null; init
   };
 
   return (
-    <form className="flex flex-col gap-5" data-habit-sheet={habit ? "edit" : "new"} onSubmit={(event) => void submit(event)} noValidate>
+    <form method="post" className="flex flex-col gap-5" data-habit-sheet={habit ? "edit" : "new"} onSubmit={(event) => void submit(event)} noValidate>
       <Field invalid={titleError}>
         <FieldLabel>{t("name")}</FieldLabel>
         <Input

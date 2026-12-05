@@ -30,6 +30,8 @@ export interface TomorrowCardProps {
   days: RouteDays;
   today: string;
   work: { startMinutes: number; endMinutes: number; totalMinutes: number };
+  availabilityKnown?: boolean;
+  availabilityWindows?: { startMinutes: number; endMinutes: number }[];
   blocks: readonly DayBlock[];
   pending: readonly PendingTask[];
   placements: Placements;
@@ -49,6 +51,7 @@ type Row =
 export function TomorrowCard(props: TomorrowCardProps) {
   const { days, today, work, blocks, pending, placements, load, suggestion, loading } = props;
   const t = useTranslations("Shutdown.tomorrow");
+  const tCapacity = useTranslations("MyDay.capacity");
   const format = useTasksFormat();
   const router = useRouter();
   const reduce = useReducedMotion();
@@ -57,6 +60,8 @@ export function TomorrowCard(props: TomorrowCardProps) {
   const unplaced = pending.filter((task) => placements[task.id] === undefined);
   const pickedTask = unplaced.find((task) => task.id === picked) ?? null;
 
+  const known = props.availabilityKnown ?? true;
+  const windows = props.availabilityWindows ?? [work];
   const rows: Row[] = [
     ...blocks
       .filter((block) => block.kind !== "break")
@@ -66,7 +71,7 @@ export function TomorrowCard(props: TomorrowCardProps) {
         ? []
         : [{ kind: "block", key: `p-${task.id}`, start: placements[task.id]!, title: task.title, duration: task.durationMinutes, energy: task.energy, placedId: task.id }],
     ),
-    ...tomorrowGaps(busySpans(blocks, pending, placements), work).map(
+    ...(known ? windows.flatMap(window => tomorrowGaps(busySpans(blocks, pending, placements), window)) : []).map(
       (gap): Row => ({ kind: "gap", key: `g-${gap.startMinutes}`, start: gap.startMinutes, minutes: gap.minutes }),
     ),
   ].sort((a, b) => a.start - b.start);
@@ -77,7 +82,7 @@ export function TomorrowCard(props: TomorrowCardProps) {
   };
 
   const ratio = load.totalMinutes > 0 ? load.plannedMinutes / load.totalMinutes : 0;
-  const over = load.overMinutes > 0;
+  const over = known && load.overMinutes > 0;
 
   return (
     <SignatureCard
@@ -104,19 +109,19 @@ export function TomorrowCard(props: TomorrowCardProps) {
             {t("planned", { duration: format.duration(load.plannedMinutes) })}
           </span>
           <span className="text-fg-muted">
-            {t("of", {
+            {known ? t("of", {
               duration: format.duration(load.totalMinutes),
-              range: format.clockRange(work.startMinutes, work.endMinutes),
-            })}
+              range: windows.map(window => format.clockRange(window.startMinutes, window.endMinutes)).join(" · "),
+            }) : tCapacity("unknown")}
           </span>
         </div>
-          <Progress
+          {known ? <Progress
             value={Math.min(100, Math.round(ratio * 100))}
             label={t("capacity")}
             valueText={format.percent(ratio)}
             size="sm"
             indicatorClassName={over ? "bg-danger" : undefined}
-          />
+          /> : null}
       </div>
 
       {over && suggestion.length > 0 ? (
@@ -232,7 +237,7 @@ export function TomorrowCard(props: TomorrowCardProps) {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-fg-muted">{t("pickToPlace")}</p>
-            <Button size="sm" onClick={props.onArrange}>
+            <Button size="sm" onClick={props.onArrange} disabled={!known}>
               {t("autoArrange")}
             </Button>
           </div>

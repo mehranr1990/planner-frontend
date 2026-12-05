@@ -40,6 +40,9 @@ export function rangeDays(
     case "month":
       return monthGridOf(anchor, calendar, week)
         .flat()
+        // Adjacent-month cells are deliberately blank in MonthView. Do not
+        // load/count their items as if they were visible in this month.
+        .filter((cell) => cell.inMonth)
         .map((cell) => localDateToDay(cell.date));
     case "agenda":
       return nextDays(anchor, AGENDA_DAYS);

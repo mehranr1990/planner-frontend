@@ -8,7 +8,13 @@ import { Button } from "@/components/ui/button";
 import { PillGroup } from "@/components/ui/pills";
 import { toast } from "@/components/ui/toast";
 import { getPlannerToday } from "@/data/clock";
-import { useAreas, useCreateTask, useRemoveTasks } from "@/data/queries";
+import { useAreas, useCreateTask, useRemoveTasks, useCaptureInbox } from "@/data/queries";
+import { useRepositories } from "@/data/provider";
+import { useMutation } from "@tanstack/react-query";
+import { getPlannerTimeZone } from "@/lib/dates/zone";
+import { RuntimeError } from "@/features/personal-runtime/runtime-ui";
+import { NewCalendarEventForm } from "@/features/calendar/event-dialog";
+import { stagePrivateDraft } from "@/features/personal-runtime/private-drafts";
 import { RepositoryError, type NewTaskInput } from "@/data/repositories";
 import { useTaskFieldSupport } from "@/data/task-capabilities";
 import { moduleForSheet, personalModuleHref } from "@/features/planner-settings/modules";
@@ -45,6 +51,9 @@ export function QuickAdd({ onClose, initialText = "" }: { onClose(): void; /** P
   const t = useTranslations("Tasks.quickAdd");
   const tUndo = useTranslations("Tasks.undo");
   const tCreate = useTranslations("Tasks.create");
+  const tr = useTranslations("Personal.runtime");
+  const { personalGap } = useRepositories();
+  const capture = useCaptureInbox();
   const router = useRouter();
   const pathname = usePathname();
   const settings = usePlannerSettings();
@@ -56,6 +65,9 @@ export function QuickAdd({ onClose, initialText = "" }: { onClose(): void; /** P
   const [value, setValue] = useState(initialText);
   const [type, setType] = useState<QuickAddType>("task");
   const [error, setError] = useState(false);
+  const [eventForm, setEventForm] = useState(false);
+  const [acceptedParse, setAcceptedParse] = useState<{rawText:string;title:string;scheduledDate:string|null}|null>(null);
+  const serverParse = useMutation({mutationFn:()=>personalGap!.captures.createParse({body:{text:value,timezone:getPlannerTimeZone()}}),retry:false});
   const inputId = useId();
   const hintId = useId();
   const errorId = useId();
@@ -64,8 +76,8 @@ export function QuickAdd({ onClose, initialText = "" }: { onClose(): void; /** P
   const saveError = useTaskSaveError();
   // Live API: no Task area, so no area chip is parsed (it could not be saved).
   const parsed = useMemo(
-    () => quickParse(value, today, { areas: support.area ? areas : [] }),
-    [value, today, areas, support.area],
+    () => { const local=quickParse(value, today, { areas: support.area ? areas : [] }); return acceptedParse?.rawText===value?{...local,title:acceptedParse.title,date:acceptedParse.scheduledDate??undefined}:local; },
+    [value, today, areas, support.area, acceptedParse],
   );
   const types = TYPES.filter(({ sheet }) => {
     const owner = sheet ? moduleForSheet(sheet) : null;
@@ -143,11 +155,13 @@ export function QuickAdd({ onClose, initialText = "" }: { onClose(): void; /** P
 
   const save = () => {
     if (current.id === "task") return saveTask();
+    if (current.id === "event" && personalGap) { setEventForm(true); return; }
+    if (current.id === "inbox") { capture.mutate({text:value,source:"quick-add"},{onSuccess:onClose,onError:()=>toast({tone:"danger",title:tCreate("failed")})}); return; }
     if (current.sheet) {
-      // The line rides along (?text=): Add expense parses "250k lunch #food".
+      // Private text stays in memory while the sheet identity changes.
       const search = new URLSearchParams(window.location.search);
-      if (current.sheet === "expense" && value.trim()) search.set(QUICK_ADD_TEXT_PARAM, value.trim());
-      else search.delete(QUICK_ADD_TEXT_PARAM);
+      stagePrivateDraft(`sheet:${current.sheet}`,{text:value.trim()});
+      search.delete(QUICK_ADD_TEXT_PARAM);
       router.replace(sheetHref(pathname, search.toString(), current.sheet), { scroll: false });
       return;
     }
@@ -155,6 +169,7 @@ export function QuickAdd({ onClose, initialText = "" }: { onClose(): void; /** P
     router.replace(personalModuleHref(current.id === "event" ? "calendar" : "inbox"));
   };
 
+  if(eventForm)return <NewCalendarEventForm initialTitle={value} onClose={onClose}/>;
   return (
     <div data-quick-add="" className="flex flex-col gap-4">
       <div className="flex min-h-14 items-center gap-3 rounded-field bg-subtle px-4 focus-within:focus-ring">
@@ -191,6 +206,7 @@ export function QuickAdd({ onClose, initialText = "" }: { onClose(): void; /** P
       {current.id === "task" && (
         <ParsedChips parsed={parsed} today={today} fallback={value.trim() ? t("todayUnscheduled") : undefined} />
       )}
+      {personalGap&&current.id==="task"?<div className="flex flex-col gap-2"><Button variant="secondary" disabled={serverParse.isPending||!value.trim()} onClick={()=>serverParse.mutate()}>{tr("parseCapture")}</Button>{serverParse.data?.rawText===value?<><p className="text-sm" dir="auto">{serverParse.data.title}</p><Button variant="secondary" onClick={()=>{if(serverParse.data!.timezone===getPlannerTimeZone())setAcceptedParse(serverParse.data!);}}>{tr("useParsedFields")}</Button></>:null}{serverParse.error?<RuntimeError error={serverParse.error}/>:null}</div>:null}
 
       <PillGroup
         label={t("typeLabel")}
@@ -209,7 +225,7 @@ export function QuickAdd({ onClose, initialText = "" }: { onClose(): void; /** P
             {t("details")}
           </Button>
         )}
-        <Button onClick={save} loading={create.isPending}>
+        <Button onClick={save} loading={create.isPending||capture.isPending}>
           {current.id === "task" ? t("save") : t(`open.${current.id}`)}
         </Button>
       </div>

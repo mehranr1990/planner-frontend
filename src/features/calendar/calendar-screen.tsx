@@ -1,11 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useMemo, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { Calendar } from "@/components/ui/calendar";
 import { ProductCard } from "@/design-system/surfaces/product-card";
 import { UtilityCard } from "@/design-system/surfaces/utility-card";
-import { MyDayProvider } from "@/features/my-day/my-day-context";
+import { MyDayProvider, useMyDay } from "@/features/my-day/my-day-context";
 import { UnscheduledCard, UnscheduledTray } from "@/features/my-day/rail";
 import { RescheduleHost } from "@/features/my-day/reschedule/reschedule-host";
 import { MyDayDndProvider } from "@/features/my-day/timeline";
@@ -26,6 +26,10 @@ import { WeekView } from "./week-view";
 import { CalendarMeetings } from "@/features/messages/meetings/calendar-meetings";
 import { SocialCalendarProjections } from "@/features/social/activity/calendar-projections";
 import type { MsgSource } from "@/data/messaging-domain";
+import { CalendarEventHost } from "./event-dialog";
+import { CalendarRecords } from "./calendar-records";
+import { Button } from "@/components/ui/button";
+import { RuntimeError } from "@/features/personal-runtime/runtime-ui";
 
 const PERSONAL_SOURCE: MsgSource = { kind: "personal", workspaceId: null, name: "" };
 
@@ -45,13 +49,23 @@ export function CalendarScreen() {
   return (
     <CalendarProvider>
       <CalendarOverride>
-        {/* My Day's UI state (selection, Reschedule, Unscheduled pills) stays on the planner's today. */}
-        <MyDayProvider syncUrl={false}>
+        <CalendarDayProvider>
           <CalendarLayout />
-        </MyDayProvider>
+        </CalendarDayProvider>
       </CalendarOverride>
     </CalendarProvider>
   );
+}
+
+function CalendarDayProvider({children}:{children:ReactNode}){
+  const {anchor}=useCalendar();
+  return <MyDayProvider syncUrl={false} initialDay={anchor}><CalendarSelectedDaySync/>{children}</MyDayProvider>;
+}
+
+function CalendarSelectedDaySync(){
+  const {anchor}=useCalendar();const{day,setDay,selectBlock}=useMyDay();
+  useEffect(()=>{if(day!==anchor){setDay(anchor);selectBlock(null);}},[anchor,day,setDay,selectBlock]);
+  return null;
 }
 
 function CalendarOverride({ children }: { children: ReactNode }) {
@@ -61,6 +75,8 @@ function CalendarOverride({ children }: { children: ReactNode }) {
 }
 
 function CalendarLayout() {
+  const tRuntime = useTranslations("Personal.runtime");
+  const [meetings, setMeetings] = useState(true);
   const { view, anchor, calendar, hidden } = useCalendar();
   const { week } = usePlannerSettings();
   const days = useMemo(() => rangeDays(view, anchor, calendar, week), [view, anchor, calendar, week]);
@@ -78,14 +94,23 @@ function CalendarLayout() {
               <SelectedEventPanel data={data} />
             </div>
             {view === "month" ? (
-              <MonthView data={data} />
+              <>
+                <MonthView data={data} />
+                {/* Phone cells use dots; keep the readable selected-day list outside the folded sidebar. */}
+                <DayAgendaPanel data={data} className="lg:hidden" />
+              </>
             ) : view === "agenda" ? (
               <AgendaView days={days} data={data} />
             ) : (
               <WeekView days={days} data={data} />
             )}
             <UnscheduledTray className="lg:hidden" />
-            <CalendarMeetings source={PERSONAL_SOURCE} days={days} />
+            <Button variant="secondary" aria-pressed={meetings} onClick={() => setMeetings(v => !v)}>{tRuntime("meetingsOverlay")}</Button>
+            {meetings ? <CalendarMeetings source={PERSONAL_SOURCE} days={days} /> : null}
+            {data.externalError ? <RuntimeError error={data.externalError} retry={data.externalRefetch} /> : null}
+            {data.externalPending ? <p role="status" className="text-xs text-fg-muted">{tRuntime("externalLoading")}</p> : null}
+            {data.externalHasMore ? <><p className="text-xs text-fg-muted">{tRuntime("externalPartial")}</p><Button variant="secondary" onClick={data.externalLoadMore}>{tRuntime("more")}</Button></> : null}
+            <CalendarRecords />
             {hidden.has("social") ? null : <SocialCalendarProjections days={days} untimedOnly />}
           </div>
           <div data-slot="calendar-side" className="hidden min-w-0 flex-col gap-4.5 lg:flex">
@@ -97,6 +122,7 @@ function CalendarLayout() {
         </div>
       </div>
       <RescheduleHost />
+      <CalendarEventHost data={data} />
     </Dnd>
   );
 }
@@ -119,14 +145,14 @@ function MiniMonth() {
 }
 
 /** Month: the selected day's agenda. */
-function DayAgendaPanel({ data }: { data: CalendarData }) {
+function DayAgendaPanel({ data, className }: { data: CalendarData; className?: string }) {
   const t = useTranslations("Calendar.month");
   const format = useCalendarFormat();
   const { anchor } = useCalendar();
   const headingId = useId();
   const days = useMemo(() => [anchor], [anchor]);
   return (
-    <ProductCard as="section" aria-labelledby={headingId} className="gap-3">
+    <ProductCard as="section" aria-labelledby={headingId} className={cn("gap-3", className)}>
       <h2 id={headingId} className="text-[1.1875rem] font-semibold [&:lang(fa)]:font-bold">
         {t("dayPanel")} · {format.dayMonth(anchor)}
       </h2>

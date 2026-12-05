@@ -99,7 +99,7 @@ export function JournalComposer({ day, today, entry }: { day: string; today: str
             ))}
             <li>
               {tagOpen ? (
-                <form onSubmit={addTag} className="flex items-center">
+                <form method="post" onSubmit={addTag} className="flex items-center">
                   <Input
                     dir="auto"
                     autoFocus

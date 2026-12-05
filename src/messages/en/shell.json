@@ -16,6 +16,10 @@
     "shortcutOther": "Ctrl K"
   },
   "palette": {
+    "content": "Personal content",
+    "contentLoading": "Searching your Personal content…",
+    "contentFailed": "Personal content search is unavailable. Page navigation still works.",
+    "contentMore": "More content results",
     "title": "Search and commands",
     "inputLabel": "Search pages",
     "placeholder": "Search pages and contexts…",
@@ -24,7 +28,9 @@
     "hintOpen": "↵ to open",
     "hintClose": "Esc to close",
     "resultCount": "{count, plural, =0 {No pages found} one {{formatted} page found} other {{formatted} pages found}}",
-    "quickAdd": "Quick add"
+    "quickAdd": "Quick add",
+    "includeJournal": "Include private Journal",
+    "includeMood": "Include private Mood"
   },
   "quickCreate": {
     "label": "Quick create",

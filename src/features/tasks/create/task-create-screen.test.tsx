@@ -5,6 +5,7 @@ import { DEFAULT_PLANNER_SETTINGS } from "@/features/planner-settings/planner-se
 import { renderWithProviders } from "@/test/render";
 import { setMockPathname, setMockSearch } from "@/test/setup";
 import { TaskCreateScreen } from "./task-create-screen";
+import { stagePrivateDraft } from "@/features/personal-runtime/private-drafts";
 
 function open(search: string) {
   setMockPathname("/personal/tasks/create");
@@ -15,7 +16,8 @@ function open(search: string) {
 describe("TaskCreateScreen (P05)", () => {
   it("is prefilled from Quick Add and ends on Done", async () => {
     const user = userEvent.setup();
-    open("title=Call+mom&duration=15&priority=high&from=%2Fpersonal%2Ftasks");
+    stagePrivateDraft("task-create",{taskDraft:{title:"Call mom"}});
+    open("duration=15&priority=high&from=%2Fpersonal%2Ftasks");
     expect(screen.getByRole("textbox", { name: "Title" })).toHaveValue("Call mom");
     expect(within(screen.getByRole("radiogroup", { name: "Priority" })).getByRole("radio", { name: "High" })).toHaveAttribute("aria-checked", "true");
     await user.click(screen.getByRole("button", { name: /Create task/ }));
@@ -35,7 +37,8 @@ describe("TaskCreateScreen · estimate buffer (P15)", () => {
   it("plans a design task as 1.5× but creates it with the raw estimate", async () => {
     const user = userEvent.setup();
     setMockPathname("/personal/tasks/create");
-    setMockSearch("title=Wireframes&duration=60");
+    stagePrivateDraft("task-create",{taskDraft:{title:"Wireframes"}});
+    setMockSearch("duration=60");
     renderWithProviders(<TaskCreateScreen />, {
       plannerSettings: { ...DEFAULT_PLANNER_SETTINGS, insights: { protectedFocus: null, estimateBuffers: { design: 50 } } },
     });

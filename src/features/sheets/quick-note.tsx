@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { PillGroup, type PillOption } from "@/components/ui/pills";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,23 +10,29 @@ import { getPlannerToday } from "@/data/clock";
 import { useAddBrainDumpLine, useCaptureInbox, useProcessInbox } from "@/data/queries";
 import { isModuleVisible } from "@/features/planner-settings/planner-settings";
 import { usePlannerSettings } from "@/features/planner-settings/use-planner-settings";
+import { useRepositories } from "@/data/provider";
+import { newIdempotencyKey } from "@/api/client";
+import { useQueryClient } from "@tanstack/react-query";
 
 /*
  * Quick note (P18 · F, ⌘⇧N): one text area and where it goes.
- * "Save as note" files it straight as a note (an Inbox capture already
- * processed to "note"), "→ Inbox" leaves it to triage, "→ Brain Dump" appends
+ * "Save as note" persists a General Note in live mode; "→ Inbox" leaves
+ * a capture to triage, "→ Brain Dump" appends
  * it to today's page. ⌘/Ctrl+Enter saves. A failed save keeps the text.
  */
 
 type Destination = "note" | "inbox" | "brain-dump";
 
-export function QuickNote({ onClose }: { onClose(): void }) {
+export function QuickNote({ onClose, initialText = "" }: { onClose(): void; initialText?:string }) {
   const t = useTranslations("Personal.sheets.note");
   const settings = usePlannerSettings();
+  const { personalGap } = useRepositories();
+  const queryClient = useQueryClient();
+  const command = useRef<{ body: string; key: string } | null>(null);
   const capture = useCaptureInbox();
   const processItem = useProcessInbox();
   const addLine = useAddBrainDumpLine();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   const [to, setTo] = useState<Destination>("note");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -50,6 +56,11 @@ export function QuickNote({ onClose }: { onClose(): void }) {
     try {
       if (to === "brain-dump") {
         await addLine.mutateAsync({ day: getPlannerToday(), text: body });
+      } else if (to === "note" && personalGap) {
+        if (command.current?.body !== body) command.current = { body, key: newIdempotencyKey() };
+        await personalGap.notes.create({ header: { "Idempotency-Key": command.current.key }, body: { title: body.split("\n")[0]!.slice(0, 300), content: { format: "MARKDOWN", version: 1, content: body } } });
+        await queryClient.invalidateQueries({ queryKey: ["personal-content-search"] });
+        await queryClient.invalidateQueries({ queryKey: ["personal-notes"] });
       } else {
         const item = await capture.mutateAsync({ text: body, source: "note" });
         if (to === "note") await processItem.mutateAsync({ id: item.id, to: "note" });

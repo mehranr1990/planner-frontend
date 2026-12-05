@@ -1,0 +1,365 @@
+{
+  "basis": "Conservative distinct-operation subset with targeted production-adapter or rendered-workflow regression evidence. Incidental calls, successful compilation, mocks alone and untested bindings are not promoted to operation acceptance. Count only after the referenced tests pass.",
+  "operations": [
+    {
+      "method": "GET",
+      "path": "/api/v1/notes",
+      "level": "rendered UI + production transport",
+      "test": "src/features/notes/notes-screen.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notes/{id}",
+      "level": "rendered UI + production transport",
+      "test": "src/features/notes/notes-screen.test.tsx"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/notes/{id}",
+      "level": "rendered UI + production transport",
+      "test": "src/features/notes/notes-screen.test.tsx"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/notes/{id}",
+      "level": "rendered UI + production transport",
+      "test": "src/features/notes/notes-screen.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notes/folders",
+      "level": "rendered UI + production transport",
+      "test": "src/features/notes/notes-screen.test.tsx"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/notes",
+      "level": "production adapter",
+      "test": "src/data/api/api-personal-gap-services.test.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/notes/folders/{id}",
+      "level": "production adapter",
+      "test": "src/data/api/api-personal-gap-services.test.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/search/personal",
+      "level": "production adapter",
+      "test": "src/data/api/api-personal-gap-services.test.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/maintenance",
+      "level": "production adapter",
+      "test": "src/data/api/api-personal-gap-services.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/analytics/navigation",
+      "level": "production adapter",
+      "test": "src/data/api/api-personal-gap-services.test.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/tasks",
+      "level": "production adapter",
+      "test": "src/data/api/api-tasks-repository.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/tasks",
+      "level": "production adapter",
+      "test": "src/data/api/api-tasks-repository.test.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/tasks/{id}",
+      "level": "production adapter",
+      "test": "src/data/api/api-tasks-repository.test.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/tasks/{id}",
+      "level": "production adapter",
+      "test": "src/data/api/api-tasks-repository.test.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/goals",
+      "level": "production adapter",
+      "test": "src/data/api/api-goals-repository.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "level": "production adapter",
+      "test": "src/data/api/api-goals-repository.test.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/goals/{id}",
+      "level": "production adapter",
+      "test": "src/data/api/api-goals-repository.test.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/goals/{id}",
+      "level": "production adapter",
+      "test": "src/data/api/api-goals-repository.test.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/capture",
+      "level": "production adapter",
+      "test": "src/data/api/api-inbox-repository.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/capture",
+      "level": "production adapter",
+      "test": "src/data/api/api-inbox-repository.test.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/capture/{id}",
+      "level": "production adapter",
+      "test": "src/data/api/api-inbox-repository.test.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/capture/{id}",
+      "level": "production adapter",
+      "test": "src/data/api/api-inbox-repository.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/capture/{id}/triage",
+      "level": "production adapter",
+      "test": "src/data/api/api-inbox-repository.test.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/support/queues",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/support/tickets",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/workflows.test.tsx"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/support/tickets",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/workflows.test.tsx"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/moderation/reports",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/communications/inbox",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/workflows.test.tsx"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/communications/inbox/{id}/read",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/communications/preferences",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/workflows.test.tsx"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/communications/preferences",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/workflows.test.tsx"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/planning/rollover/preview",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/workflows.test.tsx"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/planning/rollover/commit",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/focus/sessions",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/focus/sessions/{id}",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/focus/sessions/{id}/history",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/workflows.test.tsx"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/focus/sessions/{id}/recovery",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/workflows.test.tsx"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/focus/sessions/{id}/pause",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/habits/{id}",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/record-workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/habits/{id}/stats",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/record-workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/habits/{id}/schedules",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/record-workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/habits/{id}/entries",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/record-workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/habits/{id}/entries/{entryId}",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/record-workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/habits/{id}/entries/{entryId}/history",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/record-workflows.test.tsx"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/habits/{id}/entries/{entryId}",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/record-workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/journal/entries",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/record-workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/moods",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/record-workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/journal/entries/{id}",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/record-workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/journal/entries/{id}/history",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/record-workflows.test.tsx"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/journal/entries/{id}",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/record-workflows.test.tsx"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/calendar/events",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/record-workflows.test.tsx"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/habits/{id}/entries",
+      "level": "production adapter",
+      "test": "src/data/api/api-habits-repository.test.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/calendar/time-blocks",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/record-workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/calendar/time-blocks/{id}",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/record-workflows.test.tsx"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/calendar/time-blocks/{id}",
+      "level": "rendered UI + production transport",
+      "test": "src/features/personal-runtime/record-workflows.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/tasks/{id}/subtasks",
+      "level": "rendered UI + production transport",
+      "test": "src/features/tasks/use-confirm-task-completion.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/calendar/views",
+      "level": "production adapter",
+      "test": "src/data/api/api-blocks-repository.test.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/finance/transfers",
+      "level": "rendered UI + production transport",
+      "test": "src/features/finance/finance-management.test.tsx"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/finance/transactions/from-capture",
+      "level": "rendered UI + production transport",
+      "test": "src/features/finance/finance-management.test.tsx"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/insights/patterns",
+      "level": "production adapter",
+      "test": "src/data/api/api-insights-repository.test.ts"
+    }
+  ]
+}
