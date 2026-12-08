@@ -4761,6 +4761,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/capture/{id}/voice-cleanup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Owner-only durable Voice cleanup status; no physical paths or orphan inventory. */
+        get: operations["writing_get_capture__id__voice_cleanup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/capture/{id}/voice-cleanup/{operationId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Resume the exact owner-scoped failed cleanup operation with a stable retry key. */
+        post: operations["writing_post_capture__id__voice_cleanup__operationId__retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/finance/accounts": {
         parameters: {
             query?: never;
@@ -15891,6 +15925,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/work/aggregate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["personalAggregationgetmeworkaggregate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/calendar/aggregate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["personalAggregationgetmecalendaraggregate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/work/workload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["personalAggregationgetmeworkworkload"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/workflows": {
         parameters: {
             query?: never;
@@ -17316,6 +17398,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/support/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["engagementgetsupportcategories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/reasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["engagementgetmoderationreasons"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/communications/preferences": {
         parameters: {
             query?: never;
@@ -17874,6 +17988,76 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/support/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires admin.support.read. Mutations require recent MFA and an Idempotency-Key. Critical changes require a distinct authorized approver. User login restrictions reuse P1 account suspension. */
+        get: operations["platformAdminP4_get_support_categories"];
+        put?: never;
+        /** @description Requires admin.support.configure. Mutations require recent MFA and an Idempotency-Key. Critical changes require a distinct authorized approver. User login restrictions reuse P1 account suspension. */
+        post: operations["platformAdminP4_post_support_categories"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/support/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Requires admin.support.configure. Mutations require recent MFA and an Idempotency-Key. Critical changes require a distinct authorized approver. User login restrictions reuse P1 account suspension. */
+        patch: operations["platformAdminP4_patch_support_categories__id"];
+        trace?: never;
+    };
+    "/api/v1/admin/moderation/reasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires admin.moderation.read. Mutations require recent MFA and an Idempotency-Key. Critical changes require a distinct authorized approver. User login restrictions reuse P1 account suspension. */
+        get: operations["platformAdminP4_get_moderation_reasons"];
+        put?: never;
+        /** @description Requires admin.moderation.manage. Mutations require recent MFA and an Idempotency-Key. Critical changes require a distinct authorized approver. User login restrictions reuse P1 account suspension. */
+        post: operations["platformAdminP4_post_moderation_reasons"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/moderation/reasons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Requires admin.moderation.manage. Mutations require recent MFA and an Idempotency-Key. Critical changes require a distinct authorized approver. User login restrictions reuse P1 account suspension. */
+        patch: operations["platformAdminP4_patch_moderation_reasons__id"];
         trace?: never;
     };
     "/api/v1/admin/moderation/escalations": {
@@ -40879,9 +41063,9 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        items: {
+                        items: ({
                             version: string;
-                            applicableContexts: ("PROJECT" | "TEAM" | "COMPANY" | "CONVERSATION" | "MEETING" | "SOCIAL_GROUP")[];
+                            applicableContexts: ("PERSONAL" | "PROJECT" | "TEAM" | "COMPANY" | "CONVERSATION" | "MEETING" | "SOCIAL_GROUP")[];
                             marketScope: string;
                             classRules: {
                                 workContent: {
@@ -40912,7 +41096,28 @@ export interface operations {
                             };
                             /** Format: date-time */
                             createdAt: string;
-                        }[];
+                        } | {
+                            version: string;
+                            applicableContexts: [
+                                "PERSONAL"
+                            ];
+                            /** @constant */
+                            marketScope: "OWNER_APPROVED_PERSONAL";
+                            /** @constant */
+                            accountDeletionGraceDays: 7;
+                            /** @constant */
+                            backupExpiryMaximumDays: 30;
+                            /** @constant */
+                            retentionAcknowledgementRequired: true;
+                            /** @constant */
+                            automaticResourceDeletion: false;
+                            resourceRules: {
+                                resource: string;
+                                /** @enum {string} */
+                                behavior: "RECOVERABLE_DELETE" | "SOFT_DELETE" | "ARCHIVE" | "PERMANENT_DELETE" | "NO_DELETE" | "STATE_TRANSITION";
+                                recoveryDays: 7 | null;
+                            }[];
+                        })[];
                     };
                 };
             };
@@ -43842,6 +44047,7 @@ export interface operations {
             query?: {
                 limit?: string;
                 cursor?: string;
+                archived?: "true" | "false";
             };
             header?: never;
             path?: never;
@@ -43860,6 +44066,8 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             name: string;
+                            color: string | null;
+                            archivedAt: string | null;
                             revision: number;
                             /** Format: date-time */
                             createdAt: string;
@@ -43948,6 +44156,7 @@ export interface operations {
             content: {
                 "application/json": {
                     name: string;
+                    color?: string | null;
                 };
             };
         };
@@ -43964,6 +44173,8 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         name: string;
+                        color: string | null;
+                        archivedAt: string | null;
                         revision: number;
                         /** Format: date-time */
                         createdAt: string;
@@ -44060,6 +44271,8 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         name: string;
+                        color: string | null;
+                        archivedAt: string | null;
                         revision: number;
                         /** Format: date-time */
                         createdAt: string;
@@ -44238,7 +44451,9 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    name: string;
+                    name?: string;
+                    color?: string | null;
+                    archived?: boolean;
                 };
             };
         };
@@ -44255,6 +44470,8 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         name: string;
+                        color: string | null;
+                        archivedAt: string | null;
                         revision: number;
                         /** Format: date-time */
                         createdAt: string;
@@ -44353,6 +44570,8 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             name: string;
+                            color: string | null;
+                            archivedAt: string | null;
                             revision: number;
                             /** Format: date-time */
                             createdAt: string;
@@ -68570,6 +68789,218 @@ export interface operations {
             };
         };
     };
+    writing_get_capture__id__voice_cleanup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            captureId: string;
+                            /** Format: uuid */
+                            fileId: string;
+                            /** @enum {string} */
+                            state: "PENDING" | "RUNNING" | "COMPLETED" | "FAILED";
+                            attempts: number;
+                            failureCode: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            completedAt: string | null;
+                        }[];
+                        truncated: boolean;
+                    };
+                };
+            };
+            /** @description Standard safe error; missing/foreign resources are 404; stale revisions are 409. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Standard safe error; missing/foreign resources are 404; stale revisions are 409. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Standard safe error; missing/foreign resources are 404; stale revisions are 409. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Standard safe error; missing/foreign resources are 404; stale revisions are 409. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Standard safe error; missing/foreign resources are 404; stale revisions are 409. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Standard safe error; missing/foreign resources are 404; stale revisions are 409. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Standard safe error; missing/foreign resources are 404; stale revisions are 409. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    writing_post_capture__id__voice_cleanup__operationId__retry: {
+        parameters: {
+            query?: never;
+            header: {
+                Origin: string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+                operationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            captureId: string;
+                            /** Format: uuid */
+                            fileId: string;
+                            /** @enum {string} */
+                            state: "PENDING" | "RUNNING" | "COMPLETED" | "FAILED";
+                            attempts: number;
+                            failureCode: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            completedAt: string | null;
+                        }[];
+                        truncated: boolean;
+                    };
+                };
+            };
+            /** @description Standard safe error; missing/foreign resources are 404; stale revisions are 409. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Standard safe error; missing/foreign resources are 404; stale revisions are 409. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Standard safe error; missing/foreign resources are 404; stale revisions are 409. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Standard safe error; missing/foreign resources are 404; stale revisions are 409. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Standard safe error; missing/foreign resources are 404; stale revisions are 409. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Standard safe error; missing/foreign resources are 404; stale revisions are 409. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Standard safe error; missing/foreign resources are 404; stale revisions are 409. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     finance_get_finance_accounts: {
         parameters: {
             query?: {
@@ -80273,6 +80704,8 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                color: string | null;
+                                archivedAt: string | null;
                                 revision: number;
                                 /** Format: date-time */
                                 createdAt: string;
@@ -80692,6 +81125,8 @@ export interface operations {
                                     /** Format: uuid */
                                     id: string;
                                     name: string;
+                                    color: string | null;
+                                    archivedAt: string | null;
                                     revision: number;
                                     /** Format: date-time */
                                     createdAt: string;
@@ -80968,6 +81403,8 @@ export interface operations {
                                         /** Format: uuid */
                                         id: string;
                                         name: string;
+                                        color: string | null;
+                                        archivedAt: string | null;
                                         revision: number;
                                         /** Format: date-time */
                                         createdAt: string;
@@ -87392,6 +87829,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         items: {
+                            estimatedMinutes?: number | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -87529,10 +87967,7 @@ export interface operations {
                     id: string;
                     title: string;
                     description?: string | null;
-                    /**
-                     * @default NONE
-                     * @enum {string}
-                     */
+                    /** @enum {string} */
                     priority?: "NONE" | "LOW" | "MEDIUM" | "HIGH" | "URGENT";
                     sectionId?: string | null;
                     milestoneId?: string | null;
@@ -87550,6 +87985,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        estimatedMinutes?: number | null;
                         /** Format: uuid */
                         id: string;
                         /** Format: uuid */
@@ -87687,6 +88123,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        estimatedMinutes?: number | null;
                         /** Format: uuid */
                         id: string;
                         /** Format: uuid */
@@ -87962,6 +88399,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        estimatedMinutes?: number | null;
                         /** Format: uuid */
                         id: string;
                         /** Format: uuid */
@@ -93616,6 +94054,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         items: {
+                            estimatedMinutes?: number | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -93753,10 +94192,7 @@ export interface operations {
                     id: string;
                     title: string;
                     description?: string | null;
-                    /**
-                     * @default NONE
-                     * @enum {string}
-                     */
+                    /** @enum {string} */
                     priority?: "NONE" | "LOW" | "MEDIUM" | "HIGH" | "URGENT";
                     sectionId?: string | null;
                     milestoneId?: string | null;
@@ -93773,6 +94209,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        estimatedMinutes?: number | null;
                         /** Format: uuid */
                         id: string;
                         /** Format: uuid */
@@ -93910,6 +94347,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        estimatedMinutes?: number | null;
                         /** Format: uuid */
                         id: string;
                         /** Format: uuid */
@@ -94062,6 +94500,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        estimatedMinutes?: number | null;
                         /** Format: uuid */
                         id: string;
                         /** Format: uuid */
@@ -97740,6 +98179,7 @@ export interface operations {
                             /** Format: uuid */
                             createdByActorId: string;
                             source: {
+                                estimatedMinutes?: number | null;
                                 /** Format: uuid */
                                 id: string;
                                 /** Format: uuid */
@@ -97939,6 +98379,7 @@ export interface operations {
                         /** Format: uuid */
                         createdByActorId: string;
                         source: {
+                            estimatedMinutes?: number | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -98251,6 +98692,7 @@ export interface operations {
                         /** Format: uuid */
                         createdByActorId: string;
                         source: {
+                            estimatedMinutes?: number | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -104105,6 +104547,7 @@ export interface operations {
                     "application/json": {
                         items: {
                             task: {
+                                estimatedMinutes?: number | null;
                                 /** Format: uuid */
                                 id: string;
                                 /** Format: uuid */
@@ -104269,6 +104712,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         task: {
+                            estimatedMinutes?: number | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -104430,6 +104874,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         task: {
+                            estimatedMinutes?: number | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -115849,7 +116294,7 @@ export interface operations {
     backendCompletiongetretentionpolicies: {
         parameters: {
             query: {
-                context: "PROJECT" | "TEAM" | "COMPANY" | "CONVERSATION" | "MEETING" | "SOCIAL_GROUP";
+                context: "PERSONAL" | "PROJECT" | "TEAM" | "COMPANY" | "CONVERSATION" | "MEETING" | "SOCIAL_GROUP";
             };
             header?: never;
             path?: never;
@@ -115865,9 +116310,9 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        items: {
+                        items: ({
                             version: string;
-                            applicableContexts: ("PROJECT" | "TEAM" | "COMPANY" | "CONVERSATION" | "MEETING" | "SOCIAL_GROUP")[];
+                            applicableContexts: ("PERSONAL" | "PROJECT" | "TEAM" | "COMPANY" | "CONVERSATION" | "MEETING" | "SOCIAL_GROUP")[];
                             marketScope: string;
                             classRules: {
                                 workContent: {
@@ -115898,7 +116343,28 @@ export interface operations {
                             };
                             /** Format: date-time */
                             createdAt: string;
-                        }[];
+                        } | {
+                            version: string;
+                            applicableContexts: [
+                                "PERSONAL"
+                            ];
+                            /** @constant */
+                            marketScope: "OWNER_APPROVED_PERSONAL";
+                            /** @constant */
+                            accountDeletionGraceDays: 7;
+                            /** @constant */
+                            backupExpiryMaximumDays: 30;
+                            /** @constant */
+                            retentionAcknowledgementRequired: true;
+                            /** @constant */
+                            automaticResourceDeletion: false;
+                            resourceRules: {
+                                resource: string;
+                                /** @enum {string} */
+                                behavior: "RECOVERABLE_DELETE" | "SOFT_DELETE" | "ARCHIVE" | "PERMANENT_DELETE" | "NO_DELETE" | "STATE_TRANSITION";
+                                recoveryDays: 7 | null;
+                            }[];
+                        })[];
                     };
                 };
             };
@@ -116017,10 +116483,10 @@ export interface operations {
                         /** Format: uuid */
                         spaceId: string;
                         /** @enum {string} */
-                        kind: "PROJECT" | "TEAM" | "COMPANY" | "CONVERSATION" | "MEETING" | "SOCIAL_GROUP";
+                        kind: "PERSONAL" | "PROJECT" | "TEAM" | "COMPANY" | "CONVERSATION" | "MEETING" | "SOCIAL_GROUP";
                         policy: {
                             version: string;
-                            applicableContexts: ("PROJECT" | "TEAM" | "COMPANY" | "CONVERSATION" | "MEETING" | "SOCIAL_GROUP")[];
+                            applicableContexts: ("PERSONAL" | "PROJECT" | "TEAM" | "COMPANY" | "CONVERSATION" | "MEETING" | "SOCIAL_GROUP")[];
                             marketScope: string;
                             classRules: {
                                 workContent: {
@@ -116051,6 +116517,27 @@ export interface operations {
                             };
                             /** Format: date-time */
                             createdAt: string;
+                        } | {
+                            version: string;
+                            applicableContexts: [
+                                "PERSONAL"
+                            ];
+                            /** @constant */
+                            marketScope: "OWNER_APPROVED_PERSONAL";
+                            /** @constant */
+                            accountDeletionGraceDays: 7;
+                            /** @constant */
+                            backupExpiryMaximumDays: 30;
+                            /** @constant */
+                            retentionAcknowledgementRequired: true;
+                            /** @constant */
+                            automaticResourceDeletion: false;
+                            resourceRules: {
+                                resource: string;
+                                /** @enum {string} */
+                                behavior: "RECOVERABLE_DELETE" | "SOFT_DELETE" | "ARCHIVE" | "PERMANENT_DELETE" | "NO_DELETE" | "STATE_TRANSITION";
+                                recoveryDays: 7 | null;
+                            }[];
                         };
                         revision: number;
                         canChange: boolean;
@@ -116181,10 +116668,10 @@ export interface operations {
                         /** Format: uuid */
                         spaceId: string;
                         /** @enum {string} */
-                        kind: "PROJECT" | "TEAM" | "COMPANY" | "CONVERSATION" | "MEETING" | "SOCIAL_GROUP";
+                        kind: "PERSONAL" | "PROJECT" | "TEAM" | "COMPANY" | "CONVERSATION" | "MEETING" | "SOCIAL_GROUP";
                         policy: {
                             version: string;
-                            applicableContexts: ("PROJECT" | "TEAM" | "COMPANY" | "CONVERSATION" | "MEETING" | "SOCIAL_GROUP")[];
+                            applicableContexts: ("PERSONAL" | "PROJECT" | "TEAM" | "COMPANY" | "CONVERSATION" | "MEETING" | "SOCIAL_GROUP")[];
                             marketScope: string;
                             classRules: {
                                 workContent: {
@@ -116215,6 +116702,27 @@ export interface operations {
                             };
                             /** Format: date-time */
                             createdAt: string;
+                        } | {
+                            version: string;
+                            applicableContexts: [
+                                "PERSONAL"
+                            ];
+                            /** @constant */
+                            marketScope: "OWNER_APPROVED_PERSONAL";
+                            /** @constant */
+                            accountDeletionGraceDays: 7;
+                            /** @constant */
+                            backupExpiryMaximumDays: 30;
+                            /** @constant */
+                            retentionAcknowledgementRequired: true;
+                            /** @constant */
+                            automaticResourceDeletion: false;
+                            resourceRules: {
+                                resource: string;
+                                /** @enum {string} */
+                                behavior: "RECOVERABLE_DELETE" | "SOFT_DELETE" | "ARCHIVE" | "PERMANENT_DELETE" | "NO_DELETE" | "STATE_TRANSITION";
+                                recoveryDays: 7 | null;
+                            }[];
                         };
                         revision: number;
                         canChange: boolean;
@@ -133078,6 +133586,8 @@ export interface operations {
                     "application/json": {
                         items: {
                             /** Format: uuid */
+                            spaceId?: string;
+                            /** Format: uuid */
                             id: string;
                             /** @enum {string} */
                             kind: "INDEPENDENT" | "PROJECT" | "TEAM" | "COMPANY";
@@ -133436,6 +133946,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** Format: uuid */
+                        spaceId?: string;
                         /** Format: uuid */
                         id: string;
                         /** @enum {string} */
@@ -133999,6 +134511,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** Format: uuid */
+                        spaceId?: string;
+                        /** Format: uuid */
                         id: string;
                         /** @enum {string} */
                         kind: "INDEPENDENT" | "PROJECT" | "TEAM" | "COMPANY";
@@ -134257,6 +134771,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** Format: uuid */
+                        spaceId?: string;
                         /** Format: uuid */
                         id: string;
                         /** @enum {string} */
@@ -141062,6 +141578,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** Format: uuid */
+                        spaceId?: string;
                         /** Format: uuid */
                         id: string;
                         /** @enum {string} */
@@ -198137,6 +198655,7 @@ export interface operations {
                             /** Format: uuid */
                             projectId: string;
                             task: {
+                                estimatedMinutes?: number | null;
                                 /** Format: uuid */
                                 id: string;
                                 /** Format: uuid */
@@ -198876,6 +199395,7 @@ export interface operations {
                             createdAt: string;
                         } | null;
                         source: {
+                            estimatedMinutes?: number | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -199043,6 +199563,7 @@ export interface operations {
                             createdAt: string;
                         } | null;
                         source: {
+                            estimatedMinutes?: number | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -199204,6 +199725,7 @@ export interface operations {
                             createdAt: string;
                         } | null;
                         source: {
+                            estimatedMinutes?: number | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -199228,6 +199750,532 @@ export interface operations {
                         } | null;
                         /** @enum {string} */
                         availability: "AVAILABLE" | "UNAVAILABLE" | "UNLINKED";
+                    };
+                };
+            };
+            /** @description Safe error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    personalAggregationgetmeworkaggregate: {
+        parameters: {
+            query: {
+                resourceKind: "TASK" | "GOAL" | "COMMITMENT" | "ASSIGNMENT" | "ACTIVITY" | "INVITATION" | "APPROVAL" | "NOTIFICATION" | "COMMUNICATION" | "MEMBERSHIP";
+                resourceType?: "TASK" | "GOAL" | "SOCIAL_GOAL" | "TASK_ASSIGNMENT" | "TEAM_TASK_ASSIGNMENT" | "TASK_WORKFLOW_APPROVAL" | "COMPANY_FINANCIAL_APPROVAL" | "SOCIAL_JOIN_REQUEST" | "NOTIFICATION" | "SHARED_ASSIGNMENT_NOTIFICATION" | "TEAM_NOTIFICATION" | "COMPANY_NOTIFICATION" | "SOCIAL_NOTICE" | "P4_NOTICE" | "CONTEXT_INVITATION" | "MEETING_INVITATION" | "CONVERSATION_INVITATION" | "CONVERSATION" | "ADMIN_COMMUNICATION_RECIPIENT" | "CONTEXT_ACCESS" | "SOCIAL_ACTIVITY" | "SOCIAL_CHECKLIST_ITEM" | "TASK_CHANGE" | "COMPANY_RESOURCE_REQUEST" | "COMPANY_RESOURCE_ALLOCATION" | "TEAM_DISCLOSURE" | "MESSAGE_ENTRY" | "MESSAGE_NOTICE";
+                sourceKind?: "PERSONAL" | "PROJECT" | "TEAM" | "COMPANY" | "SOCIAL" | "MEETING" | "CONVERSATION" | "PLATFORM";
+                contextId?: string;
+                workspaceId?: string;
+                status?: string;
+                dateKind?: "PLANNED" | "DUE" | "SCHEDULED_DATE";
+                relevance?: "ASSIGNED" | "RELEVANT";
+                actionRequired?: "true" | "false";
+                from?: string;
+                to?: string;
+                timezone?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Canonical source projections. Source authorization is revalidated on every read; a cursor grants no access. */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            resourceKind: "TASK" | "GOAL" | "COMMITMENT" | "ASSIGNMENT" | "ACTIVITY" | "INVITATION" | "APPROVAL" | "NOTIFICATION" | "COMMUNICATION" | "MEMBERSHIP";
+                            /** @enum {string} */
+                            resourceType: "TASK" | "GOAL" | "SOCIAL_GOAL" | "TASK_ASSIGNMENT" | "TEAM_TASK_ASSIGNMENT" | "TASK_WORKFLOW_APPROVAL" | "COMPANY_FINANCIAL_APPROVAL" | "SOCIAL_JOIN_REQUEST" | "NOTIFICATION" | "SHARED_ASSIGNMENT_NOTIFICATION" | "TEAM_NOTIFICATION" | "COMPANY_NOTIFICATION" | "SOCIAL_NOTICE" | "P4_NOTICE" | "CONTEXT_INVITATION" | "MEETING_INVITATION" | "CONVERSATION_INVITATION" | "CONVERSATION" | "ADMIN_COMMUNICATION_RECIPIENT" | "CONTEXT_ACCESS" | "SOCIAL_ACTIVITY" | "SOCIAL_CHECKLIST_ITEM" | "TASK_CHANGE" | "COMPANY_RESOURCE_REQUEST" | "COMPANY_RESOURCE_ALLOCATION" | "TEAM_DISCLOSURE" | "MESSAGE_ENTRY" | "MESSAGE_NOTICE";
+                            communicationReference: {
+                                /** Format: uuid */
+                                conversationId: string;
+                                messageId: string | null;
+                                sequence: string | null;
+                            } | null;
+                            source: {
+                                /** @enum {string} */
+                                kind: "PERSONAL" | "PROJECT" | "TEAM" | "COMPANY" | "SOCIAL" | "MEETING" | "CONVERSATION" | "PLATFORM";
+                                /** Format: uuid */
+                                contextId: string;
+                                spaceId: string | null;
+                                displayName: string | null;
+                                parentContextId: string | null;
+                                projectId: string | null;
+                                teamId: string | null;
+                                companyId: string | null;
+                                socialGroupId: string | null;
+                            };
+                            title: string | null;
+                            revision: number | null;
+                            state: string;
+                            actionRequired: boolean;
+                            localDate: string | null;
+                            startAt: string | null;
+                            endAt: string | null;
+                            timezone: string | null;
+                            taskDates: {
+                                plannedStartAt: string | null;
+                                dueAt: string | null;
+                                scheduledDate: string | null;
+                            } | null;
+                            estimatedMinutes: number | null;
+                            dateKind: ("PLANNED" | "DUE" | "SCHEDULED_DATE") | null;
+                            progress: number | null;
+                            navigation: {
+                                /** @constant */
+                                method: "GET";
+                                /** Format: starts_with */
+                                path: string;
+                            };
+                            permissions: {
+                                /** @constant */
+                                read: true;
+                                /** @constant */
+                                mutation: "REVALIDATE_AT_SOURCE";
+                            };
+                        }[];
+                        nextCursor: string | null;
+                        /** @constant */
+                        sourceState: "CURRENT_AUTHORIZED_SOURCES";
+                    };
+                };
+            };
+            /** @description Safe error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    personalAggregationgetmecalendaraggregate: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                timezone?: string;
+                sourceKind?: "PERSONAL" | "PROJECT" | "TEAM" | "COMPANY" | "SOCIAL" | "MEETING" | "CONVERSATION" | "PLATFORM";
+                contextId?: string;
+                workspaceId?: string;
+                kind?: "EVENT" | "TIME_BLOCK" | "TASK" | "MEETING" | "SOCIAL_ACTIVITY" | "SOCIAL_ITEM" | "ROOM_BOOKING";
+                dateKind?: "PLANNED" | "DUE" | "SCHEDULED_DATE";
+                status?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Canonical source projections. Source authorization is revalidated on every read; a cursor grants no access. */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            identity: string;
+                            /** Format: uuid */
+                            resourceId: string;
+                            source: {
+                                /** @enum {string} */
+                                kind: "PERSONAL" | "PROJECT" | "TEAM" | "COMPANY" | "SOCIAL" | "MEETING" | "CONVERSATION" | "PLATFORM";
+                                /** Format: uuid */
+                                contextId: string;
+                                spaceId: string | null;
+                                displayName: string | null;
+                                parentContextId: string | null;
+                                projectId: string | null;
+                                teamId: string | null;
+                                companyId: string | null;
+                                socialGroupId: string | null;
+                            };
+                            /** @enum {string} */
+                            kind: "EVENT" | "TIME_BLOCK" | "TASK" | "MEETING" | "SOCIAL_ACTIVITY" | "SOCIAL_ITEM" | "ROOM_BOOKING";
+                            title: string | null;
+                            revision: number | null;
+                            state: string;
+                            startAt: string | null;
+                            endAt: string | null;
+                            startDate: string | null;
+                            endDate: string | null;
+                            timezone: string | null;
+                            dateKind: ("PLANNED" | "DUE" | "SCHEDULED_DATE") | null;
+                            occurrence: {
+                                identity: string;
+                                /** Format: uuid */
+                                resourceId: string;
+                                /** @enum {string} */
+                                kind: "EVENT" | "TIME_BLOCK";
+                                seriesId: string | null;
+                                recurrenceKey: string | null;
+                                revision: number;
+                                exceptionRevision: number;
+                                title: string;
+                                /** @enum {string} */
+                                status: "ACTIVE" | "CANCELED" | "SKIPPED";
+                                reason: "DST_GAP" | null;
+                                schedule: {
+                                    /** @constant */
+                                    kind: "ALL_DAY";
+                                    timezone: string;
+                                    /** Format: date */
+                                    startDate: string;
+                                    /** Format: date */
+                                    endDate: string;
+                                    startAt: null;
+                                    endAt: null;
+                                } | {
+                                    /** @constant */
+                                    kind: "TIMED";
+                                    timezone: string;
+                                    localStart: string;
+                                    localEnd: string;
+                                    startAt: string | null;
+                                    endAt: string | null;
+                                };
+                                displayStart: string;
+                                displayEnd: string;
+                                taskId: string | null;
+                                taskDisposition: ("READY" | "STALE" | "COMPLETED" | "DELETED" | "SKIPPED" | "CANCELED" | "BLOCKED") | null;
+                                /** @constant */
+                                foldPolicy: "EARLIER";
+                                /** @constant */
+                                gapPolicy: "REJECT_EXPLICIT_SKIP_RECURRENCE";
+                            } | null;
+                            navigation: {
+                                /** @constant */
+                                method: "GET";
+                                /** Format: starts_with */
+                                path: string;
+                            };
+                        }[];
+                        nextCursor: string | null;
+                        timezone: string;
+                    };
+                };
+            };
+            /** @description Safe error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    personalAggregationgetmeworkworkload: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                timezone?: string;
+                sourceKind?: "PERSONAL" | "PROJECT" | "TEAM" | "COMPANY" | "SOCIAL" | "MEETING" | "CONVERSATION" | "PLATFORM";
+                contextId?: string;
+                workspaceId?: string;
+                kind?: "EVENT" | "TIME_BLOCK" | "TASK" | "MEETING" | "SOCIAL_ACTIVITY" | "SOCIAL_ITEM" | "ROOM_BOOKING";
+                dateKind?: "PLANNED" | "DUE" | "SCHEDULED_DATE";
+                status?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Canonical source projections. Source authorization is revalidated on every read; a cursor grants no access. */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        from: string;
+                        /** Format: date */
+                        to: string;
+                        timezone: string;
+                        eligibleTaskCount: number;
+                        scheduledTaskCount: number;
+                        estimatedTaskCount: number;
+                        unestimatedTaskCount: number;
+                        unscheduledTaskCount: number;
+                        estimatedMinutes: number;
+                        reservedMinutes: number;
+                        /** @constant */
+                        definition: "Open canonical Tasks; estimates remain estimates. Reserved time unions timed Personal blocks and authorized work meetings; Social activity is excluded.";
                     };
                 };
             };
@@ -200257,6 +201305,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         task: {
+                            estimatedMinutes?: number | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -200594,6 +201643,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         task: {
+                            estimatedMinutes?: number | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -200782,6 +201832,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         task: {
+                            estimatedMinutes?: number | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -202048,6 +203099,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         items: {
+                            estimatedMinutes?: number | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -206275,10 +207327,7 @@ export interface operations {
                             id: string;
                             title: string;
                             description?: string | null;
-                            /**
-                             * @default NONE
-                             * @enum {string}
-                             */
+                            /** @enum {string} */
                             priority?: "NONE" | "LOW" | "MEDIUM" | "HIGH" | "URGENT";
                             sectionId?: string | null;
                             milestoneId?: string | null;
@@ -209419,6 +210468,7 @@ export interface operations {
                         generatedAt: string;
                         tasks: {
                             task: {
+                                estimatedMinutes?: number | null;
                                 /** Format: uuid */
                                 id: string;
                                 /** Format: uuid */
@@ -213703,6 +214753,7 @@ export interface operations {
                             position?: number;
                             sectionId?: string | null;
                             task: {
+                                estimatedMinutes?: number | null;
                                 /** Format: uuid */
                                 id: string;
                                 /** Format: uuid */
@@ -215748,6 +216799,289 @@ export interface operations {
             };
         };
     };
+    engagementgetsupportcategories: {
+        parameters: {
+            query: {
+                limit?: number;
+                after?: string;
+                queueId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Registered-user support, case reports and preference-aware communication inbox. Exact ownership, revision and Idempotency-Key checks apply. Private evidence is streamed with no-store headers. */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            name: string;
+                            /** @default null */
+                            description: string | null;
+                            /** @default [] */
+                            translations: {
+                                /** @enum {string} */
+                                locale: "en" | "fa";
+                                name: string;
+                                description: string | null;
+                            }[];
+                            /** @default true */
+                            enabled: boolean;
+                            /** @default 0 */
+                            position: number;
+                            /** Format: uuid */
+                            id: string;
+                            key: string;
+                            archivedAt: string | null;
+                            revision: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: uuid */
+                            queueId: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            /** @description Safe error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    engagementgetmoderationreasons: {
+        parameters: {
+            query: {
+                limit?: number;
+                after?: string;
+                kind: "ACCOUNT" | "WORKSPACE" | "BEHAVIOR" | "TASK" | "NOTE" | "MESSAGE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Registered-user support, case reports and preference-aware communication inbox. Exact ownership, revision and Idempotency-Key checks apply. Private evidence is streamed with no-store headers. */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            name: string;
+                            /** @default null */
+                            description: string | null;
+                            /** @default [] */
+                            translations: {
+                                /** @enum {string} */
+                                locale: "en" | "fa";
+                                name: string;
+                                description: string | null;
+                            }[];
+                            /** @default true */
+                            enabled: boolean;
+                            /** @default 0 */
+                            position: number;
+                            /** Format: uuid */
+                            id: string;
+                            key: string;
+                            archivedAt: string | null;
+                            revision: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            targetKinds: ("ACCOUNT" | "WORKSPACE" | "BEHAVIOR" | "TASK" | "NOTE" | "MESSAGE")[];
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            /** @description Safe error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     engagementgetcommunicationspreferences: {
         parameters: {
             query?: never;
@@ -216151,6 +217485,7 @@ export interface operations {
                             assigneeAdminId: string | null;
                             subject: string;
                             category: string;
+                            categoryId: string | null;
                             /** @enum {string} */
                             priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
                             /** @enum {string} */
@@ -216278,7 +217613,9 @@ export interface operations {
                     /** Format: uuid */
                     queueId: string;
                     subject: string;
-                    category: string;
+                    category?: string;
+                    /** Format: uuid */
+                    categoryId?: string;
                     body: string;
                     /** Format: uuid */
                     scopeId?: string;
@@ -216305,6 +217642,7 @@ export interface operations {
                         assigneeAdminId: string | null;
                         subject: string;
                         category: string;
+                        categoryId: string | null;
                         /** @enum {string} */
                         priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
                         /** @enum {string} */
@@ -216444,6 +217782,7 @@ export interface operations {
                         assigneeAdminId: string | null;
                         subject: string;
                         category: string;
+                        categoryId: string | null;
                         /** @enum {string} */
                         priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
                         /** @enum {string} */
@@ -216470,6 +217809,9 @@ export interface operations {
                             createdAt: string;
                         }[];
                         evidence: {
+                            /** @enum {string} */
+                            status: "PROCESSING" | "SCAN_PENDING" | "AVAILABLE" | "UNAVAILABLE";
+                            downloadEligible: boolean;
                             /** Format: uuid */
                             id: string;
                             filename: string;
@@ -216623,6 +217965,7 @@ export interface operations {
                         assigneeAdminId: string | null;
                         subject: string;
                         category: string;
+                        categoryId: string | null;
                         /** @enum {string} */
                         priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
                         /** @enum {string} */
@@ -216771,6 +218114,7 @@ export interface operations {
                         assigneeAdminId: string | null;
                         subject: string;
                         category: string;
+                        categoryId: string | null;
                         /** @enum {string} */
                         priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
                         /** @enum {string} */
@@ -216921,6 +218265,7 @@ export interface operations {
                         assigneeAdminId: string | null;
                         subject: string;
                         category: string;
+                        categoryId: string | null;
                         /** @enum {string} */
                         priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
                         /** @enum {string} */
@@ -217304,6 +218649,9 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @enum {string} */
+                        status: "PROCESSING" | "SCAN_PENDING" | "AVAILABLE" | "UNAVAILABLE";
+                        downloadEligible: boolean;
                         /** Format: uuid */
                         id: string;
                         filename: string;
@@ -217432,6 +218780,7 @@ export interface operations {
                             /** @enum {string} */
                             sourceKind: "ACCOUNT" | "WORKSPACE" | "BEHAVIOR" | "TASK" | "NOTE" | "MESSAGE";
                             category: string;
+                            reasonId: string | null;
                             description: string;
                             /** @enum {string} */
                             priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
@@ -217561,7 +218910,9 @@ export interface operations {
                     targetId: string;
                     /** Format: uuid */
                     spaceId?: string;
-                    category: string;
+                    category?: string;
+                    /** Format: uuid */
+                    reasonId?: string;
                     description: string;
                 };
             };
@@ -217580,6 +218931,7 @@ export interface operations {
                         /** @enum {string} */
                         sourceKind: "ACCOUNT" | "WORKSPACE" | "BEHAVIOR" | "TASK" | "NOTE" | "MESSAGE";
                         category: string;
+                        reasonId: string | null;
                         description: string;
                         /** @enum {string} */
                         priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
@@ -217712,6 +219064,7 @@ export interface operations {
                         /** @enum {string} */
                         sourceKind: "ACCOUNT" | "WORKSPACE" | "BEHAVIOR" | "TASK" | "NOTE" | "MESSAGE";
                         category: string;
+                        reasonId: string | null;
                         description: string;
                         /** @enum {string} */
                         priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
@@ -217726,6 +219079,9 @@ export interface operations {
                         /** Format: date-time */
                         updatedAt: string;
                         evidence: {
+                            /** @enum {string} */
+                            status: "PROCESSING" | "SCAN_PENDING" | "AVAILABLE" | "UNAVAILABLE";
+                            downloadEligible: boolean;
                             /** Format: uuid */
                             id: string;
                             filename: string;
@@ -217873,6 +219229,7 @@ export interface operations {
                         /** @enum {string} */
                         sourceKind: "ACCOUNT" | "WORKSPACE" | "BEHAVIOR" | "TASK" | "NOTE" | "MESSAGE";
                         category: string;
+                        reasonId: string | null;
                         description: string;
                         /** @enum {string} */
                         priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
@@ -218127,6 +219484,9 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @enum {string} */
+                        status: "PROCESSING" | "SCAN_PENDING" | "AVAILABLE" | "UNAVAILABLE";
+                        downloadEligible: boolean;
                         /** Format: uuid */
                         id: string;
                         filename: string;
@@ -218234,6 +219594,8 @@ export interface operations {
             query?: {
                 after?: string;
                 limit?: number;
+                kind?: "SYSTEM" | "DIRECT" | "GROUP" | "GLOBAL";
+                cursor?: string;
             };
             header?: never;
             path?: never;
@@ -218264,8 +219626,13 @@ export interface operations {
                             body: string | null;
                             /** Format: date-time */
                             createdAt: string;
+                            /** @enum {string} */
+                            kind: "SYSTEM" | "DIRECT" | "GROUP" | "GLOBAL";
+                            /** @enum {string} */
+                            canonicalKind: "SYSTEM" | "DIRECT" | "GROUP" | "GLOBAL" | "SECURITY";
                         }[];
                         nextCursor: string | null;
+                        nextFilterCursor: string | null;
                     };
                 };
             };
@@ -221286,6 +222653,761 @@ export interface operations {
             };
         };
     };
+    platformAdminP4_get_support_categories: {
+        parameters: {
+            query: {
+                limit: number;
+                after?: string;
+                queueId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Authorized P2 result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            name: string;
+                            /** @default null */
+                            description: string | null;
+                            /** @default [] */
+                            translations: {
+                                /** @enum {string} */
+                                locale: "en" | "fa";
+                                name: string;
+                                description: string | null;
+                            }[];
+                            /** @default true */
+                            enabled: boolean;
+                            /** @default 0 */
+                            position: number;
+                            /** Format: uuid */
+                            id: string;
+                            key: string;
+                            archivedAt: string | null;
+                            revision: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: uuid */
+                            queueId: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            /** @description Safe API error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    platformAdminP4_post_support_categories: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @default null */
+                    description: string | null;
+                    /** @default [] */
+                    translations: {
+                        /** @enum {string} */
+                        locale: "en" | "fa";
+                        name: string;
+                        description: string | null;
+                    }[];
+                    /** @default true */
+                    enabled: boolean;
+                    /** @default 0 */
+                    position: number;
+                    key: string;
+                    /** Format: uuid */
+                    queueId: string;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Authorized P2 result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** @default null */
+                        description: string | null;
+                        /** @default [] */
+                        translations: {
+                            /** @enum {string} */
+                            locale: "en" | "fa";
+                            name: string;
+                            description: string | null;
+                        }[];
+                        /** @default true */
+                        enabled: boolean;
+                        /** @default 0 */
+                        position: number;
+                        /** Format: uuid */
+                        id: string;
+                        key: string;
+                        archivedAt: string | null;
+                        revision: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: uuid */
+                        queueId: string;
+                    };
+                };
+            };
+            /** @description Safe API error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    platformAdminP4_patch_support_categories__id: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @default null */
+                    description: string | null;
+                    /** @default [] */
+                    translations: {
+                        /** @enum {string} */
+                        locale: "en" | "fa";
+                        name: string;
+                        description: string | null;
+                    }[];
+                    /** @default true */
+                    enabled: boolean;
+                    /** @default 0 */
+                    position: number;
+                    archived: boolean;
+                    revision: number;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Authorized P2 result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** @default null */
+                        description: string | null;
+                        /** @default [] */
+                        translations: {
+                            /** @enum {string} */
+                            locale: "en" | "fa";
+                            name: string;
+                            description: string | null;
+                        }[];
+                        /** @default true */
+                        enabled: boolean;
+                        /** @default 0 */
+                        position: number;
+                        /** Format: uuid */
+                        id: string;
+                        key: string;
+                        archivedAt: string | null;
+                        revision: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: uuid */
+                        queueId: string;
+                    };
+                };
+            };
+            /** @description Safe API error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    platformAdminP4_get_moderation_reasons: {
+        parameters: {
+            query: {
+                limit: number;
+                after?: string;
+                kind?: "ACCOUNT" | "WORKSPACE" | "BEHAVIOR" | "TASK" | "NOTE" | "MESSAGE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Authorized P2 result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            name: string;
+                            /** @default null */
+                            description: string | null;
+                            /** @default [] */
+                            translations: {
+                                /** @enum {string} */
+                                locale: "en" | "fa";
+                                name: string;
+                                description: string | null;
+                            }[];
+                            /** @default true */
+                            enabled: boolean;
+                            /** @default 0 */
+                            position: number;
+                            /** Format: uuid */
+                            id: string;
+                            key: string;
+                            archivedAt: string | null;
+                            revision: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            targetKinds: ("ACCOUNT" | "WORKSPACE" | "BEHAVIOR" | "TASK" | "NOTE" | "MESSAGE")[];
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            /** @description Safe API error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    platformAdminP4_post_moderation_reasons: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @default null */
+                    description: string | null;
+                    /** @default [] */
+                    translations: {
+                        /** @enum {string} */
+                        locale: "en" | "fa";
+                        name: string;
+                        description: string | null;
+                    }[];
+                    /** @default true */
+                    enabled: boolean;
+                    /** @default 0 */
+                    position: number;
+                    key: string;
+                    targetKinds: ("ACCOUNT" | "WORKSPACE" | "BEHAVIOR" | "TASK" | "NOTE" | "MESSAGE")[];
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Authorized P2 result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** @default null */
+                        description: string | null;
+                        /** @default [] */
+                        translations: {
+                            /** @enum {string} */
+                            locale: "en" | "fa";
+                            name: string;
+                            description: string | null;
+                        }[];
+                        /** @default true */
+                        enabled: boolean;
+                        /** @default 0 */
+                        position: number;
+                        /** Format: uuid */
+                        id: string;
+                        key: string;
+                        archivedAt: string | null;
+                        revision: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        targetKinds: ("ACCOUNT" | "WORKSPACE" | "BEHAVIOR" | "TASK" | "NOTE" | "MESSAGE")[];
+                    };
+                };
+            };
+            /** @description Safe API error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    platformAdminP4_patch_moderation_reasons__id: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @default null */
+                    description: string | null;
+                    /** @default [] */
+                    translations: {
+                        /** @enum {string} */
+                        locale: "en" | "fa";
+                        name: string;
+                        description: string | null;
+                    }[];
+                    /** @default true */
+                    enabled: boolean;
+                    /** @default 0 */
+                    position: number;
+                    archived: boolean;
+                    revision: number;
+                    reason: string;
+                    targetKinds: ("ACCOUNT" | "WORKSPACE" | "BEHAVIOR" | "TASK" | "NOTE" | "MESSAGE")[];
+                };
+            };
+        };
+        responses: {
+            /** @description Authorized P2 result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** @default null */
+                        description: string | null;
+                        /** @default [] */
+                        translations: {
+                            /** @enum {string} */
+                            locale: "en" | "fa";
+                            name: string;
+                            description: string | null;
+                        }[];
+                        /** @default true */
+                        enabled: boolean;
+                        /** @default 0 */
+                        position: number;
+                        /** Format: uuid */
+                        id: string;
+                        key: string;
+                        archivedAt: string | null;
+                        revision: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        targetKinds: ("ACCOUNT" | "WORKSPACE" | "BEHAVIOR" | "TASK" | "NOTE" | "MESSAGE")[];
+                    };
+                };
+            };
+            /** @description Safe API error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe API error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     platformAdminP4_get_moderation_escalations: {
         parameters: {
             query: {
@@ -223491,6 +225613,7 @@ export interface operations {
                             assigneeAdminId: string | null;
                             subject: string;
                             category: string;
+                            categoryId: string | null;
                             /** @enum {string} */
                             priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
                             /** @enum {string} */
@@ -223604,6 +225727,7 @@ export interface operations {
                         assigneeAdminId: string | null;
                         subject: string;
                         category: string;
+                        categoryId: string | null;
                         /** @enum {string} */
                         priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
                         /** @enum {string} */
@@ -223630,6 +225754,9 @@ export interface operations {
                             createdAt: string;
                         }[];
                         evidence: {
+                            /** @enum {string} */
+                            status: "PROCESSING" | "SCAN_PENDING" | "AVAILABLE" | "UNAVAILABLE";
+                            downloadEligible: boolean;
                             /** Format: uuid */
                             id: string;
                             filename: string;
@@ -223764,6 +225891,7 @@ export interface operations {
                         assigneeAdminId: string | null;
                         subject: string;
                         category: string;
+                        categoryId: string | null;
                         /** @enum {string} */
                         priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
                         /** @enum {string} */
@@ -223890,6 +226018,7 @@ export interface operations {
                         assigneeAdminId: string | null;
                         subject: string;
                         category: string;
+                        categoryId: string | null;
                         /** @enum {string} */
                         priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
                         /** @enum {string} */
@@ -224012,6 +226141,7 @@ export interface operations {
                         assigneeAdminId: string | null;
                         subject: string;
                         category: string;
+                        categoryId: string | null;
                         /** @enum {string} */
                         priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
                         /** @enum {string} */
@@ -224132,6 +226262,7 @@ export interface operations {
                         assigneeAdminId: string | null;
                         subject: string;
                         category: string;
+                        categoryId: string | null;
                         /** @enum {string} */
                         priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
                         /** @enum {string} */
@@ -224327,6 +226458,7 @@ export interface operations {
                             /** @enum {string} */
                             sourceKind: "ACCOUNT" | "WORKSPACE" | "BEHAVIOR" | "TASK" | "NOTE" | "MESSAGE";
                             category: string;
+                            reasonId: string | null;
                             description: string;
                             /** @enum {string} */
                             priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
@@ -224433,6 +226565,7 @@ export interface operations {
                         /** @enum {string} */
                         sourceKind: "ACCOUNT" | "WORKSPACE" | "BEHAVIOR" | "TASK" | "NOTE" | "MESSAGE";
                         category: string;
+                        reasonId: string | null;
                         description: string;
                         /** @enum {string} */
                         priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
@@ -224447,6 +226580,9 @@ export interface operations {
                         /** Format: date-time */
                         updatedAt: string;
                         evidence: {
+                            /** @enum {string} */
+                            status: "PROCESSING" | "SCAN_PENDING" | "AVAILABLE" | "UNAVAILABLE";
+                            downloadEligible: boolean;
                             /** Format: uuid */
                             id: string;
                             filename: string;
@@ -224573,6 +226709,7 @@ export interface operations {
                         /** @enum {string} */
                         sourceKind: "ACCOUNT" | "WORKSPACE" | "BEHAVIOR" | "TASK" | "NOTE" | "MESSAGE";
                         category: string;
+                        reasonId: string | null;
                         description: string;
                         /** @enum {string} */
                         priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
@@ -224692,6 +226829,7 @@ export interface operations {
                         /** @enum {string} */
                         sourceKind: "ACCOUNT" | "WORKSPACE" | "BEHAVIOR" | "TASK" | "NOTE" | "MESSAGE";
                         category: string;
+                        reasonId: string | null;
                         description: string;
                         /** @enum {string} */
                         priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
@@ -225008,6 +227146,7 @@ export interface operations {
                         /** @enum {string} */
                         sourceKind: "ACCOUNT" | "WORKSPACE" | "BEHAVIOR" | "TASK" | "NOTE" | "MESSAGE";
                         category: string;
+                        reasonId: string | null;
                         description: string;
                         /** @enum {string} */
                         priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
@@ -225433,6 +227572,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         items: {
+                            estimatedMinutes?: number | null;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -231604,6 +233744,7 @@ export interface operations {
                             /** @constant */
                             visibility: "FULL";
                             task: {
+                                estimatedMinutes?: number | null;
                                 /** Format: uuid */
                                 id: string;
                                 /** Format: uuid */

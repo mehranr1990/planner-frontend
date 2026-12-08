@@ -1,4 +1,5 @@
 "use client";
+import { usePublicUploadLimit } from "@/features/personal/platform-notice";
 
 import { Download, Paperclip, Trash2, Unlink, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -26,14 +27,16 @@ export function TaskFilesPanel({ taskId }: { taskId: string }) {
   const write = useAttachmentWrite(taskId);
   const message = useServiceError();
   const input = useRef<HTMLInputElement>(null);
+  const config=usePublicUploadLimit();const ti=useTranslations("Personal.integration");const format=useServiceFormat();
 
   const upload = (files: FileList | null) => {
+    if(!config.filesEnabled||config.maxBytes===null)return;
     for (const file of Array.from(files ?? [])) {
       if (!(ATTACHMENT_TYPES as readonly string[]).includes(file.type)) {
         toast({ tone: "warning", title: t("badType", { name: file.name }) });
         continue;
       }
-      if (file.size > ATTACHMENT_MAX_BYTES) {
+      if (file.size > Math.min(ATTACHMENT_MAX_BYTES,config.maxBytes)) {
         toast({ tone: "warning", title: t("tooLarge", { name: file.name }) });
         continue;
       }
@@ -48,12 +51,12 @@ export function TaskFilesPanel({ taskId }: { taskId: string }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-fg-muted">{t("hint")}</p>
-        <Button size="sm" variant="secondary" loading={write.isPending && write.variables?.kind === "upload"} onClick={() => input.current?.click()}>
+        <p className="text-xs text-fg-muted">{config.maxBytes!==null?ti("uploadLimit",{bytes:format.number(Math.min(ATTACHMENT_MAX_BYTES,config.maxBytes))}):ti("configurationUnknown")}</p>
+        <Button disabled={!config.filesEnabled} size="sm" variant="secondary" loading={write.isPending && write.variables?.kind === "upload"} onClick={() => input.current?.click()}>
           <Upload aria-hidden="true" size={16} />
           {t("upload")}
         </Button>
-        <input ref={input} type="file" multiple hidden accept={ATTACHMENT_TYPES.join(",")} aria-label={t("upload")} onChange={(event) => upload(event.target.files)} />
+        <input disabled={!config.filesEnabled} ref={input} type="file" multiple hidden accept={ATTACHMENT_TYPES.join(",")} aria-label={t("upload")} onChange={(event) => upload(event.target.files)} />
       </div>
       {query.isPending ? (
         <LoadingState>

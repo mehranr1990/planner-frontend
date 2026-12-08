@@ -1,4 +1,6 @@
 "use client";
+import { useEffectiveConfiguration } from "@/features/personal/use-effective-configuration";
+import { TaskAvailabilityNotice } from "@/features/personal/task-module-boundary";
 
 import { ArrowDownUp, Columns3, List, ListFilter, Plus, Rows3, Search, X } from "lucide-react";
 import Link from "next/link";
@@ -40,7 +42,7 @@ import { FiltersPanel } from "./filters-panel";
  */
 
 export function TasksHeader() {
-  const t = useTranslations("Tasks.page");
+  const t = useTranslations("Tasks.page");const config=useEffectiveConfiguration();
   const tToolbar = useTranslations("Tasks.toolbar");
   const tPersonal = useTranslations("Personal");
   const format = useTasksFormat();
@@ -77,12 +79,12 @@ export function TasksHeader() {
               { value: "board", label: <span className="inline-flex items-center gap-1.5"><Columns3 aria-hidden="true" size={15} />{t("board")}</span> },
             ]}
           />
-          <Button asChild size="lg" className="text-[15px] font-bold">
+          {config.tasksEnabled?<Button asChild size="lg" className="text-[15px] font-bold">
             <Link href={TASK_CREATE_HREF}>
               <Plus aria-hidden="true" size={16} strokeWidth={2.2} />
               {t("newTask")}
             </Link>
-          </Button>
+          </Button>:<Button disabled size="lg">{t("newTask")}</Button>}
         </div>
         <div className="flex items-center gap-2 lg:hidden">
           <IconButton
@@ -96,6 +98,7 @@ export function TasksHeader() {
           <IconButton icon={Columns3} label={tToolbar("showBoard")} variant="secondary" className="bg-surface" onClick={() => setLayout("board")} />
         </div>
       </header>
+      <TaskAvailabilityNotice/>
       {searchOpen ? <MobileSearchRow /> : null}
     </>
   );

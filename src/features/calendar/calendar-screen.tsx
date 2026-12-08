@@ -1,4 +1,5 @@
 "use client";
+import { useRepositories } from "@/data/provider";
 
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
@@ -76,7 +77,8 @@ function CalendarOverride({ children }: { children: ReactNode }) {
 
 function CalendarLayout() {
   const tRuntime = useTranslations("Personal.runtime");
-  const [meetings, setMeetings] = useState(true);
+  const {personalGap:api}=useRepositories();
+  const [meetings, setMeetings] = useState(!api);
   const { view, anchor, calendar, hidden } = useCalendar();
   const { week } = usePlannerSettings();
   const days = useMemo(() => rangeDays(view, anchor, calendar, week), [view, anchor, calendar, week]);
@@ -102,7 +104,7 @@ function CalendarLayout() {
             ) : view === "agenda" ? (
               <AgendaView days={days} data={data} />
             ) : (
-              <WeekView days={days} data={data} />
+              <><WeekView days={days} data={data} /><DayAgendaPanel data={data} className="lg:hidden" /></>
             )}
             <UnscheduledTray className="lg:hidden" />
             <Button variant="secondary" aria-pressed={meetings} onClick={() => setMeetings(v => !v)}>{tRuntime("meetingsOverlay")}</Button>
@@ -111,7 +113,7 @@ function CalendarLayout() {
             {data.externalPending ? <p role="status" className="text-xs text-fg-muted">{tRuntime("externalLoading")}</p> : null}
             {data.externalHasMore ? <><p className="text-xs text-fg-muted">{tRuntime("externalPartial")}</p><Button variant="secondary" onClick={data.externalLoadMore}>{tRuntime("more")}</Button></> : null}
             <CalendarRecords />
-            {hidden.has("social") ? null : <SocialCalendarProjections days={days} untimedOnly />}
+            {api||hidden.has("social") ? null : <SocialCalendarProjections days={days} untimedOnly />}
           </div>
           <div data-slot="calendar-side" className="hidden min-w-0 flex-col gap-4.5 lg:flex">
             <SelectedEventPanel data={data} />

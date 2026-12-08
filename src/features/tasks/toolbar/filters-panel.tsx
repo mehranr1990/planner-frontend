@@ -53,7 +53,7 @@ export function FiltersPanel({ withViewOptions = false }: { withViewOptions?: bo
         selected={active.includes(value)}
         onSelectedChange={() => setFilters((current) => toggleFilterValue(current, kind, value))}
       >
-        <bdi dir="auto">{text.value(kind, value)}</bdi>
+        {kind==="labels"?<span aria-hidden className="size-2 rounded-full border border-outline" style={{backgroundColor:all?.flatMap(task=>task.labelDetails??[]).find(l=>l.name===value)?.color??undefined}}/>:null}<bdi dir="auto">{text.value(kind, value)}</bdi>
       </ToggleChip>
     ));
   };

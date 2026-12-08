@@ -1,0 +1,1004 @@
+{
+  "scope": "Approved C01-C12 Client Git publication only; no deployment",
+  "frontendParent": "26a0389ec9065e0a153e093a77009134f65ffd8d",
+  "backendReference": "5074455fdd29c4bee805b1cd6968dd7e0c3ff8aa",
+  "canonicalSha256": "c2e7cd8904fe7e2604c7d46b986e9349af20ab20fe29cfbc6863db62c46d1bba",
+  "openapiOperations": 1589,
+  "retained": [
+    {
+      "file": "docs/personal-final-progress.md",
+      "sha256": "68c77837ad0bd11a8f1f2b66bc6c7caea3be6aef08d440443c2c08e92b8ad8a2",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-gap/contract.mjs",
+      "sha256": "106091071204397dc7f3738ec95ac5e738c1ee6fb6031f143cc9f771a561fe67",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-gap/finalize.mjs",
+      "sha256": "a56c5f2340ed2cc9921a22591d42712eeecacb50547afd1dd9f57eb2e032ef32",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-gap/gates.mjs",
+      "sha256": "8a0eddcd92bcee3f4aaa666fffc271a129c209e336d699c513e3165a9e7cff35",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-gap/report.mjs",
+      "sha256": "a23cfee3bd5f8ca01fda012fab593727bfd795bb5a39fca70ef0696da41ceb4b",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-gap/secure-forms.mjs",
+      "sha256": "5ef534ed93ce9c866d68d4be5bd95d3a030239e44985a69652f4b214e666ec8f",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/admin-browser.cjs",
+      "sha256": "9dba1bbf86bcb81991f57e2e67e387ecc0a74fc0110e5a18f529f8b4dc8fa8bf",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/authenticated-workflows.ts",
+      "sha256": "1e741385d5012e473d2b87b4798be4e6debc46cfd6b02dbeaf741cb1464f7d7f",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/browser.cjs",
+      "sha256": "89d50ac9aa77234dfac2c526fb07c3367d54d54df4074b795edb4ec7712be148",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/deployment.mjs",
+      "sha256": "fe6131c68867579de0994269be93547d026ca75575168c97b534818b50164076",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/final-checks.ts",
+      "sha256": "bd4ceff1cf6ac1da39ac2fb2e266b306bb549b652d2f0af667eea14af38d2ed7",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/finish.ts",
+      "sha256": "f5f3209b1bb9259fca69cf66f8b6d45e62747e2b546dfdd8284704b3c69817b5",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/gates-final.mjs",
+      "sha256": "7dbc04e2143b9d55b71938d8937b31c4191bb470e1e1d8c1d5728d86e85a6b10",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/gates.mjs",
+      "sha256": "c60a748a6520755858a027a0c4f2b51759ac3f19ddb1f221772bc17a9787b793",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/inventory.mjs",
+      "sha256": "3f7cfd1fc8517fe141ac30df6ac2eb009e48ae0ddfa50f12f74a5fb9a6dbf7d5",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/post-repair.ts",
+      "sha256": "6856fa32234eca230fd0df5937529ad0fb84c9d731fd2fac03c10d55f62f1333",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/receive-env.cjs",
+      "sha256": "ffd1182302fba4dfa6e3645a9a5e5a69f23a0dd43c371b6b591ffd9d322dbc65",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/recheck.ts",
+      "sha256": "5986f1b8854d791d08bb9a243096025af174a36582e5be231afa271b0333cb7b",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/remaining.ts",
+      "sha256": "58991bbeb74e6a5ae8168d7e177e5dc974c4ab3a253485caa8a7c24e6aa16222",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/report-finalize.mjs",
+      "sha256": "ff95efcc14a6bfaaf80cd800a3f002fd4ca8c61c07f6559dd19d4f46bf3c90a5",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/report.mjs",
+      "sha256": "c997560f712c6755932fcde5bdd1b9c8b4b3967e10453bf7cea8ff3b7323f5eb",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/resume-report.mjs",
+      "sha256": "64cfe98d9a514c1a19cd4b75a0a2bdd4d4ddc543508d295255a04407fbc7a5b7",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/run.mjs",
+      "sha256": "721c6172c6287ba90af3974a16ce4303f30ac09d0bd47a4dd0ff722679ba1922",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/runner.live.test.ts",
+      "sha256": "77ab1504a7e854f73f56be2bde4733c2543a52013e2c7d19c8e948ebf39afd0c",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/send-admin-env.ps1",
+      "sha256": "1bf9cc1e52b4639626448fd727aa360744bba68d0d01d980801744d6697a83ff",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/send-env.ps1",
+      "sha256": "a9af6ecdabbb0703d0adb1d3523499c418212c3c70d6be08cadfce5323582fa9",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/supplement.ts",
+      "sha256": "cd1ebd58e3c6c0768e704d2bb7c67017b67661a36435822f7a3647ac51afaa5d",
+      "matches": true,
+      "untracked": true
+    },
+    {
+      "file": "tooling/personal-live/vitest.config.mts",
+      "sha256": "63e91eec201303aa9d8e3840607c966ff6312f62da0750bdc771ef47b4efd751",
+      "matches": true,
+      "untracked": true
+    }
+  ],
+  "historical": [
+    {
+      "file": "docs/personal-live-evidence/admin-account-diagnostic.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/admin-credential-scan.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/anonymous.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/authorization-diagnostic.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/browser-anonymous.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/browser-coverage-resume-2026-12-03.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/browser-coverage.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/browser-denied-2026-12-03.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/browser-resume-2026-12-03.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/browser.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/coverage.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/credential-scan-2026-12-03.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/credential-scan-final-2026-12-03.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/credential-scan.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/deployment-resume-2026-12-03.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/deployment.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/export-ready.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/export-status.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/final-tail.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/final.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/finish-2026-12-01.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/finish-2026-12-03.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/finish-denied-2026-12-03.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/finish.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/gates-before-shutdown-2026-12-03.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/gates-final-2026-12-01.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/gates-final.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/gates.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/initial-supplement.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/inventory.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/post-repair.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/recheck.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/registration.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/remaining.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/session.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/supplement.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/verification.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows-export-ready.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows-export-status.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows-final-tail.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows-final.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows-finish.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows-post-repair.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows-recheck.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows-remaining.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows.json",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-verification.md",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-api-matrix.md",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-defects.md",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-browser-workflows.md",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-qa-fixtures.md",
+      "matches": true
+    }
+  ],
+  "sensitiveFormReview": [
+    {
+      "file": "src/features/calendar/calendar-records.tsx",
+      "line": 38,
+      "method": "post",
+      "submitHandler": true
+    },
+    {
+      "file": "src/features/inbox/capture-convert-dialog.tsx",
+      "line": 81,
+      "method": "post",
+      "submitHandler": true
+    },
+    {
+      "file": "src/features/personal-work/unified-work.tsx",
+      "line": 58,
+      "method": "post",
+      "submitHandler": true
+    },
+    {
+      "file": "src/features/support/moderation-reports.tsx",
+      "line": 27,
+      "method": "post",
+      "submitHandler": true
+    },
+    {
+      "file": "src/features/support/moderation-reports.tsx",
+      "line": 40,
+      "method": "post",
+      "submitHandler": true
+    },
+    {
+      "file": "src/features/support/support-screen.tsx",
+      "line": 32,
+      "method": "post",
+      "submitHandler": true
+    },
+    {
+      "file": "src/features/support/support-screen.tsx",
+      "line": 48,
+      "method": "post",
+      "submitHandler": true
+    },
+    {
+      "file": "src/features/support/support-screen.tsx",
+      "line": 48,
+      "method": "post",
+      "submitHandler": true
+    },
+    {
+      "file": "src/features/tasks/create/task-create-screen.tsx",
+      "line": 302,
+      "method": "post",
+      "submitHandler": true
+    },
+    {
+      "file": "src/features/tasks/detail/child-tasks-panel.tsx",
+      "line": 54,
+      "method": "post",
+      "submitHandler": true
+    },
+    {
+      "file": "src/features/tasks/labels-panel.tsx",
+      "line": 32,
+      "method": "post",
+      "submitHandler": true
+    }
+  ],
+  "secretScanFindings": [],
+  "excluded": [
+    "docs/personal-final-progress.md",
+    "tooling/personal-gap/contract.mjs",
+    "tooling/personal-gap/finalize.mjs",
+    "tooling/personal-gap/gates.mjs",
+    "tooling/personal-gap/report.mjs",
+    "tooling/personal-gap/secure-forms.mjs",
+    "tooling/personal-live/admin-browser.cjs",
+    "tooling/personal-live/authenticated-workflows.ts",
+    "tooling/personal-live/browser.cjs",
+    "tooling/personal-live/deployment.mjs",
+    "tooling/personal-live/final-checks.ts",
+    "tooling/personal-live/finish.ts",
+    "tooling/personal-live/gates-final.mjs",
+    "tooling/personal-live/gates.mjs",
+    "tooling/personal-live/inventory.mjs",
+    "tooling/personal-live/post-repair.ts",
+    "tooling/personal-live/receive-env.cjs",
+    "tooling/personal-live/recheck.ts",
+    "tooling/personal-live/remaining.ts",
+    "tooling/personal-live/report-finalize.mjs",
+    "tooling/personal-live/report.mjs",
+    "tooling/personal-live/resume-report.mjs",
+    "tooling/personal-live/run.mjs",
+    "tooling/personal-live/runner.live.test.ts",
+    "tooling/personal-live/send-admin-env.ps1",
+    "tooling/personal-live/send-env.ps1",
+    "tooling/personal-live/supplement.ts",
+    "tooling/personal-live/vitest.config.mts"
+  ],
+  "files": [
+    {
+      "file": "docs/personal-c01-c12-client-completion.md",
+      "sha256": "e57c198fe73bd096520100f6a2743457ac59da26e3fff1314604396342eef8a4",
+      "bytes": 6316
+    },
+    {
+      "file": "docs/personal-c01-c12-evidence/acceptance-inventory.json",
+      "sha256": "f657c394174a409be3c73e6e3d0ac94ffbe9bc2bbbe4d3086d7dceb6c5fe4737",
+      "bytes": 784705
+    },
+    {
+      "file": "docs/personal-c01-c12-evidence/changed-files.json",
+      "sha256": "d66d061e342a0b136e57a9758dc0e8ab1d66f75f6ea53e4ccd92a975e86584d3",
+      "bytes": 11077
+    },
+    {
+      "file": "docs/personal-c01-c12-evidence/contract.json",
+      "sha256": "cd3d3bd4420d75b9c3522f2cdfab536a5c837af23cca69743f0a00327d7b40b8",
+      "bytes": 4003
+    },
+    {
+      "file": "docs/personal-c01-c12-evidence/gates-recheck.json",
+      "sha256": "406a7d32d10e0e7cd8792d801b85ad4438040006118b4bf0079f403d365fc415",
+      "bytes": 1293
+    },
+    {
+      "file": "docs/personal-c01-c12-evidence/gates.json",
+      "sha256": "804acb1d03a0ebcc607034145da5f5148b098cb3fd986cdbaa0d49b53cf82da8",
+      "bytes": 1814
+    },
+    {
+      "file": "docs/personal-c01-c12-evidence/git-status.txt",
+      "sha256": "7139fccab3f35a1006ad0736eb40f7bb8513775e7142268d368c339e6493cc45",
+      "bytes": 5836
+    },
+    {
+      "file": "docs/personal-c01-c12-evidence/inventory.json",
+      "sha256": "340bb58c4a03b9f8461180b947f93969ddc828775cd6e90eaa38fdd6b6891de4",
+      "bytes": 698997
+    },
+    {
+      "file": "docs/personal-c01-c12-evidence/prerequisite-checkpoint.md",
+      "sha256": "8a5a22ee7ffac142bc128c3f24cf6fcd6324f33afcbb2fd2436bf8a18b3a0fb7",
+      "bytes": 7302
+    },
+    {
+      "file": "docs/personal-c01-c12-evidence/preservation-before.json",
+      "sha256": "d4e27bcbdbe7099eb78da3525787e8b590135804162cd4d7f87e6274ed9d8a02",
+      "bytes": 4293
+    },
+    {
+      "file": "docs/personal-c01-c12-evidence/preserved.json",
+      "sha256": "e43c34dabc64f72605887cb18f8fac9ea1b62fea6159fb498395e524b9a75bae",
+      "bytes": 10036
+    },
+    {
+      "file": "docs/personal-c01-c12-evidence/service-bindings.json",
+      "sha256": "f5b55a8108c595afbbc4c0e2656ec5a1af3fca6fb47bf3424bb8afcaa6801bc9",
+      "bytes": 34634
+    },
+    {
+      "file": "docs/personal-c01-c12-evidence/unit-reconciled.json",
+      "sha256": "d7c5a04251a77cb29a86426cdaee73ef0f7f446f93be70fce4244f45529367a5",
+      "bytes": 527993
+    },
+    {
+      "file": "docs/personal-c01-c12-evidence/verification-manifest.json",
+      "sha256": "7740e6bd4fa73451b0dd2206bd4f60762e7c9dfcf56c34639de7d61c73d3aaf4",
+      "bytes": 14331
+    },
+    {
+      "file": "docs/personal-c01-c12-evidence/viewports.json",
+      "sha256": "096abfc3c7eefe5d75abac90658a3ab83783d32af570ce49fd1d452ecd8ada64",
+      "bytes": 17886
+    },
+    {
+      "file": "docs/personal-c01-c12-live-recheck-plan.md",
+      "sha256": "a534b13c404028b527ebe70b228043be91a1fd91980c7b0b677f73e649ca2866",
+      "bytes": 4552
+    },
+    {
+      "file": "docs/personal-c01-c12-local-acceptance.md",
+      "sha256": "fd4fcc30fc0cfc00aca8bfb451ecafe09f127c16926783dfd6d015370c3da281",
+      "bytes": 4634
+    },
+    {
+      "file": "docs/personal-c01-c12-operation-matrix.md",
+      "sha256": "0e008b3a65c935bddbe9fdd35ad755ce82205457111aa24775345860226bfd7f",
+      "bytes": 171654
+    },
+    {
+      "file": "docs/personal-c01-c12-remaining-boundaries.md",
+      "sha256": "3ee22960046987fbf94a17c8257b9fc795c94c14f869cd55d309d74f77c65954",
+      "bytes": 3060
+    },
+    {
+      "file": "docs/personal-c01-c12-ui-delta.md",
+      "sha256": "73d2e759e0a405f54f317f9653d105bd7803df9ccfded951754de4c2b3fcdde3",
+      "bytes": 7228
+    },
+    {
+      "file": "docs/personal-unified-aggregation-ui-inventory.md",
+      "sha256": "94b6fd5a54d4fa3cd2f634129a47770804548db51b8270b41b78972d22d0a42e",
+      "bytes": 6108
+    },
+    {
+      "file": "frontend-handoff/openapi.json",
+      "sha256": "c2e7cd8904fe7e2604c7d46b986e9349af20ab20fe29cfbc6863db62c46d1bba",
+      "bytes": 20355122
+    },
+    {
+      "file": "src/api/generated/openapi-p6-messaging.d.ts",
+      "sha256": "8c75b8f30b71619bde00674befd30b76f618f5ad584de7c9257b3f46aae388d9",
+      "bytes": 786471
+    },
+    {
+      "file": "src/api/generated/openapi-p6-personal.d.ts",
+      "sha256": "91ad07b4a672d4b9d61ee2d8033d30d09dee9bec9e062a8e80809fa987c109ef",
+      "bytes": 296191
+    },
+    {
+      "file": "src/api/generated/openapi-p6-projects.d.ts",
+      "sha256": "66494e1c4ecf0e07a7812cdb78874b047c98c2cd87386a2399973e4c192e4d92",
+      "bytes": 1158891
+    },
+    {
+      "file": "src/api/generated/openapi-p6-social.d.ts",
+      "sha256": "5383979cf6019711c9625897f714c1ea59ec37945e2313e2439f548cd35cd1a4",
+      "bytes": 857727
+    },
+    {
+      "file": "src/api/generated/openapi-p6-teams.d.ts",
+      "sha256": "205f3ae5481ab20bca74cc602b9327e6e1fd82abfb386afa1c70fc995ec0ddc5",
+      "bytes": 1083543
+    },
+    {
+      "file": "src/api/generated/openapi.d.ts",
+      "sha256": "5262bcfef56618512b62b5794431168aeedb8f26f4401d8b4847be2491c5b318",
+      "bytes": 8797251
+    },
+    {
+      "file": "src/components/shell/notifications-popover.tsx",
+      "sha256": "4ccc77c26529b0634e0d6683f7d85409b5ae7eb8985e2a95ed09d88cfa2e95fe",
+      "bytes": 19073
+    },
+    {
+      "file": "src/data/api/api-inbox-repository.ts",
+      "sha256": "b8d3bd38ce8e3989bcee76980c6c04e5312953041932845d8f4db70d67b2d8df",
+      "bytes": 8198
+    },
+    {
+      "file": "src/data/api/api-personal-gap-services.ts",
+      "sha256": "35c4e251dc15cdff0ec96432a71db2f41e7048f07a300c469cf20e3e70f5fe04",
+      "bytes": 51540
+    },
+    {
+      "file": "src/data/api/api-tasks-repository.test.ts",
+      "sha256": "23f77435556135e910b7772bb77cef53c0242b487f7f4493aeb5adb244658553",
+      "bytes": 23561
+    },
+    {
+      "file": "src/data/api/api-tasks-repository.ts",
+      "sha256": "696961be17027d692aeeab6071a67549ed945a2c3254f61693405a65e11c59c4",
+      "bytes": 48610
+    },
+    {
+      "file": "src/data/domain.ts",
+      "sha256": "29f10aa5e35459c9d1f8c543d63b9f036da7c91d1ddbed320c14b8f50fbaecc2",
+      "bytes": 25119
+    },
+    {
+      "file": "src/data/queries.ts",
+      "sha256": "9ab73103cdf8d7ddf061522b2110ba5147bc65c3399d9feb751f2a7ce756a396",
+      "bytes": 34118
+    },
+    {
+      "file": "src/data/social-queries.ts",
+      "sha256": "2cf335d9379c8c45b43bbaab59a23eb49ede8c8272199105601fb006b09852af",
+      "bytes": 10162
+    },
+    {
+      "file": "src/features/auth/account-provider.tsx",
+      "sha256": "bb2fae625c1d624d5ab3ffb5eee341e0d7bac738e90f7bf756126fb967e52cdc",
+      "bytes": 7343
+    },
+    {
+      "file": "src/features/auth/auth-gate.test.tsx",
+      "sha256": "eb355b765f1dbe0ce804797d9d63d42aa659a58753acdd1662e75097bb6e7ed8",
+      "bytes": 10457
+    },
+    {
+      "file": "src/features/calendar/agenda-view.tsx",
+      "sha256": "f1bce55d6b32cd5d00d6f68b788ba5b3b81f35313de9b99ee5068370e4b85de0",
+      "bytes": 6250
+    },
+    {
+      "file": "src/features/calendar/calendar-aggregation.test.tsx",
+      "sha256": "daf4b72a65fc14759f7c1916122862535ab3cce2ec317de70ef5c452a91c0ebd",
+      "bytes": 3360
+    },
+    {
+      "file": "src/features/calendar/calendar-records.tsx",
+      "sha256": "fefaf26e80231130c481c4a5317392727951100a03d477ec68185b7032217543",
+      "bytes": 11373
+    },
+    {
+      "file": "src/features/calendar/calendar-screen.tsx",
+      "sha256": "c842afe972bd43538894af5f8e29d16399c7157841b6f72d5c6e6dac460d9ef4",
+      "bytes": 7910
+    },
+    {
+      "file": "src/features/calendar/calendar-toolbar.tsx",
+      "sha256": "25248c8d2b1c030eac013d30cc2850214156186c13f4fb24e4dcaeb3cebaa579",
+      "bytes": 5420
+    },
+    {
+      "file": "src/features/calendar/selected-event-panel.tsx",
+      "sha256": "0c06c09960a2fcf71980bc8836c3c11a6c014f617bc5fcccd5d5bf3dc4649931",
+      "bytes": 7239
+    },
+    {
+      "file": "src/features/calendar/use-calendar-data.ts",
+      "sha256": "07077823eaa4ab072cf86d6c6b7ba7bed191eb5787ff2e8119bd687cd7b99b28",
+      "bytes": 4170
+    },
+    {
+      "file": "src/features/goals/goals-screen.tsx",
+      "sha256": "020b7361132d85a1d89915ffe80066b09e9af3c0d86f2266652e986feac3e0bf",
+      "bytes": 7409
+    },
+    {
+      "file": "src/features/inbox/capture-convert-dialog.tsx",
+      "sha256": "972516e2fae7522dae6d6d48c9335c8828c65abf1ffc7cd07bdb1f884f5960d9",
+      "bytes": 11129
+    },
+    {
+      "file": "src/features/inbox/voice-attachment.tsx",
+      "sha256": "8bbd91d14a1c6c54712f6f2bce370bfae0592ca915189fbb04f5db22dd9333e6",
+      "bytes": 3851
+    },
+    {
+      "file": "src/features/inbox/voice-cleanup-status.tsx",
+      "sha256": "7631b945df005787e36dbbe0006d23b6d216bb4928d0ac6ed1436809c76c1a39",
+      "bytes": 2319
+    },
+    {
+      "file": "src/features/my-day/domain/day-blocks.ts",
+      "sha256": "024e7d440687e7d451cb4fdafa1c8e2e1488e1a14eefde7767e119df832509bf",
+      "bytes": 3822
+    },
+    {
+      "file": "src/features/my-day/drag.ts",
+      "sha256": "f2c692c8a9e6a2d833e48f3164f4ad6e7be5427af81ff6bcf34fe54266db891b",
+      "bytes": 5633
+    },
+    {
+      "file": "src/features/my-day/my-day-screen.tsx",
+      "sha256": "329786f810b4350461cf7adf101ee4c934b4bccb4365c27311182078665e627f",
+      "bytes": 4392
+    },
+    {
+      "file": "src/features/my-day/timeline/time-block.tsx",
+      "sha256": "764be7290578da2c5980b65989560594a204816d7e5ba6fa3a753eefb0d97f84",
+      "bytes": 15844
+    },
+    {
+      "file": "src/features/personal-runtime/evidence-panel.tsx",
+      "sha256": "196c3dd0bd9923fb4123b464f542deb723acf61cb7083356b038ce0a173525e1",
+      "bytes": 4574
+    },
+    {
+      "file": "src/features/personal-runtime/runtime-ui.tsx",
+      "sha256": "55adce433dd84a9c9bf3479e081633b13466a0eabf0b3154ffa9debc1ce69c81",
+      "bytes": 3108
+    },
+    {
+      "file": "src/features/personal-runtime/workflows.test.tsx",
+      "sha256": "a0e2d8228117b034a3f262d4dd801ffd40d7e25a1dd1cac4781a722c70a43cc3",
+      "bytes": 9373
+    },
+    {
+      "file": "src/features/personal-services/communications-panel.tsx",
+      "sha256": "98559021ee2c860164a5b1495633d930193c41e654e0f7a72e78590889b7036d",
+      "bytes": 4749
+    },
+    {
+      "file": "src/features/personal-services/runtime-settings.tsx",
+      "sha256": "bdade63c5492011d4437d756585f38b5e87ccdcbbff8d823dd50f629d4408a4a",
+      "bytes": 4186
+    },
+    {
+      "file": "src/features/personal-services/task-files-panel.tsx",
+      "sha256": "22b5d4c503f02e938ecc36c00816fce2101bc19ea30ae3d86c9ecf85edf5ecf2",
+      "bytes": 6274
+    },
+    {
+      "file": "src/features/personal-work/aggregate-model.test.ts",
+      "sha256": "6d9e5a8aa98c6a24fbc675e08b2f5a5a7226fe51b8a7d742f07cd8532efb3aa1",
+      "bytes": 3801
+    },
+    {
+      "file": "src/features/personal-work/aggregate-model.ts",
+      "sha256": "247b688d3e4c85fd9bec0818ca1d6c369ea02be43283ea6f6b0c6413f28f87e6",
+      "bytes": 5465
+    },
+    {
+      "file": "src/features/personal-work/aggregate-queries.ts",
+      "sha256": "47de035f759f06b27ff441fd165897b93b1dc564a218614651829b47ffd86f50",
+      "bytes": 2696
+    },
+    {
+      "file": "src/features/personal-work/c01-c12-workflows.test.tsx",
+      "sha256": "7b27b6565e081b8dea098b3b91cb8d4956092f9ddb6e36aec616389fa1f0e75c",
+      "bytes": 14782
+    },
+    {
+      "file": "src/features/personal-work/my-day-commitments.tsx",
+      "sha256": "cf8078aac5e64fb106f98c80ca2831f758706ef5cfa8360a7e6b440e952b4d42",
+      "bytes": 2480
+    },
+    {
+      "file": "src/features/personal-work/source-action.tsx",
+      "sha256": "ad3e8cd4529ddd664f6a1ed9840a2cfb480003a619c55a2a3f08d22cafc5e1c3",
+      "bytes": 1677
+    },
+    {
+      "file": "src/features/personal-work/unified-work.tsx",
+      "sha256": "2baee10f8b0be6a5f3edc6d10a0cf5782b58725dc175fee9ed82f44ed110a264",
+      "bytes": 9839
+    },
+    {
+      "file": "src/features/personal-work/work-screen.tsx",
+      "sha256": "396b48e56fc902521bbac158f81f0dfb3548d94bd2580707ac0ae99b5f496219",
+      "bytes": 6307
+    },
+    {
+      "file": "src/features/personal/configuration-ui.test.tsx",
+      "sha256": "336b3649ffbbf81f963642139df7b5ccb98567699d02b6c600f0009bc3b26251",
+      "bytes": 2448
+    },
+    {
+      "file": "src/features/personal/effective-configuration.ts",
+      "sha256": "a3913aefc036a5ba2dd0351d96cfdd5bb824f50fd43ce96149acb3063f2cec22",
+      "bytes": 1583
+    },
+    {
+      "file": "src/features/personal/integration-copy.ts",
+      "sha256": "cacd96fc0dbf33460fe7fdbcfb6e8a00e970533ad981eb48ddad7dd5357c43bf",
+      "bytes": 569
+    },
+    {
+      "file": "src/features/personal/platform-notice.tsx",
+      "sha256": "c1480bd326125e7054e79732c2b4b3456875eb4ea89d2b2256ffd67a72fc1781",
+      "bytes": 2071
+    },
+    {
+      "file": "src/features/personal/task-module-boundary.tsx",
+      "sha256": "e09daa2193dc1836355391474629547dec67af39e7e53c284ec5af3bfdc88764",
+      "bytes": 1003
+    },
+    {
+      "file": "src/features/personal/use-effective-configuration.ts",
+      "sha256": "ca937fd2b44115abd15135c749f73d3483cd2382a73ffe17c7c5963cb653e2ee",
+      "bytes": 1007
+    },
+    {
+      "file": "src/features/preferences/use-preferences.tsx",
+      "sha256": "eafb1caf0c447458c021a5dceeba639576d350292a1576f2ba9be0a37b1f863d",
+      "bytes": 4472
+    },
+    {
+      "file": "src/features/sheets/voice-recorder.tsx",
+      "sha256": "22a9c3417d428760f56f3ca138611e01965ccd13029bf5edbabdc0ce833107c2",
+      "bytes": 6530
+    },
+    {
+      "file": "src/features/support/catalog-choice.tsx",
+      "sha256": "fd6235883eaee30bc59680293b00bde88c2a90eeae9d85132d3bf128df8d529d",
+      "bytes": 3588
+    },
+    {
+      "file": "src/features/support/moderation-reports.tsx",
+      "sha256": "8789704226b74dcf4f75dc295939b628e2d0eb34e6d9e6a77bafecbc1b788525",
+      "bytes": 6775
+    },
+    {
+      "file": "src/features/support/support-screen.tsx",
+      "sha256": "64cc69e6c998a13c2bad818b237902b1efea8d6c1af37d69462468d2d3f826b8",
+      "bytes": 11737
+    },
+    {
+      "file": "src/features/tasks/create/create-draft.ts",
+      "sha256": "0c9c3c2c6ec22433de6566131f76d92213b0f331ff5afcfad8aa9cb996c36411",
+      "bytes": 4440
+    },
+    {
+      "file": "src/features/tasks/create/quick-add.tsx",
+      "sha256": "9f346d3df4092b76a8c47ed502f82ca71bbf1a51afefaa9deeb91bdecae65d3c",
+      "bytes": 11011
+    },
+    {
+      "file": "src/features/tasks/create/task-create-screen.tsx",
+      "sha256": "ebeb32afb6a2b389030760ecdc3b58667f520e9bed81eaf7d1c9f3653572980a",
+      "bytes": 33046
+    },
+    {
+      "file": "src/features/tasks/detail/child-tasks-panel.tsx",
+      "sha256": "4e9f510e3a2b62f80bcb4496dca41abadf2ee856042fc41e13be34814209e8ed",
+      "bytes": 5078
+    },
+    {
+      "file": "src/features/tasks/detail/task-detail-view.tsx",
+      "sha256": "50f0f7a0a0ba848af8edb1b56b0e1005c7042063377c372084055a8c2e7f7336",
+      "bytes": 26896
+    },
+    {
+      "file": "src/features/tasks/label-badges.tsx",
+      "sha256": "56c07dae73849f2924b0c4485d94d90abd09fb4e97c0e483739441cbc5233636",
+      "bytes": 2217
+    },
+    {
+      "file": "src/features/tasks/labels-panel.tsx",
+      "sha256": "08a2d027228a521fc0edb88b1135e749b1753d78477ca11fd6b7d626c49b1a28",
+      "bytes": 5395
+    },
+    {
+      "file": "src/features/tasks/list/add-task-row.tsx",
+      "sha256": "aa349664ee85e37f113b466866229701864043d1b76fcacf59d6e5c106918ab3",
+      "bytes": 3753
+    },
+    {
+      "file": "src/features/tasks/list/task-row.tsx",
+      "sha256": "2e6d2286a07c42f1e0dc0b092191df100a72f1a07ecfb36e85d88f044d89e1ef",
+      "bytes": 12958
+    },
+    {
+      "file": "src/features/tasks/recurrence-panel.tsx",
+      "sha256": "e9134680eabf336aebab03598a1a96785b14f83243f1465f536849f271b9bac6",
+      "bytes": 8434
+    },
+    {
+      "file": "src/features/tasks/toolbar/filters-panel.tsx",
+      "sha256": "66fbe195985c5378e10a064955c58bdf2ec5853bde6899ba5482890d2e261922",
+      "bytes": 4635
+    },
+    {
+      "file": "src/features/tasks/toolbar/tasks-toolbar.tsx",
+      "sha256": "44c820228783fe694b4b22204833853a63d1511f3b99b31e93d95acd62c30493",
+      "bytes": 13061
+    },
+    {
+      "file": "src/messages/en/personal.json",
+      "sha256": "c56238cc1ac2a1e0615475fd58c13a3c031e374abeff24f0dc8a606011a776c4",
+      "bytes": 40258
+    },
+    {
+      "file": "src/messages/fa/personal.json",
+      "sha256": "1043bc15cfc8936aa2e5fb17d5b4a68c686a7889c69ae15b2c0e8e59c6ebff86",
+      "bytes": 54373
+    },
+    {
+      "file": "src/test/c01-fixtures.ts",
+      "sha256": "e63143445efa07e0799d86a158a122c5ac7b480e9010e21c2cdf15b64226b08b",
+      "bytes": 1324
+    },
+    {
+      "file": "tooling/personal-c01-c12/fixture.config.mts",
+      "sha256": "db9a699697817f952b6846d802ea1abb677d21af462827a262333597b0a6a884",
+      "bytes": 410
+    },
+    {
+      "file": "tooling/personal-c01-c12/gates.mjs",
+      "sha256": "4579e5fe7c2df56f942f8f9998782bf70e2da916ef9e465340b03255f2a73b53",
+      "bytes": 2219
+    },
+    {
+      "file": "tooling/personal-c01-c12/inventory.mjs",
+      "sha256": "e2a7472e198ce24823aa2646e7d9caf43d3c39fc374c7819ac5c2eb57710d960",
+      "bytes": 6286
+    },
+    {
+      "file": "tooling/personal-c01-c12/messages.mjs",
+      "sha256": "3374e0e86fc3043fd770bb4f1d087f7cd2db30918475abb4573dc6bc10748940",
+      "bytes": 15509
+    },
+    {
+      "file": "tooling/personal-c01-c12/render-fixtures.test.tsx",
+      "sha256": "cefad7226e8c59e67cb250a9cd61d79baa0bd14ebe9071b9fa381e48b48f75c1",
+      "bytes": 5599
+    },
+    {
+      "file": "tooling/personal-c01-c12/report.mjs",
+      "sha256": "8be7f3f588cb73db1ba8aa23760789d12d31230c28213c89d944536d51112440",
+      "bytes": 21611
+    },
+    {
+      "file": "tooling/personal-c01-c12/static-viewports.mjs",
+      "sha256": "aba9da10ce0df24466fe57f0877125f2ed991dc363c1ad909ef4491025ec6787",
+      "bytes": 2775
+    },
+    {
+      "file": "tooling/personal-c01-c12/subsets.mjs",
+      "sha256": "dd9b510c60291fcfade6e04a6147ec94f79a8657f997d4c6c405a62b70a0c9d2",
+      "bytes": 881
+    },
+    {
+      "file": "tooling/personal-c01-c12/sync-contract.mjs",
+      "sha256": "e31a8589b71f1f6eaa22997c4a7b3c2056851eb5a2b41669eec1ae2f2c312842",
+      "bytes": 2764
+    },
+    {
+      "file": "tooling/personal-gap/generate-services.mjs",
+      "sha256": "1b2fc98bdf3c322e514d29acddb3c265d59b7de5a17270e302ca09bf42855185",
+      "bytes": 4233
+    }
+  ],
+  "self": "This manifest is additionally included; self-hash intentionally omitted.",
+  "publicationOnlyNormalization": {
+    "file": "src/test/c01-fixtures.ts",
+    "change": "Removed extra trailing blank line detected by staged diff check; no executable change; acceptance evidence reused."
+  }
+}

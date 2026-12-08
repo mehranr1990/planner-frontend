@@ -229,6 +229,8 @@ export function createApiPersonalGapServices(client: ApiClient) {
       updateById: async (init: RequestInitFor<"/api/v1/capture/{id}", "patch">) => (await client.request("patch", "/api/v1/capture/{id}", init)).data,
       createByIdTriage: async (init: RequestInitFor<"/api/v1/capture/{id}/triage", "post">) => (await client.request("post", "/api/v1/capture/{id}/triage", init)).data,
       createParse: async (init: RequestInitFor<"/api/v1/capture/parse", "post">) => (await client.request("post", "/api/v1/capture/parse", init)).data,
+      getByIdVoiceCleanup: async (init: RequestInitFor<"/api/v1/capture/{id}/voice-cleanup", "get">) => (await client.request("get", "/api/v1/capture/{id}/voice-cleanup", init)).data,
+      createByIdVoiceCleanupByOperationIdRetry: async (init: RequestInitFor<"/api/v1/capture/{id}/voice-cleanup/{operationId}/retry", "post">) => (await client.request("post", "/api/v1/capture/{id}/voice-cleanup/{operationId}/retry", init)).data,
     },
     search: {
       personal: async (init: RequestInitFor<"/api/v1/search/personal", "get">) => (await client.request("get", "/api/v1/search/personal", init)).data,
@@ -298,6 +300,10 @@ export function createApiPersonalGapServices(client: ApiClient) {
     retention: {
       getAll: async (init: RequestInitFor<"/api/v1/retention-policies", "get">) => (await client.request("get", "/api/v1/retention-policies", init)).data,
     },
+    personalRetention: {
+      getAll: async (init: RequestInitFor<"/api/v1/spaces/{spaceId}/retention", "get">) => (await client.request("get", "/api/v1/spaces/{spaceId}/retention", init)).data,
+      set: async (init: RequestInitFor<"/api/v1/spaces/{spaceId}/retention", "put">) => (await client.request("put", "/api/v1/spaces/{spaceId}/retention", init)).data,
+    },
     brainDump: {
       getPages: async (init: RequestInitFor<"/api/v1/brain-dump/pages", "get">) => (await client.request("get", "/api/v1/brain-dump/pages", init)).data,
       getPagesByPeriod: async (init: RequestInitFor<"/api/v1/brain-dump/pages/{period}", "get">) => (await client.request("get", "/api/v1/brain-dump/pages/{period}", init)).data,
@@ -316,20 +322,18 @@ export function createApiPersonalGapServices(client: ApiClient) {
       getGoals: async (init: RequestInitFor<"/api/v1/me/work/goals", "get">) => (await client.request("get", "/api/v1/me/work/goals", init)).data,
       getNotifications: async (init: RequestInitFor<"/api/v1/me/work/notifications", "get">) => (await client.request("get", "/api/v1/me/work/notifications", init)).data,
       createNotificationsByIdRead: async (init: RequestInitFor<"/api/v1/me/work/notifications/{id}/read", "post">) => (await client.request("post", "/api/v1/me/work/notifications/{id}/read", init)).data,
+      getAggregate: async (init: RequestInitFor<"/api/v1/me/work/aggregate", "get">) => (await client.request("get", "/api/v1/me/work/aggregate", init)).data,
+      getWorkload: async (init: RequestInitFor<"/api/v1/me/work/workload", "get">) => (await client.request("get", "/api/v1/me/work/workload", init)).data,
     },
     sharedCalendar: {
       getOverlays: async (init: RequestInitFor<"/api/v1/me/calendar/overlays", "get">) => (await client.request("get", "/api/v1/me/calendar/overlays", init)).data,
       getTimeBlocksByBlockIdSharedTask: async (init: RequestInitFor<"/api/v1/me/calendar/time-blocks/{blockId}/shared-task", "get">) => (await client.request("get", "/api/v1/me/calendar/time-blocks/{blockId}/shared-task", init)).data,
       setTimeBlocksByBlockIdSharedTask: async (init: RequestInitFor<"/api/v1/me/calendar/time-blocks/{blockId}/shared-task", "put">) => (await client.request("put", "/api/v1/me/calendar/time-blocks/{blockId}/shared-task", init)).data,
       removeTimeBlocksByBlockIdSharedTask: async (init: RequestInitFor<"/api/v1/me/calendar/time-blocks/{blockId}/shared-task", "delete">) => (await client.request("delete", "/api/v1/me/calendar/time-blocks/{blockId}/shared-task", init)).data,
-    },
-    communications: {
-      getPreferences: async (init: RequestInitFor<"/api/v1/communications/preferences", "get">) => (await client.request("get", "/api/v1/communications/preferences", init)).data,
-      updatePreferences: async (init: RequestInitFor<"/api/v1/communications/preferences", "patch">) => (await client.request("patch", "/api/v1/communications/preferences", init)).data,
-      getInbox: async (init: RequestInitFor<"/api/v1/communications/inbox", "get">) => (await client.request("get", "/api/v1/communications/inbox", init)).data,
-      createInboxByIdRead: async (init: RequestInitFor<"/api/v1/communications/inbox/{id}/read", "post">) => (await client.request("post", "/api/v1/communications/inbox/{id}/read", init)).data,
+      getAggregate: async (init: RequestInitFor<"/api/v1/me/calendar/aggregate", "get">) => (await client.request("get", "/api/v1/me/calendar/aggregate", init)).data,
     },
     support: {
+      getCategories: async (init: RequestInitFor<"/api/v1/support/categories", "get">) => (await client.request("get", "/api/v1/support/categories", init)).data,
       getQueues: async (init: RequestInitFor<"/api/v1/support/queues", "get">) => (await client.request("get", "/api/v1/support/queues", init)).data,
       getTickets: async (init: RequestInitFor<"/api/v1/support/tickets", "get">) => (await client.request("get", "/api/v1/support/tickets", init)).data,
       createTickets: async (init: RequestInitFor<"/api/v1/support/tickets", "post">) => (await client.request("post", "/api/v1/support/tickets", init)).data,
@@ -344,12 +348,19 @@ export function createApiPersonalGapServices(client: ApiClient) {
       createNoticesByIdRead: async (init: RequestInitFor<"/api/v1/support/notices/{id}/read", "post">) => (await client.request("post", "/api/v1/support/notices/{id}/read", init)).data,
     },
     moderation: {
+      getReasons: async (init: RequestInitFor<"/api/v1/moderation/reasons", "get">) => (await client.request("get", "/api/v1/moderation/reasons", init)).data,
       getReports: async (init: RequestInitFor<"/api/v1/moderation/reports", "get">) => (await client.request("get", "/api/v1/moderation/reports", init)).data,
       createReports: async (init: RequestInitFor<"/api/v1/moderation/reports", "post">) => (await client.request("post", "/api/v1/moderation/reports", init)).data,
       getReportsById: async (init: RequestInitFor<"/api/v1/moderation/reports/{id}", "get">) => (await client.request("get", "/api/v1/moderation/reports/{id}", init)).data,
       createReportsByIdAppeal: async (init: RequestInitFor<"/api/v1/moderation/reports/{id}/appeal", "post">) => (await client.request("post", "/api/v1/moderation/reports/{id}/appeal", init)).data,
       getReportsByIdEvidence: async (init: RequestInitFor<"/api/v1/moderation/reports/{id}/evidence", "get">) => (await client.request("get", "/api/v1/moderation/reports/{id}/evidence", init)).data,
       createReportsByIdEvidence: async (init: RequestInitFor<"/api/v1/moderation/reports/{id}/evidence", "post">) => (await client.request("post", "/api/v1/moderation/reports/{id}/evidence", init)).data,
+    },
+    communications: {
+      getPreferences: async (init: RequestInitFor<"/api/v1/communications/preferences", "get">) => (await client.request("get", "/api/v1/communications/preferences", init)).data,
+      updatePreferences: async (init: RequestInitFor<"/api/v1/communications/preferences", "patch">) => (await client.request("patch", "/api/v1/communications/preferences", init)).data,
+      getInbox: async (init: RequestInitFor<"/api/v1/communications/inbox", "get">) => (await client.request("get", "/api/v1/communications/inbox", init)).data,
+      createInboxByIdRead: async (init: RequestInitFor<"/api/v1/communications/inbox/{id}/read", "post">) => (await client.request("post", "/api/v1/communications/inbox/{id}/read", init)).data,
     },
     platform: {
       getConfiguration: async (init: RequestInitFor<"/api/v1/platform/configuration", "get">) => (await client.request("get", "/api/v1/platform/configuration", init)).data,

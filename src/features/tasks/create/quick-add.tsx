@@ -1,4 +1,6 @@
 "use client";
+import { useEffectiveConfiguration } from "@/features/personal/use-effective-configuration";
+import { TaskAvailabilityNotice } from "@/features/personal/task-module-boundary";
 
 import { Plus } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
@@ -57,6 +59,7 @@ export function QuickAdd({ onClose, initialText = "" }: { onClose(): void; /** P
   const router = useRouter();
   const pathname = usePathname();
   const settings = usePlannerSettings();
+  const config=useEffectiveConfiguration();
   const format = useTasksFormat();
   const { data: areas } = useAreas();
   const create = useCreateTask();
@@ -107,6 +110,7 @@ export function QuickAdd({ onClose, initialText = "" }: { onClose(): void; /** P
   };
 
   const saveTask = () => {
+    if(!config.tasksEnabled)return;
     const title = parsed.title.trim();
     if (!title) {
       setError(true);
@@ -118,7 +122,7 @@ export function QuickAdd({ onClose, initialText = "" }: { onClose(): void; /** P
       title,
       date,
       time: parsed.time ?? null,
-      priority: parsed.priority ?? null,
+      ...(parsed.priority ? { priority: parsed.priority } : {}),
       durationMinutes: parsed.durationMinutes ?? settings.planning.defaultDurationMinutes,
       ...(support.energy ? { energy: settings.planning.defaultEnergy } : {}),
       ...(support.area ? { area: parsed.area ?? null } : {}),
@@ -203,6 +207,7 @@ export function QuickAdd({ onClose, initialText = "" }: { onClose(): void; /** P
         </p>
       )}
 
+      {current.id === "task"?<TaskAvailabilityNotice/>:null}
       {current.id === "task" && (
         <ParsedChips parsed={parsed} today={today} fallback={value.trim() ? t("todayUnscheduled") : undefined} />
       )}
@@ -212,7 +217,7 @@ export function QuickAdd({ onClose, initialText = "" }: { onClose(): void; /** P
         label={t("typeLabel")}
         value={current.id}
         onValueChange={setType}
-        options={types.map(({ id }) => ({ value: id, label: t(`types.${id}`) }))}
+        options={types.map(({ id }) => ({ value: id, label: t(`types.${id}`),disabled:id==="task"&&!config.tasksEnabled }))}
       />
       {current.id !== "task" && <p className="text-sm text-fg-secondary">{t(`later.${current.id}`)}</p>}
 
@@ -221,11 +226,11 @@ export function QuickAdd({ onClose, initialText = "" }: { onClose(): void; /** P
           <Kbd>↵</Kbd> {t("hint")}
         </p>
         {current.id === "task" && (
-          <Button variant="outline" onClick={details}>
+          <Button disabled={!config.tasksEnabled} variant="outline" onClick={details}>
             {t("details")}
           </Button>
         )}
-        <Button onClick={save} loading={create.isPending||capture.isPending}>
+        <Button disabled={current.id==="task"&&!config.tasksEnabled} onClick={save} loading={create.isPending||capture.isPending}>
           {current.id === "task" ? t("save") : t(`open.${current.id}`)}
         </Button>
       </div>

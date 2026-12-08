@@ -145,7 +145,7 @@ export function TimeBlock({
     if (block.taskId) router.push(taskDetailHref(block.taskId));
   };
   const reschedule = (anchor: HTMLElement | null) => {
-    if (!block.done) openReschedule({ kind: "block", id: block.id }, anchor);
+    if (!block.done && !block.readOnly) openReschedule({ kind: "block", id: block.id }, anchor);
   };
 
   const range = format.clockRange(span.startMinutes, span.endMinutes);

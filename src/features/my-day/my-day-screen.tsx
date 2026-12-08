@@ -1,4 +1,5 @@
 "use client";
+import { MyDayCommitments } from "@/features/personal-work/my-day-commitments";
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -93,6 +94,7 @@ function MyDayLayout({ className }: { className?: string }) {
             <UnscheduledCard />
           </div>
         </div>
+        <MyDayCommitments/>
       </div>
       <RescheduleHost />
     </MyDayDndProvider>

@@ -30,7 +30,7 @@ function accountRoutes(overrides: Record<string, Handler> = {}): Record<string, 
 
 function Probe() {
   const { calendar } = usePreferences();
-  const { update } = usePreferenceActions();
+  const { update,setLocale } = usePreferenceActions();
   const queryClient = useQueryClient();
   const signOut = useSignOut();
   return (
@@ -38,6 +38,7 @@ function Probe() {
       <p>private content</p>
       <p data-testid="calendar">{calendar}</p>
       <button onClick={() => update({ calendar: "jalali" })}>use jalali</button>
+      <button onClick={() => setLocale("en")}>choose English explicitly</button>
       <button onClick={() => void queryClient.invalidateQueries({ queryKey: sessionQueryKey })}>revalidate</button>
       <button onClick={() => signOut().catch(() => undefined)}>sign out</button>
     </div>
@@ -100,7 +101,7 @@ describe("AuthGate — live mode", () => {
     await waitFor(() => expect(screen.getByTestId("calendar")).toHaveTextContent("jalali"));
   });
 
-  it("writes a local change with If-Match and, on 409, refetches and re-applies only that change", async () => {
+  it("requires a new explicit action after a settings conflict and keeps the exact current revision", async () => {
     let patches = 0;
     let settingsReads = 0;
     const api = mockApi(
@@ -114,6 +115,10 @@ describe("AuthGate — live mode", () => {
     await waitFor(() => expect(api.find("GET", "/api/v1/me/settings")).toHaveLength(1));
     // AccountProvider keeps the app behind a spinner until the account zone (settings) is applied.
     await userEvent.click(await screen.findByRole("button", { name: "use jalali" }));
+    await waitFor(() => expect(api.find("GET", "/api/v1/me/settings")).toHaveLength(2));
+    await waitFor(()=>expect(screen.getByTestId("calendar")).toHaveTextContent("gregorian"));
+    expect(api.find("PATCH", "/api/v1/me/settings")).toHaveLength(1);
+    await userEvent.click(screen.getByRole("button", { name: "use jalali" }));
     await waitFor(() => expect(api.find("PATCH", "/api/v1/me/settings")).toHaveLength(2));
     const [first, second] = api.find("PATCH", "/api/v1/me/settings");
     expect(first!.headers.get("If-Match")).toBe('"s-1"');
@@ -123,6 +128,8 @@ describe("AuthGate — live mode", () => {
     expect(first!.headers.get("Content-Type")).toBe("application/json");
     expect(screen.getByTestId("calendar")).toHaveTextContent("jalali");
   });
+
+  it("marks an explicitly selected current effective language without writing it on load",async()=>{const api=mockApi(accountRoutes({"PATCH /api/v1/me/settings":()=>json({...SETTINGS,locale:"en"},200,{ETag:'"s-2"'})}));renderWithProviders(<AuthGate><Probe/></AuthGate>);await screen.findByText("private content");expect(api.find("PATCH","/api/v1/me/settings")).toHaveLength(0);await userEvent.click(screen.getByRole("button",{name:"choose English explicitly"}));await waitFor(()=>expect(api.find("PATCH","/api/v1/me/settings")).toHaveLength(1));expect(api.find("PATCH","/api/v1/me/settings")[0].body).toEqual({locale:"en"});});
 
   it("leaves with reason=revoked when a revalidation finds the session gone", async () => {
     let active = true;

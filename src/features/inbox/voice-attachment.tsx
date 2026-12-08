@@ -5,12 +5,12 @@ import { useTranslations } from "next-intl";
 import { getApiClient } from "@/api/runtime";
 import { Button } from "@/components/ui/button";
 import { RuntimeError } from "@/features/personal-runtime/runtime-ui";
-import { ApiHttpError } from "@/api/errors";
+import { VoiceCleanupStatus } from "./voice-cleanup-status";
 
 export function VoiceAttachmentHost({captureId,fileId}:{captureId:string;fileId?:string}) {
   const [retained,setRetained]=useState(fileId??null);const[seen,setSeen]=useState(fileId);
   if(fileId!==seen){setSeen(fileId);if(fileId)setRetained(fileId);}
-  return retained?<VoiceAttachment key={retained} captureId={captureId} fileId={retained} onRemoved={()=>setRetained(null)}/>:null;
+  return <>{retained?<VoiceAttachment key={retained} captureId={captureId} fileId={retained} onRemoved={()=>setRetained(null)}/>:null}<VoiceCleanupStatus captureId={captureId}/></>;
 }
 
 export function VoiceAttachment({ captureId, fileId, onRemoved }: { captureId: string; fileId: string; onRemoved?():void }) {
@@ -33,7 +33,7 @@ export function VoiceAttachment({ captureId, fileId, onRemoved }: { captureId: s
     if(capture.voiceFileId!==fileId && !(attemptedDetach.current && capture.voiceFileId===null))throw new Error("Capture attachment changed");
     if(capture.voiceFileId===fileId){attemptedDetach.current=true;await api.request("patch","/api/v1/capture/{id}",{path:{id:captureId},header:{"If-Match":`"${capture.revision}"`},body:{voiceFileId:null}});}
     setDetached(true);
-    try { await api.request("delete","/api/v1/files/voice/{id}",{path:{id:fileId}}); } catch(error){if(!(error instanceof ApiHttpError && error.status===404))throw error;}
-  },onSuccess:async()=>{await client.invalidateQueries({queryKey:["inbox"]});onRemoved?.();},retry:false});
+    // The detach transaction creates the durable cleanup intent; the worker owns physical deletion.
+  },onSuccess:async()=>{await Promise.all([client.invalidateQueries({queryKey:["inbox"]}),client.invalidateQueries({queryKey:["voice-cleanup"]})]);onRemoved?.();},onError:()=>{void client.invalidateQueries({queryKey:["voice-cleanup"]});void client.invalidateQueries({queryKey:["inbox"]});},retry:false});
   return <section aria-label={t("voicePlayback")} className="flex flex-col gap-2 rounded-xl bg-surface p-3"><div className="flex flex-wrap gap-2"><Button variant="secondary" disabled={detached||load.isPending||remove.isPending} onClick={()=>load.mutate()}>{t("voicePlayback")}</Button><Button variant="secondary" disabled={load.isPending||remove.isPending} onClick={()=>{if(window.confirm(t("removeVoiceHelp")))remove.mutate();}}>{t("removeRecording")}</Button></div>{src?<><audio controls src={src} aria-label={t("voicePlayback")} /><a className="text-sm underline" href={src} download="voice.wav">{t("downloadRecording")}</a></>:null}{detached&&remove.error?<p role="status">{t("voiceDetachedPartial")}</p>:null}{load.error||remove.error?<RuntimeError error={load.error??remove.error}/>:null}</section>;
 }

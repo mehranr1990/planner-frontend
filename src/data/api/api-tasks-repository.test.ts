@@ -9,9 +9,9 @@ import { createApiTasksRepository, localInstant, localParts } from "./api-tasks-
  */
 type Row = Record<string, unknown> & { id: string; revision: number; deletedAt: string | null; status: string };
 
-function fakeBackend() {
+function fakeBackend(defaultPriority="NONE") {
   const tasks = new Map<string, Row>();
-  const labels = new Map<string, { id: string; name: string; revision: number; createdAt: string; updatedAt: string }>();
+  const labels = new Map<string, { id: string; name: string; revision: number; createdAt: string; updatedAt: string;color?:string|null;archivedAt?:string|null }>();
   const taskLabels = new Map<string, Set<string>>();
   const checklist = new Map<string, { id: string; taskId: string; title: string; completed: boolean; position: number; createdAt: string; updatedAt: string }[]>();
   const calls: { method: string; path: string; headers: Headers; body: unknown }[] = [];
@@ -74,7 +74,7 @@ function fakeBackend() {
     if (parts.length === 1 && method === "POST") {
       const id = `t${++seq}`;
       const row: Row = {
-        id, spaceId: "s", createdByUserId: "u", description: null, status: "OPEN", priority: "NONE", parentTaskId: null,
+        id, spaceId: "s", createdByUserId: "u", description: null, status: "OPEN", priority: defaultPriority, parentTaskId: null,
         plannedStartAt: null, dueAt: null, scheduledDate: null, completedAt: null, createdAt: now, updatedAt: now,
         revision: 1, deletedAt: null, restoreUntil: null, ...body,
       };
@@ -128,7 +128,7 @@ function fakeBackend() {
     }
     return json(row, 200, tag(row));
   };
-  return { fetchImpl, calls, tasks, notes, categories, history, conflictOnce: () => (conflictNext = true), failDuration: () => (failProductivityPatch = true) };
+  return { fetchImpl, calls, tasks, labels, taskLabels, notes, categories, history, conflictOnce: () => (conflictNext = true), failDuration: () => (failProductivityPatch = true) };
 }
 
 function setup() {
@@ -370,4 +370,9 @@ describe("createApiTasksRepository", () => {
     expect((error as { task: { title: string; labels: string[] } }).task).toMatchObject({ title: "A", labels: ["Work"] });
     expect(backend.tasks.size).toBe(1);
   });
+});
+
+describe("C02/C03 authoritative Task creation and retained Labels",()=>{
+ it("omits an implicit priority and preserves explicit NONE and user overrides",async()=>{const backend=fakeBackend("HIGH");const repo=createApiTasksRepository(createApiClient({origin:"http://api.test",fetch:backend.fetchImpl}),{today:()=>"2026-11-03"});expect((await repo.create({title:"Default"})).priority).toBe("high");expect((await repo.create({title:"Explicit none",priority:null})).priority).toBeNull();expect((await repo.create({title:"Explicit low",priority:"low"})).priority).toBe("low");const posts=backend.calls.filter(c=>c.method==="POST"&&c.path==="/api/v1/tasks");expect(posts[0].body).not.toHaveProperty("priority");expect(posts[1].body).toHaveProperty("priority","NONE");expect(posts[2].body).toHaveProperty("priority","LOW");});
+ it("retains archived color associations while refusing a new archived assignment",async()=>{const backend=fakeBackend();const repo=createApiTasksRepository(createApiClient({origin:"http://api.test",fetch:backend.fetchImpl}),{today:()=>"2026-11-03"});const first=await repo.create({title:"Original",labels:["Focus"]});const label=[...backend.labels.values()][0];label.color="#3366ff";label.archivedAt="2026-12-08T00:00:00Z";const rows=await repo.list();expect(rows.find(t=>t.id===first.id)).toMatchObject({labels:["Focus"],labelDetails:[{name:"Focus",color:"#3366ff",archivedAt:label.archivedAt}]});const writes=backend.calls.filter(c=>c.method==="PUT"&&c.path.includes("/labels/")).length;await expect(repo.create({title:"Other",labels:["Focus"]})).rejects.toMatchObject({code:"partial"});expect(backend.calls.filter(c=>c.method==="PUT"&&c.path.includes("/labels/"))).toHaveLength(writes);expect(backend.taskLabels.get(first.id)?.has(label.id)).toBe(true);});
 });

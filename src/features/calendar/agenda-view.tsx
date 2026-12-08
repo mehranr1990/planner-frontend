@@ -101,8 +101,8 @@ function AgendaRow({ block }: { block: DayBlock }) {
   const { selectedBlockId, selectBlock } = useMyDay();
   const markDone = useMarkDone();
   const style = blockStyle({ scope: block.scope, kind: block.kind, done: block.done });
-  const isTask = block.kind === "task" && block.scope === "personal";
-  const meta = [t(`layers.names.${block.scope}`), isTask ? t("agenda.task") : null].filter(Boolean).join(" · ");
+  const isTask = block.kind === "task" && block.scope === "personal" && !block.readOnly;
+  const meta = [block.sourceName??t(`layers.names.${block.scope}`), isTask ? t("agenda.task") : null].filter(Boolean).join(" · ");
 
   return (
     <li className="group relative flex items-center gap-3 rounded-[16px] bg-raised/60 px-3 py-2 hover:bg-raised">

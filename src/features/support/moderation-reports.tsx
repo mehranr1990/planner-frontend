@@ -7,12 +7,12 @@ import { useTranslations } from "next-intl";
 import { useRepositories } from "@/data/provider";
 import { ProductCard } from "@/design-system/surfaces/product-card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { LoadingState } from "@/components/feedback/state-views";
 import { RuntimeError, RuntimeField, useCommandKey } from "@/features/personal-runtime/runtime-ui";
+import { CatalogChoice, type CatalogSelection } from "./catalog-choice";
 import { EvidencePanel } from "@/features/personal-runtime/evidence-panel";
 
 /** Eligible exact resource only. No private attachment is copied into a report. */
@@ -22,9 +22,9 @@ export function ReportAction({kind,id}:{kind:"TASK"|"NOTE"|"MESSAGE";id:string})
   return <><DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost">{t("contentActions")}</Button></DropdownMenuTrigger><DropdownMenuContent><DropdownMenuItem onSelect={()=>setOpen(true)}>{t("reportContent")}</DropdownMenuItem></DropdownMenuContent></DropdownMenu><Dialog open={open} onOpenChange={setOpen}><DialogContent title={t("reportContent")}><ReportComposer key={`${kind}:${id}:${open}`} kind={kind} id={id}/></DialogContent></Dialog></>;
 }
 function ReportComposer({kind,id}:{kind:"TASK"|"NOTE"|"MESSAGE";id:string}){
-  const t=useTranslations("Personal.runtime");const {personalGap:api}=useRepositories();const key=useCommandKey();const client=useQueryClient();const[category,setCategory]=useState("");const[description,setDescription]=useState("");
-  const send=useMutation({mutationFn:()=>{const body={kind,targetId:id,category:category.trim(),description:description.trim()};return api!.moderation.createReports({body,header:{"Idempotency-Key":key(body)}});},onSuccess:()=>client.invalidateQueries({queryKey:["moderation-reports"]}),retry:false});
-  return send.data?<div className="flex flex-col gap-3"><p role="status">{t("reportSubmitted")}</p><Button asChild><Link href={`/personal/support?report=${encodeURIComponent(send.data.id)}`}>{t("openReport")}</Link></Button><p className="text-xs text-fg-muted">{t("reportEvidenceNext")}</p></div>:<form method="post" className="flex flex-col gap-3" onSubmit={e=>{e.preventDefault();if(window.confirm(t("reportConsent")))send.mutate();}}><p className="text-sm text-fg-muted">{t("reportPrivacyHelp")}</p><RuntimeField label={t("reportReason")}><Input required maxLength={80} value={category} onChange={e=>setCategory(e.target.value)}/></RuntimeField><RuntimeField label={t("description")}><Textarea required maxLength={20000} value={description} onChange={e=>setDescription(e.target.value)}/></RuntimeField><Button type="submit" disabled={send.isPending||!category.trim()||!description.trim()}>{t("submitReport")}</Button>{send.error?<RuntimeError error={send.error}/>:null}</form>;
+  const t=useTranslations("Personal.runtime");const {personalGap:api}=useRepositories();const key=useCommandKey();const client=useQueryClient();const[category,setCategory]=useState<CatalogSelection>({id:"",legacy:"",valid:false});const[description,setDescription]=useState("");
+  const send=useMutation({mutationFn:()=>{const body={kind,targetId:id,...(category.id?{reasonId:category.id}:{category:category.legacy.trim()}),description:description.trim()};return api!.moderation.createReports({body,header:{"Idempotency-Key":key(body)}});},onSuccess:()=>client.invalidateQueries({queryKey:["moderation-reports"]}),retry:false});
+  return send.data?<div className="flex flex-col gap-3"><p role="status">{t("reportSubmitted")}</p><Button asChild><Link href={`/personal/support?report=${encodeURIComponent(send.data.id)}`}>{t("openReport")}</Link></Button><p className="text-xs text-fg-muted">{t("reportEvidenceNext")}</p></div>:<form method="post" className="flex flex-col gap-3" onSubmit={e=>{e.preventDefault();if(window.confirm(t("reportConsent")))send.mutate();}}><p className="text-sm text-fg-muted">{t("reportPrivacyHelp")}</p><RuntimeField label={t("reportReason")}><CatalogChoice kind={kind} value={category} onChange={setCategory}/></RuntimeField><RuntimeField label={t("description")}><Textarea required maxLength={20000} value={description} onChange={e=>setDescription(e.target.value)}/></RuntimeField><Button type="submit" disabled={send.isPending||!category.valid||!description.trim()}>{t("submitReport")}</Button>{send.error?<RuntimeError error={send.error}/>:null}</form>;
 }
 export function ModerationReports(){
   const t=useTranslations("Personal.runtime");const {personalGap:api}=useRepositories();const param=useSearchParams().get("report");const[id,setId]=useState(param??"");

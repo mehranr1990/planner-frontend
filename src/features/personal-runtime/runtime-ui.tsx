@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { ApiHttpError } from "@/api/errors";
+import { ApiHttpError, hasApiReason } from "@/api/errors";
 import { newIdempotencyKey } from "@/api/client";
 import { ErrorState } from "@/components/feedback/state-views";
 
@@ -21,6 +21,8 @@ export function useCommandKey() {
 
 export function RuntimeError({ error, retry }: { error: unknown; retry?(): void }) {
   const t = useTranslations("Personal.runtime");
+  const ti=useTranslations("Personal.integration");
+  if(error instanceof ApiHttpError&&hasApiReason(error,["CONFIGURATION_UNAVAILABLE","FEATURE_DISABLED","FEATURE_KILLED","CONFIGURED_UPLOAD_LIMIT"]))return <ErrorState title={ti(hasApiReason(error,["CONFIGURATION_UNAVAILABLE"])?"configurationUnknown":hasApiReason(error,["CONFIGURED_UPLOAD_LIMIT"])?"uploadLimitDenied":"configuredActionUnavailable")} onRetry={retry}/>;
   const status = error instanceof ApiHttpError ? error.status : error && typeof error === "object" && "status" in error ? error.status : undefined;
   const kind = status === 409 ? "conflict" : status === 403 ? "denied" : status === 429 ? "rateLimited" : "failed";
   return <ErrorState title={t(kind)} description={kind === "conflict" ? t("conflictHelp") : undefined} onRetry={retry} />;

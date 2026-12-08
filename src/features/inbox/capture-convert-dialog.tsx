@@ -1,4 +1,5 @@
 "use client";
+import { useEffectiveConfiguration } from "@/features/personal/use-effective-configuration";
 import { useState } from "react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -31,7 +32,7 @@ function ConversionForm({ item, initial, onDone }: { item: InboxItem; initial: I
   const t = useTranslations("Personal.runtime");
   const ti = useTranslations("Inbox.target");
   const { personalGap: api, inbox } = useRepositories();
-  const client = useQueryClient();
+  const client = useQueryClient();const config=useEffectiveConfiguration();
   const [destination, setDestination] = useState<Destination>(initial as Destination);
   const [mode, setMode] = useState("create");
   const [title, setTitle] = useState(item.text.split("\n")[0]!.slice(0, 300));
@@ -51,6 +52,7 @@ function ConversionForm({ item, initial, onDone }: { item: InboxItem; initial: I
     const p = await api!.reminders.getAll({ query, signal }); return { items: p.items.map(r => ({ id: r.id, title: r.title, revision: r.revision })), nextCursor: p.nextCursor };
   }, getNextPageParam: p => p.nextCursor ?? undefined, retry: false, gcTime: 0 });
   const convert = useMutation({ mutationFn: async () => {
+    if(destination==="task"&&!config.tasksEnabled)throw new Error("FEATURE_DISABLED");
     let body: RequestBody<"/api/v1/capture/{id}/triage", "post">;
     const content = { format: "MARKDOWN" as const, version: 1 as const, content: item.text };
     if (destination === "brain-dump") {
@@ -79,7 +81,7 @@ function ConversionForm({ item, initial, onDone }: { item: InboxItem; initial: I
   return <form method="post" onSubmit={e => { e.preventDefault(); if (!convert.isPending) convert.mutate(); }} className="flex flex-col gap-3">
     <p dir="auto" className="max-h-32 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-raised p-3 text-sm">{item.text}</p>
     {destination==="task"&&mode==="create"?<div className="flex flex-col gap-2"><Button variant="secondary" disabled={parse.isPending} onClick={()=>parse.mutate()}>{t("parseCapture")}</Button>{parse.data?<><p className="text-sm" dir="auto">{parse.data.title}</p><p className="text-xs">{parse.data.recognized?t("parseRecognized"):t("parseUnrecognized")}</p><Button variant="secondary" onClick={()=>{if(parse.data!.timezone!==getPlannerTimeZone())return;setTitle(parse.data!.title);if(parse.data!.scheduledDate)setDay(parse.data!.scheduledDate);}}>{t("useParsedFields")}</Button></>:null}{parse.error?<RuntimeError error={parse.error}/>:null}</div>:null}
-    <Select aria-label={t("destination")} value={destination} onValueChange={v => { setDestination(v as Destination); setMode("create"); setTargetId(""); convert.reset(); }}>{(["task", "note", "journal", "event", "reminder", "brain-dump"] as const).map(d => <SelectItem key={d} value={d}>{ti(d)}</SelectItem>)}</Select>
+    <Select aria-label={t("destination")} value={destination} onValueChange={v => { setDestination(v as Destination); setMode("create"); setTargetId(""); convert.reset(); }}>{(["task", "note", "journal", "event", "reminder", "brain-dump"] as const).map(d => <SelectItem disabled={d==="task"&&!config.tasksEnabled} key={d} value={d}>{ti(d)}</SelectItem>)}</Select>
     <Select aria-label={t("conversionMode")} value={mode} onValueChange={v => { setMode(v); setTargetId(""); }}><SelectItem value="create">{destination === "brain-dump" ? t("appendBrainDump") : t("createNew")}</SelectItem><SelectItem value="link">{t("linkExisting")}</SelectItem>{destination === "journal" ? <SelectItem value="append">{t("appendJournal")}</SelectItem> : null}</Select>
     {!needsTarget && destination !== "brain-dump" ? <RuntimeField label={t("title")}><Input value={title} required maxLength={300} onChange={e => setTitle(e.target.value)} /></RuntimeField> : null}
     {needsTarget && destination !== "brain-dump" ? targets.isPending ? <LoadingState /> : targets.error ? <RuntimeError error={targets.error} retry={() => void targets.refetch()} /> : <><Select aria-label={t("destination")} value={targetId} onValueChange={setTargetId}>{targets.data?.pages.flatMap(p => p.items).map(r => <SelectItem key={r.id} value={r.id}>{r.title}</SelectItem>)}</Select>{targets.hasNextPage ? <Button disabled={targets.isFetchingNextPage} onClick={() => void targets.fetchNextPage()}>{t("more")}</Button> : null}</> : null}
@@ -89,6 +91,6 @@ function ConversionForm({ item, initial, onDone }: { item: InboxItem; initial: I
     {destination === "event" && !needsTarget && !allDay ? <RuntimeField label={t("endTime")}><Input type="time" required value={end} onChange={e => setEnd(e.target.value)} /></RuntimeField> : null}
     <p className="text-xs text-fg-muted">{t("immutableConversion")}</p>
     {convert.error ? <RuntimeError error={convert.error} retry={() => void targets.refetch()} /> : null}
-    <Button type="submit" disabled={convert.isPending || (needsTarget && destination !== "brain-dump" && !targetId)}>{convert.isPending ? t("saving") : t("convertCapture")}</Button>
+    <Button type="submit" disabled={(destination==="task"&&!config.tasksEnabled)||convert.isPending || (needsTarget && destination !== "brain-dump" && !targetId)}>{convert.isPending ? t("saving") : t("convertCapture")}</Button>
   </form>;
 }

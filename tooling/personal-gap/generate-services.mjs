@@ -9,6 +9,7 @@ const families = {
   captures: "/api/v1/capture", reminders: "/api/v1/reminders", brainDump: "/api/v1/brain-dump",
   notificationTests: "/api/v1/notifications/test", push: "/api/v1/push/subscriptions", retention: "/api/v1/retention-policies",
   sharedCalendar: "/api/v1/me/calendar",
+  personalRetention: "/api/v1/spaces/{spaceId}/retention",
 };
 const methods = { get: "get", post: "create", patch: "update", put: "set", delete: "remove" };
 const groups = {};
@@ -47,6 +48,7 @@ for (const [family, entries] of Object.entries(groups)) {
 }
 lines.push('  };', '}', 'export type PersonalGapServices = ReturnType<typeof createApiPersonalGapServices>;', '');
 fs.writeFileSync("src/data/api/api-personal-gap-services.ts", lines.join("\n"));
-fs.mkdirSync("docs/personal-final-evidence", { recursive: true });
-fs.writeFileSync("docs/personal-final-evidence/service-bindings.json", JSON.stringify(groups, null, 2));
+const evidenceDirectory = process.argv[2] ?? "docs/personal-final-evidence";
+fs.mkdirSync(evidenceDirectory, { recursive: true });
+fs.writeFileSync(`${evidenceDirectory}/service-bindings.json`, JSON.stringify(groups, null, 2));
 console.log(JSON.stringify({ families: Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length])), operations: Object.values(groups).flat().length }));

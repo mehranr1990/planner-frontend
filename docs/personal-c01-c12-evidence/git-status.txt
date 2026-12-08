@@ -1,0 +1,131 @@
+ M frontend-handoff/openapi.json
+ M src/api/generated/openapi-p6-messaging.d.ts
+ M src/api/generated/openapi-p6-personal.d.ts
+ M src/api/generated/openapi-p6-projects.d.ts
+ M src/api/generated/openapi-p6-social.d.ts
+ M src/api/generated/openapi-p6-teams.d.ts
+ M src/api/generated/openapi.d.ts
+ M src/components/shell/notifications-popover.tsx
+ M src/data/api/api-inbox-repository.ts
+ M src/data/api/api-personal-gap-services.ts
+ M src/data/api/api-tasks-repository.test.ts
+ M src/data/api/api-tasks-repository.ts
+ M src/data/domain.ts
+ M src/data/queries.ts
+ M src/data/social-queries.ts
+ M src/features/auth/account-provider.tsx
+ M src/features/auth/auth-gate.test.tsx
+ M src/features/calendar/agenda-view.tsx
+ M src/features/calendar/calendar-records.tsx
+ M src/features/calendar/calendar-screen.tsx
+ M src/features/calendar/calendar-toolbar.tsx
+ M src/features/calendar/selected-event-panel.tsx
+ M src/features/calendar/use-calendar-data.ts
+ M src/features/goals/goals-screen.tsx
+ M src/features/inbox/capture-convert-dialog.tsx
+ M src/features/inbox/voice-attachment.tsx
+ M src/features/my-day/domain/day-blocks.ts
+ M src/features/my-day/drag.ts
+ M src/features/my-day/my-day-screen.tsx
+ M src/features/my-day/timeline/time-block.tsx
+ M src/features/personal-runtime/evidence-panel.tsx
+ M src/features/personal-runtime/runtime-ui.tsx
+ M src/features/personal-runtime/workflows.test.tsx
+ M src/features/personal-services/communications-panel.tsx
+ M src/features/personal-services/runtime-settings.tsx
+ M src/features/personal-services/task-files-panel.tsx
+ M src/features/personal-work/work-screen.tsx
+ M src/features/personal/platform-notice.tsx
+ M src/features/preferences/use-preferences.tsx
+ M src/features/sheets/voice-recorder.tsx
+ M src/features/support/moderation-reports.tsx
+ M src/features/support/support-screen.tsx
+ M src/features/tasks/create/create-draft.ts
+ M src/features/tasks/create/quick-add.tsx
+ M src/features/tasks/create/task-create-screen.tsx
+ M src/features/tasks/detail/child-tasks-panel.tsx
+ M src/features/tasks/detail/task-detail-view.tsx
+ M src/features/tasks/labels-panel.tsx
+ M src/features/tasks/list/add-task-row.tsx
+ M src/features/tasks/list/task-row.tsx
+ M src/features/tasks/recurrence-panel.tsx
+ M src/features/tasks/toolbar/filters-panel.tsx
+ M src/features/tasks/toolbar/tasks-toolbar.tsx
+ M src/messages/en/personal.json
+ M src/messages/fa/personal.json
+ M tooling/personal-gap/generate-services.mjs
+?? docs/personal-c01-c12-client-completion.md
+?? docs/personal-c01-c12-evidence/acceptance-inventory.json
+?? docs/personal-c01-c12-evidence/changed-files.json
+?? docs/personal-c01-c12-evidence/contract.json
+?? docs/personal-c01-c12-evidence/gates-recheck.json
+?? docs/personal-c01-c12-evidence/gates.json
+?? docs/personal-c01-c12-evidence/git-status.txt
+?? docs/personal-c01-c12-evidence/inventory.json
+?? docs/personal-c01-c12-evidence/prerequisite-checkpoint.md
+?? docs/personal-c01-c12-evidence/preservation-before.json
+?? docs/personal-c01-c12-evidence/preserved.json
+?? docs/personal-c01-c12-evidence/service-bindings.json
+?? docs/personal-c01-c12-evidence/unit-reconciled.json
+?? docs/personal-c01-c12-evidence/verification-manifest.json
+?? docs/personal-c01-c12-evidence/viewports.json
+?? docs/personal-c01-c12-live-recheck-plan.md
+?? docs/personal-c01-c12-local-acceptance.md
+?? docs/personal-c01-c12-operation-matrix.md
+?? docs/personal-c01-c12-remaining-boundaries.md
+?? docs/personal-c01-c12-ui-delta.md
+?? docs/personal-final-progress.md
+?? docs/personal-unified-aggregation-ui-inventory.md
+?? src/features/calendar/calendar-aggregation.test.tsx
+?? src/features/inbox/voice-cleanup-status.tsx
+?? src/features/personal-work/aggregate-model.test.ts
+?? src/features/personal-work/aggregate-model.ts
+?? src/features/personal-work/aggregate-queries.ts
+?? src/features/personal-work/c01-c12-workflows.test.tsx
+?? src/features/personal-work/my-day-commitments.tsx
+?? src/features/personal-work/source-action.tsx
+?? src/features/personal-work/unified-work.tsx
+?? src/features/personal/configuration-ui.test.tsx
+?? src/features/personal/effective-configuration.ts
+?? src/features/personal/integration-copy.ts
+?? src/features/personal/task-module-boundary.tsx
+?? src/features/personal/use-effective-configuration.ts
+?? src/features/support/catalog-choice.tsx
+?? src/features/tasks/label-badges.tsx
+?? src/test/c01-fixtures.ts
+?? tooling/personal-c01-c12/fixture.config.mts
+?? tooling/personal-c01-c12/gates.mjs
+?? tooling/personal-c01-c12/inventory.mjs
+?? tooling/personal-c01-c12/messages.mjs
+?? tooling/personal-c01-c12/render-fixtures.test.tsx
+?? tooling/personal-c01-c12/report.mjs
+?? tooling/personal-c01-c12/static-viewports.mjs
+?? tooling/personal-c01-c12/subsets.mjs
+?? tooling/personal-c01-c12/sync-contract.mjs
+?? tooling/personal-gap/contract.mjs
+?? tooling/personal-gap/finalize.mjs
+?? tooling/personal-gap/gates.mjs
+?? tooling/personal-gap/report.mjs
+?? tooling/personal-gap/secure-forms.mjs
+?? tooling/personal-live/admin-browser.cjs
+?? tooling/personal-live/authenticated-workflows.ts
+?? tooling/personal-live/browser.cjs
+?? tooling/personal-live/deployment.mjs
+?? tooling/personal-live/final-checks.ts
+?? tooling/personal-live/finish.ts
+?? tooling/personal-live/gates-final.mjs
+?? tooling/personal-live/gates.mjs
+?? tooling/personal-live/inventory.mjs
+?? tooling/personal-live/post-repair.ts
+?? tooling/personal-live/receive-env.cjs
+?? tooling/personal-live/recheck.ts
+?? tooling/personal-live/remaining.ts
+?? tooling/personal-live/report-finalize.mjs
+?? tooling/personal-live/report.mjs
+?? tooling/personal-live/resume-report.mjs
+?? tooling/personal-live/run.mjs
+?? tooling/personal-live/runner.live.test.ts
+?? tooling/personal-live/send-admin-env.ps1
+?? tooling/personal-live/send-env.ps1
+?? tooling/personal-live/supplement.ts
+?? tooling/personal-live/vitest.config.mts

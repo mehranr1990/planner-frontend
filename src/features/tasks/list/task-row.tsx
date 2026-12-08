@@ -217,7 +217,7 @@ export function TaskRow({ task, basis, draggable, gripVisible = false }: TaskRow
           {labels.length > 0 ? (
             <span className="hidden shrink-0 items-center gap-1 lg:inline-flex">
               <span className="inline-flex min-h-[22px] items-center rounded-pill border border-outline px-2 text-[11px] font-bold text-fg-secondary">
-                <bdi dir="auto">{labels[0]}</bdi>
+                <span aria-hidden className="me-1 inline-block size-2 rounded-full border border-outline" style={{backgroundColor:task.labelDetails?.find(l=>l.name===labels[0])?.color??undefined}}/><bdi dir="auto">{labels[0]}</bdi>
               </span>
               {labels.length > 1 ? (
                 <span className="text-[11px] font-bold text-fg-muted">{t("moreLabels", { count: format.number(labels.length - 1) })}</span>

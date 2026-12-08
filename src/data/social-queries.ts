@@ -53,7 +53,7 @@ export const useBalanceBetween = (personId: string | undefined) => useRead(["bet
 
 export const useActivities = (filter: ActivityFilter, groupId?: string) => useRead(["activities", filter, groupId ?? null], (r) => r.activities.mine(filter, groupId));
 export const useActivity = (id: string | undefined) => useRead(["activity", id], (r) => r.activities.get(id!), id !== undefined);
-export const useSocialProjections = (from: string, to: string) => useRead(["projections", from, to], (r) => r.activities.projections(from, to));
+export const useSocialProjections = (from: string, to: string, enabled=true) => useRead(["projections", from, to], (r) => r.activities.projections(from, to),enabled);
 export const useActivityFiles = (activityId: string) => useRead(["activity-files", activityId], (r) => r.files.list(activityId));
 
 /** Same shape as the PJ-10 `useFileActions`, so the shared Files component drives activity files. */

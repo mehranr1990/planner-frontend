@@ -49,7 +49,7 @@ export const AddTaskRow = forwardRef<HTMLInputElement>(function AddTaskRow(_, re
       title: parsed.title.trim(),
       date: date ?? null,
       time: date ? (parsed.time ?? null) : null,
-      priority: parsed.priority ?? null,
+      ...(parsed.priority?{priority:parsed.priority}:{}),
       durationMinutes: parsed.durationMinutes ?? planning.defaultDurationMinutes,
       ...(support.energy ? { energy: planning.defaultEnergy } : {}),
     };

@@ -76,7 +76,7 @@ export function PreferencesProvider({ initial, children }: { initial: Preference
       // Server components and <html lang dir> re-render from the new cookie.
       router.refresh();
     };
-    return { update, setLocale: (locale) => update(preferencesForLocale(locale)) };
+    return { update, setLocale: (locale) => {update(preferencesForLocale(locale));window.dispatchEvent(new CustomEvent("planexa-explicit-locale",{detail:locale}));} };
   }, [store, router]);
 
   const value = useMemo(() => ({ store, actions }), [store, actions]);

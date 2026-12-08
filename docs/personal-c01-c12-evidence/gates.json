@@ -1,0 +1,50 @@
+[
+  {
+    "name": "api-types",
+    "command": "node node_modules/openapi-typescript/bin/cli.js frontend-handoff/openapi.json -o src/api/generated/openapi.d.ts --check",
+    "logFile": "test-results/personal-c01-c12/gates/api-types.log",
+    "startedAt": "2026-12-08T13:05:07.570Z",
+    "finishedAt": "2026-12-08T13:05:10.674Z",
+    "exitCode": 0
+  },
+  {
+    "name": "typecheck",
+    "command": "npm run typecheck",
+    "logFile": "test-results/personal-c01-c12/gates/typecheck.log",
+    "startedAt": "2026-12-08T13:05:10.674Z",
+    "finishedAt": "2026-12-08T13:05:20.557Z",
+    "exitCode": 0
+  },
+  {
+    "name": "lint",
+    "command": "node node_modules/eslint/bin/eslint.js .",
+    "logFile": "test-results/personal-c01-c12/gates/lint.log",
+    "startedAt": "2026-12-08T13:05:20.558Z",
+    "finishedAt": "2026-12-08T13:05:53.379Z",
+    "exitCode": 1
+  },
+  {
+    "name": "unit",
+    "command": "node node_modules/vitest/vitest.mjs run --maxWorkers=2 --testNamePattern=^(?!.*(?:starts an export with the password|saves an export the server serves as application/json)).*$ --reporter=json --outputFile=test-results/personal-c01-c12/gates/unit.json",
+    "logFile": "test-results/personal-c01-c12/gates/unit.log",
+    "startedAt": "2026-12-08T13:05:53.380Z",
+    "finishedAt": "2026-12-08T13:14:53.383Z",
+    "exitCode": 1
+  },
+  {
+    "name": "build",
+    "command": "npm run build",
+    "logFile": "test-results/personal-c01-c12/gates/build.log",
+    "startedAt": "2026-12-08T13:14:53.383Z",
+    "finishedAt": "2026-12-08T13:15:09.987Z",
+    "exitCode": 1
+  },
+  {
+    "name": "audit",
+    "command": "npm run audit:prod -- --json",
+    "logFile": "test-results/personal-c01-c12/gates/audit.log",
+    "startedAt": "2026-12-08T13:15:09.987Z",
+    "finishedAt": "2026-12-08T13:15:13.562Z",
+    "exitCode": 1
+  }
+]

@@ -1,0 +1,117 @@
+{
+  "retained": [
+    {
+      "file": "docs/personal-final-progress.md",
+      "sha256": "68c77837ad0bd11a8f1f2b66bc6c7caea3be6aef08d440443c2c08e92b8ad8a2"
+    },
+    {
+      "file": "tooling/personal-gap/contract.mjs",
+      "sha256": "106091071204397dc7f3738ec95ac5e738c1ee6fb6031f143cc9f771a561fe67"
+    },
+    {
+      "file": "tooling/personal-gap/finalize.mjs",
+      "sha256": "a56c5f2340ed2cc9921a22591d42712eeecacb50547afd1dd9f57eb2e032ef32"
+    },
+    {
+      "file": "tooling/personal-gap/gates.mjs",
+      "sha256": "8a0eddcd92bcee3f4aaa666fffc271a129c209e336d699c513e3165a9e7cff35"
+    },
+    {
+      "file": "tooling/personal-gap/report.mjs",
+      "sha256": "a23cfee3bd5f8ca01fda012fab593727bfd795bb5a39fca70ef0696da41ceb4b"
+    },
+    {
+      "file": "tooling/personal-gap/secure-forms.mjs",
+      "sha256": "5ef534ed93ce9c866d68d4be5bd95d3a030239e44985a69652f4b214e666ec8f"
+    },
+    {
+      "file": "tooling/personal-live/admin-browser.cjs",
+      "sha256": "9dba1bbf86bcb81991f57e2e67e387ecc0a74fc0110e5a18f529f8b4dc8fa8bf"
+    },
+    {
+      "file": "tooling/personal-live/authenticated-workflows.ts",
+      "sha256": "1e741385d5012e473d2b87b4798be4e6debc46cfd6b02dbeaf741cb1464f7d7f"
+    },
+    {
+      "file": "tooling/personal-live/browser.cjs",
+      "sha256": "89d50ac9aa77234dfac2c526fb07c3367d54d54df4074b795edb4ec7712be148"
+    },
+    {
+      "file": "tooling/personal-live/deployment.mjs",
+      "sha256": "fe6131c68867579de0994269be93547d026ca75575168c97b534818b50164076"
+    },
+    {
+      "file": "tooling/personal-live/final-checks.ts",
+      "sha256": "bd4ceff1cf6ac1da39ac2fb2e266b306bb549b652d2f0af667eea14af38d2ed7"
+    },
+    {
+      "file": "tooling/personal-live/finish.ts",
+      "sha256": "f5f3209b1bb9259fca69cf66f8b6d45e62747e2b546dfdd8284704b3c69817b5"
+    },
+    {
+      "file": "tooling/personal-live/gates-final.mjs",
+      "sha256": "7dbc04e2143b9d55b71938d8937b31c4191bb470e1e1d8c1d5728d86e85a6b10"
+    },
+    {
+      "file": "tooling/personal-live/gates.mjs",
+      "sha256": "c60a748a6520755858a027a0c4f2b51759ac3f19ddb1f221772bc17a9787b793"
+    },
+    {
+      "file": "tooling/personal-live/inventory.mjs",
+      "sha256": "3f7cfd1fc8517fe141ac30df6ac2eb009e48ae0ddfa50f12f74a5fb9a6dbf7d5"
+    },
+    {
+      "file": "tooling/personal-live/post-repair.ts",
+      "sha256": "6856fa32234eca230fd0df5937529ad0fb84c9d731fd2fac03c10d55f62f1333"
+    },
+    {
+      "file": "tooling/personal-live/receive-env.cjs",
+      "sha256": "ffd1182302fba4dfa6e3645a9a5e5a69f23a0dd43c371b6b591ffd9d322dbc65"
+    },
+    {
+      "file": "tooling/personal-live/recheck.ts",
+      "sha256": "5986f1b8854d791d08bb9a243096025af174a36582e5be231afa271b0333cb7b"
+    },
+    {
+      "file": "tooling/personal-live/remaining.ts",
+      "sha256": "58991bbeb74e6a5ae8168d7e177e5dc974c4ab3a253485caa8a7c24e6aa16222"
+    },
+    {
+      "file": "tooling/personal-live/report-finalize.mjs",
+      "sha256": "ff95efcc14a6bfaaf80cd800a3f002fd4ca8c61c07f6559dd19d4f46bf3c90a5"
+    },
+    {
+      "file": "tooling/personal-live/report.mjs",
+      "sha256": "c997560f712c6755932fcde5bdd1b9c8b4b3967e10453bf7cea8ff3b7323f5eb"
+    },
+    {
+      "file": "tooling/personal-live/resume-report.mjs",
+      "sha256": "64cfe98d9a514c1a19cd4b75a0a2bdd4d4ddc543508d295255a04407fbc7a5b7"
+    },
+    {
+      "file": "tooling/personal-live/run.mjs",
+      "sha256": "721c6172c6287ba90af3974a16ce4303f30ac09d0bd47a4dd0ff722679ba1922"
+    },
+    {
+      "file": "tooling/personal-live/runner.live.test.ts",
+      "sha256": "77ab1504a7e854f73f56be2bde4733c2543a52013e2c7d19c8e948ebf39afd0c"
+    },
+    {
+      "file": "tooling/personal-live/send-admin-env.ps1",
+      "sha256": "1bf9cc1e52b4639626448fd727aa360744bba68d0d01d980801744d6697a83ff"
+    },
+    {
+      "file": "tooling/personal-live/send-env.ps1",
+      "sha256": "a9af6ecdabbb0703d0adb1d3523499c418212c3c70d6be08cadfce5323582fa9"
+    },
+    {
+      "file": "tooling/personal-live/supplement.ts",
+      "sha256": "cd1ebd58e3c6c0768e704d2bb7c67017b67661a36435822f7a3647ac51afaa5d"
+    },
+    {
+      "file": "tooling/personal-live/vitest.config.mts",
+      "sha256": "63e91eec201303aa9d8e3840607c966ff6312f62da0750bdc771ef47b4efd751"
+    }
+  ],
+  "backendCompose": "c42657021cd05da9ad7412dd67e675470b8029ffdabccb4b55035a363623cf20"
+}

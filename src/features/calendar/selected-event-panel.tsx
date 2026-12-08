@@ -71,7 +71,7 @@ export function SelectedEventPanel({ data }: { data: CalendarData }) {
 
   if (!found) return null;
   const { day, block } = found;
-  const editable = isEditableScope(block.scope);
+  const editable = isEditableScope(block.scope) && !block.readOnly;
   const taskId = block.taskId;
   const scopeName = t(`layers.names.${block.scope}`);
   // Social: a Going / Maybe activity projected read-only; the API gives a start, no end.

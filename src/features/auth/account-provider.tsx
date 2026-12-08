@@ -29,9 +29,7 @@ import { accountKeys } from "./session";
  * Signed-in account context (live mode): profile (/me), account settings
  * with their ETag (/me/settings) and the owned Personal Space (/me/spaces),
  * all cached under the user id. Account settings sync both ways with the
- * local preference stores; writes send If-Match and, on 409, refetch and
- * re-apply the user's change once (the change is a partial patch, so it
- * never overwrites fields the user did not touch).
+ * local preference stores; writes send If-Match; a conflict refetches settings and requires a fresh explicit action.
  */
 
 interface AccountContextValue {
@@ -68,15 +66,7 @@ export function AccountProvider({ session, children }: { session: SessionState; 
       const key = accountKeys.settings(userId);
       const current = queryClient.getQueryData<VersionedSettings>(key);
       try {
-        let next: VersionedSettings;
-        try {
-          next = await updateSettings(client, patch, current?.etag);
-        } catch (error) {
-          if (!(error instanceof ApiHttpError && error.status === 409)) throw error;
-          // Stale revision: take the server's latest ETag and re-apply only this change.
-          const fresh = await getSettings(client);
-          next = await updateSettings(client, patch, fresh.etag);
-        }
+        const next=await updateSettings(client,patch,current?.etag);
         queryClient.setQueryData(key, next);
       } catch (error) {
         if (error instanceof ApiHttpError && error.status === 401) throw error; // global handler signs out
@@ -89,6 +79,8 @@ export function AccountProvider({ session, children }: { session: SessionState; 
   );
 
   useAccountSettingsSync(settings.data, updateAccountSettings);
+  const preferences=usePreferences();
+  useEffect(()=>{const onExplicit=(event:Event)=>{const locale=(event as CustomEvent<unknown>).detail;if((locale==="en"||locale==="fa")&&settings.data?.settings.locale.toLowerCase().split(/[-_]/)[0]===locale)void updateAccountSettings({locale}).catch(()=>{});};window.addEventListener("planexa-explicit-locale",onExplicit);return()=>window.removeEventListener("planexa-explicit-locale",onExplicit);},[settings.data,updateAccountSettings]);
 
   // The account zone defines "today" and day boundaries (live mode). Applied before the app renders;
   // a later change (Settings → Time zone) refetches everything computed in the old zone.
@@ -113,7 +105,9 @@ export function AccountProvider({ session, children }: { session: SessionState; 
     [session, me.data, space.data, settings.data, updateAccountSettings],
   );
 
-  if (!zoneReady) {
+  const effectiveLocale=settings.data?.settings.locale.toLowerCase().split(/[-_]/)[0];
+  const localeReady=!effectiveLocale||!["en","fa"].includes(effectiveLocale)||effectiveLocale===preferences.locale;
+  if (!zoneReady||!localeReady) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-canvas text-fg-muted">
         <Spinner size="lg" label={t("loading")} />

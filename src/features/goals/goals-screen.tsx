@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { Plus, Target } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -32,7 +33,7 @@ const GOALS_HREF = "/personal/goals";
 const EXAMPLES = ["example1", "example2", "example3"] as const;
 
 export function GoalsScreen({ goalId }: { goalId: string | null }) {
-  const t = useTranslations("Goals");
+  const t = useTranslations("Goals");const ti=useTranslations("Personal.integration");
   const format = useMyDayFormat();
   const { day: today } = usePlannerNow();
   const openSheet = useOpenSheet();
@@ -86,6 +87,7 @@ export function GoalsScreen({ goalId }: { goalId: string | null }) {
         }
       />
 
+      <Button asChild variant="secondary" className="self-start"><Link href="/personal/work?resourceKind=GOAL">{ti("externalGoals")}</Link></Button>
       <LifeAreasPanel />
       {error ? (
         <UtilityCard role="alert" className="flex flex-col items-start gap-3">

@@ -57,6 +57,7 @@ export interface Task {
   spentMinutes?: number;
   subtasks?: { done: number; total: number };
   labels?: string[];
+  labelDetails?: {id:string;name:string;color?:string|null;archivedAt?:string|null}[];
   recurring?: boolean;
   recurrenceSeriesId?: string;
   recurrenceOccurrenceId?: string;

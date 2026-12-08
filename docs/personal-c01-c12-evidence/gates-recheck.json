@@ -1,0 +1,42 @@
+[
+  {
+    "name": "lint",
+    "command": "node node_modules/eslint/bin/eslint.js .",
+    "logFile": "test-results/personal-c01-c12/gates/lint-recheck-1.log",
+    "startedAt": "2026-12-08T13:08:45.506Z",
+    "finishedAt": "2026-12-08T13:09:23.293Z",
+    "exitCode": 0
+  },
+  {
+    "name": "build",
+    "command": "npm run build",
+    "logFile": "test-results/personal-c01-c12/gates/build-recheck-1.log",
+    "startedAt": "2026-12-08T13:16:09.255Z",
+    "finishedAt": "2026-12-08T13:17:18.724Z",
+    "exitCode": 0
+  },
+  {
+    "name": "audit",
+    "command": "npm run audit:prod -- --json",
+    "logFile": "test-results/personal-c01-c12/gates/audit-recheck-1.log",
+    "startedAt": "2026-12-08T13:17:18.724Z",
+    "finishedAt": "2026-12-08T13:17:19.878Z",
+    "exitCode": 0
+  },
+  {
+    "name": "lint",
+    "command": "node node_modules/eslint/bin/eslint.js .",
+    "logFile": "test-results/personal-c01-c12/gates/lint-recheck-2.log",
+    "startedAt": "2026-12-08T13:18:04.164Z",
+    "finishedAt": "2026-12-08T13:18:37.222Z",
+    "exitCode": 0
+  },
+  {
+    "name": "build",
+    "command": "npm run build",
+    "logFile": "test-results/personal-c01-c12/gates/build-recheck-2.log",
+    "startedAt": "2026-12-08T13:18:37.222Z",
+    "finishedAt": "2026-12-08T13:18:48.238Z",
+    "exitCode": 0
+  }
+]

@@ -33,6 +33,7 @@ import type {
 } from "./domain";
 import { useRepositories } from "./provider";
 import { RepositoryError } from "./repositories";
+import { useEffectiveConfiguration } from "@/features/personal/use-effective-configuration";
 import { blockKeys, brainDumpKeys, financeKeys, goalKeys, inboxKeys, moduleKeys, planKeys, reviewKeys, taskKeys } from "./query-keys";
 import type {
   GoalInput,
@@ -235,6 +236,7 @@ export function useRecordFocusSessions() {
 
 function invalidateSchedule(client: QueryClient): Promise<unknown> {
   return Promise.all([
+    client.invalidateQueries({ queryKey: ["unified-personal"] }),
     client.invalidateQueries({ queryKey: blockKeys.all }),
     client.invalidateQueries({ queryKey: taskKeys.all }),
     client.invalidateQueries({ queryKey: planKeys.all }),
@@ -251,9 +253,10 @@ export interface MoveBlockInput extends BlockPlacement {
 
 export function useScheduleTask() {
   const { blocks } = useRepositories();
+  const config=useEffectiveConfiguration();
   const client = useQueryClient();
   return useMutation<TimeBlock, Error, ScheduleTaskInput>({
-    mutationFn: ({ taskId, ...placement }) => blocks.schedule(taskId, placement),
+    mutationFn: ({ taskId, ...placement }) => {if(!config.tasksEnabled)throw new RepositoryError("unsupported","FEATURE_DISABLED");return blocks.schedule(taskId, placement);},
     onSuccess: () => invalidateSchedule(client),
   });
 }
@@ -311,9 +314,10 @@ export function useSetPriorities() {
 
 export function useCreateTask() {
   const { tasks } = useRepositories();
+  const config=useEffectiveConfiguration();
   const client = useQueryClient();
   return useMutation<Task, Error, NewTaskInput>({
-    mutationFn: (input) => tasks.create(input),
+    mutationFn: (input) => {if(!config.tasksEnabled)throw new RepositoryError("unsupported",config.known?"FEATURE_DISABLED":"CONFIGURATION_UNAVAILABLE");return tasks.create(input);},
     // Settled, not success: a partial save (RepositoryError "partial") still wrote data.
     onSettled: () => invalidateSchedule(client),
   });
@@ -321,9 +325,10 @@ export function useCreateTask() {
 
 export function useUpdateTask() {
   const { tasks } = useRepositories();
+  const config=useEffectiveConfiguration();
   const client = useQueryClient();
   return useMutation<Task, Error, { id: string; patch: TaskPatch }>({
-    mutationFn: ({ id, patch }) => tasks.update(id, patch),
+    mutationFn: ({ id, patch }) => {if(!config.tasksEnabled)throw new RepositoryError("unsupported",config.known?"FEATURE_DISABLED":"CONFIGURATION_UNAVAILABLE");return tasks.update(id, patch);},
     // Settled, not success: a partial save (RepositoryError "partial") still wrote data.
     onSettled: () => invalidateSchedule(client),
   });
@@ -331,9 +336,10 @@ export function useUpdateTask() {
 
 export function useSetTaskDone() {
   const { tasks } = useRepositories();
+  const config=useEffectiveConfiguration();
   const client = useQueryClient();
   return useMutation<Task, Error, { id: string; done: boolean }>({
-    mutationFn: ({ id, done }) => tasks.setDone(id, done),
+    mutationFn: ({ id, done }) => {if(!config.tasksEnabled)throw new RepositoryError("unsupported",config.known?"FEATURE_DISABLED":"CONFIGURATION_UNAVAILABLE");return tasks.setDone(id, done);},
     onSuccess: () => invalidateSchedule(client),
   });
 }
@@ -378,9 +384,10 @@ export function useAddTaskNote() {
 
 export function useBulkUpdateTasks() {
   const { tasks } = useRepositories();
+  const config=useEffectiveConfiguration();
   const client = useQueryClient();
   return useMutation<Task[], Error, { ids: readonly string[]; patch: TaskPatch }>({
-    mutationFn: ({ ids, patch }) => tasks.bulkUpdate(ids, patch),
+    mutationFn: ({ ids, patch }) => {if(!config.tasksEnabled)throw new RepositoryError("unsupported","FEATURE_DISABLED");return tasks.bulkUpdate(ids, patch);},
     // Settled, not success: a partial save (RepositoryError "partial") still wrote data.
     onSettled: () => invalidateSchedule(client),
   });

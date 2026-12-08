@@ -4,7 +4,7 @@ import { Bell, BellOff, Building2, Check, Clock, MessageSquare, X } from "lucide
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { EmptyState, ErrorState, LoadingState } from "@/components/feedback/state-views";
 import { Badge } from "@/components/ui/badge";
 import { IconButton } from "@/components/ui/button";
@@ -62,6 +62,8 @@ export function NotificationsPopover({ triggerClassName }: NotificationsPopoverP
   const titleId = useId();
   const format = useServiceFormat();
   const [open, setOpen] = useRouteScopedOpen();
+  const sourceTrigger=useRef<HTMLSpanElement>(null);
+  useEffect(()=>{const node=sourceTrigger.current;const show=(event:Event)=>{setCommunications((event as CustomEvent<unknown>).detail==="communications");setOpen(true);};node?.addEventListener("planexa-open-notification-source",show);return()=>node?.removeEventListener("planexa-open-notification-source",show);},[setOpen]);
   const [filter, setFilter] = useState<NotificationFilter>("all");
   const companyId = getCompanyIdFromPathname(usePathname());
   const company = useCompanyNotifications(companyId);
@@ -89,7 +91,7 @@ export function NotificationsPopover({ triggerClassName }: NotificationsPopoverP
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <span className="relative inline-flex">
+      <span ref={sourceTrigger} data-notification-source className="relative inline-flex">
         <PopoverTrigger asChild>
           <IconButton icon={Bell} label={label} className={cn(triggerClassName)} />
         </PopoverTrigger>

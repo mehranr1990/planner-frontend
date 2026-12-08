@@ -7,6 +7,7 @@ import { AuthNotice } from "@/features/auth/auth-ui";
 import { usePreferences } from "@/features/preferences/use-preferences";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { useEffectiveConfiguration } from "./use-effective-configuration";
 
 /** Public server-authored status. Never interpreted as membership, entitlement or permission. */
 export function PersonalPlatformNotice({ signedOut = false }: { signedOut?: boolean }) {
@@ -23,7 +24,5 @@ export function PersonalPlatformNotice({ signedOut = false }: { signedOut?: bool
 
 /** Only explicit catalog mappings are exposed; settings never grant access. */
 export function usePublicUploadLimit() {
-  const q = useQuery({ queryKey: ["public-platform-configuration"], queryFn: ({ signal }) => createApiPersonalGapServices(getApiClient()).platform.getConfiguration({ signal }), enabled: isLiveApi(), retry: false, staleTime: 60_000, meta: { authFlow: true } });
-  const entry = q.data?.items.find(i => i.key === "uploads.maxBytes");
-  return { ...q, maxBytes: typeof entry?.value === "number" && Number.isSafeInteger(entry.value) && entry.value > 0 ? entry.value : null, live: isLiveApi() };
+  return useEffectiveConfiguration();
 }

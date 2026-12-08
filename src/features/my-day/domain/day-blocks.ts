@@ -12,6 +12,8 @@ export type BlockScope = Scope | "social";
 
 export interface DayBlock {
   id: string;
+  readOnly?: boolean;
+  aggregateIdentity?: string;
   allDay?: boolean;
   calendarKind?: "EVENT" | "TIME_BLOCK";
   calendarResourceId?: string;

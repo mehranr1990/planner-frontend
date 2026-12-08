@@ -69,6 +69,7 @@ interface Entry {
   /** Exact ETag from the last detail/mutation response; undefined for list-only rows. */
   etag?: string;
   labels: string[];
+  labelDetails?: ApiLabel[];
   checklist?: Subtask[];
   links?: TaskLink[];
   /** Productivity estimate with its own ETag (separate revision from the Task). */
@@ -132,6 +133,7 @@ export function toDomainTask(entry: Entry): Task {
   if (server.dueAt) task.deadline = localParts(server.dueAt).day;
   if (server.description?.content) task.description = server.description.content;
   if (entry.labels.length) task.labels = [...entry.labels];
+  if(entry.labelDetails)task.labelDetails=entry.labelDetails;
   if (entry.checklist) {
     task.checklist = entry.checklist.map((item) => ({ ...item }));
     task.subtasks = { done: entry.checklist.filter((item) => item.done).length, total: entry.checklist.length };
@@ -419,7 +421,7 @@ export function createApiTasksRepository(client: ApiClient, options: ApiTasksRep
       const previous = entries.get(server.id);
       // A newer list row invalidates a stored ETag for an older revision.
       const etag = previous && previous.server.revision === server.revision ? previous.etag : undefined;
-      entries.set(server.id, { ...previous, server, etag, labels: (names.get(server.id) ?? []).sort() });
+      entries.set(server.id, { ...previous, server, etag, labelDetails: labels.filter(l=>(names.get(server.id)??[]).includes(l.name)), labels: (names.get(server.id) ?? []).sort() });
     }
     for (const id of [...entries.keys()]) if (!seen.has(id)) entries.delete(id);
     // Durations live on the productivity resource: load each row estimate once (detail refreshes it).
@@ -469,6 +471,7 @@ export function createApiTasksRepository(client: ApiClient, options: ApiTasksRep
       server: response.data,
       etag: response.etag,
       labels: labels.map((label) => label.name).sort(),
+      labelDetails: labels,
       checklist: toChecklist(checklist),
       links: attachments
         .filter((file) => file.status === "READY")
@@ -627,6 +630,7 @@ export function createApiTasksRepository(client: ApiClient, options: ApiTasksRep
   async function labelId(name: string): Promise<string> {
     const key = name.trim().toLocaleLowerCase();
     const known = labelsByName.get(key);
+    if (known?.archivedAt) throw new RepositoryError("invalid", "Archived labels must be restored before assignment");
     if (known) return known.id;
     try {
       const { data } = await client.request("post", "/api/v1/labels", { body: { name: name.trim() } });
@@ -637,7 +641,7 @@ export function createApiTasksRepository(client: ApiClient, options: ApiTasksRep
       if (!(error instanceof ApiHttpError && error.status === 409)) throw error;
       await loadLabels();
       const found = labelsByName.get(key);
-      if (!found) throw error;
+      if (!found || found.archivedAt) throw error;
       return found.id;
     }
   }
@@ -852,7 +856,7 @@ export function createApiTasksRepository(client: ApiClient, options: ApiTasksRep
         title,
         ...(input.energy !== undefined ? { energy: input.energy === null ? null : ({ low: "LOW", medium: "MEDIUM", high: "HIGH" } as const)[input.energy] } : {}),
         ...(input.context !== undefined ? { context: input.context } : {}),
-        priority: input.priority ? PRIORITY_TO_API[input.priority] : "NONE",
+        ...(input.priority !== undefined ? { priority: input.priority ? PRIORITY_TO_API[input.priority] : "NONE" } : {}),
         ...scheduleFields(input.date, input.deadline),
       };
       if (input.date && input.time) {

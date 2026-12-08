@@ -113,11 +113,11 @@ export function LayerChips({ counts, className, externalUnknown = false }: { cou
             selected={!hidden.has(scope)}
             onSelectedChange={() => toggleLayer(scope)}
             disabled={locked}
-            aria-label={t("count", { name, count: scope === "project" && externalUnknown ? "—" : format.number(counts[scope]) })}
+            aria-label={t("count", { name, count: externalUnknown ? "—" : format.number(counts[scope]) })}
             title={locked ? t("alwaysOn") : undefined}
             className={cn(locked && "disabled:opacity-100")}
           >
-            {name} <span className="tabular font-bold opacity-70 dark:opacity-90">{scope === "project" && externalUnknown ? "—" : format.number(counts[scope])}</span>
+            {name} <span className="tabular font-bold opacity-70 dark:opacity-90">{externalUnknown ? "—" : format.number(counts[scope])}</span>
           </ToggleChip>
         );
       })}

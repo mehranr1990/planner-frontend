@@ -1,4 +1,7 @@
 "use client";
+import { TaskWriteBoundary } from "@/features/personal/task-module-boundary";
+import { useEffectiveConfiguration } from "@/features/personal/use-effective-configuration";
+import { ActiveLabelChoices } from "../label-badges";
 import { TaskEnergyPicker, WorkContextPicker } from "../work-context-picker";
 
 import { Calendar, Check, ChevronDown, Clock, Plus, Rows3 } from "lucide-react";
@@ -134,7 +137,7 @@ export function TaskCreateScreen() {
       {created ? (
         <DonePanel task={created} returnTo={returnTo} onAnother={reset} />
       ) : (
-        <CreateForm
+        <TaskWriteBoundary><CreateForm
           draft={draft}
           setDraft={setDraft}
           extras={extras}
@@ -151,7 +154,7 @@ export function TaskCreateScreen() {
               reset();
             } else setCreated(task);
           }}
-        />
+        /></TaskWriteBoundary>
       )}
     </div>
   );
@@ -219,6 +222,7 @@ interface CreateFormProps {
 
 function CreateForm({ draft, setDraft, extras, setExtras, scheduled, setScheduled, another, setAnother, returnTo, titleRef, onCreated }: CreateFormProps) {
   const t = useTranslations("Tasks.create");
+  const ti=useTranslations("Personal.integration");const config=useEffectiveConfiguration();
   const format = useTasksFormat();
   const today = getPlannerToday();
   const { data: areas } = useAreas();
@@ -241,6 +245,7 @@ function CreateForm({ draft, setDraft, extras, setExtras, scheduled, setSchedule
 
   const submit = (event?: FormEvent) => {
     event?.preventDefault();
+    if(!config.tasksEnabled)return;
     const title = draft.title.trim();
     if (!title) {
       setTitleError(true);
@@ -254,7 +259,7 @@ function CreateForm({ draft, setDraft, extras, setExtras, scheduled, setSchedule
       date: draft.date,
       time: draft.date ? draft.time : null,
       durationMinutes: draft.durationMinutes,
-      priority: draft.priority,
+      ...(draft.priority!==null||draft.priorityExplicit?{priority:draft.priority}:{}),
       context: draft.context ?? null,
       ...(support.energy ? { energy: draft.energy } : {}),
       ...(support.area ? { area } : {}),
@@ -370,9 +375,9 @@ function CreateForm({ draft, setDraft, extras, setExtras, scheduled, setSchedule
               <Group label={t("fields.priority")}>
                 <PillGroup
                   label={t("fields.priority")}
-                  value={draft.priority ?? "none"}
-                  onValueChange={(value) => patch({ priority: value === "none" ? null : value })}
-                  options={PRIORITY_ORDER.map((priority) => ({ value: priority, label: format.priority(priority === "none" ? null : priority) }))}
+                  value={draft.priority ?? (draft.priorityExplicit?"none":"default")}
+                  onValueChange={(value) => patch({ priority: value === "none"||value==="default" ? null : value,priorityExplicit:value!=="default" })}
+                  options={[{value:"default",label:ti("defaultPriority")},...PRIORITY_ORDER.map((priority) => ({ value: priority, label: format.priority(priority === "none" ? null : priority) }))]}
                 />
               </Group>
               <Group label={t("fields.energy")}>
@@ -615,6 +620,7 @@ function MoreOptions({
             aria-describedby={labelsHintId}
             onChange={(event) => setExtras((current) => ({ ...current, labels: event.target.value }))}
           />
+          <ActiveLabelChoices selected={splitLabels(extras.labels)} onSelect={name=>setExtras(current=>({...current,labels:[...splitLabels(current.labels),name].join(", ")}))}/>
           <p id={labelsHintId} className="mt-1.5 text-xs text-fg-muted">
             {t("fields.labelsHint")}
           </p>

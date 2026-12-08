@@ -55,6 +55,7 @@ export interface TaskDraft {
   time: string | null;
   durationMinutes: number | null;
   priority: TaskPriority | null;
+  priorityExplicit?: boolean;
   energy: EnergyLevel | null;
   areaId: string | null;
 }

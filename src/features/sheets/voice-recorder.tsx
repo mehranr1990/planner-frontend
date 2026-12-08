@@ -1,4 +1,5 @@
 "use client";
+import { usePublicUploadLimit } from "@/features/personal/platform-notice";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -40,7 +41,10 @@ export function VoiceRecorder({ onClose }: { onClose(): void }) {
     void context.current?.close(); context.current = null;
   };
   useEffect(() => { mounted.current=true; return () => { mounted.current=false;active.current=false; media.current?.getTracks().forEach(track=>track.stop());worklet.current?.disconnect();void context.current?.close();if(url.current)URL.revokeObjectURL(url.current); }; }, []);
+  const config=usePublicUploadLimit();
+  const uploadMax=Math.min(10*1024*1024,config.maxBytes??0);
   const start = async () => {
+    if(!config.filesEnabled)return;
     setError(null);
     try {
       if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || typeof AudioWorkletNode === "undefined") throw new Error("Recording unavailable");
@@ -52,12 +56,12 @@ export function VoiceRecorder({ onClose }: { onClose(): void }) {
       chunks.current=[];fileId.current=null;setSeconds(0);setBlob(null);active.current=true;
       const node=new AudioWorkletNode(ctx,"planexa-voice-pcm");worklet.current=node;
       let samples=0;
-      node.port.onmessage=(event:MessageEvent<Float32Array>)=>{if(!active.current)return;if((samples+event.data.length)*2+44>10*1024*1024){stop();return}chunks.current.push(event.data);samples+=event.data.length;setSeconds(Math.floor(samples/ctx.sampleRate));};
+      node.port.onmessage=(event:MessageEvent<Float32Array>)=>{if(!active.current)return;if((samples+event.data.length)*2+44>uploadMax){stop();return}chunks.current.push(event.data);samples+=event.data.length;setSeconds(Math.floor(samples/ctx.sampleRate));};
       ctx.createMediaStreamSource(stream).connect(node);node.connect(ctx.destination);setRecording(true);
     } catch(e) {active.current=false;media.current?.getTracks().forEach(track=>track.stop());void context.current?.close();context.current=null;setRecording(false);setError(e);}
   };
   const save = useMutation({ mutationFn: async () => {
-    if(!blob)throw new Error("Recording required");
+    if(!blob||!config.filesEnabled||blob.size>uploadMax)throw new Error("Recording unavailable or upload exceeds configured limit");
     const api=getApiClient();
     if(!fileId.current){const body={filename:"voice.wav",mimeType:"audio/wav" as const,expectedSize:blob.size};fileId.current=(await api.request("post","/api/v1/files/voice/uploads",{header:{"Idempotency-Key":uploadKey({body,recording:audioSrc})},body})).data.id;}
     const done=await api.request("post","/api/v1/files/voice/{id}/complete",{path:{id:fileId.current},body:blob});
@@ -65,9 +69,9 @@ export function VoiceRecorder({ onClose }: { onClose(): void }) {
     const body={type:"VOICE_MEMO" as const,voiceFileId:fileId.current,text:text.trim(),origin:"voice" as const};
     await api.request("post","/api/v1/capture",{header:{"Idempotency-Key":captureKey(body)},body});
   },onSuccess:async()=>{await client.invalidateQueries({queryKey:["inbox"]});onClose();},retry:false});
-  return <div className="flex flex-col gap-3" data-voice-recorder><p className="text-sm text-fg-muted">{t("voiceRecordingHelp")}</p><p role="timer">{format.number(seconds)} · {t("seconds")}</p><div className="flex flex-wrap gap-2"><Button disabled={recording||save.isPending} onClick={()=>void start()}>{t("startRecording")}</Button><Button disabled={!recording} onClick={stop}>{t("stopRecording")}</Button></div>
+  return <div className="flex flex-col gap-3" data-voice-recorder><p className="text-sm text-fg-muted">{t("voiceRecordingHelp")}</p><p role="timer">{format.number(seconds)} · {t("seconds")}</p><div className="flex flex-wrap gap-2"><Button disabled={!config.filesEnabled||recording||save.isPending} onClick={()=>void start()}>{t("startRecording")}</Button><Button disabled={!recording} onClick={stop}>{t("stopRecording")}</Button></div>
     <label className="text-sm text-fg-secondary">{t("uploadWav")}<Input type="file" accept="audio/wav,.wav" disabled={recording||save.isPending} onChange={e=>{const file=e.target.files?.[0];if(!file)return;if(file.size<46||file.size>10*1024*1024){setError(new Error("Invalid recording size"));return}if(url.current)URL.revokeObjectURL(url.current);url.current=URL.createObjectURL(file);setAudioSrc(url.current);setBlob(file);fileId.current=null;}} /></label>
     {audioSrc ? <audio controls src={audioSrc} aria-label={t("voicePlayback")} /> : null}<Textarea aria-label={t("voiceOptionalText")} value={text} onChange={e=>setText(e.target.value)} maxLength={50000} />
-    {error||save.error ? <RuntimeError error={error??save.error} /> : null}<Button disabled={!blob||recording||save.isPending} onClick={()=>save.mutate()}>{save.isPending?t("saving"):t("saveRecording")}</Button>
+    {error||save.error ? <RuntimeError error={error??save.error} /> : null}<Button disabled={!config.filesEnabled||!blob||recording||save.isPending} onClick={()=>save.mutate()}>{save.isPending?t("saving"):t("saveRecording")}</Button>
   </div>;
 }

@@ -20,6 +20,8 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import { TaskLabelBadges } from "../label-badges";
+import { TaskAvailabilityNotice } from "@/features/personal/task-module-boundary";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -474,6 +476,8 @@ function TaskDetailContent({ task, variant, closeControl, onDismiss }: TaskDetai
             ) : null}
           </PropertyRow>
         </ul>
+        <TaskLabelBadges task={task}/>
+        <TaskAvailabilityNotice/>
       </section>
 
       <DescriptionField key={task.description ?? ""} task={task} onSave={(description) => apply({ description })} />

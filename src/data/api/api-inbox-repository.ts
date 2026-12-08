@@ -66,7 +66,7 @@ export function createApiInboxRepository(client: ApiClient): InboxRepository {
     }
     const title = input.title.trim();
     if (!title) invalid("A conversion needs a title");
-    const body: Conversion = input.to === "note" ? { action: "CREATE_NOTE", note: { title: title.slice(0, 300), content: { format: "MARKDOWN", version: 1, content: dto.text } } } : { action: "CREATE_TASK", task: { title: title.slice(0, 300), description: { format: "MARKDOWN", version: 1, content: dto.text }, scheduledDate: input.date ?? null, plannedStartAt: input.date && input.time ? instantAtTime(input.date, input.time) : null, priority: input.priority ? input.priority.toUpperCase() as "LOW" | "MEDIUM" | "HIGH" | "URGENT" : "NONE" } };
+    const body: Conversion = input.to === "note" ? { action: "CREATE_NOTE", note: { title: title.slice(0, 300), content: { format: "MARKDOWN", version: 1, content: dto.text } } } : { action: "CREATE_TASK", task: { title: title.slice(0, 300), description: { format: "MARKDOWN", version: 1, content: dto.text }, scheduledDate: input.date ?? null, plannedStartAt: input.date && input.time ? instantAtTime(input.date, input.time) : null, ...(input.priority !== undefined ? { priority: input.priority ? input.priority.toUpperCase() as "LOW" | "MEDIUM" | "HIGH" | "URGENT" : "NONE" } : {}) } };
     return convert(id, body, input.sourceText);
   };
   return {
