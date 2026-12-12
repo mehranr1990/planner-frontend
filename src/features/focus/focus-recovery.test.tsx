@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createMockRepositories } from "@/data/mock";
 import { DataProvider } from "@/data/provider";
 import type { FocusRecoveryAction, FocusRecoveryRepository, ServerFocusSession } from "@/data/repositories";
-import { advance, pause, resume, startSession, type FocusConfig } from "./domain/timer";
+import { advance, complete, pause, resume, startSession, type FocusConfig } from "./domain/timer";
 import { useFocusRecovery } from "./focus-recovery";
 import { focusStore } from "./focus-store";
 
@@ -72,6 +72,32 @@ describe("focus recovery mirror", () => {
     act(() => focusStore.clear());
     await waitFor(() => expect(log.at(-1)).toBe("DISCARD"));
     expect(claims).toEqual([]);
+  });
+
+  it.each(["running", "paused"] as const)("persists explicit Finish session from %s without inventing a completed cycle", async (status) => {
+    const { api, log, claims } = fakeRecovery();
+    mount(api);
+    act(() => focusStore.update(() => startSession(config, null, T0)));
+    await waitFor(() => expect(log.at(-1)).toBe("START"));
+    if (status === "paused") {
+      act(() => focusStore.update(s => pause(s!, T0 + 60_000)));
+      await waitFor(() => expect(log.at(-1)).toBe("PAUSE"));
+    }
+    act(() => focusStore.update(s => complete(s!, T0 + 120_000)));
+    await waitFor(() => expect(log.at(-1)).toBe("FINISH"));
+    expect(log).not.toContain("DISCARD");
+    expect(focusStore.get()).toMatchObject({ status: "complete", completedCycles: 0, unrecorded: 0 });
+    expect(claims).toEqual([]);
+  });
+
+  it("finishes an explicitly completed timer restored before its terminal command persisted", async () => {
+    const { api, log } = fakeRecovery({ state: "PAUSED", recoveryState: "HEALTHY", revision: 3 });
+    const running = startSession(config, null, T0);
+    window.localStorage.setItem("mp-focus-server", JSON.stringify({ cycle: `${T0}:1`, session: { id: "s1", revision: 3, state: "PAUSED", recoveryState: "HEALTHY", workMs: 60_000 }, finished: false, pending: null }));
+    focusStore.update(() => complete(running, T0 + 60_000));
+    mount(api);
+    await waitFor(() => expect(log.at(-1)).toBe("FINISH"));
+    expect(log).not.toContain("DISCARD");
   });
 
   it("recovers an interrupted session after a reload and resumes a running timer", async () => {

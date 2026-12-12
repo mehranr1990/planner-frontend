@@ -14,9 +14,9 @@ import { focusStore, subscribeFocus } from "./focus-store";
  *   resume → PAUSE / RESUME; HEARTBEAT every 30 s while running.
  * - The cycle closes as finished (timer end or "finish early") → its span is
  *   claimed synchronously, then FINISH records the TRACKED entry (the Focus
- *   adapter writes no manual entry for a claimed span). Any other end (End
- *   focus mid-cycle, switch to a break, back) → DISCARD, as before nothing
- *   is recorded for a partial cycle.
+ *   adapter writes no manual entry for a claimed span). Explicit Finish session
+ *   also sends FINISH for its tracked work without inventing a completed cycle.
+ *   Clearing the timer or switching away from an unfinished phase → DISCARD.
  * - After a reload or a gap the server answers INTERRUPTED (no heartbeat
  *   for 60 s) → RECOVER (pauses at the last acknowledged work) and, when the
  *   browser is still running, RESUME (a fresh span).
@@ -112,8 +112,11 @@ function createController(api: FocusRecoveryRepository) {
     }
     if (mirror.session.recoveryState === "INTERRUPTED") await run("RECOVER");
     if (!mirrors(browser) || cycleOf(browser) !== mirror.cycle) {
+      // complete() banks work and means an explicit Finish, including after reload.
+      // A cleared timer is null and must keep the existing discard behavior.
+      const explicitlyFinished = browser?.status === "complete" && browser.phase === "focus" && cycleOf(browser) === mirror.cycle;
       // FINISH needs work behind it; a cycle never started on the server is discarded.
-      await run(mirror.finished && mirror.session.state !== "IDLE" ? "FINISH" : "DISCARD");
+      await run((mirror.finished || explicitlyFinished) && mirror.session.state !== "IDLE" ? "FINISH" : "DISCARD");
       mirror = null;
       save(null);
       return reconcile();

@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-12",
+  "defect": "FL-C08",
+  "requiredAncestor": "adef35435f07efc801635e2cebd4a09207a527bd",
+  "parentClientSha": "adef35435f07efc801635e2cebd4a09207a527bd",
+  "sourceFiles": [
+    {
+      "path": "src/features/focus/focus-recovery.ts",
+      "sha256": "ebd8fdda65d56e99a8ce52204bca654dc2ae140d05b9e4de4b52c7cfc4477bb5"
+    },
+    {
+      "path": "src/features/focus/focus-recovery.test.tsx",
+      "sha256": "da39a6d954f25ae08c0a12d3272290b5b533108cd63bcdc0fea1085d7cb1f169"
+    }
+  ],
+  "validationReused": {
+    "before": {
+      "passed": 3,
+      "failed": 3,
+      "newFailures": [
+        "focus recovery mirror persists explicit Finish session from running without inventing a completed cycle",
+        "focus recovery mirror persists explicit Finish session from paused without inventing a completed cycle",
+        "focus recovery mirror finishes an explicitly completed timer restored before its terminal command persisted"
+      ],
+      "localPath": "test-results/personal-release-recheck/focus-before.json",
+      "sha256": "c9f1f075778bb9600ca9bd01a81f5f39370ce1c8977d551d48872c41e30a2922"
+    },
+    "after": {
+      "passed": 17,
+      "failed": 0,
+      "files": 3,
+      "localPath": "test-results/personal-release-recheck/focus-after.json",
+      "sha256": "dd7a4bdc525d72f2356297abb1d97b94a4181ca6369bca5e479ad2251bc46c9e"
+    },
+    "gates": [
+      {
+        "name": "compiler",
+        "startedAt": "2026-12-12T10:37:40.701Z",
+        "finishedAt": "2026-12-12T10:37:45.469Z",
+        "exitCode": 0
+      },
+      {
+        "name": "focus-lint",
+        "startedAt": "2026-12-12T10:37:45.469Z",
+        "finishedAt": "2026-12-12T10:37:46.868Z",
+        "exitCode": 0
+      },
+      {
+        "name": "build",
+        "startedAt": "2026-12-12T10:37:46.868Z",
+        "finishedAt": "2026-12-12T10:38:00.792Z",
+        "exitCode": 0
+      }
+    ],
+    "reconciled": {
+      "passed": 2796,
+      "failed": 0,
+      "skipped": 33,
+      "files": 369,
+      "method": "December 9 full checkpoint plus latest whole-file Finance/Insights/message/transport/ledger and new targeted Focus replacements; not a new complete suite run"
+    },
+    "completeSuiteRerun": false,
+    "auditRerun": false,
+    "publicationTestsRerun": false
+  },
+  "preservation": {
+    "retainedFiles": 28,
+    "matchingRetainedFiles": 28,
+    "historicalRecords": 51,
+    "matchingHistoricalRecords": 51,
+    "allElevenPriorPublishedCorrectionFileHashesMatch": true
+  },
+  "publicationFiles": [
+    "docs/personal-focus-finish-publication-evidence.json",
+    "docs/personal-focus-finish-publication.md",
+    "src/features/focus/focus-recovery.test.tsx",
+    "src/features/focus/focus-recovery.ts"
+  ],
+  "contentReview": {
+    "rawBrowserSnapshots": false,
+    "credentialsOrCookieTokenValues": false,
+    "privatePayloads": false,
+    "rawVerificationToolsIncluded": false,
+    "exactIndexReviewedSeparatelyBeforeCommit": true
+  },
+  "localValidatedBuildId": "aoN4G-VWOFxoP0Q3j3SSq",
+  "deployedVerification": "Pending separately authorized corrected release and targeted browser FINISHED/history read-back",
+  "deploymentPerformed": false
+}
