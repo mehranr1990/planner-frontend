@@ -438,6 +438,7 @@
     "revokeAllSessionsConfirm": "End all your Client sessions, including the current session?",
     "testNotification": "Test notification",
     "testNotificationHelp": "Send a test only through an enabled available channel.",
+    "testNotificationProductionUnavailable": "Test notifications are unavailable on the live service.",
     "channel": "Channel",
     "sendTest": "Send test notification",
     "testAccepted": "Test accepted by the API. External delivery is not confirmed.",

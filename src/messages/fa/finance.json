@@ -36,7 +36,7 @@
     "income": "درآمد"
   },
   "balance": {
-    "eyebrow": "موجودی · همهٔ حساب‌ها",
+    "eyebrow": "موجودی · حساب‌های ریالی",
     "spent": "{spent} از بودجهٔ {budget} خرج شده",
     "noBudget": "{spent} خرج شده · بودجه‌ای تعیین نشده",
     "position": "روز {day} از {days} · انتظار {expected}",

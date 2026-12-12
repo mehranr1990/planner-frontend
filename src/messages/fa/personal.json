@@ -438,6 +438,7 @@
     "revokeAllSessionsConfirm": "همهٔ نشست‌های کلاینت شما، شامل نشست فعلی، پایان یابند؟",
     "testNotification": "آزمایش اعلان",
     "testNotificationHelp": "اعلان آزمایشی فقط از کانال فعال و در دسترس ارسال می‌شود.",
+    "testNotificationProductionUnavailable": "ارسال اعلان آزمایشی در سرویس اصلی در دسترس نیست.",
     "channel": "کانال",
     "sendTest": "ارسال اعلان آزمایشی",
     "testAccepted": "درخواست آزمایش در API پذیرفته شد. تحویل بیرونی تأیید نشده است.",

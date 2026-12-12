@@ -1,0 +1,172 @@
+{
+  "date": "2026-12-12",
+  "parentClientSha": "551f22d91ecf49ae04f60c8ec07f8adaf329a5b9",
+  "approvedDefects": [
+    "FL-C02",
+    "FL-C04",
+    "FL-C05",
+    "FL-C07"
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/features/finance/finance-ledger.tsx",
+      "sha256": "032ad1c6693fd2e2ea6815a8a8d656b0db9c508b04246d787c2101e947f7b596"
+    },
+    {
+      "path": "src/features/finance/finance-management.test.tsx",
+      "sha256": "f904d5910bd6f0f6a1c3694aa66de92692b6313b7e5ccf3bd95acb6bc4405647"
+    },
+    {
+      "path": "src/features/finance/finance-screen.test.tsx",
+      "sha256": "c59d86e46e59bf9750e50cf9d9a45c60341b3b5e5fb574ed132689254b42771d"
+    },
+    {
+      "path": "src/features/personal-services/runtime-settings.tsx",
+      "sha256": "31675ee6d2677789a21d3f9dbbfc8be90d347494d4ae4e2679cc06df8ddc93b5"
+    },
+    {
+      "path": "src/features/personal-services/runtime-settings.test.tsx",
+      "sha256": "75b5a816555798291160bb6897174a7ac86b0358d347eebbbe46513be3d1cce5"
+    },
+    {
+      "path": "src/messages/en/finance.json",
+      "sha256": "52d549fa2eea1beb05d82b6f7bb7c85508eed607e3cd2484333df6512a6247f8"
+    },
+    {
+      "path": "src/messages/en/insights.json",
+      "sha256": "3db06857697d2ddb91acd062438645850c54b4055f197298d7c80c47380212d1"
+    },
+    {
+      "path": "src/messages/en/personal.json",
+      "sha256": "b1b0bd39238a4d0d30ce6a24794b257f645902d4de9f85ea1ae0736c26c2c5ed"
+    },
+    {
+      "path": "src/messages/fa/finance.json",
+      "sha256": "4d841ade6170aed2c629e24e5698c8fe78e9ab086f7543df89d772c7e252e99a"
+    },
+    {
+      "path": "src/messages/fa/insights.json",
+      "sha256": "99a0e470dc860abc4b4ea2e88f1b987995faee98ff9c62ddd91937d521f80c4c"
+    },
+    {
+      "path": "src/messages/fa/personal.json",
+      "sha256": "c7ba8735cb5be774e24e4df586c4f696909d83a152a01185b3bba6cf0a031075"
+    }
+  ],
+  "quality": {
+    "passed": 2793,
+    "failed": 0,
+    "skipped": 33,
+    "files": 369,
+    "method": "Latest whole-file follow-ups replace overlapping file results in the full checkpoint",
+    "replacementFiles": [
+      "src/messages/messages.test.ts",
+      "src/data/api/api-finance-repository.test.ts",
+      "src/features/finance/finance-management.test.tsx",
+      "src/features/finance/finance-screen.test.tsx",
+      "src/data/api/api-insights-repository.test.ts",
+      "src/features/insights/insights-screen.test.tsx"
+    ],
+    "fullRunNameExclusions": [
+      "starts an export with the password",
+      "saves an export the server serves as application/json"
+    ],
+    "evidence": [
+      {
+        "localPath": "test-results/personal-final-live/gates/unit.json",
+        "sha256": "9d88269dc08e3ce16143381325e3afedce1aeb5260a4e4983c33889843b09f6f"
+      },
+      {
+        "localPath": "test-results/personal-final-live/finance-recheck.json",
+        "sha256": "3221e72ff9d033af92e162089b6f220df3e2d6b373e05300de6dd5c0bc77919d"
+      },
+      {
+        "localPath": "test-results/personal-final-live/insights-recheck.json",
+        "sha256": "4564f62fa75af07a72366fd947d55b02a91f5fca34bae4bfa182f60a89975631"
+      },
+      {
+        "localPath": "test-results/personal-final-live/ledger-date-recheck-2.json",
+        "sha256": "ba97db0021d2b00ec8d9d56ddbb31c5623360e3c63aad70ff9ecf176e8117425"
+      }
+    ],
+    "gates": [
+      {
+        "name": "api-types",
+        "exitCode": 0,
+        "startedAt": "2026-12-09T10:37:28.152Z",
+        "finishedAt": "2026-12-09T10:37:36.094Z",
+        "result": null
+      },
+      {
+        "name": "typecheck",
+        "exitCode": 0,
+        "startedAt": "2026-12-09T10:37:36.094Z",
+        "finishedAt": "2026-12-09T10:37:40.488Z",
+        "result": null
+      },
+      {
+        "name": "compiler",
+        "exitCode": 0,
+        "startedAt": "2026-12-12T07:44:02.204Z",
+        "finishedAt": "2026-12-12T07:45:24.354Z",
+        "result": null
+      },
+      {
+        "name": "lint",
+        "exitCode": 0,
+        "startedAt": "2026-12-12T07:45:24.354Z",
+        "finishedAt": "2026-12-12T07:47:30.170Z",
+        "result": null
+      },
+      {
+        "name": "unit",
+        "exitCode": 0,
+        "startedAt": "2026-12-09T10:38:59.570Z",
+        "finishedAt": "2026-12-09T10:48:34.149Z",
+        "result": null
+      },
+      {
+        "name": "build",
+        "exitCode": 0,
+        "startedAt": "2026-12-12T07:47:30.170Z",
+        "finishedAt": "2026-12-12T07:47:53.876Z",
+        "result": null
+      },
+      {
+        "name": "audit",
+        "exitCode": 0,
+        "startedAt": null,
+        "finishedAt": null,
+        "result": "Zero production vulnerabilities at all severities"
+      }
+    ],
+    "auditInitialNetworkFailureRetained": true,
+    "lint": {
+      "errors": 0,
+      "existingWarnings": 1
+    }
+  },
+  "preservation": {
+    "retainedFiles": 28,
+    "matchingRetainedFiles": 28,
+    "historicalRecords": 51,
+    "matchingHistoricalRecords": 51,
+    "backendComposeUnchanged": true
+  },
+  "securityReview": {
+    "reviewedLocalArtifacts": 83,
+    "localCredentialPatternFindings": 0,
+    "approvedContentPatternFindings": 0,
+    "excluded": "All raw live tools, snapshots, request/session records, screenshots, interrupted/initial runs and temporary generators remain local; no raw payload is published",
+    "finalStagedReview": "Required separately against exact index before commit"
+  },
+  "deployment": {
+    "inspection": "Read-only; no cause established",
+    "lastObservedHistoricalBuild": "n_7lnQtDq4NtTvKaM_ZuS",
+    "validatedLocalBuildId": "bEGlLj5ofbr2UptXnYJod",
+    "localBuildIsNotGitAttestation": true,
+    "subsequentDockerBuildId": "Unknown until that artifact is built; compare running BUILD_ID to public HTML"
+  },
+  "liveAcceptance": "BLOCKED",
+  "deploymentPerformed": false
+}

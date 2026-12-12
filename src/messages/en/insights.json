@@ -129,7 +129,7 @@
     },
     "partial": {
       "title": "Collecting · {have} of {need} days",
-      "body": "Each tab shows its own threshold: Focus needs 10 sessions, Signals 14 check-ins, Estimates 15 completed tasks with estimates."
+      "body": "Each tab shows its own data requirement and progress. Patterns appear when enough relevant records are available."
     },
     "collecting": {
       "title": "Collecting · {have} of {need}",

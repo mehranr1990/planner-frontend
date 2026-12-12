@@ -36,7 +36,7 @@
     "income": "Income"
   },
   "balance": {
-    "eyebrow": "Balance · all accounts",
+    "eyebrow": "Balance · IRR accounts",
     "spent": "Spent {spent} of {budget} budget",
     "noBudget": "Spent {spent} · no budget set",
     "position": "day {day} of {days} · expected {expected}",

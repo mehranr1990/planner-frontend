@@ -18,6 +18,8 @@ export function TestNotification({prefs}:{prefs:NotificationPreferences}){
   const channels=(["inApp","email","webPush"]as const).filter(c=>prefs.available.includes(c)&&prefs.channels[c]);
   const send=useMutation({mutationFn:()=>api!.notificationTests.create({body:{channel:({inApp:"IN_APP",email:"EMAIL",webPush:"WEB_PUSH"}as const)[channel]},header:{"Idempotency-Key":key({channel,attempt})}}),onSuccess:()=>setAttempt(v=>v+1),retry:false});
   if(!api)return null;
+  // The Backend deliberately returns 404 for this diagnostic in production.
+  if(process.env.NODE_ENV==="production")return <UtilityField className="flex-col items-stretch gap-2 py-3"><span>{t("testNotification")}</span><p className="text-xs font-normal text-fg-muted">{t("testNotificationProductionUnavailable")}</p></UtilityField>;
   return <UtilityField className="flex-col items-stretch gap-2 py-3"><span>{t("testNotification")}</span><p className="text-xs font-normal text-fg-muted">{t("testNotificationHelp")}</p>{channels.length?<div className="flex flex-wrap gap-2"><Select value={channel} aria-label={t("channel")} onValueChange={v=>setChannel(v as typeof channel)}>{channels.map(c=><SelectItem key={c} value={c}>{t(`channels.${c}`)}</SelectItem>)}</Select><Button disabled={send.isPending||!channels.includes(channel)} onClick={()=>send.mutate()}>{t("sendTest")}</Button></div>:<p>{t("unavailable")}</p>}{send.data?<p role="status">{t("testAccepted")}</p>:null}{send.error?<RuntimeError error={send.error}/>:null}</UtilityField>;
 }
 export function RetentionSettings(){

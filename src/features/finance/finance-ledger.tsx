@@ -15,7 +15,7 @@ import { RuntimeError, RuntimeField, useCommandKey } from "@/features/personal-r
 import { useServiceFormat } from "@/features/personal-services/use-service-format";
 import { getPlannerToday } from "@/data/clock";
 import { getPlannerTimeZone } from "@/lib/dates/zone";
-import { addDaysToDay, dayToLocalDate,localDateToDay } from "@/lib/dates/clock-time";
+import { addDaysToDay, dayToLocalDate,localDateToDay, instantAtTime } from "@/lib/dates/clock-time";
 import { parseDecimalInput } from "@/lib/locale/decimal";
 import { exactFinanceAmount } from "./finance-management";
 
@@ -33,7 +33,7 @@ function LedgerComposer({kind,initialCapture,onSaved}:{kind:"transfer"|"capture"
  const categories=useInfiniteQuery({queryKey:["finance-management","category-options"],enabled:kind==="capture",initialPageParam:undefined as string|undefined,queryFn:({pageParam,signal})=>api!.finance.getCategories({query:{archived:"false",limit:"100",cursor:pageParam},signal}),getNextPageParam:p=>p.nextCursor??undefined,retry:false});
  const rows=accounts.data?.pages.flatMap(p=>p.items)??[];const a=rows.find(r=>r.id===source);const b=rows.find(r=>r.id===destination);const cross=!!a&&!!b&&a.currency!==b.currency;
  const save=useMutation({mutationFn:async()=>{
-  if(!a)throw new Error("account required");const sourceAmount=exactFinanceAmount(amount,a.currency,format.currency==="toman");const common={localDate:day,timezone:getPlannerTimeZone(),note:(note??capture.data?.text??"").trim()||null};
+  if(!a)throw new Error("account required");const sourceAmount=exactFinanceAmount(amount,a.currency,format.currency==="toman");const common={localDate:day,occurredAt:new Date(instantAtTime(day,"00:00")).toISOString(),timezone:getPlannerTimeZone(),note:(note??capture.data?.text??"").trim()||null};
   if(kind==="capture"){if(!capture.data||capture.data.state!=="INBOX")throw new Error("capture not eligible");const body={captureId,captureRevision:capture.data.revision,expense:{...common,type:"EXPENSE"as const,accountId:a.id,amount:sourceAmount,categoryId:category==="none"?null:category}};const r=await api!.finance.createTransactionsFromCapture({header:{"Idempotency-Key":key(body)},body});return r.transaction;}
   if(!b||a.id===b.id)throw new Error("distinct accounts required");const rateValue=cross?parseDecimalInput(rate,12):null;if(cross&&!rateValue)throw new Error("rate required");const body={...common,type:"TRANSFER"as const,sourceAccountId:a.id,destinationAccountId:b.id,sourceAmount,destinationAmount:cross?exactFinanceAmount(destAmount,b.currency,format.currency==="toman"):sourceAmount,...(cross?{rate:rateValue!,conversionDate:day}:{}),...(fee.trim()?{fee:{amount:exactFinanceAmount(fee,a.currency,format.currency==="toman")}}:{})};return api!.finance.createTransfers({header:{"Idempotency-Key":key(body)},body});
  },onSuccess:async r=>{await Promise.all([["finance-management"],["finance-ledger"],["finance"],["inbox"],["finance-capture-options"],["personal-content-search"]].map(queryKey=>client.invalidateQueries({queryKey})));onSaved(r.id);},retry:false});

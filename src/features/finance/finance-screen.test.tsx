@@ -26,7 +26,7 @@ describe("FinanceScreen (P13)", () => {
   it("Overview: balance signature (notch = Add expense), KPI family, budget vs actual with the over-budget marker, bills and recent", async () => {
     const user = userEvent.setup();
     const { container } = renderFinance();
-    expect(await screen.findByRole("heading", { name: "Balance · all accounts" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Balance · IRR accounts" })).toBeInTheDocument();
     expect(screen.getByText("186,400,000")).toBeInTheDocument();
     expect(screen.getByText(/2\.4M under expected pace/)).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Transactions/ })).toHaveTextContent("46");
@@ -45,7 +45,7 @@ describe("FinanceScreen (P13)", () => {
   it("switches tab and month through the URL; next month stops at the current one", async () => {
     const user = userEvent.setup();
     renderFinance();
-    await screen.findByRole("heading", { name: "Balance · all accounts" });
+    await screen.findByRole("heading", { name: "Balance · IRR accounts" });
     expect(screen.getByRole("button", { name: "Next month" })).toBeDisabled();
     await user.click(screen.getByRole("tab", { name: /Trends/ }));
     expect(routerReplace).toHaveBeenLastCalledWith("/personal/finance?tab=trends", { scroll: false });
