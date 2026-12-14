@@ -2,6 +2,10 @@
 
 Start of every session: read `CLAUDE.md`, this file, `INTEGRATION_STATE.md`, then only the matrix rows for the next task. Treat this as a navigation aid; if the repo disagrees, investigate and correct the docs.
 
+## Project Workspace phase — OPERATIONALLY CLOSED 2026-12-14 (owner-accepted deferred limitations)
+
+Read [project-workspace-audit.md](../project-workspace-audit.md) (top = final status, §7a = deployed evidence). FL-P01 + workflow-draft gate fixed in the Client, live-verified against the planexa.ir Backend with two accounts, committed and pushed; the deployed web Client needs a separate owner deployment. Owner-deferred: **PD-04** — every file upload (Project and Personal) returns 503 on the server; request ids in §7a; do not investigate until server access. Deferred capabilities: audit §7 Category 3 + PD-03. Live check: `api-projects-roles.live.test.ts` with `API_LIVE_EMAIL_2` / `API_LIVE_PASSWORD_2` (credentials only in env, never committed). Team phase not started.
+
 ## Latest Personal checkpoint — accepted for Git publication 2026-12-05
 
 The owner accepted the combined Personal work and explicitly authorized commit plus normal non-force push to origin/main. Publication does not authorize deployment, production migration, Backend edits, production mutations, automated E2E or subagents. See [final implementation](../personal-final-implementation.md), [final matrix](../personal-final-operation-matrix.md), [local acceptance](../personal-final-local-acceptance.md) and [publication review](../personal-publication-review.md).

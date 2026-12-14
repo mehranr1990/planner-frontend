@@ -9,6 +9,7 @@ import {
   conflictAware,
   isOpenTask,
   liveOnly,
+  ownAssignments,
   projectRoster,
   projectsClient,
   projectViewItems,
@@ -48,17 +49,25 @@ export const activeMembers = async (api: ProjectsClient, projectId: string): Pro
 
 export const projectPeople = async (api: ProjectsClient, projectId: string): Promise<ProjectPerson[]> => (await activeMembers(api, projectId)).map(toProjectPerson);
 
-/** Open tasks per access id: live (not ended, not declined) assignments of OPEN / IN_PROGRESS tasks. */
-async function openTaskCounts(api: ProjectsClient, projectId: string): Promise<Map<string, number>> {
-  const open = (await projectViewItems(api, projectId)).filter(isOpenTask);
+/**
+ * Open tasks per access id: live (not ended, not declined) assignments of OPEN / IN_PROGRESS tasks.
+ * Without assignment.assign only the caller's own count is known (`null` = not visible, FL-P01).
+ */
+async function openTaskCounts(api: ProjectsClient, projectId: string): Promise<{ get(accessId: string): number | null }> {
+  const [items, me] = await Promise.all([projectViewItems(api, projectId), accessMe(api, projectId)]);
+  const all = me.capabilities.includes("assignment.assign");
+  const open = items.filter(isOpenTask);
   const counts = new Map<string, number>();
+  const own = all ? null : await ownAssignments(api, projectId);
   for (let at = 0; at < open.length; at += ASSIGNMENT_READS) {
     const lists = await Promise.all(
       open.slice(at, at + ASSIGNMENT_READS).map((item) =>
-        pageAll<ApiAssignment>(
-          async (after) =>
-            (await api.request("get", "/api/v1/projects/{projectId}/tasks/{taskId}/assignments", { path: { projectId, taskId: item.task.id }, query: { limit: PAGE, after } })).data,
-        ),
+        own
+          ? (own.get(item.task.id) ?? [])
+          : pageAll<ApiAssignment>(
+              async (after) =>
+                (await api.request("get", "/api/v1/projects/{projectId}/tasks/{taskId}/assignments", { path: { projectId, taskId: item.task.id }, query: { limit: PAGE, after } })).data,
+            ),
       ),
     );
     for (const list of lists) {
@@ -66,10 +75,10 @@ async function openTaskCounts(api: ProjectsClient, projectId: string): Promise<M
       for (const accessId of people) counts.set(accessId, (counts.get(accessId) ?? 0) + 1);
     }
   }
-  return counts;
+  return { get: (accessId) => (all || accessId === me.accessId ? (counts.get(accessId) ?? 0) : null) };
 }
 
-const toMember = (member: ApiProjectMember, openTasks: number): ProjectMember => ({
+const toMember = (member: ApiProjectMember, openTasks: number | null): ProjectMember => ({
   person: toProjectPerson(member),
   email: "",
   role: roleOf(member)!,
@@ -116,13 +125,13 @@ export function createApiProjectMemberRepository(client: ApiClient): MemberRepos
     list: (projectId) =>
       mapErrors(async () => {
         const [members, counts] = await Promise.all([activeMembers(api, projectId), openTaskCounts(api, projectId)]);
-        return members.map((member) => toMember(member, counts.get(member.id) ?? 0));
+        return members.map((member) => toMember(member, counts.get(member.id)));
       }),
 
     setRole: (projectId, personId, role) =>
       mapErrors(async () => {
         const saved = await patch(projectId, personId, () => ({ state: "ACTIVE", memberRole: role.toUpperCase() as "ADMIN" | "MANAGER" | "MEMBER" | "VIEWER" }));
-        return toMember(saved, (await openTaskCounts(api, projectId)).get(personId) ?? 0);
+        return toMember(saved, (await openTaskCounts(api, projectId)).get(personId));
       }),
 
     removalPreview: (projectId, personId) =>

@@ -2,7 +2,7 @@ import { newIdempotencyKey, type ApiClient } from "@/api/client";
 import type { WorkflowCategory, WorkflowDraft, WorkflowMigrationPreview, WorkflowStatus } from "../project-domain";
 import type { WorkflowDraftRepository } from "../project-repositories";
 import { invalid, mapErrors, pageAll, revisionTag, unsupported } from "./api-shared";
-import { conflictAware, projectViewItems, projectsClient, type ProjectsClient, type ProjectsData } from "./api-project-shared";
+import { accessMe, conflictAware, projectViewItems, projectsClient, type ProjectsClient, type ProjectsData } from "./api-project-shared";
 import { createApiProjectWorkflowRepository } from "./api-project-tasks-repository";
 
 /*
@@ -119,6 +119,8 @@ export function createApiProjectWorkflowDraftRepository(client: ApiClient): Work
     keepsTasksOnPublish: true,
     draft: (projectId) =>
       mapErrors(async () => {
+        // Drafts are readable with workflow.publish only (403 otherwise): without it there is no draft to show.
+        if (!(await accessMe(api, projectId)).capabilities.includes("workflow.publish")) return null;
         const [base, draft] = await Promise.all([baseOf(api, projectId), openDraft(api, projectId)]);
         return draft ? toDraft(base, draft) : null;
       }),

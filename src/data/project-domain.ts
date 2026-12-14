@@ -712,8 +712,8 @@ export interface ProjectMember {
   role: ProjectRole;
   /** Weekly project hours set by Manager+ (used by Workload, D13); null = not set. */
   capacityHours: number | null;
-  /** Open tasks assigned in this project (server count). */
-  openTasks: number;
+  /** Open tasks assigned in this project (server count); null = not visible to the caller (others' assignments need assignment.assign). */
+  openTasks: number | null;
   /** Who invited them (Manager+ may manage the people they invited, SPEC "own"). */
   invitedById?: string;
 }

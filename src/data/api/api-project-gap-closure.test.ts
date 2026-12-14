@@ -18,7 +18,9 @@ const viewItem = (id: string, status: string, due: string | null, minutes: numbe
   estimatedMinutes: minutes,
   workflow: { binding: null },
 });
-const me = (role: string, accessId = "m1") => ({ accessId, actorId: "a-" + accessId, role, state: "ACTIVE", generation: 1, scope: "FULL", projectState: "ACTIVE", capabilities: [] });
+const manages = (role: string) => ["OWNER", "ADMIN", "MANAGER"].includes(role);
+const me = (role: string, accessId = "m1") => ({ accessId, actorId: "a-" + accessId, role, state: "ACTIVE", generation: 1, scope: "FULL", projectState: "ACTIVE", capabilities: manages(role) ? ["assignment.assign"] : [] });
+const assigned = (taskId: string) => ({ id: "as-" + taskId, recipientAccessId: taskId === "t2" ? "m1" : "m2", decision: "ACCEPTED", endedAt: null, createdAt: "2026-11-01T00:00:00.000Z", createdByActorId: "a-m1", projectId: P, taskId });
 
 function work(role = "OWNER", accessId = "m1") {
   return fakeApi((_call, parts) => {
@@ -39,8 +41,11 @@ function work(role = "OWNER", accessId = "m1") {
       });
     if (parts[3] === "sections") return json({ items: [], nextCursor: null });
     if (parts[4] === "association") return json({ id: parts[3], sectionId: null, milestoneId: null, revision: 1 });
+    // Members read only their own assignments (/me/work); the per-task list needs assignment.assign (FL-P01).
+    if (parts[0] === "me") return json({ items: parts[2] === "tasks" ? ["t1", "t2", "t3", "t4"].map(assigned).filter((entry) => entry.recipientAccessId === accessId).map((assignment) => ({ id: assignment.taskId, projectId: P, assignment })) : [], nextCursor: null });
+    if (parts[4] === "assignments" && !manages(role)) return err(403);
     if (parts[4] === "assignments")
-      return json({ items: [{ id: "as-" + parts[3], recipientAccessId: parts[3] === "t2" ? "m1" : "m2", decision: "ACCEPTED", endedAt: null, createdAt: "2026-11-01T00:00:00.000Z", createdByActorId: "a-m1" }], nextCursor: null });
+      return json({ items: [assigned(parts[3]!)], nextCursor: null });
     if (parts[2] === "metadata") return json({ id: P, key: "APL", color: null, startDate: "2026-10-31", endDate: null, statusNote: null, revision: 1 });
     return err(404);
   });

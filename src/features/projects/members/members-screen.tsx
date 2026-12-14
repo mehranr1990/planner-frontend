@@ -254,7 +254,7 @@ function MemberRow({ member, grant }: { member: ProjectMember; grant?: GuestGran
         ? member.capacityHours !== null
           ? [
               t("hoursPerWeek", { n: format.number(member.capacityHours) }),
-              member.openTasks > 0 ? t("openTasks", { n: format.number(member.openTasks) }) : null,
+              member.openTasks ? t("openTasks", { n: format.number(member.openTasks) }) : null,
             ]
               .filter(Boolean)
               .join(" · ")
@@ -360,7 +360,7 @@ function MemberRow({ member, grant }: { member: ProjectMember; grant?: GuestGran
       <span className="text-xs font-semibold text-fg sm:hidden">
         <CapacityCell compact member={member} editable={capabilities.editCapacity && member.role !== "guest"} />
       </span>
-      <span className="text-xs font-semibold text-fg max-sm:hidden">{t("openTasks", { n: format.number(member.openTasks) })}</span>
+      <span className="text-xs font-semibold text-fg max-sm:hidden">{member.openTasks === null ? null : t("openTasks", { n: format.number(member.openTasks) })}</span>
       <span>{menu}</span>
       {member.role === "owner" && self ? <span className="sr-only">{t("lastOwner")}</span> : null}
       {confirm ? (

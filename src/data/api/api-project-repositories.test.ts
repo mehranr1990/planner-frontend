@@ -127,6 +127,23 @@ describe("live Projects repositories", () => {
   const viewItem = (id: string, status: string, dueAt: string | null) => ({ id, task: { id, title: id, status, deletedAt: null }, schedule: { id, revision: 1, plannedStartAt: null, dueAt, scheduledDate: null } });
   const assignment = (recipientAccessId: string, over: Record<string, unknown> = {}) => ({ id: "as-" + recipientAccessId, recipientAccessId, decision: "ACCEPTED", endedAt: null, ...over });
 
+  it("members as a MEMBER (FL-P01): no per-task assignment list; own open-task count from /me/work, others unknown", async () => {
+    const api = fakeApi((_call, parts) => {
+      if (parts[2] === "members") return json({ items: [member("m1", "OWNER"), member("m2", "MEMBER", { displayName: "رضا" })], nextCursor: null });
+      if (parts[2] === "views") return json({ kind: "LIST", items: [viewItem("t1", "OPEN", null), viewItem("t2", "OPEN", null)], nextCursor: null, dependencies: [] });
+      if (parts[3] === "me") return json({ accessId: "m2", role: "MEMBER", scope: "FULL", capabilities: ["task.read"] });
+      if (parts[4] === "assignments") return err(403);
+      if (parts[0] === "me" && parts[2] === "assignments") return json({ items: [{ assignment: assignment("m2", { projectId: P, taskId: "t1", decision: "PENDING" }) }], nextCursor: null });
+      if (parts[0] === "me" && parts[2] === "tasks") return json({ items: [{ id: "t2", projectId: P, assignment: assignment("m2", { projectId: P, taskId: "t2" }) }], nextCursor: null });
+      return err(404);
+    });
+    expect((await live(api).members.list(P)).map((entry) => [entry.person.id, entry.openTasks])).toEqual([
+      ["m1", null],
+      ["m2", 2],
+    ]);
+    expect(api.calls.some((call) => call.path.endsWith("/assignments") && call.path.startsWith("/projects"))).toBe(false);
+  });
+
   it("members: active roster with names, roles and open-task counts; role change and removal through the membership", async () => {
     let revision = 2;
     const api = fakeApi((call, parts) => {
@@ -134,6 +151,7 @@ describe("live Projects repositories", () => {
         return json({ items: [member("m1", "OWNER"), member("m2", "MEMBER", { revision, displayName: "رضا" }), member("m3", "VIEWER", { state: "LEFT" })], nextCursor: null });
       if (parts[2] === "views") return json({ kind: "LIST", items: [viewItem("t1", "OPEN", null), viewItem("t2", "DONE", null)], nextCursor: null, dependencies: [] });
       if (parts[4] === "assignments") return json({ items: [assignment("m2"), assignment("m1", { decision: "DECLINED" }), assignment("m3", { endedAt: "2026-11-01T00:00:00.000Z" })], nextCursor: null });
+      if (parts[3] === "me") return json({ accessId: "m1", role: "OWNER", scope: "FULL", capabilities: ["assignment.assign"] });
       if (call.method === "PATCH") return json(member("m2", String(call.body.memberRole), { revision: ++revision, state: call.body.state, displayName: undefined }));
       return err(404);
     });
@@ -484,7 +502,8 @@ describe("live Projects repositories", () => {
   });
 
   const W = "w1";
-  const tasksApi = (over: { binding?: boolean; decision?: string; children?: boolean } = {}) =>
+  // The caller is m2. Without assignment.assign (manager) the per-task list is refused (403) and own assignments come from /me/work (FL-P01).
+  const tasksApi = (over: { binding?: boolean; decision?: string; children?: boolean; manager?: boolean } = {}) =>
     fakeApi((call, parts) => {
       if (parts[4] === "subtasks")
         return json({
@@ -516,7 +535,14 @@ describe("live Projects repositories", () => {
       }
       if (parts[2] === "members") return json({ items: [member("m1", "OWNER"), member("m2", "MEMBER", { displayName: "Omid Karimi" })], nextCursor: null });
       if (parts[2] === "components") return json({ items: [{ id: "sec2", title: "B", position: 2, phaseId: "ph1" }, { id: "sec1", title: "A", position: 1, phaseId: "ph1" }], nextCursor: null });
-      if (parts[3] === "me") return json({ accessId: "m2", role: "MEMBER", scope: "FULL", capabilities: [] });
+      if (parts[3] === "me") return json({ accessId: "m2", role: over.manager ? "MANAGER" : "MEMBER", scope: "FULL", capabilities: over.manager ? ["assignment.assign"] : [] });
+      if (parts[0] === "me" && parts[1] === "work") {
+        const decision = over.decision ?? "ACCEPTED";
+        const own = assignment("m2", { kind: "PRIMARY", createdByActorId: "a-m1", revision: 4, createdAt: "2026-11-09T08:00:00.000Z", decision, projectId: P, taskId: "t1" });
+        if (parts[2] === "assignments") return json({ items: decision === "PENDING" ? [{ assignment: own, preview: { id: "t1", spaceId: P, title: "Design", revision: 5 } }] : [], nextCursor: null });
+        return json({ items: decision === "ACCEPTED" ? [{ id: "t1", projectId: P, assignment: own }] : [], nextCursor: null });
+      }
+      if (parts[4] === "assignments" && call.method === "GET" && !over.manager) return err(403);
       if (parts[2] === "workflows")
         return json({
           name: "Delivery",
@@ -652,7 +678,7 @@ describe("live Projects repositories", () => {
   });
 
   it("reassign, calendar and task detail from the shared task loader", async () => {
-    const api = tasksApi({ decision: "PENDING" });
+    const api = tasksApi({ decision: "PENDING", manager: true });
     const repos = live(api);
     await repos.reassign.reassign(P, "t1", { personId: "m1" });
     const reassigned = api.calls.find((call) => call.path.endsWith("/reassign"))!;

@@ -13,7 +13,7 @@ import type { ProjectTaskRepository, ProjectTaskView, WorkflowRepository } from 
 import { RepositoryError } from "../repositories";
 import { localInstant } from "./api-tasks-repository";
 import { invalid, mapErrors, pageAll, revisionTag, unsupported } from "./api-shared";
-import { accessMe, conflictAware, onConflictReason, personOf, projectRoster, projectsClient, type ApiProjectMember, type ApiViewItem, type ProjectsClient, type ProjectsData } from "./api-project-shared";
+import { accessMe, conflictAware, onConflictReason, ownAssignments, personOf, projectRoster, projectsClient, readsAllAssignments, type ApiProjectMember, type ApiViewItem, type ProjectsClient, type ProjectsData } from "./api-project-shared";
 import { projectPeople } from "./api-project-members-repository";
 
 /*
@@ -156,22 +156,27 @@ async function viewPages(api: ProjectsClient, projectId: string, taskId?: string
 }
 
 export async function loadProjectTasks(api: ProjectsClient, projectId: string, taskId?: string): Promise<LoadedTasks> {
-  const [{ items, edges }, roster, sections] = await Promise.all([
+  const [{ items, edges }, roster, sections, all] = await Promise.all([
     viewPages(api, projectId, taskId),
     projectRoster(api, projectId),
     pageAll<ApiComponent>(async (after) => (await api.request("get", "/api/v1/projects/{id}/components/{kind}", { path: { id: projectId, kind: "sections" }, query: { limit: PAGE, after } })).data),
+    readsAllAssignments(api, projectId),
   ]);
   const versions = await readVersions(api, projectId, items.flatMap((item) => (item.workflow.binding ? [item.workflow.binding] : [])));
   const places = new Map<string, ApiAssociation>();
   const assignments = new Map<string, ApiAssignment[]>();
+  // Without assignment.assign the per-task list is refused (403): only the caller's own assignments are visible.
+  const own = all ? null : await ownAssignments(api, projectId);
   for (let at = 0; at < items.length; at += READS) {
     await Promise.all(
       items.slice(at, at + READS).map(async ({ task }) => {
         const [place, list] = await Promise.all([
           api.request("get", "/api/v1/projects/{id}/tasks/{taskId}/association", { path: { id: projectId, taskId: task.id } }).then((response) => response.data),
-          pageAll<ApiAssignment>(
-            async (after) => (await api.request("get", "/api/v1/projects/{projectId}/tasks/{taskId}/assignments", { path: { projectId, taskId: task.id }, query: { limit: PAGE, after } })).data,
-          ),
+          own
+            ? (own.get(task.id) ?? [])
+            : pageAll<ApiAssignment>(
+                async (after) => (await api.request("get", "/api/v1/projects/{projectId}/tasks/{taskId}/assignments", { path: { projectId, taskId: task.id }, query: { limit: PAGE, after } })).data,
+              ),
         ]);
         places.set(task.id, place);
         assignments.set(task.id, currentAssignments(list));

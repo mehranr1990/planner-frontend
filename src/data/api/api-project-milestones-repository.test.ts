@@ -33,6 +33,7 @@ function project(phases: unknown[] = [component("ph2", "Build", 2), component("p
     if (parts[2] === "views") return json({ kind: "LIST", items: [viewItem("t1", "OPEN"), viewItem("t2", "DONE"), viewItem("t3", "OPEN")], nextCursor: null, dependencies: [] });
     if (parts[2] === "members") return json({ items: [], nextCursor: null });
     if (parts[4] === "association") return json({ id: parts[3], sectionId: parts[3] === "t3" ? null : "s1", milestoneId: parts[3] === "t3" ? null : "m1", revision: 1 });
+    if (parts[3] === "me") return json({ accessId: "m1", role: "OWNER", scope: "FULL", capabilities: ["assignment.assign"] });
     if (parts[4] === "assignments") return json({ items: [], nextCursor: null });
     if (call.method === "PATCH") return json({ ...component(parts[4]!, String(call.body.title ?? "x"), Number(call.body.position ?? 1)), revision: 5 });
     return err(404);

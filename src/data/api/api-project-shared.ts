@@ -101,6 +101,26 @@ export type ApiAccessMe = ProjectsData<"/api/v1/projects/{id}/access/me", "get">
 export const accessMe = async (api: ProjectsClient, projectId: string): Promise<ApiAccessMe> =>
   (await api.request("get", "/api/v1/projects/{id}/access/me", { path: { id: projectId } })).data;
 
+type ApiTaskAssignment = ProjectsData<"/api/v1/projects/{projectId}/tasks/{taskId}/assignments", "get">["items"][number];
+
+/** Whether the caller may read every task's assignment list (`assignment.assign`); otherwise only their own (FL-P01). */
+export const readsAllAssignments = async (api: ProjectsClient, projectId: string): Promise<boolean> =>
+  (await accessMe(api, projectId)).capabilities.includes("assignment.assign");
+
+/** The caller's own live assignments in a project, per task: pending and accepted (`/me/work`, member-readable). */
+export async function ownAssignments(api: ProjectsClient, projectId: string): Promise<Map<string, ApiTaskAssignment[]>> {
+  const [pending, accepted] = await Promise.all([
+    pageAll<{ assignment: ApiTaskAssignment }>(async (after) => (await api.request("get", "/api/v1/me/work/assignments", { query: { limit: 100, after } })).data),
+    pageAll<{ assignment: ApiTaskAssignment }>(async (after) => (await api.request("get", "/api/v1/me/work/tasks", { query: { projectId, limit: 100, after } })).data),
+  ]);
+  const byTask = new Map<string, ApiTaskAssignment[]>();
+  for (const { assignment } of [...pending, ...accepted]) {
+    if (assignment.projectId !== projectId || assignment.endedAt) continue;
+    byTask.set(assignment.taskId, [...(byTask.get(assignment.taskId) ?? []), assignment]);
+  }
+  return byTask;
+}
+
 /** The person behind an access id; a name the roster no longer shows stays blank (never invented). */
 export const personOf = (roster: readonly ApiProjectMember[], accessId: string): ProjectPerson => {
   const member = roster.find((candidate) => candidate.id === accessId);
