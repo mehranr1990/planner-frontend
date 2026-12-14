@@ -3,7 +3,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useIsClient } from "@/hooks/use-is-client";
 import type { FileUploadInput } from "./project-repositories";
-import type { ActivityFilter, ExpenseScope, GroupTopic } from "./social-domain";
+import type { ActivityFilter, ActivitySummary, ExpenseScope, GroupTopic } from "./social-domain";
 import { messagingKeys } from "./messaging-queries";
 import { afterHydration } from "./queries";
 import { useSocialAvailable, useSocialRepository } from "./social-provider";
@@ -48,11 +48,23 @@ export const useLeaveChecklist = (groupId: string, enabled = true) => useRead(["
 export const useConnections = () => useRead(["connections"], (r) => r.connections.list());
 export const useConnectionRequests = () => useRead(["connection-requests"], (r) => r.connections.requests());
 export const useRequestPrivacy = () => useRead(["privacy"], (r) => r.connections.privacy());
+export const useDiscoverable = () => useRead(["discoverable"], (r) => r.connections.discoverable());
 export const useCircles = () => useRead(["circles"], (r) => r.circles.list());
 export const useBalanceBetween = (personId: string | undefined) => useRead(["between", personId], (r) => r.balances.between(personId!), personId !== undefined);
 
 export const useActivities = (filter: ActivityFilter, groupId?: string) => useRead(["activities", filter, groupId ?? null], (r) => r.activities.mine(filter, groupId));
 export const useActivity = (id: string | undefined) => useRead(["activity", id], (r) => r.activities.get(id!), id !== undefined);
+/**
+ * SO-01: whether an activity I cannot open is an invitation of mine (RSVP) or a joinable activity of one of my groups;
+ * "none" otherwise. Read from my own lists, never inferred from an error.
+ */
+export const useActivityEligibility = (id: string) =>
+  useRead(["activity-eligibility", id], async (r): Promise<{ kind: "invited"; activity: ActivitySummary } | { kind: "joinable" } | { kind: "none" }> => {
+    const invited = (await r.activities.mine("all")).find((a) => a.id === id && !a.joinable);
+    if (invited) return { kind: "invited", activity: invited };
+    for (const g of (await r.groups.directory()).groups) if ((await r.activities.mine("all", g.id)).some((a) => a.id === id && a.joinable)) return { kind: "joinable" };
+    return { kind: "none" };
+  });
 export const useSocialProjections = (from: string, to: string, enabled=true) => useRead(["projections", from, to], (r) => r.activities.projections(from, to),enabled);
 export const useActivityFiles = (activityId: string) => useRead(["activity-files", activityId], (r) => r.files.list(activityId));
 
@@ -75,7 +87,7 @@ export const useFreeBusy = (activityId: string) => useRead(["free-busy", activit
 
 export const useExpenseScopes = (groupId: string | undefined) => useRead(["expense-scopes", groupId], (r) => r.expenses.scopes(groupId!), groupId !== undefined);
 export const useSharedExpenses = (scope: ExpenseScope) => useRead(["expenses", scopeKey(scope)], (r) => r.expenses.list(scope));
-export const useSharedExpense = (id: string) => useRead(["expense", id], (r) => r.expenses.get(id));
+export const useSharedExpense = (id: string, scope?: ExpenseScope) => useRead(["expense", id, scopeKey(scope)], (r) => r.expenses.get(id, scope));
 export const useScopeParticipants = (scope: ExpenseScope | null) => useRead(["participants", scopeKey(scope)], (r) => r.expenses.participants(scope!), scope !== null);
 export const useScopeBalance = (scope: ExpenseScope | null) => useRead(["balance", scopeKey(scope)], (r) => r.balances.forScope(scope!), scope !== null);
 export const useMyBalances = () => useRead(["balances-all"], (r) => r.balances.mineAll());

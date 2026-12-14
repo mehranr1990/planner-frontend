@@ -2,6 +2,63 @@
 
 Start of every session: read `CLAUDE.md`, this file, `INTEGRATION_STATE.md`, then only the matrix rows for the next task. Treat this as a navigation aid; if the repo disagrees, investigate and correct the docs.
 
+## Social Workspace phase — OPERATIONALLY CLOSED 2026-12-15 (owner-accepted limitations)
+
+Read [social-workspace-audit.md](../social-workspace-audit.md); the top section is the final status.
+
+- **Status:** SO-01…SO-05 are committed and pushed to `origin/main`, Client only.
+- **Deployment:** the corrected Client **source** was live-tested against the deployed Backend. The **deployed web Client does not contain it until the owner deploys**; this session did not deploy.
+- **Live evidence:** `docs/social-live-evidence/correction-batch-2026-12-15.txt`.
+  - Run 2: 98 PASS / 5 EXPECTED REFUSAL / 1 FAIL (reason-code finding, fixed in SO-01).
+  - Targeted leave run: 12/12.
+  - Targeted SO-05 run: 15/15.
+  - The final SO-01 prompt is verified by UI tests, on seams that passed live; there was no full rerun.
+- **Test accounts:** no active connection between them remains (`REMOVED` after the block check). Privacy is as it was before.
+- **Open:**
+  - Category C;
+  - PD-04;
+  - BO-5 network errors.
+- **NO ESSENTIAL BACKEND BLOCKERS FOUND.** Shared has not started.
+
+### Earlier checkpoint — SO-01…SO-04 LIVE-VERIFIED 2026-12-15; SO-05 awaiting owner decision (superseded)
+
+Read [social-workspace-audit.md](../social-workspace-audit.md); the top section is the final status.
+
+- **Done:** SO-01…SO-04 are Client only, not committed and not deployed.
+  - SO-01 was revised after the live finding: the public 403 strips the reason code, so eligibility is confirmed from my own lists.
+- **Checks:** focused tests pass; tsc, eslint and build pass after the revision.
+- **Live** (corrected source against `planexa.ir:8443`, two accounts):
+  - run 2: 98 PASS / 5 EXPECTED REFUSAL / 1 FAIL (the reason-code finding, fixed);
+  - targeted leave run: 12/12.
+  - Run 1 is invalid because of a probe bug: a `void` return made `must` falsy.
+  - Evidence: `docs/social-live-evidence/correction-batch-2026-12-15.txt`.
+- **NO ESSENTIAL BACKEND BLOCKERS FOUND.**
+- **New SO-05 (A, Client):** the Client cannot set `discoverable`, which defaults to false, so nobody can be found by email to connect.
+  - The probe opts in through the contract during setup.
+  - Minimal fix: a switch on the Privacy card. Needs owner approval.
+- **Next:**
+  1. The owner decides SO-05: fix it, or accept it as a limitation.
+  2. Then commit and push approval.
+  - Live runs use env-only credentials, as in the earlier phases.
+
+### Discovery (superseded by the batch)
+
+- **Precondition:** Company is published (`a66f5fc` = `origin/main`).
+- **Scope:** discovery only. No product code, Backend, type or migration change; nothing committed.
+- **A defects:**
+  - SO-01: group members cannot join or RSVP a group activity. No UI calls `POST /social-activities/{id}/join`, and a not-joined activity shows a generic error.
+  - SO-02: a cold expense detail (reload or an `EXPENSE_*` notice) always shows "not available", because the scope comes from an in-session map.
+- **B defects:**
+  - SO-03: the group "New challenge" button is not gated on Owner/Admin.
+  - SO-04: the Member balance view sends a request that is certain to get 403 first.
+- **NO ESSENTIAL BACKEND BLOCKERS FOUND** (source + LOCAL-LIVE 2026-11-18). **Not deployed-verified:** the credentials were not available this session.
+- **New probe (untracked):** `src/data/api/api-social-roles.live.test.ts`, two accounts, skipped without env.
+- **Next:**
+  1. The owner approves the batch (audit §7) and supplies the credentials.
+  2. Run the probe once.
+  3. Make the Client fixes.
+  4. Run the focused tests, then rerun the probe once.
+
 ## Company Workspace phase — OPERATIONALLY CLOSED 2026-12-14 (owner-accepted limitations)
 
 Read [company-workspace-audit.md](../company-workspace-audit.md); the top section is the batch.

@@ -103,6 +103,9 @@ export interface ConnectionRepo {
   block(personId: string): Promise<void>;
   privacy(): Promise<RequestPrivacy>;
   setPrivacy(value: RequestPrivacy): Promise<void>;
+  /** Exact-email discovery opt-in (server `discoverable`, off by default); the persisted value, never assumed. */
+  discoverable(): Promise<boolean>;
+  setDiscoverable(on: boolean): Promise<void>;
 }
 
 export interface CircleRepo {
@@ -237,7 +240,8 @@ export interface NewExpenseInput {
 export interface SharedExpenseRepo {
   scopes(groupId: string): Promise<ScopeOption[]>;
   list(scope: ExpenseScope): Promise<SharedExpense[]>;
-  get(expenseId: string): Promise<SharedExpense>;
+  /** `scope` = the route's ledger (cold open / reload / notice link); the server reads the expense only inside it. */
+  get(expenseId: string, scope?: ExpenseScope): Promise<SharedExpense>;
   participants(scope: ExpenseScope): Promise<{ id: string; name: string; initials: string }[]>;
   propose(input: NewExpenseInput): Promise<string>;
   approve(expenseId: string): Promise<void>;

@@ -1,0 +1,225 @@
+2026-12-14T21:19:01.327Z
+setup (SO-05, no UI): B opts in to discovery via the contract: PASS
+A: connection request to B: PASS
+B: accept connection: PASS
+A: B in connections: PASS
+B: privacy read: PASS
+B: circles: PASS (0)
+A: create group: PASS
+A: invite B: PASS (1)
+B: accept invitation (pending list): PASS
+member: access: PASS role=member
+member: no admin controls: PASS
+member: directory lists the group: PASS
+member: events: PASS (0)
+member: activities: PASS (0)
+member: expenses: PASS (0)
+member: balance (screen view): PASS everyone=no
+member: settlements: PASS (0)
+member: loans: PASS (0)
+member: group things: PASS (0)
+member: lost & found: PASS (0)
+member: challenges: PASS (0)
+member: exit check: PASS
+member: needs-you: PASS (0)
+member: notices: PASS (0)
+member: join requests (UI hides): EXPECTED REFUSAL forbidden
+SO-03 member: no New challenge (settings.manage): PASS
+SO-03 member: server refuses a group challenge: FAIL unexpected forbidden FORBIDDEN
+owner: access: PASS
+owner: make B admin: PASS
+owner: B's seat: FAIL not found
+owner: directory lists the group: PASS
+owner: events: PASS (2)
+owner: activities: PASS (0)
+owner: expenses: PASS (0)
+owner: balance (screen view): PASS everyone=0
+owner: settlements: PASS (0)
+owner: loans: PASS (0)
+owner: group things: PASS (0)
+owner: lost & found: PASS (0)
+owner: challenges: PASS (0)
+owner: exit check: PASS
+owner: needs-you: PASS (0)
+owner: notices: PASS (0)
+A: create group activity: PASS
+SO-01 member: activity listed as joinable: PASS
+SO-01 member: open before joining (UI shows Join): FAIL allowed (expected a refusal)
+SO-01 member: explicit join: PASS
+SO-01 member: a second join is not a duplicate participation: EXPECTED REFUSAL conflict CONFLICT
+SO-01 member: no longer joinable: PASS
+member: open activity: PASS rsvp=pending
+member: RSVP going: PASS
+A: create poll: PASS
+member: activity lists poll: PASS polls=1
+member: poll: PASS
+member: vote: PASS
+owner: poll counts: PASS respondents=1
+member: calendar projection: PASS (1)
+member: expense participants: PASS (2)
+member: propose expense 1001 minor: PASS
+SO-02 owner: cold expense detail in the route scope (reload / notice link): PASS canApprove=true status=proposed
+SO-02 owner: the expense is not readable through another scope: EXPECTED REFUSAL not-found NOT_FOUND
+owner: expenses list: PASS (1)
+owner: expense detail after list: PASS canApprove=true status=proposed
+member: approve own proposal: FAIL allowed (expected a refusal)
+owner: approve: FAIL conflict CONFLICT
+SO-04 member: own balance only: PASS net=500 everyone=yes
+SO-04 member: no whole-scope figures: FAIL check failed
+owner: all balances: PASS net=-500 everyone=2
+balances: exact and opposite: PASS 500/-500
+owner: record settlement: PASS
+member: confirm settlement: PASS
+member: balance after settlement: PASS net=0
+A: add group thing: PASS
+A: lend to B: PASS
+member: accept loan: PASS
+owner: handover: FAIL forbidden
+member: receive: PASS
+member: return: FAIL forbidden
+owner: confirm return: FAIL forbidden
+owner: create challenge: PASS
+member: join challenge: PASS
+member: log 3: PASS
+owner: challenge total: PASS total=3
+member: exit check: PASS obligations=0
+member: leave: PASS
+owner: delete throw-away group: PASS
+teardown: restore B privacy: PASS
+--- run 2 (after probe fixes) ---
+2026-12-14T21:22:57.163Z
+setup (SO-05, no UI): B opts in to discovery via the contract: PASS
+connection A–B: PASS already connected
+A: B in connections: PASS
+B: privacy read: PASS
+B: circles: PASS (0)
+A: create group: PASS
+A: invite B: PASS (1)
+B: accept invitation (pending list): PASS
+member: access: PASS role=member
+member: no admin controls: PASS
+member: directory lists the group: PASS
+member: events: PASS (0)
+member: activities: PASS (0)
+member: expenses: PASS (0)
+member: balance (screen view): PASS everyone=no
+member: settlements: PASS (0)
+member: loans: PASS (0)
+member: group things: PASS (0)
+member: lost & found: PASS (0)
+member: challenges: PASS (0)
+member: exit check: PASS
+member: needs-you: PASS (1)
+member: notices: PASS (2)
+member: join requests (UI hides): EXPECTED REFUSAL forbidden
+SO-03 member: no New challenge (settings.manage): PASS
+SO-03 member: server refuses a group challenge: EXPECTED REFUSAL forbidden FORBIDDEN
+owner: access: PASS
+owner: make B admin: PASS
+admin: access: PASS role=admin
+admin: invite, settings (SO-03 New challenge), approve, all balances: PASS
+SO-04 admin: whole-scope balance: PASS everyone=0
+SO-04 admin: everyone shown: PASS
+admin: join requests: PASS (0)
+admin: directory lists the group: PASS
+admin: events: PASS (1)
+admin: activities: PASS (0)
+admin: expenses: PASS (0)
+admin: balance (screen view): PASS everyone=0
+admin: settlements: PASS (0)
+admin: loans: PASS (0)
+admin: group things: PASS (0)
+admin: lost & found: PASS (0)
+admin: challenges: PASS (0)
+admin: exit check: PASS
+admin: needs-you: PASS (1)
+admin: notices: PASS (2)
+owner: make B member: PASS
+owner: directory lists the group: PASS
+owner: events: PASS (3)
+owner: activities: PASS (0)
+owner: expenses: PASS (0)
+owner: balance (screen view): PASS everyone=0
+owner: settlements: PASS (0)
+owner: loans: PASS (0)
+owner: group things: PASS (0)
+owner: lost & found: PASS (0)
+owner: challenges: PASS (0)
+owner: exit check: PASS
+owner: needs-you: PASS (0)
+owner: notices: PASS (3)
+A: create group activity: PASS
+SO-01 member: activity listed as joinable: PASS
+SO-01 member: open before joining (UI shows Join): FAIL unexpected forbidden FORBIDDEN
+SO-01 member: explicit join: PASS
+SO-01 member: a second join is not a duplicate participation: EXPECTED REFUSAL conflict CONFLICT
+SO-01 member: no longer joinable: PASS
+member: open activity: PASS rsvp=pending
+member: RSVP going: PASS
+A: create poll: PASS
+member: activity lists poll: PASS polls=1
+member: poll: PASS
+member: vote: PASS
+owner: poll counts: PASS respondents=1
+member: calendar projection: PASS (1)
+member: expense participants: PASS (2)
+member: propose expense 1001 minor: PASS
+SO-02 owner: cold expense detail in the route scope (reload / notice link): PASS canApprove=true status=proposed
+SO-02 owner: the expense is not readable through another scope: EXPECTED REFUSAL not-found NOT_FOUND
+owner: expenses list: PASS (1)
+owner: expense detail after list: PASS canApprove=true status=proposed
+member: approve own proposal: EXPECTED REFUSAL forbidden FORBIDDEN
+owner: approve: PASS
+SO-04 member: own balance only: PASS net=500 everyone=no
+SO-04 member: no whole-scope figures: PASS
+owner: all balances: PASS net=-500 everyone=2
+balances: exact and opposite: PASS 500/-500
+owner: record settlement: PASS
+member: confirm settlement: PASS
+member: balance after settlement: PASS net=0
+A: add group thing: PASS
+A: lend to B: PASS
+member: accept loan: PASS
+owner: handover: PASS
+member: receive: PASS
+member: return: PASS
+owner: confirm return: PASS
+owner: create challenge: PASS
+member: join challenge: PASS
+member: log 3: PASS
+owner: challenge total: PASS total=3
+member: exit check: PASS obligations=0
+member: leave: PASS
+owner: delete throw-away group: PASS
+teardown: restore B privacy: PASS
+--- targeted leave run ---
+2026-12-14T21:26:35.316Z
+A: create group: PASS
+A: invite B: PASS (1)
+B: accept: PASS
+member: group readable: PASS (0)
+member: exit check: PASS obligations=0
+member: leave: PASS
+left: access is not member: PASS not-available
+left: directory omits group: PASS
+left: group history: EXPECTED REFUSAL not-found NOT_FOUND
+left: group expenses: EXPECTED REFUSAL not-found NOT_FOUND
+left: group activities: EXPECTED REFUSAL not-found NOT_FOUND
+owner: delete throw-away group: PASS
+--- targeted SO-05 run ---
+2026-12-14T21:35:12.724Z
+original privacy recorded (A, B): PASS A.discoverable=false B.discoverable=false
+B: discovery off (Client seam): PASS
+off: A's exact-email lookup does not find B: PASS
+B: explicit opt-in (Client seam): PASS
+persisted after reload (fresh adapter): PASS
+on: A's exact-email lookup finds B: PASS
+on: a different, inexact email finds nobody: PASS
+B blocks A: PASS
+blocked: A's lookup does not find B even though B is discoverable: PASS
+B unblocks A (recoverable): PASS
+unblocked: A's lookup finds B again: PASS
+B: opt-out: PASS
+off again: A's lookup does not find B: PASS
+teardown: restore B privacy: PASS unchanged
+teardown: restore A privacy: PASS unchanged

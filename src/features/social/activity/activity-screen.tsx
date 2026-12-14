@@ -20,10 +20,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { useCreateTask } from "@/data/queries";
 import type { ActivityDetail, ChecklistItem, Rsvp } from "@/data/social-domain";
-import { useActivity, useActivityFileActions, useActivityFiles, useSocialMutation } from "@/data/social-queries";
+import { useActivity, useActivityEligibility, useActivityFileActions, useActivityFiles, useSocialMutation } from "@/data/social-queries";
 import { FilesView } from "@/features/projects/files/files-screen";
 import { SocialError } from "@/data/social-repositories";
 import { FolderTabsCard } from "@/design-system/surfaces/folder-tabs-card";
+import { UtilityCard } from "@/design-system/surfaces/utility-card";
 import { SignatureCard, SignatureCardAction } from "@/design-system/surfaces/signature-card";
 import { convertDigits } from "@/lib/locale/digits";
 import { cn } from "@/lib/cn";
@@ -33,7 +34,7 @@ import { ActivityLivePanel } from "../live/activity-live";
 import { socialHref } from "../paths";
 import { isUnsupported, PersonAvatar, RsvpTag, SocialPageHeader, SocialUnsupported } from "../social-ui";
 import { useSocialErrorText } from "../use-social";
-import { RsvpButtons, useActivityText } from "./activity-parts";
+import { JoinActivityButton, RsvpButtons, useActivityText } from "./activity-parts";
 
 /*
  * SO-05 · Activity (/social/activities/[id]). Independent or group-owned;
@@ -53,6 +54,8 @@ export function ActivityScreen() {
   if (activity.isError) {
     if (isUnsupported(activity.error)) return <SocialUnsupported />;
     if (activity.error instanceof SocialError && activity.error.code === "not-found") return <AccessState kind="social-not-available" />;
+    // SO-01: a 403 (the public API strips the reason code) is confirmed from my own lists before Join / RSVP is offered.
+    if (activity.error instanceof SocialError && activity.error.code === "forbidden") return <JoinActivityPrompt activityId={id} retry={() => void activity.refetch()} />;
     return <ErrorState onRetry={() => void activity.refetch()} />;
   }
   if (!activity.data) return <AccessLoading />;
@@ -521,5 +524,25 @@ function CancelActivity({ activity: a }: { activity: ActivityDetail }) {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+/**
+ * SO-01: an activity I do not take part in yet. An invitation of mine (listed in my activities) is answered by RSVP;
+ * otherwise a Group member joins explicitly. Either way the activity opens afterwards.
+ */
+function JoinActivityPrompt({ activityId, retry }: { activityId: string; retry: () => void }) {
+  const t = useTranslations("Social.activity");
+  const found = useActivityEligibility(activityId);
+  if (found.isError) return <ErrorState onRetry={retry} />;
+  if (!found.data) return <AccessLoading />;
+  if (found.data.kind === "none") return <AccessState kind="social-not-available" />;
+  const invitation = found.data.kind === "invited" ? found.data.activity : null;
+  return (
+    <UtilityCard className="mx-auto flex w-full max-w-md flex-col gap-3">
+      <h1 className="text-lg font-bold text-fg">{t(invitation ? "invitedTitle" : "joinTitle")}</h1>
+      <p className="text-sm text-fg-secondary">{t(invitation ? "invitedBody" : "joinBody")}</p>
+      {invitation ? <RsvpButtons activity={invitation} /> : <JoinActivityButton activityId={activityId} />}
+    </UtilityCard>
   );
 }

@@ -202,7 +202,9 @@
       "title": "Who can send me requests",
       "everyone": "Everyone with my email or phone",
       "groups": "People in my groups",
-      "nobody": "Nobody"
+      "nobody": "Nobody",
+      "findByEmail": "Allow others to find me by email",
+      "findByEmailNote": "Off by default. Only someone who types your exact email can find you; your email is never shown. Turn it off any time."
     },
     "empty": {
       "title": "No connections yet",
@@ -436,6 +438,12 @@
     "weeklyNote": "Every week · RSVP per occurrence",
     "past": "Past · expenses, album and checklist are read-only",
     "rsvpSaved": "RSVP saved",
+    "join": "Join activity",
+    "joined": "You joined — now choose Going, Maybe or Can’t",
+    "joinTitle": "You’re not in this activity yet",
+    "joinBody": "It belongs to your group. Join to see the plan and answer.",
+    "invitedTitle": "You’re invited",
+    "invitedBody": "Answer to open the plan.",
     "organiserTag": "organiser",
     "description": "About",
     "files": "Files",

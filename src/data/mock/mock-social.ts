@@ -881,6 +881,7 @@ export function createMockSocial(options: MockSocialOptions = {}): SocialReposit
   const ignored = new Map<string, string>();
   const blocked = new Set<string>();
   let privacy: RequestPrivacy = "everyone";
+  let discoverable = false;
   const lookupTimes: number[] = [];
 
   // ── Access helpers ────────────────────────────────────────────────────
@@ -1356,6 +1357,12 @@ export function createMockSocial(options: MockSocialOptions = {}): SocialReposit
       },
       async setPrivacy(value) {
         privacy = value;
+      },
+      async discoverable() {
+        return discoverable;
+      },
+      async setDiscoverable(on) {
+        discoverable = on;
       },
     },
     circles: {

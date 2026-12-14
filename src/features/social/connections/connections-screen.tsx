@@ -14,9 +14,10 @@ import { Input } from "@/components/ui/input";
 import { PillGroup } from "@/components/ui/pills";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { SearchField } from "@/components/ui/search-field";
+import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import type { Connection, RequestPrivacy } from "@/data/social-domain";
-import { useBalanceBetween, useCircles, useConnectionRequests, useConnections, useRequestPrivacy, useSocialMutation } from "@/data/social-queries";
+import { useBalanceBetween, useCircles, useConnectionRequests, useConnections, useDiscoverable, useRequestPrivacy, useSocialMutation } from "@/data/social-queries";
 import { ProductCard } from "@/design-system/surfaces/product-card";
 import { SignatureCard, SignatureCardAction } from "@/design-system/surfaces/signature-card";
 import { UtilityCard } from "@/design-system/surfaces/utility-card";
@@ -296,6 +297,9 @@ function PrivacyCard() {
   const t = useTranslations("Social.connections.privacy");
   const privacy = useRequestPrivacy();
   const save = useSocialMutation((repo, value: RequestPrivacy) => repo.connections.setPrivacy(value));
+  const discoverable = useDiscoverable();
+  const setDiscoverable = useSocialMutation((repo, on: boolean) => repo.connections.setDiscoverable(on));
+  const errorText = useSocialErrorText();
   if (!privacy.data) return null;
   return (
     <UtilityCard as="section" aria-labelledby="privacy" className="flex flex-col gap-3">
@@ -307,6 +311,14 @@ function PrivacyCard() {
         <RadioGroupItem value="groups" label={t("groups")} />
         <RadioGroupItem value="nobody" label={t("nobody")} />
       </RadioGroup>
+      {/* SO-05: discovery is an explicit opt-in (server default off); shows the persisted value only. */}
+      {discoverable.data !== undefined ? (
+        <div className="flex flex-col gap-1">
+          <Switch checked={discoverable.data} disabled={setDiscoverable.isPending} onCheckedChange={(on) => setDiscoverable.mutate(on)} label={t("findByEmail")} />
+          <p className="text-xs text-fg-muted">{t("findByEmailNote")}</p>
+          {setDiscoverable.isError ? <p role="alert" className="text-sm font-semibold text-danger-text">{errorText(setDiscoverable.error)}</p> : null}
+        </div>
+      ) : null}
       {isLiveApi() ? <BlockedSection /> : null}
     </UtilityCard>
   );

@@ -51,6 +51,8 @@ export interface ActivityModules {
   /** Accessible activities the viewer participates in (ledger scope pickers). */
   participantsOf(activityId: string): Promise<ApiParticipant[]>;
   activityTitle(activityId: string): Promise<string>;
+  /** Organiser or Group Owner/Admin (server `manage`), from the activity read. */
+  canManage(activityId: string): Promise<boolean>;
 }
 
 export function createActivityModules(ctx: SocialCtx, invitable: () => Promise<SocialPerson[]>): ActivityModules {
@@ -136,6 +138,8 @@ export function createActivityModules(ctx: SocialCtx, invitable: () => Promise<S
       isGuest: me?.guest ?? false,
       organisedByMe: me?.role === "ORGANIZER",
       hasOpenPoll: false,
+      // POST /join admits a Group member with no participation (or one who left); invited people answer by RSVP.
+      joinable: !!a.groupId && a.state === "PLANNED" && !ended(a) && (!me || me.state === "LEFT"),
     };
   }
 
@@ -532,6 +536,7 @@ export function createActivityModules(ctx: SocialCtx, invitable: () => Promise<S
     activityAdmin,
     participantsOf: (id) => participants.get(id) ? Promise.resolve(participants.get(id)!) : loadParticipants(id),
     activityTitle: async (id) => (await current(id).catch(() => null))?.title ?? "",
+    canManage: async (id) => (await current(id)).manage,
   };
 }
 

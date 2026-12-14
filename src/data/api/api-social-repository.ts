@@ -303,6 +303,11 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
       return rows.filter((m) => m.state === "ACTIVE").map((m) => ({ actorId: m.actorId, name: m.displayName ?? "", me: m.actorId === me?.actorId }));
     },
     scopeName,
+    async seesAllBalances(scope) {
+      if (scope.kind === "activity") return activityModules.canManage(scope.id);
+      const a = access.has(scope.id) ? access.get(scope.id)! : await loadAccess(scope.id);
+      return !!a && a.state === "ACTIVE" && a.capabilities.includes("settings.manage");
+    },
   });
   const lendingModules = createLendingModules(ctx);
   const goalModules = createGoalModules(ctx);
@@ -403,6 +408,19 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
         if (privacyRevision === null) await repo.connections.privacy();
         const { data } = await intents.run(`privacy:${value}`, (key) =>
           call(() => api.request("patch", "/api/v1/social/privacy", { header: { "If-Match": tag(privacyRevision!), "Idempotency-Key": key }, body: { allowFriendRequests: value === "everyone" } })),
+        );
+        privacyRevision = data.revision;
+      },
+      async discoverable() {
+        const { data } = await call(() => api.request("get", "/api/v1/social/privacy"));
+        privacyRevision = data.revision;
+        return data.discoverable;
+      },
+      async setDiscoverable(on) {
+        // Fresh revision first: the other privacy field may have changed in another session.
+        await repo.connections.discoverable();
+        const { data } = await intents.run(`discoverable:${on}`, (key) =>
+          call(() => api.request("patch", "/api/v1/social/privacy", { header: { "If-Match": tag(privacyRevision!), "Idempotency-Key": key }, body: { discoverable: on } })),
         );
         privacyRevision = data.revision;
       },

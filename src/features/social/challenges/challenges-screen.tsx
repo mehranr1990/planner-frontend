@@ -49,7 +49,8 @@ export function ChallengesScreen() {
         trail={[{ label: t("title") }]}
         title={t("title")}
         subtitle={t("voluntary")}
-        actions={<Button className="gap-2" aria-haspopup="dialog" onClick={() => setCreating(true)}><Icon icon={Plus} size={16} />{t("newTitle")}</Button>}
+        // SO-03: a Group goal organiser needs settings.manage (Owner / Admin); members join and log only.
+        actions={group.capabilities.editSettings ? <Button className="gap-2" aria-haspopup="dialog" onClick={() => setCreating(true)}><Icon icon={Plus} size={16} />{t("newTitle")}</Button> : undefined}
       />
       {challenges.data!.length === 0 ? <EmptyState title={t("none")} /> : null}
       <div className="grid gap-4 lg:grid-cols-2">

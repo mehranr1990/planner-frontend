@@ -43,6 +43,8 @@ export interface LedgerDeps {
   /** Current Group members by Group-scoped actor id (ADR 0067 D3); `me` marks the caller. */
   groupMembers(groupId: string): Promise<{ actorId: string; name: string; me: boolean }[]>;
   scopeName(scope: ExpenseScope): Promise<string>;
+  /** The server's approver rule for the scope (Group settings.manage, Activity manage); null = not known. */
+  seesAllBalances(scope: ExpenseScope): Promise<boolean | null>;
 }
 
 export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerModules {
@@ -224,8 +226,9 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
       const rows = await listExpenses(scope);
       return rows.map((e) => toExpense(scope, remember(scope, e))).sort((x, y) => y.current.day.localeCompare(x.current.day));
     },
-    async get(expenseId) {
-      const s = scopeOf.get(expenseId);
+    async get(expenseId, scope) {
+      // SO-02: the route scope wins (a wrong one is a 404 from the scoped read); the session map serves in-app callers.
+      const s = scope ?? scopeOf.get(expenseId);
       if (!s) throw new SocialError("not-found");
       const e = remember(s, await getExpense(s, expenseId));
       const rows = await history(s, expenseId).catch(() => []);
@@ -278,8 +281,9 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
 
   async function scopeBalance(scope: ExpenseScope, ownOnly: boolean): Promise<ScopeBalance | null> {
     let rows: ApiBalanceRow[];
-    let everyone = !ownOnly;
-    if (ownOnly) rows = await balanceRows(scope, false);
+    // SO-04: members read only their own row; the all-balances read is asked only when the caller may approve.
+    let everyone = !ownOnly && (await deps.seesAllBalances(scope).catch(() => null)) !== false;
+    if (!everyone) rows = await balanceRows(scope, false);
     else
       try {
         rows = await balanceRows(scope, true);

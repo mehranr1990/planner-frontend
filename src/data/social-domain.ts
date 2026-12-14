@@ -247,6 +247,8 @@ export interface ActivitySummary {
   isGuest: boolean;
   organisedByMe: boolean;
   hasOpenPoll: boolean;
+  /** Live: a planned Group activity I may join explicitly (no participation yet); RSVP comes after joining. */
+  joinable?: boolean;
 }
 
 export interface WaitlistEntry {

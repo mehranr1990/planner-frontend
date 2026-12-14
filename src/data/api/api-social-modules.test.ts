@@ -123,11 +123,30 @@ const goal = (viewer: object) => ({
   updatedAt: at,
 });
 
-function setup() {
+function setup(groupRole: "OWNER" | "ADMIN" | "MEMBER" = "MEMBER") {
   const fake = fakeApi((call, parts) => {
     const path = parts.join("/");
     if (path === "social-groups" && call.method === "GET") return json({ items: [], nextCursor: null });
+    if (path === "social-activities" && call.method === "GET" && call.query.groupId === "g1")
+      return json({
+        items: [
+          { ...activity, id: "ga-new", groupId: "g1", me: null, manage: false },
+          { ...activity, id: "ga-left", groupId: "g1", me: { ...me, role: "PARTICIPANT", state: "LEFT" }, manage: false },
+          { ...activity, id: "ga-removed", groupId: "g1", me: { ...me, role: "PARTICIPANT", state: "REMOVED" }, manage: false },
+          { ...activity, id: "ga-invited", groupId: "g1", me: { ...me, role: "PARTICIPANT", state: "INVITED", rsvp: "PENDING", seat: "NONE" }, manage: false },
+          { ...activity, id: "ga-mine", groupId: "g1", manage: false },
+        ],
+        nextCursor: null,
+      });
     if (path === "social-activities" && call.method === "GET") return json({ items: [activity], nextCursor: null });
+    if (path === "social-activities/ga-new/join") return json({ ...activity, id: "ga-new", groupId: "g1", me: { ...me, role: "PARTICIPANT", rsvp: "PENDING", seat: "NONE" }, manage: false }, 201);
+    if (path === "social-activities/a1/expenses/e1" && call.method === "GET") return json(expense);
+    if (path === "social-activities/a1/expenses/e1/history") return json({ items: [] });
+    if (path === "social-groups/g9/expenses/e1") return err(404);
+    if (path === "social-groups/g1/access/me") return json({ accessId: "m1", actorId: "a-me", role: groupRole, state: "ACTIVE", generation: 1, revision: 2, groupState: "ACTIVE", capabilities: groupRole === "MEMBER" ? ["task.read", "membership.leave"] : ["task.read", "membership.member", "settings.manage"] });
+    if (path === "social-groups/g1/balances") return groupRole === "MEMBER" ? err(403, "BALANCE_PERMISSION_REQUIRED") : json({ items: [] });
+    if (path === "social-groups/g1/balances/me") return json({ items: [] });
+    if (path === "social-groups/g1/expenses" && call.method === "GET") return json({ items: [], nextCursor: null });
     if (path === "social-activities" && call.method === "POST") return json({ ...activity, id: call.body.id }, 201);
     if (path === "social-activities/a1") return json(activity);
     if (path === "social-activities/a1/participants") return json({ items: [participant("p-me", ME, { role: "ORGANIZER" }), participant("p-ana", ANA, { seat: "WAITLISTED", waitlistedAt: at })], nextCursor: null });
@@ -256,6 +275,38 @@ describe("api-social modules — ledger", () => {
     expect(await repo.finance.post("e1", "acc1", preview.revisionId)).toEqual({ created: true });
     expect(calls.at(-1)).toMatchObject({ body: { accountId: "acc1", revisionId: "rev1", confirm: true }, key: expect.any(String) });
     await expect(repo.expenses.claimFinancePosting("k")).rejects.toMatchObject({ code: "unsupported" });
+  });
+});
+
+describe("api-social modules — stabilization SO-01 / SO-02 / SO-04", () => {
+  it("SO-01: only a planned Group activity without my participation (or after leaving) is joinable; join is explicit", async () => {
+    const { repo, calls } = setup();
+    const rows = await repo.activities.mine("all", "g1");
+    expect(Object.fromEntries(rows.map((r) => [r.id, r.joinable]))).toEqual({ "ga-new": true, "ga-left": true, "ga-removed": false, "ga-invited": false, "ga-mine": false });
+    expect((await repo.activities.mine("all")).find((r) => r.id === "a1")!.joinable).toBe(false);
+    expect(calls.some((c) => c.path.endsWith("/join") || c.path.endsWith("/rsvp"))).toBe(false);
+    await repo.activityAdmin.join("ga-new");
+    expect(calls.at(-1)).toMatchObject({ method: "POST", path: "/social-activities/ga-new/join", key: expect.any(String) });
+  });
+
+  it("SO-02: a cold expense detail reads inside the route scope; a wrong scope is not found", async () => {
+    const { repo, calls } = setup();
+    await expect(repo.expenses.get("e1")).rejects.toMatchObject({ code: "not-found" });
+    const e = await repo.expenses.get("e1", { kind: "activity", id: "a1" });
+    expect(e).toMatchObject({ id: "e1", status: "proposed", canApprove: true });
+    expect(calls.some((c) => c.path === "/social-activities/a1/expenses/e1")).toBe(true);
+    await repo.expenses.approve("e1");
+    expect(calls.at(-1)).toMatchObject({ path: "/social-activities/a1/expenses/e1/decisions/approve", ifMatch: '"4"' });
+    await expect(setup().repo.expenses.get("e1", { kind: "group", id: "g9" })).rejects.toMatchObject({ code: "not-found" });
+  });
+
+  it("SO-04: a Group member asks only for their own balance; Owner/Admin read the whole scope", async () => {
+    const member = setup("MEMBER");
+    expect(await member.repo.balances.forScope({ kind: "group", id: "g1" })).toMatchObject({ everyone: null });
+    expect(member.calls.some((c) => c.path === "/social-groups/g1/balances")).toBe(false);
+    const admin = setup("ADMIN");
+    expect(await admin.repo.balances.forScope({ kind: "group", id: "g1" })).toMatchObject({ everyone: [] });
+    expect(admin.calls.some((c) => c.path === "/social-groups/g1/balances/me")).toBe(false);
   });
 });
 

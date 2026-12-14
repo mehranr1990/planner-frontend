@@ -140,6 +140,17 @@ describe("api-social-repository — connections & groups", () => {
     await expect(repo.connections.setPrivacy("groups")).rejects.toMatchObject({ code: "unsupported" });
   });
 
+  it("SO-05: discovery opt-in reads the persisted value and sends only `discoverable` with a fresh revision", async () => {
+    const { repo, calls } = setup();
+    expect(await repo.connections.discoverable()).toBe(false);
+    await repo.connections.setDiscoverable(true);
+    expect(calls.at(-2)).toMatchObject({ method: "GET", path: "/social/privacy" });
+    expect(calls.at(-1)).toMatchObject({ method: "PATCH", path: "/social/privacy", ifMatch: '"6"', key: expect.any(String), body: { discoverable: true } });
+    expect(Object.keys(calls.at(-1)!.body)).toEqual(["discoverable"]);
+    await repo.connections.setDiscoverable(false);
+    expect(calls.at(-1)!.body).toEqual({ discoverable: false });
+  });
+
   it("rights come from access/me capabilities, never from a request that happened to succeed", async () => {
     const owner = await setup({ role: "OWNER" }).repo.groups.access("g1");
     expect(owner).toMatchObject({ kind: "member", group: { myRole: "owner", memberCount: 2, pendingRequests: 1 } });

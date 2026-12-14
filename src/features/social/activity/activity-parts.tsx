@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback } from "react";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { toast } from "@/components/ui/toast";
 import type { ActivitySummary, Rsvp } from "@/data/social-domain";
@@ -52,11 +53,13 @@ export function useActivityText() {
 }
 
 /** Going · Maybe · Can’t (Pending = no answer). */
-export function RsvpButtons({ activity, className }: { activity: Pick<ActivitySummary, "id" | "myRsvp" | "status">; className?: string }) {
+export function RsvpButtons({ activity, className }: { activity: Pick<ActivitySummary, "id" | "myRsvp" | "status" | "joinable">; className?: string }) {
   const t = useTranslations("Social");
   const errorText = useSocialErrorText();
   const rsvp = useSocialMutation((repo, value: Exclude<Rsvp, "pending">) => repo.activities.rsvp(activity.id, value));
   const options: Exclude<Rsvp, "pending">[] = ["going", "maybe", "declined"];
+  // Not a participant yet: the member joins explicitly first, then answers (never an implicit join).
+  if (activity.joinable) return <JoinActivityButton activityId={activity.id} className={className} />;
   return (
     <div role="group" aria-label={t("activity.rsvpTitle")} className={cn("flex flex-wrap gap-1.5", className)}>
       {options.map((value) => {
@@ -83,6 +86,28 @@ export function RsvpButtons({ activity, className }: { activity: Pick<ActivitySu
         );
       })}
     </div>
+  );
+}
+
+/** SO-01: explicit join of a Group activity (POST /join); the RSVP buttons follow once I participate. */
+export function JoinActivityButton({ activityId, className }: { activityId: string; className?: string }) {
+  const t = useTranslations("Social");
+  const errorText = useSocialErrorText();
+  const join = useSocialMutation((repo) => repo.activityAdmin.join(activityId));
+  return (
+    <Button
+      size="sm"
+      className={cn("self-start", className)}
+      disabled={join.isPending}
+      onClick={() =>
+        join.mutate(undefined, {
+          onSuccess: () => toast({ title: t("activity.joined"), tone: "success" }),
+          onError: (error) => toast({ title: errorText(error), tone: "danger" }),
+        })
+      }
+    >
+      {t("activity.join")}
+    </Button>
   );
 }
 

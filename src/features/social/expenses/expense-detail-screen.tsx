@@ -43,7 +43,7 @@ export function ExpenseDetailScreen() {
   const pathname = usePathname() ?? "";
   const routeScope: ExpenseScope = pathname.startsWith("/social/groups/") ? { kind: "group", id } : { kind: "activity", id };
   const t = useTranslations("Social");
-  const expense = useSharedExpense(eid);
+  const expense = useSharedExpense(eid, routeScope);
   const group = useGroupAccess(routeScope.kind === "group" ? id : undefined);
   const activity = useActivity(routeScope.kind === "activity" ? id : undefined);
   if (expense.isError) return isUnsupported(expense.error) ? <SocialUnsupported /> : expense.error instanceof SocialError ? <AccessState kind="social-not-available" /> : <ErrorState onRetry={() => void expense.refetch()} />;
