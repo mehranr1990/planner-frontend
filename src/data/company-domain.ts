@@ -224,7 +224,8 @@ export interface Department {
   parentId: string | null;
   managerId: string | null;
   managerName: string | null;
-  people: number;
+  /** null = the caller may not read that department's members (unknown, never shown as 0). */
+  people: number | null;
   /** Not served by the API (null in live mode). */
   teams: string[] | null;
   budget: number | null;
@@ -285,6 +286,8 @@ export interface WorkProfile {
   bookedPercent: number | null;
   /** Viewer sees only name + department (outside their department scope). */
   limited: boolean;
+  /** false = a company member without a staff profile (live): no work-profile fields to edit. */
+  hasProfile?: boolean;
 }
 
 /** What moving one employee's department seat would affect (server preview). */

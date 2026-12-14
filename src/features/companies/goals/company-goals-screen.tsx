@@ -307,7 +307,7 @@ function UpdateProgressDialog({ goal, manual, onClose }: { goal: CompanyGoal; ma
 
 function CreateGoalDialog({ companyGoals, onClose }: { companyGoals: CompanyGoal[]; onClose: () => void }) {
   const t = useTranslations("Company.goals.create");
-  const { company, capabilities } = useCompany();
+  const { company, capabilities, myDepartmentIds } = useCompany();
   const departments = useDepartments(company.id);
   const [level, setLevel] = useState<"company" | "department">(capabilities.createCompanyGoal ? "company" : "department");
   const [title, setTitle] = useState("");
@@ -327,7 +327,8 @@ function CreateGoalDialog({ companyGoals, onClose }: { companyGoals: CompanyGoal
     department: touched && level === "department" && !departmentId,
     kr: touched && (!krTitle.trim() || target === null || target <= 0),
   };
-  const deptOptions = (departments.data ?? []).filter((dept) => capabilities.allDepartments || capabilities.managedDepartmentIds.includes(dept.id));
+  // ADR 0034: department goals live in that department; Owner / Org Admin need an explicit seat there too (CO-02).
+  const deptOptions = (departments.data ?? []).filter((dept) => myDepartmentIds.includes(dept.id) || capabilities.managedDepartmentIds.includes(dept.id));
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={t("title")}>

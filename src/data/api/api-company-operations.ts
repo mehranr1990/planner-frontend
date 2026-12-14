@@ -189,12 +189,14 @@ export function createCompanyOperations(api: Client, deps: OperationsDeps): Part
     const roster = await deps.members(id, all[0].scopeId);
     // Keyed by actor: each context gives the same person another seat (access id).
     const people = new Map<string, WorkProfile>();
+    const seatsByScope: { scope: Scope; seats: ApiMember[] }[] = [];
     for (const scope of all) {
       const [rows, profiles, seats] = await Promise.all([
         orNull(pageAll<ApiDirectory>(async (after) => (await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/directory`, { path: { id, scopeId: scope.scopeId }, query: { limit: PAGE, after } })).data)),
         orNull(pageAll<ApiProfile>(async (after) => (await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/staff-profiles`, { path: { id, scopeId: scope.scopeId }, query: { limit: PAGE, after } })).data)),
         scope.department ? orNull(deps.members(id, scope.scopeId)) : Promise.resolve(roster),
       ]);
+      if (seats) seatsByScope.push({ scope, seats });
       for (const row of rows ?? []) {
         const accessId = row.member.accessId;
         const actorId = (seats ?? []).find((seat) => seat.id === accessId)?.actorId ?? null;
@@ -237,6 +239,39 @@ export function createCompanyOperations(api: Client, deps: OperationsDeps): Part
           limited: false,
         });
       }
+    }
+    // CO-01: the directory lists staff profiles only (none for the Owner or an invite without staff fields).
+    // Every other ACTIVE company member is still a person: roster name and role, the departments where they hold
+    // a seat, no profile fields (nothing invented) and no work-profile edit.
+    for (const member of roster) {
+      if (member.state !== "ACTIVE" || people.has(member.actorId)) continue;
+      const departments = seatsByScope.filter(({ scope, seats }) => scope.department && seats.some((seat) => seat.actorId === member.actorId && seat.state === "ACTIVE"));
+      actorOf.set(member.id, member.actorId);
+      const name = member.displayName ?? "";
+      people.set(member.actorId, {
+        id: member.id,
+        name,
+        initials: initialsOf(name),
+        position: "",
+        departmentIds: departments.map(({ scope }) => scope.department!.id),
+        departmentNames: departments.map(({ scope }) => scope.department!.title),
+        supervisorId: null,
+        supervisorName: null,
+        role: deps.roleOf(member.role),
+        status: "active",
+        manualStatus: null,
+        workingOn: null,
+        email: "",
+        phone: null,
+        hoursPerWeek: null,
+        workHours: "",
+        startedOn: null,
+        location: "",
+        equipment: null,
+        bookedPercent: null,
+        limited: false,
+        hasProfile: false,
+      });
     }
     return [...people.values()];
   }
@@ -439,10 +474,13 @@ export function createCompanyOperations(api: Client, deps: OperationsDeps): Part
         return requests;
       }),
 
-    attachCandidates: (id) =>
+    // CO-04: candidates exist per department (the root is refused by rule) and need the caller's seat there; a
+    // refusal stays a refusal (forbidden / not-found), never an empty list.
+    attachCandidates: (id, departmentId) =>
       mapErrors(async () => {
-        const { company } = await deps.read(id);
-        const { data } = await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/association-candidates`, { path: { id, scopeId: company.scopeId } });
+        if (!departmentId) invalid("Choose a department");
+        const scope = await scopeOf(id, departmentId);
+        const { data } = await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/association-candidates`, { path: { id, scopeId: scope.scopeId } });
         return data.items.map((item): AttachCandidate => ({ id: `${item.kind}:${item.sourceId}`, kind: item.kind === "TEAM" ? "team" : "project", name: item.title, ownerName: "" }));
       }),
 

@@ -2,6 +2,40 @@
 
 Start of every session: read `CLAUDE.md`, this file, `INTEGRATION_STATE.md`, then only the matrix rows for the next task. Treat this as a navigation aid; if the repo disagrees, investigate and correct the docs.
 
+## Company Workspace phase — OPERATIONALLY CLOSED 2026-12-14 (owner-accepted limitations)
+
+Read [company-workspace-audit.md](../company-workspace-audit.md); the top section is the batch.
+
+- **Status:** CO-01…CO-06, Leave Company and the attach / capacity corrections are committed and pushed to `origin/main`, Client only.
+- **Deployment:** the corrected Client **source** was live-tested against the deployed Backend. The **deployed web Client does not contain it until the owner deploys**; this session did not deploy.
+- **Checks:** focused Company tests 125 passed; tsc, eslint (touched files) and build pass.
+- **Deployed live run:** `api-company-roles.live.test.ts`, 175 steps, 0 FAIL (corrected source against the deployed Backend).
+- **Fixed during live verification, same CO-04 family:** attach requests are looked up in department contexts, and revoke/accept send the association id as `{target}`.
+- **Open:**
+  - BO-4: attach needs the Company Owner's seat in the target department, and the Owner cannot self-invite (an Org Admin can invite them).
+  - BO-5: intermittent `ApiNetworkError` in 4 of 6 runs. Unresolved; cause not established.
+  - PD-04, the Remove Member UI and Category C: owner-deferred.
+  - One extra test project ("Live CO attach …") remains in account B; it was not deleted.
+- **NO ESSENTIAL BACKEND BLOCKERS FOUND.** Social has not started.
+
+### Discovery (superseded by the batch)
+
+Nothing implemented or committed at discovery time.
+
+- **Confirmed live** with the two owner accounts against the deployed Backend; the env-only `API_LIVE_*` variables are the same as for Team.
+- **Probe:** new untracked `src/data/api/api-company-roles.live.test.ts`. Log: `docs/company-live-evidence/`.
+- **A defects:**
+  - CO-01: People omits the Owner and anyone invited without a position (the directory lists only staff profiles).
+  - CO-02: Goals fail for Owner / Org Admin in departments where they have no seat.
+  - CO-03: Overview fails for a Dept Manager (root KPIs requested).
+  - CO-04: Attach candidates are requested on the root scope, so they always return 404.
+- **B defects:**
+  - CO-05: Org Admin cannot open Settings.
+  - CO-06: inherited `access/me` is read as department admission.
+- **Backend:** all Client-side. ADR 0034: no implicit content access in a department without a seat. **NO ESSENTIAL BACKEND BLOCKERS FOUND.**
+- **Deferred:** PD-04 and audit §6.
+- **Next:** the owner approves the batch (§7/§8), then fix, run the focused tests, and rerun the probe once.
+
 ## Team Workspace phase — OPERATIONALLY CLOSED 2026-12-14 (owner-accepted limitations)
 
 TW-01…TW-05 committed and pushed to `origin/main` (Client only). The corrected Client source was live-tested against the deployed Backend; the **deployed web Client does not contain it until the owner deploys**. Accepted limitations: PD-04 (unresolved, owner-deferred), audit §6 deferred capabilities, and one unidentified intermittent step failure in 1 of 5 live runs (unresolved). No essential Backend blockers. Company not started — wait for owner authorization.

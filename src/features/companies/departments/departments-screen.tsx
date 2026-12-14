@@ -132,7 +132,8 @@ interface TreeNode {
   id: string;
   kind: "company" | "department" | "unit" | "team";
   name: string;
-  count: number;
+  /** null = unknown (members not readable). */
+  count: number | null;
   depth: number;
   parentId: string | null;
   hasChildren: boolean;
@@ -281,7 +282,13 @@ function OrgTree({
               />
               <bdi className={cn("min-w-0 flex-1 truncate", node.kind === "team" ? "font-medium" : "font-bold")}>{node.name}</bdi>
               <span className="shrink-0 text-xs font-semibold tabular text-fg-muted">
-                {node.kind === "team" ? t("teamCount", { n: format.number(node.count) }) : node.kind === "unit" ? t("unitCount", { n: format.number(node.count) }) : format.number(node.count)}
+                {node.count === null
+                  ? "—"
+                  : node.kind === "team"
+                    ? t("teamCount", { n: format.number(node.count) })
+                    : node.kind === "unit"
+                      ? t("unitCount", { n: format.number(node.count) })
+                      : format.number(node.count)}
               </span>
               {canMove && selectable ? (
                 <button
@@ -443,7 +450,7 @@ function DepartmentCard({ department, departments, teams }: { department: Depart
           {t("meta", {
             manager: department.managerName ?? t("noManager"),
             parent: parent?.name ?? company.name,
-            people: format.number(department.people),
+            people: department.people === null ? "—" : format.number(department.people),
           })}
         </p>
       </div>
@@ -742,14 +749,14 @@ function OrgChart({ departments }: { departments: Department[] }) {
                 <bdi>{dept.name}</bdi>
               </p>
               <p className="text-xs">
-                <bdi>{dept.managerName ?? "—"}</bdi> · {format.number(dept.people)}
+                <bdi>{dept.managerName ?? "—"}</bdi> · {dept.people === null ? "—" : format.number(dept.people)}
               </p>
             </div>
             {departments
               .filter((unit) => unit.parentId === dept.id)
               .map((unit) => (
                 <div key={unit.id} className="w-full rounded-row bg-subtle px-3 py-2 text-center text-xs font-semibold text-fg">
-                  <bdi>{unit.name}</bdi> · {format.number(unit.people)}
+                  <bdi>{unit.name}</bdi> · {unit.people === null ? "—" : format.number(unit.people)}
                 </div>
               ))}
           </li>

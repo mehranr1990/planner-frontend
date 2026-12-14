@@ -100,6 +100,11 @@ export function useDeclineCompanyInvitation() {
   return useDirectoryMutation((invitationId: string) => repo.declineInvitation(invitationId));
 }
 
+export function useLeaveCompany() {
+  const repo = useCompanyRepository();
+  return useDirectoryMutation((id: string) => repo.leave(id));
+}
+
 export function useRestoreCompany() {
   const repo = useCompanyRepository();
   return useDirectoryMutation((id: string) => repo.restore(id));
@@ -168,9 +173,9 @@ export function useAttachRequests(id: string) {
   const repo = useCompanyRepository();
   return useScoped(id, ["attach"], (cid) => repo.attachRequests(cid));
 }
-export function useAttachCandidates(id: string, enabled: boolean) {
+export function useAttachCandidates(id: string, departmentId: string, enabled: boolean) {
   const repo = useCompanyRepository();
-  return useScoped(id, ["attach-candidates"], (cid) => repo.attachCandidates(cid), enabled);
+  return useScoped(id, ["attach-candidates", departmentId], (cid) => repo.attachCandidates(cid, departmentId), enabled && departmentId !== "");
 }
 export function useCompanyGoals(id: string) {
   const repo = useCompanyRepository();

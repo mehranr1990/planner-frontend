@@ -46,6 +46,15 @@ describe("CO-01 · Company overview", () => {
     expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
   });
 
+  it("CO-03: a Department Manager without company-wide figures opens their managed department, never the company scope", async () => {
+    const repository = createMockCompanies();
+    const overview = vi.spyOn(repository, "overview");
+    renderCompanyScreen(<CompanyOverviewScreen />, { search: "state=as-manager", repository });
+    expect(await screen.findByRole("region", { name: "Portfolio · Q4 1405" })).toBeInTheDocument();
+    expect(overview).toHaveBeenCalled();
+    expect(overview.mock.calls.every(([, departmentId]) => departmentId === "d-ops")).toBe(true);
+  });
+
   it("shows the gate states (not available, left)", async () => {
     renderCompanyScreen(<CompanyOverviewScreen />, { path: "/companies/nope" });
     expect(await screen.findByText("This company isn’t available")).toBeInTheDocument();

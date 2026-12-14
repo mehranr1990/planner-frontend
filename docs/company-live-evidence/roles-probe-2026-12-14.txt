@@ -1,0 +1,235 @@
+      owner: create company (+ dept Ops): PASS
+      owner: access: ok role=owner modules={"overview":true,"departments":true,"people":true,"work":true,"goals":true,"resources":true,"expenses":true,"approvals":true,"budgets":true,"knowledge":true,"reports":true,"settings":true}
+      owner: invite B (root, member): PASS
+      B: invitation listed: PASS
+      B: accept → company id: PASS
+      owner: People directory rows (invite had no position): 0 []
+      owner: root roster: [["MEMBER","ACTIVE"],["ORG_ADMIN","ACTIVE"]]
+      member: access: PASS role=member
+      member: caps: {"modules":{"overview":false,"departments":true,"people":true,"work":true,"goals":true,"resources":true,"expenses":true,"approvals":true,"budgets":false,"knowledge":true,"reports":false,"settings":false},"invite":false,"requestAttach":false,"seeCapacity":false,"approvalHistoryAll":false,"settle":false,"budgets":false,"kb":false,"resources":false,"figures":false}
+      member: list (directory): PASS role=member people=2
+FAIL  member: overview [modules.overview]: FAIL forbidden: Forbidden
+      member: departments [modules.departments]: PASS (0)
+      member: staff [modules.people]: PASS (0)
+      member: pendingInvites [invite]: PASS (0)
+      member: projects [modules.work]: PASS (0)
+      member: teams [modules.work]: PASS (0)
+      member: attachRequests [modules.work]: PASS (0)
+FAIL  member: attachCandidates [requestAttach]: FAIL not-found: Not found
+      member: goals [modules.goals]: PASS (0)
+      member: resources [modules.resources]: PASS (0)
+      member: resourceRequests [modules.resources]: PASS (0)
+      member: resourceTypes [manageResources]: PASS (0)
+      member: rooms [modules.resources]: PASS (0)
+FAIL  member: capacity [seeCapacity]: FAIL forbidden: Not allowed
+      member: kbFolders [modules.knowledge]: PASS (0)
+      member: kbSearch [modules.knowledge]: PASS (0)
+      member: expenses [modules.expenses]: PASS (0)
+      member: approvals [modules.approvals]: PASS (0)
+      member: approvalHistory [modules.approvals]: PASS (0)
+      member: budgets [modules.budgets]: PASS (0)
+      member: reimbursements [modules.expenses]: PASS (0)
+      member: paymentRuns [settleReimbursements]: PASS (0)
+      member: own employee file: PASS
+      member: reports [modules.reports]: PASS (0)
+      member: notifications [shell]: PASS (0)
+      member: settings [modules.settings]: PASS
+      owner: set B viewer: PASS
+      viewer: access: PASS role=viewer
+      viewer: caps: {"modules":{"overview":false,"departments":true,"people":true,"work":true,"goals":true,"resources":true,"expenses":false,"approvals":true,"budgets":false,"knowledge":true,"reports":false,"settings":false},"invite":false,"requestAttach":false,"seeCapacity":false,"approvalHistoryAll":false,"settle":false,"budgets":false,"kb":false,"resources":false,"figures":false}
+      viewer: list (directory): PASS role=viewer people=2
+FAIL  viewer: overview [modules.overview]: FAIL forbidden: Forbidden
+      viewer: departments [modules.departments]: PASS (0)
+      viewer: staff [modules.people]: PASS (0)
+      viewer: pendingInvites [invite]: PASS (0)
+      viewer: projects [modules.work]: PASS (0)
+      viewer: teams [modules.work]: PASS (0)
+      viewer: attachRequests [modules.work]: PASS (0)
+FAIL  viewer: attachCandidates [requestAttach]: FAIL not-found: Not found
+      viewer: goals [modules.goals]: PASS (0)
+      viewer: resources [modules.resources]: PASS (0)
+      viewer: resourceRequests [modules.resources]: PASS (0)
+      viewer: resourceTypes [manageResources]: PASS (0)
+      viewer: rooms [modules.resources]: PASS (0)
+FAIL  viewer: capacity [seeCapacity]: FAIL forbidden: Not allowed
+      viewer: kbFolders [modules.knowledge]: PASS (0)
+      viewer: kbSearch [modules.knowledge]: PASS (0)
+      viewer: expenses [modules.expenses]: PASS (0)
+      viewer: approvals [modules.approvals]: PASS (0)
+      viewer: approvalHistory [modules.approvals]: PASS (0)
+      viewer: budgets [modules.budgets]: PASS (0)
+      viewer: reimbursements [modules.expenses]: PASS (0)
+      viewer: paymentRuns [settleReimbursements]: PASS (0)
+      viewer: own employee file: PASS
+      viewer: reports [modules.reports]: PASS (0)
+      viewer: notifications [shell]: PASS (0)
+      viewer: settings [modules.settings]: PASS
+      owner: set B lead: PASS
+      lead: access: PASS role=lead
+      lead: caps: {"modules":{"overview":false,"departments":true,"people":true,"work":true,"goals":true,"resources":true,"expenses":true,"approvals":true,"budgets":false,"knowledge":true,"reports":false,"settings":false},"invite":false,"requestAttach":false,"seeCapacity":false,"approvalHistoryAll":false,"settle":false,"budgets":false,"kb":false,"resources":false,"figures":false}
+      lead: list (directory): PASS role=lead people=2
+FAIL  lead: overview [modules.overview]: FAIL forbidden: Forbidden
+      lead: departments [modules.departments]: PASS (0)
+      lead: staff [modules.people]: PASS (0)
+      lead: pendingInvites [invite]: PASS (0)
+      lead: projects [modules.work]: PASS (0)
+      lead: teams [modules.work]: PASS (0)
+      lead: attachRequests [modules.work]: PASS (0)
+FAIL  lead: attachCandidates [requestAttach]: FAIL not-found: Not found
+      lead: goals [modules.goals]: PASS (0)
+      lead: resources [modules.resources]: PASS (0)
+      lead: resourceRequests [modules.resources]: PASS (0)
+      lead: resourceTypes [manageResources]: PASS (0)
+      lead: rooms [modules.resources]: PASS (0)
+FAIL  lead: capacity [seeCapacity]: FAIL forbidden: Not allowed
+      lead: kbFolders [modules.knowledge]: PASS (0)
+      lead: kbSearch [modules.knowledge]: PASS (0)
+      lead: expenses [modules.expenses]: PASS (0)
+      lead: approvals [modules.approvals]: PASS (0)
+      lead: approvalHistory [modules.approvals]: PASS (0)
+      lead: budgets [modules.budgets]: PASS (0)
+      lead: reimbursements [modules.expenses]: PASS (0)
+      lead: paymentRuns [settleReimbursements]: PASS (0)
+      lead: own employee file: PASS
+      lead: reports [modules.reports]: PASS (0)
+      lead: notifications [shell]: PASS (0)
+      lead: settings [modules.settings]: PASS
+      owner: set B manager: PASS
+      manager: access: PASS role=manager
+      manager: caps: {"modules":{"overview":false,"departments":true,"people":true,"work":true,"goals":true,"resources":true,"expenses":true,"approvals":true,"budgets":false,"knowledge":true,"reports":false,"settings":false},"invite":false,"requestAttach":false,"seeCapacity":false,"approvalHistoryAll":false,"settle":false,"budgets":false,"kb":false,"resources":true,"figures":false}
+      manager: list (directory): PASS role=manager people=2
+FAIL  manager: overview [modules.overview]: FAIL forbidden: Forbidden
+      manager: departments [modules.departments]: PASS (0)
+      manager: staff [modules.people]: PASS (0)
+      manager: pendingInvites [invite]: PASS (0)
+      manager: projects [modules.work]: PASS (0)
+      manager: teams [modules.work]: PASS (0)
+      manager: attachRequests [modules.work]: PASS (0)
+FAIL  manager: attachCandidates [requestAttach]: FAIL not-found: Not found
+      manager: goals [modules.goals]: PASS (0)
+      manager: resources [modules.resources]: PASS (0)
+      manager: resourceRequests [modules.resources]: PASS (0)
+      manager: resourceTypes [manageResources]: PASS (0)
+      manager: rooms [modules.resources]: PASS (0)
+FAIL  manager: capacity [seeCapacity]: FAIL forbidden: Not allowed
+      manager: kbFolders [modules.knowledge]: PASS (0)
+      manager: kbSearch [modules.knowledge]: PASS (0)
+      manager: expenses [modules.expenses]: PASS (0)
+      manager: approvals [modules.approvals]: PASS (0)
+      manager: approvalHistory [modules.approvals]: PASS (0)
+      manager: budgets [modules.budgets]: PASS (0)
+      manager: reimbursements [modules.expenses]: PASS (0)
+      manager: paymentRuns [settleReimbursements]: PASS (0)
+      manager: own employee file: PASS
+      manager: reports [modules.reports]: PASS (0)
+      manager: notifications [shell]: PASS (0)
+      manager: settings [modules.settings]: PASS
+      owner: set B admin: PASS
+      admin: access: PASS role=admin
+      admin: caps: {"modules":{"overview":true,"departments":true,"people":true,"work":true,"goals":true,"resources":true,"expenses":true,"approvals":true,"budgets":true,"knowledge":true,"reports":true,"settings":false},"invite":true,"requestAttach":true,"seeCapacity":true,"approvalHistoryAll":true,"settle":true,"budgets":true,"kb":true,"resources":true,"figures":true}
+      admin: list (directory): PASS role=admin people=2
+      admin: overview [modules.overview]: PASS
+      admin: departments [modules.departments]: PASS (1)
+      admin: staff [modules.people]: PASS (0)
+      admin: pendingInvites [invite]: PASS (0)
+      admin: projects [modules.work]: PASS (0)
+      admin: teams [modules.work]: PASS (0)
+      admin: attachRequests [modules.work]: PASS (0)
+FAIL  admin: attachCandidates [requestAttach]: FAIL not-found: Not found
+FAIL  admin: goals [modules.goals]: FAIL not-found: Not found
+      admin: resources [modules.resources]: PASS (0)
+      admin: resourceRequests [modules.resources]: PASS (0)
+      admin: resourceTypes [manageResources]: PASS (0)
+      admin: rooms [modules.resources]: PASS (0)
+      admin: capacity [seeCapacity]: PASS
+      admin: kbFolders [modules.knowledge]: PASS (0)
+      admin: kbSearch [modules.knowledge]: PASS (0)
+      admin: expenses [modules.expenses]: PASS (0)
+      admin: approvals [modules.approvals]: PASS (0)
+      admin: approvalHistory [modules.approvals]: PASS (0)
+      admin: budgets [modules.budgets]: PASS (0)
+      admin: reimbursements [modules.expenses]: PASS (0)
+      admin: paymentRuns [settleReimbursements]: PASS (0)
+      admin: own employee file: PASS
+      admin: reports [modules.reports]: PASS (0)
+      admin: notifications [shell]: PASS (0)
+      admin: settings [modules.settings]: PASS
+      raw: root scopeId === company id: true
+      raw B(admin) root: access/me: PASS role=ORG_ADMIN caps=["structure.read","directory.read","staff.manage","finance.manage","knowledge.manage","export.visible","invitation.member","settings.manage","policy.publish","membership.manage","conversation.create","announcement.publish"]
+      raw B(admin) root: goals: PASS (0)
+      raw A(owner) root: access/me: PASS role=OWNER caps=["structure.read","directory.read","staff.manage","finance.manage","knowledge.manage","export.visible","invitation.member","settings.manage","policy.publish","membership.manage","membership.org-admin","custody.handover","conversation.create","announcement.publish","meeting.create"]
+FAIL  raw A(owner) root: association-candidates: FAIL HTTP 404 NOT_FOUND
+      raw B(admin) Ops: access/me: PASS role=ORG_ADMIN caps=["structure.read","directory.read","invitation.member","settings.manage","policy.publish","membership.manage"]
+FAIL  raw B(admin) Ops: goals: FAIL HTTP 404 NOT_FOUND
+      raw A(owner) Ops: access/me: PASS role=OWNER caps=["structure.read","directory.read","invitation.member","settings.manage","policy.publish","membership.manage","membership.org-admin","custody.handover"]
+FAIL  raw A(owner) Ops: association-candidates: FAIL HTTP 404 NOT_FOUND
+FAIL  owner: goals (adapter): FAIL not-found: Not found
+FAIL  owner: attachCandidates (adapter): FAIL not-found: Not found
+      owner: set B member (before dept invite): PASS
+      owner: invite B into Ops as manager: PASS
+      B: dept invitation listed: PASS
+      B: accept dept invitation: PASS
+      dept-manager: access: PASS role=member managed=["9907ccdd-9cd1-4fd1-adf2-1a28b62ef0d4"] dept=Ops
+      dept-manager: caps: {"modules":{"overview":true,"departments":true,"people":true,"work":true,"goals":true,"resources":true,"expenses":true,"approvals":true,"budgets":true,"knowledge":true,"reports":true,"settings":false},"invite":false,"requestAttach":false,"seeCapacity":false,"approvalHistoryAll":false,"settle":false,"budgets":false,"kb":false,"resources":false,"figures":false}
+      dept-manager: list (directory): PASS role=member people=2
+FAIL  dept-manager: overview [modules.overview]: FAIL forbidden: Forbidden
+      dept-manager: departments [modules.departments]: PASS (1)
+      dept-manager: staff [modules.people]: PASS (0)
+      dept-manager: pendingInvites [invite]: PASS (0)
+      dept-manager: projects [modules.work]: PASS (0)
+      dept-manager: teams [modules.work]: PASS (0)
+      dept-manager: attachRequests [modules.work]: PASS (0)
+FAIL  dept-manager: attachCandidates [requestAttach]: FAIL not-found: Not found
+      dept-manager: goals [modules.goals]: PASS (0)
+      dept-manager: resources [modules.resources]: PASS (0)
+      dept-manager: resourceRequests [modules.resources]: PASS (0)
+      dept-manager: resourceTypes [manageResources]: PASS (0)
+      dept-manager: rooms [modules.resources]: PASS (0)
+FAIL  dept-manager: capacity [seeCapacity]: FAIL forbidden: Not allowed
+      dept-manager: kbFolders [modules.knowledge]: PASS (0)
+      dept-manager: kbSearch [modules.knowledge]: PASS (0)
+      dept-manager: expenses [modules.expenses]: PASS (0)
+      dept-manager: approvals [modules.approvals]: PASS (0)
+      dept-manager: approvalHistory [modules.approvals]: PASS (0)
+      dept-manager: budgets [modules.budgets]: PASS (0)
+      dept-manager: reimbursements [modules.expenses]: PASS (0)
+      dept-manager: paymentRuns [settleReimbursements]: PASS (0)
+      dept-manager: own employee file: PASS
+      dept-manager: reports [modules.reports]: PASS (2)
+      dept-manager: notifications [shell]: PASS (0)
+      dept-manager: settings [modules.settings]: PASS
+      dept-manager: overview scoped to Ops: PASS
+      owner: caps: {"modules":{"overview":true,"departments":true,"people":true,"work":true,"goals":true,"resources":true,"expenses":true,"approvals":true,"budgets":true,"knowledge":true,"reports":true,"settings":true},"invite":true,"requestAttach":true,"seeCapacity":true,"approvalHistoryAll":true,"settle":true,"budgets":true,"kb":true,"resources":true,"figures":true}
+      owner: list (directory): PASS role=owner people=2
+      owner: overview [modules.overview]: PASS
+      owner: departments [modules.departments]: PASS (1)
+      owner: staff [modules.people]: PASS (0)
+      owner: pendingInvites [invite]: PASS (0)
+      owner: projects [modules.work]: PASS (0)
+      owner: teams [modules.work]: PASS (0)
+      owner: attachRequests [modules.work]: PASS (0)
+FAIL  owner: attachCandidates [requestAttach]: FAIL not-found: Not found
+FAIL  owner: goals [modules.goals]: FAIL not-found: Not found
+      owner: resources [modules.resources]: PASS (0)
+      owner: resourceRequests [modules.resources]: PASS (0)
+      owner: resourceTypes [manageResources]: PASS (0)
+      owner: rooms [modules.resources]: PASS (0)
+      owner: capacity [seeCapacity]: PASS
+      owner: kbFolders [modules.knowledge]: PASS (0)
+      owner: kbSearch [modules.knowledge]: PASS (0)
+      owner: expenses [modules.expenses]: PASS (0)
+      owner: approvals [modules.approvals]: PASS (0)
+      owner: approvalHistory [modules.approvals]: PASS (0)
+      owner: budgets [modules.budgets]: PASS (0)
+      owner: reimbursements [modules.expenses]: PASS (0)
+      owner: paymentRuns [settleReimbursements]: PASS (0)
+      owner: own employee file: PASS
+      owner: reports [modules.reports]: PASS (0)
+      owner: notifications [shell]: PASS (0)
+      owner: settings [modules.settings]: PASS
+      owner: set B member (before leave): PASS
+      B: leave company (raw API): PASS
+      B after leave: access not-available: PASS not-available
+      B after leave: not in directory: PASS
+      B after leave: goals refused: PASS
+      owner: archive test company: PASS

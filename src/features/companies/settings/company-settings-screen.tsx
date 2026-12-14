@@ -445,7 +445,8 @@ function Roles({ settings }: { settings: CompanySettings }) {
   const t = useTranslations("Company.settings.roles");
   const labels = useCompanyLabels();
   const { company } = useCompany();
-  const writable = useCompanyWritable();
+  // Special grants are Owner-only (server rule); an Org Admin sees them read-only.
+  const writable = useCompanyWritable() && company.role === "owner";
   const format = useCompanyFormat(company.currency);
   const staff = useStaff(company.id, "admin");
   const [adding, setAdding] = useState(false);

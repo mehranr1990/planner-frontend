@@ -101,7 +101,7 @@ export function companyCapabilitiesOf(me: ApiMe, managedDepartmentIds: string[])
     (["overview", "departments", "people", "work", "goals", "resources", "expenses", "approvals", "budgets", "knowledge", "reports", "settings"] as const).map((module) => [
       module,
       module === "settings"
-        ? lifecycle
+        ? lifecycle || has("settings.manage")
         : module === "people"
           ? has("directory.read")
           : module === "expenses"
@@ -153,7 +153,8 @@ export function companyCapabilitiesOf(me: ApiMe, managedDepartmentIds: string[])
     companyReports: false,
     departmentReports: false,
     auditLog: false,
-    openSettings: lifecycle,
+    // Org Admin edits General (settings.manage, CO-05); Lifecycle stays Owner-only (`lifecycle`).
+    openSettings: lifecycle || has("settings.manage"),
     lifecycle,
     grants: [],
   };
@@ -185,8 +186,12 @@ function scoped(api: CompaniesClient) {
     for (const entry of [...departments, ...units.flat()]) all.set(entry.id, entry);
     return [...all.values()];
   };
-  /** My admission in each department / unit the server lets me read (others are skipped). */
-  const myDepartments = async (id: string, structure: readonly ApiDepartment[]) => {
+  /**
+   * My explicit seat in each department / unit (others are skipped). In a child without a seat the server answers
+   * access/me with the inherited root seat (same accessId, ADR 0034): that grants no content access there, so it is
+   * not a department of mine (CO-06).
+   */
+  const myDepartments = async (id: string, structure: readonly ApiDepartment[], rootAccessId: string) => {
     const answers = await Promise.all(
       structure.map((department) =>
         me(id, department.scopeId).then(
@@ -198,7 +203,7 @@ function scoped(api: CompaniesClient) {
         ),
       ),
     );
-    return answers.filter((answer): answer is NonNullable<typeof answer> => answer !== null);
+    return answers.filter((answer): answer is NonNullable<typeof answer> => answer !== null && answer.admission.accessId !== rootAccessId);
   };
   return { members, me, structure, myDepartments };
 }
@@ -211,7 +216,7 @@ export function createApiCompanyRepository(client: ApiClient): CompanyRepository
 
   const summaryOf = async (company: ApiCompany) => {
     const [admission, roster, departments] = await Promise.all([me(company.id, company.scopeId), members(company.id, company.scopeId), structure(company.id)]);
-    const mine = await myDepartments(company.id, departments);
+    const mine = await myDepartments(company.id, departments, admission.accessId);
     const primary = mine.find((entry) => entry.department.kind === "DEPARTMENT")?.department ?? null;
     const summary: CompanySummary = {
       id: company.id,
@@ -272,13 +277,13 @@ export function createApiCompanyRepository(client: ApiClient): CompanyRepository
 
   const departmentOf = async (id: string, department: ApiDepartment, root?: ApiMember[]): Promise<Department> => {
     const rows = await members(id, department.scopeId).catch((error: unknown) => {
-      // A context the caller cannot read shows no count rather than an invented one.
-      if (isHidden(error)) return [] as ApiMember[];
+      // A context the caller cannot read shows no count rather than an invented one (CO-06: unknown, not 0).
+      if (isHidden(error)) return null;
       throw error;
     });
-    const people = rows.filter((member) => member.state === "ACTIVE").length;
+    const people = rows ? rows.filter((member) => member.state === "ACTIVE").length : null;
     // The API's department manager is the ACTIVE Department Manager seat; it is named by the company seat (the People id).
-    const manager = rows.find((member) => member.state === "ACTIVE" && member.memberRole === "DEPT_MANAGER") ?? null;
+    const manager = rows?.find((member) => member.state === "ACTIVE" && member.memberRole === "DEPT_MANAGER") ?? null;
     const managerSeat = manager ? (root?.find((member) => member.actorId === manager.actorId) ?? manager) : null;
     return {
       id: department.id,
@@ -402,6 +407,22 @@ export function createApiCompanyRepository(client: ApiClient): CompanyRepository
         if (confirmName.trim() !== current.company.title.trim()) invalid("name-mismatch");
         const send = () => api.request("post", "/api/v1/companies/{id}/delete", { path: { id }, header: { "If-Match": current.tag }, body: { password } });
         await conflictAware(() => retryOnConflict(send, async () => (current = await read(id))));
+      }),
+
+    // Self-service leave of the company seat (If-Match = my root seat revision); the server ends the child seats
+    // and refuses the Owner (ownership transfer first).
+    leave: (id) =>
+      mapErrors(async () => {
+        const { company } = await read(id);
+        const seatOf = async () => {
+          const mine = await me(id, company.scopeId);
+          const seat = (await members(id, company.scopeId)).find((member) => member.id === mine.accessId);
+          if (!seat) throw new RepositoryError("not-found", "Not found");
+          return seat;
+        };
+        let seat = await seatOf();
+        const send = () => api.request("post", "/api/v1/companies/{id}/contexts/{scopeId}/leave", { path: { id, scopeId: company.scopeId }, header: { "If-Match": revisionTag(seat.revision) }, body: {} });
+        await conflictAware(() => retryOnConflict(send, async () => (seat = await seatOf())));
       }),
 
     departments,
@@ -670,20 +691,26 @@ function createCompanyModules(api: CompaniesClient, deps: ModuleDeps): Partial<C
     });
 
   // ── Attach decisions on an existing association (addressed by its id) ──
+  // Associations live in the department they were proposed into (CO-04); look in every context I can read.
   const association = async (id: string, requestId: string) => {
-    const scopeId = await ctx(id);
-    const rows = await pageAll<ApiAssociation>(
-      async (after) => (await api.request("get", "/api/v1/companies/{id}/contexts/{scopeId}/associations", { path: { id, scopeId }, query: { limit: PAGE, after } })).data,
-    );
-    const row = rows.find((candidate) => candidate.id === requestId);
-    if (!row) throw new RepositoryError("not-found", "Not found");
-    return { scopeId, row };
+    const [root, departments] = await Promise.all([ctx(id), deps.structure(id)]);
+    for (const scopeId of [root, ...departments.map((department) => department.scopeId)]) {
+      const rows = await pageAll<ApiAssociation>(
+        async (after) => (await api.request("get", "/api/v1/companies/{id}/contexts/{scopeId}/associations", { path: { id, scopeId }, query: { limit: PAGE, after } })).data,
+      ).catch((error: unknown) => {
+        if (isHidden(error)) return [] as ApiAssociation[];
+        throw error;
+      });
+      const row = rows.find((candidate) => candidate.id === requestId);
+      if (row) return { scopeId, row };
+    }
+    throw new RepositoryError("not-found", "Not found");
   };
   const revoke = (side: "SOURCE" | "COMPANY") => (id: string, requestId: string) =>
     mapErrors(async () => {
       const { scopeId, row } = await association(id, requestId);
       await api.request("post", "/api/v1/companies/{id}/contexts/{scopeId}/associations/{kind}/{target}/revoke", {
-        path: { id, scopeId, kind: row.kind, target: row.sourceId },
+        path: { id, scopeId, kind: row.kind, target: row.id },
         header: { "If-Match": revisionTag(row.revision) },
         body: { side },
       });
@@ -1007,7 +1034,7 @@ function createCompanyModules(api: CompaniesClient, deps: ModuleDeps): Partial<C
           throw new RepositoryError("unsupported", "Companies API: attaching has no per-project consent; every linked project follows the team");
         const { scopeId, row } = await association(id, requestId);
         const { data } = await api.request("post", "/api/v1/companies/{id}/contexts/{scopeId}/associations/{kind}/{target}/attachment-requests/accept", {
-          path: { id, scopeId, kind: row.kind, target: row.sourceId },
+          path: { id, scopeId, kind: row.kind, target: row.id },
           header: { "If-Match": revisionTag(row.revision) },
           body: {},
         });

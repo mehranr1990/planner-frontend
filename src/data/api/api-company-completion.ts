@@ -157,16 +157,23 @@ export function createCompanyCompletion(api: Client, deps: CompletionDeps): Part
       links: [],
     };
   }
+  const hidden = (error: unknown) => error instanceof ApiHttpError && (error.status === 403 || error.status === 404);
   async function allGoals(id: string): Promise<CompanyGoal[]> {
     const [{ company }, departments] = await Promise.all([deps.read(id), deps.structure(id)]);
     const departmentOf = new Map(departments.map((department) => [department.scopeId, department]));
     const goals: CompanyGoal[] = [];
+    const root = await deps.me(id, company.scopeId);
     for (const scopeId of [company.scopeId, ...departments.map((department) => department.scopeId)]) {
-      let me: ApiMe;
-      try {
-        me = await deps.me(id, scopeId);
-      } catch {
-        continue; // a department the caller cannot open
+      let me: ApiMe = root;
+      if (scopeId !== company.scopeId) {
+        try {
+          me = await deps.me(id, scopeId);
+        } catch (error) {
+          if (hidden(error)) continue; // a department the caller cannot open
+          throw error;
+        }
+        // CO-02: an inherited answer (the root seat, ADR 0034) is no seat in that department → no goal access there.
+        if (me.accessId === root.accessId) continue;
       }
       const items = await pageAll<ApiGoal>(async (after) => (await api.request("get", "/api/v1/companies/{id}/contexts/{scopeId}/goals", { path: { id, scopeId }, query: { limit: PAGE, after } })).data);
       goals.push(...items.filter((goal) => goal.status !== "ABANDONED").map((goal) => toGoal(goal, departmentOf, company.scopeId, me)));

@@ -135,7 +135,8 @@ export interface CompanyRepository {
   projects(id: string, role: CompanyRole): Promise<CompanyProjectRow[]>;
   teams(id: string): Promise<CompanyTeamRow[]>;
   attachRequests(id: string): Promise<AttachRequest[]>;
-  attachCandidates(id: string): Promise<AttachCandidate[]>;
+  /** The caller's own projects / teams that may be proposed into that department (needs a seat there). */
+  attachCandidates(id: string, departmentId: string): Promise<AttachCandidate[]>;
   requestAttach(id: string, candidateId: string, departmentId: string): Promise<AttachRequest>;
   /** Owner side: accept with re-auth (mock checks a non-empty password). */
   acceptAttach(id: string, requestId: string, password: string, projectConsent: Record<string, boolean>): Promise<AttachRequest>;
@@ -232,4 +233,6 @@ export interface CompanyRepository {
   requestTransfer(id: string, toPersonId: string, password: string): Promise<CompanySettings>;
   archive(id: string): Promise<CompanySummary>;
   remove(id: string, confirmName: string, password: string): Promise<void>;
+  /** Self-service: leave the company (every seat). The Owner must transfer ownership first (server-checked). */
+  leave(id: string): Promise<void>;
 }

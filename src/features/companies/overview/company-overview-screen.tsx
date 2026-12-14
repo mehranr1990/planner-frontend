@@ -43,14 +43,20 @@ const MEMBER_LANDING = ["people", "work", "goals", "resources", "expenses", "app
 export function CompanyOverviewScreen() {
   const t = useTranslations("Company.overview");
   const tMonths = useTranslations("Company.months");
-  const { company, capabilities, departmentId } = useCompany();
+  const { company, capabilities, departmentId, setDepartmentId } = useCompany();
   const router = useRouter();
   // Members without the company figures never land here: open the first section they can use.
   const landing = capabilities.modules.overview ? null : MEMBER_LANDING.find((module) => capabilities.modules[module]);
   useEffect(() => {
     if (landing) router.replace(companyHref(company.id, landing));
   }, [landing, company.id, router]);
-  const overview = useCompanyOverview(company.id, departmentId, company.role, capabilities.modules.overview);
+  // CO-03: a Department Manager has no company-wide figures; with no scope chosen, open their managed department.
+  // An explicit choice is kept.
+  const managedDefault = departmentId === null && !capabilities.allDepartments ? (capabilities.managedDepartmentIds[0] ?? null) : null;
+  useEffect(() => {
+    if (managedDefault) setDepartmentId(managedDefault);
+  }, [managedDefault, setDepartmentId]);
+  const overview = useCompanyOverview(company.id, departmentId, company.role, capabilities.modules.overview && managedDefault === null);
   const exportReport = useCompanyMutation(company.id, (repo, id) => repo.requestExport(id, "portfolio", "pdf"));
   const format = useCompanyFormat(company.currency);
   const waiting = overview.data?.kpis.approvalsForMe ?? 0;
@@ -272,11 +278,12 @@ function Kpis({ data }: { data: CompanyOverview }) {
 function OverviewTabs({ data }: { data: CompanyOverview }) {
   const t = useTranslations("Company.overview.tabs");
   const tMonths = useTranslations("Company.months");
-  const { company, departmentId } = useCompany();
+  const { company, capabilities, departmentId } = useCompany();
   const format = useCompanyFormat(company.currency);
   const projects = useCompanyProjects(company.id, company.role);
   const goals = useCompanyGoals(company.id);
-  const capacity = useCapacity(company.id, true);
+  // Company capacity is Owner / Org Admin only (server rule); nobody else asks for it.
+  const capacity = useCapacity(company.id, capabilities.seeCapacity);
   const scopedProjects = (projects.data ?? []).filter((item) => departmentId === null || item.departmentId === departmentId);
   const scopedGoals = (goals.data ?? []).filter((goal) => departmentId === null || goal.departmentId === departmentId || goal.level === "company");
   const capacityRows = (capacity.data?.rows ?? []).filter((row) => departmentId === null || row.departmentId === departmentId);

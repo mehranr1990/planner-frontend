@@ -10,7 +10,7 @@ import { InlineAlert } from "@/components/feedback/inline-alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { PillGroup } from "@/components/ui/pills";
@@ -448,10 +448,12 @@ function ReauthDialog({ request, consent, onClose }: { request: AttachRequest; c
 function AttachDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslations("Company.work.request");
   const { company } = useCompany();
-  const candidates = useAttachCandidates(company.id, true);
   const departments = useDepartments(company.id);
   const [candidateId, setCandidateId] = useState("");
   const [departmentId, setDepartmentId] = useState("");
+  // CO-04: candidates are read for the chosen department; no seat there is a refusal, not an empty list.
+  const candidates = useAttachCandidates(company.id, departmentId, true);
+  const noSeat = candidates.error instanceof RepositoryError && (candidates.error.code === "forbidden" || candidates.error.code === "not-found");
   const [touched, setTouched] = useState(false);
   const request = useCompanyMutation(company.id, (repo, id, vars: { candidateId: string; departmentId: string }) =>
     repo.requestAttach(id, vars.candidateId, vars.departmentId),
@@ -476,20 +478,12 @@ function AttachDialog({ onClose }: { onClose: () => void }) {
             );
           }}
         >
-          <Field invalid={touched && !candidateId}>
-            <FieldLabel>{t("subject")}</FieldLabel>
-            <Select value={candidateId} onValueChange={setCandidateId} placeholder={t("choose")}>
-              {(candidates.data ?? []).map((candidate) => (
-                <SelectItem key={candidate.id} value={candidate.id}>
-                  {[candidate.name, t(`kind.${candidate.kind}`), candidate.ownerName].filter(Boolean).join(" · ")}
-                </SelectItem>
-              ))}
-            </Select>
-            {touched && !candidateId ? <FieldError>{t("subjectRequired")}</FieldError> : null}
-          </Field>
           <Field invalid={touched && !departmentId}>
             <FieldLabel>{t("department")}</FieldLabel>
-            <Select value={departmentId} onValueChange={setDepartmentId} placeholder={t("choose")}>
+            <Select value={departmentId} onValueChange={(next) => {
+                setDepartmentId(next);
+                setCandidateId("");
+              }} placeholder={t("choose")}>
               {(departments.data ?? []).map((dept) => (
                 <SelectItem key={dept.id} value={dept.id}>
                   {dept.name}
@@ -497,6 +491,27 @@ function AttachDialog({ onClose }: { onClose: () => void }) {
               ))}
             </Select>
             {touched && !departmentId ? <FieldError>{t("departmentRequired")}</FieldError> : null}
+          </Field>
+          <Field invalid={touched && !candidateId}>
+            <FieldLabel>{t("subject")}</FieldLabel>
+            <Select value={candidateId} onValueChange={setCandidateId} placeholder={t("choose")} disabled={!departmentId || !candidates.data?.length}>
+              {(candidates.data ?? []).map((candidate) => (
+                <SelectItem key={candidate.id} value={candidate.id}>
+                  {[candidate.name, t(`kind.${candidate.kind}`), candidate.ownerName].filter(Boolean).join(" · ")}
+                </SelectItem>
+              ))}
+            </Select>
+            {!departmentId ? (
+              <FieldDescription>{t("departmentFirst")}</FieldDescription>
+            ) : noSeat ? (
+              <FieldError>{t("noSeat")}</FieldError>
+            ) : candidates.isError ? (
+              <FieldError>{t("candidatesFailed")}</FieldError>
+            ) : candidates.data && candidates.data.length === 0 ? (
+              <FieldDescription>{t("noCandidates")}</FieldDescription>
+            ) : touched && !candidateId ? (
+              <FieldError>{t("subjectRequired")}</FieldError>
+            ) : null}
           </Field>
           <InlineAlert tone="info" title={t("privacyTitle")} description={t("privacy")} />
           {request.isError ? <InlineAlert tone="danger" title={t("failed")} /> : null}

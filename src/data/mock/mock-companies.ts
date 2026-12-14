@@ -744,7 +744,7 @@ export function createMockCompanies({ empty = false }: MockCompaniesOptions = {}
       return {
         departmentId,
         newParentId,
-        people: moved.reduce((total, dept) => total + dept.people, 0),
+        people: moved.reduce((total, dept) => total + (dept.people ?? 0), 0),
         budget: moved.reduce((total, dept) => total + (dept.budget ?? 0), 0),
         teams: moved.reduce((total, dept) => total + (dept.teams?.length ?? 0), 0),
       };
@@ -1912,7 +1912,7 @@ export function createMockCompanies({ empty = false }: MockCompaniesOptions = {}
           id: "headcount",
           scope: "company",
           source: "Directory · department aggregates",
-          series: depts.map((dept) => ({ label: dept.name, value: dept.people })),
+          series: depts.map((dept) => ({ label: dept.name, value: dept.people ?? 0 })),
         },
       ];
       return reports;
@@ -2017,6 +2017,14 @@ export function createMockCompanies({ empty = false }: MockCompaniesOptions = {}
       if (confirmName.trim() !== state.company.name) throw new RepositoryError("invalid", "Type the company name");
       if (!password.trim()) throw new RepositoryError("forbidden", "Re-authentication failed");
       // Retention holds keep records the policy requires; the company leaves every list.
+      states.delete(id);
+      recentIds = recentIds.filter((other) => other !== id);
+    },
+
+    async leave(id) {
+      await wait();
+      if (get(id).company.role === "owner") throw new RepositoryError("forbidden", "Transfer ownership first");
+      // Leaving ends every seat; the company leaves my lists (records stay for retention).
       states.delete(id);
       recentIds = recentIds.filter((other) => other !== id);
     },

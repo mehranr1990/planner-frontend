@@ -382,6 +382,15 @@
       "failedForbidden": "You can’t give this role here (Org Admin is given by the Owner only).",
       "failedConflict": "Their membership changed meanwhile. Reload and try again.",
       "failedNotFound": "They have no seat there (anymore). Reload and try again."
+    },
+    "leave": "Leave company",
+    "leaveDialog": {
+      "title": "Leave {company}?",
+      "body": "You lose access to this company and all its departments. Your records stay with the company as its retention policy requires. To come back you need a new invitation.",
+      "confirm": "Leave company",
+      "cancel": "Cancel",
+      "failed": "Couldn’t leave the company. Try again.",
+      "done": "You left {company}"
     }
   },
   "months": {
@@ -696,7 +705,11 @@
       "submit": "Send request",
       "sent": "Attach requested",
       "sentBody": "Waiting for the owner’s consent.",
-      "failed": "Couldn’t send the request. Try again."
+      "failed": "Couldn’t send the request. Try again.",
+      "departmentFirst": "Choose a department first.",
+      "noSeat": "You aren’t a member of this department, so you can’t attach work to it.",
+      "noCandidates": "You own no project or team that can be attached here.",
+      "candidatesFailed": "Couldn’t load your projects and teams. Try again."
     }
   },
   "goals": {

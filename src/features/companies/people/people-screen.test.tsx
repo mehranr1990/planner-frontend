@@ -108,4 +108,30 @@ describe("CO-03 · People", () => {
     await user.click(await within(card).findByRole("button", { name: "Add to department" }));
     await waitFor(() => expect(routerPush).toHaveBeenCalledWith(expect.stringMatching(/sheet=company-invite.*department=/), expect.anything()));
   });
+
+  it("Leave company: only on my own row, not for the Owner; confirm leaves and returns to all companies", async () => {
+    const user = userEvent.setup();
+    const view = renderCompanyScreen(<CompanyPeopleScreen />, { path: "/companies/euroly/people" });
+    const pills = await screen.findByRole("radiogroup", { name: "Departments" });
+    await user.click(within(pills).getByRole("radio", { name: /^Operations/ }));
+    await user.click(await screen.findByRole("button", { name: "Actions for Navid E." }));
+    expect(screen.queryByRole("menuitem", { name: "Leave company" })).not.toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Actions for Mehran R." }));
+    await user.click(await screen.findByRole("menuitem", { name: "Leave company" }));
+    const dialog = await screen.findByRole("alertdialog", { name: /Leave Euroly/ });
+    await user.click(within(dialog).getByRole("button", { name: "Leave company" }));
+    await waitFor(() => expect(routerPush).toHaveBeenCalledWith("/companies"));
+    view.unmount();
+  });
+
+  it("the Owner is never offered Leave (ownership transfer first)", async () => {
+    const user = userEvent.setup();
+    renderCompanyScreen(<CompanyPeopleScreen />, { path: "/companies/euroly/people", search: "state=as-owner" });
+    const pills = await screen.findByRole("radiogroup", { name: "Departments" });
+    await user.click(within(pills).getByRole("radio", { name: /^Operations/ }));
+    await user.click(await screen.findByRole("button", { name: "Actions for Mehran R." }));
+    expect(await screen.findByRole("menuitem", { name: "View work profile" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Leave company" })).not.toBeInTheDocument();
+  });
 });

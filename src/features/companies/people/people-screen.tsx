@@ -11,6 +11,7 @@ import { EmptyState, ErrorState } from "@/components/feedback/state-views";
 import { PeopleWorkload, type PeopleWorkloadPerson } from "@/components/context/people-workload";
 import type { ManualStatus } from "@/components/context/presence-dot";
 import { Avatar } from "@/components/ui/avatar";
+import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button, IconButton } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -28,6 +29,7 @@ import {
   useCompanyProjects,
   useCompanyTeams,
   useDepartments,
+  useLeaveCompany,
   usePendingCompanyInvites,
   useStaff,
   useTransferPreview,
@@ -196,7 +198,7 @@ export function CompanyPeopleScreen() {
         onValueChange={setPill}
         options={[
           ...(departmentId === null ? [{ value: "all", label: t("all"), count: company.people }] : []),
-          ...visibleDepts.map((dept) => ({ value: dept.id, label: dept.name, count: dept.people })),
+          ...visibleDepts.map((dept) => ({ value: dept.id, label: dept.name, count: dept.people ?? "—" })),
         ]}
       />
       {activePill === "all" ? (
@@ -286,7 +288,7 @@ function DepartmentRows({ departments, people, onPick }: { departments: Departme
                 className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-row px-2 py-2.5 text-start hover:bg-subtle sm:grid-cols-[minmax(0,10rem)_6rem_minmax(0,1fr)_3.5rem]"
               >
                 <bdi className="truncate text-sm font-bold text-fg">{dept.name}</bdi>
-                <span className="text-xs font-semibold text-fg-secondary">{t("count", { n: format.number(dept.people) })}</span>
+                <span className="text-xs font-semibold text-fg-secondary">{t("count", { n: dept.people === null ? "—" : format.number(dept.people) })}</span>
                 {bars ? (
                   <>
                     <span aria-hidden="true" className="h-2 overflow-hidden rounded-pill bg-subtle max-sm:hidden">
@@ -410,8 +412,13 @@ function Directory({
 function RowMenu({ person, onSelect }: { person: WorkProfile; onSelect: () => void }) {
   const t = useTranslations("Company.people");
   const { company, capabilities, me } = useCompany();
+  const writable = useCompanyWritable();
   const router = useRouter();
+  const [leaving, setLeaving] = useState(false);
+  // Self-service leave on my own row; the Owner transfers ownership first (server-checked too).
+  const canLeave = writable && person.id === me.id && company.role !== "owner";
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <IconButton icon={Ellipsis} size="sm" variant="ghost" label={t("menu", { name: person.name })} />
@@ -423,8 +430,49 @@ function RowMenu({ person, onSelect }: { person: WorkProfile; onSelect: () => vo
             {t("file.open")}
           </DropdownMenuItem>
         ) : null}
+        {canLeave ? <DropdownMenuItem onSelect={() => setLeaving(true)}>{t("leave")}</DropdownMenuItem> : null}
       </DropdownMenuContent>
     </DropdownMenu>
+    {leaving ? <LeaveCompanyDialog onClose={() => setLeaving(false)} /> : null}
+    </>
+  );
+}
+
+function LeaveCompanyDialog({ onClose }: { onClose: () => void }) {
+  const t = useTranslations("Company.people.leaveDialog");
+  const { company } = useCompany();
+  const router = useRouter();
+  const leave = useLeaveCompany();
+  const [error, setError] = useState(false);
+  return (
+    <ConfirmDialog
+      open
+      tone="destructive"
+      onOpenChange={(open) => {
+        if (!open) {
+          setError(false);
+          onClose();
+        }
+      }}
+      title={t("title", { company: company.name })}
+      description={t("body")}
+      confirmLabel={t("confirm")}
+      cancelLabel={t("cancel")}
+      error={error ? t("failed") : undefined}
+      onConfirm={() =>
+        leave.mutateAsync(company.id).then(
+          () => {
+            toast({ title: t("done", { company: company.name }) });
+            onClose();
+            router.push("/companies");
+          },
+          (cause: unknown) => {
+            setError(true);
+            throw cause;
+          },
+        )
+      }
+    />
   );
 }
 
@@ -440,7 +488,7 @@ function WorkProfileCard({ person }: { person: WorkProfile }) {
   const [editing, setEditing] = useState(false);
   const titleId = useId();
   const own = person.id === me.id;
-  const canEdit = writable && capabilities.editWorkProfile && !person.limited;
+  const canEdit = writable && capabilities.editWorkProfile && !person.limited && person.hasProfile !== false;
 
   const action = canEdit ? (
     <SignatureCardAction icon={Pencil} label={t("edit")} onClick={() => setEditing(true)} />

@@ -1,0 +1,175 @@
+      owner: create company with department Ops: PASS
+      CO-06 owner: no department of mine without a seat: PASS {"my":[],"dept":null}
+      owner: invite B (company, member, no position): PASS
+      B: accept invitation: PASS
+      owner: people: PASS
+      CO-01 people: Owner listed (no profile): PASS {"id":"b5e45bab-5688-4537-887c-4da47058233b","name":"[QA] Personal verification client-1","initials":"[P","position":"","departmentIds":[],"departmentNames":[],"supervisorId":null,"supervisorName":null,"role":"owner","status":"active","manualStatus":null,"workingOn":null,"email":"","phone":null,"hoursPerWeek":null,"workHours":"","startedOn":null,"location":"","equipment":null,"bookedPercent":null,"limited":false,"hasProfile":false}
+      CO-01 people: B listed as member (no profile): PASS {"id":"05b72238-3f0e-46ad-adb3-717ef6ef5cf5","name":"[QA] Personal verification client-2","initials":"[P","position":"","departmentIds":[],"departmentNames":[],"supervisorId":null,"supervisorName":null,"role":"member","status":"active","manualStatus":null,"workingOn":null,"email":"","phone":null,"hoursPerWeek":null,"workHours":"","startedOn":null,"location":"","equipment":null,"bookedPercent":null,"limited":false,"hasProfile":false}
+      CO-01: work-profile edit without a profile is refused (UI hides it): PASS (refused: not-found)
+      owner: create company goal: PASS
+      CO-02 owner: goals load with a seat-less department: PASS (1)
+      owner: directory lists the company: PASS
+      owner: overview (scope company): PASS
+      owner: capacity: PASS
+      owner: departments: PASS (1)
+      owner: people: PASS (2)
+      owner: pending invitations: PASS (0)
+      owner: projects: PASS (0)
+      owner: teams: PASS (0)
+      owner: attach requests: PASS (0)
+      owner: goals: PASS (1)
+      owner: resources: PASS (0)
+      owner: resource requests: PASS (0)
+      owner: rooms: PASS (0)
+      owner: resource types: PASS (0)
+      owner: knowledge folders: PASS (0)
+      owner: expenses: PASS (0)
+      owner: reimbursements: PASS (0)
+      owner: approvals: PASS (0)
+      owner: approval history: PASS (0)
+      owner: budgets: PASS (0)
+      owner: payment runs: PASS (0)
+      owner: reports: PASS (0)
+      owner: notifications: PASS (0)
+      owner: own employee file: PASS
+      owner: settings: PASS
+      member: access: PASS role=member
+      member: role matches: PASS member
+      member: no settings: PASS
+      member: directory lists the company: PASS
+      member: company overview figures (UI redirects, does not ask): PASS (refused: forbidden)
+      member: capacity (Owner/Org Admin only; UI does not ask): PASS (refused: forbidden)
+      member: departments: PASS (0)
+      member: people: PASS (2)
+      member: projects: PASS (0)
+      member: teams: PASS (0)
+      member: attach requests: PASS (0)
+      member: goals: PASS (1)
+      member: resources: PASS (0)
+      member: resource requests: PASS (0)
+      member: rooms: PASS (0)
+      member: knowledge folders: PASS (0)
+      member: expenses: PASS (0)
+      member: reimbursements: PASS (0)
+      member: approvals: PASS (0)
+      member: approval history: PASS (0)
+      member: notifications: PASS (0)
+      member: own employee file: PASS
+      owner: set B viewer (People role change): PASS
+      viewer: access: PASS role=viewer
+      viewer: role matches: PASS viewer
+      viewer: no settings: PASS
+      viewer: directory lists the company: PASS
+      viewer: company overview figures (UI redirects, does not ask): PASS (refused: forbidden)
+      viewer: capacity (Owner/Org Admin only; UI does not ask): PASS (refused: forbidden)
+      viewer: departments: PASS (0)
+      viewer: people: PASS (2)
+      viewer: projects: PASS (0)
+      viewer: teams: PASS (0)
+      viewer: attach requests: PASS (0)
+      viewer: goals: PASS (1)
+      viewer: resources: PASS (0)
+      viewer: resource requests: PASS (0)
+      viewer: rooms: PASS (0)
+      viewer: knowledge folders: PASS (0)
+      viewer: approvals: PASS (0)
+      viewer: approval history: PASS (0)
+      viewer: notifications: PASS (0)
+      viewer: own employee file: PASS
+      owner: set B lead (People role change): PASS
+      lead: access: PASS role=lead
+      lead: role matches: PASS lead
+      lead: no settings: PASS
+      lead: directory lists the company: PASS
+      lead: company overview figures (UI redirects, does not ask): PASS (refused: forbidden)
+      lead: capacity (Owner/Org Admin only; UI does not ask): PASS (refused: forbidden)
+      lead: departments: PASS (0)
+      lead: people: PASS (2)
+      lead: projects: PASS (0)
+      lead: teams: PASS (0)
+      lead: attach requests: PASS (0)
+      lead: goals: PASS (1)
+      lead: resources: PASS (0)
+      lead: resource requests: PASS (0)
+      lead: rooms: PASS (0)
+      lead: knowledge folders: PASS (0)
+      lead: expenses: PASS (0)
+      lead: reimbursements: PASS (0)
+      lead: approvals: PASS (0)
+      lead: approval history: PASS (0)
+      lead: notifications: PASS (0)
+      lead: own employee file: PASS
+      owner: set B admin (People role change): PASS
+      admin: access: PASS role=admin
+      admin: role matches: PASS admin
+      CO-05 admin: settings open, lifecycle owner-only: PASS
+      CO-02 admin: goals include the company goal: PASS
+      admin: directory lists the company: PASS
+      admin: overview (scope company): PASS
+      admin: capacity: PASS
+      admin: departments: PASS (1)
+      admin: people: PASS (2)
+      admin: pending invitations: PASS (0)
+      admin: projects: PASS (0)
+      admin: teams: PASS (0)
+      admin: attach requests: PASS (0)
+      admin: goals: PASS (1)
+      admin: resources: PASS (0)
+      admin: resource requests: PASS (0)
+      admin: rooms: PASS (0)
+      admin: resource types: PASS (0)
+      admin: knowledge folders: PASS (0)
+      admin: expenses: PASS (0)
+      admin: reimbursements: PASS (0)
+      admin: approvals: PASS (0)
+      admin: approval history: PASS (0)
+      admin: budgets: PASS (0)
+      admin: payment runs: PASS (0)
+      admin: reports: PASS (0)
+      admin: notifications: PASS (0)
+      admin: own employee file: PASS
+      admin: settings: PASS
+      owner: set B member: PASS
+      owner: invite B into Ops as manager: PASS
+      B: accept Ops invitation: PASS
+      dept manager: access: PASS
+      CO-06 dept manager: Ops is managed and mine: PASS {"managed":["3d871ef4-8585-4142-89ac-8d570c33b695"],"my":["3d871ef4-8585-4142-89ac-8d570c33b695"]}
+      dept manager: directory lists the company: PASS
+      dept manager: overview (scope managed dept): PASS
+      dept manager: capacity (Owner/Org Admin only; UI does not ask): PASS (refused: forbidden)
+      dept manager: departments: PASS (1)
+      dept manager: people: PASS (2)
+      dept manager: projects: PASS (0)
+      dept manager: teams: PASS (0)
+      dept manager: attach requests: PASS (0)
+      dept manager: goals: PASS (1)
+      dept manager: resources: PASS (0)
+      dept manager: resource requests: PASS (0)
+      dept manager: rooms: PASS (0)
+      dept manager: knowledge folders: PASS (0)
+      dept manager: expenses: PASS (0)
+      dept manager: reimbursements: PASS (0)
+      dept manager: approvals: PASS (0)
+      dept manager: approval history: PASS (0)
+      dept manager: budgets: PASS (0)
+      dept manager: reports: PASS (2)
+      dept manager: notifications: PASS (0)
+      dept manager: own employee file: PASS
+      CO-06 owner: Ops count and manager: PASS people=1 manager=[QA] Personal verification client-2
+      CO-06 owner: People shows B in Ops: PASS
+      CO-04 owner: candidates in a seat-less department: PASS (refused: not-found)
+      CO-04: no department chosen → nothing requested: PASS (refused: invalid)
+      owner: set B admin (keeps the Ops seat): PASS
+      owner: join Ops (invited by Org Admin B): PASS
+      B: create own project: PASS
+      CO-04 B: candidates in Ops list B's project: PASS (2)
+      CO-04 B: request attach into Ops: PASS state=pending dept=Ops
+      CO-04 owner: the request is listed for the company: PASS
+      CO-04 owner: cancel the test request: PASS
+      leave: Owner refused (transfer ownership first): PASS (refused: conflict)
+      B: leave company: PASS
+      B after leave: access not-available: PASS not-available
+      B after leave: company gone from the directory: PASS
+      B after leave: goals refused: PASS (refused: not-found)
+      owner: B gone from People: PASS
+      owner: company still active: PASS

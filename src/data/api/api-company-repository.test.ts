@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createApiCompanyRepository } from "./api-company-repository";
+import { companyCapabilitiesOf, createApiCompanyRepository } from "./api-company-repository";
 import { err, fakeApi, json, type FakeCall } from "./test-support";
 
 /* Contract fakes for the Companies subset of the 860-op contract: never mock data in live mode. */
@@ -68,7 +68,7 @@ describe("live Companies repository", () => {
     expect(api.writes()).toEqual([]);
   });
 
-  it("departments and units: tree from the API, unreadable contexts count 0; create / rename with Idempotency-Key and If-Match", async () => {
+  it("departments and units: tree from the API, unreadable contexts count unknown (null, never 0); create / rename with Idempotency-Key and If-Match", async () => {
     const api = companyApi((call, parts) => {
       if (call.method === "POST" && parts[4] === "units") return json({ ...dept("u9", "UNIT", "d1"), title: call.body.title }, 201);
       if (call.method === "POST" && parts[2] === "departments") return json({ ...dept("d9", "DEPARTMENT"), title: call.body.title }, 201);
@@ -79,7 +79,7 @@ describe("live Companies repository", () => {
     const tree = await repo.departments(C);
     expect(tree.map((entry) => [entry.id, entry.kind, entry.parentId, entry.people, entry.managerName, entry.budget])).toEqual([
       ["d1", "department", null, 2, null, null],
-      ["d2", "department", null, 0, null, null],
+      ["d2", "department", null, null, null, null],
       ["u1", "unit", "d1", 2, null, null],
     ]);
     await repo.createDepartment(C, { name: " Sales ", parentId: null, managerId: null });
@@ -159,5 +159,99 @@ describe("live Companies repository", () => {
     for (const call of [() => repo.markNotReceived(C, "r1", "note"), () => repo.chains(C), () => repo.effectivePolicies(C, "d1")])
       await expect(call()).rejects.toMatchObject({ code: "unsupported", message: expect.stringContaining("Companies API:") });
     expect(api.calls).toEqual([]);
+  });
+});
+
+/* Company stabilization CO-01…CO-06 + Leave (company-workspace-audit.md). */
+describe("live Companies repository — stabilization", () => {
+  // In a child without a seat the server answers access/me with the inherited root seat (same accessId, ADR 0034).
+  const inherited = (call: FakeCall, parts: string[]) => (call.method === "GET" && parts[2] === "contexts" && parts[3] === "s-d2" && parts[4] === "access" ? json(ME) : null);
+
+  it("CO-06: an inherited access/me answer is not a department of mine; CO-05: settings.manage opens Settings, lifecycle stays Owner", async () => {
+    const repo = createApiCompanyRepository(companyApi(inherited).client);
+    const access = await repo.access(C);
+    if (access.status !== "ok") throw new Error(access.status);
+    expect(access.myDepartmentIds).toEqual(["d1"]);
+    const orgAdmin = companyCapabilitiesOf({ accessId: "m9", actorId: "a-m9", role: "ORG_ADMIN", generation: 1, capabilities: ["settings.manage", "directory.read"] }, []);
+    expect(orgAdmin).toMatchObject({ openSettings: true, lifecycle: false });
+    expect(orgAdmin.modules.settings).toBe(true);
+    const member = companyCapabilitiesOf({ accessId: "m9", actorId: "a-m9", role: "MEMBER", generation: 1, capabilities: ["directory.read"] }, []);
+    expect(member).toMatchObject({ openSettings: false, lifecycle: false });
+  });
+
+  it("CO-01: People lists ACTIVE members without a staff profile (roster name / role, seat departments, nothing invented); no edit without a profile", async () => {
+    const row = { profileId: "p2", member: { accessId: "m2", displayName: "Sara" }, position: "Designer", workStatus: "ACTIVE", workEmail: "s@x.io", workPhone: null, workHours: null, workLocation: null };
+    const api = companyApi((call, parts) => {
+      if (call.method !== "GET" || parts[2] !== "contexts") return null;
+      if (parts[4] === "directory") return json({ items: parts[3] === ROOT ? [row] : [], nextCursor: null });
+      if (parts[4] === "staff-profiles") return json({ items: [], nextCursor: null });
+      if (parts[4] === "members" && parts[3] === ROOT)
+        return json({ items: [{ ...member("m1", "Mehran"), role: "OWNER", memberRole: "ORG_ADMIN" }, member("m2", "Sara"), member("m3", "Gone", "LEFT"), member("m4", "Nima")], nextCursor: null });
+      if (parts[4] === "members" && parts[3] === "s-d1") return json({ items: [{ ...member("d1-m4", "Nima"), scopeId: "s-d1", actorId: "a-m4" }], nextCursor: null });
+      if (parts[4] === "members" && parts[3] === "s-u1") return json({ items: [], nextCursor: null });
+      return null;
+    });
+    const repo = createApiCompanyRepository(api.client);
+    const people = await repo.staff(C, "owner");
+    expect(people.map((p) => [p.id, p.role, p.position, p.hasProfile ?? true, p.departmentIds])).toEqual([
+      ["m2", "member", "Designer", true, []],
+      ["m1", "owner", "", false, []],
+      ["m4", "member", "", false, ["d1"]],
+    ]);
+    expect(people.find((p) => p.id === "m4")).toMatchObject({ email: "", phone: null, supervisorId: null, status: "active" });
+    await expect(repo.updateWorkProfile(C, "m4", { position: "x", location: "", workHours: "", phone: null })).rejects.toMatchObject({ code: "not-found" });
+    expect(api.writes()).toEqual([]);
+  });
+
+  it("CO-02: goals skip a department without a seat (no request there); an unexpected failure is not swallowed", async () => {
+    let failing = false;
+    const api = companyApi((call, parts) => {
+      const answer = inherited(call, parts);
+      if (answer) return answer;
+      if (call.method === "GET" && parts[2] === "contexts" && parts[4] === "goals") return failing && parts[3] === "s-d1" ? err(500) : json({ items: [], nextCursor: null });
+      return null;
+    });
+    const repo = createApiCompanyRepository(api.client);
+    await expect(repo.goals(C)).resolves.toEqual([]);
+    expect(api.calls.filter((call) => call.path.endsWith("/goals")).map((call) => call.path.split("/")[4])).toEqual([ROOT, "s-d1"]);
+    failing = true;
+    await expect(repo.goals(C)).rejects.toBeTruthy();
+  });
+
+  it("CO-04: attach candidates are read in the chosen department; none chosen → invalid, no request; a refusal stays a refusal", async () => {
+    const api = companyApi((call, parts) => {
+      if (parts[4] !== "association-candidates") return null;
+      return parts[3] === "s-d1" ? json({ items: [{ kind: "PROJECT", sourceId: "p1", title: "Apollo" }] }) : err(404);
+    });
+    const repo = createApiCompanyRepository(api.client);
+    await expect(repo.attachCandidates(C, "d1")).resolves.toEqual([{ id: "PROJECT:p1", kind: "project", name: "Apollo", ownerName: "" }]);
+    await expect(repo.attachCandidates(C, "d2")).rejects.toMatchObject({ code: "not-found" });
+    const before = api.calls.length;
+    await expect(repo.attachCandidates(C, "")).rejects.toMatchObject({ code: "invalid" });
+    expect(api.calls).toHaveLength(before);
+    expect(api.calls.filter((call) => call.path.endsWith("/association-candidates")).map((call) => call.path.split("/")[4])).toEqual(["s-d1", "s-d2"]);
+  });
+
+  it("CO-04: an attach request proposed into a department is found there for cancel (revoke in that context, target = association id)", async () => {
+    const row = { id: "as1", kind: "PROJECT", sourceId: "p1", state: "PENDING", revision: 3, createdAt: "x" };
+    const api = companyApi((call, parts) => {
+      if (call.method === "GET" && parts[4] === "associations") return json({ items: parts[3] === "s-d1" ? [row] : [], nextCursor: null });
+      if (call.method === "POST" && parts[7] === "revoke") return json({ ...row, state: "REVOKED", revision: 4 });
+      return null;
+    });
+    const repo = createApiCompanyRepository(api.client);
+    await repo.cancelAttach(C, "as1");
+    expect(api.calls.filter((call) => call.method === "POST").map((call) => [call.path, call.ifMatch, call.body.side])).toEqual([[`/companies/${C}/contexts/s-d1/associations/PROJECT/as1/revoke`, "\"3\"", "COMPANY"]]);
+    await expect(repo.cancelAttach(C, "missing")).rejects.toMatchObject({ code: "not-found" });
+  });
+
+  it("Leave: POST the company context leave with my own seat revision; a server refusal (Owner) is reported", async () => {
+    let refuse = false;
+    const api = companyApi((call, parts) => (call.method === "POST" && parts[4] === "leave" ? (refuse ? err(409) : json({ id: "m1", revision: 2 })) : null));
+    const repo = createApiCompanyRepository(api.client);
+    await repo.leave(C);
+    expect(api.calls.filter((call) => call.method === "POST").map((call) => [call.path, call.ifMatch])).toEqual([[`/companies/${C}/contexts/${ROOT}/leave`, '"1"']]);
+    refuse = true;
+    await expect(repo.leave(C)).rejects.toMatchObject({ code: "conflict" });
   });
 });
