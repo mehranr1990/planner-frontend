@@ -55,7 +55,7 @@ export function TeamProjectsScreen() {
   const format = useProjectFormat();
   const { team, capabilities } = useTeam();
   const projects = useTeamProjects(team.id);
-  const requests = useTeamLinkRequests(team.id);
+  const requests = useTeamLinkRequests(team.id, capabilities.linkProjects);
   const openSheet = useOpenTeamSheet();
   const [view, setView] = useState<View>("table");
   const [filter, setFilter] = useState<Filter>("all");
@@ -392,9 +392,9 @@ function LinkProjectDialog({
   linkedIds: readonly string[];
 }) {
   const t = useTranslations("TeamProjects");
-  const { team } = useTeam();
+  const { team, capabilities } = useTeam();
   const directory = useProjectDirectory();
-  const requests = useTeamLinkRequests(team.id);
+  const requests = useTeamLinkRequests(team.id, capabilities.linkProjects);
   const { request } = useProjectAssociationActions(team.id);
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<string | null>(null);

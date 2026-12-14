@@ -26,6 +26,7 @@
   "actions": "Actions for {name}",
   "editCapacity": "Edit capacity",
   "remove": "Remove from team",
+  "leave": "Leave team",
   "select": "Show {name}",
   "footnote": "A–Z. Status is set by each person. “This week” = booked estimates ÷ capacity; never a ranking.",
   "filtered": "Nobody matches this filter.",
@@ -66,6 +67,13 @@
     "confirm": "Remove",
     "cancel": "Cancel",
     "done": "{name} removed"
+  },
+  "leaveDialog": {
+    "title": "Leave {team}?",
+    "body": "Your open team tasks become Unassigned and accepted team tasks leave your Personal views. Project roles do not change. To come back you need a new invitation.",
+    "confirm": "Leave team",
+    "cancel": "Cancel",
+    "done": "You left {team}"
   },
   "invites": {
     "label": "Pending invitations",

@@ -133,6 +133,8 @@ export interface TeamMemberRepository {
   remove(teamId: string, personId: string): Promise<void>;
   /** Owner/Admin: to another of my teams; this team's open tasks become Unassigned. */
   move(teamId: string, personId: string, toTeamId: string): Promise<void>;
+  /** The caller leaves the team (not the Owner: ownership changes only by transfer). */
+  leave(teamId: string): Promise<void>;
   /** Invitations tab (Lead+ with invite rights). */
   invitations(teamId: string): Promise<readonly TeamPendingInvite[]>;
   resendInvite(teamId: string, inviteId: string): Promise<TeamPendingInvite>;
@@ -276,8 +278,11 @@ export interface TeamTaskRepository {
   setStatus(taskId: string, status: TeamTaskStatus, revision: number): Promise<TeamTask>;
   /** Undo of create (Viewer/others: "forbidden"). */
   remove(taskId: string): Promise<void>;
-  /** TM-15 detail; project tasks are "not-found" here (they open PJ-15 in their project). */
-  get(taskId: string, options?: TeamAccessOptions): Promise<TeamTaskDetail>;
+  /**
+   * TM-15 detail; project tasks are "not-found" here (they open PJ-15 in their project).
+   * `teamId` (the route's team) lets a cold open — shared link, refresh, phone page — find the task.
+   */
+  get(taskId: string, options?: TeamAccessOptions, teamId?: string): Promise<TeamTaskDetail>;
   addComment(taskId: string, body: string): Promise<TeamTaskComment>;
   /** Assignment machinery (same as Projects): accepting projects the task into Personal. */
   accept(taskId: string, revision: number): Promise<TeamTask>;

@@ -223,7 +223,7 @@ export function useTeamTaskDetail(teamId: string, taskId: string, preview: TeamA
   return afterHydration(
     useQuery({
       queryKey: teamScoped(teamId, "task", taskId, preview),
-      queryFn: () => teamTasks.get(taskId, preview),
+      queryFn: () => teamTasks.get(taskId, preview, teamId),
       // Not found (deleted, or a project task) is an answer, not a network blip.
       retry: (count, error) => !(error instanceof RepositoryError && error.code === "not-found") && count < 2,
     }),
@@ -425,9 +425,10 @@ export function useSprintActions(teamId: string) {
 
 // ── Team projects (TM-06) ────────────────────────────────────────────────
 
-export function useTeamLinkRequests(teamId: string) {
+/** Pending link requests are an Owner/Admin read (settings.manage): pass `capabilities.linkProjects`. */
+export function useTeamLinkRequests(teamId: string, enabled: boolean) {
   const { projectAssociations } = useRepositories();
-  return useTeamQuery(teamId, "link-requests", () => projectAssociations.requests(teamId));
+  return useTeamQuery(teamId, "link-requests", () => projectAssociations.requests(teamId), enabled);
 }
 
 export function useProjectAssociationActions(teamId: string) {
@@ -504,6 +505,7 @@ export function useTeamMemberActions(teamId: string) {
       onSuccess: refresh,
     }),
     remove: useMutation({ mutationFn: (personId: string) => teamMembers.remove(teamId, personId), onSuccess: refresh }),
+    leave: useMutation({ mutationFn: () => teamMembers.leave(teamId), onSuccess: refresh }),
     move: useMutation({
       mutationFn: ({ personId, toTeamId }: { personId: string; toTeamId: string }) => teamMembers.move(teamId, personId, toTeamId),
       onSuccess: refresh,

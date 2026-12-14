@@ -43,7 +43,8 @@ describe("TM-08 · People & capacity", () => {
     expect(screen.getByRole("button", { name: "Over capacity 1" })).toBeInTheDocument();
     expect(screen.getByText("Owner")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Change role of/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^Actions for/ })).not.toBeInTheDocument();
+    // TW-03: the only row action is Leave team, on my own row.
+    expect(screen.getAllByRole("button", { name: /^Actions for/ })).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Copy profile link" })).toBeInTheDocument();
     expect(screen.queryByRole("radio", { name: /^Invitations/ })).not.toBeInTheDocument();
     expect(screen.queryByText(/rank #|most productive/i)).not.toBeInTheDocument();
@@ -71,5 +72,17 @@ describe("TM-08 · People & capacity", () => {
 
     await user.click(screen.getByRole("radio", { name: "Invitations 0" }));
     expect(await screen.findByText("No pending invitations.")).toBeInTheDocument();
+  });
+
+  it("TW-03 Leave team: my own row only; confirm leaves and returns to all teams", async () => {
+    const user = userEvent.setup();
+    renderPeople();
+    await screen.findByRole("heading", { level: 2, name: "Amélie L." });
+    await user.click(screen.getByRole("button", { name: /^Actions for/ }));
+    await user.click(await screen.findByRole("menuitem", { name: "Leave team" }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveTextContent("Project roles do not change.");
+    await user.click(within(dialog).getByRole("button", { name: "Leave team" }));
+    await waitFor(() => expect(routerPush).toHaveBeenCalledWith("/teams"));
   });
 });

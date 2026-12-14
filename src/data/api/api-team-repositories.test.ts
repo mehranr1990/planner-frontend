@@ -8,7 +8,7 @@ const T = "t1";
 const team = (state = "ACTIVE") => ({ id: T, spaceId: T, scopeId: T, title: "Design Team", description: null, revision: 6, state, createdByActorId: "a0", createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-11-01T00:00:00Z", association: { kind: "INDEPENDENT" } });
 const member = (id: string, role: string | null, displayName: string | null, state = "ACTIVE", revision = 2) => ({ id, spaceId: T, scopeId: T, actorId: `a-${id}`, memberRole: role === "OWNER" ? null : role, role, state, generation: 1, revision, displayName });
 const ROSTER = [member("m1", "OWNER", "Mehran Raeeszade"), member("m2", "LEAD", "Sara Karimi"), member("m3", "MEMBER", null), member("m4", "MEMBER", "Gone", "LEFT")];
-const ME = { accessId: "m1", actorId: "a-m1", role: "OWNER", generation: 1, capabilities: ["task.read", "membership.admin", "custody.archive", "custody.handover"] };
+const ME = { accessId: "m1", actorId: "a-m1", role: "OWNER", generation: 1, capabilities: ["task.read", "membership.admin", "membership.manager", "membership.member", "custody.archive", "custody.handover"] };
 
 function teamApi(extra: (call: FakeCall, parts: string[]) => Response | null = () => null) {
   return fakeApi((call, parts) => {
@@ -50,7 +50,7 @@ describe("live Teams repositories", () => {
     expect(access.status).toBe("ok");
     if (access.status !== "ok") return;
     // Capabilities follow the backend grants: membership.admin → invite; no task.create → no task creation; check-ins off without settings.
-    expect(access.capabilities).toMatchObject({ archive: true, restore: false, ownTeam: true, invite: true, inviteAdmin: true, createTask: false, setOwnStatus: false });
+    expect(access.capabilities).toMatchObject({ archive: true, restore: false, ownTeam: true, invite: true, inviteAdmin: true, inviteLead: true, createTask: false, setOwnStatus: false });
     expect(access.capabilities.modules).toMatchObject({ overview: true, people: true, calendar: true, settings: true, work: true, files: true, goals: true, planning: true, checkins: false });
     await expect(teams.access("other")).resolves.toEqual({ status: "not-available" });
     expect(api.writes()).toEqual([]);
@@ -251,5 +251,46 @@ describe("teamCapabilitiesOf · TM-06 Create / Link project", () => {
     expect(teamCapabilitiesOf(me(["task.read", "work.manage"]), apiTeam)).toMatchObject({ createProject: false, linkProjects: false });
     const archived = { ...team("ARCHIVED") } as unknown as Parameters<typeof teamCapabilitiesOf>[1];
     expect(teamCapabilitiesOf(me(["task.read", "settings.manage"]), archived)).toMatchObject({ createProject: false, linkProjects: false });
+  });
+
+  it("TW-02 / TW-04: a Lead invites Members and Viewers (not Leads or Admins) and opens Settings for Planning only", () => {
+    const lead = { ...ME, role: "LEAD", capabilities: ["task.read", "task.create", "work.manage", "goal.manage", "membership.member", "membership.leave"] } as unknown as Parameters<typeof teamCapabilitiesOf>[0];
+    expect(teamCapabilitiesOf(lead, apiTeam)).toMatchObject({ invite: true, inviteLead: false, inviteAdmin: false, editPlanning: true, editGeneral: false, archive: false, ownTeam: false });
+    expect(teamCapabilitiesOf(lead, apiTeam).modules.settings).toBe(true);
+    const plain = { ...ME, role: "MEMBER", capabilities: ["task.read", "task.create", "membership.leave"] } as unknown as Parameters<typeof teamCapabilitiesOf>[0];
+    expect(teamCapabilitiesOf(plain, apiTeam)).toMatchObject({ invite: false, inviteLead: false, linkProjects: false, editPlanning: false });
+    expect(teamCapabilitiesOf(plain, apiTeam).modules.settings).toBe(false);
+  });
+});
+
+describe("TW-03 leave team", () => {
+  const asMember = (extra: (call: FakeCall, parts: string[]) => Response | null = () => null) =>
+    fakeApi((call, parts) => {
+      const answer = extra(call, parts);
+      if (answer) return answer;
+      if (parts[2] === "access") return json({ ...ME, accessId: "m3", actorId: "a-m3", role: "MEMBER", capabilities: ["task.read", "membership.leave"] });
+      if (parts[2] === "memberships") return json({ items: ROSTER, nextCursor: null });
+      if (parts[2] === "member-profiles") return json({ items: [], nextCursor: null });
+      return err(404);
+    });
+
+  it("only my own non-Owner row can leave; leave posts with my membership revision", async () => {
+    const api = asMember((call) => (call.method === "POST" ? json({ id: "m3", revision: 3 }, 201) : null));
+    const { teamMembers } = createApiTeamRepositories(api.client);
+    const rows = await teamMembers.list(T);
+    expect(rows.map((row) => [row.person.id, row.can.leave, row.can.remove])).toEqual([
+      ["m1", false, false],
+      ["m2", false, false],
+      ["m3", true, false],
+    ]);
+    await teamMembers.leave(T);
+    expect(api.calls.filter((call) => call.method !== "GET").map((call) => [call.method, call.path, call.ifMatch])).toEqual([["POST", `/teams/${T}/leave`, '"2"']]);
+  });
+
+  it("the Owner is refused without a request (ownership changes by transfer)", async () => {
+    const api = teamApi();
+    const { teamMembers } = createApiTeamRepositories(api.client);
+    await expect(teamMembers.leave(T)).rejects.toMatchObject({ code: "invalid" });
+    expect(api.writes()).toEqual([]);
   });
 });

@@ -101,7 +101,8 @@ export interface TeamFlagsRow {
 export function teamCapabilitiesOf(me: ApiMe, team: ApiTeam, flags: TeamFlagsRow | null = null): TeamCapabilities {
   const has = (capability: string) => me.capabilities.includes(capability);
   const owner = me.role === "OWNER";
-  const settings = has("custody.archive") || owner;
+  // TM-14: Leads open Settings for Planning; General / Access / Lifecycle stay gated per control.
+  const settings = has("custody.archive") || owner || has("work.manage");
   const active = team.state === "ACTIVE";
   const modules = Object.fromEntries(
     (["overview", "work", "calendar", "planning", "projects", "goals", "people", "analytics", "checkins", "recognition", "files", "settings"] as const).map((module) => [
@@ -114,8 +115,10 @@ export function teamCapabilitiesOf(me: ApiMe, team: ApiTeam, flags: TeamFlagsRow
     setOwnStatus: active && flags?.statusEnabled === true && me.role !== "VIEWER" && me.role !== null,
     editWeekFocus: active && has("work.manage"),
     // OD-4: recipients fetch their own proof in the app, so sending is enough.
-    invite: active && (has("membership.admin") || has("membership.manager")),
+    // A Member / Viewer offer needs membership.member (Owner / Admin / Lead); a Lead offer needs membership.manager.
+    invite: active && has("membership.member"),
     inviteAdmin: active && owner,
+    inviteLead: active && has("membership.manager"),
     createTask: team.state === "ACTIVE" && has("task.create"),
     editAnyTask: team.state === "ACTIVE" && has("work.manage"),
     assignOthers: team.state === "ACTIVE" && has("work.manage"),
@@ -323,7 +326,7 @@ function createApiTeamMembers(api: TeamsClient): TeamMemberRepository {
               role: roleOf(member.role),
               title: title.get(member.id) ?? "",
               // Weekly capacity PUT needs work.manage. Move stays off (TB-3 deferred: invite to the other team, then remove here).
-              can: { changeRole: manageable, editCapacity: has("work.manage"), move: false, remove: manageable, leave: false },
+              can: { changeRole: manageable, editCapacity: has("work.manage"), move: false, remove: manageable, leave: self && member.role !== "OWNER" },
             };
           });
       }),
@@ -340,6 +343,16 @@ function createApiTeamMembers(api: TeamsClient): TeamMemberRepository {
           if (!member.memberRole) invalid("no-team-role");
           return { state: "REVOKED", memberRole: member.memberRole };
         });
+      }),
+
+    // If-Match = the caller's own membership revision; the Owner leaves only through a handover.
+    leave: (teamId) =>
+      mapErrors(async () => {
+        const me = await accessMe(api, teamId);
+        if (me.role === "OWNER") invalid("last-owner");
+        let member = await current(teamId, me.accessId);
+        const send = () => api.request("post", "/api/v1/teams/{id}/leave", { path: { id: teamId }, header: { "If-Match": revisionTag(member.revision) }, body: {} });
+        await conflictAware(() => retryOnConflict(send, async () => (member = await current(teamId, me.accessId))));
       }),
 
     // P3 gap closure: sent offers with the authorized recipient email (withheld → ""); sentAt = in-app offer time.

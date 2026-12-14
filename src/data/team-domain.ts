@@ -96,6 +96,8 @@ export interface TeamCapabilities {
   invite: boolean;
   /** Admin is offered in Invite only to Owners. */
   inviteAdmin: boolean;
+  /** Lead is offered in Invite only to Owners and Admins (a Lead invites Members and Viewers). */
+  inviteLead: boolean;
   createTask: boolean;
   editAnyTask: boolean;
   assignOthers: boolean;

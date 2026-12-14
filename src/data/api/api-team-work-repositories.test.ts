@@ -107,6 +107,8 @@ describe("team tasks adapter", () => {
           nextCursor: null,
         });
       if (r === "plans") return json({ items: [{ id: "p1", kind: "WEEK", title: "W", startDate: "2026-11-14", endDate: "2026-11-20", timezone: "Asia/Tehran", spaceId: "s1", state: "ACTIVE", revision: 1, createdByActorId: "x", reviewSummary: null, reviewedByActorId: null, reviewedAt: null }], nextCursor: null });
+      if (parts.length === 2) return json({ id: TEAM, title: "Design Team", revision: 1 });
+      if (r === "assignments" && parts[4] === "history") return json({ items: [], nextCursor: null });
       if (r === "assignments" && call.method === "GET") return json({ items: [assignment({ state: state.assignment })], nextCursor: null });
       if (r === "assignments" && parts[4] === "accept") return json(assignment({ state: "ACCEPTED" }));
       if (r === "assignments" && parts[4] === "revert") return json({});
@@ -147,6 +149,14 @@ describe("team tasks adapter", () => {
     await t.tasks.setStatus("k1", "review", 3);
     const put = t.calls.find((call) => call.path.endsWith("/board-state"))!;
     expect(put).toMatchObject({ ifMatch: '"3"', body: { state: "REVIEW" } });
+  });
+
+  it("cold open (shared link / refresh / phone page): the route's team finds the task, then accept works", async () => {
+    const t = setup();
+    const detail = await t.tasks.get("k1", {}, TEAM);
+    expect(detail).toMatchObject({ task: { id: "k1" }, teamName: "Design Team", canManageAssignments: false });
+    await t.tasks.accept("k1", 3);
+    expect(t.calls.some((call) => call.path.endsWith("/accept"))).toBe(true);
   });
 
   it("refuses what the contract does not serve", async () => {

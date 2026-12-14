@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { InlineAlert } from "@/components/feedback/inline-alert";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
@@ -225,6 +226,47 @@ export function MoveMemberDialog({ row, onClose }: { row: TeamMemberRow | null; 
         </DialogContent>
       ) : null}
     </Dialog>
+  );
+}
+
+/** The caller leaves this team (row = own row); then the team is no longer reachable, so go to all teams. */
+export function LeaveTeamDialog({ row, onClose }: { row: TeamMemberRow | null; onClose: () => void }) {
+  const t = useTranslations("People.leaveDialog");
+  const tPeople = useTranslations("People");
+  const router = useRouter();
+  const { team } = useTeam();
+  const { leave } = useTeamMemberActions(team.id);
+  const [error, setError] = useState(false);
+  if (!row) return null;
+  return (
+    <ConfirmDialog
+      open
+      tone="destructive"
+      onOpenChange={(open) => {
+        if (!open) {
+          setError(false);
+          onClose();
+        }
+      }}
+      title={t("title", { team: team.name })}
+      description={t("body")}
+      confirmLabel={t("confirm")}
+      cancelLabel={t("cancel")}
+      error={error ? tPeople("failed") : undefined}
+      onConfirm={() =>
+        leave.mutateAsync().then(
+          () => {
+            toast({ title: t("done", { team: team.name }) });
+            onClose();
+            router.push("/teams");
+          },
+          (cause: unknown) => {
+            setError(true);
+            throw cause;
+          },
+        )
+      }
+    />
   );
 }
 

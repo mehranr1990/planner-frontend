@@ -42,9 +42,8 @@ describe("TM-90 · team sheets", () => {
     const user = userEvent.setup();
     renderHost("/teams/mobile", "sheet=team-invite");
     const sheet = await screen.findByRole("dialog", { name: "Invite to Mobile Squad" });
-    // Lead in Mobile Squad: no Admin role on offer.
+    // Lead in Mobile Squad: no Admin or Lead role on offer (TW-02: a Lead offer needs membership.manager).
     expect(within(sheet).getAllByRole("radio").map((radio) => radio.textContent)).toEqual([
-      "Leadplans the week, assigns, check-ins",
       "Memberworks on team tasks",
       "Viewerread only",
     ]);

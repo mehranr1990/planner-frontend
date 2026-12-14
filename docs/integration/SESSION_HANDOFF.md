@@ -2,6 +2,18 @@
 
 Start of every session: read `CLAUDE.md`, this file, `INTEGRATION_STATE.md`, then only the matrix rows for the next task. Treat this as a navigation aid; if the repo disagrees, investigate and correct the docs.
 
+## Team Workspace phase — OPERATIONALLY CLOSED 2026-12-14 (owner-accepted limitations)
+
+TW-01…TW-05 committed and pushed to `origin/main` (Client only). The corrected Client source was live-tested against the deployed Backend; the **deployed web Client does not contain it until the owner deploys**. Accepted limitations: PD-04 (unresolved, owner-deferred), audit §6 deferred capabilities, and one unidentified intermittent step failure in 1 of 5 live runs (unresolved). No essential Backend blockers. Company not started — wait for owner authorization.
+
+### Correction batch detail
+
+Read [team-workspace-audit.md](../team-workspace-audit.md) (top = final status). Owner approved fixes and provided two test accounts (env only: `API_LIVE_EMAIL[_2]`, `API_LIVE_PASSWORD[_2]`, `API_LIVE_ORIGIN=API_LIVE_TRUSTED_ORIGIN=https://planexa.ir:8443`, optional `LIVE_REPORT=<file>`). TW-01…TW-04 fixed, plus TW-05 (a cold-opened Team task showed "not found" for every role). `api-teams-roles.live.test.ts`: 94 steps (Member / Lead / Viewer + leave); 4 of 5 deployed runs had every step PASS, and one run had one step fail that I could not identify. Team tests 374 passed, tsc, eslint and build pass. Nothing committed or deployed. Published; owner deploys manually.
+
+### Discovery checkpoint (superseded by the batch above)
+
+Discovery only (source inspection; no code, Backend, type or test change). Team reads are `task.read`-scoped and server-filtered, so the FL-P01 defect does not recur. Found: **TW-01** (A) ungated Owner/Admin-only `project-association-requests` read on Team › Projects for Lead/Member/Viewer (403 + retries, screen still renders); **TW-02** Lead cannot invite, **TW-03** no Leave team in the Client (Backend `POST /teams/{id}/leave` exists), **TW-04** Lead cannot open Settings › Planning (all B). **NO ESSENTIAL BACKEND BLOCKERS FOUND.** All Team live evidence is single-OWNER LOCAL-LIVE (2026-11-17/18); nothing deployed-verified. NEXT_ACTION: owner decides batch scope (audit §9), then one Client correction batch + one two-account Team role check; PD-04 stays deferred.
+
 ## Project Workspace phase — OPERATIONALLY CLOSED 2026-12-14 (owner-accepted deferred limitations)
 
 Read [project-workspace-audit.md](../project-workspace-audit.md) (top = final status, §7a = deployed evidence). FL-P01 + workflow-draft gate fixed in the Client, live-verified against the planexa.ir Backend with two accounts, committed and pushed; the deployed web Client needs a separate owner deployment. Owner-deferred: **PD-04** — every file upload (Project and Personal) returns 503 on the server; request ids in §7a; do not investigate until server access. Deferred capabilities: audit §7 Category 3 + PD-03. Live check: `api-projects-roles.live.test.ts` with `API_LIVE_EMAIL_2` / `API_LIVE_PASSWORD_2` (credentials only in env, never committed). Team phase not started.

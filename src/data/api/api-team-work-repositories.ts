@@ -523,9 +523,9 @@ export function createApiTeamTasks(api: TeamsClient): TeamTaskRepository {
         );
       }),
 
-    get: (taskId) =>
+    get: (taskId, _options, routeTeamId) =>
       mapErrors(async (): Promise<TeamTaskDetail> => {
-        const teamId = team(taskId);
+        const teamId = routeTeamId ?? team(taskId);
         const [{ tasks, snap }, teamData] = await Promise.all([listOf(teamId), api.request("get", "/api/v1/teams/{id}", { path: { id: teamId } })]);
         const task = tasks.find((entry) => entry.id === taskId);
         if (!task) throw new RepositoryError("not-found", "Not found");

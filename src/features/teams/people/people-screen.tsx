@@ -47,7 +47,7 @@ import { useOpenTeamSheet } from "../sheets/team-sheet-params";
 import { SourceChip, teamTaskHref } from "../source-chip";
 import { useTeam } from "../team-gate";
 import { TeamPageHeader } from "../team-page-header";
-import { CapacityDialog, MoveMemberDialog, RemoveMemberDialog, useWeekdayName, WEEK_ORDER } from "./member-dialogs";
+import { CapacityDialog, LeaveTeamDialog, MoveMemberDialog, RemoveMemberDialog, useWeekdayName, WEEK_ORDER } from "./member-dialogs";
 import { InvitationsList } from "./invitations-list";
 
 /*
@@ -224,7 +224,7 @@ function MemberTable({
   const format = useProjectFormat();
   const { team, capabilities } = useTeam();
   const actions = useTeamMemberActions(team.id);
-  const [dialog, setDialog] = useState<{ kind: "capacity" | "move" | "remove"; row: TeamMemberRow } | null>(null);
+  const [dialog, setDialog] = useState<{ kind: "capacity" | "move" | "remove" | "leave"; row: TeamMemberRow } | null>(null);
   const roleOptions: Exclude<TeamRole, "owner">[] = capabilities.inviteAdmin
     ? ["admin", "lead", "member", "viewer"]
     : ["lead", "member", "viewer"];
@@ -357,7 +357,7 @@ function MemberTable({
                 )}
               </span>
               <span className="justify-self-end">
-                {view.row.can.editCapacity || view.row.can.move || view.row.can.remove ? (
+                {view.row.can.editCapacity || view.row.can.move || view.row.can.remove || view.row.can.leave ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <IconButton
@@ -383,6 +383,11 @@ function MemberTable({
                           {t("remove")}
                         </DropdownMenuItem>
                       ) : null}
+                      {view.row.can.leave ? (
+                        <DropdownMenuItem onSelect={() => setDialog({ kind: "leave", row: view.row })}>
+                          {t("leave")}
+                        </DropdownMenuItem>
+                      ) : null}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 ) : null}
@@ -394,6 +399,7 @@ function MemberTable({
       <CapacityDialog row={dialog?.kind === "capacity" ? dialog.row : null} onClose={() => setDialog(null)} />
       <MoveMemberDialog row={dialog?.kind === "move" ? dialog.row : null} onClose={() => setDialog(null)} />
       <RemoveMemberDialog row={dialog?.kind === "remove" ? dialog.row : null} onClose={() => setDialog(null)} />
+      <LeaveTeamDialog row={dialog?.kind === "leave" ? dialog.row : null} onClose={() => setDialog(null)} />
     </div>
   );
 }

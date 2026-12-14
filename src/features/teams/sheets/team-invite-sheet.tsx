@@ -36,7 +36,7 @@ export function TeamInviteSheet({ onDone }: { onDone: () => void }) {
   if (!team || !capabilities) return null;
   if (!capabilities.invite) return <InlineAlert tone="info" title={t("noRight")} />;
 
-  const roles: TeamInviteInput["role"][] = [...(capabilities.inviteAdmin ? (["admin"] as const) : []), "lead", "member", "viewer"];
+  const roles: TeamInviteInput["role"][] = [...(capabilities.inviteAdmin ? (["admin"] as const) : []), ...(capabilities.inviteLead ? (["lead"] as const) : []), "member", "viewer"];
 
   const commit = (text: string) => {
     const parts = text

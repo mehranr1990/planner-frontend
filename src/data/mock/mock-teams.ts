@@ -138,6 +138,7 @@ export function teamCapabilities(role: TeamRole, lifecycle: TeamLifecycle, flags
     editWeekFocus: editable && rank >= RANK.lead,
     invite: editable && (rank >= RANK.lead || (rank === RANK.member && flags.membersMayInvite === true)),
     inviteAdmin: editable && role === "owner",
+    inviteLead: editable && rank >= RANK.admin,
     createTask: editable && rank >= RANK.member,
     editAnyTask: editable && rank >= RANK.lead,
     assignOthers: editable && rank >= RANK.lead,
@@ -597,6 +598,12 @@ export function createMockTeams({
         target.members = [...target.members, person];
         target.memberCount = target.members.length;
       }
+      return respond(undefined);
+    },
+    async leave(teamId) {
+      const team = memberOf(teamId);
+      if (team.role === "owner") throw new RepositoryError("invalid", "last-owner");
+      teams.splice(teams.indexOf(team), 1);
       return respond(undefined);
     },
     async invitations(teamId) {
@@ -1389,7 +1396,7 @@ export function createMockTeams({
       async send(teamId, input) {
         const team = memberOf(teamId);
         const caps = teamCapabilities(team.role, team.lifecycle, flagsOf(team));
-        if (!caps.invite || (input.role === "admin" && !caps.inviteAdmin)) throw new RepositoryError("forbidden", "No invite rights");
+        if (!caps.invite || (input.role === "admin" && !caps.inviteAdmin) || (input.role === "lead" && !caps.inviteLead)) throw new RepositoryError("forbidden", "No invite rights");
         // TM-14 "Members may invite": Members invite Viewers only.
         if (team.role === "member" && input.role !== "viewer") throw new RepositoryError("forbidden", "Members invite Viewers only");
         const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
