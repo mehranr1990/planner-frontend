@@ -113,7 +113,7 @@ function ItemRow({ item, select, extra }: { item: Reimbursement; select?: ReactN
     <li className="flex flex-wrap items-center gap-3 rounded-row px-3 py-2.5 inset-ring inset-ring-line">
       {select}
       <Avatar name={item.recipientName} size={32} tone="company" decorative />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 basis-48 flex-col">
         <bdi className="truncate text-sm font-bold text-fg">{item.title}</bdi>
         <span className="text-xs text-fg-secondary">
           <bdi>{item.recipientName}</bdi> ·{" "}

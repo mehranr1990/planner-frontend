@@ -365,7 +365,7 @@ function ChangeDialog({ lines, initial, onClose }: { lines: BudgetLine[]; initia
           {request.isError ? (
             <InlineAlert tone="danger" title={request.error instanceof RepositoryError && request.error.code === "conflict" ? t("alreadyPending") : t("failed")} />
           ) : null}
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("cancel")}
             </Button>

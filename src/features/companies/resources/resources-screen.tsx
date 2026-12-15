@@ -385,7 +385,7 @@ export function ReasonDialog({
             <Textarea dir="auto" autoFocus value={note} onChange={(event) => setNote(event.target.value)} />
             {touched && !note.trim() ? <FieldError>{t("required")}</FieldError> : null}
           </Field>
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("cancel")}
             </Button>
@@ -480,7 +480,7 @@ function RequestDialog({ initial, onClose }: { initial: CompanyResource | null; 
           {request.isError ? (
             <InlineAlert tone="danger" title={request.error instanceof RepositoryError && request.error.code === "conflict" ? t("busy") : t("failed")} />
           ) : null}
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("cancel")}
             </Button>
@@ -611,7 +611,7 @@ function AddResourceDialog({ onClose }: { onClose: () => void }) {
           </Field>
           {add.isError ? <InlineAlert tone="danger" title={t("failed")} /> : null}
           <p className="text-xs text-fg-muted">{t("purchaseNote")}</p>
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("cancel")}
             </Button>
@@ -743,7 +743,7 @@ function BookRoomDialog({ room, onClose }: { room: CompanyRoom; onClose: () => v
           {book.isError ? (
             <InlineAlert tone="danger" title={book.error instanceof RepositoryError && book.error.code === "conflict" ? t("busy") : t("failed")} />
           ) : null}
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("cancel")}
             </Button>

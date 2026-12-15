@@ -34,7 +34,7 @@ const MONTHS = [1, 4, 7, 10] as const;
 function Actions({ onCancel, submit, pending }: { onCancel: () => void; submit: ReactNode; pending: boolean }) {
   const t = useTranslations("Company.sheets");
   return (
-    <div className="flex justify-end gap-2 pt-1">
+    <div className="sheet-actions flex justify-end gap-2 pt-1">
       <Button type="button" variant="secondary" onClick={onCancel}>
         {t("cancel")}
       </Button>

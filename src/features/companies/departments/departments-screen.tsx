@@ -299,7 +299,7 @@ function OrgTree({
                     setMoving({ id: node.id, parentId: departments.find((dept) => dept.id === node.id)?.parentId ?? null });
                   }}
                   aria-label={t("move.label", { name: node.name })}
-                  className="hidden size-7 shrink-0 items-center justify-center rounded-full text-fg-secondary group-hover:inline-flex group-focus-visible:inline-flex hover:bg-raised"
+                  className="invisible inline-flex size-7 shrink-0 items-center justify-center rounded-full text-fg-secondary group-hover:visible group-focus-visible:visible pointer-coarse:visible hover:bg-raised"
                 >
                   <Icon icon={Move} size={14} />
                 </button>

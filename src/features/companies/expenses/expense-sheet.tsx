@@ -237,7 +237,7 @@ function ExpenseForm({
         <Input dir="auto" value={title} maxLength={80} onChange={(event) => setTitle(event.target.value)} />
         {errors.title ? <FieldError>{errors.title}</FieldError> : null}
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4">
         <Field invalid={errors.amount !== null}>
           <FieldLabel>{t("amount", { unit })}</FieldLabel>
           <Input dir="ltr" inputMode="numeric" className="tabular" value={amountInput} onChange={(event) => setAmountInput(event.target.value)} />
@@ -292,7 +292,7 @@ function ExpenseForm({
       <p className="text-xs text-fg-secondary">{t("note")}</p>
       {currencyMissing ? <InlineAlert tone="warning" title={t("currencyMissing")} description={t("currencyMissingBody")} /> : null}
       {save.isError && !receiptRequired ? <InlineAlert tone="danger" title={t("failed")} description={failureReason(save.error)} /> : null}
-      <div className="flex justify-end gap-2">
+      <div className="sheet-actions flex justify-end gap-2">
         <Button type="button" variant="secondary" disabled={save.isPending || currencyMissing} onClick={() => run(false)}>
           {t("saveDraft")}
         </Button>

@@ -2,6 +2,21 @@
 
 Start of every session: read `CLAUDE.md`, this file, `INTEGRATION_STATE.md`, then only the matrix rows for the next task. Treat this as a navigation aid; if the repo disagrees, investigate and correct the docs.
 
+## COMPANY UX PUBLISHED — 2026-12-15 (owner-accepted, not deployed)
+
+Read [company-ux-audit.md](../company-ux-audit.md).
+
+- **Branch:** `fix/company-ux` from `14af2c1` (Team UX published), committed and pushed to `origin/main`; the branch is local only and the evidence stays in the UX worktree.
+- **Fixed (B):**
+  - CX1: a squeezed row in the reimbursements list;
+  - CX2: Company sheet actions below the fold, plus the expense form fields paired up;
+  - CX3: resource and budget dialog actions hidden in the dialog scroll;
+  - CX4: department-tree hover shift.
+- **Shared components:** unchanged. A sticky `DialogFooter` (35 consumers) is carried to the Global UI/UX review.
+- **Live:** blocked; no local Backend was running. Every Company surface renders in mock.
+- **Checks:** 28 affected tests pass; typecheck, lint and build pass.
+- Social and Shared UX have not started.
+
 ## TEAM UX PUBLISHED — 2026-12-15 (owner-accepted, not deployed)
 
 Read [team-ux-audit.md](../team-ux-audit.md).
