@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { Select, SelectItem } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import type { MsgSource } from "@/data/messaging-domain";
 import { getPlannerToday } from "@/data/clock";
+import { InlineAlert, InlineAlertAction } from "@/components/feedback/inline-alert";
 import { newClientOpId, useInvitable, useMeetingSources, useMessagingMutation } from "@/data/messaging-queries";
 import { instantAtTime } from "@/lib/dates/clock-time";
 import { errorText } from "../message-dialogs";
@@ -29,10 +30,12 @@ export function MeetingNewSheet({ initialSource, day, onDone }: { initialSource:
   const tMsg = useTranslations("Msg");
   const f = useMsgFormat();
   const router = useRouter();
+  const locale = useLocale();
   const sources = useMeetingSources();
   const [sourceKey, setSourceKey] = useState(initialSource ? sourceParam(initialSource.kind, initialSource.workspaceId) : "personal");
   // Only sources the server lets me organise in are listed: fall back to the first one.
-  const source = sources.data?.find((s) => sourceParam(s.kind, s.workspaceId) === sourceKey) ?? (initialSource ? undefined : sources.data?.[0]);
+  const list = sources.data?.sources;
+  const source = list?.find((s) => sourceParam(s.kind, s.workspaceId) === sourceKey) ?? (initialSource ? undefined : list?.[0]);
   const selectedKey = source ? sourceParam(source.kind, source.workspaceId) : sourceKey;
   const invitable = useInvitable(source);
   const [title, setTitle] = useState("");
@@ -83,13 +86,23 @@ export function MeetingNewSheet({ initialSource, day, onDone }: { initialSource:
             setInvitees([]);
           }}
         >
-          {(sources.data ?? []).map((s) => (
+          {(list ?? []).map((s) => (
             <SelectItem key={sourceParam(s.kind, s.workspaceId)} value={sourceParam(s.kind, s.workspaceId)}>
               {label(s)}
             </SelectItem>
           ))}
         </Select>
         <FieldDescription>{t("belongsHint")}</FieldDescription>
+        {/* SH-C1: loading, complete failure and partial loading are distinct; retry is explicit. */}
+        {sources.isPending ? <p role="status" className="text-xs text-fg-muted">{t("sourcesLoading")}</p> : null}
+        {sources.isError ? <InlineAlert tone="danger" title={t("sourcesFailed")} action={<InlineAlertAction onClick={() => void sources.refetch()}>{t("sourcesRetry")}</InlineAlertAction>} /> : null}
+        {sources.data?.unavailable.length ? (
+          <InlineAlert
+            tone="warning"
+            title={t("sourcesPartial", { count: sources.data.unavailable.length, names: new Intl.ListFormat(locale, { type: "conjunction" }).format(sources.data.unavailable.map((u) => u.name)) })}
+            action={<InlineAlertAction disabled={sources.isFetching} onClick={() => void sources.refetch()}>{t("sourcesRetry")}</InlineAlertAction>}
+          />
+        ) : null}
       </Field>
       <fieldset className="grid grid-cols-[1fr_auto_auto] items-end gap-2">
         <legend className="mb-1 text-sm font-bold">{t("when")}</legend>

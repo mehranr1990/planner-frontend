@@ -3,7 +3,7 @@ import { ApiHttpError } from "@/api/errors";
 import type { paths as CompanyPaths } from "@/api/generated/openapi-p6-companies";
 import type { paths as ProjectPaths } from "@/api/generated/openapi-p6-projects";
 import type { paths as TeamPaths } from "@/api/generated/openapi-p6-teams";
-import type { WorkMember, WorkSource, WorkSources } from "./api-meetings-repository";
+import type { UnavailableWorkSource, WorkMember, WorkSource, WorkSources } from "./api-meetings-repository";
 import { projectRoster } from "./api-project-shared";
 import { pageAll } from "./api-shared";
 
@@ -17,6 +17,22 @@ import { pageAll } from "./api-shared";
  */
 
 const PAGE = 100;
+/** SH-C1: access/me reads in flight at once (the server failed a ~50-request burst, SH-B1). */
+const CONCURRENCY = 4;
+
+/** Runs `task` over `items` with at most `limit` in flight; results keep the input order. */
+async function mapBounded<T, R>(items: readonly T[], limit: number, task: (item: T) => Promise<R>): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await task(items[index]!);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
 const notAdmitted = (error: unknown) => error instanceof ApiHttpError && (error.status === 403 || error.status === 404);
 
 export function createWorkSources(client: ApiClient): WorkSources {
@@ -43,18 +59,20 @@ export function createWorkSources(client: ApiClient): WorkSources {
         ...teamRows.map((row) => ({ kind: "TEAM" as const, row })),
         ...companyRows.map((row) => ({ kind: "COMPANY" as const, row })),
       ];
-      const sources = await Promise.all(
-        rows.map(async ({ kind, row }): Promise<WorkSource | null> => {
-          try {
-            const me = await accessOf(kind, row.id, row.scopeId);
-            return { kind, id: row.id, title: row.title, capabilities: me.capabilities };
-          } catch (error) {
-            if (notAdmitted(error)) return null;
-            throw error;
-          }
-        }),
-      );
-      return sources.filter((source): source is WorkSource => source !== null);
+      // Not admitted (403 / 404) → left out; any other failure → listed as unavailable (retry is explicit, never automatic).
+      const read = await mapBounded(rows, CONCURRENCY, async ({ kind, row }): Promise<WorkSource | UnavailableWorkSource | null> => {
+        try {
+          const me = await accessOf(kind, row.id, row.scopeId);
+          return { kind, id: row.id, title: row.title, capabilities: me.capabilities };
+        } catch (error) {
+          if (notAdmitted(error)) return null;
+          return { kind, id: row.id, title: row.title };
+        }
+      });
+      const sources: WorkSource[] = [];
+      const unavailable: UnavailableWorkSource[] = [];
+      for (const item of read) if (item) ("capabilities" in item ? sources : unavailable).push(item);
+      return { sources, unavailable };
     },
 
     async roster(kind, id) {

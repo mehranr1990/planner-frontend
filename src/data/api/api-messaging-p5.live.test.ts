@@ -304,7 +304,7 @@ describe.skipIf(!liveConfigured || !accounts)("Messages & Meetings P5 (live)", (
       });
       let meetingId: string | null = null;
       await step("meeting create (Company source, invite B)", async () => {
-        const sources = await A.meetings.sources();
+        const { sources } = await A.meetings.sources();
         const company = sources.find((s) => s.kind === "company" && s.workspaceId === companyId);
         if (!company) throw notVerified("A has no meeting.create on the Company");
         const invitable = await A.meetings.invitable(company);

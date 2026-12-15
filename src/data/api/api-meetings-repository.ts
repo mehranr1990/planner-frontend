@@ -68,9 +68,15 @@ export interface WorkMember {
   displayName?: string | null;
   state: string;
 }
+/** A source whose access/me could not be read now (5xx, 429, network): shown as unavailable, never dropped silently. */
+export interface UnavailableWorkSource {
+  kind: WorkKind;
+  id: string;
+  title: string;
+}
 export interface WorkSources {
-  /** Every Project / Team / Company the server admits me to (403 / 404 → left out). */
-  list(): Promise<WorkSource[]>;
+  /** Every Project / Team / Company the server admits me to (403 / 404 → left out), read with bounded concurrency. */
+  list(): Promise<{ sources: WorkSource[]; unavailable: UnavailableWorkSource[] }>;
   /** My actor id and the members of a source's root roster. */
   roster(kind: WorkKind, id: string): Promise<{ me: string; members: WorkMember[] }>;
   /** My root `access/me` capability hints in one source; null when not admitted (403 / 404). */
@@ -496,10 +502,16 @@ export function createApiMeetings(api: MeetClient, { me: ME, mapped, allPages, w
       }),
     // Personal first (account-owned, OD-1 catalog policy at create); work sources only where root access/me reports `meeting.create` (M-X5).
     sources: () =>
-      mapped(async (): Promise<MsgSource[]> => [
-        { kind: "personal", workspaceId: null, name: "" },
-        ...(await work.list()).filter((source) => source.capabilities.includes(CAN_CREATE)).map((source) => ({ kind: SOURCE_KIND[source.kind], workspaceId: source.id, name: source.title })),
-      ]),
+      mapped(async () => {
+        const { sources, unavailable } = await work.list();
+        return {
+          sources: [
+            { kind: "personal" as const, workspaceId: null, name: "" },
+            ...sources.filter((source) => source.capabilities.includes(CAN_CREATE)).map((source) => ({ kind: SOURCE_KIND[source.kind], workspaceId: source.id, name: source.title })),
+          ],
+          unavailable: unavailable.map((source) => ({ kind: SOURCE_KIND[source.kind], workspaceId: source.id, name: source.title })),
+        };
+      }),
   };
 
   /** The latest version, my admission and the people of a meeting's minutes. */

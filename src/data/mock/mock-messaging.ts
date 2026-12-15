@@ -1287,7 +1287,7 @@ export function createMessagingServer({ now: clock, simulate = true, uploadStepM
           throw new MessagingError("unavailable", "Mock files have no stored bytes");
         },
         invitable: (source) => done(invitableFor(actor, source)),
-        sources: () => done(sourcesFor(actor)),
+        sources: () => done({ sources: sourcesFor(actor), unavailable: [] }),
       },
 
       minutes: {

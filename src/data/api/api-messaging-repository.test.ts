@@ -165,6 +165,15 @@ describe("live Messaging repository", () => {
     await expect(repo.messages.edit("unknown", "x")).rejects.toMatchObject({ code: "not-found" });
   });
 
+  it("SH-C2: a stripped 403 on edit is 'window closed' only when the server's createdAt is past the 48 h window", async () => {
+    const api = messagingApi((call) => (call.method === "POST" && call.body.action === "edit" ? err(403, "FORBIDDEN") : null));
+    const repo = createApiMessaging(api.client, USER);
+    await repo.messages.page(CV);
+    await expect(repo.messages.edit("x1", "late")).rejects.toMatchObject({ code: "window-expired" });
+    await expect(repo.messages.edit("x3", "recent")).rejects.toMatchObject({ code: "forbidden" });
+    expect(api.calls.filter((call) => call.path.includes("message-details/")).length).toBeGreaterThanOrEqual(2);
+  });
+
   it("media: READY attachments downloaded once; upload stages bytes and send posts create → complete → media message; forward and block", async () => {
     const api = messagingApi((call, parts) => {
       if (call.method === "POST" && parts[2] === "attachments" && parts.length === 3) return json({ ...ATTACHMENT, id: "f9", status: "INITIATED", messageId: null }, 201);

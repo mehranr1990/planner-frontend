@@ -12,6 +12,7 @@ import { renderWithProviders } from "@/test/render";
 import { routerPush, setMockPathname } from "@/test/setup";
 import { ConversationList } from "./conversation-list";
 import { MeetingPage } from "./meetings/meeting-page";
+import { MeetingNewSheet } from "./meetings/meeting-new-sheet";
 import { MinutesScreen } from "./meetings/minutes-screen";
 // The bell's workspace-invitations section has its own test; keep this count to messaging.
 vi.mock("@/components/shell/invitations-notice-section", () => ({ useHasUnreadInvitations: () => false, InvitationsNoticeSection: () => null }));
@@ -160,5 +161,34 @@ describe("minutes withdraw", () => {
     render(<MinutesScreen id="mt-retro" />, (repo) => repo, "/messages/meetings/mt-retro/minutes");
     await screen.findByRole("button", { name: "Approve minutes" });
     expect(screen.queryByRole("button", { name: "Withdraw to Draft" })).not.toBeInTheDocument();
+  });
+});
+
+describe("New meeting sources (SH-C1)", () => {
+  it("a source that could not be loaded is named with a Retry; the others stay selectable", async () => {
+    let calls = 0;
+    render(<MeetingNewSheet initialSource={null} day={null} onDone={() => {}} />, (repo) => ({
+      ...repo,
+      meetings: {
+        ...repo.meetings,
+        sources: async () => {
+          calls++;
+          return { sources: [{ kind: "personal", workspaceId: null, name: "" }], unavailable: [{ kind: "project", workspaceId: "p3", name: "Website" }] };
+        },
+      },
+    }));
+    expect(await screen.findByText(/1 workspace couldn’t be loaded right now: Website/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(calls).toBe(2));
+    expect(screen.getByRole("button", { name: "Create meeting" })).toBeInTheDocument();
+  });
+
+  it("a complete failure says so with a Retry (never an empty, silent list)", async () => {
+    render(<MeetingNewSheet initialSource={null} day={null} onDone={() => {}} />, (repo) => ({
+      ...repo,
+      meetings: { ...repo.meetings, sources: () => Promise.reject(new MessagingError("unavailable", "x")) },
+    }));
+    expect(await screen.findByText("Your workspaces couldn’t be loaded.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
   });
 });

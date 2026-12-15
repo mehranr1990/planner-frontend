@@ -171,12 +171,46 @@ function workApi(opts: { createStatus?: number } = {}) {
 describe("live meeting creation (M-X4 / M-X5)", () => {
   it("sources = Personal + only workspaces whose access/me reports meeting.create (not roles); unreadable ones are left out", async () => {
     const api = workApi();
-    expect(await createApiMessaging(api.client, USER).meetings.sources()).toEqual([
-      { kind: "personal", workspaceId: null, name: "" },
-      { kind: "team", workspaceId: "t1", name: "Design Team" },
-      { kind: "company", workspaceId: "c1", name: "Euroly" },
-    ]);
+    expect(await createApiMessaging(api.client, USER).meetings.sources()).toEqual({
+      sources: [
+        { kind: "personal", workspaceId: null, name: "" },
+        { kind: "team", workspaceId: "t1", name: "Design Team" },
+        { kind: "company", workspaceId: "c1", name: "Euroly" },
+      ],
+      unavailable: [],
+    });
     expect(api.writes()).toEqual([]);
+  });
+
+  it("SH-C1: access/me reads are bounded (≤ 4 in flight); a failed source is listed as unavailable, not dropped or fatal", async () => {
+    let inFlight = 0;
+    let peak = 0;
+    const ids = Array.from({ length: 12 }, (_, i) => `p${i}`);
+    const api = fakeApi((call: FakeCall, parts) => {
+      const tail = parts.join("/");
+      if (tail === "projects") return page(ids.map((id) => ({ id, scopeId: `s-${id}`, title: `Project ${id}` })));
+      if (tail === "teams" || tail === "companies") return page([]);
+      if (tail === "projects/p3/access/me") return err(500, "INTERNAL_ERROR");
+      if (tail === "projects/p4/access/me") return err(404);
+      return json({ actorId: "a", role: "OWNER", capabilities: ["meeting.create"] });
+    });
+    const original = api.client.request.bind(api.client);
+    (api.client as { request: typeof original }).request = (async (...args: Parameters<typeof original>) => {
+      const path = String(args[1]);
+      if (!path.endsWith("/access/me")) return original(...args);
+      inFlight++;
+      peak = Math.max(peak, inFlight);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      try {
+        return await original(...args);
+      } finally {
+        inFlight--;
+      }
+    }) as typeof original;
+    const result = await createApiMessaging(api.client, USER).meetings.sources();
+    expect(peak).toBeLessThanOrEqual(4);
+    expect(result.unavailable).toEqual([{ kind: "project", workspaceId: "p3", name: "Project p3" }]);
+    expect(result.sources.map((s) => s.workspaceId)).toEqual([null, ...ids.filter((id) => id !== "p3" && id !== "p4")]);
   });
 
   it("invitable = active source-roster actors except me (actor ids, never account ids)", async () => {
