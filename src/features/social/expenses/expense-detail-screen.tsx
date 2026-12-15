@@ -226,7 +226,7 @@ function ApprovalCard({ expense: e, currency }: { expense: SharedExpense; curren
               <Textarea dir="auto" required value={reason} onChange={(event) => setReason(event.target.value)} />
             </Field>
             {reject.isError ? <p className="text-sm font-semibold text-danger-text">{errorText(reject.error)}</p> : null}
-            <DialogFooter>
+            <DialogFooter className="sheet-actions">
               <Button type="button" variant="secondary" onClick={() => setRejecting(false)}>
                 {t("common.cancel")}
               </Button>

@@ -152,7 +152,7 @@ function RequestsCard() {
         {list.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-row bg-subtle px-3 py-2.5">
             <PersonAvatar person={r.person} />
-            <span className="flex min-w-0 flex-1 flex-col">
+            <span className="flex min-w-0 flex-1 basis-40 flex-col">
               <bdi className="text-sm font-bold text-fg">{r.person.name}</bdi>
               <span className="text-xs text-fg-secondary">
                 {r.direction === "incoming" ? r.mutualGroups === null ? t("incoming") : `${t("incoming")} · ${t("mutualGroups", { count: r.mutualGroups, n: format.number(r.mutualGroups) })}` : t("outgoing")}

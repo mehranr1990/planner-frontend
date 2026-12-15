@@ -104,7 +104,7 @@ function SettleView({ scope, currency, group, activityCrumb }: { scope: ExpenseS
                 {mine.map((tr) => (
                   <li key={`${tr.fromId}-${tr.toId}`} className="flex flex-wrap items-center gap-3 rounded-row bg-subtle px-3 py-2.5">
                     <PersonAvatar person={b.members.find((m) => m.id === (tr.fromId === "me" ? tr.toId : tr.fromId)) ?? { id: "?", name: "?", initials: "?" }} />
-                    <bdi className="min-w-0 flex-1 text-sm font-semibold text-fg">{tr.fromId === "me" ? t("settle.pay", { name: name(tr.toId) }) : t("settle.receive", { name: name(tr.fromId) })}</bdi>
+                    <bdi className="min-w-0 flex-1 basis-40 text-sm font-semibold text-fg">{tr.fromId === "me" ? t("settle.pay", { name: name(tr.toId) }) : t("settle.receive", { name: name(tr.fromId) })}</bdi>
                     <span className="text-sm font-bold tabular">{format.money(tr.amount, b.currency)}</span>
                     <Button
                       size="sm"
@@ -235,7 +235,7 @@ export function SettlementRow({ settlement: s }: { settlement: Settlement }) {
     <li className="flex flex-col gap-2 rounded-row bg-subtle px-3 py-2.5">
       <div className="flex flex-wrap items-center gap-3">
         <PersonAvatar person={s.recordedBy} />
-        <span className="flex min-w-0 flex-1 flex-col">
+        <span className="flex min-w-0 flex-1 basis-40 flex-col">
           <bdi className="text-sm font-semibold text-fg">{t("settle.line", { from: name(s.from), to: name(s.to) })}</bdi>
           <span className="text-xs text-fg-secondary">
             {[s.note, format.relative(s.at), s.status === "recorded" && !s.awaitingMe ? t("settle.waiting", { name: name(other) }) : null].filter(Boolean).join(" · ")}
@@ -289,7 +289,7 @@ export function SettlementRow({ settlement: s }: { settlement: Settlement }) {
               <Textarea dir="auto" value={note} onChange={(event) => setNote(event.target.value)} />
             </Field>
             {dispute.isError ? <p className="text-sm font-semibold text-danger-text">{errorText(dispute.error)}</p> : null}
-            <DialogFooter>
+            <DialogFooter className="sheet-actions">
               <Button type="button" variant="secondary" onClick={() => setDisputing(false)}>{t("common.cancel")}</Button>
               <Button type="submit" disabled={!note.trim() || dispute.isPending}>{t("settle.notReceived")}</Button>
             </DialogFooter>

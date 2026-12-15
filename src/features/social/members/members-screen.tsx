@@ -235,7 +235,7 @@ function StatusDialog({ group, current, onClose }: { group: GroupDetail; current
               {(["never", "today", "week"] as const).map((c) => <RadioGroupItem key={c} value={c} label={t(`members.clear.${c}`)} />)}
             </RadioGroup>
           </fieldset>
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             {current ? <Button type="button" variant="ghost" onClick={() => save.mutate(null, { onSuccess: onClose })}>{t("members.clearStatus")}</Button> : null}
             <Button type="submit" disabled={save.isPending}>{t("members.saveStatus")}</Button>
           </DialogFooter>

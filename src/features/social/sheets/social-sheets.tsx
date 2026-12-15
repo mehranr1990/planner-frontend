@@ -91,7 +91,7 @@ function SocialSheet({ id, params }: { id: SocialSheetId; params: URLSearchParam
 function Actions({ pending, submit, onCancel }: { pending: boolean; submit: string; onCancel: () => void }) {
   const t = useTranslations("Social.common");
   return (
-    <div className="flex flex-wrap justify-end gap-2 pt-2">
+    <div className="sheet-actions flex flex-wrap justify-end gap-2 pt-2">
       <Button type="button" variant="secondary" onClick={onCancel}>
         {t("cancel")}
       </Button>
@@ -109,7 +109,7 @@ function ConnectionPicker({ label, value, onChange }: { label: string; value: st
   return (
     <fieldset className="flex flex-col gap-1.5">
       <legend className="mb-1.5 text-sm font-bold text-fg">{label}</legend>
-      <div className="grid gap-1.5 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-1.5">
         {list.map((c) => (
           <Checkbox
             key={c.person.id}
@@ -162,7 +162,7 @@ function GroupNewForm({ onDone }: { onDone: (groupId?: string) => void }) {
         <FieldLabel>{t("sheets.groupNew.description")}</FieldLabel>
         <Textarea dir="auto" value={description} onChange={(event) => setDescription(event.target.value)} />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4">
         <Field>
           <FieldLabel>{t("sheets.groupNew.topic")}</FieldLabel>
           <Select value={topic} onValueChange={(value) => setTopic(value as GroupTopic)}>
@@ -286,7 +286,7 @@ function ActivityNewForm({ groupId: initialGroup, onDone }: { groupId: string | 
         </Select>
         {independent ? <FieldDescription>{t("sheets.activityNew.independentHint")}</FieldDescription> : null}
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4">
         <DayField label={t("sheets.activityNew.start")} emptyLabel={t("sheets.activityNew.start")} value={startDay} onChange={(day) => {
           setStartDay(day);
           if (day && (template !== "trip" || (endDay !== null && endDay < day))) setEndDay(day);
@@ -294,7 +294,7 @@ function ActivityNewForm({ groupId: initialGroup, onDone }: { groupId: string | 
         {template === "trip" ? <DayField label={t("sheets.activityNew.end")} emptyLabel={t("sheets.activityNew.end")} value={endDay} onChange={setEndDay} /> : null}
       </div>
       {touched && !datesOk ? <p className="text-xs font-semibold text-danger-text">{t("sheets.activityNew.datesInvalid")}</p> : null}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4">
         <Field invalid={touched && !timeOk}>
           <FieldLabel>{t("sheets.activityNew.time")}</FieldLabel>
           <Input dir="ltr" inputMode="numeric" placeholder="18:00" className="tabular" value={time} onChange={(event) => setTime(event.target.value)} />
@@ -363,7 +363,7 @@ function ConnectForm({ onDone }: { onDone: () => void }) {
       <p className="rounded-row bg-subtle p-3 text-sm text-fg-secondary">{t("lookupNote")}</p>
       {send.isSuccess ? <InlineAlert tone="success" title={t("sent")} description={t("lookupNote")} /> : null}
       {send.isError ? <InlineAlert tone="danger" title={send.error instanceof SocialError && send.error.code === "rate-limited" ? t("rateLimited") : tCommon("failed")} /> : null}
-      <div className="flex flex-wrap justify-end gap-2 pt-2">
+      <div className="sheet-actions flex flex-wrap justify-end gap-2 pt-2">
         <Button type="button" variant="secondary" onClick={onDone}>
           {tCommon("close")}
         </Button>

@@ -38,7 +38,7 @@ export function InviteDialog({ group, onClose }: { group: GroupDetail; onClose: 
         </div>
         {links ? <InviteLinks links={links} /> : null}
         {invite.isError ? <p className="text-sm font-semibold text-danger-text">{errorText(invite.error)}</p> : null}
-        <DialogFooter>
+        <DialogFooter className="sheet-actions">
           <Button variant="secondary" onClick={onClose}>
             {t("common.cancel")}
           </Button>

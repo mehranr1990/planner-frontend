@@ -2,6 +2,20 @@
 
 Start of every session: read `CLAUDE.md`, this file, `INTEGRATION_STATE.md`, then only the matrix rows for the next task. Treat this as a navigation aid; if the repo disagrees, investigate and correct the docs.
 
+## SOCIAL UX PUBLISHED — 2026-12-15 (owner-accepted, not deployed)
+
+Read [social-ux-audit.md](../social-ux-audit.md).
+
+- **Branch:** `fix/social-ux` from `92c1e52` (Company UX published), committed and pushed to `origin/main`; the branch is local only and the evidence stays in the UX worktree.
+- **Fixed (B):**
+  - SX1: squeezed rows in expenses, settle, connections, requests and lending.
+  - SX2: the sheet primary action was below the fold (New group/New activity at every size, including desktop). Short fields are now 2-column.
+  - SX3: 13 dialogs and the expense form had hidden actions; they are pinned.
+- **Shared components:** unchanged.
+- **Live:** blocked; every Social surface renders in mock.
+- **Checks:** 13 tests pass; typecheck, lint and build pass.
+- Shared and Global UI/UX polish have not started.
+
 ## COMPANY UX PUBLISHED — 2026-12-15 (owner-accepted, not deployed)
 
 Read [company-ux-audit.md](../company-ux-audit.md).

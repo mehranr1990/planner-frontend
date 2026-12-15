@@ -49,7 +49,7 @@ export function LoanRow({ loan, selected, onSelect }: { loan: Loan; selected?: b
   const content = (
     <>
       <GlyphTile kind={loan.thing.category} />
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex min-w-0 flex-1 basis-40 flex-col">
         <bdi className="truncate text-sm font-bold text-fg">{loan.thing.name}</bdi>
         <span className="truncate text-xs text-fg-secondary">
           <bdi>{loan.lender.id === "me" ? t("common.you") : loan.lender.name}</bdi> → <bdi>{loan.borrower.id === "me" ? t("common.you") : loan.borrower.name}</bdi> · {t("lending.dueOn", { date: format.day(loan.due) })}
@@ -62,11 +62,11 @@ export function LoanRow({ loan, selected, onSelect }: { loan: Loan; selected?: b
   return (
     <li>
       {onSelect ? (
-        <button type="button" aria-pressed={selected} onClick={onSelect} className={cn("flex min-h-16 w-full items-center gap-3 rounded-row px-3 py-2 text-start transition-colors", selected ? "bg-scope-soft" : "bg-subtle hover:bg-raised")}>
+        <button type="button" aria-pressed={selected} onClick={onSelect} className={cn("flex min-h-16 w-full flex-wrap items-center gap-3 rounded-row px-3 py-2 text-start transition-colors", selected ? "bg-scope-soft" : "bg-subtle hover:bg-raised")}>
           {content}
         </button>
       ) : (
-        <div className="flex min-h-16 items-center gap-3 rounded-row bg-subtle px-3 py-2">{content}</div>
+        <div className="flex min-h-16 flex-wrap items-center gap-3 rounded-row bg-subtle px-3 py-2">{content}</div>
       )}
     </li>
   );
@@ -208,7 +208,7 @@ function IssueDialog({ loanId, onClose }: { loanId: string; onClose: () => void 
             <Textarea dir="auto" value={note} onChange={(event) => setNote(event.target.value)} />
           </Field>
           {report.isError ? <p className="text-sm font-semibold text-danger-text">{errorText(report.error)}</p> : null}
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>{t("common.cancel")}</Button>
             <Button type="submit" disabled={!note.trim() || report.isPending}>{t("lending.issue")}</Button>
           </DialogFooter>
@@ -246,7 +246,7 @@ export function RequestDialog({ thing, onClose }: { thing: Thing; onClose: () =>
             <FieldDescription>{t("lending.placeHint")}</FieldDescription>
           </Field>
           {request.isError ? <p className="text-sm font-semibold text-danger-text">{errorText(request.error)}</p> : null}
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>{t("common.cancel")}</Button>
             <Button type="submit" disabled={!from || !due || due < from || request.isPending}>{t("lending.request")}</Button>
           </DialogFooter>
@@ -309,7 +309,7 @@ export function ThingRow({ thing, action }: { thing: Thing; action?: ReactNode }
   return (
     <li className="flex flex-wrap items-center gap-3 rounded-row bg-subtle px-3 py-2">
       <GlyphTile kind={thing.category} />
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex min-w-0 flex-1 basis-40 flex-col">
         <bdi className="truncate text-sm font-bold text-fg">{thing.name}</bdi>
         <span className="truncate text-xs text-fg-secondary">
           {thing.group && !thing.owner ? `${t("lending.groupOwned")} · ${t("lending.keeper", { name: thing.keeper.name })}` : t("lending.ownedBy", { name: thing.owner?.id === "me" ? t("common.you") : (thing.owner?.name ?? "") })}

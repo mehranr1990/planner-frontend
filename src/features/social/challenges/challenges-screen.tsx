@@ -145,7 +145,7 @@ function LogDialog({ challenge: c, onClose }: { challenge: Challenge; onClose: (
           </Field>
           <DayField label={t("challenges.day")} emptyLabel={t("challenges.day")} value={day} onChange={setDay} />
           {log.isError ? <p className="text-sm font-semibold text-danger-text">{errorText(log.error)}</p> : null}
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>{t("common.cancel")}</Button>
             <Button type="submit" disabled={!ok || log.isPending}>{t("challenges.log")}</Button>
           </DialogFooter>
@@ -176,7 +176,7 @@ function CreateDialog({ groupId, onClose }: { groupId: string; onClose: () => vo
           </div>
           <DayField label={t("challenges.endDay")} emptyLabel={t("challenges.endDay")} value={endDay} onChange={setEndDay} />
           {create.isError ? <p className="text-sm font-semibold text-danger-text">{errorText(create.error)}</p> : null}
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>{t("common.cancel")}</Button>
             <Button type="submit" disabled={!ok || create.isPending}>{t("common.save")}</Button>
           </DialogFooter>

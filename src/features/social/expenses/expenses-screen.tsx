@@ -204,7 +204,7 @@ function ExpenseRow({ expense: e, href, currency }: { expense: SharedExpense; hr
         )}
       >
         <GlyphTile kind="expense" />
-        <span className="flex min-w-0 flex-1 flex-col">
+        <span className="flex min-w-0 flex-1 basis-40 flex-col">
           <bdi className="truncate text-sm font-bold text-fg">{v.title}</bdi>
           <span className="truncate text-xs text-fg-secondary">
             {t("expenses.paidBy", { name: payer, method })}

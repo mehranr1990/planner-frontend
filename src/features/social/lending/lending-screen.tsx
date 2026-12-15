@@ -146,7 +146,7 @@ function PostDialog({ groupId, onClose }: { groupId: string; onClose: () => void
             <FieldLabel>{t("lending.lostFound.note")}</FieldLabel>
             <Textarea dir="auto" value={note} onChange={(event) => setNote(event.target.value)} />
           </Field>
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>{t("common.cancel")}</Button>
             <Button type="submit" disabled={!title.trim() || post.isPending}>{t("lending.lostFound.post")}</Button>
           </DialogFooter>

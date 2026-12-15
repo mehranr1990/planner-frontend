@@ -160,7 +160,7 @@ export function JoinRequestsCard({ groupId, groupName, bare = false }: { groupId
         {list.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-row bg-subtle px-3 py-2.5">
             <PersonAvatar person={r.person} />
-            <span className="flex min-w-0 flex-1 flex-col">
+            <span className="flex min-w-0 flex-1 basis-40 flex-col">
               <bdi className="text-sm font-bold text-fg">{r.person.name}</bdi>
               {r.at ? <span className="text-xs text-fg-secondary">{format.relative(r.at)}</span> : null}
               {r.note ? <bdi className="mt-0.5 text-xs text-fg-muted">“{r.note}”</bdi> : null}
@@ -274,7 +274,7 @@ function AskDialog({ group, onClose }: { group: GroupPreview; onClose: () => voi
             <FieldDescription>{t("groups.previewNote")}</FieldDescription>
           </Field>
           {ask.isError ? <p className="text-sm font-semibold text-danger-text">{errorText(ask.error)}</p> : null}
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("common.cancel")}
             </Button>

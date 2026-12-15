@@ -114,7 +114,7 @@ function AlbumList({ albums }: { albums: Album[] }) {
               <FieldLabel>{t("albumName")}</FieldLabel>
               <Input dir="auto" value={name} onChange={(event) => setName(event.target.value)} />
             </Field>
-            <DialogFooter>
+            <DialogFooter className="sheet-actions">
               <Button type="button" variant="secondary" onClick={() => setCreating(false)}>{tCommon("cancel")}</Button>
               <Button type="submit" disabled={!name.trim() || create.isPending}>{t("newAlbum")}</Button>
             </DialogFooter>

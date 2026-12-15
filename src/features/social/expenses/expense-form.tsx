@@ -86,7 +86,7 @@ export function ExpenseForm({ mode, currency, onDone }: { mode: ExpenseFormMode;
         <Input dir="auto" value={title} onChange={(event) => setTitle(event.target.value)} />
         {touched && !title.trim() ? <FieldError>{t("whatRequired")}</FieldError> : null}
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4">
         <Field invalid={touched && !validAmount}>
           <FieldLabel>{t("amount", { unit: format.unit(currency) })}</FieldLabel>
           <Input dir="ltr" inputMode="decimal" className="tabular" value={amountText} onChange={(event) => setAmountText(event.target.value)} />
@@ -103,7 +103,7 @@ export function ExpenseForm({ mode, currency, onDone }: { mode: ExpenseFormMode;
           </Select>
         </Field>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4">
         <DayField label={t("date")} emptyLabel={t("date")} value={day} onChange={setDay} />
         {mode.kind === "propose" && mode.scope.kind === "group" && mode.activities.length > 0 ? (
           <Field>
@@ -156,7 +156,7 @@ export function ExpenseForm({ mode, currency, onDone }: { mode: ExpenseFormMode;
       ) : null}
       {touched && validAmount && !splitOk ? <InlineAlert tone="warning" title={t("splitInvalid")} /> : null}
       {submit.isError ? <InlineAlert tone="danger" title={errorText(submit.error)} /> : null}
-      <div className="flex flex-wrap justify-end gap-2">
+      <div className="sheet-actions flex flex-wrap justify-end gap-2">
         <Button type="button" variant="secondary" onClick={() => onDone()}>
           {tCommon("cancel")}
         </Button>

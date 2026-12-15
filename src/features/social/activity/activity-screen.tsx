@@ -366,7 +366,7 @@ function AddItemDialog({ activity: a, onClose }: { activity: ActivityDetail; onC
             <Input dir="auto" value={note} onChange={(event) => setNote(event.target.value)} />
           </Field>
           {add.isError ? <p className="text-sm font-semibold text-danger-text">{errorText(add.error)}</p> : null}
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("common.cancel")}
             </Button>
@@ -512,7 +512,7 @@ function CancelActivity({ activity: a }: { activity: ActivityDetail }) {
               <Textarea dir="auto" value={reason} onChange={(event) => setReason(event.target.value)} />
             </Field>
             {cancel.isError ? <p className="text-sm font-semibold text-danger-text">{errorText(cancel.error)}</p> : null}
-            <DialogFooter>
+            <DialogFooter className="sheet-actions">
               <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                 {t("common.cancel")}
               </Button>
