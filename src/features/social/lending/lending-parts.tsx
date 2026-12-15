@@ -236,7 +236,7 @@ export function RequestDialog({ thing, onClose }: { thing: Thing; onClose: () =>
             request.mutate(undefined, { onSuccess: () => { toast({ title: t("lending.requestSent", { name: thing.keeper.name }), tone: "success" }); onClose(); } });
           }}
         >
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-3">
             <DayField label={t("lending.from")} emptyLabel={t("lending.from")} value={from} onChange={setFrom} />
             <DayField label={t("lending.due")} emptyLabel={t("lending.due")} value={due} onChange={setDue} />
           </div>

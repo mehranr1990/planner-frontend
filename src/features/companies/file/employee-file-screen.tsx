@@ -495,7 +495,7 @@ function OpenCorrectiveDialog({ personId, onClose }: { personId: string; onClose
           <p className="rounded-row bg-subtle px-3 py-2 text-xs text-fg">{t("visibleTo")}</p>
           <p className="text-xs text-fg-secondary">{t("note")}</p>
           {open.isError ? <InlineAlert tone="danger" title={t("failed")} /> : null}
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("cancel")}
             </Button>

@@ -97,9 +97,11 @@ export function ConversationNewSheet({ onDone }: { onDone: () => void }) {
           <FieldDescription>{t("groupHint")}</FieldDescription>
         </Field>
       ) : null}
-      <Button type="submit" disabled={!selected.length} loading={create.isPending}>
-        {t("start")}
-      </Button>
+      <div className="sheet-actions">
+        <Button type="submit" className="w-full" disabled={!selected.length} loading={create.isPending}>
+          {t("start")}
+        </Button>
+      </div>
     </form>
   );
 }
@@ -177,9 +179,11 @@ export function ChannelNewSheet({ source, onDone }: { source: MsgSource; onDone:
         <Switch label={t("pin")} description={locked(defaults.membersCanPin)} checked={value.membersCanPin} disabled={!defaults.membersCanPin} onCheckedChange={(on) => set({ membersCanPin: on })} />
         <p className="text-xs text-fg-secondary">{t("stricterNote", { workspace: ws.source.name })}</p>
       </fieldset>
-      <Button type="submit" disabled={!name.trim()} loading={create.isPending}>
-        {t("create")}
-      </Button>
+      <div className="sheet-actions">
+        <Button type="submit" className="w-full" disabled={!name.trim()} loading={create.isPending}>
+          {t("create")}
+        </Button>
+      </div>
     </form>
   );
 }

@@ -1,5 +1,12 @@
 # Global UI/UX handoff (cross-workspace), 2026-12-15
 
+> **Status 2026-12-15:** the Global batch is **published to `origin/main`**, and the Client UX phase is closed. Results are in [global-ux-final-audit.md](global-ux-final-audit.md):
+> - **§1 DialogFooter:** 15 more call sites pinned, so 35 are pinned in total; the rest were reviewed and left unchanged.
+> - **§2 Rail:** stable while access loads (placeholder slots).
+> - **§4 Forms:** 10 more grids made 2-column.
+> - **§6 Rows:** the detector fixes are applied.
+> - **§3, §5, §8:** see the final audit for what remains.
+
 This document collects what the per-workspace UX passes deferred. It covers Personal, Project, Team, Company, Social and Shared. **Nothing here is implemented yet.** It is the input for the Global UI/UX batch, which needs the owner's authorization.
 
 The workspace audits are in `docs/{personal-mobile,project,team,company,social,shared}-ux-audit.md`.

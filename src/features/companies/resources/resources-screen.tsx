@@ -448,7 +448,7 @@ function RequestDialog({ initial, onClose }: { initial: CompanyResource | null; 
             </Select>
             {touched && !resourceId ? <FieldError>{t("resourceRequired")}</FieldError> : null}
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4">
             <DayField label={t("from")} emptyLabel={t("from")} value={from} onChange={setFrom} />
             <DayField label={t("to")} emptyLabel={t("to")} value={to} onChange={setTo} />
           </div>
@@ -549,7 +549,7 @@ function AddResourceDialog({ onClose }: { onClose: () => void }) {
             <Input dir="auto" autoFocus value={name} onChange={(event) => setName(event.target.value)} />
             {touched && !name.trim() ? <FieldError>{t("nameRequired")}</FieldError> : null}
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4">
             <Field invalid={touched && !tag.trim()}>
               <FieldLabel>{t("tag")}</FieldLabel>
               <Input dir="ltr" value={tag} onChange={(event) => setTag(event.target.value)} placeholder="EU-LT-030" />

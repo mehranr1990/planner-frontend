@@ -63,6 +63,31 @@ export function useNavItemFilter(context: AppContext): (item: NavItem) => boolea
   );
 }
 
+/**
+ * True for a gated workspace item whose access is still loading (not failed).
+ * The rail shows a neutral placeholder slot for it, so the rail keeps its size
+ * instead of growing and re-centring once capabilities arrive. It never reveals
+ * the item: label, link and icon stay hidden until useNavItemFilter allows them.
+ */
+export function useNavItemPending(context: AppContext): (item: NavItem) => boolean {
+  const { query: project } = useCurrentProjectAccess();
+  const inProject = context.id === "project" && context.workspaceId !== undefined;
+  const { query: team } = useCurrentTeamAccess();
+  const inTeam = context.id === "team" && context.workspaceId !== undefined;
+  const { query: company } = useCurrentCompanyAccess();
+  const inCompany = context.id === "company" && context.workspaceId !== undefined;
+  const pending = (inProject && project.isPending) || (inTeam && team.isPending) || (inCompany && company.isPending);
+  return useCallback(
+    (item: NavItem) => {
+      if (!pending) return false;
+      if (inProject) return !ALWAYS_VISIBLE.has(item.id);
+      if (inTeam) return !TEAM_ALWAYS_VISIBLE.has(item.id);
+      return !COMPANY_ALWAYS_VISIBLE.has(item.id);
+    },
+    [pending, inProject, inTeam],
+  );
+}
+
 /** The visible count badge for an item, or undefined (no badge item, loading, or zero). */
 export function useNavBadge(item: NavItem): { count: string; label: string } | undefined {
   const t = useTranslations("Navigation.badges");

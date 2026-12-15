@@ -139,7 +139,14 @@ export function ProjectStatusCard({ project, kpis }: { project: ProjectSummary; 
           />
         </MetricGroup>
       ) : (
-        <Skeleton className="h-20 rounded-metric" />
+        // Same grid and tile height as the KPIs, so the card keeps its size when they arrive.
+        <div aria-hidden="true">
+          <MetricGroup aria-label={t("kpi.label")} columns={4}>
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-[6.2rem] rounded-metric" />
+            ))}
+          </MetricGroup>
+        </div>
       )}
     </SignatureCard>
   );

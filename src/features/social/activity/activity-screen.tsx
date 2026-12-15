@@ -351,7 +351,7 @@ function AddItemDialog({ activity: a, onClose }: { activity: ActivityDetail; onC
             <FieldLabel>{t("activity.itemTitle")}</FieldLabel>
             <Input dir="auto" value={title} onChange={(event) => setTitle(event.target.value)} />
           </Field>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-3">
             <Field>
               <FieldLabel>{t("activity.itemTime")}</FieldLabel>
               <Input dir="ltr" placeholder="09:00" className="tabular" value={time} onChange={(event) => setTime(event.target.value)} />

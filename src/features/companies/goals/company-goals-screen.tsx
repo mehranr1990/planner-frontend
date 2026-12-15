@@ -366,7 +366,7 @@ function CreateGoalDialog({ companyGoals, onClose }: { companyGoals: CompanyGoal
             {errors.title ? <FieldError>{t("goalRequired")}</FieldError> : null}
           </Field>
           {level === "department" ? (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-4">
               <Field invalid={errors.department}>
                 <FieldLabel>{t("department")}</FieldLabel>
                 <Select value={departmentId} onValueChange={setDepartmentId} placeholder={t("choose")}>
@@ -402,7 +402,7 @@ function CreateGoalDialog({ companyGoals, onClose }: { companyGoals: CompanyGoal
               <Input dir="ltr" inputMode="decimal" value={krTarget} onChange={(event) => setKrTarget(event.target.value)} />
             </Field>
           </div>
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("cancel")}
             </Button>

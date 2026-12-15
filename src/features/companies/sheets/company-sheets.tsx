@@ -90,7 +90,7 @@ export function NewCompanySheet({ onDone }: { onDone: () => void }) {
         <FieldLabel>{t("legalName")}</FieldLabel>
         <Input dir="auto" value={legalName} maxLength={120} placeholder={t("legalPlaceholder")} onChange={(event) => setLegalName(event.target.value)} />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4">
         <Field>
           <FieldLabel>{t("currency")}</FieldLabel>
           <Select value={currency} onValueChange={(value) => setCurrency(value as CompanyCurrency)}>
@@ -188,7 +188,7 @@ export function CompanyInviteSheet({
         <Input dir="ltr" type="email" autoComplete="off" autoFocus value={email} onChange={(event) => setEmail(event.target.value)} onBlur={() => setTouched(true)} />
         {emailError ? <FieldError>{emailError}</FieldError> : null}
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4">
         <Field>
           <FieldLabel>{t("role")}</FieldLabel>
           <Select value={role} onValueChange={(value) => setRole(value as Exclude<CompanyRole, "owner">)}>
@@ -282,7 +282,7 @@ export function NewDepartmentSheet({ companyId, companyName, onDone }: { company
         <Input dir="auto" value={name} maxLength={60} autoFocus onChange={(event) => setName(event.target.value)} onBlur={() => setTouched(true)} />
         {nameError ? <FieldError>{nameError}</FieldError> : null}
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4">
         <Field>
           <FieldLabel>{t("parent")}</FieldLabel>
           <Select value={parentId} onValueChange={setParentId}>

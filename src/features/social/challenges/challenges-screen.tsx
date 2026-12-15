@@ -170,7 +170,7 @@ function CreateDialog({ groupId, onClose }: { groupId: string; onClose: () => vo
       <DialogContent title={t("challenges.newTitle")} description={t("challenges.voluntary")}>
         <form className="flex flex-col gap-3" onSubmit={(event) => { event.preventDefault(); if (!ok) return; create.mutate(undefined, { onSuccess: onClose }); }}>
           <Field><FieldLabel>{t("challenges.name")}</FieldLabel><Input dir="auto" value={title} onChange={(event) => setTitle(event.target.value)} /></Field>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-3">
             <Field><FieldLabel>{t("challenges.amount", { unit: "" }).replace(/\s*\(\)\s*/, "")}</FieldLabel><Input dir="ltr" inputMode="numeric" className="tabular" value={target} onChange={(event) => setTarget(event.target.value)} /></Field>
             <Field><FieldLabel>{t("challenges.unit")}</FieldLabel><Input dir="auto" value={unit} onChange={(event) => setUnit(event.target.value)} /></Field>
           </div>

@@ -563,7 +563,7 @@ function EditButton({ risk }: { risk: ProjectRisk }) {
               </Select>
             </Field>
           </div>
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button variant="secondary" onClick={() => setOpen(false)}>
               {t("cancel")}
             </Button>

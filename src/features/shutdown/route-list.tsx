@@ -130,7 +130,7 @@ export function RouteList({ tasks, today, days, draft, onRoute }: RouteListProps
                   onCheckedChange={(state) => toggle(task.id, state === true)}
                   aria-label={t("route.select", { title: task.title })}
                 />
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-40">
                   <p dir="auto" className="truncate text-sm font-semibold text-fg">
                     {task.title}
                   </p>

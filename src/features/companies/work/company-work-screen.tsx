@@ -515,7 +515,7 @@ function AttachDialog({ onClose }: { onClose: () => void }) {
           </Field>
           <InlineAlert tone="info" title={t("privacyTitle")} description={t("privacy")} />
           {request.isError ? <InlineAlert tone="danger" title={t("failed")} /> : null}
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("cancel")}
             </Button>

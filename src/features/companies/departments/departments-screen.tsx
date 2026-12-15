@@ -583,7 +583,7 @@ function EditDepartmentDialog({ department, onClose }: { department: Department;
               title={t(failure === "not-found" ? "failedNotSeated" : failure === "forbidden" ? "failedForbidden" : failure === "conflict" ? "failedConflict" : "failed")}
             />
           ) : null}
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("cancel")}
             </Button>
@@ -712,7 +712,7 @@ function OverrideDialog({ policy, department, onClose }: { policy: EffectivePoli
             <Textarea dir="auto" value={reason} onChange={(event) => setReason(event.target.value)} onBlur={() => setTouched(true)} />
             {reasonError ? <FieldError>{reasonError}</FieldError> : null}
           </Field>
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("cancel")}
             </Button>

@@ -200,7 +200,7 @@ export function ReauthDialog({
             <Input id={ids.password} type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
             {failed === "reauth" ? <FieldError>{t("reauthFailed")}</FieldError> : null}
           </Field>
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("cancel")}
             </Button>

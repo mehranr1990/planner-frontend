@@ -42,9 +42,9 @@ export function TransactionRow({
   const when = useTransactionWhen(today);
   const key = categoryKey(tx);
   return (
-    <li className="flex min-w-0 items-center gap-3 rounded-field px-2 py-2.5 hover:bg-subtle" data-transaction={tx.id}>
+    <li className="flex min-w-0 flex-wrap items-center gap-3 rounded-field px-2 py-2.5 hover:bg-subtle" data-transaction={tx.id}>
       <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: categoryColor(key) }} />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 basis-40 flex-col">
         <bdi dir="auto" className="truncate text-sm font-bold text-fg">
           {tx.title}
         </bdi>
@@ -73,11 +73,11 @@ export function BillRow({ bill, today }: { bill: UpcomingBill; today: string }) 
   const format = useFinanceFormat();
   const days = diffDays(today, bill.dueDay);
   return (
-    <li className="flex min-w-0 items-center gap-3 rounded-field bg-subtle px-3 py-2.5">
+    <li className="flex min-w-0 flex-wrap items-center gap-3 rounded-field bg-subtle px-3 py-2.5">
       <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-warning-soft text-warning-text">
         <Icon icon={Bell} size={13} />
       </span>
-      <bdi dir="auto" className="min-w-0 flex-1 truncate text-sm font-bold text-fg">
+      <bdi dir="auto" className="min-w-0 flex-1 basis-40 truncate text-sm font-bold text-fg">
         {bill.title}
       </bdi>
       <span className="tabular shrink-0 text-sm font-bold text-fg">{format.amount(bill.amountToman)}</span>

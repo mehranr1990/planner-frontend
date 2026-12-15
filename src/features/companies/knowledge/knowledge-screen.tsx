@@ -514,7 +514,7 @@ function CreatePageDialog({ folders, onClose }: { folders: KbFolder[]; onClose: 
             <Textarea dir="auto" rows={6} value={body} onChange={(event) => setBody(event.target.value)} />
           </Field>
           {create.isError ? <InlineAlert tone="danger" title={t("failed")} /> : null}
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("cancel")}
             </Button>

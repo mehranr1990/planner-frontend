@@ -178,7 +178,7 @@ function FieldRow({
         : null;
   return (
     <li className="flex flex-wrap items-center gap-3 rounded-[18px] bg-subtle px-4 py-3">
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex min-w-0 flex-1 basis-40 flex-col">
         <bdi className="truncate text-sm font-bold text-fg">{field.name}</bdi>
         <span className="truncate text-xs font-medium text-fg-secondary">
           <bdi>{[t(`type.${field.type}`), detail].filter(Boolean).join(" · ")}</bdi>
@@ -253,7 +253,7 @@ function FieldDialog({ field, onClose, onDone }: { field: DraftField; onClose: (
             <Checkbox label={t("appliesRisks")} checked={applies.includes("risks")} onCheckedChange={(on) => toggle("risks", on === true)} />
           </div>
         </div>
-        <DialogFooter>
+        <DialogFooter className="sheet-actions">
           <Button variant="secondary" onClick={onClose}>
             {t("cancel")}
           </Button>

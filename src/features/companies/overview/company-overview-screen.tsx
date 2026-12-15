@@ -475,8 +475,8 @@ function ApprovalRow({ item, money }: { item: Approval; money: (value: number) =
   const { company } = useCompany();
   const format = useCompanyFormat(company.currency);
   return (
-    <li className="flex items-center gap-3 rounded-row bg-subtle px-3 py-2.5">
-      <div className="flex min-w-0 flex-1 flex-col">
+    <li className="flex flex-wrap items-center gap-3 rounded-row bg-subtle px-3 py-2.5">
+      <div className="flex min-w-0 flex-1 basis-40 flex-col">
         <bdi className="truncate text-sm font-bold text-fg">{item.title}</bdi>
         <span className="truncate text-xs text-fg-secondary">
           <bdi>{item.departmentName}</bdi> · {item.amount !== null ? <span className="tabular">{money(item.amount)}</span> : item.amountNote}

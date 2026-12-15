@@ -401,7 +401,7 @@ function StepDialog({ step, onClose, onSave }: { step: ChainStep; onClose: () =>
             <Input dir="auto" value={label} onChange={(event) => setLabel(event.target.value)} />
             {touched && !label.trim() ? <FieldError>{t("labelRequired")}</FieldError> : null}
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4">
             <Field>
               <FieldLabel>{t("approverLabel")}</FieldLabel>
               <Select value={approver} onValueChange={(value) => setApprover(value as ChainStep["approver"])}>
@@ -429,7 +429,7 @@ function StepDialog({ step, onClose, onSave }: { step: ChainStep; onClose: () =>
             </Field>
           </div>
           <p className="text-xs text-fg-secondary">{t("requesterRule")}</p>
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("cancel")}
             </Button>
@@ -489,7 +489,7 @@ function Roles({ settings }: { settings: CompanySettings }) {
           {settings.grants.map((grant) => (
             <li key={`${grant.kind}-${grant.personId}`} className="flex flex-wrap items-center gap-3 rounded-row bg-subtle px-3 py-2 text-sm">
               <span className="rounded-pill bg-scope-soft px-2.5 py-0.5 text-xs font-bold text-scope-deep">{t(`grant.${grant.kind}`)}</span>
-              <bdi className="min-w-0 flex-1 font-semibold text-fg">{grant.personName}</bdi>
+              <bdi className="min-w-0 flex-1 basis-40 font-semibold text-fg">{grant.personName}</bdi>
               <span className="text-xs text-fg-secondary">{grant.until ? t("until", { date: format.day(grant.until) }) : t("noEnd")}</span>
               {writable ? (
                 <Button
@@ -579,7 +579,7 @@ function GrantDialog({
             <Input type="date" dir="ltr" value={until} onChange={(event) => setUntil(event.target.value)} />
             <FieldDescription>{t("untilHint")}</FieldDescription>
           </Field>
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("cancel")}
             </Button>
@@ -718,7 +718,7 @@ function Lifecycle({ settings }: { settings: CompanySettings }) {
                 <Input type="password" autoComplete="current-password" value={deletePassword} onChange={(event) => setDeletePassword(event.target.value)} />
                 {remove.isError ? <FieldError>{t("deleteFailed")}</FieldError> : null}
               </Field>
-              <DialogFooter>
+              <DialogFooter className="sheet-actions">
                 <Button type="button" variant="secondary" onClick={() => setDeleting(false)}>
                   {t("cancel")}
                 </Button>

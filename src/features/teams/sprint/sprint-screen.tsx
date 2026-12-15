@@ -301,7 +301,7 @@ function BacklogRow({
       ref={setNodeRef}
       style={{ transform: transform ? `translate3d(0, ${transform.y}px, 0)` : undefined, transition }}
       className={cn(
-        "flex min-h-12 items-center gap-2 rounded-row bg-subtle px-3",
+        "flex min-h-12 flex-wrap items-center gap-2 rounded-row bg-subtle px-3",
         isDragging && "relative z-10 bg-surface shadow-elevated",
       )}
     >
@@ -318,7 +318,7 @@ function BacklogRow({
         </button>
       ) : null}
       <span className="w-5 shrink-0 text-xs font-semibold text-fg-secondary tabular">{format.number(rank)}</span>
-      <bdi className="min-w-0 flex-1 truncate text-sm font-bold text-fg">{item.title}</bdi>
+      <bdi className="min-w-0 flex-1 basis-40 truncate text-sm font-bold text-fg">{item.title}</bdi>
       <SourceChip source={item.source} />
       <span className="shrink-0 rounded-pill bg-surface px-2 py-0.5 text-xs font-bold text-fg inset-ring inset-ring-outline">
         {estimate(item.estimate, unit)}

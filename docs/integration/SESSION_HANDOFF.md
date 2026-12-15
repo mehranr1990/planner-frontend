@@ -2,6 +2,32 @@
 
 Start of every session: read `CLAUDE.md`, this file, `INTEGRATION_STATE.md`, then only the matrix rows for the next task. Treat this as a navigation aid; if the repo disagrees, investigate and correct the docs.
 
+## CLIENT UX PHASE CLOSED — 2026-12-15 (Global UI/UX polish published, not deployed)
+
+Read [global-ux-final-audit.md](../global-ux-final-audit.md).
+
+- **Branch:** `fix/global-ux-polish` from `db279ff` (Shared UX published), committed and pushed to `origin/main`; the branch is local only and the evidence stays in the UX worktree.
+- **Fixed:**
+  - **G1 (A):** the Finance transaction title was 8px wide at 390.
+  - **G2 (B):** 11 squeezed rows across workspaces.
+  - **G3 (B):** 15 multi-field dialogs and the New channel sheet now keep their action visible.
+  - **G4 (B):** 10 sheet and dialog grids are now 2-column.
+  - **G5:** rail placeholder slots while access loads (no reveal of gated items).
+  - **G6:** the Project KPI skeleton matches the real grid.
+- **Checks:** 265 + 10 affected tests pass. The first typecheck failed (MetricGroup aria-label); after the fix, typecheck, lint and build pass.
+- **Pending:**
+  - the real-device checklist (§10);
+  - live-only visual register (§9), blocked because no Backend is running.
+- **Still open (not claimed as done):**
+  - live-browser acceptance (§9), including the 9 Personal-services dialogs;
+  - real-device checks (§10);
+  - the Category C list, including the Team settings loading delay for a role without access;
+  - SH-B1 capacity, pending SH-B2 production verification, PD-04 and BO-5.
+- **Next authorized phase:**
+  1. Super Admin synchronization.
+  2. Coordinated three-repository cleanup and master documentation consolidation.
+- Neither has started.
+
 ## SHARED UX PUBLISHED — 2026-12-15 (owner-accepted, not deployed)
 
 Read [shared-ux-audit.md](../shared-ux-audit.md). The cross-workspace backlog is in [global-ux-handoff.md](../global-ux-handoff.md).

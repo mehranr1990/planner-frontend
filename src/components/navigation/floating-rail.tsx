@@ -11,7 +11,7 @@ import type { AppContext, ContextId, NavItem, NavItemId } from "@/features/navig
 import { resolveContext } from "@/features/navigation/paths";
 import { isMessagesPath } from "@/features/messages/paths";
 import { useActiveContext } from "@/features/navigation/use-active-navigation";
-import { useNavBadge, useNavItemFilter } from "@/features/navigation/use-nav-state";
+import { useNavBadge, useNavItemFilter, useNavItemPending } from "@/features/navigation/use-nav-state";
 import { usePreferences } from "@/features/preferences/use-preferences";
 import { cn } from "@/lib/cn";
 import { useProjectDirectory } from "@/data/project-queries";
@@ -231,9 +231,11 @@ function GroupedRail({
   className?: string;
 }) {
   const visible = useNavItemFilter(context);
+  // While workspace access loads, gated items hold a neutral slot (never the item itself).
+  const pending = useNavItemPending(context);
   const byId = new Map(context.nav.map((item) => [item.id, item]));
   const resolve = (ids: readonly NavItemId[]) =>
-    ids.map((id) => byId.get(id)).filter((item): item is NavItem => item !== undefined && visible(item));
+    ids.map((id) => byId.get(id)).filter((item): item is NavItem => item !== undefined && (visible(item) || pending(item)));
   const groups = (context.rail?.groups ?? []).map(resolve).filter((group) => group.length > 0);
   const footer = resolve(context.rail?.footer ?? []);
 
@@ -250,22 +252,34 @@ function GroupedRail({
           <div key={group[0]!.id} className="flex flex-col">
             {index > 0 ? <span aria-hidden="true" data-slot="rail-separator" className="mx-2 my-1.5 h-px bg-line" /> : null}
             <ul className="flex flex-col gap-1">
-              {group.map((item) => (
-                <li key={item.id}>
-                  <RailLink item={item} tooltipSide={tooltipSide} activeItemId={activeItemId} />
-                </li>
-              ))}
+              {group.map((item) =>
+                visible(item) ? (
+                  <li key={item.id}>
+                    <RailLink item={item} tooltipSide={tooltipSide} activeItemId={activeItemId} />
+                  </li>
+                ) : (
+                  <li key={item.id} aria-hidden="true" data-slot="rail-pending">
+                    <span className="block h-12 w-full rounded-pill bg-subtle motion-safe:animate-pulse" />
+                  </li>
+                ),
+              )}
             </ul>
           </div>
         ))}
       </div>
       {footer.length > 0 ? (
         <ul className="mt-auto flex shrink-0 flex-col gap-1 px-1 pt-3 pb-1">
-          {footer.map((item) => (
-            <li key={item.id}>
-              <RailLink item={item} tooltipSide={tooltipSide} activeItemId={activeItemId} />
-            </li>
-          ))}
+          {footer.map((item) =>
+            visible(item) ? (
+              <li key={item.id}>
+                <RailLink item={item} tooltipSide={tooltipSide} activeItemId={activeItemId} />
+              </li>
+            ) : (
+              <li key={item.id} aria-hidden="true" data-slot="rail-pending">
+                <span className="block h-12 w-full rounded-pill bg-subtle motion-safe:animate-pulse" />
+              </li>
+            ),
+          )}
         </ul>
       ) : null}
     </nav>

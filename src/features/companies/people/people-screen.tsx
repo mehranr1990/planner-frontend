@@ -590,8 +590,8 @@ function RoleRow({ person, own }: { person: WorkProfile; own: boolean }) {
   const canChange = writable && capabilities.allDepartments && !own && person.role !== "owner" && person.status !== "left";
   if (!canChange) return null;
   return (
-    <div className="flex items-center gap-3 rounded-row px-3 py-2.5 inset-ring inset-ring-line">
-      <span className="min-w-0 flex-1 text-xs text-fg-secondary">{t("hint")}</span>
+    <div className="flex flex-wrap items-center gap-3 rounded-row px-3 py-2.5 inset-ring inset-ring-line">
+      <span className="min-w-0 flex-1 basis-40 text-xs text-fg-secondary">{t("hint")}</span>
       <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
         {t("change")}
       </Button>
@@ -651,7 +651,7 @@ function RoleDialog({ person, ownerView, onClose }: { person: WorkProfile; owner
             </Select>
           </Field>
           {failure ? <InlineAlert tone="danger" title={t(failure === "forbidden" ? "failedForbidden" : failure === "conflict" ? "failedConflict" : failure === "not-found" ? "failedNotFound" : "failed")} /> : null}
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("cancel")}
             </Button>
@@ -680,8 +680,8 @@ function DepartmentSeatRow({ person, own }: { person: WorkProfile; own: boolean 
   const sources = person.departmentIds.filter((id) => capabilities.allDepartments || capabilities.managedDepartmentIds.includes(id));
   const canMove = writable && capabilities.transferStaff && !own && person.status !== "left" && sources.length > 0;
   return (
-    <div className="flex items-center gap-3 rounded-row px-3 py-2.5 inset-ring inset-ring-line">
-      <div className="flex min-w-0 flex-1 flex-col">
+    <div className="flex flex-wrap items-center gap-3 rounded-row px-3 py-2.5 inset-ring inset-ring-line">
+      <div className="flex min-w-0 flex-1 basis-40 flex-col">
         <span className="text-xs text-fg-secondary">{t("current")}</span>
         <span className="truncate text-xs font-bold text-fg">{person.departmentNames.length ? <bdi>{person.departmentNames.join(" · ")}</bdi> : t("none")}</span>
       </div>
@@ -781,7 +781,7 @@ function TransferDialog({ person, sources, onClose }: { person: WorkProfile; sou
           ) : null}
           {failure ? <InlineAlert tone="danger" title={t(failure === "conflict" ? "conflict" : failure === "forbidden" ? "forbidden" : "failed")} /> : null}
         </div>
-        <DialogFooter>
+        <DialogFooter className="sheet-actions">
           <Button variant="secondary" onClick={onClose}>
             {t("cancel")}
           </Button>
@@ -816,9 +816,9 @@ function SealedFileRow({ person, own }: { person: WorkProfile; own: boolean }) {
   const request = useCompanyMutation(company.id, (repo, id) => repo.requestFileAccess(id, person.id));
   const href = `${companyHref(company.id, "people")}/${person.id}/file`;
   return (
-    <div className="flex items-center gap-3 rounded-row bg-subtle px-3 py-2.5">
+    <div className="flex flex-wrap items-center gap-3 rounded-row bg-subtle px-3 py-2.5">
       <Icon icon={LockKeyhole} size={16} className="shrink-0 text-fg-secondary" />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 basis-40 flex-col">
         <span className="text-xs font-bold text-fg">{own ? t("mine") : t("sealed")}</span>
         <span className="text-xs text-fg-secondary">{own ? t("mineHint") : t("hint")}</span>
       </div>
@@ -901,7 +901,7 @@ function EditProfileDialog({ person, onClose }: { person: WorkProfile; onClose: 
             <FieldLabel>{t("phone")}</FieldLabel>
             <Input dir="ltr" inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} />
           </Field>
-          <DialogFooter>
+          <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("cancel")}
             </Button>

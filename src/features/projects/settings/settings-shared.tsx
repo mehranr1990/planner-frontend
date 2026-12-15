@@ -86,7 +86,7 @@ export function SettingRow({
         danger && "bg-surface inset-ring-[1.5px] inset-ring-danger-soft",
       )}
     >
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 basis-40 flex-col">
         <span className={cn("text-sm font-bold", danger ? "text-danger-text" : "text-fg")}>{title}</span>
         {hint ? <span className="text-xs font-medium text-fg-secondary">{hint}</span> : null}
       </div>
