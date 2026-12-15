@@ -179,8 +179,10 @@ function ConversationBody({ conversation: c, hrefs, highlightId, reconnecting }:
         ? t("group", { count: c.memberCount })
         : t("channel", { workspace: c.source.name, count: c.memberCount });
 
+  // Phones: a fixed-height column, so the log (flex-1) scrolls itself and opens at the
+  // latest message with the composer on screen. Desktop keeps its min-height.
   return (
-    <section aria-labelledby="conv-title" className="flex min-h-[calc(100dvh-var(--conv-offset,8rem))] min-w-0 flex-col gap-3 lg:min-h-[calc(100dvh-var(--conv-offset-lg,7.5rem))]">
+    <section aria-labelledby="conv-title" className="flex h-[calc(100dvh-var(--conv-offset,8rem))] min-w-0 flex-col gap-3 lg:h-auto lg:min-h-[calc(100dvh-var(--conv-offset-lg,7.5rem))]">
       <header className="flex items-center gap-3 rounded-[28px] bg-surface p-3 shadow-island">
         <IconButton icon={ArrowLeft} mirror size="sm" variant="ghost" label={t("back")} onClick={() => router.push(hrefs.back)} className="lg:hidden" />
         <ConversationAvatar kind={c.kind} initials={c.initials} source={c.source} size={c.kind === "channel" ? 48 : 40} />
@@ -223,7 +225,7 @@ function ConversationBody({ conversation: c, hrefs, highlightId, reconnecting }:
         </button>
       ) : null}
 
-      <div ref={scroller} role="log" aria-label={t("history")} aria-live="polite" className="flex min-h-64 flex-1 flex-col gap-2.5 overflow-y-auto rounded-[28px] bg-subtle/60 p-3 sm:p-4 lg:max-h-[calc(100dvh-20rem)]">
+      <div ref={scroller} role="log" aria-label={t("history")} aria-live="polite" className="flex min-h-24 flex-1 flex-col gap-2.5 overflow-y-auto rounded-[28px] bg-subtle/60 p-3 sm:p-4 lg:min-h-64 lg:max-h-[calc(100dvh-var(--conv-log-offset-lg,20rem))]">
         {page.isPending ? (
           <AccessLoading />
         ) : page.isError ? (

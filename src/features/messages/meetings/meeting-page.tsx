@@ -395,7 +395,7 @@ function EditMeetingDialog({ meeting: m, onClose }: { meeting: MeetingDetail; on
           <FieldLabel>{t("fieldDescription")}</FieldLabel>
           <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} dir="auto" />
         </Field>
-        <DialogFooter>
+        <DialogFooter className="sheet-actions">
           <Button
             disabled={!title.trim() || invalidLink}
             loading={update.isPending}

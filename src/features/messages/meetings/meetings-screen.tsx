@@ -105,7 +105,7 @@ function InvitationRow({ invitation }: { invitation: MeetingInvitation }) {
   const fail = (e: unknown) => toast({ title: errorText(tMsg as never, e), tone: "danger" });
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-[22px] bg-surface p-4 shadow-island">
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex min-w-0 flex-1 basis-40 flex-col">
         <bdi className="text-sm font-bold">{invitation.title}</bdi>
         {invitation.start && invitation.end ? (
           <span className="text-xs text-fg-secondary">

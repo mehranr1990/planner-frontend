@@ -366,7 +366,7 @@ function AddPeopleDialog({ conversation: c, existing, onClose }: { conversation:
             {candidates.length === 0 ? <li className="text-sm text-fg-secondary">{t("noCandidates")}</li> : null}
           </ul>
         ) : null}
-        <DialogFooter>
+        <DialogFooter className="sheet-actions">
           <Button
             disabled={!picked.length}
             loading={add.isPending}

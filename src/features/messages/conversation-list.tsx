@@ -109,7 +109,7 @@ export function ConversationList({ contextLabel, contextHref, className }: { con
       ) : list.data.length === 0 ? (
         <p className="rounded-2xl bg-subtle p-4 text-sm text-fg-secondary">{box === "archived" ? t("empty.archived") : t(`empty.${tab}`)}</p>
       ) : (
-        <ul className="-mx-1 flex min-h-0 flex-col gap-1 overflow-y-auto px-1 pb-1">
+        <ul className="relative -mx-1 flex min-h-0 flex-col gap-1 overflow-y-auto px-1 pb-1">
           {list.data.map((c) => (
             <li key={c.id}>
               <ConversationRow conversation={c} active={c.id === activeId} />

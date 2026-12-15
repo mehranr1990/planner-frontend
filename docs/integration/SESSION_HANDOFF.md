@@ -2,6 +2,20 @@
 
 Start of every session: read `CLAUDE.md`, this file, `INTEGRATION_STATE.md`, then only the matrix rows for the next task. Treat this as a navigation aid; if the repo disagrees, investigate and correct the docs.
 
+## SHARED UX PUBLISHED — 2026-12-15 (owner-accepted, not deployed)
+
+Read [shared-ux-audit.md](../shared-ux-audit.md). The cross-workspace backlog is in [global-ux-handoff.md](../global-ux-handoff.md).
+
+- **Branch:** `fix/shared-ux` from `2579073` (Social UX published), committed and pushed to `origin/main`; the branch is local only and the evidence stays in the UX worktree.
+- **Fixed:**
+  - **SH-MS1 (A):** long conversations on phones opened at the oldest message. They now open at the latest.
+  - **SH-MS2 (B):** `/messages` desktop had 249px of empty scroll.
+  - **SH-MS3 (B):** the workspace channel composer was off-screen for long conversations and under the nav at 320.
+  - **SH-MT1 (B):** a squeezed meeting invitation row, and a hidden action in the meeting edit dialog.
+- **Preserved:** SH-C1/SH-C2. `/messages` desktop geometry is unchanged (measured).
+- **Checks:** 25 tests pass; typecheck, lint and build pass.
+- Global UI/UX polish is not started; it waits for owner authorization.
+
 ## SOCIAL UX PUBLISHED — 2026-12-15 (owner-accepted, not deployed)
 
 Read [social-ux-audit.md](../social-ux-audit.md).
