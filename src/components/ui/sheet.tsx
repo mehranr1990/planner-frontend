@@ -60,7 +60,7 @@ export type SheetContentProps = Omit<ComponentProps<typeof DialogPrimitive.Conte
 /** Geometry + motion of each layout at every width (no breakpoint prefix). */
 export const sheetLayoutClassName: Record<SheetLayout, string> = {
   bottom: cn(
-    "inset-x-0 bottom-0 mx-auto max-h-[85dvh] w-full max-w-xl rounded-t-card pb-(--safe-bottom)",
+    "inset-x-0 bottom-0 mx-auto max-h-[85dvh] [@media(max-height:700px)]:max-h-[94dvh] w-full max-w-xl rounded-t-card pb-(--safe-bottom)",
     "data-[state=open]:animate-sheet-up data-[state=closed]:animate-sheet-down",
   ),
   fullscreen: cn(

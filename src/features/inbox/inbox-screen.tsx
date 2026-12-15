@@ -250,8 +250,6 @@ export function InboxScreen() {
   return (
     <div data-screen="inbox" className="flex min-w-0 flex-col gap-4 lg:gap-4.5">
       {conversion ? <CaptureConvertDialog items={conversion.items} target={conversion.target} onClose={() => setConversion(null)} onConverted={(id, target) => onOutcome([id], target)} /> : null}
-      {current ? <Button variant="secondary" onClick={() => setConversion({ items: [current], target: "task" })}>{tRuntime("advancedConversion")}</Button> : null}
-      {current && current.state === "untriaged" ? <Button asChild variant="secondary"><Link href={`/personal/finance?capture=${encodeURIComponent(current.id)}`}>{tRuntime("expenseFromCapture")}</Link></Button> : null}
       {current ? <VoiceAttachmentHost key={current.id} captureId={current.id} fileId={current.voiceFileId} /> : null}
       <ProcessedCaptures />
       <PageHeader
@@ -350,7 +348,7 @@ export function InboxScreen() {
         </ProductCard>
 
         {tab === "untriaged" ? (
-          <div className="order-1 grid min-w-0 lg:order-2 lg:sticky lg:top-4">
+          <div className="order-1 grid min-w-0 gap-2 lg:order-2 lg:sticky lg:top-4">
             {current && suggestion ? (
               <ProcessCard
                 item={current}
@@ -369,6 +367,13 @@ export function InboxScreen() {
               />
             ) : triageDone ? (
               <InboxDone summary={finished} showBrainDump={isModuleVisible(settings, "braindump")} />
+            ) : null}
+            {/* The current capture's extra actions sit with its process card, not above the page title (no layout jump once it loads). */}
+            {current ? (
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" onClick={() => setConversion({ items: [current], target: "task" })}>{tRuntime("advancedConversion")}</Button>
+                {current.state === "untriaged" ? <Button asChild variant="secondary"><Link href={`/personal/finance?capture=${encodeURIComponent(current.id)}`}>{tRuntime("expenseFromCapture")}</Link></Button> : null}
+              </div>
             ) : null}
           </div>
         ) : null}

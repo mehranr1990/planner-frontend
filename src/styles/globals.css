@@ -208,3 +208,27 @@ input:-webkit-autofill:focus {
   caret-color: var(--text-primary);
   transition: background-color 600000s 0s;
 }
+
+/*
+ * iOS Safari zooms the page when a focused text control is under 16px, and
+ * the zoom stays after blur (the "two-finger restore" bug). Touch devices get
+ * 1rem text controls; pinch-zoom stays enabled (no maximum-scale).
+ * In @layer base for controls that inherit their size (Input's <input>);
+ * unlayered, but limited to the small body/caption sizes, for controls that
+ * carry their own size class, so large display inputs keep their size.
+ */
+@layer base {
+  @media (pointer: coarse) {
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]),
+    textarea,
+    select {
+      font-size: 1rem;
+    }
+  }
+}
+
+@media (pointer: coarse) {
+  :is(input, textarea, select):is(.text-body, .text-sm, .text-xs, .text-\[0\.9375rem\], .text-\[0\.875rem\], .text-\[15px\], .text-\[14px\], .text-\[13px\]) {
+    font-size: 1rem;
+  }
+}

@@ -390,8 +390,9 @@ function CreateForm({ draft, setDraft, extras, setExtras, scheduled, setSchedule
 
           <MoreOptions draft={draft} patch={patch} extras={extras} setExtras={setExtras} areas={areas ?? []} support={support} />
 
-          <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-            <Switch label={t("footer.createAnother")} checked={another} onCheckedChange={setAnother} wrapperClassName="me-auto" />
+          {/* Below lg the footer stays above the bottom nav, so Create is reachable without scrolling the long form. */}
+          <div className="flex items-center gap-2 border-t border-line pt-4 lg:flex-wrap lg:gap-3 max-lg:sticky max-lg:bottom-[calc(4.5rem+max(1rem,var(--safe-bottom)))] max-lg:z-1 max-lg:-mx-5 max-lg:-mb-5 max-lg:rounded-b-product max-lg:bg-surface max-lg:px-5 max-lg:pb-4">
+            <Switch label={t("footer.createAnother")} checked={another} onCheckedChange={setAnother} wrapperClassName="me-auto min-w-0" />
             <Button variant="outline" asChild>
               <Link href={returnTo}>{t("footer.cancel")}</Link>
             </Button>

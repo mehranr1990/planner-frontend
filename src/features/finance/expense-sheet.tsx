@@ -114,7 +114,7 @@ function ExpenseForm({ onClose, initialText, editing }: { onClose(): void; initi
 
   return (
     <form method="post" className="flex flex-col gap-4" data-expense-sheet={editing ? "edit" : "new"} onSubmit={(event) => void submit(event)} noValidate>
-      <div className="flex flex-col items-center gap-1 rounded-card bg-subtle px-4 py-5 text-center">
+      <div className="flex flex-col items-center gap-1 rounded-card bg-subtle px-4 py-5 text-center [@media(max-height:700px)]:py-3">
         <label htmlFor={amountId} className="sr-only">
           {t("sheet.amount")} ({format.unit})
         </label>
@@ -142,7 +142,7 @@ function ExpenseForm({ onClose, initialText, editing }: { onClose(): void; initi
         </p>
       </div>
 
-      <div role="group" aria-label={t("sheet.keypad")} className="grid grid-cols-3 gap-2" dir="ltr">
+      <div role="group" aria-label={t("sheet.keypad")} className="grid grid-cols-3 gap-2 [@media(max-height:700px)]:[&>button]:min-h-11" dir="ltr">
         {KEYS.map((key) =>
           key === "back" ? (
             <Button key={key} type="button" variant="secondary" aria-label={t("sheet.backspace")} onClick={() => press(key)}>
@@ -174,17 +174,25 @@ function ExpenseForm({ onClose, initialText, editing }: { onClose(): void; initi
         }))}
       />
 
-      <div className="flex flex-wrap items-center gap-2">
+      {/* The note opens in the date's row (in place of its button), so the sheet keeps its height. */}
+      <div className="flex items-center gap-2">
         <DayField compact label={t("sheet.date")} emptyLabel={t("sheet.date")} value={day} onChange={(next) => next && setDay(next)} />
-        {noteOpen ? null : (
+        {noteOpen ? (
+          <Input
+            aria-label={t("sheet.note")}
+            placeholder={t("sheet.notePlaceholder")}
+            value={note}
+            dir="auto"
+            onChange={(event) => setNote(event.target.value)}
+            autoFocus={!note}
+            className="min-w-0 flex-1"
+          />
+        ) : (
           <Button type="button" variant="ghost" size="sm" onClick={() => setNoteOpen(true)}>
             {t("sheet.addNote")}
           </Button>
         )}
       </div>
-      {noteOpen ? (
-        <Input aria-label={t("sheet.note")} placeholder={t("sheet.notePlaceholder")} value={note} dir="auto" onChange={(event) => setNote(event.target.value)} autoFocus={!note} />
-      ) : null}
 
       {error ? (
         <p id={errorId} role="alert" className="text-sm font-semibold text-danger-text">
@@ -192,9 +200,11 @@ function ExpenseForm({ onClose, initialText, editing }: { onClose(): void; initi
         </p>
       ) : null}
 
-      <Button type="submit" size="lg" loading={busy}>
-        {editing ? t("sheet.saveEdit") : t("sheet.save")}
-      </Button>
+      <div className="sheet-actions">
+        <Button type="submit" size="lg" loading={busy} className="w-full">
+          {editing ? t("sheet.saveEdit") : t("sheet.save")}
+        </Button>
+      </div>
     </form>
   );
 }

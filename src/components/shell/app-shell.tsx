@@ -62,7 +62,9 @@ export function AppShell({ topBar, rail, mobileHeader, mobileNav, floating, chil
         <div className={cn("min-w-0", rail && "lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-5")}>
           {rail ? (
             <div data-slot="rail" className="hidden lg:block">
-              <div className="sticky top-4 flex h-[calc(100dvh-2rem)] items-center *:max-h-full">
+              {/* Sticks where it starts (pt-4 + 3.5rem top bar + gap-5 = 5.75rem) and ends 1rem above the
+                  viewport edge: the pinned Settings item is never below the fold on short laptops. */}
+              <div className={cn("sticky flex items-center *:max-h-full", topBar ? "top-[5.75rem] h-[calc(100dvh-6.75rem)]" : "top-4 h-[calc(100dvh-2rem)]")}>
                 {rail}
               </div>
             </div>

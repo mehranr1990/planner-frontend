@@ -345,7 +345,7 @@ function HabitForm({ habit, initialTitle, onClose }: { habit: Habit | null; init
       <p role="alert" className="text-sm text-danger-text empty:hidden">
         {failed ? t(failed) : null}
       </p>
-      <div className="flex justify-end gap-2">
+      <div className="sheet-actions flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onClose}>
           {t("cancel")}
         </Button>

@@ -179,7 +179,7 @@ export const InboxRow = forwardRef<HTMLLIElement, InboxRowProps>(function InboxR
               type="button"
               onClick={() => onSend(target)}
               aria-label={t("acceptSuggestion", { text: item.text, target: t(`target.${target}`) })}
-              className="shrink-0 rounded-pill px-3 py-1 text-xs font-bold text-fg-secondary inset-ring inset-ring-outline hover:bg-subtle focus-visible:focus-ring lg:group-hover:hidden lg:group-focus-within:hidden"
+              className="shrink-0 rounded-pill px-3 py-1 text-xs font-bold text-fg-secondary inset-ring inset-ring-outline hover:bg-subtle focus-visible:focus-ring lg:group-hover:invisible lg:group-focus-within:invisible"
             >
               {t("suggestionChip", { target })}
             </button>

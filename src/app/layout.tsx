@@ -44,6 +44,10 @@ export const viewport: Viewport = {
   initialScale: 1,
   // Lets the mobile shell pad for the notch / home indicator (--safe-*).
   viewportFit: "cover",
+  // Android Chrome: the on-screen keyboard shrinks the layout viewport, so
+  // dvh-sized sheets and dialogs stay above it with the focused field visible.
+  // Pinch-zoom stays enabled (no maximum-scale / user-scalable).
+  interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#F4F6F3" },
     { media: "(prefers-color-scheme: dark)", color: "#121412" },

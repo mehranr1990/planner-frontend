@@ -91,9 +91,9 @@ export function MeetingNewSheet({ initialSource, day, onDone }: { initialSource:
         </Select>
         <FieldDescription>{t("belongsHint")}</FieldDescription>
       </Field>
-      <fieldset className="grid grid-cols-[1fr_auto_auto] items-end gap-2">
+      <fieldset className="grid grid-cols-2 items-end gap-2">
         <legend className="mb-1 text-sm font-bold">{t("when")}</legend>
-        <label className="flex flex-col gap-1 text-xs font-semibold">
+        <label className="col-span-2 flex flex-col gap-1 text-xs font-semibold">
           {t("date")} <span className="font-normal text-fg-secondary">{f.date(`${date}T12:00:00+03:30`, "full")}</span>
           <Input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} dir="ltr" />
         </label>
@@ -125,9 +125,11 @@ export function MeetingNewSheet({ initialSource, day, onDone }: { initialSource:
         <Input value={link} onChange={(e) => setLink(e.target.value)} dir="ltr" placeholder="https://meet.example.com/…" />
         <FieldDescription>{t("linkHint")}</FieldDescription>
       </Field>
-      <Button type="submit" disabled={!title.trim() || invalidLink || invalidTime || !source} loading={create.isPending}>
-        {t("create")}
-      </Button>
+      <div className="sheet-actions">
+        <Button type="submit" className="w-full" disabled={!title.trim() || invalidLink || invalidTime || !source} loading={create.isPending}>
+          {t("create")}
+        </Button>
+      </div>
     </form>
   );
 }
