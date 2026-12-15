@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-12",
+  "timezone": "Asia/Tehran",
+  "ownerReportedBackend": "abdab4f9d8b74959d7315ebe49cb30c32559d1ef",
+  "ownerReportedClient": "5dce458069e8906309cc776287706175a0427f0f",
+  "publishedClientHead": "adef35435f07efc801635e2cebd4a09207a527bd",
+  "servedBuildId": "n_7lnQtDq4NtTvKaM_ZuS",
+  "matchingHistoricalAssets": 19,
+  "independentlyAttestedServedClientGitSha": null,
+  "independentlyAttestedServedBackendGitSha": null,
+  "localFocusPatchBuildId": "aoN4G-VWOFxoP0Q3j3SSq",
+  "focusFixtureId": "5c8adf78-94d7-4c80-be1a-3f43c1159fd8",
+  "localFixFiles": [
+    "src/features/focus/focus-recovery.ts",
+    "src/features/focus/focus-recovery.test.tsx"
+  ],
+  "publishedFourCorrectionHashesStillMatch": true,
+  "quality": {
+    "passed": 2796,
+    "failed": 0,
+    "skipped": 33,
+    "files": 369,
+    "method": "December 9 full checkpoint plus latest whole-file Finance/Insights/message/transport/ledger and new targeted Focus replacements; not a new complete suite run"
+  },
+  "preservation": {
+    "retained": 28,
+    "historical": 51
+  },
+  "noNewBackendDefectReproduced": true,
+  "outcome": "BLOCKED — stale Client release plus local Focus fix awaits publication and deployed recheck"
+}

@@ -2,7 +2,7 @@
 
 **Status:** owner-accepted and published to `origin/main` (no deployment). Screenshot evidence stays local.
 
-The Global UI/UX handoff is in [global-ux-handoff.md](global-ux-handoff.md).
+The Global UI/UX outcome is in [global-ux-final-audit.md](global-ux-final-audit.md).
 
 ## 1. Baseline and branch
 

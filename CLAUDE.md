@@ -1,10 +1,12 @@
-# Mehran Planner — build guide for Claude Code
+# Mehran Planner (Planexa Client) — design and integration guide for Claude Code
 
-A personal + work planner with four contexts: **Personal, Projects, Teams, Companies**.
+Read first: `AGENTS.md` (repository rules), `README.md` (setup and commands) and `../planner-backend/PLANEXA_MASTER_STATE.md` (single authoritative project state). This file holds the durable design, locale and integration rules only.
+
+A personal + work planner with workspaces **Personal, Projects, Teams, Companies, Social** and Shared messaging/meetings.
 Soft, premium, "floating islands" UI: sculpted (notched) cards, merged folder tabs, capsule controls, a floating side rail.
 Must support **Persian (RTL, default language)**, **Jalali calendar**, **Toman/Rial**, and **light + dark themes**.
 
-**Current phase: build the Personal Planner only** (Projects / Teams / Companies exist only as context references in the shell).
+All workspaces are built and integrated; the Client is in technical feature freeze (see the master state).
 
 The `design/` folder is the visual source of truth. Rebuild it as clean, componentised code —
 do **not** copy the inline styles from the boards.
@@ -51,7 +53,7 @@ Foundations still valid: `Main` (older palette — tokens.css wins), `Cards`, `U
 2. **Scope colours**: Personal green, Projects blue, Teams indigo, Companies purple (`soft` / `deep` / `dot`).
 3. **Volt = live / now only** (Now card, running timer, now-dot, Start focus). Never "success". One volt area per viewport.
 4. **Card geometry** (P00CardsTabs):
-   - **Signature card** — sculpted top-right corner; holds **one** primary circular action **or stays empty** (negative space is part of the identity). Max 3 per desktop viewport (1–2 mobile).
+   - **Signature card** — sculpted top-right corner; holds **one** real primary circular action, or two in a double notch; **a notch is never empty** (owner decision overruling the older board text; never invent an action to fill it). Max 3 per desktop viewport (1–2 mobile).
    - **Product card** — 24–28px radius, no notch, optional scope tint.
    - **Utility card** — filters, form groups, settings groups, KPI tiles, empty-state boxes; simple, quiet.
    - **Related families** (KPI tiles, rows, board cards, people) share one clean geometry — **never notch each item**.
@@ -116,38 +118,26 @@ Active tab: 56px tall, 24px top radius, same surface as the panel, two **20px co
 - **Auth**: Google + email/password + magic link (UI only until the API exists).
 - **i18n**: Persian default, English switchable; Jalali utilities (`date-fns-jalali` or dayjs + jalali).
 
-## 7. Build order — Personal (one step per session; stop and show me after each)
-
-1. **Tokens & theming** — `/styleguide` in light/dark × LTR/RTL; digits, Toman/Rial, Jalali utils.
-2. **Base components**: Button, IconButton, Chip, Segmented, Pills, Switch, Checkbox, TextField, Select, Toast(undo), Dialog, Sheet/Drawer/Popover, **SignatureCard**, **FolderTabsCard** (+bottom variant), MetricTile, BulkBar, JalaliDatePicker.
-3. **Shell**: top bar, schedule island, rail (3 groups + settings), mobile bottom nav + More sheet, routing skeleton (all Personal routes with placeholders).
-4. **Core**: P02 My Day → P03 Tasks (list, then board) → P06 Task detail → P05 Task create + Quick Add (P18 H) → P04 Calendar → P01 Overview.
-5. **Capture & execute**: P07 Inbox → P08 Brain Dump → P09 Focus/Break → P10 Daily shutdown → P18 sheets (reschedule, quick note, voice).
-6. **Modules**: P11 Goals → P12 Habits → P13 Finance → P14 Journal → P15 Insights → P16 Weekly review → P17 Settings.
-7. **Data viz components** (from the DataViz boards, used by step 6): Goal Milestone Path, Habit Field, Habit Streak Ribbon, Budget River, Budget Flow, Mood Terrain, Focus Clock, Context Ribbon, Layered Area, Carry-over Flow, Weekly Story.
-8. **Mobile (PM01–PM03) + Persian RTL (PM04)** pass on every screen.
-9. **Dark pass** against every `*Dark` board.
-
 ### Definition of done for every screen
 - Matches its screenshot(s) incl. the tab screenshots; all states from its spec tabs in PERSONAL.md exist (empty, loading, error, selected…).
 - Light + dark, LTR + RTL, Persian + English digits, 390 / 1024 / 1440 widths, no overflow.
 - Interactions and motion as specified (reduced-motion fallback); keyboard accessible; no console errors.
 
-# Mehran Personal Planner — frontend/backend integration
+# Frontend/backend integration
 
-Scope: connect the EXISTING frontend to the IMPLEMENTED backend. Current contract: **P6-01** (OpenAPI 3.1, 841 operations; the 293 Phase 0/1 Personal operations are unchanged in it). **Personal is the active integration scope.** Projects / Teams / Companies / messaging / meetings / Social (Phase 2+) stay out of scope until the owner authorizes it and Shared activation is authorized in the release. Preserve approved UI/UX, locale/RTL/Jalali behavior, and existing frontend architecture. Do not invent endpoints or change backend code/contracts.
+Scope: the Client is integrated with the implemented Backend for all workspaces (Personal, Project, Team, Company, Social, Shared) and is in technical feature freeze. Current status, contract baseline, open issues and next authorized work: `../planner-backend/PLANEXA_MASTER_STATE.md` (the single authoritative project state). Preserve approved UI/UX, locale/RTL/Jalali behavior, and existing frontend architecture. Do not invent endpoints or change backend code/contracts.
 
 ## Authoritative sources (local files, not pasted into chat)
-- `docs/integration/SESSION_HANDOFF.md`, `INTEGRATION_STATE.md`, `API_COVERAGE_MATRIX.md`, `DECISIONS_AND_BLOCKERS.md`: current state, coverage, decisions, next task. Read `SESSION_HANDOFF.md` first.
-- `frontend-handoff/openapi.json` (tracked): Phase 0/1 contract (293 operations), the source of `src/api/generated/openapi.d.ts` (`npm run api:types`).
-- `frontend-handoff/*.md`: `API_MODULE_REFERENCE`, `FRONTEND_INTEGRATION_GUIDE`, `FRONTEND_WORKFLOWS`, `FRONTEND_TYPES_AND_STATE`, `FRONTEND_SECURITY_AND_FILES`, `FRONTEND_INTEGRATION_CHECKLIST`.
-- `docs/Backend-Handoff/Mehran-Backend-Fable-P6-01.zip` (local, git-ignored, never commit): full P6-01 package; hashes in `INTEGRATION_STATE.md`. Extract to a temp directory for lookups. Phase 2+ types are generated from its verified `api/openapi.json`; commit generated TypeScript only, never the raw JSON or the ZIP.
+- `../planner-backend/PLANEXA_MASTER_STATE.md`: read first. Then `docs/integration/API_COVERAGE_MATRIX.md` and `DECISIONS_AND_BLOCKERS.md` only for the rows/decisions of the next task.
+- `frontend-handoff/openapi.json` (tracked): the vendored C01–C12 contract (1,589 operations), the source of `src/api/generated/openapi.d.ts` (`npm run api:types`, drift check `npm run api:types:check`).
+- Backend API handoff documents (`API_MODULE_REFERENCE`, `FRONTEND_INTEGRATION_GUIDE`, `FRONTEND_WORKFLOWS`, `FRONTEND_TYPES_AND_STATE`, `FRONTEND_SECURITY_AND_FILES`, `FRONTEND_INTEGRATION_CHECKLIST`, per-workspace gap closures): `../planner-backend/docs/frontend-handoff/`.
+- `docs/Backend-Handoff/Mehran-Backend-Fable-P6-01.zip` (local, git-ignored, never commit): historical P6-01 package only.
 If files live elsewhere, locate them once; do not duplicate or print their full contents. If missing, report precisely which files are missing.
 
 ## Low-token working rules
 1. Inspect the relevant existing frontend feature and only the relevant document sections/OpenAPI operations before editing. Never read/dump an entire OpenAPI JSON (4.86 MB / 11.4 MB) into model context. Use local code tools for schema/type generation and targeted programmatic lookup.
 2. Work ONE small module at a time. Avoid broad repository scans, dependency upgrades, UI redesigns, and verbose command output.
-3. Keep `docs/integration/*` (state, coverage matrix, decisions/blockers, session handoff) current after every batch; `docs/INTEGRATION_PROGRESS.md` holds the per-phase history. Read `SESSION_HANDOFF.md` at the start of each session.
+3. After every batch, update the relevant section of `../planner-backend/PLANEXA_MASTER_STATE.md` (status, open issues, verification) and the affected `docs/integration/*` rows. Do not create new standalone handoff or progress files.
 4. Generate API types from the unchanged local handoff OpenAPI using an approved/pinned OpenAPI 3.1-capable tool in the FRONTEND only. Keep generated code in files; do not print it to chat. Do not handwrite guessed DTOs/routes.
 5. Use browser cookie sessions with `credentials: 'include'`, correctly configured API origin/CORS. Do not store auth tokens or expose secrets. Respect exact response status/media types, ETag/If-Match, Idempotency-Key, 401/403/409, and isolated private caches.
 6. Preserve server semantics: Gregorian transport/Jalali display, IANA timezones, exact decimal-string money, feature-specific weekday rules, streamed files, restricted offline sync subset. No new backend endpoint assumptions.
@@ -155,4 +145,4 @@ If files live elsewhere, locate them once; do not duplicate or print their full 
 8. Final response for each module <= 12 concise lines: changed files, verified behavior, test summary, blockers, next module. No repeated documentation summaries.
 
 Design source: design/<context>/ (README → SCREENS → DECISIONS → only the needed SPEC section).
-   Never open boards/*.dc.html; use screenshots of the current screen only. One screen per task, commit, don't push, stop.
+   Never open boards/*.dc.html; use screenshots of the current screen only. No commit or push without owner approval.

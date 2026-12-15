@@ -1,0 +1,1434 @@
+{
+  "observedAt": "2026-12-09T10:17:49.287Z",
+  "identities": [
+    {
+      "identity": "client-1",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "d344c479-cb42-423b-83aa-fe1c88b95169",
+      "spaceId": "04711584-bed0-4c19-95fd-a2bb701d84f3",
+      "sessionId": "c8aad3dc-fcb2-4be6-acc8-d4f581122f16",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-2",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "70c7182a-9234-487f-9f62-de065e7317df",
+      "spaceId": "27a4d2b9-bbe6-4730-aec5-86952691c582",
+      "sessionId": "bf081465-212a-4bd1-b811-7dada543189d",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-1",
+      "loggedOut": true
+    },
+    {
+      "identity": "client-2",
+      "loggedOut": true
+    }
+  ],
+  "steps": [
+    {
+      "name": "C01 approved Personal retention catalog",
+      "result": "PASS",
+      "first": 10,
+      "last": 10,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C01 effective Personal policy",
+      "result": "PASS",
+      "first": 11,
+      "last": 12,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C02 effective configuration and five required keys",
+      "result": "PASS",
+      "first": 13,
+      "last": 13,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Public maintenance production adapter",
+      "result": "PASS",
+      "first": 14,
+      "last": 14,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C03 deployed Label metadata contract",
+      "result": "PASS",
+      "first": 15,
+      "last": 15,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C04 Support queue and active category catalog",
+      "result": "PASS",
+      "first": 16,
+      "last": 17,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C05 target-specific Moderation reason catalog",
+      "result": "PASS",
+      "first": 18,
+      "last": 18,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C06 retained Support evidence state",
+      "result": "PASS",
+      "first": 19,
+      "last": 19,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C06 retained Moderation evidence state",
+      "result": "PASS",
+      "first": 20,
+      "last": 20,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C07 Communications SYSTEM kind",
+      "result": "PASS",
+      "first": 21,
+      "last": 21,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C07 Communications DIRECT kind",
+      "result": "PASS",
+      "first": 22,
+      "last": 22,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C07 Communications GROUP kind",
+      "result": "PASS",
+      "first": 23,
+      "last": 23,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C07 Communications GLOBAL kind",
+      "result": "PASS",
+      "first": 24,
+      "last": 24,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C08 durable Voice cleanup GET on retained Capture",
+      "result": "PASS",
+      "first": 25,
+      "last": 25,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C09-C12 Work aggregate",
+      "result": "PASS",
+      "first": 26,
+      "last": 26,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C09-C12 Calendar aggregate and My Day commitments",
+      "result": "PASS",
+      "first": 27,
+      "last": 27,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C09-C12 source-authoritative Workload",
+      "result": "PASS",
+      "first": 28,
+      "last": 28,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Insights focus 2026-12-01",
+      "result": "PASS",
+      "first": 29,
+      "last": 29,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Insights time 2026-12-01",
+      "result": "PASS",
+      "first": 30,
+      "last": 30,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Insights signals 2026-12-01",
+      "result": "PASS",
+      "first": 31,
+      "last": 31,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Insights estimates 2026-12-01",
+      "result": "PASS",
+      "first": 32,
+      "last": 32,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Insights habits 2026-12-01",
+      "result": "PASS",
+      "first": 33,
+      "last": 33,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Insights focus 2026-12-09",
+      "result": "PASS",
+      "first": 34,
+      "last": 34,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Insights time 2026-12-09",
+      "result": "PASS",
+      "first": 35,
+      "last": 35,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Insights signals 2026-12-09",
+      "result": "PASS",
+      "first": 36,
+      "last": 36,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Insights estimates 2026-12-09",
+      "result": "PASS",
+      "first": 37,
+      "last": 37,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Insights habits 2026-12-09",
+      "result": "PASS",
+      "first": 38,
+      "last": 38,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    }
+  ],
+  "facts": [
+    {
+      "check": "C01 catalog",
+      "count": 1,
+      "sevenDayGrace": true
+    },
+    {
+      "check": "C01 effective",
+      "kind": "PERSONAL",
+      "canChange": false,
+      "revision": 9,
+      "policy": {
+        "version": "personal-erasure-v1.0",
+        "applicableContexts": [
+          "PERSONAL"
+        ],
+        "marketScope": "OWNER_APPROVED_PERSONAL",
+        "accountDeletionGraceDays": 7,
+        "backupExpiryMaximumDays": 30,
+        "retentionAcknowledgementRequired": true,
+        "automaticResourceDeletion": false,
+        "resourceRules": [
+          {
+            "resource": "TASK",
+            "behavior": "RECOVERABLE_DELETE",
+            "recoveryDays": 7
+          },
+          {
+            "resource": "NOTE",
+            "behavior": "SOFT_DELETE",
+            "recoveryDays": null
+          },
+          {
+            "resource": "JOURNAL",
+            "behavior": "SOFT_DELETE",
+            "recoveryDays": null
+          },
+          {
+            "resource": "MOOD",
+            "behavior": "SOFT_DELETE",
+            "recoveryDays": null
+          },
+          {
+            "resource": "TIME_ENTRY",
+            "behavior": "SOFT_DELETE",
+            "recoveryDays": null
+          },
+          {
+            "resource": "HABIT",
+            "behavior": "ARCHIVE",
+            "recoveryDays": null
+          },
+          {
+            "resource": "GOAL",
+            "behavior": "ARCHIVE",
+            "recoveryDays": null
+          },
+          {
+            "resource": "FINANCE",
+            "behavior": "ARCHIVE",
+            "recoveryDays": null
+          },
+          {
+            "resource": "CAPTURE",
+            "behavior": "STATE_TRANSITION",
+            "recoveryDays": null
+          },
+          {
+            "resource": "FOCUS_SESSION",
+            "behavior": "NO_DELETE",
+            "recoveryDays": null
+          },
+          {
+            "resource": "PRIVATE_FILE",
+            "behavior": "PERMANENT_DELETE",
+            "recoveryDays": null
+          },
+          {
+            "resource": "HISTORICAL_RECORD",
+            "behavior": "NO_DELETE",
+            "recoveryDays": null
+          }
+        ]
+      }
+    },
+    {
+      "check": "C02",
+      "items": [
+        {
+          "key": "platform.locale",
+          "value": "en",
+          "nextChangeAt": null
+        },
+        {
+          "key": "tasks.defaultPriority",
+          "value": "NONE",
+          "nextChangeAt": null
+        }
+      ]
+    },
+    {
+      "check": "Maintenance",
+      "available": true,
+      "source": "DATABASE",
+      "items": 0
+    },
+    {
+      "check": "C03 metadata",
+      "count": 1,
+      "colorExposed": true,
+      "archivedAtExposed": true
+    },
+    {
+      "check": "C04 queue",
+      "activeQueues": 1
+    },
+    {
+      "check": "C04 categories",
+      "count": 0,
+      "emptyCatalog": true,
+      "continuation": false
+    },
+    {
+      "check": "C05 reasons",
+      "count": 0,
+      "emptyCatalog": true
+    },
+    {
+      "check": "C06 Support",
+      "state": "WAITING_FOR_SUPPORT",
+      "category": "QA_INTEGRATION",
+      "evidence": [
+        {
+          "id": "fe2a47fd-fa27-4a91-9f5b-ecc8f8500e34",
+          "status": "AVAILABLE",
+          "downloadEligible": true
+        }
+      ]
+    },
+    {
+      "check": "C06 Moderation",
+      "state": "NEW",
+      "evidence": [
+        {
+          "id": "b81bd7a4-5036-4984-9e0a-8aafcdb0e2a9",
+          "status": "AVAILABLE",
+          "downloadEligible": true
+        }
+      ]
+    },
+    {
+      "check": "C07",
+      "kind": "SYSTEM",
+      "count": 0,
+      "kindFields": [],
+      "nextFilterCursorExposed": true
+    },
+    {
+      "check": "C07",
+      "kind": "DIRECT",
+      "count": 0,
+      "kindFields": [],
+      "nextFilterCursorExposed": true
+    },
+    {
+      "check": "C07",
+      "kind": "GROUP",
+      "count": 0,
+      "kindFields": [],
+      "nextFilterCursorExposed": true
+    },
+    {
+      "check": "C07",
+      "kind": "GLOBAL",
+      "count": 0,
+      "kindFields": [],
+      "nextFilterCursorExposed": true
+    },
+    {
+      "check": "C08",
+      "captureId": "a24a82ca-bfc3-4cd5-9686-1535c70db119",
+      "operations": [],
+      "truncated": false
+    },
+    {
+      "check": "Work aggregate",
+      "count": 1,
+      "sources": [
+        "PERSONAL"
+      ],
+      "nextCursor": true
+    },
+    {
+      "check": "Calendar aggregate",
+      "count": 1,
+      "sources": [
+        "PERSONAL"
+      ]
+    },
+    {
+      "check": "Workload",
+      "eligible": 2,
+      "estimated": 25,
+      "reservations": 0
+    },
+    {
+      "check": "Insights",
+      "pattern": "focus",
+      "day": "2026-12-01",
+      "status": "collecting"
+    },
+    {
+      "check": "Insights",
+      "pattern": "time",
+      "day": "2026-12-01",
+      "status": "collecting"
+    },
+    {
+      "check": "Insights",
+      "pattern": "signals",
+      "day": "2026-12-01",
+      "status": "collecting"
+    },
+    {
+      "check": "Insights",
+      "pattern": "estimates",
+      "day": "2026-12-01",
+      "status": "collecting"
+    },
+    {
+      "check": "Insights",
+      "pattern": "habits",
+      "day": "2026-12-01",
+      "status": "collecting"
+    },
+    {
+      "check": "Insights",
+      "pattern": "focus",
+      "day": "2026-12-09",
+      "status": "collecting"
+    },
+    {
+      "check": "Insights",
+      "pattern": "time",
+      "day": "2026-12-09",
+      "status": "collecting"
+    },
+    {
+      "check": "Insights",
+      "pattern": "signals",
+      "day": "2026-12-09",
+      "status": "collecting"
+    },
+    {
+      "check": "Insights",
+      "pattern": "estimates",
+      "day": "2026-12-09",
+      "status": "collecting"
+    },
+    {
+      "check": "Insights",
+      "pattern": "habits",
+      "day": "2026-12-09",
+      "status": "collecting"
+    }
+  ],
+  "fixtures": [],
+  "requests": [
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e190aef8-e4ef-4f13-ae16-b906970174a0",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:17.408Z",
+      "recordedAt": "2026-12-09T10:17:18.152Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a70b2448-80a7-4450-a47c-793f8c85c4cf",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:18.164Z",
+      "recordedAt": "2026-12-09T10:17:18.188Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5d164392-2961-475b-9c97-49b4f520204c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:18.917Z",
+      "recordedAt": "2026-12-09T10:17:18.945Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c2a714f3-839d-4621-8165-039280dd94fb",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:19.672Z",
+      "recordedAt": "2026-12-09T10:17:19.710Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5b5929d0-3a7b-40be-972d-8d8df585a3a7",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:20.429Z",
+      "recordedAt": "2026-12-09T10:17:20.466Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7f23c176-bd90-46ce-a5b4-18593de8f300",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:21.184Z",
+      "recordedAt": "2026-12-09T10:17:21.300Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "fc34c6a1-64b9-4297-82dc-8cc325e70ba3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:21.946Z",
+      "recordedAt": "2026-12-09T10:17:21.980Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "63cf2cab-06df-4c8b-94e6-804e6c118f7c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:22.704Z",
+      "recordedAt": "2026-12-09T10:17:22.729Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "db552c3d-3977-461c-948a-b54fbbdad1db",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:23.462Z",
+      "recordedAt": "2026-12-09T10:17:23.500Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3f0fba91-a73f-4420-adb1-7e796cc74c0c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:24.227Z",
+      "recordedAt": "2026-12-09T10:17:24.264Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C01 approved Personal retention catalog",
+      "operation": "GET /api/v1/retention-policies",
+      "adapter": [
+        "at Object.getAll (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:301:98)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/retention-policies",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f5580298-2354-4c67-925c-f95dbf4d4be8",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:24.989Z",
+      "recordedAt": "2026-12-09T10:17:25.034Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C01 effective Personal policy",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "38142146-4f13-4ebd-83bb-307ea331c2c0",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:25.749Z",
+      "recordedAt": "2026-12-09T10:17:25.782Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C01 effective Personal policy",
+      "operation": "GET /api/v1/spaces/{spaceId}/retention",
+      "adapter": [
+        "at Object.getAll (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:304:106)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/spaces/04711584-bed0-4c19-95fd-a2bb701d84f3/retention",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "35f490a7-2151-4bc2-9c3b-d4750d3d160a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:26.508Z",
+      "recordedAt": "2026-12-09T10:17:26.624Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C02 effective configuration and five required keys",
+      "operation": "GET /api/v1/platform/configuration",
+      "adapter": [
+        "at Object.getConfiguration (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:366:112)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/platform/configuration",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7e34a27b-1eec-42d3-a5e6-02bec28ab366",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:27.264Z",
+      "recordedAt": "2026-12-09T10:17:27.652Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Public maintenance production adapter",
+      "operation": "GET /api/v1/platform/maintenance",
+      "adapter": [
+        "at Object.getMaintenance (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:367:108)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/platform/maintenance",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "01d0357f-697a-40b8-a184-12f8f630e48c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:28.027Z",
+      "recordedAt": "2026-12-09T10:17:28.049Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C03 deployed Label metadata contract",
+      "operation": "GET /api/v1/labels",
+      "adapter": [
+        "at Object.getAll (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:36:86)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/labels",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "bdcb3349-d717-419f-92b2-4a0f9fcbd2ec",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:28.786Z",
+      "recordedAt": "2026-12-09T10:17:28.824Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C04 Support queue and active category catalog",
+      "operation": "GET /api/v1/support/queues",
+      "adapter": [
+        "at Object.getQueues (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:337:97)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/support/queues",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a6ad1fe9-e302-44a4-bfe4-793a51bf6b4b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:29.538Z",
+      "recordedAt": "2026-12-09T10:17:29.585Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C04 Support queue and active category catalog",
+      "operation": "GET /api/v1/support/categories",
+      "adapter": [
+        "at Object.getCategories (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:336:105)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/support/categories",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3f4e1b24-db34-4c60-af08-15b26d85ef5f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:30.296Z",
+      "recordedAt": "2026-12-09T10:17:30.352Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C05 target-specific Moderation reason catalog",
+      "operation": "GET /api/v1/moderation/reasons",
+      "adapter": [
+        "at Object.getReasons (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:351:102)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/moderation/reasons",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "8888c150-be68-4c03-a497-5b758b5eea21",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:31.056Z",
+      "recordedAt": "2026-12-09T10:17:31.109Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C06 retained Support evidence state",
+      "operation": "GET /api/v1/support/tickets/{id}",
+      "adapter": [
+        "at Object.getTicketsById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:340:108)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/support/tickets/ec7e67d6-25dc-40ca-8cdc-aa6202d6518b",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "b45984bd-ae78-4342-823c-80b4f8428348",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:31.818Z",
+      "recordedAt": "2026-12-09T10:17:31.867Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C06 retained Moderation evidence state",
+      "operation": "GET /api/v1/moderation/reports/{id}",
+      "adapter": [
+        "at Object.getReportsById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:354:111)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/moderation/reports/9a47ef66-794c-447f-980c-69b14442f2cf",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "48352a87-60b5-4e5a-a591-0740f57a75ee",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:32.580Z",
+      "recordedAt": "2026-12-09T10:17:32.639Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C07 Communications SYSTEM kind",
+      "operation": "GET /api/v1/communications/inbox",
+      "adapter": [
+        "at Object.getInbox (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:362:102)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/communications/inbox",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "860e36ac-dd66-43a8-99c4-4ea82b493824",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:33.339Z",
+      "recordedAt": "2026-12-09T10:17:33.391Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C07 Communications DIRECT kind",
+      "operation": "GET /api/v1/communications/inbox",
+      "adapter": [
+        "at Object.getInbox (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:362:102)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/communications/inbox",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "443fb11d-e8bd-44a8-93b6-43480b499648",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:34.100Z",
+      "recordedAt": "2026-12-09T10:17:34.140Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C07 Communications GROUP kind",
+      "operation": "GET /api/v1/communications/inbox",
+      "adapter": [
+        "at Object.getInbox (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:362:102)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/communications/inbox",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7602de51-24f4-416e-a450-61821f88fbb0",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:34.856Z",
+      "recordedAt": "2026-12-09T10:17:34.898Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C07 Communications GLOBAL kind",
+      "operation": "GET /api/v1/communications/inbox",
+      "adapter": [
+        "at Object.getInbox (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:362:102)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/communications/inbox",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5f772f36-56d7-44bf-98e3-07e435f9709d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:35.617Z",
+      "recordedAt": "2026-12-09T10:17:35.665Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C08 durable Voice cleanup GET on retained Capture",
+      "operation": "GET /api/v1/capture/{id}/voice-cleanup",
+      "adapter": [
+        "at Object.getByIdVoiceCleanup (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:232:119)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/capture/a24a82ca-bfc3-4cd5-9686-1535c70db119/voice-cleanup",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "153c7436-20ec-4784-8941-00e78315d370",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:36.374Z",
+      "recordedAt": "2026-12-09T10:17:36.417Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09-C12 Work aggregate",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "07439c7e-02b7-4843-acff-3efb254c5014",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:37.131Z",
+      "recordedAt": "2026-12-09T10:17:37.266Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09-C12 Calendar aggregate and My Day commitments",
+      "operation": "GET /api/v1/me/calendar/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:333:107)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/calendar/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "70fd896d-8889-4a09-b883-4585101a843b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:37.893Z",
+      "recordedAt": "2026-12-09T10:17:38.302Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09-C12 source-authoritative Workload",
+      "operation": "GET /api/v1/me/work/workload",
+      "adapter": [
+        "at Object.getWorkload (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:326:101)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/workload",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "497b9ef7-f06f-4795-9b2f-de10bafcc693",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:38.650Z",
+      "recordedAt": "2026-12-09T10:17:38.912Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Insights focus 2026-12-01",
+      "operation": "GET /api/v1/insights/patterns",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-insights-repository.ts:115:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.pattern (D:/New folder/planner/src/data/api/api-insights-repository.ts:112:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/insights/patterns",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e6a16a0d-ca2c-4f09-81a9-efd3112bf187",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:39.407Z",
+      "recordedAt": "2026-12-09T10:17:39.443Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Insights time 2026-12-01",
+      "operation": "GET /api/v1/insights/patterns",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-insights-repository.ts:115:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.pattern (D:/New folder/planner/src/data/api/api-insights-repository.ts:112:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/insights/patterns",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d409719a-0737-4cc0-b29f-478c053e804a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:40.166Z",
+      "recordedAt": "2026-12-09T10:17:40.225Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Insights signals 2026-12-01",
+      "operation": "GET /api/v1/insights/patterns",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-insights-repository.ts:115:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.pattern (D:/New folder/planner/src/data/api/api-insights-repository.ts:112:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/insights/patterns",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "dd582682-14c1-4da6-b6bb-eed8ba890234",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:40.923Z",
+      "recordedAt": "2026-12-09T10:17:40.961Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Insights estimates 2026-12-01",
+      "operation": "GET /api/v1/insights/patterns",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-insights-repository.ts:115:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.pattern (D:/New folder/planner/src/data/api/api-insights-repository.ts:112:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/insights/patterns",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "69bffbfd-7b89-4977-b9e9-97759c6edc6b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:41.682Z",
+      "recordedAt": "2026-12-09T10:17:41.713Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Insights habits 2026-12-01",
+      "operation": "GET /api/v1/insights/patterns",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-insights-repository.ts:115:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.pattern (D:/New folder/planner/src/data/api/api-insights-repository.ts:112:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/insights/patterns",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d32e6367-4b4e-43f7-9e22-60b4284e5109",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:42.437Z",
+      "recordedAt": "2026-12-09T10:17:42.512Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Insights focus 2026-12-09",
+      "operation": "GET /api/v1/insights/patterns",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-insights-repository.ts:115:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.pattern (D:/New folder/planner/src/data/api/api-insights-repository.ts:112:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/insights/patterns",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ed5feead-0fcd-4ccb-9e61-eb05f62c08f9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:43.189Z",
+      "recordedAt": "2026-12-09T10:17:43.231Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Insights time 2026-12-09",
+      "operation": "GET /api/v1/insights/patterns",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-insights-repository.ts:115:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.pattern (D:/New folder/planner/src/data/api/api-insights-repository.ts:112:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/insights/patterns",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a688d505-058b-483a-a27f-1c575555e7cc",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:43.952Z",
+      "recordedAt": "2026-12-09T10:17:43.994Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Insights signals 2026-12-09",
+      "operation": "GET /api/v1/insights/patterns",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-insights-repository.ts:115:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.pattern (D:/New folder/planner/src/data/api/api-insights-repository.ts:112:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/insights/patterns",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "b0ce4276-4bb2-459e-a17f-0d7f22297789",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:44.705Z",
+      "recordedAt": "2026-12-09T10:17:44.745Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Insights estimates 2026-12-09",
+      "operation": "GET /api/v1/insights/patterns",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-insights-repository.ts:115:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.pattern (D:/New folder/planner/src/data/api/api-insights-repository.ts:112:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/insights/patterns",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0b62f252-70fa-4d96-a83d-d01d03a323a8",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:45.466Z",
+      "recordedAt": "2026-12-09T10:17:45.509Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Insights habits 2026-12-09",
+      "operation": "GET /api/v1/insights/patterns",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-insights-repository.ts:115:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.pattern (D:/New folder/planner/src/data/api/api-insights-repository.ts:112:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/insights/patterns",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7d46a213-005c-4c2e-bf69-b939f51e7b5a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:46.224Z",
+      "recordedAt": "2026-12-09T10:17:46.277Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Insights habits 2026-12-09",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "92fd2b38-5c43-4e57-ac60-bfa0965daa4d",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:46.983Z",
+      "recordedAt": "2026-12-09T10:17:47.036Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Insights habits 2026-12-09",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "660ef01c-e4cb-4fe7-ab08-c96a2e96e539",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:47.740Z",
+      "recordedAt": "2026-12-09T10:17:47.760Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Insights habits 2026-12-09",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "62638d2e-46c2-4e2e-bfd1-b92bddb0193a",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:48.500Z",
+      "recordedAt": "2026-12-09T10:17:48.543Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Insights habits 2026-12-09",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "6077f1ac-60fd-49ac-ab39-c8ed330a3d04",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:17:49.258Z",
+      "recordedAt": "2026-12-09T10:17:49.286Z"
+    }
+  ]
+}

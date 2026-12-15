@@ -1,0 +1,1892 @@
+{
+  "observedAt": "2026-12-09T10:37:31.310Z",
+  "identities": [
+    {
+      "identity": "client-1",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "d344c479-cb42-423b-83aa-fe1c88b95169",
+      "spaceId": "04711584-bed0-4c19-95fd-a2bb701d84f3",
+      "sessionId": "1f860f6b-7edd-4f7a-8d04-028577d5fea2",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-2",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "70c7182a-9234-487f-9f62-de065e7317df",
+      "spaceId": "27a4d2b9-bbe6-4730-aec5-86952691c582",
+      "sessionId": "121b8ceb-f1b5-4494-bd71-40e404d58783",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-1",
+      "loggedOut": true
+    },
+    {
+      "identity": "client-2",
+      "loggedOut": true
+    }
+  ],
+  "steps": [
+    {
+      "name": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "result": "PASS",
+      "first": 10,
+      "last": 56,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C09 actual dedicated Project membership revocation",
+      "result": "FAILED",
+      "first": 57,
+      "last": 64,
+      "error": {
+        "name": "AssertionError"
+      }
+    },
+    {
+      "name": "C12 actual Social activity Calendar source without Task workload inflation",
+      "result": "PASS",
+      "first": 65,
+      "last": 69,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Calendar aggregate actual Personal Project Team sources and identity",
+      "result": "PASS",
+      "first": 70,
+      "last": 70,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    }
+  ],
+  "facts": [
+    {
+      "check": "C09 positive Project followup",
+      "projectId": "15488c8d-ebd2-407e-ab42-1619013d4313",
+      "taskId": "bd0c2996-3a26-4732-b1df-40bfa26e6143",
+      "canonicalIdentityPreserved": true,
+      "nonmemberExcluded": true,
+      "setup": "Supported ordinary CSV import; initial empty phase assertion was a fixture assumption"
+    },
+    {
+      "check": "Social Calendar workload",
+      "activityId": "73334c88-d1f7-47d0-945c-42cf38b8bce9",
+      "positiveCalendarProjection": true,
+      "noTaskWorkloadInflation": true
+    },
+    {
+      "check": "Mixed Calendar",
+      "sources": [
+        "PERSONAL",
+        "SOCIAL",
+        "PROJECT",
+        "TEAM"
+      ],
+      "count": 6,
+      "canonicalIdentitiesUnique": true,
+      "rows": [
+        {
+          "identity": "task:b5a9cfb6-caf5-4abd-90ad-6a59df4530a7",
+          "resourceId": "b5a9cfb6-caf5-4abd-90ad-6a59df4530a7",
+          "kind": "TASK",
+          "source": "PERSONAL"
+        },
+        {
+          "identity": "task:bd319d56-303b-4e2c-a144-351c0c776663",
+          "resourceId": "bd319d56-303b-4e2c-a144-351c0c776663",
+          "kind": "TASK",
+          "source": "PERSONAL"
+        },
+        {
+          "identity": "task:d89c57b5-f43a-4eaf-a387-b6fc984aa3cf",
+          "resourceId": "d89c57b5-f43a-4eaf-a387-b6fc984aa3cf",
+          "kind": "TASK",
+          "source": "PERSONAL"
+        },
+        {
+          "identity": "activity:73334c88-d1f7-47d0-945c-42cf38b8bce9",
+          "resourceId": "73334c88-d1f7-47d0-945c-42cf38b8bce9",
+          "kind": "SOCIAL_ACTIVITY",
+          "source": "SOCIAL"
+        },
+        {
+          "identity": "task:bd0c2996-3a26-4732-b1df-40bfa26e6143",
+          "resourceId": "bd0c2996-3a26-4732-b1df-40bfa26e6143",
+          "kind": "TASK",
+          "source": "PROJECT"
+        },
+        {
+          "identity": "task:e17d5815-63b4-4a88-87be-97ae97d610fc",
+          "resourceId": "e17d5815-63b4-4a88-87be-97ae97d610fc",
+          "kind": "TASK",
+          "source": "TEAM"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "kind": "project-task",
+      "id": "bd0c2996-3a26-4732-b1df-40bfa26e6143",
+      "projectId": "15488c8d-ebd2-407e-ab42-1619013d4313",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "social-activity",
+      "id": "73334c88-d1f7-47d0-945c-42cf38b8bce9",
+      "groupId": "b505922b-b1e7-4ed7-9769-9e972dac5a36",
+      "owner": "client-1",
+      "preserve": true
+    }
+  ],
+  "requests": [
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "291f79a9-e865-4a92-bdd8-778b708ea98d",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:34.959Z",
+      "recordedAt": "2026-12-09T10:36:35.751Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "03449387-b802-470c-bb16-0e15deee30e7",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:35.766Z",
+      "recordedAt": "2026-12-09T10:36:35.802Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "bb293a2e-5e65-4066-96f1-898107330619",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:36.524Z",
+      "recordedAt": "2026-12-09T10:36:36.548Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "32cb0bea-ca08-441e-9d5d-cad77c713c35",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:37.283Z",
+      "recordedAt": "2026-12-09T10:36:37.314Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "207be8cd-1a7f-4f9e-a121-bd957ee7fc3f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:38.043Z",
+      "recordedAt": "2026-12-09T10:36:38.079Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "60ea4b59-99c1-40e2-a06f-d7ee459732cf",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:38.800Z",
+      "recordedAt": "2026-12-09T10:36:39.323Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "58ee4c69-9acf-4a39-b40b-2cc8f5e3c0d2",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:39.557Z",
+      "recordedAt": "2026-12-09T10:36:39.592Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "eef8672c-8218-4f20-bf45-43b397ed8144",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:40.313Z",
+      "recordedAt": "2026-12-09T10:36:40.346Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "147cf5f6-4b3a-4b09-926c-5d5284e1d013",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:41.073Z",
+      "recordedAt": "2026-12-09T10:36:41.108Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a72a7be2-a021-4dc8-a23f-d90e221ab0e4",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:41.834Z",
+      "recordedAt": "2026-12-09T10:36:41.859Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "POST /api/v1/projects/{projectId}/change-plans/csv",
+      "adapter": [
+        "at validate (D:/New folder/planner/src/data/api/api-project-imports-repository.ts:71:17)",
+        "at D:/New folder/planner/src/data/api/api-project-imports-repository.ts:100:29",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Proxy.commit (D:/New folder/planner/src/data/api/api-project-imports-repository.ts:98:7)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/change-plans/csv",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "003d4b50-54b5-4278-9a5b-9aa4a7a7512a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:42.593Z",
+      "recordedAt": "2026-12-09T10:36:42.814Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "POST /api/v1/projects/{projectId}/change-plans/{planId}/apply",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-imports-repository.ts:105:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/change-plans/a85e7f07-44c9-42b3-aec5-aead595c0b0f/apply",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c48b8421-d7d3-4b3e-9aca-ab5e709868a1",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:43.355Z",
+      "recordedAt": "2026-12-09T10:36:43.627Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{projectId}/views",
+      "adapter": [
+        "at viewPages (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:150:32)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:160:5)",
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:393:73",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/views",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "2988b29e-6ea0-4e46-a359-561f810bceed",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:44.117Z",
+      "recordedAt": "2026-12-09T10:36:44.216Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/members",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-shared.ts:70:57",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at projectRoster (D:/New folder/planner/src/data/api/api-project-shared.ts:70:3)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:161:5)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/members",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5490c381-cd00-4a14-b66b-393b931c522c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:44.876Z",
+      "recordedAt": "2026-12-09T10:36:44.972Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/components/{kind}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:162:55",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:162:5)",
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:393:73"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/components/sections",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c78137f2-e4e1-4646-951e-e06411bd4327",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:45.637Z",
+      "recordedAt": "2026-12-09T10:36:45.722Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/access/me",
+      "adapter": [
+        "at accessMe (D:/New folder/planner/src/data/api/api-project-shared.ts:102:14)",
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:393:107",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.list (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:392:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/access/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "66662939-0b37-42a1-a014-7a9241e0a316",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:46.398Z",
+      "recordedAt": "2026-12-09T10:36:46.799Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/tasks/{taskId}/association",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:171:15",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:169:35)",
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:393:54",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/association",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "264f57df-4b61-4eee-a378-24a2beb12eaf",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:47.159Z",
+      "recordedAt": "2026-12-09T10:36:47.238Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{projectId}/tasks/{taskId}/assignments",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:173:41",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:172:11",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:169:35)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/assignments",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d4b00fbf-bc6d-4cdd-ae39-a4c8c6611092",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:47.922Z",
+      "recordedAt": "2026-12-09T10:36:48.005Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/members",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-shared.ts:70:57",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at projectRoster (D:/New folder/planner/src/data/api/api-project-shared.ts:70:3)",
+        "at activeMembers (D:/New folder/planner/src/data/api/api-project-members-repository.ts:47:10)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/members",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1e6d2c0a-0dcc-40fc-abd5-c2dec4132bb8",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:48.682Z",
+      "recordedAt": "2026-12-09T10:36:48.754Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/tasks/{taskId}",
+      "adapter": [
+        "at task (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:276:38)",
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:443:31",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.update (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:442:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "fe99e085-5763-4e9d-9d78-b756d819192c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:49.438Z",
+      "recordedAt": "2026-12-09T10:36:49.509Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{projectId}/views",
+      "adapter": [
+        "at viewPages (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:150:32)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:160:5)",
+        "at setAssignees (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:333:49)",
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:462:52"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/views",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "346ba3df-e5e2-4489-9580-12e19bcd566b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:50.195Z",
+      "recordedAt": "2026-12-09T10:36:50.260Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/members",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-shared.ts:70:57",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at projectRoster (D:/New folder/planner/src/data/api/api-project-shared.ts:70:3)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:161:5)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/members",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "8e51c57d-aa2d-4676-b43a-832c9091bec5",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:50.954Z",
+      "recordedAt": "2026-12-09T10:36:51.026Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/components/{kind}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:162:55",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:162:5)",
+        "at setAssignees (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:333:49)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/components/sections",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "70aafea6-41bd-45ee-a551-9362d2cb07f3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:51.714Z",
+      "recordedAt": "2026-12-09T10:36:51.788Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/members",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-shared.ts:70:57",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at projectRoster (D:/New folder/planner/src/data/api/api-project-shared.ts:70:3)",
+        "at setAssignees (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:333:91)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/members",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1bf917ba-d90e-4a10-9a24-9d8dbd9e8872",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:52.477Z",
+      "recordedAt": "2026-12-09T10:36:52.532Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/tasks/{taskId}/association",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:171:15",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:169:35)",
+        "at setAssignees (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:333:30)",
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:462:46"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/association",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a53e6fe2-d243-4743-a273-282b8d2c64d0",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:53.234Z",
+      "recordedAt": "2026-12-09T10:36:53.367Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{projectId}/tasks/{taskId}/assignments",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:173:41",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:172:11",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:169:35)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/assignments",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e06cf15e-9a65-4fe7-968c-5af01469fcd2",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:53.994Z",
+      "recordedAt": "2026-12-09T10:36:54.089Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/tasks/{taskId}/subtasks",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:228:57",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at childTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:228:11)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:192:24)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/subtasks",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "31370189-9e27-4d1c-a405-a08d547b9795",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:54.756Z",
+      "recordedAt": "2026-12-09T10:36:54.841Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/tasks/{taskId}",
+      "adapter": [
+        "at task (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:276:38)",
+        "at setAssignees (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:347:29)",
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:462:46",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d3cb1e6d-5426-4b94-8dbe-04fa3bd3b34f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:55.515Z",
+      "recordedAt": "2026-12-09T10:36:55.577Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "POST /api/v1/projects/{projectId}/tasks/{taskId}/assignments",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:349:13",
+        "at conflictAware (D:/New folder/planner/src/data/api/api-project-shared.ts:39:18)",
+        "at setAssignees (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:348:13)",
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:462:46"
+      ],
+      "method": "POST",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/assignments",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "dc294fd4-524f-426f-8469-449d2aeb65d3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:56.275Z",
+      "recordedAt": "2026-12-09T10:36:56.471Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{projectId}/views",
+      "adapter": [
+        "at viewPages (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:150:32)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:160:5)",
+        "at one (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:280:26)",
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:463:16"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/views",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e8fa78a5-f497-4cb1-9477-eb8fc7c700de",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:57.035Z",
+      "recordedAt": "2026-12-09T10:36:57.123Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/members",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-shared.ts:70:57",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at projectRoster (D:/New folder/planner/src/data/api/api-project-shared.ts:70:3)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:161:5)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/members",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "90984f62-a7f7-421f-a822-bc6a01f7ace5",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:57.796Z",
+      "recordedAt": "2026-12-09T10:36:57.859Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/components/{kind}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:162:55",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:162:5)",
+        "at one (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:280:26)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/components/sections",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5cc5c0be-e825-4a76-8039-cd44ad201721",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:58.557Z",
+      "recordedAt": "2026-12-09T10:36:58.633Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/tasks/{taskId}/association",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:171:15",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:169:35)",
+        "at one (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:280:20)",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/association",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "85628185-f1bf-4aff-8c0f-5c7aebef4b35",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:36:59.314Z",
+      "recordedAt": "2026-12-09T10:36:59.397Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{projectId}/tasks/{taskId}/assignments",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:173:41",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:172:11",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:169:35)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/assignments",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "9f95ce4f-a425-4ccd-af43-e9e95937edbd",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:00.076Z",
+      "recordedAt": "2026-12-09T10:37:00.161Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/tasks/{taskId}/subtasks",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:228:57",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at childTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:228:11)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:192:24)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/subtasks",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "04a1abc2-fc28-4110-b5d4-8a3f5c9e4189",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:00.839Z",
+      "recordedAt": "2026-12-09T10:37:00.918Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{projectId}/views",
+      "adapter": [
+        "at viewPages (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:150:32)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:160:5)",
+        "at D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:168:49",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/views",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0329bb50-a463-4acb-a0f3-c0f9bfc0aabb",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:01.596Z",
+      "recordedAt": "2026-12-09T10:37:01.684Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/members",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-shared.ts:70:57",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at projectRoster (D:/New folder/planner/src/data/api/api-project-shared.ts:70:3)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:161:5)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/members",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "069142af-650a-4902-b5bc-3b341a11abc0",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:02.358Z",
+      "recordedAt": "2026-12-09T10:37:02.443Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/components/{kind}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:162:55",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:162:5)",
+        "at D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:168:49"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/components/sections",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "852c7f99-78ac-409e-a1fc-83e053d05e3c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:03.121Z",
+      "recordedAt": "2026-12-09T10:37:03.199Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/access/me",
+      "adapter": [
+        "at accessMe (D:/New folder/planner/src/data/api/api-project-shared.ts:102:14)",
+        "at D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:168:83",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.listMine (D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:167:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/access/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "8edaf28e-d865-4335-9383-1d908a6d5fb9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:03.881Z",
+      "recordedAt": "2026-12-09T10:37:04.206Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/tasks/{taskId}/association",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:171:15",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:169:35)",
+        "at D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:168:30",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/association",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f08e6330-fc70-4ace-9ae3-c8dcd02188d9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:04.638Z",
+      "recordedAt": "2026-12-09T10:37:04.709Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{projectId}/tasks/{taskId}/assignments",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:173:41",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:172:11",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:169:35)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/assignments",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f529f3eb-2c9a-4cfc-93fe-5aff1d608149",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:05.402Z",
+      "recordedAt": "2026-12-09T10:37:05.490Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{projectId}/views",
+      "adapter": [
+        "at viewPages (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:150:32)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:160:5)",
+        "at mine (D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:120:43)",
+        "at D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:179:39"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/views",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c74a27a9-cbb9-423f-b1b9-118041cd854d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:06.165Z",
+      "recordedAt": "2026-12-09T10:37:06.261Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/members",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-shared.ts:70:57",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at projectRoster (D:/New folder/planner/src/data/api/api-project-shared.ts:70:3)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:161:5)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/members",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "b24bf377-2bcb-47f6-b667-d22e68c2ffcb",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:06.925Z",
+      "recordedAt": "2026-12-09T10:37:07.278Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/components/{kind}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:162:55",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:162:5)",
+        "at mine (D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:120:43)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/components/sections",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "9a95bc7e-59e2-4582-8f70-eb32663aa9d8",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:07.680Z",
+      "recordedAt": "2026-12-09T10:37:07.756Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/access/me",
+      "adapter": [
+        "at accessMe (D:/New folder/planner/src/data/api/api-project-shared.ts:102:14)",
+        "at mine (D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:120:85)",
+        "at D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:179:39",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/access/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d16e6c47-3a4b-49d3-9cf8-e273728c045c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:08.444Z",
+      "recordedAt": "2026-12-09T10:37:08.713Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/tasks/{taskId}/association",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:171:15",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:169:35)",
+        "at mine (D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:120:24)",
+        "at D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:179:33"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/association",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c59f40d9-361b-4a19-83e9-826873a0ca51",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:09.207Z",
+      "recordedAt": "2026-12-09T10:37:09.293Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{projectId}/tasks/{taskId}/assignments",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:173:41",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:172:11",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:169:35)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/assignments",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "24cae66f-eef2-4403-a577-5ef426ad501b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:09.966Z",
+      "recordedAt": "2026-12-09T10:37:10.048Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/tasks/{taskId}/subtasks",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:228:57",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at childTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:228:11)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:192:24)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/subtasks",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d24245f3-bf2b-48d3-b0cf-1d755dfc9902",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:10.724Z",
+      "recordedAt": "2026-12-09T10:37:10.798Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "POST /api/v1/projects/{projectId}/tasks/{taskId}/assignments/{assignmentId}/accept",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:182:15",
+        "at conflictAware (D:/New folder/planner/src/data/api/api-project-shared.ts:39:18)",
+        "at D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:181:15",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/assignments/94ab5c00-bea9-4555-ac5a-dad957bb9554/accept",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "89f7a6cf-0e5e-42d0-b6ca-d05e7489c5a0",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:11.487Z",
+      "recordedAt": "2026-12-09T10:37:11.659Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{projectId}/views",
+      "adapter": [
+        "at viewPages (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:150:32)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:160:5)",
+        "at reload (D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:131:75)",
+        "at D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:188:16"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/views",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "60a6cb9e-7a23-4332-b5cf-f713c2d2e3c3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:12.245Z",
+      "recordedAt": "2026-12-09T10:37:12.332Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/members",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-shared.ts:70:57",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at projectRoster (D:/New folder/planner/src/data/api/api-project-shared.ts:70:3)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:161:5)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/members",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4ea1af4c-d1eb-44a0-8686-6bda40183366",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:13.008Z",
+      "recordedAt": "2026-12-09T10:37:13.091Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/components/{kind}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:162:55",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:162:5)",
+        "at reload (D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:131:75)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/components/sections",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "04c81a4a-146c-4bab-8b04-ec16fb1727ed",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:13.767Z",
+      "recordedAt": "2026-12-09T10:37:13.847Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/tasks/{taskId}/association",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:171:15",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:169:35)",
+        "at reload (D:/New folder/planner/src/data/api/api-project-task-work-repository.ts:131:69)",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/association",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ac85a96c-7ec4-40cc-afc6-f449415e6601",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:14.528Z",
+      "recordedAt": "2026-12-09T10:37:14.604Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{projectId}/tasks/{taskId}/assignments",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:173:41",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:172:11",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:169:35)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/assignments",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3ef907ce-de42-46dc-af41-0963e808b6de",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:15.293Z",
+      "recordedAt": "2026-12-09T10:37:15.371Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/projects/{id}/tasks/{taskId}/subtasks",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:228:57",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at childTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:228:11)",
+        "at loadProjectTasks (D:/New folder/planner/src/data/api/api-project-tasks-repository.ts:192:24)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/subtasks",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "bcdf97bd-995e-4003-883e-2871b1eb3be4",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:16.052Z",
+      "recordedAt": "2026-12-09T10:37:16.132Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "6df6737c-606b-43ff-9ff6-1cbffab8c451",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:16.810Z",
+      "recordedAt": "2026-12-09T10:37:16.893Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "C09 supported CSV import prepares retained Project Task and accepted assignment",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "6c99eb19-3f5c-4298-a6bd-0c43a7bf3772",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:17.571Z",
+      "recordedAt": "2026-12-09T10:37:17.659Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "C09 actual dedicated Project membership revocation",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "490fd8fe-e9dc-4508-8f80-df8d4056c849",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:18.330Z",
+      "recordedAt": "2026-12-09T10:37:18.366Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 actual dedicated Project membership revocation",
+      "operation": "GET /api/v1/projects/{id}",
+      "adapter": [
+        "at spaceOf (D:/New folder/planner/src/data/api/api-project-member-invites.ts:38:59)",
+        "at D:/New folder/planner/src/data/api/api-project-member-invites.ts:54:31",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.send (D:/New folder/planner/src/data/api/api-project-member-invites.ts:51:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "177f8b5f-0ce8-42ae-8e65-7a1ef31f3888",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:19.093Z",
+      "recordedAt": "2026-12-09T10:37:19.176Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 actual dedicated Project membership revocation",
+      "operation": "POST /api/v1/spaces/{spaceId}/invitations",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-member-invites.ts:58:40",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/spaces/15488c8d-ebd2-407e-ab42-1619013d4313/invitations",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "82379aa1-f617-4fc2-b1d6-26d7b0421cd2",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:19.853Z",
+      "recordedAt": "2026-12-09T10:37:20.018Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "C09 actual dedicated Project membership revocation",
+      "operation": "GET /api/v1/project-invitations",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-invitations.ts:19:64",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at mine (D:/New folder/planner/src/data/api/api-project-invitations.ts:19:22)",
+        "at proofFor (D:/New folder/planner/src/data/api/api-project-invitations.ts:22:24)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/project-invitations",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c529de18-d567-47d0-aa61-a9e345191c1e",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:20.613Z",
+      "recordedAt": "2026-12-09T10:37:20.855Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "C09 actual dedicated Project membership revocation",
+      "operation": "POST /api/v1/invitations/{invitationId}/proof",
+      "adapter": [
+        "at proofFor (D:/New folder/planner/src/data/api/api-project-invitations.ts:24:23)",
+        "at D:/New folder/planner/src/data/api/api-project-invitations.ts:33:23",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/invitations/0c212327-3959-4e92-911d-82e1dac65673/proof",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f262dde7-ba67-4fad-90c0-8067effef7a2",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:21.375Z",
+      "recordedAt": "2026-12-09T10:37:21.521Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "C09 actual dedicated Project membership revocation",
+      "operation": "POST /api/v1/invitations/{id}/accept",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-invitations.ts:35:15",
+        "at conflictAware (D:/New folder/planner/src/data/api/api-project-shared.ts:39:18)",
+        "at D:/New folder/planner/src/data/api/api-project-invitations.ts:34:32",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/invitations/0c212327-3959-4e92-911d-82e1dac65673/accept",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "2697eaa4-d4c3-4668-aa2d-a24dccf2a5b3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:22.139Z",
+      "recordedAt": "2026-12-09T10:37:22.314Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "C09 actual dedicated Project membership revocation",
+      "operation": "GET /api/v1/projects",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-invitations.ts:37:101",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at D:/New folder/planner/src/data/api/api-project-invitations.ts:37:32",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "874e01cc-f5b0-4f5a-8d7c-2956f2c26a66",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:22.898Z",
+      "recordedAt": "2026-12-09T10:37:23.004Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "C09 actual dedicated Project membership revocation",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5a43030a-f53e-46c1-934d-858de791881e",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:23.660Z",
+      "recordedAt": "2026-12-09T10:37:23.751Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C12 actual Social activity Calendar source without Task workload inflation",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1539f5df-8403-4724-88ed-316d316cca66",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:24.423Z",
+      "recordedAt": "2026-12-09T10:37:24.450Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C12 actual Social activity Calendar source without Task workload inflation",
+      "operation": "GET /api/v1/me/work/workload",
+      "adapter": [
+        "at Object.getWorkload (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:326:101)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/workload",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "60dceba0-0c5b-4f71-9f77-37378118238a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:25.187Z",
+      "recordedAt": "2026-12-09T10:37:25.232Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C12 actual Social activity Calendar source without Task workload inflation",
+      "operation": "POST /api/v1/social-activities",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-social-activities.ts:255:15",
+        "at call (D:/New folder/planner/src/data/api/api-social-shared.ts:52:18)",
+        "at D:/New folder/planner/src/data/api/api-social-activities.ts:254:9",
+        "at Intents.run (D:/New folder/planner/src/data/api/api-social-shared.ts:128:25)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/social-activities",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1b01867d-1512-46d9-b159-915199c02f46",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:25.945Z",
+      "recordedAt": "2026-12-09T10:37:26.035Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C12 actual Social activity Calendar source without Task workload inflation",
+      "operation": "GET /api/v1/me/calendar/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:333:107)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/calendar/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "2b62801d-b82a-480d-9c44-3d8de0968bbc",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:26.704Z",
+      "recordedAt": "2026-12-09T10:37:26.844Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C12 actual Social activity Calendar source without Task workload inflation",
+      "operation": "GET /api/v1/me/work/workload",
+      "adapter": [
+        "at Object.getWorkload (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:326:101)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/workload",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "801866e5-df7b-4e5e-aa45-c056c28e9233",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:27.464Z",
+      "recordedAt": "2026-12-09T10:37:27.496Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Calendar aggregate actual Personal Project Team sources and identity",
+      "operation": "GET /api/v1/me/calendar/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:333:107)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/calendar/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f6f2cb2a-cef2-4433-beb8-8ee136c8eb72",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:28.216Z",
+      "recordedAt": "2026-12-09T10:37:28.988Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Calendar aggregate actual Personal Project Team sources and identity",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f08919ed-fd49-41ac-bf16-b4cd9ef20fe8",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:29.005Z",
+      "recordedAt": "2026-12-09T10:37:29.046Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Calendar aggregate actual Personal Project Team sources and identity",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0e21d1e3-18e9-49e7-9a56-1ee637397f2f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:29.766Z",
+      "recordedAt": "2026-12-09T10:37:29.790Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Calendar aggregate actual Personal Project Team sources and identity",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5c0c58af-d55c-431c-8c2f-5bba9c598deb",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:30.524Z",
+      "recordedAt": "2026-12-09T10:37:30.567Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Calendar aggregate actual Personal Project Team sources and identity",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c99c6df7-b69e-4feb-b482-006868a4e904",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:37:31.285Z",
+      "recordedAt": "2026-12-09T10:37:31.309Z"
+    }
+  ]
+}

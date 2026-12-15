@@ -1,0 +1,2260 @@
+{
+  "observedAt": "2026-12-09T10:26:27.240Z",
+  "identities": [
+    {
+      "identity": "client-1",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "d344c479-cb42-423b-83aa-fe1c88b95169",
+      "spaceId": "04711584-bed0-4c19-95fd-a2bb701d84f3",
+      "sessionId": "d8309c99-daa6-4e41-a02a-36162cb1c2c8",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-2",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "70c7182a-9234-487f-9f62-de065e7317df",
+      "spaceId": "27a4d2b9-bbe6-4730-aec5-86952691c582",
+      "sessionId": "fd9d9f9a-9550-4040-9a10-90e2fb468fd5",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-1",
+      "loggedOut": true
+    },
+    {
+      "identity": "client-2",
+      "loggedOut": true
+    }
+  ],
+  "steps": [
+    {
+      "name": "Remaining production read: GET /api/v1/tasks",
+      "result": "PASS",
+      "first": 10,
+      "last": 10,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/planning/weeks/{date}",
+      "result": "FAILED",
+      "first": 11,
+      "last": 11,
+      "error": {
+        "name": "ApiHttpError",
+        "code": "NOT_FOUND",
+        "status": 404,
+        "requestId": "b16f8ba2-bff7-4326-afba-935aca041c0c"
+      }
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/calendar/events",
+      "result": "PASS",
+      "first": 12,
+      "last": 12,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/calendar/conflicts",
+      "result": "PASS",
+      "first": 13,
+      "last": 13,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/habits/water-summary",
+      "result": "PASS",
+      "first": 14,
+      "last": 14,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/insights/overview",
+      "result": "PASS",
+      "first": 15,
+      "last": 15,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/insights/tasks",
+      "result": "PASS",
+      "first": 16,
+      "last": 16,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/insights/habits",
+      "result": "PASS",
+      "first": 17,
+      "last": 17,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/insights/goals",
+      "result": "PASS",
+      "first": 18,
+      "last": 18,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/insights/finance",
+      "result": "PASS",
+      "first": 19,
+      "last": 19,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/focus/sessions",
+      "result": "PASS",
+      "first": 20,
+      "last": 20,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/focus/sessions/{id}/history",
+      "result": "PASS",
+      "first": 21,
+      "last": 21,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/life-areas",
+      "result": "PASS",
+      "first": 22,
+      "last": 22,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/life-areas/{id}",
+      "result": "PASS",
+      "first": 23,
+      "last": 23,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/goals",
+      "result": "PASS",
+      "first": 24,
+      "last": 24,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/goals/{id}/metrics",
+      "result": "PASS",
+      "first": 25,
+      "last": 25,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/goals/{id}/reviews",
+      "result": "PASS",
+      "first": 26,
+      "last": 26,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/time-entries",
+      "result": "PASS",
+      "first": 27,
+      "last": 27,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/notes/folders",
+      "result": "PASS",
+      "first": 28,
+      "last": 28,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/capture",
+      "result": "PASS",
+      "first": 29,
+      "last": 29,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/finance/accounts/{id}",
+      "result": "PASS",
+      "first": 30,
+      "last": 30,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/me/work/tasks",
+      "result": "PASS",
+      "first": 31,
+      "last": 31,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/me/work/goals",
+      "result": "PASS",
+      "first": 32,
+      "last": 32,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/me/work/notifications",
+      "result": "PASS",
+      "first": 33,
+      "last": 33,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/support/tickets",
+      "result": "PASS",
+      "first": 34,
+      "last": 34,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/support/notices",
+      "result": "PASS",
+      "first": 35,
+      "last": 35,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/moderation/reports",
+      "result": "PASS",
+      "first": 36,
+      "last": 36,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Remaining production read: GET /api/v1/communications/preferences",
+      "result": "PASS",
+      "first": 37,
+      "last": 37,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Unified actual source filter PERSONAL",
+      "result": "PASS",
+      "first": 38,
+      "last": 38,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Unified actual source filter PROJECT",
+      "result": "PASS",
+      "first": 39,
+      "last": 39,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Unified actual source filter TEAM",
+      "result": "PASS",
+      "first": 40,
+      "last": 40,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Unified actual source filter COMPANY",
+      "result": "PASS",
+      "first": 41,
+      "last": 41,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Unified actual source filter SOCIAL",
+      "result": "PASS",
+      "first": 42,
+      "last": 42,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Unified opaque continuation source and actor isolation",
+      "result": "PASS",
+      "first": 43,
+      "last": 46,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Existing authorized Project fixture directory",
+      "result": "PASS",
+      "first": 48,
+      "last": 50,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Existing authorized Team fixture directory",
+      "result": "PASS",
+      "first": 51,
+      "last": 51,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Existing authorized Company fixture directory",
+      "result": "PASS",
+      "first": 52,
+      "last": 52,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Existing authorized Social fixture directory",
+      "result": "PASS",
+      "first": 53,
+      "last": 54,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Existing ordinary PROJECT fixture creation policy",
+      "result": "PASS",
+      "first": 55,
+      "last": 55,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Existing ordinary TEAM fixture creation policy",
+      "result": "PASS",
+      "first": 56,
+      "last": 56,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Existing ordinary COMPANY fixture creation policy",
+      "result": "PASS",
+      "first": 57,
+      "last": 57,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Existing ordinary SOCIAL_GROUP fixture creation policy",
+      "result": "PASS",
+      "first": 58,
+      "last": 58,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    }
+  ],
+  "facts": [
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/tasks",
+      "actualAdapter": "taskRecords.getAll",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "limit": "1"
+        }
+      },
+      "itemCount": 1,
+      "contentsRetained": false
+    },
+    {
+      "operation": "GET /api/v1/task-occurrences/{id}",
+      "classification": "Fixture blocked",
+      "reason": "No authorized retained id fixture",
+      "actualAdapter": "occurrences.getById",
+      "executed": false
+    },
+    {
+      "operation": "GET /api/v1/planning/reviews/{id}",
+      "classification": "Fixture blocked",
+      "reason": "No authorized retained id fixture",
+      "actualAdapter": "planning.getReviewsById",
+      "executed": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/calendar/events",
+      "actualAdapter": "calendar.getEvents",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "limit": "1"
+        }
+      },
+      "itemCount": 1,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/calendar/conflicts",
+      "actualAdapter": "calendar.getConflicts",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "limit": "1",
+          "from": "2026-12-09",
+          "to": "2026-12-10",
+          "timezone": "Asia/Tehran"
+        }
+      },
+      "itemCount": 0,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/habits/water-summary",
+      "actualAdapter": "habits.getWaterSummary",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "from": "2026-12-09",
+          "to": "2026-12-10"
+        }
+      },
+      "itemCount": null,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/insights/overview",
+      "actualAdapter": "statistics.getInsightsOverview",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "from": "2026-12-09",
+          "to": "2026-12-10",
+          "timezone": "Asia/Tehran",
+          "grouping": "DAY"
+        }
+      },
+      "itemCount": null,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/insights/tasks",
+      "actualAdapter": "statistics.getInsightsTasks",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "from": "2026-12-09",
+          "to": "2026-12-10",
+          "timezone": "Asia/Tehran",
+          "grouping": "DAY"
+        }
+      },
+      "itemCount": null,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/insights/habits",
+      "actualAdapter": "statistics.getInsightsHabits",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "from": "2026-12-09",
+          "to": "2026-12-10",
+          "timezone": "Asia/Tehran",
+          "grouping": "DAY"
+        }
+      },
+      "itemCount": null,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/insights/goals",
+      "actualAdapter": "statistics.getInsightsGoals",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "from": "2026-12-09",
+          "to": "2026-12-10",
+          "timezone": "Asia/Tehran",
+          "grouping": "DAY"
+        }
+      },
+      "itemCount": null,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/insights/finance",
+      "actualAdapter": "statistics.getInsightsFinance",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "from": "2026-12-09",
+          "to": "2026-12-10",
+          "timezone": "Asia/Tehran",
+          "grouping": "DAY"
+        }
+      },
+      "itemCount": null,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/focus/sessions",
+      "actualAdapter": "focus.getAll",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "limit": "1"
+        }
+      },
+      "itemCount": 1,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/focus/sessions/{id}/history",
+      "actualAdapter": "focus.getByIdHistory",
+      "input": {
+        "pathParameterNames": [
+          "id"
+        ],
+        "query": {
+          "limit": "1"
+        }
+      },
+      "itemCount": 1,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/life-areas",
+      "actualAdapter": "lifeAreas.getAll",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "limit": "1"
+        }
+      },
+      "itemCount": 1,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/life-areas/{id}",
+      "actualAdapter": "lifeAreas.getById",
+      "input": {
+        "pathParameterNames": [
+          "id"
+        ],
+        "query": {}
+      },
+      "itemCount": null,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/goals",
+      "actualAdapter": "goals.getAll",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "limit": "1"
+        }
+      },
+      "itemCount": 1,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/goals/{id}/metrics",
+      "actualAdapter": "goals.getByIdMetrics",
+      "input": {
+        "pathParameterNames": [
+          "id"
+        ],
+        "query": {}
+      },
+      "itemCount": 0,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/goals/{id}/reviews",
+      "actualAdapter": "goals.getByIdReviews",
+      "input": {
+        "pathParameterNames": [
+          "id"
+        ],
+        "query": {
+          "limit": "1"
+        }
+      },
+      "itemCount": 0,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/time-entries",
+      "actualAdapter": "time.getAll",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "limit": "1"
+        }
+      },
+      "itemCount": 1,
+      "contentsRetained": false
+    },
+    {
+      "operation": "GET /api/v1/time-entries/{id}",
+      "classification": "Fixture blocked",
+      "reason": "No authorized retained id fixture",
+      "actualAdapter": "time.getById",
+      "executed": false
+    },
+    {
+      "operation": "GET /api/v1/time-entries/{id}/history",
+      "classification": "Fixture blocked",
+      "reason": "No authorized retained id fixture",
+      "actualAdapter": "time.getByIdHistory",
+      "executed": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/notes/folders",
+      "actualAdapter": "folders.getAll",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "limit": "1"
+        }
+      },
+      "itemCount": 1,
+      "contentsRetained": false
+    },
+    {
+      "operation": "GET /api/v1/journal/entries/{id}",
+      "classification": "Fixture blocked",
+      "reason": "No authorized retained id fixture",
+      "actualAdapter": "journal.getById",
+      "executed": false
+    },
+    {
+      "operation": "GET /api/v1/moods/{id}",
+      "classification": "Fixture blocked",
+      "reason": "No authorized retained id fixture",
+      "actualAdapter": "moods.getById",
+      "executed": false
+    },
+    {
+      "operation": "GET /api/v1/moods/{id}/history",
+      "classification": "Fixture blocked",
+      "reason": "No authorized retained id fixture",
+      "actualAdapter": "moods.getByIdHistory",
+      "executed": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/capture",
+      "actualAdapter": "captures.getAll",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "limit": "1"
+        }
+      },
+      "itemCount": 1,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/finance/accounts/{id}",
+      "actualAdapter": "finance.getAccountsById",
+      "input": {
+        "pathParameterNames": [
+          "id"
+        ],
+        "query": {}
+      },
+      "itemCount": null,
+      "contentsRetained": false
+    },
+    {
+      "operation": "GET /api/v1/finance/categories/{id}",
+      "classification": "Fixture blocked",
+      "reason": "No authorized retained id fixture",
+      "actualAdapter": "finance.getCategoriesById",
+      "executed": false
+    },
+    {
+      "operation": "GET /api/v1/finance/budgets/{id}",
+      "classification": "Fixture blocked",
+      "reason": "No authorized retained id fixture",
+      "actualAdapter": "finance.getBudgetsById",
+      "executed": false
+    },
+    {
+      "operation": "GET /api/v1/finance/savings-goals/{id}",
+      "classification": "Fixture blocked",
+      "reason": "No authorized retained id fixture",
+      "actualAdapter": "finance.getSavingsGoalsById",
+      "executed": false
+    },
+    {
+      "operation": "GET /api/v1/finance/savings-goals/{id}/history",
+      "classification": "Fixture blocked",
+      "reason": "No authorized retained id fixture",
+      "actualAdapter": "finance.getSavingsGoalsByIdHistory",
+      "executed": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/me/work/tasks",
+      "actualAdapter": "work.getTasks",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "limit": 1
+        }
+      },
+      "itemCount": 0,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/me/work/goals",
+      "actualAdapter": "work.getGoals",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "limit": 1
+        }
+      },
+      "itemCount": 0,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/me/work/notifications",
+      "actualAdapter": "work.getNotifications",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "limit": 1
+        }
+      },
+      "itemCount": 0,
+      "contentsRetained": false
+    },
+    {
+      "operation": "GET /api/v1/me/calendar/time-blocks/{blockId}/shared-task",
+      "classification": "Fixture blocked",
+      "reason": "No authorized retained blockId fixture",
+      "actualAdapter": "sharedCalendar.getTimeBlocksByBlockIdSharedTask",
+      "executed": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/support/tickets",
+      "actualAdapter": "support.getTickets",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "limit": 1
+        }
+      },
+      "itemCount": 1,
+      "contentsRetained": false
+    },
+    {
+      "operation": "GET /api/v1/support/tickets/{id}/evidence",
+      "classification": "Fixture blocked",
+      "reason": "Requires supported evidenceId selection",
+      "actualAdapter": "support.getTicketsByIdEvidence",
+      "executed": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/support/notices",
+      "actualAdapter": "support.getNotices",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "limit": 1
+        }
+      },
+      "itemCount": 0,
+      "contentsRetained": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/moderation/reports",
+      "actualAdapter": "moderation.getReports",
+      "input": {
+        "pathParameterNames": [],
+        "query": {
+          "limit": 1
+        }
+      },
+      "itemCount": 1,
+      "contentsRetained": false
+    },
+    {
+      "operation": "GET /api/v1/moderation/reports/{id}/evidence",
+      "classification": "Fixture blocked",
+      "reason": "Requires supported evidenceId selection",
+      "actualAdapter": "moderation.getReportsByIdEvidence",
+      "executed": false
+    },
+    {
+      "check": "Remaining read",
+      "operation": "GET /api/v1/communications/preferences",
+      "actualAdapter": "communications.getPreferences",
+      "input": {
+        "pathParameterNames": [],
+        "query": {}
+      },
+      "itemCount": 4,
+      "contentsRetained": false
+    },
+    {
+      "check": "Source filter",
+      "sourceKind": "PERSONAL",
+      "goalCount": 1,
+      "positiveProjection": true
+    },
+    {
+      "check": "Source filter",
+      "sourceKind": "PROJECT",
+      "goalCount": 0,
+      "positiveProjection": false
+    },
+    {
+      "check": "Source filter",
+      "sourceKind": "TEAM",
+      "goalCount": 0,
+      "positiveProjection": false
+    },
+    {
+      "check": "Source filter",
+      "sourceKind": "COMPANY",
+      "goalCount": 0,
+      "positiveProjection": false
+    },
+    {
+      "check": "Source filter",
+      "sourceKind": "SOCIAL",
+      "goalCount": 0,
+      "positiveProjection": false
+    },
+    {
+      "check": "Aggregate pagination",
+      "continued": true,
+      "compositeDistinct": true,
+      "changedFilterRejected": true,
+      "changedActorRejected": true
+    },
+    {
+      "check": "Project directory",
+      "directory": {
+        "projects": [],
+        "recentIds": []
+      }
+    },
+    {
+      "check": "Team directory",
+      "directory": {
+        "teams": [],
+        "recentIds": []
+      }
+    },
+    {
+      "check": "Company directory",
+      "directory": {
+        "companies": [],
+        "recentIds": []
+      }
+    },
+    {
+      "check": "Social directory",
+      "directory": {
+        "groups": [],
+        "joinRequestsPending": []
+      }
+    },
+    {
+      "check": "Source fixture prerequisite",
+      "context": "PROJECT",
+      "policies": 1,
+      "uniquePolicyAvailable": true
+    },
+    {
+      "check": "Source fixture prerequisite",
+      "context": "TEAM",
+      "policies": 1,
+      "uniquePolicyAvailable": true
+    },
+    {
+      "check": "Source fixture prerequisite",
+      "context": "COMPANY",
+      "policies": 1,
+      "uniquePolicyAvailable": true
+    },
+    {
+      "check": "Source fixture prerequisite",
+      "context": "SOCIAL_GROUP",
+      "policies": 1,
+      "uniquePolicyAvailable": true
+    }
+  ],
+  "fixtures": [],
+  "requests": [
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "9d35809d-1998-443e-b8cd-e314f8528ac5",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:40.251Z",
+      "recordedAt": "2026-12-09T10:25:40.420Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "91e1a359-03cd-4527-9ffd-b5bc33c53fb0",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:41.003Z",
+      "recordedAt": "2026-12-09T10:25:41.052Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "05e201c7-480b-48b3-b6b2-17d930ac0913",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:41.755Z",
+      "recordedAt": "2026-12-09T10:25:41.788Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "b92bd9e4-33a0-4608-98ec-184294f44b63",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:42.517Z",
+      "recordedAt": "2026-12-09T10:25:42.556Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "57d071fa-2630-45c6-94e2-f74e0aa68ea3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:43.270Z",
+      "recordedAt": "2026-12-09T10:25:43.300Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "bbf502ba-8d80-4052-8866-4e2ae905ad1d",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:44.021Z",
+      "recordedAt": "2026-12-09T10:25:44.126Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "77452b13-bfa6-415a-9028-be115e348ad7",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:44.774Z",
+      "recordedAt": "2026-12-09T10:25:44.804Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "90d4c184-43f5-43d1-8f67-6336075a7269",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:45.528Z",
+      "recordedAt": "2026-12-09T10:25:45.560Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e82a1b81-0caf-4a77-9319-6eed48547963",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:46.280Z",
+      "recordedAt": "2026-12-09T10:25:46.323Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4b90df79-4d75-41ba-a5a5-997d19aae7e9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:47.036Z",
+      "recordedAt": "2026-12-09T10:25:47.073Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/tasks",
+      "operation": "GET /api/v1/tasks",
+      "adapter": [
+        "at Object.getAll (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:8:85)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "05106967-8958-48a7-b6f5-914a05ab0e7d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:47.794Z",
+      "recordedAt": "2026-12-09T10:25:47.850Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/planning/weeks/{date}",
+      "operation": "GET /api/v1/planning/weeks/{date}",
+      "adapter": [
+        "at Object.getWeeksByDate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:80:109)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/planning/weeks/2026-12-05",
+      "inputClassification": "Read; query values withheld",
+      "status": 404,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "b16f8ba2-bff7-4326-afba-935aca041c0c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:48.555Z",
+      "recordedAt": "2026-12-09T10:25:48.610Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/calendar/events",
+      "operation": "GET /api/v1/calendar/events",
+      "adapter": [
+        "at Object.getEvents (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:99:98)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/calendar/events",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "866389dd-1687-48ce-a038-1f5f5249ce06",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:49.319Z",
+      "recordedAt": "2026-12-09T10:25:49.376Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/calendar/conflicts",
+      "operation": "GET /api/v1/calendar/conflicts",
+      "adapter": [
+        "at Object.getConflicts (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:111:104)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/calendar/conflicts",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e0d1ffe0-f1d7-41ea-8dcf-d4597e825cc2",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:50.074Z",
+      "recordedAt": "2026-12-09T10:25:50.106Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/habits/water-summary",
+      "operation": "GET /api/v1/habits/water-summary",
+      "adapter": [
+        "at Object.getWaterSummary (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:125:109)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/habits/water-summary",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "2c2be8fb-bd38-468f-8b2c-dd924c499cae",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:50.836Z",
+      "recordedAt": "2026-12-09T10:25:50.877Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/insights/overview",
+      "operation": "GET /api/v1/insights/overview",
+      "adapter": [
+        "at Object.getInsightsOverview (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:132:110)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/insights/overview",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a3a153c6-3ffc-4749-ba30-f7a09bc4c893",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:51.590Z",
+      "recordedAt": "2026-12-09T10:25:51.711Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/insights/tasks",
+      "operation": "GET /api/v1/insights/tasks",
+      "adapter": [
+        "at Object.getInsightsTasks (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:133:104)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/insights/tasks",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4c0ec42b-c59f-4b9c-be4b-8a59b853893f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:52.348Z",
+      "recordedAt": "2026-12-09T10:25:52.419Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/insights/habits",
+      "operation": "GET /api/v1/insights/habits",
+      "adapter": [
+        "at Object.getInsightsHabits (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:134:106)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/insights/habits",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "80fc330f-b2c3-44d2-887c-74c14979aa62",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:53.108Z",
+      "recordedAt": "2026-12-09T10:25:53.150Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/insights/goals",
+      "operation": "GET /api/v1/insights/goals",
+      "adapter": [
+        "at Object.getInsightsGoals (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:135:104)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/insights/goals",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5dc7b502-977b-4764-8c66-8b474c9a2fee",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:53.870Z",
+      "recordedAt": "2026-12-09T10:25:53.933Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/insights/finance",
+      "operation": "GET /api/v1/insights/finance",
+      "adapter": [
+        "at Object.getInsightsFinance (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:137:108)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/insights/finance",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "efe5ce86-5422-4e0c-a2fb-5ff92be61ae9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:54.626Z",
+      "recordedAt": "2026-12-09T10:25:54.704Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/focus/sessions",
+      "operation": "GET /api/v1/focus/sessions",
+      "adapter": [
+        "at Object.getAll (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:141:94)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/focus/sessions",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "2bdba67b-d7a3-4f70-8fad-abcb4d8049db",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:55.379Z",
+      "recordedAt": "2026-12-09T10:25:55.430Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/focus/sessions/{id}/history",
+      "operation": "GET /api/v1/focus/sessions/{id}/history",
+      "adapter": [
+        "at Object.getByIdHistory (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:145:115)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/focus/sessions/f3a303cc-3cfb-49b9-8c57-0d554561f3e0/history",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "96835ed1-7a78-44fe-adc8-e1fea08004b9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:56.144Z",
+      "recordedAt": "2026-12-09T10:25:56.181Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/life-areas",
+      "operation": "GET /api/v1/life-areas",
+      "adapter": [
+        "at Object.getAll (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:153:90)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/life-areas",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "6b121e4c-da4b-4372-84fc-76d12a2ab975",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:56.895Z",
+      "recordedAt": "2026-12-09T10:25:56.928Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/life-areas/{id}",
+      "operation": "GET /api/v1/life-areas/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:155:96)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/life-areas/a434074a-045b-4e02-8e4e-598eaf17f4b7",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f3cb9a4d-6d3f-42fc-9dd2-880999b9806a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:57.659Z",
+      "recordedAt": "2026-12-09T10:25:57.688Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/goals",
+      "operation": "GET /api/v1/goals",
+      "adapter": [
+        "at Object.getAll (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:160:85)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/goals",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d3f92632-c492-4cfd-9ff8-df5e8d7984e7",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:58.410Z",
+      "recordedAt": "2026-12-09T10:25:58.441Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/goals/{id}/metrics",
+      "operation": "GET /api/v1/goals/{id}/metrics",
+      "adapter": [
+        "at Object.getByIdMetrics (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:168:106)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/goals/b33b7e09-2695-4a8a-bab4-93bf85cd79b3/metrics",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "99075afd-27e9-4706-8326-e8d0cb0b97ed",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:59.173Z",
+      "recordedAt": "2026-12-09T10:25:59.224Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/goals/{id}/reviews",
+      "operation": "GET /api/v1/goals/{id}/reviews",
+      "adapter": [
+        "at Object.getByIdReviews (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:182:106)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/goals/b33b7e09-2695-4a8a-bab4-93bf85cd79b3/reviews",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "190c8af3-52e4-4a8c-8fb6-89bf6c64df31",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:25:59.938Z",
+      "recordedAt": "2026-12-09T10:26:00.285Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/time-entries",
+      "operation": "GET /api/v1/time-entries",
+      "adapter": [
+        "at Object.getAll (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:187:92)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/time-entries",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a8ffaab2-80ab-48a2-a87d-716a962248ce",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:00.701Z",
+      "recordedAt": "2026-12-09T10:26:00.751Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/notes/folders",
+      "operation": "GET /api/v1/notes/folders",
+      "adapter": [
+        "at Object.getAll (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:203:93)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/notes/folders",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5ed9250e-439d-43ef-9d13-902460d24597",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:01.465Z",
+      "recordedAt": "2026-12-09T10:26:01.515Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/capture",
+      "operation": "GET /api/v1/capture",
+      "adapter": [
+        "at Object.getAll (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:226:87)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/capture",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f6dd6ad4-4819-42b2-93f1-99642d554623",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:02.217Z",
+      "recordedAt": "2026-12-09T10:26:02.265Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/finance/accounts/{id}",
+      "operation": "GET /api/v1/finance/accounts/{id}",
+      "adapter": [
+        "at Object.getAccountsById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:241:110)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/finance/accounts/754a7f05-1c70-4fae-afd5-a59cdc91f0a8",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "75170e2f-8a19-4318-9b95-c8f4540c880f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:02.970Z",
+      "recordedAt": "2026-12-09T10:26:03.010Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/me/work/tasks",
+      "operation": "GET /api/v1/me/work/tasks",
+      "adapter": [
+        "at Object.getTasks (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:321:95)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/tasks",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "b18c888a-2d62-411f-bc15-6b1f7b8cac74",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:03.724Z",
+      "recordedAt": "2026-12-09T10:26:03.798Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/me/work/goals",
+      "operation": "GET /api/v1/me/work/goals",
+      "adapter": [
+        "at Object.getGoals (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:322:95)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/goals",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3df156b6-67f1-477c-bddc-22b4d25b429a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:04.488Z",
+      "recordedAt": "2026-12-09T10:26:04.595Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/me/work/notifications",
+      "operation": "GET /api/v1/me/work/notifications",
+      "adapter": [
+        "at Object.getNotifications (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:323:111)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/notifications",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "8c8c119f-d919-4757-aa88-88ed9b07d0ae",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:05.252Z",
+      "recordedAt": "2026-12-09T10:26:05.344Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/support/tickets",
+      "operation": "GET /api/v1/support/tickets",
+      "adapter": [
+        "at Object.getTickets (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:338:99)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/support/tickets",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ff7c0728-b1be-4483-b35a-2b32aeb46521",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:06.014Z",
+      "recordedAt": "2026-12-09T10:26:06.062Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/support/notices",
+      "operation": "GET /api/v1/support/notices",
+      "adapter": [
+        "at Object.getNotices (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:347:99)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/support/notices",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ed8d2ad1-936b-4805-b062-ab986e14e06c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:06.768Z",
+      "recordedAt": "2026-12-09T10:26:06.813Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/moderation/reports",
+      "operation": "GET /api/v1/moderation/reports",
+      "adapter": [
+        "at Object.getReports (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:352:102)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/moderation/reports",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "31f2d45d-746a-45b0-bad0-6c44f76412c3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:07.524Z",
+      "recordedAt": "2026-12-09T10:26:07.568Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Remaining production read: GET /api/v1/communications/preferences",
+      "operation": "GET /api/v1/communications/preferences",
+      "adapter": [
+        "at Object.getPreferences (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:360:114)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/communications/preferences",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "709caac8-add8-457f-98ae-eb2335396f3e",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:08.277Z",
+      "recordedAt": "2026-12-09T10:26:08.327Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Unified actual source filter PERSONAL",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "bb5eec62-e795-4493-b560-cbd6ae500018",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:09.032Z",
+      "recordedAt": "2026-12-09T10:26:09.092Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Unified actual source filter PROJECT",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "8f3e4d8d-64e9-4616-a5c1-66de3a92b094",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:09.782Z",
+      "recordedAt": "2026-12-09T10:26:09.878Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Unified actual source filter TEAM",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a59ae039-88bc-435a-ae8b-b01f29d3b774",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:10.544Z",
+      "recordedAt": "2026-12-09T10:26:10.621Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Unified actual source filter COMPANY",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "b38db268-3f6d-43da-bbd9-e3c08944743b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:11.303Z",
+      "recordedAt": "2026-12-09T10:26:11.348Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Unified actual source filter SOCIAL",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "48d02e65-d552-439c-854c-0bec640fb530",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:12.063Z",
+      "recordedAt": "2026-12-09T10:26:12.119Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Unified opaque continuation source and actor isolation",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "9af8924b-e21b-4c77-b0f9-d7f163fc5cdc",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:12.818Z",
+      "recordedAt": "2026-12-09T10:26:12.981Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Unified opaque continuation source and actor isolation",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4a652a0c-d9eb-413a-8316-94e464a52e3c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:13.582Z",
+      "recordedAt": "2026-12-09T10:26:13.755Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Unified opaque continuation source and actor isolation",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 400,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5623140a-1fba-473e-ae47-d94367c6fe90",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:14.335Z",
+      "recordedAt": "2026-12-09T10:26:14.388Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Unified opaque continuation source and actor isolation",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 400,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5df2c872-26ae-4455-894f-aff70c9a16b5",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:15.093Z",
+      "recordedAt": "2026-12-09T10:26:15.129Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Unified opaque continuation source and actor isolation",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "462b7234-7bea-471a-8361-52476d84c059",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:15.855Z",
+      "recordedAt": "2026-12-09T10:26:15.890Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Existing authorized Project fixture directory",
+      "operation": "GET /api/v1/projects",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-directory-repository.ts:218:59",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at D:/New folder/planner/src/data/api/api-project-directory-repository.ts:218:11",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d60324d1-25d1-4830-83b4-dc14c6b73d61",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:16.606Z",
+      "recordedAt": "2026-12-09T10:26:16.696Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Existing authorized Project fixture directory",
+      "operation": "GET /api/v1/me/work/assignments",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-directory-repository.ts:142:74",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at myOpenAssignments (D:/New folder/planner/src/data/api/api-project-directory-repository.ts:142:21)",
+        "at D:/New folder/planner/src/data/api/api-project-directory-repository.ts:219:11"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/assignments",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "9a367512-a55c-4d60-8777-65ceeb3c949d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:17.369Z",
+      "recordedAt": "2026-12-09T10:26:17.459Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Existing authorized Project fixture directory",
+      "operation": "GET /api/v1/project-invitations",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-directory-repository.ts:220:63",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at D:/New folder/planner/src/data/api/api-project-directory-repository.ts:220:11",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/project-invitations",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "db88cb4f-2145-40df-8904-c0f27506c98d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:18.131Z",
+      "recordedAt": "2026-12-09T10:26:18.198Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Existing authorized Team fixture directory",
+      "operation": "GET /api/v1/teams",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:206:74",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:206:29",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f8abc266-1d6f-4271-8611-c65a2d6c815a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:18.890Z",
+      "recordedAt": "2026-12-09T10:26:18.974Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Existing authorized Company fixture directory",
+      "operation": "GET /api/v1/companies",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-company-repository.ts:380:81",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at D:/New folder/planner/src/data/api/api-company-repository.ts:380:33",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/companies",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "dfb38b73-be87-4c4d-ab6f-8d688a288e71",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:19.644Z",
+      "recordedAt": "2026-12-09T10:26:19.713Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Existing authorized Social fixture directory",
+      "operation": "GET /api/v1/social-groups",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-social-repository.ts:143:55",
+        "at all (D:/New folder/planner/src/data/api/api-social-shared.ts:87:24)",
+        "at D:/New folder/planner/src/data/api/api-social-repository.ts:143:36",
+        "at call (D:/New folder/planner/src/data/api/api-social-shared.ts:52:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/social-groups",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f4027571-3e71-40fc-856e-03552dd342d9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:20.409Z",
+      "recordedAt": "2026-12-09T10:26:20.496Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Existing authorized Social fixture directory",
+      "operation": "GET /api/v1/social/connections",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-social-repository.ts:156:55",
+        "at all (D:/New folder/planner/src/data/api/api-social-shared.ts:87:24)",
+        "at D:/New folder/planner/src/data/api/api-social-repository.ts:156:36",
+        "at call (D:/New folder/planner/src/data/api/api-social-shared.ts:52:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/social/connections",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3dbc0412-046b-4740-a123-112d38ad571d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:21.164Z",
+      "recordedAt": "2026-12-09T10:26:21.245Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Existing ordinary PROJECT fixture creation policy",
+      "operation": "GET /api/v1/retention-policies",
+      "adapter": [
+        "at Object.getAll (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:301:98)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/retention-policies",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "aa3db999-bf88-42e9-bd9d-c1d42ce0765d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:21.920Z",
+      "recordedAt": "2026-12-09T10:26:21.982Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Existing ordinary TEAM fixture creation policy",
+      "operation": "GET /api/v1/retention-policies",
+      "adapter": [
+        "at Object.getAll (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:301:98)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/retention-policies",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c59f9ee4-1248-4856-abe6-a7bd513c492b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:22.673Z",
+      "recordedAt": "2026-12-09T10:26:22.707Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Existing ordinary COMPANY fixture creation policy",
+      "operation": "GET /api/v1/retention-policies",
+      "adapter": [
+        "at Object.getAll (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:301:98)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/retention-policies",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5ce8c0c7-07df-4d82-a346-6d6cae682708",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:23.436Z",
+      "recordedAt": "2026-12-09T10:26:23.480Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Existing ordinary SOCIAL_GROUP fixture creation policy",
+      "operation": "GET /api/v1/retention-policies",
+      "adapter": [
+        "at Object.getAll (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:301:98)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/retention-policies",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a440b87b-5e7b-483a-a0d5-9f038ed6989f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:24.189Z",
+      "recordedAt": "2026-12-09T10:26:24.294Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Existing ordinary SOCIAL_GROUP fixture creation policy",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e7734936-97e3-4acc-93a6-663776480287",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:24.948Z",
+      "recordedAt": "2026-12-09T10:26:24.995Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Existing ordinary SOCIAL_GROUP fixture creation policy",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4ff365ee-a74d-47a0-81ef-d44faff7af87",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:25.713Z",
+      "recordedAt": "2026-12-09T10:26:25.736Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Existing ordinary SOCIAL_GROUP fixture creation policy",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "51ffa63b-1806-4e83-a8ec-1b5c80cebc86",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:26.467Z",
+      "recordedAt": "2026-12-09T10:26:26.516Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Existing ordinary SOCIAL_GROUP fixture creation policy",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "400ce92a-b041-4af1-a46b-7edf3d61a511",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:26:27.218Z",
+      "recordedAt": "2026-12-09T10:26:27.239Z"
+    }
+  ]
+}

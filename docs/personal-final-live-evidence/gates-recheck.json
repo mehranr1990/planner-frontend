@@ -1,0 +1,134 @@
+[
+  {
+    "name": "audit",
+    "command": "npm.cmd audit --omit=dev --json --cache D:/New folder/planner/test-results/personal-final-live/npm-cache",
+    "exitCode": 0,
+    "result": "Zero production vulnerabilities at all severities",
+    "networkAccess": "Approved read-only network follow-up after sandbox ECONNRESET",
+    "initialFailureLog": "test-results/personal-final-live/gates/audit.log",
+    "dependencies": {
+      "prod": 148,
+      "dev": 512,
+      "optional": 139,
+      "peer": 33,
+      "peerOptional": 0,
+      "total": 721
+    },
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  {
+    "name": "compiler",
+    "args": [
+      "node_modules/typescript/bin/tsc",
+      "--noEmit",
+      "--pretty",
+      "false"
+    ],
+    "startedAt": "2026-12-09T11:08:02.225Z",
+    "finishedAt": "2026-12-09T11:08:05.596Z",
+    "exitCode": 0,
+    "reason": "Final Finance label correction and verification tooling follow-up; source scope unchanged"
+  },
+  {
+    "name": "lint",
+    "args": [
+      "node_modules/eslint/bin/eslint.js"
+    ],
+    "startedAt": "2026-12-09T11:08:05.597Z",
+    "finishedAt": "2026-12-09T11:08:38.637Z",
+    "exitCode": 0,
+    "reason": "Final Finance label correction and verification tooling follow-up; source scope unchanged"
+  },
+  {
+    "name": "build",
+    "args": [
+      "node_modules/next/dist/bin/next",
+      "build"
+    ],
+    "startedAt": "2026-12-09T11:08:38.637Z",
+    "finishedAt": "2026-12-09T11:08:48.670Z",
+    "exitCode": 0,
+    "reason": "Final Finance label correction and verification tooling follow-up; source scope unchanged"
+  },
+  {
+    "name": "compiler",
+    "args": [
+      "node_modules/typescript/bin/tsc",
+      "--noEmit",
+      "--pretty",
+      "false"
+    ],
+    "logFile": "test-results/personal-final-live/gates/compiler-followup-2.log",
+    "startedAt": "2026-12-09T11:14:34.535Z",
+    "finishedAt": "2026-12-09T11:14:37.882Z",
+    "exitCode": 0,
+    "reason": "Final Finance/Insights copy corrections and verification tooling follow-up; source scope unchanged"
+  },
+  {
+    "name": "lint",
+    "args": [
+      "node_modules/eslint/bin/eslint.js"
+    ],
+    "logFile": "test-results/personal-final-live/gates/lint-followup-2.log",
+    "startedAt": "2026-12-09T11:14:37.882Z",
+    "finishedAt": "2026-12-09T11:15:10.894Z",
+    "exitCode": 0,
+    "reason": "Final Finance/Insights copy corrections and verification tooling follow-up; source scope unchanged"
+  },
+  {
+    "name": "build",
+    "args": [
+      "node_modules/next/dist/bin/next",
+      "build"
+    ],
+    "logFile": "test-results/personal-final-live/gates/build-followup-2.log",
+    "startedAt": "2026-12-09T11:15:10.894Z",
+    "finishedAt": "2026-12-09T11:15:20.300Z",
+    "exitCode": 0,
+    "reason": "Final Finance/Insights copy corrections and verification tooling follow-up; source scope unchanged"
+  },
+  {
+    "name": "compiler",
+    "args": [
+      "node_modules/typescript/bin/tsc",
+      "--noEmit",
+      "--pretty",
+      "false"
+    ],
+    "logFile": "test-results/personal-final-live/gates/compiler-followup-3.log",
+    "startedAt": "2026-12-12T07:44:02.204Z",
+    "finishedAt": "2026-12-12T07:45:24.354Z",
+    "exitCode": 0,
+    "reason": "Final Finance/Insights copy corrections and verification tooling follow-up; source scope unchanged"
+  },
+  {
+    "name": "lint",
+    "args": [
+      "node_modules/eslint/bin/eslint.js"
+    ],
+    "logFile": "test-results/personal-final-live/gates/lint-followup-3.log",
+    "startedAt": "2026-12-12T07:45:24.354Z",
+    "finishedAt": "2026-12-12T07:47:30.170Z",
+    "exitCode": 0,
+    "reason": "Final Finance/Insights copy corrections and verification tooling follow-up; source scope unchanged"
+  },
+  {
+    "name": "build",
+    "args": [
+      "node_modules/next/dist/bin/next",
+      "build"
+    ],
+    "logFile": "test-results/personal-final-live/gates/build-followup-3.log",
+    "startedAt": "2026-12-12T07:47:30.170Z",
+    "finishedAt": "2026-12-12T07:47:53.876Z",
+    "exitCode": 0,
+    "reason": "Final Finance/Insights copy corrections and verification tooling follow-up; source scope unchanged"
+  }
+]

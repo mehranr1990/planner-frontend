@@ -1,0 +1,530 @@
+{
+  "observedAt": "2026-12-09T10:40:35.345Z",
+  "identities": [
+    {
+      "identity": "client-1",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "d344c479-cb42-423b-83aa-fe1c88b95169",
+      "spaceId": "04711584-bed0-4c19-95fd-a2bb701d84f3",
+      "sessionId": "d47695a4-913d-456b-876c-89adb0cb01f2",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-2",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "70c7182a-9234-487f-9f62-de065e7317df",
+      "spaceId": "27a4d2b9-bbe6-4730-aec5-86952691c582",
+      "sessionId": "766452da-119c-4f1e-b249-ac47361f6975",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-1",
+      "loggedOut": true
+    },
+    {
+      "identity": "client-2",
+      "loggedOut": true
+    }
+  ],
+  "steps": [
+    {
+      "name": "Dedicated Project membership revocation removes actual pending assignment projection",
+      "result": "PASS",
+      "first": 10,
+      "last": 16,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    }
+  ],
+  "facts": [
+    {
+      "check": "Actual membership revocation",
+      "projectId": "15488c8d-ebd2-407e-ab42-1619013d4313",
+      "resourceKind": "ASSIGNMENT",
+      "realProjectionVisibleBefore": true,
+      "absentAfterRevocation": true,
+      "dedicatedMembershipOnly": true,
+      "managementAssignmentListBypassed": false
+    }
+  ],
+  "fixtures": [],
+  "requests": [
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0e5883fe-e74b-40de-b5c7-041e04f66fd6",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:20.119Z",
+      "recordedAt": "2026-12-09T10:40:20.310Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "98aa5e1f-b3a3-4676-981d-a2f2a8691a57",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:20.878Z",
+      "recordedAt": "2026-12-09T10:40:20.917Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4ac03199-abf8-4305-b7d1-845d5c85fa27",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:21.640Z",
+      "recordedAt": "2026-12-09T10:40:21.661Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "bd45bea7-a748-4eba-8ad4-f4d69d74b33c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:22.400Z",
+      "recordedAt": "2026-12-09T10:40:22.421Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c94c0c23-297b-41e0-8bc9-e630c181d05e",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:23.161Z",
+      "recordedAt": "2026-12-09T10:40:23.198Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "cd89f1d1-2efc-4b67-821f-14b5ec33d3c0",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:23.922Z",
+      "recordedAt": "2026-12-09T10:40:24.406Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4782e20b-afcf-4025-bdea-16260208a003",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:24.681Z",
+      "recordedAt": "2026-12-09T10:40:24.715Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "35860c20-c192-47b1-99bf-4c36d58e71b7",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:25.438Z",
+      "recordedAt": "2026-12-09T10:40:25.479Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "805bc43b-7a86-464c-8f0a-a52897d94752",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:26.199Z",
+      "recordedAt": "2026-12-09T10:40:26.235Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4fa5df27-9cc4-42e8-8a6d-6b9559123849",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:26.959Z",
+      "recordedAt": "2026-12-09T10:40:26.991Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Dedicated Project membership revocation removes actual pending assignment projection",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "cae44b6a-e780-47bb-940c-0b9a09ef57f2",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:27.720Z",
+      "recordedAt": "2026-12-09T10:40:27.832Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Dedicated Project membership revocation removes actual pending assignment projection",
+      "operation": "GET /api/v1/projects/{id}/members",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-shared.ts:70:57",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at projectRoster (D:/New folder/planner/src/data/api/api-project-shared.ts:70:3)",
+        "at activeMembers (D:/New folder/planner/src/data/api/api-project-members-repository.ts:47:10)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/members",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ef3115be-2f90-4809-ba08-84fab383f49c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:28.481Z",
+      "recordedAt": "2026-12-09T10:40:28.573Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Dedicated Project membership revocation removes actual pending assignment projection",
+      "operation": "GET /api/v1/projects/{projectId}/views",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-shared.ts:94:35",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at projectViewItems (D:/New folder/planner/src/data/api/api-project-shared.ts:93:11)",
+        "at openTaskCounts (D:/New folder/planner/src/data/api/api-project-members-repository.ts:53:23)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/views",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "39d9ebd3-2bd3-438f-8023-750acdb9046a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:29.242Z",
+      "recordedAt": "2026-12-09T10:40:29.332Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Dedicated Project membership revocation removes actual pending assignment projection",
+      "operation": "GET /api/v1/projects/{projectId}/tasks/{taskId}/assignments",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-members-repository.ts:60:24",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at D:/New folder/planner/src/data/api/api-project-members-repository.ts:58:9",
+        "at openTaskCounts (D:/New folder/planner/src/data/api/api-project-members-repository.ts:57:45)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/tasks/bd0c2996-3a26-4732-b1df-40bfa26e6143/assignments",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1406598b-8341-43be-aa7b-18bf6bd8815c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:30.002Z",
+      "recordedAt": "2026-12-09T10:40:30.089Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Dedicated Project membership revocation removes actual pending assignment projection",
+      "operation": "GET /api/v1/projects/{id}/members",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-shared.ts:70:57",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at projectRoster (D:/New folder/planner/src/data/api/api-project-shared.ts:70:3)",
+        "at activeMembers (D:/New folder/planner/src/data/api/api-project-members-repository.ts:47:10)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/members",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0882ef66-d406-45e1-b5ce-b09dec8964f2",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:30.761Z",
+      "recordedAt": "2026-12-09T10:40:30.865Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Dedicated Project membership revocation removes actual pending assignment projection",
+      "operation": "PATCH /api/v1/spaces/{spaceId}/memberships/{id}",
+      "adapter": [
+        "at send (D:/New folder/planner/src/data/api/api-project-members-repository.ts:94:19)",
+        "at retryOnConflict (D:/New folder/planner/src/data/api/api-shared.ts:33:18)",
+        "at D:/New folder/planner/src/data/api/api-project-members-repository.ts:100:45",
+        "at conflictAware (D:/New folder/planner/src/data/api/api-project-shared.ts:39:18)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/spaces/15488c8d-ebd2-407e-ab42-1619013d4313/memberships/28ce0127-9d94-46cb-a7c3-73a9076e94c7",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "393781e2-4a52-46ba-96bb-4f91b723a716",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:31.523Z",
+      "recordedAt": "2026-12-09T10:40:31.769Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Dedicated Project membership revocation removes actual pending assignment projection",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "bf0bbe6b-f6cc-4adc-b0ab-9c197e8b8ad5",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:32.283Z",
+      "recordedAt": "2026-12-09T10:40:32.344Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Dedicated Project membership revocation removes actual pending assignment projection",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "efb0f1a6-4e26-4be0-99aa-20cc4641f0c0",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:33.044Z",
+      "recordedAt": "2026-12-09T10:40:33.091Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Dedicated Project membership revocation removes actual pending assignment projection",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e81ffb32-5f60-4138-82b5-0d6f03dc3290",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:33.803Z",
+      "recordedAt": "2026-12-09T10:40:33.823Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Dedicated Project membership revocation removes actual pending assignment projection",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "edd1f608-b69e-4f88-873f-19ebe3fc3a92",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:34.566Z",
+      "recordedAt": "2026-12-09T10:40:34.612Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Dedicated Project membership revocation removes actual pending assignment projection",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c3387fad-259f-4b08-a20c-a6249060492e",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:40:35.326Z",
+      "recordedAt": "2026-12-09T10:40:35.344Z"
+    }
+  ]
+}

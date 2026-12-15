@@ -1,0 +1,542 @@
+{
+  "observedAt": "2026-12-12T07:43:04.431Z",
+  "identities": [
+    {
+      "identity": "client-1",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "d344c479-cb42-423b-83aa-fe1c88b95169",
+      "spaceId": "04711584-bed0-4c19-95fd-a2bb701d84f3",
+      "sessionId": "3b9f8f54-b85d-4046-990d-e3b3be394245",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-2",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "70c7182a-9234-487f-9f62-de065e7317df",
+      "spaceId": "27a4d2b9-bbe6-4730-aec5-86952691c582",
+      "sessionId": "a168834a-dc57-43d1-902e-39620a23e617",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-1",
+      "loggedOut": true
+    },
+    {
+      "identity": "client-2",
+      "loggedOut": true
+    }
+  ],
+  "steps": [
+    {
+      "name": "Finance retained fixtures with explicit account-zone historical instant",
+      "result": "PASS",
+      "first": 10,
+      "last": 17,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    }
+  ],
+  "facts": [
+    {
+      "check": "Finance date correction",
+      "original400": "Dec 9 localDate with omitted occurredAt defaulted to Dec 12; contract correctly rejected inconsistent day",
+      "explicitHistoricalInstant": true,
+      "atomicCaptureTriaged": true,
+      "persistence": true
+    }
+  ],
+  "fixtures": [
+    {
+      "kind": "finance-transaction",
+      "id": "004bd9af-4e7f-47d4-8e1b-0c401f00ca3d",
+      "owner": "client-1",
+      "preserve": true,
+      "captureId": "d271bc05-12ff-499f-af8a-16a39d2de3c5"
+    }
+  ],
+  "requests": [
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "2485760c-528d-4e2f-939a-28ebf0737434",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:42:48.472Z",
+      "recordedAt": "2026-12-12T07:42:49.258Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1ede6654-c398-4956-82d2-39a07239779d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:42:49.262Z",
+      "recordedAt": "2026-12-12T07:42:49.293Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "687aa071-7e7a-481d-b404-77de4bc5fc72",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:42:50.021Z",
+      "recordedAt": "2026-12-12T07:42:50.049Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "161a050a-7f5c-4546-85cd-8e8580c07d53",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:42:50.776Z",
+      "recordedAt": "2026-12-12T07:42:50.817Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1d470e3e-53d4-4385-b850-986c3b7a149e",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:42:51.535Z",
+      "recordedAt": "2026-12-12T07:42:51.577Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "32dbff30-a668-47bb-9e73-07c9320473e3",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:42:52.291Z",
+      "recordedAt": "2026-12-12T07:42:52.395Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "67a2afbb-3768-419f-b031-46a4d955c8dc",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:42:53.047Z",
+      "recordedAt": "2026-12-12T07:42:53.083Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "41129cc4-090e-4aee-be8c-525818dd48d3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:42:53.801Z",
+      "recordedAt": "2026-12-12T07:42:53.829Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a969d580-1ec5-43ac-9346-3e6f78b30c45",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:42:54.554Z",
+      "recordedAt": "2026-12-12T07:42:54.587Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e6c8d828-9f64-42f2-9c2e-6fb7d4d5cdde",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:42:55.305Z",
+      "recordedAt": "2026-12-12T07:42:55.339Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance retained fixtures with explicit account-zone historical instant",
+      "operation": "GET /api/v1/capture/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:228:93)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/capture/d271bc05-12ff-499f-af8a-16a39d2de3c5",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c3cb5051-3ed9-49f2-9cc6-3b7a15789442",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:42:56.055Z",
+      "recordedAt": "2026-12-12T07:42:56.112Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance retained fixtures with explicit account-zone historical instant",
+      "operation": "POST /api/v1/finance/transactions/from-capture",
+      "adapter": [
+        "at Object.createTransactionsFromCapture (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:272:137)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/finance/transactions/from-capture",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ae7594c7-ff5e-435c-9837-79d3c9f07061",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:42:56.811Z",
+      "recordedAt": "2026-12-12T07:42:56.933Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance retained fixtures with explicit account-zone historical instant",
+      "operation": "GET /api/v1/capture/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:228:93)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/capture/d271bc05-12ff-499f-af8a-16a39d2de3c5",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f229f922-91ea-498c-8de4-ba78bbfa691f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:42:57.571Z",
+      "recordedAt": "2026-12-12T07:42:57.607Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance retained fixtures with explicit account-zone historical instant",
+      "operation": "GET /api/v1/finance/transactions/{id}",
+      "adapter": [
+        "at Object.getTransactionsById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:268:118)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/finance/transactions/004bd9af-4e7f-47d4-8e1b-0c401f00ca3d",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "59b878f8-0e20-4c0b-8286-73587edd7c46",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:42:58.338Z",
+      "recordedAt": "2026-12-12T07:42:58.389Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance retained fixtures with explicit account-zone historical instant",
+      "operation": "GET /api/v1/finance/categories/{id}",
+      "adapter": [
+        "at Object.getCategoriesById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:246:114)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/finance/categories/fc079575-4628-45a2-abc3-61af70ab22d0",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e6b39aef-a381-451a-b462-182470cf6df9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:42:59.096Z",
+      "recordedAt": "2026-12-12T07:42:59.138Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance retained fixtures with explicit account-zone historical instant",
+      "operation": "GET /api/v1/finance/budgets/{id}",
+      "adapter": [
+        "at Object.getBudgetsById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:251:108)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/finance/budgets/da8e8a7d-b2fb-444a-bee2-ae585c4c3b13",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5cb39373-276a-4e3b-a3a9-bdf7eb19757e",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:42:59.859Z",
+      "recordedAt": "2026-12-12T07:42:59.923Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance retained fixtures with explicit account-zone historical instant",
+      "operation": "GET /api/v1/finance/savings-goals/{id}",
+      "adapter": [
+        "at Object.getSavingsGoalsById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:261:119)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/finance/savings-goals/d5a01d1b-0ea5-487f-bb76-5cfd3e9dc920",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1ef4d83e-a949-41fa-8d71-539ed0ee34a0",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:43:00.611Z",
+      "recordedAt": "2026-12-12T07:43:00.666Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance retained fixtures with explicit account-zone historical instant",
+      "operation": "GET /api/v1/finance/savings-goals/{id}/history",
+      "adapter": [
+        "at Object.getSavingsGoalsByIdHistory (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:264:134)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/finance/savings-goals/d5a01d1b-0ea5-487f-bb76-5cfd3e9dc920/history",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c37521d2-42e9-4ae9-bf7c-b166ecfe1456",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:43:01.371Z",
+      "recordedAt": "2026-12-12T07:43:01.436Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance retained fixtures with explicit account-zone historical instant",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1a19c8df-0cfd-4d51-8672-9238e1fcb5f4",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:43:02.133Z",
+      "recordedAt": "2026-12-12T07:43:02.225Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance retained fixtures with explicit account-zone historical instant",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4a46dde3-4608-4d05-b7d6-26660c35cdcf",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:43:02.883Z",
+      "recordedAt": "2026-12-12T07:43:02.909Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Finance retained fixtures with explicit account-zone historical instant",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "af10f5d4-4152-44a0-b351-c65426cf79fd",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:43:03.636Z",
+      "recordedAt": "2026-12-12T07:43:03.694Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Finance retained fixtures with explicit account-zone historical instant",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "41c70db4-4261-465a-85e6-3bc3ad99d544",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:43:04.401Z",
+      "recordedAt": "2026-12-12T07:43:04.430Z"
+    }
+  ]
+}

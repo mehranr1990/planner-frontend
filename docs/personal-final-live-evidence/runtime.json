@@ -1,0 +1,663 @@
+{
+  "observedAt": "2026-12-09T10:31:13.013Z",
+  "identities": [
+    {
+      "identity": "client-1",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "d344c479-cb42-423b-83aa-fe1c88b95169",
+      "spaceId": "04711584-bed0-4c19-95fd-a2bb701d84f3",
+      "sessionId": "91c9a3cc-d450-4525-9a60-dfbe4405ff52",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-2",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "70c7182a-9234-487f-9f62-de065e7317df",
+      "spaceId": "27a4d2b9-bbe6-4730-aec5-86952691c582",
+      "sessionId": "eab1b1d0-3a98-435f-8f98-13a3e8512bfb",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-1",
+      "loggedOut": true
+    },
+    {
+      "identity": "client-2",
+      "loggedOut": true
+    }
+  ],
+  "steps": [
+    {
+      "name": "C06 real synthetic evidence upload and authoritative availability",
+      "result": "FAILED",
+      "first": 10,
+      "last": 10,
+      "error": {
+        "name": "ApiHttpError",
+        "code": "INTERNAL_ERROR",
+        "status": 500,
+        "requestId": "7f9307e1-5999-4b12-9192-c45089454caa"
+      }
+    },
+    {
+      "name": "C08 synthetic Voice upload diagnostic and production detach recovery",
+      "result": "FAILED",
+      "first": 11,
+      "last": 12,
+      "error": {
+        "name": "ApiHttpError",
+        "code": "SERVICE_UNAVAILABLE",
+        "status": 503,
+        "requestId": "c1747d5d-178c-4563-939a-63199d532018"
+      }
+    },
+    {
+      "name": "In-app notification test request acceptance only",
+      "result": "FAILED",
+      "first": 13,
+      "last": 13,
+      "error": {
+        "name": "ApiHttpError",
+        "code": "NOT_FOUND",
+        "status": 404,
+        "requestId": "06b60bec-ae02-4234-a169-c4098736a34e"
+      }
+    },
+    {
+      "name": "Focus natural lease expiry real recovery and terminal persistence",
+      "result": "PASS",
+      "first": 14,
+      "last": 19,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C06 final scan state authorized bytes and foreign denial",
+      "result": "FAILED",
+      "first": 20,
+      "last": 19,
+      "error": {
+        "name": "AssertionError"
+      }
+    },
+    {
+      "name": "C08 durable Voice receipt fresh adapter identity and worker state",
+      "result": "FAILED",
+      "first": 20,
+      "last": 19,
+      "error": {
+        "name": "TypeError"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "check": "Focus lease waiting",
+      "id": "d017c1aa-080e-4a73-bfee-11afb7a586d6",
+      "initialRecoveryState": "HEALTHY",
+      "startedAt": "2026-12-09T10:30:05.636Z",
+      "method": "Dedicated ordinary session left idle; no service restart, fault injection or clock manipulation"
+    },
+    {
+      "check": "Focus lease waiting checkpoint",
+      "id": "d017c1aa-080e-4a73-bfee-11afb7a586d6",
+      "elapsedMinimumSeconds": 31
+    },
+    {
+      "check": "Focus natural lease",
+      "id": "d017c1aa-080e-4a73-bfee-11afb7a586d6",
+      "expiredRecoveryState": "INTERRUPTED",
+      "recoveredState": "PAUSED",
+      "offlineGapNotAccrued": true,
+      "finalState": "FINISHED"
+    }
+  ],
+  "fixtures": [
+    {
+      "kind": "focus-session",
+      "id": "d017c1aa-080e-4a73-bfee-11afb7a586d6",
+      "owner": "client-1",
+      "preserve": true
+    }
+  ],
+  "requests": [
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c71e4891-952c-443b-9030-fb8b865c80a6",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:28:54.296Z",
+      "recordedAt": "2026-12-09T10:28:54.964Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "72d984db-d6f5-4ff0-9ab0-5cbc680f52df",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:28:55.060Z",
+      "recordedAt": "2026-12-09T10:28:55.088Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "2bed33c6-aabd-46a6-b12e-aa5fc2839c38",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:28:55.812Z",
+      "recordedAt": "2026-12-09T10:28:55.841Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "bfc1614f-1385-4a7d-962a-88e9626e8de1",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:28:56.572Z",
+      "recordedAt": "2026-12-09T10:28:56.613Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7901c4b3-a461-4034-9312-b26c5ec908ff",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:28:57.337Z",
+      "recordedAt": "2026-12-09T10:28:57.362Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "062bae63-5d51-4b3a-973f-a6e90a97b996",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:28:58.100Z",
+      "recordedAt": "2026-12-09T10:28:58.194Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "da42eb06-5488-4ed1-bbd2-4b127e46fb6e",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:28:58.852Z",
+      "recordedAt": "2026-12-09T10:28:58.884Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3be36313-8621-45b4-8efa-c2b903e49279",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:28:59.614Z",
+      "recordedAt": "2026-12-09T10:28:59.649Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "cde47ae8-9b38-4b9d-aced-41279ca33624",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:29:00.376Z",
+      "recordedAt": "2026-12-09T10:29:00.410Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3994e284-6a3f-45af-864e-682fd26a9a4a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:29:01.140Z",
+      "recordedAt": "2026-12-09T10:29:01.169Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C06 real synthetic evidence upload and authoritative availability",
+      "operation": "POST /api/v1/support/tickets/{id}/evidence",
+      "adapter": [
+        "at Object.createTicketsByIdEvidence (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:346:129)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/support/tickets/ec7e67d6-25dc-40ca-8cdc-aa6202d6518b/evidence",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 500,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7f9307e1-5999-4b12-9192-c45089454caa",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:29:01.903Z",
+      "recordedAt": "2026-12-09T10:29:01.963Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C08 synthetic Voice upload diagnostic and production detach recovery",
+      "operation": "POST /api/v1/files/voice/uploads",
+      "adapter": [],
+      "method": "POST",
+      "path": "/api/v1/files/voice/uploads",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "2811b8a6-4fe5-42b2-9234-85a760c9fb9c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:29:02.665Z",
+      "recordedAt": "2026-12-09T10:29:02.723Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C08 synthetic Voice upload diagnostic and production detach recovery",
+      "operation": "POST /api/v1/files/voice/{id}/complete",
+      "adapter": [],
+      "method": "POST",
+      "path": "/api/v1/files/voice/f122a925-915f-4d47-baae-f1ddf3d5b198/complete",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 503,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c1747d5d-178c-4563-939a-63199d532018",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:29:03.419Z",
+      "recordedAt": "2026-12-09T10:29:04.044Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "In-app notification test request acceptance only",
+      "operation": "POST /api/v1/notifications/test",
+      "adapter": [
+        "at Object.create (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:292:99)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/notifications/test",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 404,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "06b60bec-ae02-4234-a169-c4098736a34e",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:30:04.054Z",
+      "recordedAt": "2026-12-09T10:30:04.633Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Focus natural lease expiry real recovery and terminal persistence",
+      "operation": "POST /api/v1/focus/sessions",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-focus.ts:47:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.create (D:/New folder/planner/src/data/api/api-focus.ts:46:7)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/focus/sessions",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c6e5b639-e198-4762-abc2-df3c424f6e93",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:30:04.806Z",
+      "recordedAt": "2026-12-09T10:30:04.875Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Focus natural lease expiry real recovery and terminal persistence",
+      "operation": "POST /api/v1/focus/sessions/{id}/recovery",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-focus.ts:61:25",
+        "at retryOnConflict (D:/New folder/planner/src/data/api/api-shared.ts:33:18)",
+        "at D:/New folder/planner/src/data/api/api-focus.ts:58:27",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/focus/sessions/d017c1aa-080e-4a73-bfee-11afb7a586d6/recovery",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4f79fd34-8c07-4615-9d99-fb8f495132d1",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:30:05.570Z",
+      "recordedAt": "2026-12-09T10:30:05.636Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Focus natural lease expiry real recovery and terminal persistence",
+      "operation": "GET /api/v1/focus/sessions/{id}",
+      "adapter": [
+        "at get (D:/New folder/planner/src/data/api/api-focus.ts:43:64)",
+        "at D:/New folder/planner/src/data/api/api-focus.ts:53:34",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-focus.ts:53:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/focus/sessions/d017c1aa-080e-4a73-bfee-11afb7a586d6",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1f10f164-60cc-4022-819b-a2d07e63409d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:07.682Z",
+      "recordedAt": "2026-12-09T10:31:08.273Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Focus natural lease expiry real recovery and terminal persistence",
+      "operation": "POST /api/v1/focus/sessions/{id}/recovery",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-focus.ts:61:25",
+        "at retryOnConflict (D:/New folder/planner/src/data/api/api-shared.ts:33:18)",
+        "at D:/New folder/planner/src/data/api/api-focus.ts:58:27",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/focus/sessions/d017c1aa-080e-4a73-bfee-11afb7a586d6/recovery",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "67a8952c-a805-49c9-9918-e6909dfde7d9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:08.443Z",
+      "recordedAt": "2026-12-09T10:31:08.511Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Focus natural lease expiry real recovery and terminal persistence",
+      "operation": "POST /api/v1/focus/sessions/{id}/recovery",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-focus.ts:61:25",
+        "at retryOnConflict (D:/New folder/planner/src/data/api/api-shared.ts:33:18)",
+        "at D:/New folder/planner/src/data/api/api-focus.ts:58:27",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/focus/sessions/d017c1aa-080e-4a73-bfee-11afb7a586d6/recovery",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e6dc9d2b-7310-42aa-b50f-9462d63d7e6c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:09.206Z",
+      "recordedAt": "2026-12-09T10:31:09.267Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Focus natural lease expiry real recovery and terminal persistence",
+      "operation": "GET /api/v1/focus/sessions/{id}",
+      "adapter": [
+        "at get (D:/New folder/planner/src/data/api/api-focus.ts:43:64)",
+        "at D:/New folder/planner/src/data/api/api-focus.ts:53:34",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-focus.ts:53:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/focus/sessions/d017c1aa-080e-4a73-bfee-11afb7a586d6",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "146abb39-2cfe-4f95-87b3-140948a75cfc",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:09.960Z",
+      "recordedAt": "2026-12-09T10:31:09.990Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C08 durable Voice receipt fresh adapter identity and worker state",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "2946c8ea-ed66-4d86-9273-e70d1a988f13",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:10.712Z",
+      "recordedAt": "2026-12-09T10:31:10.762Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C08 durable Voice receipt fresh adapter identity and worker state",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "559df1df-d876-4885-9551-7df82d3af947",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:11.462Z",
+      "recordedAt": "2026-12-09T10:31:11.492Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "C08 durable Voice receipt fresh adapter identity and worker state",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3791beaf-5124-4ab2-9a31-1e658fe436a3",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:12.214Z",
+      "recordedAt": "2026-12-09T10:31:12.275Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "C08 durable Voice receipt fresh adapter identity and worker state",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7d129ad9-150b-42c0-9ba0-cd0d79eb5b2e",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:12.974Z",
+      "recordedAt": "2026-12-09T10:31:13.013Z"
+    }
+  ]
+}

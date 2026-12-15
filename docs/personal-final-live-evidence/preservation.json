@@ -1,0 +1,402 @@
+{
+  "retained": [
+    {
+      "file": "docs/personal-final-progress.md",
+      "sha256": "68c77837ad0bd11a8f1f2b66bc6c7caea3be6aef08d440443c2c08e92b8ad8a2",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-gap/contract.mjs",
+      "sha256": "106091071204397dc7f3738ec95ac5e738c1ee6fb6031f143cc9f771a561fe67",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-gap/finalize.mjs",
+      "sha256": "a56c5f2340ed2cc9921a22591d42712eeecacb50547afd1dd9f57eb2e032ef32",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-gap/gates.mjs",
+      "sha256": "8a0eddcd92bcee3f4aaa666fffc271a129c209e336d699c513e3165a9e7cff35",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-gap/report.mjs",
+      "sha256": "a23cfee3bd5f8ca01fda012fab593727bfd795bb5a39fca70ef0696da41ceb4b",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-gap/secure-forms.mjs",
+      "sha256": "5ef534ed93ce9c866d68d4be5bd95d3a030239e44985a69652f4b214e666ec8f",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/admin-browser.cjs",
+      "sha256": "9dba1bbf86bcb81991f57e2e67e387ecc0a74fc0110e5a18f529f8b4dc8fa8bf",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/authenticated-workflows.ts",
+      "sha256": "1e741385d5012e473d2b87b4798be4e6debc46cfd6b02dbeaf741cb1464f7d7f",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/browser.cjs",
+      "sha256": "89d50ac9aa77234dfac2c526fb07c3367d54d54df4074b795edb4ec7712be148",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/deployment.mjs",
+      "sha256": "fe6131c68867579de0994269be93547d026ca75575168c97b534818b50164076",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/final-checks.ts",
+      "sha256": "bd4ceff1cf6ac1da39ac2fb2e266b306bb549b652d2f0af667eea14af38d2ed7",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/finish.ts",
+      "sha256": "f5f3209b1bb9259fca69cf66f8b6d45e62747e2b546dfdd8284704b3c69817b5",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/gates-final.mjs",
+      "sha256": "7dbc04e2143b9d55b71938d8937b31c4191bb470e1e1d8c1d5728d86e85a6b10",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/gates.mjs",
+      "sha256": "c60a748a6520755858a027a0c4f2b51759ac3f19ddb1f221772bc17a9787b793",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/inventory.mjs",
+      "sha256": "3f7cfd1fc8517fe141ac30df6ac2eb009e48ae0ddfa50f12f74a5fb9a6dbf7d5",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/post-repair.ts",
+      "sha256": "6856fa32234eca230fd0df5937529ad0fb84c9d731fd2fac03c10d55f62f1333",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/receive-env.cjs",
+      "sha256": "ffd1182302fba4dfa6e3645a9a5e5a69f23a0dd43c371b6b591ffd9d322dbc65",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/recheck.ts",
+      "sha256": "5986f1b8854d791d08bb9a243096025af174a36582e5be231afa271b0333cb7b",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/remaining.ts",
+      "sha256": "58991bbeb74e6a5ae8168d7e177e5dc974c4ab3a253485caa8a7c24e6aa16222",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/report-finalize.mjs",
+      "sha256": "ff95efcc14a6bfaaf80cd800a3f002fd4ca8c61c07f6559dd19d4f46bf3c90a5",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/report.mjs",
+      "sha256": "c997560f712c6755932fcde5bdd1b9c8b4b3967e10453bf7cea8ff3b7323f5eb",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/resume-report.mjs",
+      "sha256": "64cfe98d9a514c1a19cd4b75a0a2bdd4d4ddc543508d295255a04407fbc7a5b7",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/run.mjs",
+      "sha256": "721c6172c6287ba90af3974a16ce4303f30ac09d0bd47a4dd0ff722679ba1922",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/runner.live.test.ts",
+      "sha256": "77ab1504a7e854f73f56be2bde4733c2543a52013e2c7d19c8e948ebf39afd0c",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/send-admin-env.ps1",
+      "sha256": "1bf9cc1e52b4639626448fd727aa360744bba68d0d01d980801744d6697a83ff",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/send-env.ps1",
+      "sha256": "a9af6ecdabbb0703d0adb1d3523499c418212c3c70d6be08cadfce5323582fa9",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/supplement.ts",
+      "sha256": "cd1ebd58e3c6c0768e704d2bb7c67017b67661a36435822f7a3647ac51afaa5d",
+      "matches": true
+    },
+    {
+      "file": "tooling/personal-live/vitest.config.mts",
+      "sha256": "63e91eec201303aa9d8e3840607c966ff6312f62da0750bdc771ef47b4efd751",
+      "matches": true
+    }
+  ],
+  "historical": [
+    {
+      "file": "docs/personal-live-evidence/admin-account-diagnostic.json",
+      "sha256": "4a3c0046d5d6fae1348f636d90080fe066a57666103a52c253f4db1ad8ba5ff4",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/admin-credential-scan.json",
+      "sha256": "a66ae4f5afcd7a77f5c33285bb52491d9c3e9bd710c609e79d9cd6fcb4e9305d",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/anonymous.json",
+      "sha256": "c187e7775e37fbefc0aea9579970c9d77ce708e8758d17b64d1bf09d3f1d42bb",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/authorization-diagnostic.json",
+      "sha256": "f3ed189792a6764b3503c5f9621e2a7ac6208b50bdb5b10bf33a69153e533dd7",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/browser-anonymous.json",
+      "sha256": "dc4315819603e5a9640fa955db5943295e1f6488714110c8ea58a34dd816bd82",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/browser-coverage-resume-2026-12-03.json",
+      "sha256": "4d18cbb53af140835545dd09d5686519e1d180525417124890fd4b2381c3b447",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/browser-coverage.json",
+      "sha256": "9933c55d2b69c3ad59a1fdd4824700315fbd768ff69590f18433b72577fbefd3",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/browser-denied-2026-12-03.json",
+      "sha256": "ed26fb5d5c44f618002a11657e6520399f3c276b760467196edd8804e05dc5e7",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/browser-resume-2026-12-03.json",
+      "sha256": "a7087741e641b132f7d75384278ef1f2713e5e850a42dde8a2727b940dcd8dd3",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/browser.json",
+      "sha256": "b10524e2efce852397a31d68e10d78ec48a9738a6e896cae44ab9cef86a7776a",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/coverage.json",
+      "sha256": "cb41ad30960dd0a0d3996e128af481d3a43c42e35ce83f920c8d9aee95c2202f",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/credential-scan-2026-12-03.json",
+      "sha256": "02831e7ead74f25d0c40eafa3b9aabe401673635c6dc3c8a7601f5bffa52d3d0",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/credential-scan-final-2026-12-03.json",
+      "sha256": "4ef8c9611c4f5556ffa52b23fe8b1e12e641f732685c13f7e3620ffb4df511ec",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/credential-scan.json",
+      "sha256": "c20c9bda86a011b69e361635f842eb8c30b2cd6a3ce351ec1cdf20f21f40788f",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/deployment-resume-2026-12-03.json",
+      "sha256": "61a25cc57407c5d39d1a16f13d0d002bec7e1521ed1205a116eb4dc36b31507f",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/deployment.json",
+      "sha256": "5e937ce8c29aef8cded598d49cf036240b5517c1d7cb07f62606014c614ba127",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/export-ready.json",
+      "sha256": "2babe52aff5d8a5fa8252d28e55dbbd5958e701994245dd1fe4f825ad5d72292",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/export-status.json",
+      "sha256": "4ee9c5722a7b7699a72c442749c63438ef2a8a8e4806c41da159bdf948cf379d",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/final-tail.json",
+      "sha256": "016cb52cb76d7875b46e3f4d9d42ba1820eac1d0e480dc606778bda7d442e0e2",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/final.json",
+      "sha256": "57666170091f5f76f5838ed2154ad0c8980c9b7cfb7cb5c9f9d52ed3732b0ce8",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/finish-2026-12-01.json",
+      "sha256": "e123ac9bd728a9e7f59113b76597fef0ca04c46d5f79fe33bac30e9cdbffd705",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/finish-2026-12-03.json",
+      "sha256": "7932a572f7d0e6a8e2c6cd2e3643745ee930596b6de7692cb07cb63ef6a30150",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/finish-denied-2026-12-03.json",
+      "sha256": "0220de0cb7c6f75a74ca1581aa3810aa85b397201ea3558197f0c23104504ce5",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/finish.json",
+      "sha256": "7932a572f7d0e6a8e2c6cd2e3643745ee930596b6de7692cb07cb63ef6a30150",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/gates-before-shutdown-2026-12-03.json",
+      "sha256": "031c280227b57cfa391bf51bced3f1a00f65bbefb4b7c648b6b56181c8d26ba4",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/gates-final-2026-12-01.json",
+      "sha256": "231802d9c4c32f7c2d9d1b8ef600fa37eccd4a60759001321c520df4f1619010",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/gates-final.json",
+      "sha256": "27a5976b2f4a2aaae6eaa0d76a492163c2ec4b858f46195a23414d97f711a232",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/gates.json",
+      "sha256": "38115ae72ab868301ad53362d005381312b9a8318ffe9e6fc9f5ef04ddb70524",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/initial-supplement.json",
+      "sha256": "6c05c607a24642095c5e824b816f12358c2b0bdec7792e25a7500d4aaf9a086a",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/inventory.json",
+      "sha256": "56a50e424cf7ba15f40bd19db8dd5f74e38cb665b16cd2415e43386a402feb11",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/post-repair.json",
+      "sha256": "8e0a9877878ad07088d41f04795d653a1a9b3e3c391fce946ce58fc0e6048882",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/recheck.json",
+      "sha256": "9dad7cc93a1764c86f4fe3b9d813060c60a413bd38b4b8ea0b3c051d4b57c3df",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/registration.json",
+      "sha256": "ddb9c019e4e920b5e6bd55252a3047d2502d95e62867424e023226e0ba730fc8",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/remaining.json",
+      "sha256": "e93efe27a7d7ae0d24332cb13686b77d67325b0e4ca688d69a51e8c456d464d9",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/session.json",
+      "sha256": "ed2f1f2a40ca6aac0d1dd560afe7ea08101fe45ce0ebfd8f7ea817b40794b5eb",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/supplement.json",
+      "sha256": "7dca3a5824d8fe46ecfc74628f1daa9ef0d1fc7bab926656c12f1c7590322861",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/verification.json",
+      "sha256": "9c33aef0fbceefefba976da8a516255710443512aa02b1f2dc0e55acfb97195b",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows-export-ready.json",
+      "sha256": "620ca2116c2275c6558d2d5a562f37f41cdc6470a2baad6819aa0ba6ac44b871",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows-export-status.json",
+      "sha256": "e81b2c1b896bd162d3fa0f77fc9b5dacb35e46862165b1ce2935134760e78444",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows-final-tail.json",
+      "sha256": "8094d2ef3ffcf04e23c35f0911e71eb7c342140aaebedfaf38fabec37b024d10",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows-final.json",
+      "sha256": "a46f0c1bd83a9e84bc4d1950311381af7d1ede2fe3963cc9a8cb6fcb850d2536",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows-finish.json",
+      "sha256": "0176459f9e002d8c2037f2435aa5fff2bb95a07e495b920648f08be9fd35c8ad",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows-post-repair.json",
+      "sha256": "701a6d7e0d018214ea27637ba72b5a24f59484bcbd4c93548806c3916bc1dbfb",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows-recheck.json",
+      "sha256": "1eeac5e16c28d47fba73acaae0ff753caf69e9727bcb2f09128a5be5c446227c",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows-remaining.json",
+      "sha256": "f168fbb3d0d8d41a6b6e079440cf720d663024389cf5d8661c6a3f2456f1e896",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-evidence/workflows.json",
+      "sha256": "42dbd9af2f4b74f2c2753170c9c63403f2c25877dae82084dd25e207ad45cb3d",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-verification.md",
+      "sha256": "03d23ee7f82c4b8be3d7c0ebfe094c475a8e84bf75b93c2dc5950ca26ef8aad2",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-api-matrix.md",
+      "sha256": "7a0b1adc0ab16a25f5b748008c3532902074b7206dcc9718c495a25ba5632f90",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-live-defects.md",
+      "sha256": "5d9fa93cd731ee3061cb30b1e161f2d1275e34b36f064f4f6b80f5bbca5a6d73",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-browser-workflows.md",
+      "sha256": "6f8549d1f0212b94c69ac552a31b45a710141349caea34f9c787c969c26f47bf",
+      "matches": true
+    },
+    {
+      "file": "docs/personal-qa-fixtures.md",
+      "sha256": "41474fadf63c8f23c3302dd727032afe6668f4fa02f63ce165be26a026a3f607",
+      "matches": true
+    }
+  ],
+  "backendComposeUnchanged": true
+}

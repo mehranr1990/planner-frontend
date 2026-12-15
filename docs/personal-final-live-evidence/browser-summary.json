@@ -1,0 +1,82 @@
+[
+  {
+    "module": "Overview",
+    "result": "PASS main read/render/navigation only; settled server-backed cards, no console error"
+  },
+  {
+    "module": "My Day",
+    "result": "PARTIAL: correct 9 Dec account-zone date and persisted Personal tasks; new external commitments UI absent in historical served release"
+  },
+  {
+    "module": "Tasks",
+    "result": "PARTIAL: real UI create HTTP 201 and subsequent server-backed My Day read-back; served Energy control remains disabled and new nested/Label controls need expected release"
+  },
+  {
+    "module": "Calendar and mobile",
+    "result": "FAIL deployed mobile Month: selected 1 Dec has one real Personal Event but its readable selected-day Agenda is hidden at 390px; desktop Agenda shows 18:30–19:15 event. Expected source already has mobile fix."
+  },
+  {
+    "module": "Habits",
+    "result": "PARTIAL main live list/history and new Habit read-back; current REST corrections/stats verified through production adapters, not new deployed records UI"
+  },
+  {
+    "module": "Goals",
+    "result": "PARTIAL live list shows new Personal Goal at 10% and persisted Life Area; target history/weighted controls and external Goal UI require expected release"
+  },
+  {
+    "module": "Finance",
+    "result": "PARTIAL actual summary/ledger and Toman display; typed adapters verified dedicated same/cross-currency transfers and CSV/JSON exports. New management UI needs expected served release."
+  },
+  {
+    "module": "Journal and Mood/Energy",
+    "result": "PARTIAL Journal route/autosave/privacy controls visible; private entry persistence/history and owner isolation verified through adapters. Private-search/PrivacyGate transitions not newly exercised. No private text captured."
+  },
+  {
+    "module": "Statistics and Insights",
+    "result": "PARTIAL all five tabs inspected live; actual current three-month Focus response READY and Time/Estimates/Habits COLLECTING HTTP 200; initial historical/current four-week adapter reads all collected. Historical root cause unproven."
+  },
+  {
+    "module": "Inbox and Capture",
+    "result": "PARTIAL actual retained Inbox item and triage controls; new durable lifecycle/atomic conversion passed in adapters; Voice upload blocked by real completion 503"
+  },
+  {
+    "module": "Settings",
+    "result": "PARTIAL actual settings/preferences/privacy/session controls visible; effective retention/configuration UI absent in historical served release. No export, account deletion, recovery-code or permanent Admin changes."
+  },
+  {
+    "module": "Notifications and Communications",
+    "result": "PARTIAL actual notification center opens with live unread state; Communications kind tab absent in historical served release. No Push/email delivery claim."
+  },
+  {
+    "module": "Focus",
+    "result": "NOT PASSED: browser timer start/pause/finish controls were used, but Dec 12 fresh read-back is ABANDONED, not FINISHED; history IDLE/RUNNING/RUNNING/PAUSED/ABANDONED. Browser terminal success is withdrawn. Independent API natural lease/recovery and legacy lifecycle checks passed; navigation timing/served behavior requires a targeted browser recheck."
+  },
+  {
+    "module": "Planning and Weekly Review",
+    "result": "PARTIAL Weekly Review save/read-back passed; /personal/planning returns 404 in served build; new interval/weekly-plan UI blocked"
+  },
+  {
+    "module": "Daily Shutdown and Rollover",
+    "result": "PARTIAL actual shutdown reflect stage rendered; no retained Tasks rerouted. New selected-subset rollover is verified separately through real production adapters."
+  },
+  {
+    "module": "Notes",
+    "result": "BLOCKED served route returns 404; adapter persistence/conflict/history tested separately"
+  },
+  {
+    "module": "Support",
+    "result": "BLOCKED served /personal/support returns 404; actual Backend ticket reads and failing synthetic evidence upload recorded separately"
+  },
+  {
+    "module": "Moderation",
+    "result": "BLOCKED current Support/Moderation surface absent at /personal/support (404); actual retained report/evidence and empty reason catalog verified separately"
+  },
+  {
+    "module": "Work and cross-context projections",
+    "result": "BLOCKED served /personal/work returns 404; real source aggregation, paging and authorization adapters tested separately"
+  },
+  {
+    "module": "Authentication and account",
+    "result": "PARTIAL hydrated ordinary sign-in POST, browser session restoration observed. Browser logout completion was not retained before session loss. Fresh adapter sessions verify scoped revocation and logout. Native GET form remains OPEN."
+  }
+]

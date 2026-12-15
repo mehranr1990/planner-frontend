@@ -2,7 +2,7 @@
 
 **Status:** owner-accepted and published to `origin/main` (no deployment). **The Client UX phase is closed** within the verification boundaries in §9 (live-only, including the 9 Personal-services dialogs) and §10 (real devices, all pending). Screenshot evidence stays local.
 
-**Inputs:** [global-ux-handoff.md](global-ux-handoff.md) and the six workspace audits (`docs/*-ux-audit.md`).
+**Inputs:** the Global UI/UX handoff (removed in the 2026-12-15 cleanup; retrieve with `git show 94d97c8:docs/global-ux-handoff.md`) and the six workspace audits (`docs/*-ux-audit.md`).
 
 ## 1–2. Baseline and branch
 

@@ -1,0 +1,386 @@
+[
+  {
+    "kind": "task",
+    "id": "bd319d56-303b-4e2c-a144-351c0c776663",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "task",
+    "id": "3936328e-a16f-46d9-beaf-d1ae861f69c9",
+    "owner": "client-1",
+    "preserve": true,
+    "parentId": "bd319d56-303b-4e2c-a144-351c0c776663",
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "label",
+    "id": "9b872b3f-f1f9-451b-8a00-fc7a38bb2590",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "task",
+    "id": "20c54316-c96b-4ca9-ad71-4c85e7692375",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "note-folder",
+    "id": "44cfb690-55b6-4e78-ba15-b68adb01446d",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "note-folder",
+    "id": "01df6962-3a46-4b3f-a0c0-4d99049f52d0",
+    "owner": "client-1",
+    "preserve": true,
+    "parentId": "44cfb690-55b6-4e78-ba15-b68adb01446d",
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "note",
+    "id": "bc47a31f-53f0-4683-85f2-cff6ebb56770",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "capture",
+    "id": "a8487598-bb91-44d8-a1fc-b171e077d821",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "note",
+    "id": "45ec68de-d277-403d-86e0-48cb0c17cdb9",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "habit",
+    "id": "6a60a56a-b242-42ad-a0df-e71ace46af19",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "life-area",
+    "id": "a434074a-045b-4e02-8e4e-598eaf17f4b7",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "goal",
+    "id": "b33b7e09-2695-4a8a-bab4-93bf85cd79b3",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "focus-session",
+    "id": "f3a303cc-3cfb-49b9-8c57-0d554561f3e0",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "finance-account",
+    "id": "754a7f05-1c70-4fae-afd5-a59cdc91f0a8",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "finance-account",
+    "id": "2388a981-9dc8-47c8-acfc-ea0d908dc229",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "finance-account",
+    "id": "224b0985-682f-4027-9ea5-33909ffc0734",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "finance-transaction",
+    "id": "bb8fe017-8a5a-4434-9b6e-e14e44b3a3be",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "finance-transaction",
+    "id": "2a59bbab-4317-47d5-9d4d-11b35358bdc6",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "functional.json"
+  },
+  {
+    "kind": "focus-session",
+    "id": "d017c1aa-080e-4a73-bfee-11afb7a586d6",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "runtime.json"
+  },
+  {
+    "kind": "project",
+    "id": "15488c8d-ebd2-407e-ab42-1619013d4313",
+    "owner": "client-1",
+    "preserve": true,
+    "purpose": "Personal aggregation only; standalone phase not started",
+    "evidence": "sources.json"
+  },
+  {
+    "kind": "team",
+    "id": "5f8020a6-6f15-4112-b491-5fa446dd7382",
+    "owner": "client-1",
+    "preserve": true,
+    "purpose": "Personal aggregation only; standalone phase not started",
+    "evidence": "sources.json"
+  },
+  {
+    "kind": "team-goal",
+    "id": "4503f63a-08a7-478d-b351-ddcb98685ef5",
+    "owner": "client-1",
+    "preserve": true,
+    "purpose": "Personal aggregation only; standalone phase not started",
+    "teamId": "5f8020a6-6f15-4112-b491-5fa446dd7382",
+    "evidence": "sources.json"
+  },
+  {
+    "kind": "team-task",
+    "id": "e17d5815-63b4-4a88-87be-97ae97d610fc",
+    "owner": "client-1",
+    "preserve": true,
+    "purpose": "Personal aggregation only; standalone phase not started",
+    "teamId": "5f8020a6-6f15-4112-b491-5fa446dd7382",
+    "evidence": "sources.json"
+  },
+  {
+    "kind": "company",
+    "id": "b581f5d2-3a42-43ff-8c62-0da7eba660fc",
+    "owner": "client-1",
+    "preserve": true,
+    "purpose": "Personal aggregation only; standalone phase not started",
+    "evidence": "sources.json"
+  },
+  {
+    "kind": "company-goal",
+    "id": "60bcf3b8-aabe-49aa-8def-022aa00a8d33",
+    "owner": "client-1",
+    "preserve": true,
+    "purpose": "Personal aggregation only; standalone phase not started",
+    "companyId": "b581f5d2-3a42-43ff-8c62-0da7eba660fc",
+    "evidence": "sources.json"
+  },
+  {
+    "kind": "social-group",
+    "id": "b505922b-b1e7-4ed7-9769-9e972dac5a36",
+    "owner": "client-1",
+    "preserve": true,
+    "purpose": "Personal aggregation only; standalone phase not started",
+    "evidence": "sources.json"
+  },
+  {
+    "kind": "social-goal",
+    "id": "7319c966-2f60-4b6d-95b8-359b9a628dba",
+    "owner": "client-1",
+    "preserve": true,
+    "purpose": "Personal aggregation only; standalone phase not started",
+    "groupId": "b505922b-b1e7-4ed7-9769-9e972dac5a36",
+    "evidence": "sources.json"
+  },
+  {
+    "kind": "project-task",
+    "id": "bd0c2996-3a26-4732-b1df-40bfa26e6143",
+    "projectId": "15488c8d-ebd2-407e-ab42-1619013d4313",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "source-followup.json"
+  },
+  {
+    "kind": "social-activity",
+    "id": "73334c88-d1f7-47d0-945c-42cf38b8bce9",
+    "groupId": "b505922b-b1e7-4ed7-9769-9e972dac5a36",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "source-followup.json"
+  },
+  {
+    "kind": "reminder",
+    "id": "f443a7b4-6cb4-4e38-8323-ddf148843321",
+    "owner": "client-1",
+    "preserve": true,
+    "dueAt": "2026-12-12T07:40:03.907Z",
+    "channel": "IN_APP",
+    "evidence": "completion.json"
+  },
+  {
+    "kind": "task",
+    "id": "6fc83b27-e663-49f5-8f4d-9fe7c6650eef",
+    "owner": "client-1",
+    "preserve": true,
+    "lifecycle": "Dedicated new synthetic soft-delete/restore fixture; inspect read-back for final state",
+    "evidence": "completion.json"
+  },
+  {
+    "kind": "calendar-block",
+    "id": "07612797-f8a6-4c60-9f52-939b8c5d2eff",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "completion.json"
+  },
+  {
+    "kind": "task",
+    "id": "efe48c98-17a5-4ad1-94fc-24e7660c8cf3",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "completion.json"
+  },
+  {
+    "kind": "calendar-block",
+    "id": "4fe85922-133f-46cb-ba0f-5421b245cac8",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "completion.json"
+  },
+  {
+    "kind": "weekly-plan",
+    "id": "2026-12-07",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "completion.json"
+  },
+  {
+    "kind": "finance-category",
+    "id": "fc079575-4628-45a2-abc3-61af70ab22d0",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "completion.json"
+  },
+  {
+    "kind": "budget",
+    "id": "da8e8a7d-b2fb-444a-bee2-ae585c4c3b13",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "completion.json"
+  },
+  {
+    "kind": "savings-goal",
+    "id": "d5a01d1b-0ea5-487f-bb76-5cfd3e9dc920",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "completion.json"
+  },
+  {
+    "kind": "capture",
+    "id": "d271bc05-12ff-499f-af8a-16a39d2de3c5",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "completion.json"
+  },
+  {
+    "kind": "focus-session",
+    "id": "8046a9cc-b942-48ee-ac2b-955be5507e98",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "completion.json"
+  },
+  {
+    "kind": "time-entry",
+    "id": "b7098332-d893-44ff-97fe-0b6f90de80b9",
+    "owner": "client-1",
+    "preserve": true,
+    "state": "VOID; historical row retained, no physical purge",
+    "evidence": "completion.json"
+  },
+  {
+    "kind": "task",
+    "id": "7f8ce548-e37a-4f4b-af06-1ecb4efdaf4b",
+    "owner": "client-2",
+    "preserve": true,
+    "evidence": "completion.json"
+  },
+  {
+    "kind": "notification",
+    "id": "da607f07-f246-456a-9d97-cbb76d32e385",
+    "owner": "client-1",
+    "preserve": true,
+    "reminderId": "f443a7b4-6cb4-4e38-8323-ddf148843321",
+    "evidence": "completion.json"
+  },
+  {
+    "kind": "finance-transaction",
+    "id": "004bd9af-4e7f-47d4-8e1b-0c401f00ca3d",
+    "owner": "client-1",
+    "preserve": true,
+    "captureId": "d271bc05-12ff-499f-af8a-16a39d2de3c5",
+    "evidence": "expense-followup.json"
+  },
+  {
+    "kind": "task",
+    "id": "aee7fedd-5566-4a34-b7a2-700f2b3f3c67",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "browser.json"
+  },
+  {
+    "kind": "focus-session",
+    "id": "bf343691-741a-4219-b33e-cf3580329cb1",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "browser.json"
+  },
+  {
+    "kind": "weekly-review",
+    "id": "349ccb92-14f2-48f5-9506-d333184ef99a",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "browser.json"
+  },
+  {
+    "kind": "task",
+    "id": "b5a9cfb6-caf5-4abd-90ad-6a59df4530a7",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "source-followup.json",
+    "state": "Interrupted-run order Task; subsequently observed in live Calendar, retained without acceptance promotion"
+  },
+  {
+    "kind": "journal-entry",
+    "id": "5269aaf0-1ed8-49d0-b716-53b14a209119",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "repairs.json",
+    "state": "Synthetic local-date entry; private contents withheld"
+  },
+  {
+    "kind": "task",
+    "id": "d89c57b5-f43a-4eaf-a387-b6fc984aa3cf",
+    "title": "[QA] Personal 2026-12-09T10-13-38-967Z task",
+    "owner": "client-1",
+    "preserve": true,
+    "evidence": "core-interrupted.json",
+    "state": "Interrupted run; retained, no acceptance promotion"
+  },
+  {
+    "kind": "synthetic-voice-file",
+    "id": "f122a925-915f-4d47-baae-f1ddf3d5b198",
+    "owner": "client-1",
+    "preserve": true,
+    "state": "Initiated; completion 503. No Capture/cleanup receipt created.",
+    "evidence": "runtime.json"
+  }
+]

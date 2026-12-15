@@ -1,0 +1,392 @@
+{
+  "startedAt": "2026-12-12T08:36:04.834Z",
+  "requests": [
+    {
+      "startedAt": "2026-12-12T08:36:04.861Z",
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "status": 200,
+      "requestId": "0bff0140-f31f-4fe7-ae57-453e9b1aeaef",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:05.727Z",
+      "method": "GET",
+      "path": "/api/v1/me",
+      "status": 200,
+      "requestId": "b8525144-1791-4689-b25e-71a3ba5f5e93",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:06.478Z",
+      "method": "GET",
+      "path": "/api/v1/support/tickets/ec7e67d6-25dc-40ca-8cdc-aa6202d6518b",
+      "status": 200,
+      "requestId": "2655258f-0b63-4e81-84d7-47e0f29ca0e3",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:07.234Z",
+      "method": "GET",
+      "path": "/api/v1/moderation/reports/9a47ef66-794c-447f-980c-69b14442f2cf",
+      "status": 200,
+      "requestId": "dbccc5ac-736e-4682-bd2d-169b00d43441",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:07.995Z",
+      "method": "GET",
+      "path": "/api/v1/files/voice/f122a925-915f-4d47-baae-f1ddf3d5b198",
+      "status": 404,
+      "requestId": "86b3e722-d94a-4c16-b7bd-2cf1b591fcdb",
+      "schemaValid": null,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:08.755Z",
+      "method": "GET",
+      "path": "/api/v1/support/queues",
+      "status": 200,
+      "requestId": "b0cd3074-6aba-4a3e-a7b8-3704ea93326c",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:09.515Z",
+      "method": "POST",
+      "path": "/api/v1/support/tickets",
+      "status": 400,
+      "requestId": "48120a95-e407-4ddb-8789-95b7d5ed741d",
+      "schemaValid": null,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:10.273Z",
+      "method": "POST",
+      "path": "/api/v1/files/voice/uploads",
+      "status": 201,
+      "requestId": "c97d9ae0-6188-4f3a-843e-4fbcd0425969",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:11.028Z",
+      "method": "POST",
+      "path": "/api/v1/files/voice/2f88a34f-41db-4fc2-99fa-d6a587a17c19/complete",
+      "status": 200,
+      "requestId": "dfd0fea2-e870-4ad7-8d22-450af639a54b",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:11.787Z",
+      "method": "GET",
+      "path": "/api/v1/files/voice/2f88a34f-41db-4fc2-99fa-d6a587a17c19/download",
+      "status": 200,
+      "requestId": "64da57ed-e92b-4aa7-9ec0-cd8cfd588e8e",
+      "schemaValid": null,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/octet-stream",
+        "attachment": true,
+        "nosniff": true,
+        "cspPresent": true
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:12.548Z",
+      "method": "GET",
+      "path": "/api/v1/files/2f88a34f-41db-4fc2-99fa-d6a587a17c19/download",
+      "status": 404,
+      "requestId": "707034a5-38f7-4461-aea2-5e07d87ff0ac",
+      "schemaValid": null,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:13.306Z",
+      "method": "POST",
+      "path": "/api/v1/files/voice/2f88a34f-41db-4fc2-99fa-d6a587a17c19/complete",
+      "status": 200,
+      "requestId": "2085229e-43c6-410c-8a23-db7cb7f44271",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:14.060Z",
+      "method": "POST",
+      "path": "/api/v1/capture",
+      "status": 201,
+      "requestId": "b9708c80-1f2c-4c5f-b938-43959c352bf4",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:14.818Z",
+      "method": "PATCH",
+      "path": "/api/v1/capture/02290b93-a9ee-4f99-a2ae-4e999d6cfd7f",
+      "status": 200,
+      "requestId": "b062534a-de60-4add-9208-c3c70f7ceea3",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:15.579Z",
+      "method": "GET",
+      "path": "/api/v1/capture/02290b93-a9ee-4f99-a2ae-4e999d6cfd7f/voice-cleanup",
+      "status": 200,
+      "requestId": "b50aad62-3e9d-4457-9cbb-f7f1d829ce68",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:20.648Z",
+      "method": "GET",
+      "path": "/api/v1/capture/02290b93-a9ee-4f99-a2ae-4e999d6cfd7f/voice-cleanup",
+      "status": 200,
+      "requestId": "9ed2290e-9fe2-4375-bed0-8658f990e242",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:21.408Z",
+      "method": "GET",
+      "path": "/api/v1/files/voice/2f88a34f-41db-4fc2-99fa-d6a587a17c19/download",
+      "status": 404,
+      "requestId": "6d5e3742-65cc-4ece-bb10-2b7a86f5dc1d",
+      "schemaValid": null,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:22.166Z",
+      "method": "GET",
+      "path": "/api/v1/capture/02290b93-a9ee-4f99-a2ae-4e999d6cfd7f",
+      "status": 200,
+      "requestId": "9dbed9a0-37fd-4dcc-bf77-5dfcf2937589",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:36:22.916Z",
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "status": 200,
+      "requestId": "858aa8df-d178-4764-a714-a5a10b80e513",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    }
+  ],
+  "fixtures": [
+    {
+      "kind": "voice-file",
+      "id": "2f88a34f-41db-4fc2-99fa-d6a587a17c19",
+      "cleanupAuthorized": "new synthetic file only",
+      "historical": "false"
+    },
+    {
+      "kind": "capture",
+      "id": "02290b93-a9ee-4f99-a2ae-4e999d6cfd7f",
+      "preserve": "true"
+    }
+  ],
+  "checks": [
+    {
+      "kind": "historical-preservation",
+      "ticketId": "ec7e67d6-25dc-40ca-8cdc-aa6202d6518b",
+      "ticketRevision": 2,
+      "evidenceId": "fe2a47fd-fa27-4a91-9f5b-ecc8f8500e34",
+      "evidenceStatus": "AVAILABLE",
+      "moderationEvidenceId": "b81bd7a4-5036-4984-9e0a-8aafcdb0e2a9",
+      "moderationEvidenceStatus": "AVAILABLE",
+      "failedVoiceId": "f122a925-915f-4d47-baae-f1ddf3d5b198",
+      "failedVoiceState": null,
+      "allHistoricalRequestsReadOnly": true
+    },
+    {
+      "kind": "cleanup-observation",
+      "observedAt": "2026-12-12T08:36:15.630Z",
+      "id": "4c3b2eb9-cc2c-4fa0-975e-09e9b02d1f9a",
+      "captureId": "02290b93-a9ee-4f99-a2ae-4e999d6cfd7f",
+      "fileId": "2f88a34f-41db-4fc2-99fa-d6a587a17c19",
+      "state": "PENDING",
+      "attempts": 0,
+      "failureCode": null,
+      "createdAt": "2026-12-12T08:36:21.435Z",
+      "completedAt": null
+    },
+    {
+      "kind": "cleanup-observation",
+      "observedAt": "2026-12-12T08:36:21.218Z",
+      "id": "4c3b2eb9-cc2c-4fa0-975e-09e9b02d1f9a",
+      "captureId": "02290b93-a9ee-4f99-a2ae-4e999d6cfd7f",
+      "fileId": "2f88a34f-41db-4fc2-99fa-d6a587a17c19",
+      "state": "COMPLETED",
+      "attempts": 1,
+      "failureCode": null,
+      "createdAt": "2026-12-12T08:36:21.435Z",
+      "completedAt": "2026-12-12T08:36:22.997Z"
+    },
+    {
+      "kind": "voice-final",
+      "fileId": "2f88a34f-41db-4fc2-99fa-d6a587a17c19",
+      "captureId": "02290b93-a9ee-4f99-a2ae-4e999d6cfd7f",
+      "receiptId": "4c3b2eb9-cc2c-4fa0-975e-09e9b02d1f9a",
+      "state": "COMPLETED",
+      "attempts": 1,
+      "completedAt": "2026-12-12T08:36:22.997Z",
+      "failureCode": null,
+      "size": 3244,
+      "sha256": "4e9cc5bbce2136140462d11c5fec6e6c1ed10602c2bca874dbb58e7b9be21092",
+      "exactDownloadBeforeDetach": true,
+      "readyReplaySameId": true,
+      "wrongFamilyDenied": true,
+      "downloadDeniedAfterCleanup": true,
+      "downloadSignatureExpiredAtCheck": false,
+      "captureRetained": true,
+      "physicalBlobAbsence": "Requires owner read-only metadata/filesystem probe; HTTP 404 alone is not proof",
+      "uploadTransport": "Production encoder and Client transport; rendered Voice component not exercised"
+    },
+    {
+      "kind": "session",
+      "temporarySessionSignedOut": true
+    }
+  ],
+  "steps": [
+    {
+      "name": "Historical metadata read only",
+      "result": "PASS"
+    },
+    {
+      "name": "New Support ticket evidence upload replay and exact download",
+      "result": "FAILED",
+      "error": {
+        "name": "ApiHttpError",
+        "status": 400,
+        "code": "VALIDATION_ERROR",
+        "requestId": "48120a95-e407-4ddb-8789-95b7d5ed741d"
+      }
+    },
+    {
+      "name": "New 3244-byte Voice upload download Capture detach and natural cleanup",
+      "result": "PASS"
+    }
+  ],
+  "limitations": [
+    "Ordinary owner authorized a fresh adapter session after existing browser control was unavailable. No rendered Voice UI acceptance.",
+    "Second ordinary session not supplied; foreign-owner denials not newly exercised.",
+    "Scanner CLEAN probes are owner-supplied Backend evidence. Actual provider, image provenance, migrations and physical deletion require restricted operator read-back.",
+    "No explicit file DELETE, cleanup retry, worker consume/restart, configuration change or historical fixture mutation."
+  ],
+  "finishedAt": "2026-12-12T08:36:22.967Z"
+}

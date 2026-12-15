@@ -1,0 +1,3641 @@
+{
+  "observedAt": "2026-12-12T07:40:38.083Z",
+  "identities": [
+    {
+      "identity": "client-1",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "d344c479-cb42-423b-83aa-fe1c88b95169",
+      "spaceId": "04711584-bed0-4c19-95fd-a2bb701d84f3",
+      "sessionId": "a5bcd695-95f7-4a5f-906a-84a77ae46043",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-2",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "70c7182a-9234-487f-9f62-de065e7317df",
+      "spaceId": "27a4d2b9-bbe6-4730-aec5-86952691c582",
+      "sessionId": "ce94f4ad-939d-4216-8282-8eeeb83eb826",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-1",
+      "loggedOut": true
+    },
+    {
+      "identity": "client-2",
+      "loggedOut": true
+    }
+  ],
+  "steps": [
+    {
+      "name": "Current notification preferences and real in-app reminder scheduling",
+      "result": "PASS",
+      "first": 10,
+      "last": 11,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "New synthetic Task checklist completion reopen recoverable lifecycle",
+      "result": "PASS",
+      "first": 12,
+      "last": 23,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "result": "PASS",
+      "first": 24,
+      "last": 80,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Actual account-aligned weekly planning initialization and read-back",
+      "result": "PASS",
+      "first": 81,
+      "last": 84,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Finance scoped account category budget savings and atomic expense",
+      "result": "FAILED",
+      "first": 85,
+      "last": 99,
+      "error": {
+        "name": "ApiHttpError",
+        "code": "BAD_REQUEST",
+        "status": 400,
+        "requestId": "f20bd983-fffc-481d-bba5-34323f8656fe"
+      }
+    },
+    {
+      "name": "Legacy Focus lifecycle and tracked duration protection",
+      "result": "PASS",
+      "first": 100,
+      "last": 108,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Manual time correction history and retained void record",
+      "result": "PASS",
+      "first": 109,
+      "last": 113,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Reversible Communications preference",
+      "result": "PASS",
+      "first": 114,
+      "last": 117,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Profile and account timezone persistence then restore",
+      "result": "PASS",
+      "first": 118,
+      "last": 125,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Company owner has no access to another Personal owner",
+      "result": "PASS",
+      "first": 126,
+      "last": 127,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Browser Focus terminal state and history through fresh production adapters",
+      "result": "FAILED",
+      "first": 128,
+      "last": 129,
+      "error": {
+        "name": "AssertionError"
+      }
+    },
+    {
+      "name": "Personal Goal progress stays independent of external Goals",
+      "result": "PASS",
+      "first": 130,
+      "last": 130,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Social timed activity does not reserve Task workload",
+      "result": "PASS",
+      "first": 131,
+      "last": 131,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Real scheduled in-app delivery read state and independent count",
+      "result": "PASS",
+      "first": 132,
+      "last": 141,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    }
+  ],
+  "facts": [
+    {
+      "check": "Notification readiness",
+      "available": [
+        "inApp"
+      ],
+      "inApp": true,
+      "personalInApp": true,
+      "vapidPublicKeyPresent": false,
+      "actualPushDelivery": false
+    },
+    {
+      "fixtureRecorded": "reminder",
+      "id": "f443a7b4-6cb4-4e38-8323-ddf148843321"
+    },
+    {
+      "fixtureRecorded": "task",
+      "id": "6fc83b27-e663-49f5-8f4d-9fe7c6650eef"
+    },
+    {
+      "check": "Task lifecycle",
+      "id": "6fc83b27-e663-49f5-8f4d-9fe7c6650eef",
+      "restoredState": "OPEN",
+      "existingRetainedTaskDeleted": false,
+      "physicalPurge": false
+    },
+    {
+      "fixtureRecorded": "calendar-block",
+      "id": "07612797-f8a6-4c60-9f52-939b8c5d2eff"
+    },
+    {
+      "fixtureRecorded": "task",
+      "id": "efe48c98-17a5-4ad1-94fc-24e7660c8cf3"
+    },
+    {
+      "fixtureRecorded": "calendar-block",
+      "id": "4fe85922-133f-46cb-ba0f-5421b245cac8"
+    },
+    {
+      "check": "Rollover and reservations",
+      "taskId": "6fc83b27-e663-49f5-8f4d-9fe7c6650eef",
+      "selectedSubsetOnly": true,
+      "sourceReferenceRemoved": true,
+      "targetReferencePresent": true,
+      "timedBlocksOnly": true,
+      "realOverlappingMinutes": [
+        35,
+        30
+      ],
+      "unionedReservedMinutes": 45,
+      "externalCommitmentsCopied": false
+    },
+    {
+      "check": "Weekly planning",
+      "week": "2026-12-07",
+      "firstDayOfWeek": 1,
+      "previouslyExisted": false,
+      "readBack": true,
+      "responseKeys": [
+        "id",
+        "spaceId",
+        "createdByUserId",
+        "revision",
+        "createdAt",
+        "updatedAt",
+        "weekStartDate",
+        "timezone",
+        "firstDayOfWeek",
+        "days"
+      ],
+      "oldSaturdayProbe": "Missing/noninitialized plan, not Backend defect"
+    },
+    {
+      "fixtureRecorded": "weekly-plan",
+      "id": "2026-12-07"
+    },
+    {
+      "fixtureRecorded": "finance-category",
+      "id": "fc079575-4628-45a2-abc3-61af70ab22d0"
+    },
+    {
+      "fixtureRecorded": "budget",
+      "id": "da8e8a7d-b2fb-444a-bee2-ae585c4c3b13"
+    },
+    {
+      "fixtureRecorded": "savings-goal",
+      "id": "d5a01d1b-0ea5-487f-bb76-5cfd3e9dc920"
+    },
+    {
+      "fixtureRecorded": "capture",
+      "id": "d271bc05-12ff-499f-af8a-16a39d2de3c5"
+    },
+    {
+      "fixtureRecorded": "focus-session",
+      "id": "8046a9cc-b942-48ee-ac2b-955be5507e98"
+    },
+    {
+      "check": "Tracked duration denial",
+      "status": 409,
+      "code": "CONFLICT"
+    },
+    {
+      "fixtureRecorded": "time-entry",
+      "id": "b7098332-d893-44ff-97fe-0b6f90de80b9"
+    },
+    {
+      "check": "Communications preference",
+      "kind": "SYSTEM",
+      "changedAndRestored": true
+    },
+    {
+      "check": "Profile timezone",
+      "nameChangedReadBackRestored": true,
+      "timezoneChangedReadBackRestored": true,
+      "localePreferenceUntouched": true
+    },
+    {
+      "check": "Company owner Personal isolation",
+      "currentPrimaryOwnsDedicatedCompany": true,
+      "secondaryPersonalTaskId": "7f8ce548-e37a-4f4b-af06-1ecb4efdaf4b",
+      "foreignPersonalReadDenied": true
+    },
+    {
+      "check": "Browser Focus fresh read-back",
+      "id": "bf343691-741a-4219-b33e-cf3580329cb1",
+      "state": "ABANDONED",
+      "recoveryState": "TERMINAL",
+      "historyStates": [
+        "IDLE",
+        "RUNNING",
+        "RUNNING",
+        "PAUSED",
+        "ABANDONED"
+      ]
+    },
+    {
+      "check": "External Goals separate from Personal progress",
+      "personalGoalId": "b33b7e09-2695-4a8a-bab4-93bf85cd79b3",
+      "percentage": "10",
+      "unchangedAfterExternalGoalFixtureCreation": true
+    },
+    {
+      "check": "Social Calendar versus workload",
+      "actualTimedSocialFixtureRetained": true,
+      "reservedMinutes": 0
+    },
+    {
+      "check": "In-app delivery",
+      "reminderId": "f443a7b4-6cb4-4e38-8323-ddf148843321",
+      "delivered": true,
+      "deliveryStates": [
+        "delivered"
+      ],
+      "genuinePushDelivery": false,
+      "emailDelivery": false
+    },
+    {
+      "fixtureRecorded": "notification",
+      "id": "da607f07-f246-456a-9d97-cbb76d32e385"
+    },
+    {
+      "check": "Notification independent read count",
+      "realDelivery": true,
+      "readMutation": true,
+      "originalUnreadStateRestored": true
+    }
+  ],
+  "fixtures": [
+    {
+      "kind": "reminder",
+      "id": "f443a7b4-6cb4-4e38-8323-ddf148843321",
+      "owner": "client-1",
+      "preserve": true,
+      "dueAt": "2026-12-12T07:40:03.907Z",
+      "channel": "IN_APP"
+    },
+    {
+      "kind": "task",
+      "id": "6fc83b27-e663-49f5-8f4d-9fe7c6650eef",
+      "owner": "client-1",
+      "preserve": true,
+      "lifecycle": "Dedicated new synthetic soft-delete/restore fixture; inspect read-back for final state"
+    },
+    {
+      "kind": "calendar-block",
+      "id": "07612797-f8a6-4c60-9f52-939b8c5d2eff",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "task",
+      "id": "efe48c98-17a5-4ad1-94fc-24e7660c8cf3",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "calendar-block",
+      "id": "4fe85922-133f-46cb-ba0f-5421b245cac8",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "weekly-plan",
+      "id": "2026-12-07",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "finance-category",
+      "id": "fc079575-4628-45a2-abc3-61af70ab22d0",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "budget",
+      "id": "da8e8a7d-b2fb-444a-bee2-ae585c4c3b13",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "savings-goal",
+      "id": "d5a01d1b-0ea5-487f-bb76-5cfd3e9dc920",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "capture",
+      "id": "d271bc05-12ff-499f-af8a-16a39d2de3c5",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "focus-session",
+      "id": "8046a9cc-b942-48ee-ac2b-955be5507e98",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "time-entry",
+      "id": "b7098332-d893-44ff-97fe-0b6f90de80b9",
+      "owner": "client-1",
+      "preserve": true,
+      "state": "VOID; historical row retained, no physical purge"
+    },
+    {
+      "kind": "task",
+      "id": "7f8ce548-e37a-4f4b-af06-1ecb4efdaf4b",
+      "owner": "client-2",
+      "preserve": true
+    },
+    {
+      "kind": "notification",
+      "id": "da607f07-f246-456a-9d97-cbb76d32e385",
+      "owner": "client-1",
+      "preserve": true,
+      "reminderId": "f443a7b4-6cb4-4e38-8323-ddf148843321"
+    }
+  ],
+  "requests": [
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "b11ea493-92a4-4703-b928-9657f5c0789b",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:38:46.237Z",
+      "recordedAt": "2026-12-12T07:38:46.997Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3ffdfeef-19b9-4a28-93f0-5325a0fd3538",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:38:47.000Z",
+      "recordedAt": "2026-12-12T07:38:47.034Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a9d4c919-e292-450b-b5e4-f23dd40cd4f8",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:38:47.762Z",
+      "recordedAt": "2026-12-12T07:38:47.792Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e566cfb9-d602-45a3-83de-219425574b2b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:38:48.515Z",
+      "recordedAt": "2026-12-12T07:38:48.558Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "dc1b60aa-6341-4fcc-862d-d277a5ea574f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:38:49.272Z",
+      "recordedAt": "2026-12-12T07:38:49.312Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "78cbed43-9789-41bc-8717-66cad32e620c",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:38:50.028Z",
+      "recordedAt": "2026-12-12T07:38:50.151Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "6838a11c-8514-4efe-bcb0-2213db045f89",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:38:50.781Z",
+      "recordedAt": "2026-12-12T07:38:50.818Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "137f5804-ad91-47f7-bb4a-5cd3c1e562fa",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:38:51.541Z",
+      "recordedAt": "2026-12-12T07:38:51.563Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "9ad0ea1e-faf7-4423-a927-2dac5d6bb429",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:38:52.303Z",
+      "recordedAt": "2026-12-12T07:38:52.324Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e21d57ae-f140-45a1-9efb-f80d50da9e18",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:38:53.070Z",
+      "recordedAt": "2026-12-12T07:38:53.103Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Current notification preferences and real in-app reminder scheduling",
+      "operation": "GET /api/v1/notifications/preferences",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-notifications-repository.ts:138:98",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.preferences (D:/New folder/planner/src/data/api/api-notifications-repository.ts:138:24)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/notifications/preferences",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "68481cc8-4fe2-446f-89c5-687cbe52e46a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:38:53.824Z",
+      "recordedAt": "2026-12-12T07:38:53.906Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Current notification preferences and real in-app reminder scheduling",
+      "operation": "POST /api/v1/reminders",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-reminders-repository.ts:163:39",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/reminders",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "724ce5c6-ac0b-4f2c-85d9-f26e3cc5f227",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:38:54.576Z",
+      "recordedAt": "2026-12-12T07:38:54.694Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "New synthetic Task checklist completion reopen recoverable lifecycle",
+      "operation": "POST /api/v1/tasks",
+      "adapter": [
+        "at Object.create (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:9:86)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/tasks",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "b2c6ee1c-2430-4e60-b99b-83a97b2f5de8",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:38:55.337Z",
+      "recordedAt": "2026-12-12T07:38:55.456Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "New synthetic Task checklist completion reopen recoverable lifecycle",
+      "operation": "POST /api/v1/tasks/{id}/checklist-items",
+      "adapter": [
+        "at Object.createByIdChecklistItems (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:17:125)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/checklist-items",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1b8d57ff-cf0a-4ccd-bc05-433c48a6236e",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:38:56.094Z",
+      "recordedAt": "2026-12-12T07:38:56.175Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "New synthetic Task checklist completion reopen recoverable lifecycle",
+      "operation": "GET /api/v1/tasks/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:10:91)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "9284eb89-dc58-4cfe-b045-d64dea4e63b4",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:38:56.855Z",
+      "recordedAt": "2026-12-12T07:38:56.898Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "New synthetic Task checklist completion reopen recoverable lifecycle",
+      "operation": "PATCH /api/v1/tasks/{id}/checklist-items/{itemId}",
+      "adapter": [
+        "at Object.updateByIdChecklistItemsByItemId (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:18:143)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/checklist-items/db0fec0c-7e8a-4d6d-a2b5-aeceb7afcdff",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a31cd2d8-584d-4c19-8438-82d2def7dc70",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:38:57.609Z",
+      "recordedAt": "2026-12-12T07:38:59.356Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "New synthetic Task checklist completion reopen recoverable lifecycle",
+      "operation": "GET /api/v1/tasks/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:10:91)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "81ca7579-3332-4f3f-83b2-4b1fb4d068d5",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:38:59.376Z",
+      "recordedAt": "2026-12-12T07:39:00.537Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "New synthetic Task checklist completion reopen recoverable lifecycle",
+      "operation": "DELETE /api/v1/tasks/{id}/checklist-items/{itemId}",
+      "adapter": [
+        "at Object.removeByIdChecklistItemsByItemId (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:19:144)"
+      ],
+      "method": "DELETE",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/checklist-items/db0fec0c-7e8a-4d6d-a2b5-aeceb7afcdff",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "225876c4-6314-44ee-bbeb-20f61e534cb6",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:00.544Z",
+      "recordedAt": "2026-12-12T07:39:01.538Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "New synthetic Task checklist completion reopen recoverable lifecycle",
+      "operation": "GET /api/v1/tasks/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:10:91)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "59777f1d-d7bb-4067-88b1-cbcd6b55b95c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:01.540Z",
+      "recordedAt": "2026-12-12T07:39:02.157Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "New synthetic Task checklist completion reopen recoverable lifecycle",
+      "operation": "POST /api/v1/tasks/{id}/complete",
+      "adapter": [
+        "at Object.createByIdComplete (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:13:112)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/complete",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "95431275-d781-4b3d-abf2-6161eaace44a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:02.302Z",
+      "recordedAt": "2026-12-12T07:39:02.454Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "New synthetic Task checklist completion reopen recoverable lifecycle",
+      "operation": "POST /api/v1/tasks/{id}/reopen",
+      "adapter": [
+        "at Object.createByIdReopen (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:14:108)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/reopen",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "00b02286-9b20-435d-908b-2170cdca3694",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:03.065Z",
+      "recordedAt": "2026-12-12T07:39:03.129Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "New synthetic Task checklist completion reopen recoverable lifecycle",
+      "operation": "DELETE /api/v1/tasks/{id}",
+      "adapter": [
+        "at Object.removeById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:12:97)"
+      ],
+      "method": "DELETE",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ca129aad-1ab6-49cd-a558-3130f1c7ce17",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:03.821Z",
+      "recordedAt": "2026-12-12T07:39:03.895Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "New synthetic Task checklist completion reopen recoverable lifecycle",
+      "operation": "GET /api/v1/tasks/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:10:91)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef",
+      "inputClassification": "Read; query values withheld",
+      "status": 404,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7e9641c5-5151-4e77-9df9-cc3a4e692b61",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:04.573Z",
+      "recordedAt": "2026-12-12T07:39:04.614Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "New synthetic Task checklist completion reopen recoverable lifecycle",
+      "operation": "POST /api/v1/tasks/{id}/restore",
+      "adapter": [
+        "at Object.createByIdRestore (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:15:110)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/restore",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "9106351d-905a-40a6-b2da-32820649add6",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:05.337Z",
+      "recordedAt": "2026-12-12T07:39:05.384Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:10:91)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "b2a636da-fe84-4db2-9d45-c43af8810f85",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:06.100Z",
+      "recordedAt": "2026-12-12T07:39:06.155Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/planning/days/{date}",
+      "adapter": [
+        "at load (D:/New folder/planner/src/data/api/api-day-plans.ts:42:43)",
+        "at current (D:/New folder/planner/src/data/api/api-day-plans.ts:54:12)",
+        "at ensure (D:/New folder/planner/src/data/api/api-day-plans.ts:59:21)",
+        "at Object.select (D:/New folder/planner/src/data/api/api-day-plans.ts:100:23)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/planning/days/2026-12-11",
+      "inputClassification": "Read; query values withheld",
+      "status": 404,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a75f7792-68b8-4182-be55-6a2ba9239db2",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:06.852Z",
+      "recordedAt": "2026-12-12T07:39:06.879Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/planning/days/{date}",
+      "adapter": [
+        "at load (D:/New folder/planner/src/data/api/api-day-plans.ts:42:43)",
+        "at ensure (D:/New folder/planner/src/data/api/api-day-plans.ts:60:45)",
+        "at Object.select (D:/New folder/planner/src/data/api/api-day-plans.ts:100:17)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/planning/days/2026-12-11",
+      "inputClassification": "Read; query values withheld",
+      "status": 404,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "b5d87158-9ba2-4d29-8313-feb1e4a54ed7",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:07.616Z",
+      "recordedAt": "2026-12-12T07:39:07.650Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "POST /api/v1/planning/days/{date}",
+      "adapter": [
+        "at ensure (D:/New folder/planner/src/data/api/api-day-plans.ts:63:43)",
+        "at Object.select (D:/New folder/planner/src/data/api/api-day-plans.ts:100:17)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/planning/days/2026-12-11",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "12970f31-28f2-469c-94b1-221ef550943b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:08.380Z",
+      "recordedAt": "2026-12-12T07:39:08.441Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "PUT /api/v1/planning/days/{date}/items/{taskId}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-day-plans.ts:107:20",
+        "at write (D:/New folder/planner/src/data/api/api-day-plans.ts:83:22)"
+      ],
+      "method": "PUT",
+      "path": "/api/v1/planning/days/2026-12-11/items/6fc83b27-e663-49f5-8f4d-9fe7c6650eef",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "cc237f82-c1ac-4014-bee7-aca533c92d72",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:09.144Z",
+      "recordedAt": "2026-12-12T07:39:09.218Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "POST /api/v1/planning/rollover/preview",
+      "adapter": [
+        "at Object.createPlanningRolloverPreview (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:95:129)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/planning/rollover/preview",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f7e1999b-b9ea-4424-abd9-a9d8b4637c22",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:09.908Z",
+      "recordedAt": "2026-12-12T07:39:09.940Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "POST /api/v1/planning/rollover/commit",
+      "adapter": [
+        "at Object.createPlanningRolloverCommit (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:96:127)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/planning/rollover/commit",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3f6e6795-5543-4edf-a951-613835413637",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:10.672Z",
+      "recordedAt": "2026-12-12T07:39:10.967Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/planning/days/{date}",
+      "adapter": [
+        "at load (D:/New folder/planner/src/data/api/api-day-plans.ts:42:43)",
+        "at current (D:/New folder/planner/src/data/api/api-day-plans.ts:54:12)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-day-plans.ts:118:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/planning/days/2026-12-11",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "9d57a7b3-9ffd-458a-a0c6-c5cc63e57cfd",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:11.437Z",
+      "recordedAt": "2026-12-12T07:39:11.480Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/planning/days/{date}",
+      "adapter": [
+        "at load (D:/New folder/planner/src/data/api/api-day-plans.ts:42:43)",
+        "at current (D:/New folder/planner/src/data/api/api-day-plans.ts:54:12)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-day-plans.ts:118:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/planning/days/2026-12-12",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "78d9e42e-098f-461a-94e9-f042972ed44f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:12.202Z",
+      "recordedAt": "2026-12-12T07:39:12.225Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:10:91)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1dad4507-496a-4550-b386-936391c10ad6",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:12.964Z",
+      "recordedAt": "2026-12-12T07:39:12.983Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/planning/days/{date}",
+      "adapter": [
+        "at load (D:/New folder/planner/src/data/api/api-day-plans.ts:42:43)",
+        "at current (D:/New folder/planner/src/data/api/api-day-plans.ts:54:12)",
+        "at Object.move (D:/New folder/planner/src/data/api/api-day-plans.ts:138:28)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/planning/days/2026-12-12",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "198efa49-f795-4dac-9803-893909b5feff",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:13.724Z",
+      "recordedAt": "2026-12-12T07:39:13.749Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/planning/days/{date}",
+      "adapter": [
+        "at load (D:/New folder/planner/src/data/api/api-day-plans.ts:42:43)",
+        "at current (D:/New folder/planner/src/data/api/api-day-plans.ts:54:12)",
+        "at D:/New folder/planner/src/data/api/api-day-plans.ts:162:32",
+        "at write (D:/New folder/planner/src/data/api/api-day-plans.ts:83:22)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/planning/days/2026-12-13",
+      "inputClassification": "Read; query values withheld",
+      "status": 404,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a8afd6be-3a56-4114-96f2-d641a9148285",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:14.486Z",
+      "recordedAt": "2026-12-12T07:39:14.534Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "POST /api/v1/planning/days/{date}/items/{taskId}/move",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-day-plans.ts:163:25",
+        "at write (D:/New folder/planner/src/data/api/api-day-plans.ts:83:16)",
+        "at Object.move (D:/New folder/planner/src/data/api/api-day-plans.ts:158:7)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/planning/days/2026-12-12/items/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/move",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "8e8a97dc-d572-4faa-b589-7e3bed971a6c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:15.250Z",
+      "recordedAt": "2026-12-12T07:39:15.304Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/task-recurrences",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:243:14",
+        "at pages (D:/New folder/planner/src/data/api/api-tasks-repository.ts:382:26)",
+        "at loadRecurrences (D:/New folder/planner/src/data/api/api-tasks-repository.ts:242:23)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-tasks-repository.ts:822:48)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/task-recurrences",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7f1b0ee2-dcc9-45c6-b1b6-96ceca4f3ccd",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:16.006Z",
+      "recordedAt": "2026-12-12T07:39:16.053Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/task-recurrences/{id}/occurrences",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:256:14",
+        "at pages (D:/New folder/planner/src/data/api/api-tasks-repository.ts:382:26)",
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:254:35",
+        "at loadRecurrences (D:/New folder/planner/src/data/api/api-tasks-repository.ts:250:11)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/task-recurrences/787bbfd3-2f70-4630-954b-e0d277aa23a5/occurrences",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "b57525a2-479b-4824-94da-2959aff10b92",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:16.771Z",
+      "recordedAt": "2026-12-12T07:39:16.806Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}",
+      "adapter": [
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:442:31)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-tasks-repository.ts:824:27)",
+        "at Object.schedule (D:/New folder/planner/src/data/api/api-blocks-repository.ts:222:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7ec737be-8b0d-435c-a3a5-751ff760d40b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:17.529Z",
+      "recordedAt": "2026-12-12T07:39:17.547Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/checklist-items",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:450:12",
+        "at pages (D:/New folder/planner/src/data/api/api-tasks-repository.ts:382:26)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:448:7)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-tasks-repository.ts:824:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/checklist-items",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "80d2c5ae-8647-46b0-9523-103881f1ed79",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:18.291Z",
+      "recordedAt": "2026-12-12T07:39:18.321Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/labels",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:454:16",
+        "at pages (D:/New folder/planner/src/data/api/api-tasks-repository.ts:382:26)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:453:7)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-tasks-repository.ts:824:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/labels",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "cbcff038-9847-4e14-926b-6c1c0bf9aa41",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:19.049Z",
+      "recordedAt": "2026-12-12T07:39:19.079Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/attachments",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:458:12",
+        "at pages (D:/New folder/planner/src/data/api/api-tasks-repository.ts:382:26)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:456:7)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-tasks-repository.ts:824:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/attachments",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "29c609b5-81a7-452a-b30b-288e91a26491",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:19.812Z",
+      "recordedAt": "2026-12-12T07:39:19.835Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/productivity",
+      "adapter": [
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:461:14)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-tasks-repository.ts:824:21)",
+        "at Object.schedule (D:/New folder/planner/src/data/api/api-blocks-repository.ts:222:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/productivity",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d08c1d57-7897-4b0e-bbcf-f6dd7b5a98d2",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:20.574Z",
+      "recordedAt": "2026-12-12T07:39:20.601Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/notes",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:464:12",
+        "at pages (D:/New folder/planner/src/data/api/api-tasks-repository.ts:382:26)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:462:7)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-tasks-repository.ts:824:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/notes",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7ff26272-5280-44c9-a393-22d8fe44feed",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:21.336Z",
+      "recordedAt": "2026-12-12T07:39:21.370Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/category",
+      "adapter": [
+        "at loadCategory (D:/New folder/planner/src/data/api/api-tasks-repository.ts:491:30)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:467:7)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-tasks-repository.ts:824:21)",
+        "at Object.schedule (D:/New folder/planner/src/data/api/api-blocks-repository.ts:222:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/category",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "6da1dcfe-51a2-4234-a92a-dcfad13ddc2c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:22.085Z",
+      "recordedAt": "2026-12-12T07:39:22.112Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/history",
+      "adapter": [
+        "at loadActivity (D:/New folder/planner/src/data/api/api-tasks-repository.ts:505:28)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:468:7)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-tasks-repository.ts:824:21)",
+        "at Object.schedule (D:/New folder/planner/src/data/api/api-blocks-repository.ts:222:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/history",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a96d0598-ab50-49b9-a791-cb9395647a72",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:22.850Z",
+      "recordedAt": "2026-12-12T07:39:22.881Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/calendar/time-blocks",
+      "adapter": [
+        "at taskBlocks (D:/New folder/planner/src/data/api/api-blocks-repository.ts:117:37)",
+        "at Object.schedule (D:/New folder/planner/src/data/api/api-blocks-repository.ts:226:31)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/calendar/time-blocks",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "dd6e91a0-fcf0-4d4f-b2a6-bc1b21b1063f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:23.611Z",
+      "recordedAt": "2026-12-12T07:39:23.636Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "POST /api/v1/calendar/time-blocks",
+      "adapter": [
+        "at post (D:/New folder/planner/src/data/api/api-blocks-repository.ts:237:35)",
+        "at Object.schedule (D:/New folder/planner/src/data/api/api-blocks-repository.ts:240:26)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/calendar/time-blocks",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "af40178a-cce1-4058-b088-7e26395d8346",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:24.372Z",
+      "recordedAt": "2026-12-12T07:39:24.425Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "PATCH /api/v1/tasks/{id}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:625:14",
+        "at write (D:/New folder/planner/src/data/api/api-tasks-repository.ts:610:20)",
+        "at patchServer (D:/New folder/planner/src/data/api/api-tasks-repository.ts:624:20)",
+        "at applyPatch (D:/New folder/planner/src/data/api/api-tasks-repository.ts:790:12)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "2640bd31-a667-4207-b73b-77ea44c5bf7b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:25.134Z",
+      "recordedAt": "2026-12-12T07:39:25.180Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "PATCH /api/v1/tasks/{id}/productivity",
+      "adapter": [
+        "at send (D:/New folder/planner/src/data/api/api-tasks-repository.ts:557:14)",
+        "at setDuration (D:/New folder/planner/src/data/api/api-tasks-repository.ts:565:22)",
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:803:66",
+        "at followUps (D:/New folder/planner/src/data/api/api-tasks-repository.ts:581:15)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/productivity",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 409,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "9fb3c67a-db4d-49cc-8d8a-1869688f6784",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:25.896Z",
+      "recordedAt": "2026-12-12T07:39:25.922Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/productivity",
+      "adapter": [
+        "at loadDuration (D:/New folder/planner/src/data/api/api-tasks-repository.ts:362:41)",
+        "at setDuration (D:/New folder/planner/src/data/api/api-tasks-repository.ts:568:34)",
+        "at followUps (D:/New folder/planner/src/data/api/api-tasks-repository.ts:581:9)",
+        "at applyPatch (D:/New folder/planner/src/data/api/api-tasks-repository.ts:794:5)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/productivity",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "520a5fe5-1489-4c14-83af-bf510339158d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:26.659Z",
+      "recordedAt": "2026-12-12T07:39:26.686Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "PATCH /api/v1/tasks/{id}/productivity",
+      "adapter": [
+        "at send (D:/New folder/planner/src/data/api/api-tasks-repository.ts:557:14)",
+        "at setDuration (D:/New folder/planner/src/data/api/api-tasks-repository.ts:568:22)",
+        "at followUps (D:/New folder/planner/src/data/api/api-tasks-repository.ts:581:9)",
+        "at applyPatch (D:/New folder/planner/src/data/api/api-tasks-repository.ts:794:5)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/productivity",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "59c95c75-c1f2-4041-8150-705abd883e17",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:27.419Z",
+      "recordedAt": "2026-12-12T07:39:27.459Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "PATCH /api/v1/calendar/time-blocks/{id}",
+      "adapter": [
+        "at send (D:/New folder/planner/src/data/api/api-blocks-repository.ts:141:18)",
+        "at patchSchedule (D:/New folder/planner/src/data/api/api-blocks-repository.ts:144:22)",
+        "at Object.move (D:/New folder/planner/src/data/api/api-blocks-repository.ts:257:7)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/calendar/time-blocks/07612797-f8a6-4c60-9f52-939b8c5d2eff",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "794f4447-6153-4c75-94d2-595c1b51bbbb",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:28.180Z",
+      "recordedAt": "2026-12-12T07:39:28.244Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "PATCH /api/v1/tasks/{id}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:625:14",
+        "at write (D:/New folder/planner/src/data/api/api-tasks-repository.ts:610:20)",
+        "at patchServer (D:/New folder/planner/src/data/api/api-tasks-repository.ts:624:20)",
+        "at applyPatch (D:/New folder/planner/src/data/api/api-tasks-repository.ts:790:12)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 409,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "8847eaea-bb5c-4251-9235-8f23c09ae5b5",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:28.941Z",
+      "recordedAt": "2026-12-12T07:39:28.987Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}",
+      "adapter": [
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:442:31)",
+        "at write (D:/New folder/planner/src/data/api/api-tasks-repository.ts:613:27)",
+        "at patchServer (D:/New folder/planner/src/data/api/api-tasks-repository.ts:624:20)",
+        "at applyPatch (D:/New folder/planner/src/data/api/api-tasks-repository.ts:790:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "fd3c648d-3966-4c37-ae7e-dfc0aba3563a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:29.703Z",
+      "recordedAt": "2026-12-12T07:39:29.727Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/checklist-items",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:450:12",
+        "at pages (D:/New folder/planner/src/data/api/api-tasks-repository.ts:382:26)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:448:7)",
+        "at write (D:/New folder/planner/src/data/api/api-tasks-repository.ts:613:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/checklist-items",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "36b6220a-3b3a-47b3-8bb2-cc89308c03a4",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:30.463Z",
+      "recordedAt": "2026-12-12T07:39:30.482Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/labels",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:454:16",
+        "at pages (D:/New folder/planner/src/data/api/api-tasks-repository.ts:382:26)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:453:7)",
+        "at write (D:/New folder/planner/src/data/api/api-tasks-repository.ts:613:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/labels",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a4231219-2c40-44ff-ba86-3743eee0ba2f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:31.222Z",
+      "recordedAt": "2026-12-12T07:39:31.250Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/attachments",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:458:12",
+        "at pages (D:/New folder/planner/src/data/api/api-tasks-repository.ts:382:26)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:456:7)",
+        "at write (D:/New folder/planner/src/data/api/api-tasks-repository.ts:613:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/attachments",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "57dd32cd-8acd-4a7b-aa97-0141347f1e85",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:31.980Z",
+      "recordedAt": "2026-12-12T07:39:31.999Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/productivity",
+      "adapter": [
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:461:14)",
+        "at write (D:/New folder/planner/src/data/api/api-tasks-repository.ts:613:21)",
+        "at patchServer (D:/New folder/planner/src/data/api/api-tasks-repository.ts:624:20)",
+        "at applyPatch (D:/New folder/planner/src/data/api/api-tasks-repository.ts:790:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/productivity",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "64f94228-ae78-4763-97e4-5d1620dd6e4c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:32.741Z",
+      "recordedAt": "2026-12-12T07:39:32.770Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/notes",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:464:12",
+        "at pages (D:/New folder/planner/src/data/api/api-tasks-repository.ts:382:26)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:462:7)",
+        "at write (D:/New folder/planner/src/data/api/api-tasks-repository.ts:613:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/notes",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "8786cb4d-c0d2-451c-a01d-0d2c095f3c76",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:33.490Z",
+      "recordedAt": "2026-12-12T07:39:33.520Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/category",
+      "adapter": [
+        "at loadCategory (D:/New folder/planner/src/data/api/api-tasks-repository.ts:491:30)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:467:7)",
+        "at write (D:/New folder/planner/src/data/api/api-tasks-repository.ts:613:21)",
+        "at patchServer (D:/New folder/planner/src/data/api/api-tasks-repository.ts:624:20)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/category",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1579c9c2-5b14-47f8-a620-37798d450ff7",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:34.254Z",
+      "recordedAt": "2026-12-12T07:39:34.285Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/history",
+      "adapter": [
+        "at loadActivity (D:/New folder/planner/src/data/api/api-tasks-repository.ts:505:28)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:468:7)",
+        "at write (D:/New folder/planner/src/data/api/api-tasks-repository.ts:613:21)",
+        "at patchServer (D:/New folder/planner/src/data/api/api-tasks-repository.ts:624:20)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/history",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4a7009bf-8bf0-455b-a59b-eda3f00e833d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:35.017Z",
+      "recordedAt": "2026-12-12T07:39:35.041Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "PATCH /api/v1/tasks/{id}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:625:14",
+        "at write (D:/New folder/planner/src/data/api/api-tasks-repository.ts:615:14)",
+        "at patchServer (D:/New folder/planner/src/data/api/api-tasks-repository.ts:624:20)",
+        "at applyPatch (D:/New folder/planner/src/data/api/api-tasks-repository.ts:790:12)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "704ff29c-3f52-4f41-9562-50fea85d5301",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:35.776Z",
+      "recordedAt": "2026-12-12T07:39:35.799Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "PATCH /api/v1/tasks/{id}/productivity",
+      "adapter": [
+        "at send (D:/New folder/planner/src/data/api/api-tasks-repository.ts:557:14)",
+        "at setDuration (D:/New folder/planner/src/data/api/api-tasks-repository.ts:565:22)",
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:803:66",
+        "at followUps (D:/New folder/planner/src/data/api/api-tasks-repository.ts:581:15)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/tasks/6fc83b27-e663-49f5-8f4d-9fe7c6650eef/productivity",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "13190e72-ef56-4db8-81ad-aa15b0252c7e",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:36.539Z",
+      "recordedAt": "2026-12-12T07:39:36.572Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "POST /api/v1/tasks",
+      "adapter": [
+        "at send (D:/New folder/planner/src/data/api/api-tasks-repository.ts:868:33)",
+        "at Object.create (D:/New folder/planner/src/data/api/api-tasks-repository.ts:871:24)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/tasks",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a79e63d5-0e9f-4ac6-8d2b-4dd1524444a1",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:37.300Z",
+      "recordedAt": "2026-12-12T07:39:37.352Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}",
+      "adapter": [
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:442:31)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-tasks-repository.ts:824:27)",
+        "at Object.schedule (D:/New folder/planner/src/data/api/api-blocks-repository.ts:222:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/efe48c98-17a5-4ad1-94fc-24e7660c8cf3",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ca76d2ce-3b9a-447f-a17b-9eadc3eb710d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:38.059Z",
+      "recordedAt": "2026-12-12T07:39:38.080Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/checklist-items",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:450:12",
+        "at pages (D:/New folder/planner/src/data/api/api-tasks-repository.ts:382:26)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:448:7)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-tasks-repository.ts:824:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/efe48c98-17a5-4ad1-94fc-24e7660c8cf3/checklist-items",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a2f3ebc6-59a6-4f02-97ae-3f075b8b2a53",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:38.820Z",
+      "recordedAt": "2026-12-12T07:39:38.845Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/labels",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:454:16",
+        "at pages (D:/New folder/planner/src/data/api/api-tasks-repository.ts:382:26)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:453:7)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-tasks-repository.ts:824:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/efe48c98-17a5-4ad1-94fc-24e7660c8cf3/labels",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "b4da3777-76a4-4428-bd47-8174431b6bae",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:39.578Z",
+      "recordedAt": "2026-12-12T07:39:39.615Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/attachments",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:458:12",
+        "at pages (D:/New folder/planner/src/data/api/api-tasks-repository.ts:382:26)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:456:7)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-tasks-repository.ts:824:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/efe48c98-17a5-4ad1-94fc-24e7660c8cf3/attachments",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "27b22547-4131-4ca3-95a0-47493ab5b8a4",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:40.338Z",
+      "recordedAt": "2026-12-12T07:39:40.375Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/productivity",
+      "adapter": [
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:461:14)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-tasks-repository.ts:824:21)",
+        "at Object.schedule (D:/New folder/planner/src/data/api/api-blocks-repository.ts:222:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/efe48c98-17a5-4ad1-94fc-24e7660c8cf3/productivity",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a3dac59e-11e6-412d-9c91-af6afb87b8e6",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:41.100Z",
+      "recordedAt": "2026-12-12T07:39:41.147Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/notes",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:464:12",
+        "at pages (D:/New folder/planner/src/data/api/api-tasks-repository.ts:382:26)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:462:7)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-tasks-repository.ts:824:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/notes",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "6ec48862-6688-4c34-b0f5-1ba8e9104904",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:41.858Z",
+      "recordedAt": "2026-12-12T07:39:41.902Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/category",
+      "adapter": [
+        "at loadCategory (D:/New folder/planner/src/data/api/api-tasks-repository.ts:491:30)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:467:7)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-tasks-repository.ts:824:21)",
+        "at Object.schedule (D:/New folder/planner/src/data/api/api-blocks-repository.ts:222:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/efe48c98-17a5-4ad1-94fc-24e7660c8cf3/category",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5dab9973-4319-4fe0-b2d4-7a9d143c48da",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:42.615Z",
+      "recordedAt": "2026-12-12T07:39:42.640Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/history",
+      "adapter": [
+        "at loadActivity (D:/New folder/planner/src/data/api/api-tasks-repository.ts:505:28)",
+        "at loadDetail (D:/New folder/planner/src/data/api/api-tasks-repository.ts:468:7)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-tasks-repository.ts:824:21)",
+        "at Object.schedule (D:/New folder/planner/src/data/api/api-blocks-repository.ts:222:21)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/efe48c98-17a5-4ad1-94fc-24e7660c8cf3/history",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "56448f41-2c55-41ff-a1d7-698f57c05618",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:43.376Z",
+      "recordedAt": "2026-12-12T07:39:43.399Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/calendar/time-blocks",
+      "adapter": [
+        "at taskBlocks (D:/New folder/planner/src/data/api/api-blocks-repository.ts:117:37)",
+        "at Object.schedule (D:/New folder/planner/src/data/api/api-blocks-repository.ts:226:31)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/calendar/time-blocks",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5eac4317-24e0-4a9f-95cf-4d862c68894d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:44.134Z",
+      "recordedAt": "2026-12-12T07:39:44.180Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "POST /api/v1/calendar/time-blocks",
+      "adapter": [
+        "at post (D:/New folder/planner/src/data/api/api-blocks-repository.ts:237:35)",
+        "at Object.schedule (D:/New folder/planner/src/data/api/api-blocks-repository.ts:240:26)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/calendar/time-blocks",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c627f2f3-1aeb-44db-9609-a9f90fdacec9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:44.893Z",
+      "recordedAt": "2026-12-12T07:39:44.957Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "PATCH /api/v1/tasks/{id}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:625:14",
+        "at write (D:/New folder/planner/src/data/api/api-tasks-repository.ts:610:20)",
+        "at patchServer (D:/New folder/planner/src/data/api/api-tasks-repository.ts:624:20)",
+        "at applyPatch (D:/New folder/planner/src/data/api/api-tasks-repository.ts:790:12)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/tasks/efe48c98-17a5-4ad1-94fc-24e7660c8cf3",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ffb0086e-976d-46ab-a349-ba16b5abd5ef",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:45.653Z",
+      "recordedAt": "2026-12-12T07:39:45.712Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "PATCH /api/v1/tasks/{id}/productivity",
+      "adapter": [
+        "at send (D:/New folder/planner/src/data/api/api-tasks-repository.ts:557:14)",
+        "at setDuration (D:/New folder/planner/src/data/api/api-tasks-repository.ts:565:22)",
+        "at D:/New folder/planner/src/data/api/api-tasks-repository.ts:803:66",
+        "at followUps (D:/New folder/planner/src/data/api/api-tasks-repository.ts:581:15)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/tasks/efe48c98-17a5-4ad1-94fc-24e7660c8cf3/productivity",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 409,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c758a004-1c2c-426a-a274-c4b8286c32b7",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:46.415Z",
+      "recordedAt": "2026-12-12T07:39:46.444Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/tasks/{id}/productivity",
+      "adapter": [
+        "at loadDuration (D:/New folder/planner/src/data/api/api-tasks-repository.ts:362:41)",
+        "at setDuration (D:/New folder/planner/src/data/api/api-tasks-repository.ts:568:34)",
+        "at followUps (D:/New folder/planner/src/data/api/api-tasks-repository.ts:581:9)",
+        "at applyPatch (D:/New folder/planner/src/data/api/api-tasks-repository.ts:794:5)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/efe48c98-17a5-4ad1-94fc-24e7660c8cf3/productivity",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "68e971a1-b70e-4b92-a6ab-6352e2efa77f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:47.173Z",
+      "recordedAt": "2026-12-12T07:39:47.199Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "PATCH /api/v1/tasks/{id}/productivity",
+      "adapter": [
+        "at send (D:/New folder/planner/src/data/api/api-tasks-repository.ts:557:14)",
+        "at setDuration (D:/New folder/planner/src/data/api/api-tasks-repository.ts:568:22)",
+        "at followUps (D:/New folder/planner/src/data/api/api-tasks-repository.ts:581:9)",
+        "at applyPatch (D:/New folder/planner/src/data/api/api-tasks-repository.ts:794:5)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/tasks/efe48c98-17a5-4ad1-94fc-24e7660c8cf3/productivity",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c429927c-f11c-4f33-af0a-6da240036344",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:47.931Z",
+      "recordedAt": "2026-12-12T07:39:47.987Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Day Plan selected subset rollover move and real unioned reservations",
+      "operation": "GET /api/v1/me/work/workload",
+      "adapter": [
+        "at Object.getWorkload (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:326:101)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/workload",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "892981a5-92a0-46d5-a380-a00ca3599bfa",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:48.691Z",
+      "recordedAt": "2026-12-12T07:39:48.764Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Actual account-aligned weekly planning initialization and read-back",
+      "operation": "GET /api/v1/planning/working-hours",
+      "adapter": [
+        "at Object.getWorkingHours (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:90:111)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/planning/working-hours",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "578a0b7f-e765-4070-aab1-8828101bee16",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:49.456Z",
+      "recordedAt": "2026-12-12T07:39:49.497Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Actual account-aligned weekly planning initialization and read-back",
+      "operation": "GET /api/v1/planning/weeks/{date}",
+      "adapter": [
+        "at Object.getWeeksByDate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:80:109)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/planning/weeks/2026-12-07",
+      "inputClassification": "Read; query values withheld",
+      "status": 404,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "77010a26-dbd5-428c-98e5-e15410ec0ccc",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:50.215Z",
+      "recordedAt": "2026-12-12T07:39:50.248Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Actual account-aligned weekly planning initialization and read-back",
+      "operation": "POST /api/v1/planning/weeks/{date}",
+      "adapter": [
+        "at Object.createWeeksByDate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:81:113)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/planning/weeks/2026-12-07",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0c453309-3df6-4a58-bd6f-2300c6087773",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:50.972Z",
+      "recordedAt": "2026-12-12T07:39:51.025Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Actual account-aligned weekly planning initialization and read-back",
+      "operation": "GET /api/v1/planning/weeks/{date}",
+      "adapter": [
+        "at Object.getWeeksByDate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:80:109)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/planning/weeks/2026-12-07",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ccb40116-6b7d-4f60-9181-26839e46fb33",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:51.732Z",
+      "recordedAt": "2026-12-12T07:39:51.816Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance scoped account category budget savings and atomic expense",
+      "operation": "GET /api/v1/finance/accounts/{id}",
+      "adapter": [
+        "at Object.getAccountsById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:241:110)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/finance/accounts/754a7f05-1c70-4fae-afd5-a59cdc91f0a8",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "59654804-5f7f-4ef9-a4ca-1f0b32860e20",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:52.491Z",
+      "recordedAt": "2026-12-12T07:39:52.550Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance scoped account category budget savings and atomic expense",
+      "operation": "PATCH /api/v1/finance/accounts/{id}",
+      "adapter": [
+        "at Object.updateAccountsById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:242:115)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/finance/accounts/754a7f05-1c70-4fae-afd5-a59cdc91f0a8",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "223fae76-2b7c-4641-8651-5371ae674703",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:53.248Z",
+      "recordedAt": "2026-12-12T07:39:53.292Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance scoped account category budget savings and atomic expense",
+      "operation": "GET /api/v1/finance/accounts/{id}",
+      "adapter": [
+        "at Object.getAccountsById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:241:110)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/finance/accounts/754a7f05-1c70-4fae-afd5-a59cdc91f0a8",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f4b3cb0e-ee92-4945-993b-48b5f425eade",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:54.008Z",
+      "recordedAt": "2026-12-12T07:39:54.036Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance scoped account category budget savings and atomic expense",
+      "operation": "POST /api/v1/finance/categories",
+      "adapter": [
+        "at Object.createCategories (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:245:109)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/finance/categories",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "06b92d61-1bfc-4b93-a2c1-4b42c86d343f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:54.772Z",
+      "recordedAt": "2026-12-12T07:39:54.816Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance scoped account category budget savings and atomic expense",
+      "operation": "PATCH /api/v1/finance/categories/{id}",
+      "adapter": [
+        "at Object.updateCategoriesById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:247:119)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/finance/categories/fc079575-4628-45a2-abc3-61af70ab22d0",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ca270481-1dc7-431f-aba0-d0fd375f3158",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:55.535Z",
+      "recordedAt": "2026-12-12T07:39:55.587Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance scoped account category budget savings and atomic expense",
+      "operation": "GET /api/v1/finance/categories/{id}",
+      "adapter": [
+        "at Object.getCategoriesById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:246:114)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/finance/categories/fc079575-4628-45a2-abc3-61af70ab22d0",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d1142309-2b24-4460-abe1-2477e13cc324",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:56.300Z",
+      "recordedAt": "2026-12-12T07:39:56.330Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance scoped account category budget savings and atomic expense",
+      "operation": "POST /api/v1/finance/budgets",
+      "adapter": [
+        "at Object.createBudgets (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:250:103)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/finance/budgets",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4c9c9ea6-4d85-4708-8ded-757567175c5e",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:57.065Z",
+      "recordedAt": "2026-12-12T07:39:57.104Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance scoped account category budget savings and atomic expense",
+      "operation": "PATCH /api/v1/finance/budgets/{id}",
+      "adapter": [
+        "at Object.updateBudgetsById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:252:113)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/finance/budgets/da8e8a7d-b2fb-444a-bee2-ae585c4c3b13",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c83fa165-406a-4f99-a2a1-40aea6697ffb",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:57.828Z",
+      "recordedAt": "2026-12-12T07:39:57.873Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance scoped account category budget savings and atomic expense",
+      "operation": "GET /api/v1/finance/budgets/{id}",
+      "adapter": [
+        "at Object.getBudgetsById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:251:108)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/finance/budgets/da8e8a7d-b2fb-444a-bee2-ae585c4c3b13",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "552a0135-b349-4ac3-a7b6-9978d8ad742a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:58.590Z",
+      "recordedAt": "2026-12-12T07:39:58.618Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance scoped account category budget savings and atomic expense",
+      "operation": "POST /api/v1/finance/savings-goals",
+      "adapter": [
+        "at Object.createSavingsGoals (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:260:114)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/finance/savings-goals",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1af6fa32-725e-4019-acce-5d934dfed191",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:39:59.350Z",
+      "recordedAt": "2026-12-12T07:39:59.399Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance scoped account category budget savings and atomic expense",
+      "operation": "PATCH /api/v1/finance/savings-goals/{id}",
+      "adapter": [
+        "at Object.updateSavingsGoalsById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:262:124)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/finance/savings-goals/d5a01d1b-0ea5-487f-bb76-5cfd3e9dc920",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ed791a86-8f8c-425d-a2b3-c898257c2570",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:00.115Z",
+      "recordedAt": "2026-12-12T07:40:00.173Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance scoped account category budget savings and atomic expense",
+      "operation": "GET /api/v1/finance/savings-goals/{id}",
+      "adapter": [
+        "at Object.getSavingsGoalsById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:261:119)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/finance/savings-goals/d5a01d1b-0ea5-487f-bb76-5cfd3e9dc920",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f4a6ac01-0e6a-4ec3-b5b3-fc013f730f32",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:00.880Z",
+      "recordedAt": "2026-12-12T07:40:00.911Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance scoped account category budget savings and atomic expense",
+      "operation": "GET /api/v1/finance/savings-goals/{id}/history",
+      "adapter": [
+        "at Object.getSavingsGoalsByIdHistory (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:264:134)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/finance/savings-goals/d5a01d1b-0ea5-487f-bb76-5cfd3e9dc920/history",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "89f1c7cf-59d4-4c6b-9c84-8295fc36c2a4",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:01.640Z",
+      "recordedAt": "2026-12-12T07:40:01.666Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance scoped account category budget savings and atomic expense",
+      "operation": "POST /api/v1/capture",
+      "adapter": [
+        "at Object.create (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:227:88)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/capture",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1a01a006-3208-415a-b1ce-01f78debbe58",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:02.401Z",
+      "recordedAt": "2026-12-12T07:40:02.451Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance scoped account category budget savings and atomic expense",
+      "operation": "POST /api/v1/finance/transactions/from-capture",
+      "adapter": [
+        "at Object.createTransactionsFromCapture (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:272:137)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/finance/transactions/from-capture",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 400,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f20bd983-fffc-481d-bba5-34323f8656fe",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:03.162Z",
+      "recordedAt": "2026-12-12T07:40:03.200Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Legacy Focus lifecycle and tracked duration protection",
+      "operation": "POST /api/v1/focus/sessions",
+      "adapter": [
+        "at Object.create (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:142:95)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/focus/sessions",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "6f449151-7c42-455d-b791-590f94fa322c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:03.923Z",
+      "recordedAt": "2026-12-12T07:40:03.988Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Legacy Focus lifecycle and tracked duration protection",
+      "operation": "PATCH /api/v1/focus/sessions/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:144:105)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/focus/sessions/8046a9cc-b942-48ee-ac2b-955be5507e98",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "42574587-c96e-458f-8d14-27fa17122ced",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:04.684Z",
+      "recordedAt": "2026-12-12T07:40:04.733Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Legacy Focus lifecycle and tracked duration protection",
+      "operation": "POST /api/v1/focus/sessions/{id}/start",
+      "adapter": [
+        "at Object.createByIdStart (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:146:115)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/focus/sessions/8046a9cc-b942-48ee-ac2b-955be5507e98/start",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "25f5eb80-30e4-478b-9bb3-ba492eb7b824",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:05.438Z",
+      "recordedAt": "2026-12-12T07:40:05.492Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Legacy Focus lifecycle and tracked duration protection",
+      "operation": "POST /api/v1/focus/sessions/{id}/pause",
+      "adapter": [
+        "at Object.createByIdPause (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:147:115)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/focus/sessions/8046a9cc-b942-48ee-ac2b-955be5507e98/pause",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "891d5265-5946-48b4-b2e0-6630021cd3ac",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:06.194Z",
+      "recordedAt": "2026-12-12T07:40:06.243Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Legacy Focus lifecycle and tracked duration protection",
+      "operation": "POST /api/v1/focus/sessions/{id}/resume",
+      "adapter": [
+        "at Object.createByIdResume (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:148:117)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/focus/sessions/8046a9cc-b942-48ee-ac2b-955be5507e98/resume",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c7eda389-f2de-40ca-8b6c-d77454aca7b5",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:06.959Z",
+      "recordedAt": "2026-12-12T07:40:07.012Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Legacy Focus lifecycle and tracked duration protection",
+      "operation": "POST /api/v1/focus/sessions/{id}/finish",
+      "adapter": [
+        "at Object.createByIdFinish (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:149:117)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/focus/sessions/8046a9cc-b942-48ee-ac2b-955be5507e98/finish",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "07b0861c-b55d-49ed-a170-f51945a78a1b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:07.718Z",
+      "recordedAt": "2026-12-12T07:40:07.771Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Legacy Focus lifecycle and tracked duration protection",
+      "operation": "GET /api/v1/focus/sessions/{id}/history",
+      "adapter": [
+        "at Object.getByIdHistory (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:145:115)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/focus/sessions/8046a9cc-b942-48ee-ac2b-955be5507e98/history",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "39be3895-df6a-4339-860c-5eeef096b0a6",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:08.477Z",
+      "recordedAt": "2026-12-12T07:40:08.512Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Legacy Focus lifecycle and tracked duration protection",
+      "operation": "GET /api/v1/time-entries",
+      "adapter": [
+        "at Object.getAll (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:187:92)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/time-entries",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "44d7b006-6ed6-44c5-95e6-8e4a7a692e59",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:09.238Z",
+      "recordedAt": "2026-12-12T07:40:09.277Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Legacy Focus lifecycle and tracked duration protection",
+      "operation": "PATCH /api/v1/time-entries/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:190:103)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/time-entries/819edacc-e4ba-4701-aad5-50082334491e",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 409,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "127e4f7f-e882-429f-9150-3133533ad82a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:10.000Z",
+      "recordedAt": "2026-12-12T07:40:10.031Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Manual time correction history and retained void record",
+      "operation": "POST /api/v1/time-entries",
+      "adapter": [
+        "at Object.create (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:188:93)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/time-entries",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0500695d-9c95-4b1e-883b-981fdeaa54e5",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:10.761Z",
+      "recordedAt": "2026-12-12T07:40:10.800Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Manual time correction history and retained void record",
+      "operation": "GET /api/v1/time-entries/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:189:98)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/time-entries/b7098332-d893-44ff-97fe-0b6f90de80b9",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5bc72113-ae0c-4b23-8c50-4086497059cd",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:11.517Z",
+      "recordedAt": "2026-12-12T07:40:11.547Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Manual time correction history and retained void record",
+      "operation": "PATCH /api/v1/time-entries/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:190:103)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/time-entries/b7098332-d893-44ff-97fe-0b6f90de80b9",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "804b6062-eb1a-4ea4-8ae8-f45f7ba8d8b4",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:12.275Z",
+      "recordedAt": "2026-12-12T07:40:12.317Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Manual time correction history and retained void record",
+      "operation": "GET /api/v1/time-entries/{id}/history",
+      "adapter": [
+        "at Object.getByIdHistory (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:192:113)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/time-entries/b7098332-d893-44ff-97fe-0b6f90de80b9/history",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a3a129bd-98e6-4f7d-bd01-a6129c012fe1",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:13.034Z",
+      "recordedAt": "2026-12-12T07:40:13.064Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Manual time correction history and retained void record",
+      "operation": "DELETE /api/v1/time-entries/{id}",
+      "adapter": [
+        "at Object.removeById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:191:104)"
+      ],
+      "method": "DELETE",
+      "path": "/api/v1/time-entries/b7098332-d893-44ff-97fe-0b6f90de80b9",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3436e67b-f0a8-48ec-9020-f5266d756397",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:13.794Z",
+      "recordedAt": "2026-12-12T07:40:13.847Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Reversible Communications preference",
+      "operation": "GET /api/v1/communications/preferences",
+      "adapter": [
+        "at Object.getPreferences (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:360:114)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/communications/preferences",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "b2a36868-8c49-4aa4-ab19-b89f734dcb07",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:14.552Z",
+      "recordedAt": "2026-12-12T07:40:14.600Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Reversible Communications preference",
+      "operation": "PATCH /api/v1/communications/preferences",
+      "adapter": [
+        "at Object.updatePreferences (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:361:119)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/communications/preferences",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "99d29b07-ac8e-43de-9e08-7e37647ab161",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:15.309Z",
+      "recordedAt": "2026-12-12T07:40:15.375Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Reversible Communications preference",
+      "operation": "GET /api/v1/communications/preferences",
+      "adapter": [
+        "at Object.getPreferences (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:360:114)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/communications/preferences",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ae667d41-2eae-48c3-b421-1a8a7bdb67aa",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:16.064Z",
+      "recordedAt": "2026-12-12T07:40:16.095Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Reversible Communications preference",
+      "operation": "PATCH /api/v1/communications/preferences",
+      "adapter": [
+        "at Object.updatePreferences (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:361:119)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/communications/preferences",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d8cde6af-3e35-4841-afa8-4c23cb6ecb1a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:16.827Z",
+      "recordedAt": "2026-12-12T07:40:16.897Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Profile and account timezone persistence then restore",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "2d1b8685-4d72-4de3-8dd0-171675e7e655",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:17.583Z",
+      "recordedAt": "2026-12-12T07:40:17.611Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Profile and account timezone persistence then restore",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "acbb3b06-ef93-4a27-a143-e5dcb0d78c49",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:18.335Z",
+      "recordedAt": "2026-12-12T07:40:18.361Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Profile and account timezone persistence then restore",
+      "operation": "PATCH /api/v1/me",
+      "adapter": [
+        "at updateMe (D:/New folder/planner/src/features/auth/auth-api.ts:84:33)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/me",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "98475370-b685-44bc-9b04-3109475ba491",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:19.099Z",
+      "recordedAt": "2026-12-12T07:40:19.179Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Profile and account timezone persistence then restore",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a9289738-b0e5-4dff-be57-a78e62028b94",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:19.863Z",
+      "recordedAt": "2026-12-12T07:40:19.893Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Profile and account timezone persistence then restore",
+      "operation": "PATCH /api/v1/me/settings",
+      "adapter": [
+        "at updateSettings (D:/New folder/planner/src/features/auth/auth-api.ts:98:45)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0041e5e8-5182-4ef9-8d30-577691839036",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:20.618Z",
+      "recordedAt": "2026-12-12T07:40:20.666Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Profile and account timezone persistence then restore",
+      "operation": "PATCH /api/v1/me",
+      "adapter": [
+        "at updateMe (D:/New folder/planner/src/features/auth/auth-api.ts:84:33)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/me",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "471d2917-09a4-4897-9eb8-a3fcaae062fb",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:21.375Z",
+      "recordedAt": "2026-12-12T07:40:21.435Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Profile and account timezone persistence then restore",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "979def5f-3c1a-4914-b149-a8ba066680e2",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:22.138Z",
+      "recordedAt": "2026-12-12T07:40:22.156Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Profile and account timezone persistence then restore",
+      "operation": "PATCH /api/v1/me/settings",
+      "adapter": [
+        "at updateSettings (D:/New folder/planner/src/features/auth/auth-api.ts:98:45)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a4514975-7c95-40f7-8040-d1e35c0014d3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:22.893Z",
+      "recordedAt": "2026-12-12T07:40:22.924Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Company owner has no access to another Personal owner",
+      "operation": "POST /api/v1/tasks",
+      "adapter": [
+        "at Object.create (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:9:86)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/tasks",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "830d3c3c-45f5-4aad-b35c-0490be695a20",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:23.653Z",
+      "recordedAt": "2026-12-12T07:40:23.709Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Company owner has no access to another Personal owner",
+      "operation": "GET /api/v1/tasks/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:10:91)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/7f8ce548-e37a-4f4b-af06-1ecb4efdaf4b",
+      "inputClassification": "Read; query values withheld",
+      "status": 404,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ace4a1ea-5adf-477d-a32d-59944f3507da",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:24.407Z",
+      "recordedAt": "2026-12-12T07:40:24.440Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Browser Focus terminal state and history through fresh production adapters",
+      "operation": "GET /api/v1/focus/sessions/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:143:100)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/focus/sessions/bf343691-741a-4219-b33e-cf3580329cb1",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "2725f237-605e-4145-80b3-587b246ab302",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:25.169Z",
+      "recordedAt": "2026-12-12T07:40:25.208Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Browser Focus terminal state and history through fresh production adapters",
+      "operation": "GET /api/v1/focus/sessions/{id}/history",
+      "adapter": [
+        "at Object.getByIdHistory (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:145:115)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/focus/sessions/bf343691-741a-4219-b33e-cf3580329cb1/history",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "cd1370c3-870b-4ba1-8d9b-7e5c531cfba3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:25.933Z",
+      "recordedAt": "2026-12-12T07:40:25.985Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Personal Goal progress stays independent of external Goals",
+      "operation": "GET /api/v1/goals/{id}/progress",
+      "adapter": [
+        "at Object.getByIdProgress (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:180:108)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/goals/b33b7e09-2695-4a8a-bab4-93bf85cd79b3/progress",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "8a6459fe-0e36-4b24-ba84-a9c064798838",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:26.685Z",
+      "recordedAt": "2026-12-12T07:40:26.726Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Social timed activity does not reserve Task workload",
+      "operation": "GET /api/v1/me/work/workload",
+      "adapter": [
+        "at Object.getWorkload (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:326:101)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/workload",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "fd4331e4-2778-493b-95b9-3a9757dd53f1",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:27.441Z",
+      "recordedAt": "2026-12-12T07:40:27.489Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Real scheduled in-app delivery read state and independent count",
+      "operation": "GET /api/v1/reminders/{id}/deliveries",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-reminders-repository.ts:193:39",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.deliveries (D:/New folder/planner/src/data/api/api-reminders-repository.ts:192:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/reminders/f443a7b4-6cb4-4e38-8323-ddf148843321/deliveries",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a4c4a49a-a0f7-43f2-9d62-d08ec257d71c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:28.199Z",
+      "recordedAt": "2026-12-12T07:40:28.242Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Real scheduled in-app delivery read state and independent count",
+      "operation": "GET /api/v1/notifications",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-notifications-repository.ts:97:18",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.list (D:/New folder/planner/src/data/api/api-notifications-repository.ts:95:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0ba701d7-910b-4101-99b7-fcb692547843",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:28.958Z",
+      "recordedAt": "2026-12-12T07:40:29.005Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Real scheduled in-app delivery read state and independent count",
+      "operation": "GET /api/v1/reminders",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-notifications-repository.ts:75:54",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at reminderTasks (D:/New folder/planner/src/data/api/api-notifications-repository.ts:75:14)",
+        "at D:/New folder/planner/src/data/api/api-notifications-repository.ts:98:11"
+      ],
+      "method": "GET",
+      "path": "/api/v1/reminders",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ee4618cc-3224-4dc5-a1fd-749b38ca0a5e",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:29.716Z",
+      "recordedAt": "2026-12-12T07:40:29.756Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Real scheduled in-app delivery read state and independent count",
+      "operation": "GET /api/v1/notifications/{id}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-notifications-repository.ts:105:39",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-notifications-repository.ts:104:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/notifications/da607f07-f246-456a-9d97-cbb76d32e385",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "9665aece-4e2a-43f0-b5ed-126ffffd3229",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:30.477Z",
+      "recordedAt": "2026-12-12T07:40:30.531Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Real scheduled in-app delivery read state and independent count",
+      "operation": "GET /api/v1/reminders/{id}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-notifications-repository.ts:106:40",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/reminders/f443a7b4-6cb4-4e38-8323-ddf148843321",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5afd234b-53e8-4e0c-af7e-80d70c0e8957",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:31.228Z",
+      "recordedAt": "2026-12-12T07:40:31.262Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Real scheduled in-app delivery read state and independent count",
+      "operation": "GET /api/v1/notifications/unread-count",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-notifications-repository.ts:113:63",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.unreadCount (D:/New folder/planner/src/data/api/api-notifications-repository.ts:111:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/notifications/unread-count",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c708bb91-8e28-4f18-ae67-3c35fbcdcb60",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:31.991Z",
+      "recordedAt": "2026-12-12T07:40:32.023Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Real scheduled in-app delivery read state and independent count",
+      "operation": "PATCH /api/v1/notifications/{id}/read",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-notifications-repository.ts:120:25",
+        "at client.request.path.id (D:/New folder/planner/src/data/api/api-notifications-repository.ts:84:13)",
+        "at retryOnConflict (D:/New folder/planner/src/data/api/api-shared.ts:33:18)",
+        "at write (D:/New folder/planner/src/data/api/api-notifications-repository.ts:83:12)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/notifications/da607f07-f246-456a-9d97-cbb76d32e385/read",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "57e34e7f-a32b-4fef-8761-041e9b50f7d8",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:32.744Z",
+      "recordedAt": "2026-12-12T07:40:32.790Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Real scheduled in-app delivery read state and independent count",
+      "operation": "GET /api/v1/notifications/unread-count",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-notifications-repository.ts:113:63",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.unreadCount (D:/New folder/planner/src/data/api/api-notifications-repository.ts:111:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/notifications/unread-count",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "455739aa-bf45-46c1-a026-19723beebbf3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:33.507Z",
+      "recordedAt": "2026-12-12T07:40:33.541Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Real scheduled in-app delivery read state and independent count",
+      "operation": "PATCH /api/v1/notifications/{id}/read",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-notifications-repository.ts:120:25",
+        "at client.request.path.id (D:/New folder/planner/src/data/api/api-notifications-repository.ts:84:13)",
+        "at retryOnConflict (D:/New folder/planner/src/data/api/api-shared.ts:33:18)",
+        "at write (D:/New folder/planner/src/data/api/api-notifications-repository.ts:83:12)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/notifications/da607f07-f246-456a-9d97-cbb76d32e385/read",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "65eec16c-903e-4aea-9de4-05fcd3f8fac1",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:34.269Z",
+      "recordedAt": "2026-12-12T07:40:34.324Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Real scheduled in-app delivery read state and independent count",
+      "operation": "GET /api/v1/notifications/unread-count",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-notifications-repository.ts:113:63",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.unreadCount (D:/New folder/planner/src/data/api/api-notifications-repository.ts:111:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/notifications/unread-count",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0fff9a59-b563-4fa7-aab6-2dadeba59851",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:35.024Z",
+      "recordedAt": "2026-12-12T07:40:35.076Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Real scheduled in-app delivery read state and independent count",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "570ff05f-0a9c-48e9-859b-27141adc50af",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:35.780Z",
+      "recordedAt": "2026-12-12T07:40:35.822Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Real scheduled in-app delivery read state and independent count",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "57ac0097-f62c-4312-b796-de622ed2e9ef",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:36.538Z",
+      "recordedAt": "2026-12-12T07:40:36.559Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Real scheduled in-app delivery read state and independent count",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "50d29d02-6961-4902-9302-802da103b933",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:37.300Z",
+      "recordedAt": "2026-12-12T07:40:37.334Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Real scheduled in-app delivery read state and independent count",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d5176754-0f38-4c87-a5d0-34f87edec94c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-12T07:40:38.061Z",
+      "recordedAt": "2026-12-12T07:40:38.081Z"
+    }
+  ]
+}

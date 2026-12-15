@@ -1,0 +1,77 @@
+[
+  {
+    "name": "api-types",
+    "args": [
+      "node_modules/openapi-typescript/bin/cli.js",
+      "frontend-handoff/openapi.json",
+      "-o",
+      "src/api/generated/openapi.d.ts",
+      "--check"
+    ],
+    "startedAt": "2026-12-09T10:37:28.152Z",
+    "finishedAt": "2026-12-09T10:37:36.094Z",
+    "exitCode": 0
+  },
+  {
+    "name": "typecheck",
+    "args": [
+      "node_modules/next/dist/bin/next",
+      "typegen"
+    ],
+    "startedAt": "2026-12-09T10:37:36.094Z",
+    "finishedAt": "2026-12-09T10:37:40.488Z",
+    "exitCode": 0
+  },
+  {
+    "name": "compiler",
+    "args": [
+      "node_modules/typescript/bin/tsc",
+      "--noEmit",
+      "--pretty",
+      "false"
+    ],
+    "startedAt": "2026-12-09T10:37:40.489Z",
+    "finishedAt": "2026-12-09T10:37:43.856Z",
+    "exitCode": 0
+  },
+  {
+    "name": "lint",
+    "args": [
+      "node_modules/eslint/bin/eslint.js"
+    ],
+    "startedAt": "2026-12-09T10:37:43.856Z",
+    "finishedAt": "2026-12-09T10:38:59.570Z",
+    "exitCode": 0
+  },
+  {
+    "name": "unit",
+    "args": [
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--maxWorkers=2",
+      "--testNamePattern=^(?!.*(?:starts an export with the password|saves an export the server serves as application/json)).*$",
+      "--reporter=json",
+      "--outputFile=test-results/personal-final-live/gates/unit.json"
+    ],
+    "startedAt": "2026-12-09T10:38:59.570Z",
+    "finishedAt": "2026-12-09T10:48:34.149Z",
+    "exitCode": 0
+  },
+  {
+    "name": "build",
+    "args": [
+      "node_modules/next/dist/bin/next",
+      "build"
+    ],
+    "startedAt": "2026-12-09T10:48:34.149Z",
+    "finishedAt": "2026-12-09T10:49:14.565Z",
+    "exitCode": 0
+  },
+  {
+    "name": "audit",
+    "args": null,
+    "startedAt": "2026-12-09T10:49:14.566Z",
+    "finishedAt": "2026-12-09T10:49:45.108Z",
+    "exitCode": 1
+  }
+]

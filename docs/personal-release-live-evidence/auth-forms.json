@@ -1,0 +1,28 @@
+[
+  {
+    "path": "/sign-up",
+    "status": 200,
+    "forms": [
+      {
+        "method": "GET (attribute absent)"
+      }
+    ],
+    "credentialSubmission": false
+  },
+  {
+    "path": "/forgot-password",
+    "status": 200,
+    "forms": [
+      {
+        "method": "GET (attribute absent)"
+      }
+    ],
+    "credentialSubmission": false
+  },
+  {
+    "path": "/reset-password",
+    "status": 200,
+    "forms": [],
+    "credentialSubmission": false
+  }
+]

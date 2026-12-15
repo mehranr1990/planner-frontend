@@ -1,0 +1,201 @@
+{
+  "startedAt": "2026-12-12T08:37:22.672Z",
+  "requests": [
+    {
+      "startedAt": "2026-12-12T08:37:22.694Z",
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "status": 200,
+      "requestId": "bc0a86c1-e3a9-44e9-8134-151b2d80c5a8",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:37:23.454Z",
+      "method": "GET",
+      "path": "/api/v1/me",
+      "status": 200,
+      "requestId": "e3f594b8-a355-4590-b347-cadefb244159",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:37:24.210Z",
+      "method": "GET",
+      "path": "/api/v1/support/queues",
+      "status": 200,
+      "requestId": "78299b76-ee80-4be9-9ed0-ff9d558b678b",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:37:24.968Z",
+      "method": "POST",
+      "path": "/api/v1/support/tickets",
+      "status": 200,
+      "requestId": "eb42f8b5-1c52-4222-b57b-e1d18c2ca029",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:37:25.727Z",
+      "method": "POST",
+      "path": "/api/v1/support/tickets/b93ad5da-6d3f-4975-9d7a-77c337413bd4/evidence",
+      "status": 200,
+      "requestId": "d4d92177-b122-430d-8867-e1a9a3f382c5",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:37:26.496Z",
+      "method": "POST",
+      "path": "/api/v1/support/tickets/b93ad5da-6d3f-4975-9d7a-77c337413bd4/evidence",
+      "status": 200,
+      "requestId": "5122e6bb-e271-48e7-9c8d-f7a9af9837dc",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:37:27.308Z",
+      "method": "POST",
+      "path": "/api/v1/support/tickets/b93ad5da-6d3f-4975-9d7a-77c337413bd4/evidence",
+      "status": 409,
+      "requestId": "89a07c73-cbcc-42e3-b2a1-0303aa02696e",
+      "schemaValid": null,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:37:28.070Z",
+      "method": "GET",
+      "path": "/api/v1/support/tickets/b93ad5da-6d3f-4975-9d7a-77c337413bd4",
+      "status": 200,
+      "requestId": "af7349e8-7773-45c3-8bab-f934d89ec972",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:37:28.908Z",
+      "method": "GET",
+      "path": "/api/v1/support/tickets/b93ad5da-6d3f-4975-9d7a-77c337413bd4/evidence",
+      "status": 200,
+      "requestId": "00f7116a-9b2a-4ad0-8c14-921015f678f7",
+      "schemaValid": null,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/octet-stream",
+        "attachment": true,
+        "nosniff": true,
+        "cspPresent": true
+      }
+    },
+    {
+      "startedAt": "2026-12-12T08:37:29.776Z",
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "status": 200,
+      "requestId": "ded55d08-acef-47cf-a096-fcbc798d995d",
+      "schemaValid": true,
+      "headers": {
+        "cacheControl": "no-store",
+        "contentType": "application/json; charset=utf-8",
+        "attachment": false,
+        "nosniff": true,
+        "cspPresent": false
+      }
+    }
+  ],
+  "fixtures": [
+    {
+      "kind": "support-ticket",
+      "id": "b93ad5da-6d3f-4975-9d7a-77c337413bd4",
+      "preserve": "true"
+    },
+    {
+      "kind": "support-evidence",
+      "id": "ee79a5b4-bcf3-4563-a490-8bd5c9c7a4ee",
+      "ticketId": "b93ad5da-6d3f-4975-9d7a-77c337413bd4",
+      "preserve": "true"
+    }
+  ],
+  "checks": [
+    {
+      "kind": "support",
+      "ticketId": "b93ad5da-6d3f-4975-9d7a-77c337413bd4",
+      "evidenceId": "ee79a5b4-bcf3-4563-a490-8bd5c9c7a4ee",
+      "status": "AVAILABLE",
+      "downloadEligible": true,
+      "size": 50,
+      "sha256": "4aa59b050cd9fb7ce60e91cbc355c35ee26eb3896641e830eb3d3b887641d34c",
+      "exactDownload": true,
+      "sameKeyReplaySameId": true,
+      "changedBodySameKeyConflict": true,
+      "oneAttachedEvidence": true,
+      "publicStorageMetadataExposed": false
+    },
+    {
+      "kind": "session",
+      "temporarySessionSignedOut": true
+    }
+  ],
+  "steps": [
+    {
+      "name": "New Support ticket evidence upload replay and exact download",
+      "result": "PASS"
+    }
+  ],
+  "limitations": [
+    "Ordinary owner authorized a fresh adapter session after existing browser control was unavailable. No rendered Voice UI acceptance.",
+    "Second ordinary session not supplied; foreign-owner denials not newly exercised.",
+    "Scanner CLEAN probes are owner-supplied Backend evidence. Actual provider, image provenance, migrations and physical deletion require restricted operator read-back.",
+    "No explicit file DELETE, cleanup retry, worker consume/restart, configuration change or historical fixture mutation."
+  ],
+  "finishedAt": "2026-12-12T08:37:29.842Z"
+}

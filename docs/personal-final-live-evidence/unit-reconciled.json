@@ -1,0 +1,15 @@
+{
+  "passed": 2793,
+  "failed": 0,
+  "skipped": 33,
+  "files": 369,
+  "wholeFileFollowup": [
+    "D:/New folder/planner/src/messages/messages.test.ts",
+    "D:/New folder/planner/src/data/api/api-finance-repository.test.ts",
+    "D:/New folder/planner/src/features/finance/finance-management.test.tsx",
+    "D:/New folder/planner/src/features/finance/finance-screen.test.tsx",
+    "D:/New folder/planner/src/data/api/api-insights-repository.test.ts",
+    "D:/New folder/planner/src/features/insights/insights-screen.test.tsx"
+  ],
+  "method": "Full checkpoint with latest whole-file Finance/Insights/ledger-date/message/transport follow-ups replacing overlaps"
+}

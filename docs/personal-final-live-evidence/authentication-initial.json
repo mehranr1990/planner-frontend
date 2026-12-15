@@ -1,0 +1,49 @@
+{
+  "observedAt": "2026-12-09T10:04:34.791Z",
+  "identities": [
+    {
+      "identity": "client-1",
+      "authenticated": false,
+      "error": {
+        "name": "ApiHttpError",
+        "code": "UNAUTHORIZED",
+        "status": 401,
+        "requestId": "4062510c-ea4e-4f47-b2bb-868f10657333"
+      }
+    },
+    {
+      "identity": "client-2",
+      "authenticated": false,
+      "error": {
+        "name": "ApiHttpError",
+        "code": "VALIDATION_ERROR",
+        "status": 400,
+        "requestId": "a89f5835-ad14-41fe-bdf6-537d04ae320f"
+      }
+    }
+  ],
+  "requests": [
+    {
+      "identity": "client-1",
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "status": 401,
+      "requestId": "4062510c-ea4e-4f47-b2bb-868f10657333",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "recordedAt": "2026-12-09T10:04:34.747Z"
+    },
+    {
+      "identity": "client-2",
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "status": 400,
+      "requestId": "a89f5835-ad14-41fe-bdf6-537d04ae320f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "recordedAt": "2026-12-09T10:04:34.791Z"
+    }
+  ]
+}

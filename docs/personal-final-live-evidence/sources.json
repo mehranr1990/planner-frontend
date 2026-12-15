@@ -1,0 +1,2222 @@
+{
+  "observedAt": "2026-12-09T10:32:53.332Z",
+  "identities": [
+    {
+      "identity": "client-1",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "d344c479-cb42-423b-83aa-fe1c88b95169",
+      "spaceId": "04711584-bed0-4c19-95fd-a2bb701d84f3",
+      "sessionId": "ca6aefa5-4fe2-43cb-be2f-ac51039b9f74",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-2",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "70c7182a-9234-487f-9f62-de065e7317df",
+      "spaceId": "27a4d2b9-bbe6-4730-aec5-86952691c582",
+      "sessionId": "95f09202-f1d1-43d0-b992-41974bb22bc5",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-1",
+      "loggedOut": true
+    },
+    {
+      "identity": "client-2",
+      "loggedOut": true
+    }
+  ],
+  "steps": [
+    {
+      "name": "C09 ordinary Project fixture accepted assignment and canonical projection",
+      "result": "FAILED",
+      "first": 11,
+      "last": 23,
+      "error": {
+        "name": "AssertionError"
+      }
+    },
+    {
+      "name": "C10 ordinary independent Team Task and Goal fixtures",
+      "result": "PASS",
+      "first": 24,
+      "last": 59,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "result": "PASS",
+      "first": 60,
+      "last": 76,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C12 ordinary private Social group explicit Goal opt-in and workload boundary",
+      "result": "PASS",
+      "first": 77,
+      "last": 83,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    }
+  ],
+  "facts": [
+    {
+      "fixtureRecorded": "project",
+      "id": "15488c8d-ebd2-407e-ab42-1619013d4313"
+    },
+    {
+      "fixtureRecorded": "team",
+      "id": "5f8020a6-6f15-4112-b491-5fa446dd7382"
+    },
+    {
+      "fixtureRecorded": "team-goal",
+      "id": "4503f63a-08a7-478d-b351-ddcb98685ef5"
+    },
+    {
+      "fixtureRecorded": "team-task",
+      "id": "e17d5815-63b4-4a88-87be-97ae97d610fc"
+    },
+    {
+      "check": "C10 positive Team",
+      "teamId": "5f8020a6-6f15-4112-b491-5fa446dd7382",
+      "goalId": "4503f63a-08a7-478d-b351-ddcb98685ef5",
+      "taskId": "e17d5815-63b4-4a88-87be-97ae97d610fc",
+      "independentTeam": true,
+      "companyOwnedTeam": "Not exercised; no supported ordinary Client custody producer in the inspected repository"
+    },
+    {
+      "fixtureRecorded": "company",
+      "id": "b581f5d2-3a42-43ff-8c62-0da7eba660fc"
+    },
+    {
+      "fixtureRecorded": "company-goal",
+      "id": "60bcf3b8-aabe-49aa-8def-022aa00a8d33"
+    },
+    {
+      "check": "C11 positive Company",
+      "companyId": "b581f5d2-3a42-43ff-8c62-0da7eba660fc",
+      "goalId": "60bcf3b8-aabe-49aa-8def-022aa00a8d33",
+      "sourceIdentity": true,
+      "nonmemberExcluded": true,
+      "personalResourcesCopied": false
+    },
+    {
+      "fixtureRecorded": "social-group",
+      "id": "b505922b-b1e7-4ed7-9769-9e972dac5a36"
+    },
+    {
+      "fixtureRecorded": "social-goal",
+      "id": "7319c966-2f60-4b6d-95b8-359b9a628dba"
+    },
+    {
+      "check": "C12 positive Social",
+      "groupId": "b505922b-b1e7-4ed7-9769-9e972dac5a36",
+      "goalId": "7319c966-2f60-4b6d-95b8-359b9a628dba",
+      "explicitOptIn": true,
+      "privateNonmemberExcluded": true,
+      "noSocialTaskInflation": true
+    }
+  ],
+  "fixtures": [
+    {
+      "kind": "project",
+      "id": "15488c8d-ebd2-407e-ab42-1619013d4313",
+      "owner": "client-1",
+      "preserve": true,
+      "purpose": "Personal aggregation only; standalone phase not started"
+    },
+    {
+      "kind": "team",
+      "id": "5f8020a6-6f15-4112-b491-5fa446dd7382",
+      "owner": "client-1",
+      "preserve": true,
+      "purpose": "Personal aggregation only; standalone phase not started"
+    },
+    {
+      "kind": "team-goal",
+      "id": "4503f63a-08a7-478d-b351-ddcb98685ef5",
+      "owner": "client-1",
+      "preserve": true,
+      "purpose": "Personal aggregation only; standalone phase not started",
+      "teamId": "5f8020a6-6f15-4112-b491-5fa446dd7382"
+    },
+    {
+      "kind": "team-task",
+      "id": "e17d5815-63b4-4a88-87be-97ae97d610fc",
+      "owner": "client-1",
+      "preserve": true,
+      "purpose": "Personal aggregation only; standalone phase not started",
+      "teamId": "5f8020a6-6f15-4112-b491-5fa446dd7382"
+    },
+    {
+      "kind": "company",
+      "id": "b581f5d2-3a42-43ff-8c62-0da7eba660fc",
+      "owner": "client-1",
+      "preserve": true,
+      "purpose": "Personal aggregation only; standalone phase not started"
+    },
+    {
+      "kind": "company-goal",
+      "id": "60bcf3b8-aabe-49aa-8def-022aa00a8d33",
+      "owner": "client-1",
+      "preserve": true,
+      "purpose": "Personal aggregation only; standalone phase not started",
+      "companyId": "b581f5d2-3a42-43ff-8c62-0da7eba660fc"
+    },
+    {
+      "kind": "social-group",
+      "id": "b505922b-b1e7-4ed7-9769-9e972dac5a36",
+      "owner": "client-1",
+      "preserve": true,
+      "purpose": "Personal aggregation only; standalone phase not started"
+    },
+    {
+      "kind": "social-goal",
+      "id": "7319c966-2f60-4b6d-95b8-359b9a628dba",
+      "owner": "client-1",
+      "preserve": true,
+      "purpose": "Personal aggregation only; standalone phase not started",
+      "groupId": "b505922b-b1e7-4ed7-9769-9e972dac5a36"
+    }
+  ],
+  "requests": [
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5fc42dba-2273-4317-97c6-361a7efd8c6a",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:47.438Z",
+      "recordedAt": "2026-12-09T10:31:47.619Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "30354fdc-fadc-4ec5-962a-bbb5c282e336",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:48.189Z",
+      "recordedAt": "2026-12-09T10:31:48.237Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ceca88be-da16-4ce0-adfc-29b81cfef9ff",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:48.941Z",
+      "recordedAt": "2026-12-09T10:31:48.984Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "44cf34b0-6ce6-4fe2-bbe5-2e941ecb5b87",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:49.693Z",
+      "recordedAt": "2026-12-09T10:31:49.739Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e4e8e7cd-bb6a-496a-b172-fa6cfb1e3973",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:50.454Z",
+      "recordedAt": "2026-12-09T10:31:50.493Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "58415c68-5702-4b9d-97a0-8ee46ee47a06",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:51.204Z",
+      "recordedAt": "2026-12-09T10:31:51.318Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "6484db5a-1d51-4d6b-b55a-aac37386af16",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:51.956Z",
+      "recordedAt": "2026-12-09T10:31:51.991Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7b181e36-a50c-4dbf-9d30-9504fd7901c3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:52.708Z",
+      "recordedAt": "2026-12-09T10:31:52.743Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "fff7d802-e007-44b1-9c66-ea206f80dd2b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:53.463Z",
+      "recordedAt": "2026-12-09T10:31:53.509Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f73b1367-df76-4254-b597-1228b62811d3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:54.219Z",
+      "recordedAt": "2026-12-09T10:31:54.262Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "8b5f5538-995b-4637-8990-5d901ea4a166",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:54.970Z",
+      "recordedAt": "2026-12-09T10:31:55.003Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 ordinary Project fixture accepted assignment and canonical projection",
+      "operation": "GET /api/v1/retention-policies",
+      "adapter": [
+        "at catalogVersion (D:/New folder/planner/src/data/api/api-retention.ts:48:57)",
+        "at D:/New folder/planner/src/data/api/api-project-create-repository.ts:49:46",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.create (D:/New folder/planner/src/data/api/api-project-create-repository.ts:41:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/retention-policies",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "9ad19593-ceb6-4f11-8426-ce0c1906d297",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:55.726Z",
+      "recordedAt": "2026-12-09T10:31:55.774Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 ordinary Project fixture accepted assignment and canonical projection",
+      "operation": "POST /api/v1/projects",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-create-repository.ts:52:21",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/projects",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ae1df1d8-7d17-4f4a-ad9e-48743c7b6ad3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:56.476Z",
+      "recordedAt": "2026-12-09T10:31:56.699Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 ordinary Project fixture accepted assignment and canonical projection",
+      "operation": "GET /api/v1/projects/{id}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-directory-repository.ts:254:68",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.access (D:/New folder/planner/src/data/api/api-project-directory-repository.ts:252:7)",
+        "at D:/New folder/planner/src/data/api/api-project-create-repository.ts:74:42"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "522dec24-e6d4-40b4-a983-98ee1a71b71c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:57.237Z",
+      "recordedAt": "2026-12-09T10:31:57.309Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 ordinary Project fixture accepted assignment and canonical projection",
+      "operation": "GET /api/v1/me/work/assignments",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-directory-repository.ts:142:74",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at myOpenAssignments (D:/New folder/planner/src/data/api/api-project-directory-repository.ts:142:21)",
+        "at D:/New folder/planner/src/data/api/api-project-directory-repository.ts:254:127"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/assignments",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "14409aea-0aa1-49b3-b3b3-c449cec78c85",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:58.002Z",
+      "recordedAt": "2026-12-09T10:31:58.185Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 ordinary Project fixture accepted assignment and canonical projection",
+      "operation": "GET /api/v1/projects/{id}/access/me",
+      "adapter": [
+        "at accessMe (D:/New folder/planner/src/data/api/api-project-shared.ts:102:14)",
+        "at summaryOf (D:/New folder/planner/src/data/api/api-project-directory-repository.ts:163:5)",
+        "at D:/New folder/planner/src/data/api/api-project-directory-repository.ts:255:31",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/access/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7496a797-7d34-47e0-a7b7-3af9c0a302a8",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:58.766Z",
+      "recordedAt": "2026-12-09T10:31:59.067Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 ordinary Project fixture accepted assignment and canonical projection",
+      "operation": "GET /api/v1/projects/{id}/metadata",
+      "adapter": [
+        "at summaryOf (D:/New folder/planner/src/data/api/api-project-directory-repository.ts:164:9)",
+        "at D:/New folder/planner/src/data/api/api-project-directory-repository.ts:255:31",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)",
+        "at D:/New folder/planner/src/data/api/api-project-create-repository.ts:74:26"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/metadata",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "21cb68e6-321f-4231-9094-d6602914d2cd",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:31:59.523Z",
+      "recordedAt": "2026-12-09T10:31:59.611Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 ordinary Project fixture accepted assignment and canonical projection",
+      "operation": "GET /api/v1/projects/{id}/dashboard",
+      "adapter": [
+        "at summaryOf (D:/New folder/planner/src/data/api/api-project-directory-repository.ts:166:24)",
+        "at D:/New folder/planner/src/data/api/api-project-directory-repository.ts:255:31",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)",
+        "at D:/New folder/planner/src/data/api/api-project-create-repository.ts:74:26"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/dashboard",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "62fcd0ad-0f16-457b-bd40-d12db425de45",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:00.288Z",
+      "recordedAt": "2026-12-09T10:32:00.390Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 ordinary Project fixture accepted assignment and canonical projection",
+      "operation": "GET /api/v1/projects/{id}/members",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-shared.ts:70:57",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at projectRoster (D:/New folder/planner/src/data/api/api-project-shared.ts:70:3)",
+        "at summaryOf (D:/New folder/planner/src/data/api/api-project-directory-repository.ts:167:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/members",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e56991ba-5176-47af-95e4-25ee5bb948a2",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:01.039Z",
+      "recordedAt": "2026-12-09T10:32:01.145Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 ordinary Project fixture accepted assignment and canonical projection",
+      "operation": "GET /api/v1/projects/{id}/components/{kind}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-directory-repository.ts:168:68",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at summaryOf (D:/New folder/planner/src/data/api/api-project-directory-repository.ts:168:18)",
+        "at D:/New folder/planner/src/data/api/api-project-directory-repository.ts:255:31"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/components/milestones",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ee15d91f-d0c0-40bc-bf0b-5899a46b55fb",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:01.802Z",
+      "recordedAt": "2026-12-09T10:32:01.871Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 ordinary Project fixture accepted assignment and canonical projection",
+      "operation": "GET /api/v1/projects/{projectId}/register-items",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-directory-repository.ts:169:71",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at summaryOf (D:/New folder/planner/src/data/api/api-project-directory-repository.ts:169:18)",
+        "at D:/New folder/planner/src/data/api/api-project-directory-repository.ts:255:31"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/register-items",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1d063b56-75ab-4172-8b5c-94856ce8439d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:02.555Z",
+      "recordedAt": "2026-12-09T10:32:02.632Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 ordinary Project fixture accepted assignment and canonical projection",
+      "operation": "GET /api/v1/projects/{id}/components/{kind}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-milestones-repository.ts:47:35",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at components (D:/New folder/planner/src/data/api/api-project-milestones-repository.ts:46:11)",
+        "at D:/New folder/planner/src/data/api/api-project-milestones-repository.ts:83:55"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/components/phases",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "119c00aa-eb02-415b-abbb-5eabb6285112",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:03.310Z",
+      "recordedAt": "2026-12-09T10:32:03.394Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 ordinary Project fixture accepted assignment and canonical projection",
+      "operation": "GET /api/v1/projects/{projectId}/structure/progress",
+      "adapter": [
+        "at progressOf (D:/New folder/planner/src/data/api/api-project-milestones-repository.ts:36:32)",
+        "at D:/New folder/planner/src/data/api/api-project-milestones-repository.ts:83:93",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.listPhases (D:/New folder/planner/src/data/api/api-project-milestones-repository.ts:82:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/structure/progress",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "05c9a1de-348a-4fc7-b9b8-6d4acea3c7bd",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:04.073Z",
+      "recordedAt": "2026-12-09T10:32:04.157Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C09 ordinary Project fixture accepted assignment and canonical projection",
+      "operation": "GET /api/v1/projects/{id}/members",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-project-shared.ts:70:57",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at projectRoster (D:/New folder/planner/src/data/api/api-project-shared.ts:70:3)",
+        "at activeMembers (D:/New folder/planner/src/data/api/api-project-members-repository.ts:47:10)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/projects/15488c8d-ebd2-407e-ab42-1619013d4313/members",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "dda330d6-818c-47cf-a864-2e2c642a236d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:04.826Z",
+      "recordedAt": "2026-12-09T10:32:04.908Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/retention-policies",
+      "adapter": [
+        "at catalogVersion (D:/New folder/planner/src/data/api/api-retention.ts:48:57)",
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:251:46",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Proxy.create (D:/New folder/planner/src/data/api/api-team-repositories.ts:248:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/retention-policies",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "54730c03-b65d-40e9-95df-ed740e02c67a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:05.589Z",
+      "recordedAt": "2026-12-09T10:32:05.648Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "POST /api/v1/teams",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:252:42",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/teams",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "67464c38-4c1c-42c6-97f1-88a950fb0dfb",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:06.351Z",
+      "recordedAt": "2026-12-09T10:32:06.475Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:191:42",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at access (D:/New folder/planner/src/data/api/api-team-repositories.ts:189:5)",
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:260:30"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4552dc8b-847c-49eb-8ee4-120410e004db",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:07.116Z",
+      "recordedAt": "2026-12-09T10:32:07.204Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/access/me",
+      "adapter": [
+        "at accessMe (D:/New folder/planner/src/data/api/api-team-repositories.ts:142:14)",
+        "at summaryOf (D:/New folder/planner/src/data/api/api-team-repositories.ts:154:5)",
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:192:29",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/access/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4d95647a-1156-4692-8152-5b020b8c1dab",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:07.869Z",
+      "recordedAt": "2026-12-09T10:32:08.476Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/memberships",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:139:54",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at roster (D:/New folder/planner/src/data/api/api-team-repositories.ts:139:3)",
+        "at summaryOf (D:/New folder/planner/src/data/api/api-team-repositories.ts:155:5)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/memberships",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c5d08d14-b775-4e44-8305-1f0ce80921c8",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:08.621Z",
+      "recordedAt": "2026-12-09T10:32:08.716Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/tasks",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:156:50",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at summaryOf (D:/New folder/planner/src/data/api/api-team-repositories.ts:156:5)",
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:192:29"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/tasks",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "bf239bbc-4c0f-4755-a734-ae1a1006b094",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:09.385Z",
+      "recordedAt": "2026-12-09T10:32:09.480Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/projects",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:158:35",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at summaryOf (D:/New folder/planner/src/data/api/api-team-repositories.ts:157:5)",
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:192:29"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/projects",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "688736f2-bf9f-4390-af87-90f53fd2c814",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:10.149Z",
+      "recordedAt": "2026-12-09T10:32:10.237Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/my-work",
+      "adapter": [
+        "at summaryOf (D:/New folder/planner/src/data/api/api-team-repositories.ts:161:9)",
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:192:29",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)",
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:260:24"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/my-work",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "466e99c0-c7aa-4a55-84ac-5fdd46acf8fd",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:10.906Z",
+      "recordedAt": "2026-12-09T10:32:11.013Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/settings",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:194:33",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)",
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:260:24",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "6d3bbc51-2212-40ec-a4b7-d4a64f5accaa",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:11.671Z",
+      "recordedAt": "2026-12-09T10:32:11.757Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/memberships",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:139:54",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at roster (D:/New folder/planner/src/data/api/api-team-repositories.ts:139:3)",
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:239:11"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/memberships",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "b04a408e-39e3-45b2-a5ec-25bd83f8ae38",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:12.437Z",
+      "recordedAt": "2026-12-09T10:32:12.521Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/member-profiles",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:240:115",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:240:11",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/member-profiles",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1af0fdc7-e010-4266-bb44-458f5ab2981b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:13.189Z",
+      "recordedAt": "2026-12-09T10:32:13.276Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/goals",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:1031:56",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:1031:11",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/goals",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "48055c08-9462-44d3-be5e-83f0f6da42c5",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:13.952Z",
+      "recordedAt": "2026-12-09T10:32:14.028Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/access/me",
+      "adapter": [
+        "at accessMe (D:/New folder/planner/src/data/api/api-team-repositories.ts:142:14)",
+        "at context (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:1011:46)",
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:1032:11",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/access/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c6e305d8-f8f8-4f66-8453-07959785286c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:14.716Z",
+      "recordedAt": "2026-12-09T10:32:14.992Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/memberships",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:139:54",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at roster (D:/New folder/planner/src/data/api/api-team-repositories.ts:139:3)",
+        "at context (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:1011:69)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/memberships",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "bd1c4a35-1d6d-4f14-bd13-ec3958a3d6e4",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:15.475Z",
+      "recordedAt": "2026-12-09T10:32:15.551Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "POST /api/v1/teams/{id}/goals",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:1052:42",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.create (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:1048:7)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/goals",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "cc3dad21-74d5-4070-ae88-7c6bb26d9968",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:16.227Z",
+      "recordedAt": "2026-12-09T10:32:16.357Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "PUT /api/v1/teams/{id}/goals/{goalId}/period",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:1058:19",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "PUT",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/goals/4503f63a-08a7-478d-b351-ddcb98685ef5/period",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d25eb82c-284d-426c-9ac5-a053f27f2774",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:16.993Z",
+      "recordedAt": "2026-12-09T10:32:17.153Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/goals/{sourceId}",
+      "adapter": [
+        "at one (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:1017:69)",
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:1063:16",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/goals/4503f63a-08a7-478d-b351-ddcb98685ef5",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "724fd186-816a-4095-83db-bdbf884bccf0",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:17.747Z",
+      "recordedAt": "2026-12-09T10:32:17.819Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/access/me",
+      "adapter": [
+        "at accessMe (D:/New folder/planner/src/data/api/api-team-repositories.ts:142:14)",
+        "at context (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:1011:46)",
+        "at one (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:1017:168)",
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:1063:16"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/access/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a457a745-8880-4f05-a346-720b0e3351f0",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:18.508Z",
+      "recordedAt": "2026-12-09T10:32:19.133Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/memberships",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:139:54",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at roster (D:/New folder/planner/src/data/api/api-team-repositories.ts:139:3)",
+        "at context (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:1011:69)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/memberships",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "03be5584-add7-4a3e-8db0-71fe7bd12ed1",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:19.263Z",
+      "recordedAt": "2026-12-09T10:32:19.360Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/goals/{goalId}/key-results",
+      "adapter": [
+        "at toGoal (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:981:37)",
+        "at one (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:1018:12)",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/goals/4503f63a-08a7-478d-b351-ddcb98685ef5/key-results",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "74b0f6a1-bb00-4656-bf2b-63c4c0117181",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:20.023Z",
+      "recordedAt": "2026-12-09T10:32:20.099Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "POST /api/v1/teams/{id}/tasks",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:462:45",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.create (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:459:7)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/tasks",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "2043cdc3-b44d-48ed-afad-0b651e84cf74",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:20.775Z",
+      "recordedAt": "2026-12-09T10:32:20.918Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/tasks/{sourceId}/schedule",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:469:48",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/tasks/e17d5815-63b4-4a88-87be-97ae97d610fc/schedule",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "78189bd1-1fe6-40bd-a8b2-90a2ab46b9dd",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:21.526Z",
+      "recordedAt": "2026-12-09T10:32:21.606Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "PUT /api/v1/teams/{id}/tasks/{sourceId}/schedule",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:470:21",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "PUT",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/tasks/e17d5815-63b4-4a88-87be-97ae97d610fc/schedule",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "2bca277a-1e54-467f-94bc-4aa90ca4ff93",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:22.276Z",
+      "recordedAt": "2026-12-09T10:32:22.408Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/tasks/{sourceId}",
+      "adapter": [
+        "at readTask (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:384:75)",
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:477:30",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/tasks/e17d5815-63b4-4a88-87be-97ae97d610fc",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f819432f-0386-4aa8-9559-1f54a39d0742",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:23.028Z",
+      "recordedAt": "2026-12-09T10:32:23.135Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "PUT /api/v1/teams/{id}/tasks/{sourceId}/estimate",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:478:21",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "PUT",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/tasks/e17d5815-63b4-4a88-87be-97ae97d610fc/estimate",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "9bd95e10-73d8-4769-a117-6da696b0062e",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:23.785Z",
+      "recordedAt": "2026-12-09T10:32:23.918Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/memberships",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:139:54",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at roster (D:/New folder/planner/src/data/api/api-team-repositories.ts:139:3)",
+        "at assign (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:397:27)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/memberships",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0156be89-bc65-4ef2-b01a-e6a38b893ded",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:24.538Z",
+      "recordedAt": "2026-12-09T10:32:24.619Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "POST /api/v1/teams/{id}/tasks/{sourceId}/assignments",
+      "adapter": [
+        "at assign (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:399:15)",
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:484:31",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/tasks/e17d5815-63b4-4a88-87be-97ae97d610fc/assignments",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1c499cb1-2a33-454a-a262-1e771e0e8e97",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:25.288Z",
+      "recordedAt": "2026-12-09T10:32:25.477Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/access/me",
+      "adapter": [
+        "at accessMe (D:/New folder/planner/src/data/api/api-team-repositories.ts:142:14)",
+        "at teamWork (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:293:5)",
+        "at listOf (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:365:24)",
+        "at one (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:378:29)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/access/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "43f0174c-c1e9-4522-ab94-a1af5f9e3d2c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:26.051Z",
+      "recordedAt": "2026-12-09T10:32:26.307Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/memberships",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-repositories.ts:139:54",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at roster (D:/New folder/planner/src/data/api/api-team-repositories.ts:139:3)",
+        "at teamWork (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:294:5)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/memberships",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7eaa5410-7891-48de-813d-9504e6fbf206",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:26.815Z",
+      "recordedAt": "2026-12-09T10:32:26.873Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/task-planning",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:295:54",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at teamWork (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:295:5)",
+        "at listOf (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:365:24)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/task-planning",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4183fb6e-84e3-4940-8eab-a00f8fd13ba9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:27.568Z",
+      "recordedAt": "2026-12-09T10:32:28.022Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/plans",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:296:50",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at teamWork (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:296:5)",
+        "at listOf (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:365:24)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/plans",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "6b884a7d-21ad-4a28-9965-ad05c102c54b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:28.321Z",
+      "recordedAt": "2026-12-09T10:32:28.421Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/assignments",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:297:56",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at teamWork (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:297:5)",
+        "at listOf (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:365:24)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/assignments",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "01797de9-1659-48f0-b1f2-ab6aa60ddd1f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:29.072Z",
+      "recordedAt": "2026-12-09T10:32:29.177Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/dependencies",
+      "adapter": [
+        "at teamWork (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:298:9)",
+        "at listOf (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:365:24)",
+        "at one (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:378:29)",
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:499:16"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/dependencies",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7cd53c97-131c-46bf-8bb5-7ff0a5766ac9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:29.826Z",
+      "recordedAt": "2026-12-09T10:32:29.877Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/teams/{id}/tasks/{sourceId}/checklist",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-team-work-repositories.ts:306:38",
+        "at teamWork (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:305:38)",
+        "at listOf (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:365:18)",
+        "at one (D:/New folder/planner/src/data/api/api-team-work-repositories.ts:378:23)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/teams/5f8020a6-6f15-4112-b491-5fa446dd7382/tasks/e17d5815-63b4-4a88-87be-97ae97d610fc/checklist",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5f5077f2-ce99-4f31-a13d-6e6c3fffce1b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:30.591Z",
+      "recordedAt": "2026-12-09T10:32:30.679Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4a1214b9-3b78-4a44-9837-16593b3f71ff",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:31.344Z",
+      "recordedAt": "2026-12-09T10:32:31.422Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C10 ordinary independent Team Task and Goal fixtures",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "82f2741d-8473-48f4-a634-ae23397271ed",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:32.106Z",
+      "recordedAt": "2026-12-09T10:32:32.222Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "operation": "GET /api/v1/retention-policies",
+      "adapter": [
+        "at catalogVersion (D:/New folder/planner/src/data/api/api-retention.ts:48:57)",
+        "at createCompany (D:/New folder/planner/src/data/api/api-company-repository.ts:343:42)",
+        "at D:/New folder/planner/src/data/api/api-company-repository.ts:377:40",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/retention-policies",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "07c232ed-9005-44c3-af1f-7cec04916197",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:32.858Z",
+      "recordedAt": "2026-12-09T10:32:32.893Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "operation": "POST /api/v1/companies",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-company-repository.ts:346:11",
+        "at conflictAware (D:/New folder/planner/src/data/api/api-project-shared.ts:39:18)",
+        "at createCompany (D:/New folder/planner/src/data/api/api-company-repository.ts:345:37)",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/companies",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "66ca4cf9-1113-4acd-8260-89919898ec96",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:33.624Z",
+      "recordedAt": "2026-12-09T10:32:33.751Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "operation": "GET /api/v1/companies/{id}/settings",
+      "adapter": [
+        "at createCompany (D:/New folder/planner/src/data/api/api-company-repository.ts:350:28)",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/companies/b581f5d2-3a42-43ff-8c62-0da7eba660fc/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "cfc4c4a9-7724-451b-a006-dc532537e600",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:34.390Z",
+      "recordedAt": "2026-12-09T10:32:34.865Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "operation": "PUT /api/v1/companies/{id}/settings/legal",
+      "adapter": [
+        "at createCompany (D:/New folder/planner/src/data/api/api-company-repository.ts:353:21)",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "PUT",
+      "path": "/api/v1/companies/b581f5d2-3a42-43ff-8c62-0da7eba660fc/settings/legal",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d08e1227-8d1c-4b86-a215-c81dfa5bc5e1",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:35.143Z",
+      "recordedAt": "2026-12-09T10:32:35.307Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "operation": "PUT /api/v1/companies/{id}/settings/currency",
+      "adapter": [
+        "at createCompany (D:/New folder/planner/src/data/api/api-company-repository.ts:362:19)",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "PUT",
+      "path": "/api/v1/companies/b581f5d2-3a42-43ff-8c62-0da7eba660fc/settings/currency",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "59c3ca35-2475-48b0-82bf-c8ff0911710f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:35.895Z",
+      "recordedAt": "2026-12-09T10:32:36.061Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "operation": "GET /api/v1/companies/{id}",
+      "adapter": [
+        "at createCompany (D:/New folder/planner/src/data/api/api-company-repository.ts:372:41)",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/companies/b581f5d2-3a42-43ff-8c62-0da7eba660fc",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "dc1273d2-23a6-4c49-a901-aaf2c2e4e260",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:36.646Z",
+      "recordedAt": "2026-12-09T10:32:36.744Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "operation": "GET /api/v1/companies/{id}/contexts/{scopeId}/access/me",
+      "adapter": [
+        "at me (D:/New folder/planner/src/data/api/api-company-repository.ts:167:64)",
+        "at summaryOf (D:/New folder/planner/src/data/api/api-company-repository.ts:213:65)",
+        "at createCompany (D:/New folder/planner/src/data/api/api-company-repository.ts:373:19)",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/companies/b581f5d2-3a42-43ff-8c62-0da7eba660fc/contexts/b581f5d2-3a42-43ff-8c62-0da7eba660fc/access/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "b25fc0d7-b06c-4b56-8aa5-99b5661e861b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:37.400Z",
+      "recordedAt": "2026-12-09T10:32:37.500Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "operation": "GET /api/v1/companies/{id}/contexts/{scopeId}/members",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-company-repository.ts:165:35",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at members (D:/New folder/planner/src/data/api/api-company-repository.ts:164:5)",
+        "at summaryOf (D:/New folder/planner/src/data/api/api-company-repository.ts:213:98)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/companies/b581f5d2-3a42-43ff-8c62-0da7eba660fc/contexts/b581f5d2-3a42-43ff-8c62-0da7eba660fc/members",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "23f0ae37-827d-4d8b-b84c-eab71f2ca71b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:38.166Z",
+      "recordedAt": "2026-12-09T10:32:38.242Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "operation": "GET /api/v1/companies/{id}/departments",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-company-repository.ts:171:35",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at structure (D:/New folder/planner/src/data/api/api-company-repository.ts:170:31)",
+        "at summaryOf (D:/New folder/planner/src/data/api/api-company-repository.ts:213:136)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/companies/b581f5d2-3a42-43ff-8c62-0da7eba660fc/departments",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3b5f2fec-7ff0-49e8-bbb6-f5a8518d76ff",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:38.917Z",
+      "recordedAt": "2026-12-09T10:32:38.995Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "operation": "GET /api/v1/companies/{id}",
+      "adapter": [
+        "at Object.read (D:/New folder/planner/src/data/api/api-company-repository.ts:260:38)",
+        "at D:/New folder/planner/src/data/api/api-company-completion.ts:348:40",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Proxy.createGoal (D:/New folder/planner/src/data/api/api-company-completion.ts:344:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/companies/b581f5d2-3a42-43ff-8c62-0da7eba660fc",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "de47cef9-28a8-4423-ab43-a50893bedf81",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:39.679Z",
+      "recordedAt": "2026-12-09T10:32:39.757Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "operation": "POST /api/v1/companies/{id}/contexts/{scopeId}/goals",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-company-completion.ts:352:19",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/companies/b581f5d2-3a42-43ff-8c62-0da7eba660fc/contexts/b581f5d2-3a42-43ff-8c62-0da7eba660fc/goals",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "aa91868a-53a5-4061-a90c-72da309a98b9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:40.434Z",
+      "recordedAt": "2026-12-09T10:32:40.925Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "operation": "GET /api/v1/companies/{id}",
+      "adapter": [
+        "at Object.read (D:/New folder/planner/src/data/api/api-company-repository.ts:260:38)",
+        "at allGoals (D:/New folder/planner/src/data/api/api-company-completion.ts:161:64)",
+        "at D:/New folder/planner/src/data/api/api-company-completion.ts:365:29",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/companies/b581f5d2-3a42-43ff-8c62-0da7eba660fc",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ea51a8a3-954a-4ba8-9a30-d78d6a35d00d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:41.190Z",
+      "recordedAt": "2026-12-09T10:32:41.279Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "operation": "GET /api/v1/companies/{id}/departments",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-company-repository.ts:171:35",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at Object.structure (D:/New folder/planner/src/data/api/api-company-repository.ts:170:31)",
+        "at allGoals (D:/New folder/planner/src/data/api/api-company-completion.ts:161:79)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/companies/b581f5d2-3a42-43ff-8c62-0da7eba660fc/departments",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f932ec98-a754-4153-ad53-034450704d10",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:41.942Z",
+      "recordedAt": "2026-12-09T10:32:42.022Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "operation": "GET /api/v1/companies/{id}/contexts/{scopeId}/access/me",
+      "adapter": [
+        "at Object.me (D:/New folder/planner/src/data/api/api-company-repository.ts:167:64)",
+        "at allGoals (D:/New folder/planner/src/data/api/api-company-completion.ts:167:25)",
+        "at D:/New folder/planner/src/data/api/api-company-completion.ts:365:23",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/companies/b581f5d2-3a42-43ff-8c62-0da7eba660fc/contexts/b581f5d2-3a42-43ff-8c62-0da7eba660fc/access/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "9017d9f3-bf6c-4e77-8a22-8076e1b8604b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:42.693Z",
+      "recordedAt": "2026-12-09T10:32:42.786Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "operation": "GET /api/v1/companies/{id}/contexts/{scopeId}/goals",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-company-completion.ts:171:72",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at allGoals (D:/New folder/planner/src/data/api/api-company-completion.ts:171:27)",
+        "at D:/New folder/planner/src/data/api/api-company-completion.ts:365:23"
+      ],
+      "method": "GET",
+      "path": "/api/v1/companies/b581f5d2-3a42-43ff-8c62-0da7eba660fc/contexts/b581f5d2-3a42-43ff-8c62-0da7eba660fc/goals",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "dbe08611-2a76-4f74-aa4d-0a33425d0995",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:43.459Z",
+      "recordedAt": "2026-12-09T10:32:43.550Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e708bdd6-0e30-41bb-9968-62e2dc92f2a9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:44.224Z",
+      "recordedAt": "2026-12-09T10:32:44.363Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "C11 ordinary Company scope Goal fixture and Personal isolation",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "dfef72e3-0345-491a-8ed4-34dc0023dff5",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:44.974Z",
+      "recordedAt": "2026-12-09T10:32:45.060Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C12 ordinary private Social group explicit Goal opt-in and workload boundary",
+      "operation": "GET /api/v1/retention-policies",
+      "adapter": [
+        "at catalogVersion (D:/New folder/planner/src/data/api/api-retention.ts:48:57)",
+        "at retentionVersion (D:/New folder/planner/src/data/api/api-social-shared.ts:40:18)",
+        "at Object.create (D:/New folder/planner/src/data/api/api-social-repository.ts:512:46)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/retention-policies",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1fac331e-7f5d-4c24-ae83-34ff29bf2a65",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:45.737Z",
+      "recordedAt": "2026-12-09T10:32:45.788Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C12 ordinary private Social group explicit Goal opt-in and workload boundary",
+      "operation": "POST /api/v1/social-groups",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-social-repository.ts:517:17",
+        "at call (D:/New folder/planner/src/data/api/api-social-shared.ts:52:18)",
+        "at D:/New folder/planner/src/data/api/api-social-repository.ts:516:11",
+        "at Intents.run (D:/New folder/planner/src/data/api/api-social-shared.ts:128:25)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/social-groups",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5cd7164a-f552-4913-aee7-c5a89b72ca92",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:46.488Z",
+      "recordedAt": "2026-12-09T10:32:46.590Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C12 ordinary private Social group explicit Goal opt-in and workload boundary",
+      "operation": "POST /api/v1/social-goals",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-social-goals.ts:89:15",
+        "at call (D:/New folder/planner/src/data/api/api-social-shared.ts:52:18)",
+        "at D:/New folder/planner/src/data/api/api-social-goals.ts:88:9",
+        "at Intents.run (D:/New folder/planner/src/data/api/api-social-shared.ts:128:25)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/social-goals",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "beb8c180-5bb4-41d6-9ed3-eb03d672271a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:47.251Z",
+      "recordedAt": "2026-12-09T10:32:47.370Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C12 ordinary private Social group explicit Goal opt-in and workload boundary",
+      "operation": "POST /api/v1/social-goals/{id}/join",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-social-goals.ts:173:68",
+        "at call (D:/New folder/planner/src/data/api/api-social-shared.ts:52:18)",
+        "at D:/New folder/planner/src/data/api/api-social-goals.ts:173:53",
+        "at Intents.run (D:/New folder/planner/src/data/api/api-social-shared.ts:128:25)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/social-goals/7319c966-2f60-4b6d-95b8-359b9a628dba/join",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "937b1fb2-c7a1-45cf-9928-419be05551a2",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:48.003Z",
+      "recordedAt": "2026-12-09T10:32:48.124Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C12 ordinary private Social group explicit Goal opt-in and workload boundary",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "eea90ae6-8f7e-4c48-9a97-7a433d57e718",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:48.763Z",
+      "recordedAt": "2026-12-09T10:32:48.875Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "C12 ordinary private Social group explicit Goal opt-in and workload boundary",
+      "operation": "GET /api/v1/me/work/aggregate",
+      "adapter": [
+        "at Object.getAggregate (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:325:103)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "139f44cf-aa35-4b23-968e-d1c6b5a8d95d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:49.514Z",
+      "recordedAt": "2026-12-09T10:32:49.591Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C12 ordinary private Social group explicit Goal opt-in and workload boundary",
+      "operation": "GET /api/v1/me/work/workload",
+      "adapter": [
+        "at Object.getWorkload (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:326:101)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/work/workload",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3e2a110b-b4f2-4e5a-a151-b0e871a221b3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:50.274Z",
+      "recordedAt": "2026-12-09T10:32:50.322Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C12 ordinary private Social group explicit Goal opt-in and workload boundary",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ce5b5182-360a-4ec4-bba8-881ddf4b03e5",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:51.025Z",
+      "recordedAt": "2026-12-09T10:32:51.069Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C12 ordinary private Social group explicit Goal opt-in and workload boundary",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7fd4b55a-de76-4b53-8e75-c5d9340b7244",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:51.777Z",
+      "recordedAt": "2026-12-09T10:32:51.812Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "C12 ordinary private Social group explicit Goal opt-in and workload boundary",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3cbb85fe-7fca-4ccb-a740-0dbd79f68777",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:52.542Z",
+      "recordedAt": "2026-12-09T10:32:52.587Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "C12 ordinary private Social group explicit Goal opt-in and workload boundary",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4ae261e1-1bd6-4168-b9eb-f00a2ea143ee",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:32:53.307Z",
+      "recordedAt": "2026-12-09T10:32:53.332Z"
+    }
+  ]
+}

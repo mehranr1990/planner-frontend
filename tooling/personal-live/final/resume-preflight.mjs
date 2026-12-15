@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+const response = await fetch('https://planexa.ir:8443/sign-in', {signal:AbortSignal.timeout(25000),redirect:'manual'});
+const html = await response.text();
+const previous = JSON.parse(fs.readFileSync('docs/personal-final-live-evidence/deployment.json','utf8'));
+const buildId = html.match(/\\"b\\":\\"([^\\"]+)/)?.[1] ?? html.match(/"buildId":"([^"]+)/)?.[1] ?? null;
+const scripts = [...new Set([...html.matchAll(/src="([^"?]+\.js)(?:\?[^\"]*)?"/g)].map(m=>m[1]))];
+const form = html.match(/<form\b[^>]*>/)?.[0] ?? null;
+const record = {observedAt:new Date().toISOString(),status:response.status,buildId,previousBuildId:previous.buildId,sameBuildId:buildId===previous.buildId,entryAssetPaths:scripts,sameEntryAssetPaths:scripts.length===previous.assets.length&&scripts.every(p=>previous.assets.some(a=>a.path===p)),nativeFormMethod:form?.match(/method="([^"]*)"/)?.[1]??'GET (attribute absent)',limits:'Public response only; no new authenticated browser or asset-byte verification, no deployed Git SHA attestation'};
+fs.writeFileSync('docs/personal-final-live-evidence/deployment-resume.json',JSON.stringify(record,null,2));
+console.log(JSON.stringify(record));

@@ -1,0 +1,569 @@
+{
+  "observedAt": "2026-12-09T10:06:43.565Z",
+  "origin": "https://planexa.ir:8443",
+  "localClient": "551f22d91ecf49ae04f60c8ec07f8adaf329a5b9",
+  "localBackend": "5074455fdd29c4bee805b1cd6968dd7e0c3ff8aa",
+  "canonicalSha256": "c2e7cd8904fe7e2604c7d46b986e9349af20ab20fe29cfbc6863db62c46d1bba",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/sign-in",
+      "purpose": "Public availability and served build fingerprint",
+      "startedAt": "2026-12-09T10:06:43.625Z",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0u59_mh3fb-c-.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:44.439Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/1bhl2-6f2q_ba.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:45.251Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/208hyjm25-j0-.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:46.059Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:46.873Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/00-f9varjmeiy.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:47.678Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/191oml0nk9g45.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:48.484Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/3eg-vw-62ae-p.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:49.290Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/069db2587y8xx.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:50.103Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0698608fi6-om.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:50.912Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0-vxe10gmj0k7.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:51.714Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/2xjv4lxd71_p5.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:52.529Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/1vwkrlgo_dgs0.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:53.343Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0cx08fyfer4wi.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:54.150Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/3s33mjit7rggx.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:54.959Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/05ismmwgv4_11.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:55.770Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0xek-u7te8ot9.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:56.581Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0yuqjiq4s1juz.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:57.390Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:58.199Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/_next/static/chunks/30getrsh8qyka.js",
+      "purpose": "Public Client asset fingerprint",
+      "startedAt": "2026-12-09T10:06:58.999Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=UTF-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "method": "GET",
+      "path": "/health/live",
+      "purpose": "Optional public health; hidden endpoints are not defects",
+      "startedAt": "2026-12-09T10:06:59.809Z",
+      "status": 404,
+      "contentType": "text/html",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": null
+    },
+    {
+      "method": "GET",
+      "path": "/health/ready",
+      "purpose": "Optional public health; hidden endpoints are not defects",
+      "startedAt": "2026-12-09T10:07:00.616Z",
+      "status": 404,
+      "contentType": "text/html",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "purpose": "Anonymous diagnostic only; not authenticated acceptance",
+      "startedAt": "2026-12-09T10:07:01.427Z",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "requestId": "b9a8c3bf-ce16-49cd-aa40-9587d1c29004",
+      "server": "openresty",
+      "cacheControl": "no-store",
+      "topLevelKeys": [],
+      "errorCode": null,
+      "nullBody": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/maintenance",
+      "purpose": "Anonymous diagnostic only; not authenticated acceptance",
+      "startedAt": "2026-12-09T10:07:02.240Z",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "requestId": "5dfc553d-ee75-473d-a9dd-46dfc522639b",
+      "server": "openresty",
+      "cacheControl": "no-store",
+      "topLevelKeys": [
+        "available",
+        "source",
+        "generation",
+        "observedAt",
+        "items"
+      ],
+      "errorCode": null,
+      "nullBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/configuration?clientVersion=1",
+      "purpose": "Anonymous diagnostic only; not authenticated acceptance",
+      "startedAt": "2026-12-09T10:07:03.052Z",
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "requestId": "c4fae3b8-682a-4da5-afd9-f6fe2df5e999",
+      "server": "openresty",
+      "cacheControl": "no-store",
+      "topLevelKeys": [
+        "error"
+      ],
+      "errorCode": "UNAUTHORIZED",
+      "nullBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/support/categories",
+      "purpose": "Anonymous diagnostic only; not authenticated acceptance",
+      "startedAt": "2026-12-09T10:07:03.861Z",
+      "status": 403,
+      "contentType": "application/json; charset=utf-8",
+      "requestId": "5b0d08c5-e385-49ec-a38d-6655939444f9",
+      "server": "openresty",
+      "cacheControl": "no-store",
+      "topLevelKeys": [
+        "error"
+      ],
+      "errorCode": "FORBIDDEN",
+      "nullBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/moderation/reasons?kind=ACCOUNT",
+      "purpose": "Anonymous diagnostic only; not authenticated acceptance",
+      "startedAt": "2026-12-09T10:07:04.673Z",
+      "status": 403,
+      "contentType": "application/json; charset=utf-8",
+      "requestId": "ff4a82ee-0989-48eb-a26c-eaa865c46abb",
+      "server": "openresty",
+      "cacheControl": "no-store",
+      "topLevelKeys": [
+        "error"
+      ],
+      "errorCode": "FORBIDDEN",
+      "nullBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/work/aggregate?resourceKind=TASK",
+      "purpose": "Anonymous diagnostic only; not authenticated acceptance",
+      "startedAt": "2026-12-09T10:07:05.484Z",
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "requestId": "5e4d8c2e-4b2c-44ab-9975-3c7e7b929168",
+      "server": "openresty",
+      "cacheControl": "no-store",
+      "topLevelKeys": [
+        "error"
+      ],
+      "errorCode": "UNAUTHORIZED",
+      "nullBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/calendar/aggregate?from=2026-12-09&to=2026-12-10&timezone=Asia%2FTehran",
+      "purpose": "Anonymous diagnostic only; not authenticated acceptance",
+      "startedAt": "2026-12-09T10:07:06.289Z",
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "requestId": "56cd3d49-e498-4e20-b6b6-20bb52671796",
+      "server": "openresty",
+      "cacheControl": "no-store",
+      "topLevelKeys": [
+        "error"
+      ],
+      "errorCode": "UNAUTHORIZED",
+      "nullBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/work/workload?from=2026-12-09&to=2026-12-10",
+      "purpose": "Anonymous diagnostic only; not authenticated acceptance",
+      "startedAt": "2026-12-09T10:07:07.100Z",
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "requestId": "d745181d-6130-46c0-9c7f-4553712635fe",
+      "server": "openresty",
+      "cacheControl": "no-store",
+      "topLevelKeys": [
+        "error"
+      ],
+      "errorCode": "UNAUTHORIZED",
+      "nullBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/sw.js",
+      "purpose": "Anonymous diagnostic only; not authenticated acceptance",
+      "startedAt": "2026-12-09T10:07:07.911Z",
+      "status": 200,
+      "contentType": "application/javascript; charset=utf-8",
+      "requestId": null,
+      "server": "openresty",
+      "cacheControl": "no-cache, no-store, must-revalidate"
+    }
+  ],
+  "assets": [
+    {
+      "path": "/_next/static/chunks/0u59_mh3fb-c-.js",
+      "bytes": 31221,
+      "sha256": "31353e3c2d4f16c27a3280217a16bb36626d9292459307b2f7f741e6a11c1918",
+      "localAssetExists": false,
+      "matchesLocalAsset": false,
+      "liveModeLiteral": false,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/1bhl2-6f2q_ba.js",
+      "bytes": 229437,
+      "sha256": "94cb75da687b6d7c3961b78f6f7d5c5dec532015c372fdc1f1f4bb16e1de00e8",
+      "localAssetExists": false,
+      "matchesLocalAsset": false,
+      "liveModeLiteral": false,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/208hyjm25-j0-.js",
+      "bytes": 160944,
+      "sha256": "fb19697a63a578fd531620c450ac723b6d69cd74988a40de0d8c9ec24073ad8c",
+      "localAssetExists": false,
+      "matchesLocalAsset": false,
+      "liveModeLiteral": false,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+      "bytes": 9974,
+      "sha256": "439be7f075d69bbf510ceca09cbc0856956be6f1268f40948a2566148e13de07",
+      "localAssetExists": true,
+      "matchesLocalAsset": true,
+      "liveModeLiteral": false,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/00-f9varjmeiy.js",
+      "bytes": 14317,
+      "sha256": "d269dd382b4c695059e18862e0e6fce9c9abea70d5c4336d90490aae7201a4f3",
+      "localAssetExists": false,
+      "matchesLocalAsset": false,
+      "liveModeLiteral": false,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/191oml0nk9g45.js",
+      "bytes": 24783,
+      "sha256": "ef0911f4a1b2efd897c5eb64c69cf8e3fa9c782420d7002f923e89a4e83262fc",
+      "localAssetExists": false,
+      "matchesLocalAsset": false,
+      "liveModeLiteral": false,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/3eg-vw-62ae-p.js",
+      "bytes": 23749,
+      "sha256": "b191a659732ecee7aa7e63026ad80212f9a0e01f4a371f74afb060faa8af241d",
+      "localAssetExists": false,
+      "matchesLocalAsset": false,
+      "liveModeLiteral": false,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/069db2587y8xx.js",
+      "bytes": 26296,
+      "sha256": "b4bd576b8d81fb9eacadb43e62cdcaece7c106aa3817d0ad332f1bb98cea457c",
+      "localAssetExists": false,
+      "matchesLocalAsset": false,
+      "liveModeLiteral": false,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/0698608fi6-om.js",
+      "bytes": 33984,
+      "sha256": "ab5069dcd3a1d3ffe7a0d272515a180daa2c8273f590c60cbb78c075d3751801",
+      "localAssetExists": false,
+      "matchesLocalAsset": false,
+      "liveModeLiteral": false,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/0-vxe10gmj0k7.js",
+      "bytes": 26198,
+      "sha256": "6a8bc3e9643561ba51842f11b30fb2a6e23f5cb94060fa0e3469f4241eab5cb2",
+      "localAssetExists": false,
+      "matchesLocalAsset": false,
+      "liveModeLiteral": false,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/2xjv4lxd71_p5.js",
+      "bytes": 716718,
+      "sha256": "747da1fef728c9245ef823366c28eecec1b8c4918355e0a0c244f28b4c46ed81",
+      "localAssetExists": false,
+      "matchesLocalAsset": false,
+      "liveModeLiteral": true,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/1vwkrlgo_dgs0.js",
+      "bytes": 110007,
+      "sha256": "0dff3f8e2ffdceb19afaf3a11db67cc3616d0dc8499a163dc45928f04da93826",
+      "localAssetExists": false,
+      "matchesLocalAsset": false,
+      "liveModeLiteral": false,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/0cx08fyfer4wi.js",
+      "bytes": 59005,
+      "sha256": "8c7b17f890a0559d3db7ddfe080057594bfee6cd8e2023aa25a9f67e662c9b9b",
+      "localAssetExists": false,
+      "matchesLocalAsset": false,
+      "liveModeLiteral": false,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/3s33mjit7rggx.js",
+      "bytes": 69129,
+      "sha256": "0495764f1c2480fdc58721405b7cfa18fc15a5c0180e71c1b9e4549303b02fa2",
+      "localAssetExists": false,
+      "matchesLocalAsset": false,
+      "liveModeLiteral": false,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/05ismmwgv4_11.js",
+      "bytes": 44239,
+      "sha256": "c1c25cf9b64f906dfac5fec69c60e0a082b125f681087b8b259b89a0b1913277",
+      "localAssetExists": false,
+      "matchesLocalAsset": false,
+      "liveModeLiteral": true,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/0xek-u7te8ot9.js",
+      "bytes": 473478,
+      "sha256": "90dab29c8b70f174194b04cf5853181ec6f8ea13088cab8470e5896db20ae955",
+      "localAssetExists": false,
+      "matchesLocalAsset": false,
+      "liveModeLiteral": false,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/0yuqjiq4s1juz.js",
+      "bytes": 22689,
+      "sha256": "4b3b3652ecf491f14fa53dfc7c6ca39ad1165153e553bc2d46d339dd05d6e1ac",
+      "localAssetExists": false,
+      "matchesLocalAsset": false,
+      "liveModeLiteral": false,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "bytes": 112594,
+      "sha256": "0973c1d64c88adc8e3c950410cb58b288f72118d5965b78049438deb8f2f9683",
+      "localAssetExists": true,
+      "matchesLocalAsset": true,
+      "liveModeLiteral": false,
+      "aggregatePathsPresent": []
+    },
+    {
+      "path": "/_next/static/chunks/30getrsh8qyka.js",
+      "bytes": 13446,
+      "sha256": "e4f40ae1c77e7095e799552504ad531c8caad3dfd59b8e1c9a9eaafd4c94bcfb",
+      "localAssetExists": false,
+      "matchesLocalAsset": false,
+      "liveModeLiteral": false,
+      "aggregatePathsPresent": []
+    }
+  ],
+  "exactServedClientRevision": null,
+  "exactServedBackendRevision": null,
+  "liveMigrations": null,
+  "buildId": "n_7lnQtDq4NtTvKaM_ZuS"
+}

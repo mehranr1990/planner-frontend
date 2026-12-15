@@ -1,35 +1,78 @@
-# Mehran Planner
+# Planexa Client (Mehran Planner frontend)
 
-Personal, project, team and company planning. Next.js (App Router) · React · TypeScript · Tailwind CSS v4.
+Web client (installable PWA-ready) for the Planexa planner: Personal, Project, Team, Company and
+Social workspaces plus Shared messaging, meetings and announcements. Persian (RTL, default) and
+English, Jalali/Gregorian calendars, Toman/Rial, light and dark themes.
 
-The visual source of truth is `design/` (the final Personal package: see the root `CLAUDE.md` and `design/PERSONAL.md`). The boards are reference only; production code lives in `src/`.
+**Project state, coverage, open issues and cross-repository instructions:**
+[`../planner-backend/PLANEXA_MASTER_STATE.md`](../planner-backend/PLANEXA_MASTER_STATE.md) (single
+authoritative document for all three repositories). Agent rules: [AGENTS.md](./AGENTS.md); design,
+locale and integration rules: [CLAUDE.md](./CLAUDE.md).
 
-## Scripts
+## Architecture summary
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Dev server at http://localhost:3000 — app shell at `/personal` · `/projects` · `/teams` · `/companies`; docs at `/styleguide` (foundations), `/styleguide/components`, `/styleguide/navigation` |
-| `npm run build` | Production build |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | Route type generation + `tsc --noEmit` |
-| `npm test` | Vitest unit and component tests |
-| `npm run test:e2e` | Playwright: builds, serves on :3210, writes screenshots to `e2e/screenshots/` |
-| `npm run audit:prod` | `npm audit` for production dependencies only (the release gate) |
+- Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4, Radix primitives, TanStack Query,
+  next-intl (`src/messages`, `src/i18n/request.ts`), date-fns-jalali.
+- Data seam: `src/data/repositories.ts` (interfaces) → adapters (`src/data/mock/*` for Mock mode,
+  `src/data/api/*` for Live mode) → `src/data/provider.tsx` (single swap point) → React Query hooks.
+  UI never fetches directly; Live mode never falls back to mock data.
+- Transport `src/api/client.ts`: cookie session (`credentials: "include"`), no-store, ETag/If-Match,
+  Idempotency-Key; types generated from the vendored contract `frontend-handoff/openapi.json` into
+  `src/api/generated/openapi.d.ts`.
+- Routes in `src/app/(app)/` (`/personal`, `/projects`, `/teams`, `/companies`, `/social`,
+  `/messages`) and auth routes; feature UI in `src/features/`; design system in
+  `src/design-system/` and `src/components/`; visual source of truth in `design/`.
 
-If the Playwright browser download is blocked, use an installed browser: `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e` (or `msedge`).
+## Setup
 
-## Layout
+Node 24 and npm.
 
-- `src/styles/` — `tokens.css` (app font/motion overrides + semantic layer; primitives come from `design/tokens.css`, imported first by `globals.css`), Tailwind theme, typography, global utilities
-- `src/design-system/` — reusable visual language: token metadata, surfaces, feedback, motion
-- `src/components/ui/` — accessible primitives on Radix (forms, overlays, menus, toast, calendar/date picker, display)
-- `src/components/feedback/` — inline alerts and empty / loading / error / no-results / unavailable states
-- `src/components/navigation/` — rail, context switcher, chips, mobile bottom nav, breadcrumbs (rendering only)
-- `src/components/shell/` — app shell frame and composition (top bar islands, schedule island, palette, menus, mobile chrome)
-- `src/features/navigation/` — declarative context + nav config; active state derived from the URL
-- `src/app/(app)/` — shell route group; context overview pages are Step 3 placeholders
-- `src/fixtures/` — clearly marked sample data (shell schedule, workspaces; `personal/` = tasks, time blocks and Inbox for the sample day Tue 13 Oct 2026 · 21 Mehr 1405)
-- `src/data/` — the data seam. `domain.ts` holds minimal types (Task, TimeBlock, InboxItem; days as `YYYY-MM-DD`, instants as ISO strings with offset); `repositories.ts` holds Promise-based interfaces whose adapters own filtering and ordering; `mock/` implements them over deep-cloned `src/fixtures/personal` data (deterministic, optional latency); `provider.tsx` (`DataProvider` / `useRepositories`) is the single swap point for a typed API client or an offline store later; `queries.ts` exposes the React Query hooks (`useTasks`, `useTask`, `useBlocks`, `useInboxCount`) over the key factories in `query-keys.ts`. UI never reads fixtures directly.
-- `src/features/` — domain UI (`preferences`, `styleguide`; product modules arrive in later steps). Display preferences live in the `mp-preferences` cookie and are resolved on the server (`request-preferences.ts`); theme stays in next-themes' localStorage.
-- `src/lib/` — pure utilities: dates (Jalali/Gregorian, Iranian week), digits, money, direction
-- `src/messages/` — next-intl catalogues (`en`, `fa`); `src/i18n/request.ts` resolves the locale from the cookie (no locale routing)
+```bash
+npm ci
+npm run dev        # http://localhost:3000 (Mock mode by default)
+```
+
+Live mode against a local Backend: copy `.env.example` to `.env.local`, set
+`NEXT_PUBLIC_API_MODE=live` and `NEXT_PUBLIC_API_ORIGIN=http://localhost:3000` (empty = same origin
+behind the proxy), run the Client on another port (`npm run dev -- -p 3001`) and add that exact
+origin to the Backend's `CORS_ORIGINS`.
+
+## Environment variables (names only)
+
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_API_MODE` | `live` or `mock` (default mock) |
+| `NEXT_PUBLIC_API_ORIGIN` | API origin; empty = same origin |
+| `NEXT_PUBLIC_ERASURE_POLICY_VERSION` | Owner-approved erasure policy version shown in account deletion |
+| `API_LIVE_ORIGIN`, `API_LIVE_TRUSTED_ORIGIN`, `API_LIVE_EMAIL`, `API_LIVE_PASSWORD`, `API_LIVE_EMAIL_2`, `API_LIVE_PASSWORD_2`, `API_LIVE_MAIL_DIR`, `API_LIVE_COMPANY_ACCOUNTS`, `LIVE_REPORT`, `LIVE_ONLY`, `LIVE_PER_MINUTE`, `LIVE_DEBUG` | Opt-in live tests only (process environment or git-ignored `.env.live.local`); never committed |
+
+## Commands
+
+| Purpose | Command |
+|---|---|
+| Development server | `npm run dev` |
+| Production build / start | `npm run build` / `npm run start` |
+| Typecheck (route types + `tsc`) | `npm run typecheck` |
+| Lint | `npm run lint` |
+| Unit and component tests (Vitest, `src/**/*.test.ts(x)`) | `npm test` |
+| Contract types / drift check | `npm run api:types` / `npm run api:types:check` |
+| Playwright (not part of acceptance) | `npm run test:e2e` (`PLAYWRIGHT_CHANNEL=chrome` if the browser download is blocked) |
+| Production dependency audit | `npm run audit:prod` |
+| Opt-in live tests (authorized runs only) | `npx vitest run <file>.live.test.ts` with the `API_LIVE_*` variables set; skipped otherwise |
+
+## Deployment
+
+Built as the `web` service of the Backend's Docker Compose stack (`Dockerfile` in this repository,
+build context `FRONTEND_CONTEXT`, default `../planner`, with `NEXT_PUBLIC_API_MODE=live` and an empty
+API origin). Procedure: `../planner-backend/docs/deployment/docker-deployment.md`; status and
+post-deployment checks: master state §35.
+
+## Reference index
+
+| Topic | Location |
+|---|---|
+| Design rules and locked UI decisions | `CLAUDE.md`, `design/`, master state appendix |
+| Cross-workspace coverage and decisions | `docs/integration/API_COVERAGE_MATRIX.md`, `docs/integration/DECISIONS_AND_BLOCKERS.md` |
+| Workspace audits and UX audits | `docs/*-workspace-audit.md`, `docs/*-ux-audit.md`, `docs/global-ux-final-audit.md` |
+| Personal operation matrices and evidence | `docs/personal-c01-c12-operation-matrix.md`, `docs/personal-final-live-operation-matrix.md`, `docs/personal-*-evidence/` |
+| QA fixtures (retained production fixtures) | `docs/personal-qa-fixtures.md` |

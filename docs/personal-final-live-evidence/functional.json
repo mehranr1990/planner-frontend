@@ -1,0 +1,2885 @@
+{
+  "observedAt": "2026-12-09T10:22:37.447Z",
+  "identities": [
+    {
+      "identity": "client-1",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "d344c479-cb42-423b-83aa-fe1c88b95169",
+      "spaceId": "04711584-bed0-4c19-95fd-a2bb701d84f3",
+      "sessionId": "3713ab85-71b5-438f-954a-77d40d491d2a",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-2",
+      "authenticated": true,
+      "retainedHistoricalOwner": true,
+      "authorization": "Owner explicitly supplied two ordinary QA identities for this run",
+      "userId": "70c7182a-9234-487f-9f62-de065e7317df",
+      "spaceId": "27a4d2b9-bbe6-4730-aec5-86952691c582",
+      "sessionId": "a93c9240-c95e-4785-a01e-7ddb5fd1a4dc",
+      "timezone": "Asia/Tehran",
+      "locale": "en",
+      "sessionRestored": true
+    },
+    {
+      "identity": "client-1",
+      "loggedOut": true
+    },
+    {
+      "identity": "client-2",
+      "loggedOut": true
+    }
+  ],
+  "steps": [
+    {
+      "name": "Tasks metadata default override nested checklist status history and owner denial",
+      "result": "PASS",
+      "first": 10,
+      "last": 19,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "C03 color archive preserved association archived assignment denial restore",
+      "result": "PASS",
+      "first": 20,
+      "last": 29,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Notes folder hierarchy revision conflict history archive and ownership",
+      "result": "PASS",
+      "first": 30,
+      "last": 40,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Capture parse explicit adoption durable snooze drop archive restore atomic Note conversion",
+      "result": "PASS",
+      "first": 41,
+      "last": 52,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Habit REST neutral completion correction history and fresh repository persistence",
+      "result": "FAILED",
+      "first": 53,
+      "last": 67,
+      "error": {
+        "name": "ApiHttpError",
+        "code": "VALIDATION_ERROR",
+        "status": 400,
+        "requestId": "d2a5c211-7a80-40c9-b04d-968a99fa9cae"
+      }
+    },
+    {
+      "name": "Goal target separate from progress target history Life Area ownership",
+      "result": "FAILED",
+      "first": 68,
+      "last": 73,
+      "error": {
+        "name": "AssertionError"
+      }
+    },
+    {
+      "name": "Focus real recoverable runtime heartbeat pause resume fresh recovery finish",
+      "result": "PASS",
+      "first": 74,
+      "last": 82,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Journal local-date autosave history Mood ownership no private text evidence",
+      "result": "FAILED",
+      "first": 83,
+      "last": 94,
+      "error": {
+        "name": "ApiHttpError",
+        "code": "VALIDATION_ERROR",
+        "status": 400,
+        "requestId": "249a09e9-6997-45e3-b7b6-8bb432888a58"
+      }
+    },
+    {
+      "name": "Finance synthetic accounts same cross currency transfer explicit rate and exports",
+      "result": "PASS",
+      "first": 95,
+      "last": 104,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    },
+    {
+      "name": "Current Shared invitation feeds ordinary reads only",
+      "result": "PASS",
+      "first": 105,
+      "last": 109,
+      "responseSchema": "Production parsing and selected workflow assertions; not blanket JSON Schema certification"
+    }
+  ],
+  "facts": [
+    {
+      "fixtureRecorded": "task",
+      "id": "bd319d56-303b-4e2c-a144-351c0c776663"
+    },
+    {
+      "fixtureRecorded": "task",
+      "id": "3936328e-a16f-46d9-beaf-d1ae861f69c9"
+    },
+    {
+      "check": "Tasks",
+      "id": "bd319d56-303b-4e2c-a144-351c0c776663",
+      "persistence": true,
+      "staleRevisionDenied": true,
+      "foreignReadWriteDenied": true
+    },
+    {
+      "fixtureRecorded": "label",
+      "id": "9b872b3f-f1f9-451b-8a00-fc7a38bb2590"
+    },
+    {
+      "fixtureRecorded": "task",
+      "id": "20c54316-c96b-4ca9-ad71-4c85e7692375"
+    },
+    {
+      "check": "C03 lifecycle",
+      "id": "9b872b3f-f1f9-451b-8a00-fc7a38bb2590",
+      "persistence": true,
+      "archivedAssociationRetained": true,
+      "archivedAssignmentDenied": true
+    },
+    {
+      "fixtureRecorded": "note-folder",
+      "id": "44cfb690-55b6-4e78-ba15-b68adb01446d"
+    },
+    {
+      "fixtureRecorded": "note-folder",
+      "id": "01df6962-3a46-4b3f-a0c0-4d99049f52d0"
+    },
+    {
+      "fixtureRecorded": "note",
+      "id": "bc47a31f-53f0-4683-85f2-cff6ebb56770"
+    },
+    {
+      "check": "Notes",
+      "persistence": true,
+      "nestedFolder": true,
+      "staleRevisionDenied": true,
+      "foreignReadDenied": true
+    },
+    {
+      "fixtureRecorded": "capture",
+      "id": "a8487598-bb91-44d8-a1fc-b171e077d821"
+    },
+    {
+      "fixtureRecorded": "note",
+      "id": "45ec68de-d277-403d-86e0-48cb0c17cdb9"
+    },
+    {
+      "check": "Capture",
+      "durableLifecycle": true,
+      "atomicNoteTargetPersisted": true,
+      "foreignReadDenied": true
+    },
+    {
+      "fixtureRecorded": "habit",
+      "id": "6a60a56a-b242-42ad-a0df-e71ace46af19"
+    },
+    {
+      "fixtureRecorded": "life-area",
+      "id": "a434074a-045b-4e02-8e4e-598eaf17f4b7"
+    },
+    {
+      "fixtureRecorded": "goal",
+      "id": "b33b7e09-2695-4a8a-bab4-93bf85cd79b3"
+    },
+    {
+      "fixtureRecorded": "focus-session",
+      "id": "f3a303cc-3cfb-49b9-8c57-0d554561f3e0"
+    },
+    {
+      "check": "Focus runtime",
+      "id": "f3a303cc-3cfb-49b9-8c57-0d554561f3e0",
+      "heartbeat": true,
+      "reloadAdapterRecovery": true,
+      "finished": true,
+      "leaseExpiryRecovery": "Not exercised; no fault injection"
+    },
+    {
+      "fixtureRecorded": "finance-account",
+      "id": "754a7f05-1c70-4fae-afd5-a59cdc91f0a8"
+    },
+    {
+      "fixtureRecorded": "finance-account",
+      "id": "2388a981-9dc8-47c8-acfc-ea0d908dc229"
+    },
+    {
+      "fixtureRecorded": "finance-account",
+      "id": "224b0985-682f-4027-9ea5-33909ffc0734"
+    },
+    {
+      "fixtureRecorded": "finance-transaction",
+      "id": "bb8fe017-8a5a-4434-9b6e-e14e44b3a3be"
+    },
+    {
+      "fixtureRecorded": "finance-transaction",
+      "id": "2a59bbab-4317-47d5-9d4d-11b35358bdc6"
+    },
+    {
+      "check": "Finance export",
+      "format": "csv",
+      "available": true
+    },
+    {
+      "check": "Finance export",
+      "format": "json",
+      "available": true
+    },
+    {
+      "check": "Finance transfer",
+      "sameCurrency": true,
+      "crossCurrency": true,
+      "explicitRate": true,
+      "externalBanking": false
+    },
+    {
+      "check": "Shared invitation feeds",
+      "read": true,
+      "mutation": false
+    }
+  ],
+  "fixtures": [
+    {
+      "kind": "task",
+      "id": "bd319d56-303b-4e2c-a144-351c0c776663",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "task",
+      "id": "3936328e-a16f-46d9-beaf-d1ae861f69c9",
+      "owner": "client-1",
+      "preserve": true,
+      "parentId": "bd319d56-303b-4e2c-a144-351c0c776663"
+    },
+    {
+      "kind": "label",
+      "id": "9b872b3f-f1f9-451b-8a00-fc7a38bb2590",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "task",
+      "id": "20c54316-c96b-4ca9-ad71-4c85e7692375",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "note-folder",
+      "id": "44cfb690-55b6-4e78-ba15-b68adb01446d",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "note-folder",
+      "id": "01df6962-3a46-4b3f-a0c0-4d99049f52d0",
+      "owner": "client-1",
+      "preserve": true,
+      "parentId": "44cfb690-55b6-4e78-ba15-b68adb01446d"
+    },
+    {
+      "kind": "note",
+      "id": "bc47a31f-53f0-4683-85f2-cff6ebb56770",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "capture",
+      "id": "a8487598-bb91-44d8-a1fc-b171e077d821",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "note",
+      "id": "45ec68de-d277-403d-86e0-48cb0c17cdb9",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "habit",
+      "id": "6a60a56a-b242-42ad-a0df-e71ace46af19",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "life-area",
+      "id": "a434074a-045b-4e02-8e4e-598eaf17f4b7",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "goal",
+      "id": "b33b7e09-2695-4a8a-bab4-93bf85cd79b3",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "focus-session",
+      "id": "f3a303cc-3cfb-49b9-8c57-0d554561f3e0",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "finance-account",
+      "id": "754a7f05-1c70-4fae-afd5-a59cdc91f0a8",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "finance-account",
+      "id": "2388a981-9dc8-47c8-acfc-ea0d908dc229",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "finance-account",
+      "id": "224b0985-682f-4027-9ea5-33909ffc0734",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "finance-transaction",
+      "id": "bb8fe017-8a5a-4434-9b6e-e14e44b3a3be",
+      "owner": "client-1",
+      "preserve": true
+    },
+    {
+      "kind": "finance-transaction",
+      "id": "2a59bbab-4317-47d5-9d4d-11b35358bdc6",
+      "owner": "client-1",
+      "preserve": true
+    }
+  ],
+  "requests": [
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "6ebc657d-afc9-4e5c-ab7e-610fc9762ef6",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:11.780Z",
+      "recordedAt": "2026-12-09T10:21:12.458Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "75bce540-3ef8-4bf4-a73d-2eaeba9ffd7d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:12.542Z",
+      "recordedAt": "2026-12-09T10:21:12.578Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "07960092-1443-4d6a-bd60-6e1d1787bb9a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:13.306Z",
+      "recordedAt": "2026-12-09T10:21:13.337Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7f369cc1-6d7d-4df3-8d4a-afa93a97873f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:14.062Z",
+      "recordedAt": "2026-12-09T10:21:14.089Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "219f9362-36c9-4fb6-a7d5-36a9d0a9852a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:14.817Z",
+      "recordedAt": "2026-12-09T10:21:14.850Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "POST /api/v1/auth/sign-in/email",
+      "adapter": [
+        "at signIn (D:/New folder/planner/src/features/auth/auth-api.ts:22:33)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in/email",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f8d97a77-bb1b-41aa-8439-20ba7591ea3b",
+      "cookieAttributes": [
+        "Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:15.573Z",
+      "recordedAt": "2026-12-09T10:21:15.699Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0aeb4945-e34a-4987-b459-a47a14d15e43",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:16.332Z",
+      "recordedAt": "2026-12-09T10:21:16.365Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me",
+      "adapter": [
+        "at getMe (D:/New folder/planner/src/features/auth/auth-api.ts:79:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "b17b4cd5-8e14-47cc-b187-b5835406c4de",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:17.091Z",
+      "recordedAt": "2026-12-09T10:21:17.123Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/settings",
+      "adapter": [
+        "at getSettings (D:/New folder/planner/src/features/auth/auth-api.ts:89:39)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/settings",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ec893423-5e24-428b-be27-503bf30ec75d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:17.857Z",
+      "recordedAt": "2026-12-09T10:21:17.877Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "authentication",
+      "operation": "GET /api/v1/me/spaces",
+      "adapter": [
+        "at getPersonalSpace (D:/New folder/planner/src/features/auth/auth-api.ts:106:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/me/spaces",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d0010474-e629-4020-8ef6-63297c378a81",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:18.619Z",
+      "recordedAt": "2026-12-09T10:21:18.654Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Tasks metadata default override nested checklist status history and owner denial",
+      "operation": "POST /api/v1/tasks",
+      "adapter": [
+        "at Object.create (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:9:86)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/tasks",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "fd83b6bf-e70c-4587-bc17-b7810aa461f2",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:19.371Z",
+      "recordedAt": "2026-12-09T10:21:19.460Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Tasks metadata default override nested checklist status history and owner denial",
+      "operation": "POST /api/v1/tasks/{id}/subtasks",
+      "adapter": [
+        "at Object.create (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:33:100)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/tasks/bd319d56-303b-4e2c-a144-351c0c776663/subtasks",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "080bc4d1-2e79-4e08-a721-2907e40007bf",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:20.124Z",
+      "recordedAt": "2026-12-09T10:21:20.195Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Tasks metadata default override nested checklist status history and owner denial",
+      "operation": "GET /api/v1/tasks/{id}/subtasks",
+      "adapter": [
+        "at Object.list (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:32:97)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/bd319d56-303b-4e2c-a144-351c0c776663/subtasks",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a15a2c3f-a372-46a8-9d46-337cf9274d75",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:20.878Z",
+      "recordedAt": "2026-12-09T10:21:20.921Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Tasks metadata default override nested checklist status history and owner denial",
+      "operation": "GET /api/v1/tasks/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:10:91)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/bd319d56-303b-4e2c-a144-351c0c776663",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a3320cd8-48de-49a7-84f9-c338017c3693",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:21.638Z",
+      "recordedAt": "2026-12-09T10:21:21.676Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Tasks metadata default override nested checklist status history and owner denial",
+      "operation": "PATCH /api/v1/tasks/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:11:96)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/tasks/bd319d56-303b-4e2c-a144-351c0c776663",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4eaded39-37c2-444f-863d-e11351638aa8",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:22.392Z",
+      "recordedAt": "2026-12-09T10:21:22.460Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Tasks metadata default override nested checklist status history and owner denial",
+      "operation": "GET /api/v1/tasks/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:10:91)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/bd319d56-303b-4e2c-a144-351c0c776663",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "44a134e9-cdf6-4d0d-9591-64c3e321b4fb",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:23.150Z",
+      "recordedAt": "2026-12-09T10:21:23.184Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Tasks metadata default override nested checklist status history and owner denial",
+      "operation": "PATCH /api/v1/tasks/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:11:96)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/tasks/bd319d56-303b-4e2c-a144-351c0c776663",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 409,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "796c6734-d2ac-442b-824b-43471a18a880",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:23.906Z",
+      "recordedAt": "2026-12-09T10:21:23.949Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Tasks metadata default override nested checklist status history and owner denial",
+      "operation": "GET /api/v1/tasks/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:10:91)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/bd319d56-303b-4e2c-a144-351c0c776663",
+      "inputClassification": "Read; query values withheld",
+      "status": 404,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0ff9aa69-0682-437d-ab07-80a3e06255d7",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:24.657Z",
+      "recordedAt": "2026-12-09T10:21:24.697Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Tasks metadata default override nested checklist status history and owner denial",
+      "operation": "PATCH /api/v1/tasks/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:11:96)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/tasks/bd319d56-303b-4e2c-a144-351c0c776663",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 404,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "50bc99c7-2946-4b37-a36a-9a1fdfac67fe",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:25.413Z",
+      "recordedAt": "2026-12-09T10:21:25.462Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Tasks metadata default override nested checklist status history and owner denial",
+      "operation": "GET /api/v1/tasks/{id}/history",
+      "adapter": [
+        "at Object.getByIdHistory (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:26:106)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/bd319d56-303b-4e2c-a144-351c0c776663/history",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "02cd6826-7991-4d26-b860-bfefd2ba8c0f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:26.170Z",
+      "recordedAt": "2026-12-09T10:21:26.213Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C03 color archive preserved association archived assignment denial restore",
+      "operation": "POST /api/v1/labels",
+      "adapter": [
+        "at Object.create (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:37:87)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/labels",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "50ed4f04-55b4-4444-85de-1f39988b035f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:26.928Z",
+      "recordedAt": "2026-12-09T10:21:26.980Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C03 color archive preserved association archived assignment denial restore",
+      "operation": "GET /api/v1/labels/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:38:92)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/labels/9b872b3f-f1f9-451b-8a00-fc7a38bb2590",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0eb63b97-65cf-4e8d-87c8-86a327f260f4",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:27.687Z",
+      "recordedAt": "2026-12-09T10:21:27.717Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C03 color archive preserved association archived assignment denial restore",
+      "operation": "GET /api/v1/tasks/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:10:91)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/bd319d56-303b-4e2c-a144-351c0c776663",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "50ca2a91-4ea8-4a09-8c3b-e88d8e0481f5",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:28.445Z",
+      "recordedAt": "2026-12-09T10:21:28.470Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C03 color archive preserved association archived assignment denial restore",
+      "operation": "PUT /api/v1/tasks/{id}/labels/{labelId}",
+      "adapter": [
+        "at Object.setByIdLabelsByLabelId (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:21:123)"
+      ],
+      "method": "PUT",
+      "path": "/api/v1/tasks/bd319d56-303b-4e2c-a144-351c0c776663/labels/9b872b3f-f1f9-451b-8a00-fc7a38bb2590",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "dc3c32e8-67c3-416f-8058-aebc933b8acc",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:29.203Z",
+      "recordedAt": "2026-12-09T10:21:29.272Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C03 color archive preserved association archived assignment denial restore",
+      "operation": "PATCH /api/v1/labels/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:39:97)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/labels/9b872b3f-f1f9-451b-8a00-fc7a38bb2590",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "93c4fd23-fef6-431e-a3e9-9151feab08dc",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:29.958Z",
+      "recordedAt": "2026-12-09T10:21:30.019Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C03 color archive preserved association archived assignment denial restore",
+      "operation": "GET /api/v1/tasks/{id}/labels",
+      "adapter": [
+        "at Object.getByIdLabels (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:20:104)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/tasks/bd319d56-303b-4e2c-a144-351c0c776663/labels",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "54b60181-10fd-490b-ad27-6e5c430a30c9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:30.721Z",
+      "recordedAt": "2026-12-09T10:21:30.759Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C03 color archive preserved association archived assignment denial restore",
+      "operation": "POST /api/v1/tasks",
+      "adapter": [
+        "at Object.create (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:9:86)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/tasks",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ef2e6961-d0a1-476c-ae9d-eae657da7cee",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:31.472Z",
+      "recordedAt": "2026-12-09T10:21:31.542Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C03 color archive preserved association archived assignment denial restore",
+      "operation": "PUT /api/v1/tasks/{id}/labels/{labelId}",
+      "adapter": [
+        "at Object.setByIdLabelsByLabelId (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:21:123)"
+      ],
+      "method": "PUT",
+      "path": "/api/v1/tasks/20c54316-c96b-4ca9-ad71-4c85e7692375/labels/9b872b3f-f1f9-451b-8a00-fc7a38bb2590",
+      "inputClassification": "Read; query values withheld",
+      "status": 409,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "03477841-6002-4346-9fce-4d7157b2d704",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:32.236Z",
+      "recordedAt": "2026-12-09T10:21:32.282Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C03 color archive preserved association archived assignment denial restore",
+      "operation": "PATCH /api/v1/labels/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:39:97)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/labels/9b872b3f-f1f9-451b-8a00-fc7a38bb2590",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "20a223ea-d394-4235-b3c6-b3a742835a0f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:32.998Z",
+      "recordedAt": "2026-12-09T10:21:33.053Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "C03 color archive preserved association archived assignment denial restore",
+      "operation": "GET /api/v1/labels/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:38:92)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/labels/9b872b3f-f1f9-451b-8a00-fc7a38bb2590",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ea594d3b-1d9e-4df5-8dfd-c233d1b94447",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:33.748Z",
+      "recordedAt": "2026-12-09T10:21:33.787Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Notes folder hierarchy revision conflict history archive and ownership",
+      "operation": "POST /api/v1/notes/folders",
+      "adapter": [
+        "at Object.create (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:204:94)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/notes/folders",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a2773d8e-94ea-400c-982a-b246f2bf03ac",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:34.504Z",
+      "recordedAt": "2026-12-09T10:21:34.563Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Notes folder hierarchy revision conflict history archive and ownership",
+      "operation": "POST /api/v1/notes/folders",
+      "adapter": [
+        "at Object.create (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:204:94)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/notes/folders",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ddf2ca0e-8ed2-4d0a-ba04-ec043f060075",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:35.256Z",
+      "recordedAt": "2026-12-09T10:21:35.324Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Notes folder hierarchy revision conflict history archive and ownership",
+      "operation": "PATCH /api/v1/notes/folders/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:206:104)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/notes/folders/01df6962-3a46-4b3f-a0c0-4d99049f52d0",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "637a8dfd-d830-4909-b5fb-82ae4ef47150",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:36.015Z",
+      "recordedAt": "2026-12-09T10:21:36.059Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Notes folder hierarchy revision conflict history archive and ownership",
+      "operation": "GET /api/v1/notes/folders/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:205:99)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/notes/folders/01df6962-3a46-4b3f-a0c0-4d99049f52d0",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "11105efc-9443-4711-a7bd-95ba67d50e07",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:36.770Z",
+      "recordedAt": "2026-12-09T10:21:36.804Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Notes folder hierarchy revision conflict history archive and ownership",
+      "operation": "POST /api/v1/notes",
+      "adapter": [
+        "at Object.create (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:196:86)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/notes",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "040cf370-df89-4b9e-a1f7-79ecc17fc90d",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:37.522Z",
+      "recordedAt": "2026-12-09T10:21:37.809Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Notes folder hierarchy revision conflict history archive and ownership",
+      "operation": "PATCH /api/v1/notes/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:198:96)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/notes/bc47a31f-53f0-4683-85f2-cff6ebb56770",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "43388957-ce38-4de1-b715-57456aad8785",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:38.273Z",
+      "recordedAt": "2026-12-09T10:21:38.337Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Notes folder hierarchy revision conflict history archive and ownership",
+      "operation": "GET /api/v1/notes/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:197:91)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/notes/bc47a31f-53f0-4683-85f2-cff6ebb56770",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "467b93df-7807-42ab-9a30-35e249bfb285",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:39.029Z",
+      "recordedAt": "2026-12-09T10:21:39.065Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Notes folder hierarchy revision conflict history archive and ownership",
+      "operation": "PATCH /api/v1/notes/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:198:96)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/notes/bc47a31f-53f0-4683-85f2-cff6ebb56770",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 409,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f50cdc1e-02a8-4a35-8023-8db5e75cacff",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:39.784Z",
+      "recordedAt": "2026-12-09T10:21:39.825Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Notes folder hierarchy revision conflict history archive and ownership",
+      "operation": "GET /api/v1/notes/{id}/history",
+      "adapter": [
+        "at Object.getByIdHistory (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:200:106)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/notes/bc47a31f-53f0-4683-85f2-cff6ebb56770/history",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "77433381-5061-4c5c-a53c-7793e998a045",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:40.545Z",
+      "recordedAt": "2026-12-09T10:21:40.586Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Notes folder hierarchy revision conflict history archive and ownership",
+      "operation": "GET /api/v1/notes/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:197:91)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/notes/bc47a31f-53f0-4683-85f2-cff6ebb56770",
+      "inputClassification": "Read; query values withheld",
+      "status": 404,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "67608bd5-4e10-4061-92e2-6810861eb316",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:41.306Z",
+      "recordedAt": "2026-12-09T10:21:41.349Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Notes folder hierarchy revision conflict history archive and ownership",
+      "operation": "PATCH /api/v1/notes/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:198:96)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/notes/bc47a31f-53f0-4683-85f2-cff6ebb56770",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a9006d61-9bf3-4499-ad59-659101c914a6",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:42.067Z",
+      "recordedAt": "2026-12-09T10:21:42.125Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Capture parse explicit adoption durable snooze drop archive restore atomic Note conversion",
+      "operation": "POST /api/v1/capture/parse",
+      "adapter": [
+        "at Object.createParse (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:231:99)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/capture/parse",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "9f68ed09-6c68-4e71-882f-711c65ac379f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:42.818Z",
+      "recordedAt": "2026-12-09T10:21:42.860Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Capture parse explicit adoption durable snooze drop archive restore atomic Note conversion",
+      "operation": "POST /api/v1/capture",
+      "adapter": [
+        "at Object.create (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:227:88)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/capture",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "eca5c743-8342-4e98-b7f2-2f227b3edc3f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:43.597Z",
+      "recordedAt": "2026-12-09T10:21:43.656Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Capture parse explicit adoption durable snooze drop archive restore atomic Note conversion",
+      "operation": "PATCH /api/v1/capture/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:229:98)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/capture/a8487598-bb91-44d8-a1fc-b171e077d821",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0f6bb6d2-ad88-41f9-8026-f55b0f4bb1f9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:44.351Z",
+      "recordedAt": "2026-12-09T10:21:44.420Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Capture parse explicit adoption durable snooze drop archive restore atomic Note conversion",
+      "operation": "PATCH /api/v1/capture/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:229:98)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/capture/a8487598-bb91-44d8-a1fc-b171e077d821",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "8aca22f3-f202-4781-871e-43ec670365ba",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:45.105Z",
+      "recordedAt": "2026-12-09T10:21:45.168Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Capture parse explicit adoption durable snooze drop archive restore atomic Note conversion",
+      "operation": "PATCH /api/v1/capture/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:229:98)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/capture/a8487598-bb91-44d8-a1fc-b171e077d821",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "71dc6a2a-27ac-4492-9ef3-e890b865dca2",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:45.866Z",
+      "recordedAt": "2026-12-09T10:21:45.925Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Capture parse explicit adoption durable snooze drop archive restore atomic Note conversion",
+      "operation": "GET /api/v1/capture/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:228:93)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/capture/a8487598-bb91-44d8-a1fc-b171e077d821",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "89546f98-0006-404d-8714-aaac4a108bef",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:46.630Z",
+      "recordedAt": "2026-12-09T10:21:46.679Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Capture parse explicit adoption durable snooze drop archive restore atomic Note conversion",
+      "operation": "PATCH /api/v1/capture/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:229:98)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/capture/a8487598-bb91-44d8-a1fc-b171e077d821",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "671ad45b-1252-447a-b7bc-fbbfb817f251",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:47.382Z",
+      "recordedAt": "2026-12-09T10:21:47.444Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Capture parse explicit adoption durable snooze drop archive restore atomic Note conversion",
+      "operation": "PATCH /api/v1/capture/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:229:98)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/capture/a8487598-bb91-44d8-a1fc-b171e077d821",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "cb29b749-a3dc-4f1d-bbc2-25af5d64e0b5",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:48.137Z",
+      "recordedAt": "2026-12-09T10:21:48.196Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Capture parse explicit adoption durable snooze drop archive restore atomic Note conversion",
+      "operation": "PATCH /api/v1/capture/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:229:98)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/capture/a8487598-bb91-44d8-a1fc-b171e077d821",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1ff8c4e8-e429-4dac-907f-1a6b0c0e1919",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:48.888Z",
+      "recordedAt": "2026-12-09T10:21:48.949Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Capture parse explicit adoption durable snooze drop archive restore atomic Note conversion",
+      "operation": "POST /api/v1/capture/{id}/triage",
+      "adapter": [
+        "at Object.createByIdTriage (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:230:110)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/capture/a8487598-bb91-44d8-a1fc-b171e077d821/triage",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "17db4d42-ab77-4431-8f1f-1957f5c69834",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:49.644Z",
+      "recordedAt": "2026-12-09T10:21:49.725Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Capture parse explicit adoption durable snooze drop archive restore atomic Note conversion",
+      "operation": "GET /api/v1/capture/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:228:93)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/capture/a8487598-bb91-44d8-a1fc-b171e077d821",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3e355991-4d7f-4444-8274-b86446b62dbd",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:50.400Z",
+      "recordedAt": "2026-12-09T10:21:50.448Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Capture parse explicit adoption durable snooze drop archive restore atomic Note conversion",
+      "operation": "GET /api/v1/capture/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:228:93)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/capture/a8487598-bb91-44d8-a1fc-b171e077d821",
+      "inputClassification": "Read; query values withheld",
+      "status": 404,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "53a99aa3-a145-4176-9a48-87a71943665b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:51.159Z",
+      "recordedAt": "2026-12-09T10:21:51.208Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Habit REST neutral completion correction history and fresh repository persistence",
+      "operation": "POST /api/v1/habits",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:288:59",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.create (D:/New folder/planner/src/data/api/api-habits-repository.ts:288:30)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/habits",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "16333b09-efea-4fa6-9721-a2f5a3693e55",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:51.913Z",
+      "recordedAt": "2026-12-09T10:21:51.982Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Habit REST neutral completion correction history and fresh repository persistence",
+      "operation": "GET /api/v1/habits/{id}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:139:70",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at reload (D:/New folder/planner/src/data/api/api-habits-repository.ts:139:34)",
+        "at knownOrLoad (D:/New folder/planner/src/data/api/api-habits-repository.ts:146:62)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/habits/6a60a56a-b242-42ad-a0df-e71ace46af19",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e7a0450d-08ea-4283-b7b1-660e4cab9bc2",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:52.668Z",
+      "recordedAt": "2026-12-09T10:21:52.710Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Habit REST neutral completion correction history and fresh repository persistence",
+      "operation": "GET /api/v1/habits/{id}/entries",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:133:65",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at loadEntries (D:/New folder/planner/src/data/api/api-habits-repository.ts:133:25)",
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:139:147"
+      ],
+      "method": "GET",
+      "path": "/api/v1/habits/6a60a56a-b242-42ad-a0df-e71ace46af19/entries",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "8ac28dfa-8515-43a5-a589-764b8af4f25c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:53.427Z",
+      "recordedAt": "2026-12-09T10:21:53.469Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Habit REST neutral completion correction history and fresh repository persistence",
+      "operation": "POST /api/v1/habits/{id}/entries",
+      "adapter": [
+        "at post (D:/New folder/planner/src/data/api/api-habits-repository.ts:224:35)",
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:352:17",
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:252:61",
+        "at retryOnConflict (D:/New folder/planner/src/data/api/api-shared.ts:33:18)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/habits/6a60a56a-b242-42ad-a0df-e71ace46af19/entries",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7db08c97-99f7-49f7-a19a-98857cc4aa9c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:54.187Z",
+      "recordedAt": "2026-12-09T10:21:54.257Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Habit REST neutral completion correction history and fresh repository persistence",
+      "operation": "GET /api/v1/habits/{id}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:139:70",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at reload (D:/New folder/planner/src/data/api/api-habits-repository.ts:139:34)",
+        "at knownOrLoad (D:/New folder/planner/src/data/api/api-habits-repository.ts:146:62)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/habits/6a60a56a-b242-42ad-a0df-e71ace46af19",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c339d4aa-285f-42a7-bedb-6ae87eb8b4ac",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:54.947Z",
+      "recordedAt": "2026-12-09T10:21:54.989Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Habit REST neutral completion correction history and fresh repository persistence",
+      "operation": "GET /api/v1/habits/{id}/entries",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:133:65",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at loadEntries (D:/New folder/planner/src/data/api/api-habits-repository.ts:133:25)",
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:139:147"
+      ],
+      "method": "GET",
+      "path": "/api/v1/habits/6a60a56a-b242-42ad-a0df-e71ace46af19/entries",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "70174253-5511-4823-97d6-2936bcb05e1c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:55.702Z",
+      "recordedAt": "2026-12-09T10:21:55.729Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Habit REST neutral completion correction history and fresh repository persistence",
+      "operation": "POST /api/v1/habits/{id}/entries",
+      "adapter": [
+        "at post (D:/New folder/planner/src/data/api/api-habits-repository.ts:224:35)",
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:365:28",
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:253:32",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/habits/6a60a56a-b242-42ad-a0df-e71ace46af19/entries",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "74f55b55-e5a2-4356-b597-d19dfa5da4a4",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:56.453Z",
+      "recordedAt": "2026-12-09T10:21:56.523Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Habit REST neutral completion correction history and fresh repository persistence",
+      "operation": "GET /api/v1/habits",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:259:66",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at Object.list (D:/New folder/planner/src/data/api/api-habits-repository.ts:259:26)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/habits",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "6a6f85ae-1ccc-4ebe-8563-86cf1b973986",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:57.205Z",
+      "recordedAt": "2026-12-09T10:21:57.246Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Habit REST neutral completion correction history and fresh repository persistence",
+      "operation": "GET /api/v1/habits/{id}/entries",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:133:65",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at loadEntries (D:/New folder/planner/src/data/api/api-habits-repository.ts:133:25)",
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:261:61"
+      ],
+      "method": "GET",
+      "path": "/api/v1/habits/00aef332-918b-4126-b50e-63cdbb0914fe/entries",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "97a7ce1e-f347-42a1-b5f1-4c9c51c6d49a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:57.967Z",
+      "recordedAt": "2026-12-09T10:21:58.018Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Habit REST neutral completion correction history and fresh repository persistence",
+      "operation": "GET /api/v1/habits/{id}/entries",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:133:65",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at loadEntries (D:/New folder/planner/src/data/api/api-habits-repository.ts:133:25)",
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:261:61"
+      ],
+      "method": "GET",
+      "path": "/api/v1/habits/6a60a56a-b242-42ad-a0df-e71ace46af19/entries",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e613191c-068f-45c5-a642-409dc6729602",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:58.721Z",
+      "recordedAt": "2026-12-09T10:21:58.751Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Habit REST neutral completion correction history and fresh repository persistence",
+      "operation": "GET /api/v1/habits/{id}",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:139:70",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at reload (D:/New folder/planner/src/data/api/api-habits-repository.ts:139:34)",
+        "at knownOrLoad (D:/New folder/planner/src/data/api/api-habits-repository.ts:146:62)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/habits/6a60a56a-b242-42ad-a0df-e71ace46af19",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "31c1eb27-551f-41f3-929a-acbd4f4e3cd2",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:21:59.472Z",
+      "recordedAt": "2026-12-09T10:21:59.514Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Habit REST neutral completion correction history and fresh repository persistence",
+      "operation": "GET /api/v1/habits/{id}/entries",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:133:65",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at loadEntries (D:/New folder/planner/src/data/api/api-habits-repository.ts:133:25)",
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:139:147"
+      ],
+      "method": "GET",
+      "path": "/api/v1/habits/6a60a56a-b242-42ad-a0df-e71ace46af19/entries",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "850a10ba-dd88-499d-bad0-14736f27f9ac",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:00.224Z",
+      "recordedAt": "2026-12-09T10:22:00.268Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Habit REST neutral completion correction history and fresh repository persistence",
+      "operation": "PATCH /api/v1/habits/{id}/entries/{entryId}",
+      "adapter": [
+        "at voidEntry (D:/New folder/planner/src/data/api/api-habits-repository.ts:213:35)",
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:368:123",
+        "at D:/New folder/planner/src/data/api/api-habits-repository.ts:253:32",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/habits/6a60a56a-b242-42ad-a0df-e71ace46af19/entries/553f97b7-efba-45d3-ad18-350286887bde",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3752e33f-8251-4170-b22b-b82bbd085c21",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:00.982Z",
+      "recordedAt": "2026-12-09T10:22:01.042Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Habit REST neutral completion correction history and fresh repository persistence",
+      "operation": "GET /api/v1/habits/{id}/schedules",
+      "adapter": [
+        "at Object.getByIdSchedules (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:119:111)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/habits/6a60a56a-b242-42ad-a0df-e71ace46af19/schedules",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "bcb33ad3-40ac-4310-85ca-596d63042b61",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:01.740Z",
+      "recordedAt": "2026-12-09T10:22:01.787Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Habit REST neutral completion correction history and fresh repository persistence",
+      "operation": "GET /api/v1/habits/{id}/entries",
+      "adapter": [
+        "at Object.getByIdEntries (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:120:107)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/habits/6a60a56a-b242-42ad-a0df-e71ace46af19/entries",
+      "inputClassification": "Read; query values withheld",
+      "status": 400,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d2a5c211-7a80-40c9-b04d-968a99fa9cae",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:02.503Z",
+      "recordedAt": "2026-12-09T10:22:02.536Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Goal target separate from progress target history Life Area ownership",
+      "operation": "POST /api/v1/life-areas",
+      "adapter": [
+        "at Object.create (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:154:91)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/life-areas",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "91d1a420-2d0e-4d3b-8ce6-a4a11831ba46",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:03.256Z",
+      "recordedAt": "2026-12-09T10:22:03.318Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Goal target separate from progress target history Life Area ownership",
+      "operation": "POST /api/v1/goals",
+      "adapter": [
+        "at Object.create (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:161:86)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/goals",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e473ece1-e8b6-496b-a6d9-d664fd97a3d1",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:04.012Z",
+      "recordedAt": "2026-12-09T10:22:04.109Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Goal target separate from progress target history Life Area ownership",
+      "operation": "GET /api/v1/goals/{id}/progress",
+      "adapter": [
+        "at Object.getByIdProgress (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:180:108)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/goals/b33b7e09-2695-4a8a-bab4-93bf85cd79b3/progress",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a1914560-f3fe-4dea-867b-695aa69b88a3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:04.771Z",
+      "recordedAt": "2026-12-09T10:22:04.803Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Goal target separate from progress target history Life Area ownership",
+      "operation": "PATCH /api/v1/goals/{id}",
+      "adapter": [
+        "at Object.updateById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:163:96)"
+      ],
+      "method": "PATCH",
+      "path": "/api/v1/goals/b33b7e09-2695-4a8a-bab4-93bf85cd79b3",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "a04e1ad4-2c01-4724-8112-10115c9cd113",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:05.525Z",
+      "recordedAt": "2026-12-09T10:22:05.601Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Goal target separate from progress target history Life Area ownership",
+      "operation": "GET /api/v1/goals/{id}",
+      "adapter": [
+        "at Object.getById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:162:91)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/goals/b33b7e09-2695-4a8a-bab4-93bf85cd79b3",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "263c9347-ade9-49f4-b50f-02f62e7fd3b0",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:06.282Z",
+      "recordedAt": "2026-12-09T10:22:06.359Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Goal target separate from progress target history Life Area ownership",
+      "operation": "GET /api/v1/goals/{id}/progress",
+      "adapter": [
+        "at Object.getByIdProgress (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:180:108)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/goals/b33b7e09-2695-4a8a-bab4-93bf85cd79b3/progress",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0ff15bdf-7380-4f97-9151-cafa7389f99b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:07.043Z",
+      "recordedAt": "2026-12-09T10:22:07.091Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Focus real recoverable runtime heartbeat pause resume fresh recovery finish",
+      "operation": "POST /api/v1/focus/sessions",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-focus.ts:47:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.create (D:/New folder/planner/src/data/api/api-focus.ts:46:7)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/focus/sessions",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "f6d54c5b-78b1-471e-9efe-16309baa3606",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:07.800Z",
+      "recordedAt": "2026-12-09T10:22:07.862Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Focus real recoverable runtime heartbeat pause resume fresh recovery finish",
+      "operation": "POST /api/v1/focus/sessions/{id}/recovery",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-focus.ts:61:25",
+        "at retryOnConflict (D:/New folder/planner/src/data/api/api-shared.ts:33:18)",
+        "at D:/New folder/planner/src/data/api/api-focus.ts:58:27",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/focus/sessions/f3a303cc-3cfb-49b9-8c57-0d554561f3e0/recovery",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d8c05849-ad99-4c2a-b691-cc7204224fe5",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:08.556Z",
+      "recordedAt": "2026-12-09T10:22:08.641Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Focus real recoverable runtime heartbeat pause resume fresh recovery finish",
+      "operation": "POST /api/v1/focus/sessions/{id}/recovery",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-focus.ts:61:25",
+        "at retryOnConflict (D:/New folder/planner/src/data/api/api-shared.ts:33:18)",
+        "at D:/New folder/planner/src/data/api/api-focus.ts:58:27",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/focus/sessions/f3a303cc-3cfb-49b9-8c57-0d554561f3e0/recovery",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "8cde989b-13d1-4767-b2f2-415f41a7f54b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:09.315Z",
+      "recordedAt": "2026-12-09T10:22:09.443Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Focus real recoverable runtime heartbeat pause resume fresh recovery finish",
+      "operation": "GET /api/v1/focus/sessions/{id}",
+      "adapter": [
+        "at get (D:/New folder/planner/src/data/api/api-focus.ts:43:64)",
+        "at D:/New folder/planner/src/data/api/api-focus.ts:53:34",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-focus.ts:53:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/focus/sessions/f3a303cc-3cfb-49b9-8c57-0d554561f3e0",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3a7968d6-7155-4c61-96d3-222747bed4b9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:10.079Z",
+      "recordedAt": "2026-12-09T10:22:10.155Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Focus real recoverable runtime heartbeat pause resume fresh recovery finish",
+      "operation": "POST /api/v1/focus/sessions/{id}/recovery",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-focus.ts:61:25",
+        "at retryOnConflict (D:/New folder/planner/src/data/api/api-shared.ts:33:18)",
+        "at D:/New folder/planner/src/data/api/api-focus.ts:58:27",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/focus/sessions/f3a303cc-3cfb-49b9-8c57-0d554561f3e0/recovery",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "7f598f6f-086e-4200-b89f-eb4e0fca1968",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:10.834Z",
+      "recordedAt": "2026-12-09T10:22:10.883Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Focus real recoverable runtime heartbeat pause resume fresh recovery finish",
+      "operation": "POST /api/v1/focus/sessions/{id}/recovery",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-focus.ts:61:25",
+        "at retryOnConflict (D:/New folder/planner/src/data/api/api-shared.ts:33:18)",
+        "at D:/New folder/planner/src/data/api/api-focus.ts:58:27",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/focus/sessions/f3a303cc-3cfb-49b9-8c57-0d554561f3e0/recovery",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3666b6af-9cad-4def-b6db-5343d4865812",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:11.591Z",
+      "recordedAt": "2026-12-09T10:22:11.903Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Focus real recoverable runtime heartbeat pause resume fresh recovery finish",
+      "operation": "GET /api/v1/focus/sessions/{id}",
+      "adapter": [
+        "at get (D:/New folder/planner/src/data/api/api-focus.ts:43:64)",
+        "at D:/New folder/planner/src/data/api/api-focus.ts:53:34",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-focus.ts:53:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/focus/sessions/f3a303cc-3cfb-49b9-8c57-0d554561f3e0",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "83443be2-e241-4052-9540-fc4822bf927b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:12.345Z",
+      "recordedAt": "2026-12-09T10:22:12.892Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Focus real recoverable runtime heartbeat pause resume fresh recovery finish",
+      "operation": "POST /api/v1/focus/sessions/{id}/recovery",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-focus.ts:61:25",
+        "at retryOnConflict (D:/New folder/planner/src/data/api/api-shared.ts:33:18)",
+        "at D:/New folder/planner/src/data/api/api-focus.ts:58:27",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/focus/sessions/f3a303cc-3cfb-49b9-8c57-0d554561f3e0/recovery",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "8b22a6a9-6e2d-4f4e-96db-2075cbaa0140",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:13.102Z",
+      "recordedAt": "2026-12-09T10:22:13.174Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Focus real recoverable runtime heartbeat pause resume fresh recovery finish",
+      "operation": "GET /api/v1/focus/sessions/{id}",
+      "adapter": [
+        "at get (D:/New folder/planner/src/data/api/api-focus.ts:43:64)",
+        "at D:/New folder/planner/src/data/api/api-focus.ts:53:34",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.get (D:/New folder/planner/src/data/api/api-focus.ts:53:18)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/focus/sessions/f3a303cc-3cfb-49b9-8c57-0d554561f3e0",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "46207ab8-1962-4185-8749-dcb66de14288",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:13.864Z",
+      "recordedAt": "2026-12-09T10:22:13.943Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Journal local-date autosave history Mood ownership no private text evidence",
+      "operation": "GET /api/v1/journal/daily-checkins/{date}",
+      "adapter": [
+        "at load (D:/New folder/planner/src/data/api/api-journal-repository.ts:118:37)",
+        "at D:/New folder/planner/src/data/api/api-journal-repository.ts:223:49",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.entry (D:/New folder/planner/src/data/api/api-journal-repository.ts:223:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/journal/daily-checkins/2026-08-31",
+      "inputClassification": "Read; query values withheld",
+      "status": 404,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1f23eeb5-0f92-4690-b4b7-09d57a974df3",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:14.627Z",
+      "recordedAt": "2026-12-09T10:22:14.689Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Journal local-date autosave history Mood ownership no private text evidence",
+      "operation": "GET /api/v1/moods",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-journal-repository.ts:111:45",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at moodsBetween (D:/New folder/planner/src/data/api/api-journal-repository.ts:111:5)",
+        "at load (D:/New folder/planner/src/data/api/api-journal-repository.ts:124:29)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/moods",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "30276817-dcaf-4053-9779-f7734599f910",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:15.392Z",
+      "recordedAt": "2026-12-09T10:22:15.467Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Journal local-date autosave history Mood ownership no private text evidence",
+      "operation": "GET /api/v1/journal/daily-checkins/{date}",
+      "adapter": [
+        "at load (D:/New folder/planner/src/data/api/api-journal-repository.ts:118:37)",
+        "at D:/New folder/planner/src/data/api/api-journal-repository.ts:223:49",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.entry (D:/New folder/planner/src/data/api/api-journal-repository.ts:223:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/journal/daily-checkins/2026-08-31",
+      "inputClassification": "Read; query values withheld",
+      "status": 404,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "fffefb68-4eb2-4706-89b4-510d8b86df27",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:16.155Z",
+      "recordedAt": "2026-12-09T10:22:16.203Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Journal local-date autosave history Mood ownership no private text evidence",
+      "operation": "GET /api/v1/moods",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-journal-repository.ts:111:45",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at moodsBetween (D:/New folder/planner/src/data/api/api-journal-repository.ts:111:5)",
+        "at load (D:/New folder/planner/src/data/api/api-journal-repository.ts:124:29)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/moods",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "bec860a6-a731-47fc-9d2d-c43a15086e9c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:16.917Z",
+      "recordedAt": "2026-12-09T10:22:16.971Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Journal local-date autosave history Mood ownership no private text evidence",
+      "operation": "GET /api/v1/journal/daily-checkins/{date}",
+      "adapter": [
+        "at load (D:/New folder/planner/src/data/api/api-journal-repository.ts:118:37)",
+        "at D:/New folder/planner/src/data/api/api-journal-repository.ts:187:32",
+        "at retryOnConflict (D:/New folder/planner/src/data/api/api-shared.ts:33:18)",
+        "at D:/New folder/planner/src/data/api/api-journal-repository.ts:185:7"
+      ],
+      "method": "GET",
+      "path": "/api/v1/journal/daily-checkins/2026-08-31",
+      "inputClassification": "Read; query values withheld",
+      "status": 404,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "89f97df9-50ba-42e8-880d-7522cfa42949",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:17.679Z",
+      "recordedAt": "2026-12-09T10:22:17.800Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Journal local-date autosave history Mood ownership no private text evidence",
+      "operation": "GET /api/v1/moods",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-journal-repository.ts:111:45",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at moodsBetween (D:/New folder/planner/src/data/api/api-journal-repository.ts:111:5)",
+        "at load (D:/New folder/planner/src/data/api/api-journal-repository.ts:124:29)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/moods",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e91b8ada-ab2b-43ac-838a-fd78f1d4934f",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:18.443Z",
+      "recordedAt": "2026-12-09T10:22:18.484Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Journal local-date autosave history Mood ownership no private text evidence",
+      "operation": "POST /api/v1/journal/daily-checkins",
+      "adapter": [
+        "at persist (D:/New folder/planner/src/data/api/api-journal-repository.ts:160:37)",
+        "at D:/New folder/planner/src/data/api/api-journal-repository.ts:190:46",
+        "at retryOnConflict (D:/New folder/planner/src/data/api/api-shared.ts:33:12)",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/journal/daily-checkins",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "dd5c360e-0c2a-4c6d-9381-e1bb3a6aac94",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:19.193Z",
+      "recordedAt": "2026-12-09T10:22:19.253Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Journal local-date autosave history Mood ownership no private text evidence",
+      "operation": "GET /api/v1/journal/daily-checkins/{date}",
+      "adapter": [
+        "at load (D:/New folder/planner/src/data/api/api-journal-repository.ts:118:37)",
+        "at D:/New folder/planner/src/data/api/api-journal-repository.ts:187:32",
+        "at retryOnConflict (D:/New folder/planner/src/data/api/api-shared.ts:33:18)",
+        "at D:/New folder/planner/src/data/api/api-journal-repository.ts:185:7"
+      ],
+      "method": "GET",
+      "path": "/api/v1/journal/daily-checkins/2026-08-31",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "eb1bc9ad-4d4f-4591-8a10-a7a7d9c209e8",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:19.944Z",
+      "recordedAt": "2026-12-09T10:22:19.989Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Journal local-date autosave history Mood ownership no private text evidence",
+      "operation": "GET /api/v1/moods",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-journal-repository.ts:111:45",
+        "at pageAll (D:/New folder/planner/src/data/api/api-shared.ts:46:24)",
+        "at moodsBetween (D:/New folder/planner/src/data/api/api-journal-repository.ts:111:5)",
+        "at load (D:/New folder/planner/src/data/api/api-journal-repository.ts:124:29)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/moods",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "4c6f1b6b-9a62-48c7-ab24-c0b2de5586d9",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:20.705Z",
+      "recordedAt": "2026-12-09T10:22:20.746Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Journal local-date autosave history Mood ownership no private text evidence",
+      "operation": "POST /api/v1/moods",
+      "adapter": [
+        "at persist (D:/New folder/planner/src/data/api/api-journal-repository.ts:176:28)",
+        "at D:/New folder/planner/src/data/api/api-journal-repository.ts:190:46",
+        "at retryOnConflict (D:/New folder/planner/src/data/api/api-shared.ts:33:12)",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:12)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/moods",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0a2996dc-2736-4ef3-a698-e8968a45db21",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:21.469Z",
+      "recordedAt": "2026-12-09T10:22:21.527Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Journal local-date autosave history Mood ownership no private text evidence",
+      "operation": "GET /api/v1/journal/daily-checkins/{date}",
+      "adapter": [
+        "at load (D:/New folder/planner/src/data/api/api-journal-repository.ts:118:37)",
+        "at D:/New folder/planner/src/data/api/api-journal-repository.ts:223:49",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.entry (D:/New folder/planner/src/data/api/api-journal-repository.ts:223:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/journal/daily-checkins/2026-08-31",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e8f829b4-27ca-4a55-a3f2-e50eff08e0ed",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:22.232Z",
+      "recordedAt": "2026-12-09T10:22:22.276Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Journal local-date autosave history Mood ownership no private text evidence",
+      "operation": "GET /api/v1/journal/entries",
+      "adapter": [
+        "at Object.getAll (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:210:95)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/journal/entries",
+      "inputClassification": "Read; query values withheld",
+      "status": 400,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "249a09e9-6997-45e3-b7b6-8bb432888a58",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:22.995Z",
+      "recordedAt": "2026-12-09T10:22:23.020Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance synthetic accounts same cross currency transfer explicit rate and exports",
+      "operation": "POST /api/v1/finance/accounts",
+      "adapter": [
+        "at Object.createAccounts (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:240:105)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/finance/accounts",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1d582ae5-0ba5-4906-bb7c-f13dd1c75aa4",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:23.746Z",
+      "recordedAt": "2026-12-09T10:22:23.817Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance synthetic accounts same cross currency transfer explicit rate and exports",
+      "operation": "POST /api/v1/finance/accounts",
+      "adapter": [
+        "at Object.createAccounts (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:240:105)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/finance/accounts",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1a484071-fd96-45ac-a742-01d5148f0319",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:24.510Z",
+      "recordedAt": "2026-12-09T10:22:24.574Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance synthetic accounts same cross currency transfer explicit rate and exports",
+      "operation": "POST /api/v1/finance/accounts",
+      "adapter": [
+        "at Object.createAccounts (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:240:105)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/finance/accounts",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "3ab03685-0b3d-411a-b041-d079e6d72aee",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:25.273Z",
+      "recordedAt": "2026-12-09T10:22:25.341Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance synthetic accounts same cross currency transfer explicit rate and exports",
+      "operation": "POST /api/v1/finance/transfers",
+      "adapter": [
+        "at Object.createTransfers (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:267:107)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/finance/transfers",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "ee3f7fce-c9f4-4658-9776-673dd13f80f5",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:26.027Z",
+      "recordedAt": "2026-12-09T10:22:26.105Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance synthetic accounts same cross currency transfer explicit rate and exports",
+      "operation": "POST /api/v1/finance/transfers",
+      "adapter": [
+        "at Object.createTransfers (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:267:107)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/finance/transfers",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 201,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "598a17b2-76c9-4535-9c07-a43c8f6a7d5e",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:26.790Z",
+      "recordedAt": "2026-12-09T10:22:26.853Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance synthetic accounts same cross currency transfer explicit rate and exports",
+      "operation": "GET /api/v1/finance/transactions/{id}",
+      "adapter": [
+        "at Object.getTransactionsById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:268:118)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/finance/transactions/2a59bbab-4317-47d5-9d4d-11b35358bdc6",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d2f2d8fd-4e81-400f-a04e-8be3969d1e83",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:27.551Z",
+      "recordedAt": "2026-12-09T10:22:27.603Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance synthetic accounts same cross currency transfer explicit rate and exports",
+      "operation": "GET /api/v1/finance/transactions/{id}/history",
+      "adapter": [
+        "at Object.getTransactionsByIdHistory (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:269:133)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/finance/transactions/2a59bbab-4317-47d5-9d4d-11b35358bdc6/history",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0aa01bbc-7f25-4544-ab25-a710da804c3c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:28.302Z",
+      "recordedAt": "2026-12-09T10:22:28.338Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Finance synthetic accounts same cross currency transfer explicit rate and exports",
+      "operation": "GET /api/v1/finance/accounts/{id}",
+      "adapter": [
+        "at Object.getAccountsById (D:/New folder/planner/src/data/api/api-personal-gap-services.ts:241:110)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/finance/accounts/754a7f05-1c70-4fae-afd5-a59cdc91f0a8",
+      "inputClassification": "Read; query values withheld",
+      "status": 404,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "5eb27c01-8df4-4f90-b5a7-d8ca7f6ede85",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:29.052Z",
+      "recordedAt": "2026-12-09T10:22:29.094Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance synthetic accounts same cross currency transfer explicit rate and exports",
+      "operation": "GET /api/v1/finance/export",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-bills-repository.ts:196:48",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.exportFile (D:/New folder/planner/src/data/api/api-bills-repository.ts:194:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/finance/export",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": null,
+        "reason": "Non-JSON response"
+      },
+      "requestId": "55d6f8d6-1290-4b17-b225-12a75cb4c5f8",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:29.806Z",
+      "recordedAt": "2026-12-09T10:22:29.871Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Finance synthetic accounts same cross currency transfer explicit rate and exports",
+      "operation": "GET /api/v1/finance/export",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-bills-repository.ts:196:48",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.exportFile (D:/New folder/planner/src/data/api/api-bills-repository.ts:194:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/finance/export",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "53232a4c-c5cb-4e33-8676-5f77d4b7a068",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:30.568Z",
+      "recordedAt": "2026-12-09T10:22:30.635Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Current Shared invitation feeds ordinary reads only",
+      "operation": "GET /api/v1/invitation-notifications",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-invitation-feed.ts:51:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.list (D:/New folder/planner/src/data/api/api-invitation-feed.ts:49:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/invitation-notifications",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "54241117-5bff-41dd-9d7c-32bf4bde82c8",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:31.328Z",
+      "recordedAt": "2026-12-09T10:22:31.377Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Current Shared invitation feeds ordinary reads only",
+      "operation": "GET /api/v1/invitation-notifications",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-invitation-feed.ts:51:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.list (D:/New folder/planner/src/data/api/api-invitation-feed.ts:49:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/invitation-notifications",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d7b723fa-3b54-4094-a8b5-7f4e2d92703c",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:32.092Z",
+      "recordedAt": "2026-12-09T10:22:32.423Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Current Shared invitation feeds ordinary reads only",
+      "operation": "GET /api/v1/invitation-notifications",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-invitation-feed.ts:51:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.list (D:/New folder/planner/src/data/api/api-invitation-feed.ts:49:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/invitation-notifications",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "657ec828-a9cd-4d75-a5c6-abe8f8f93dfc",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:32.855Z",
+      "recordedAt": "2026-12-09T10:22:32.923Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Current Shared invitation feeds ordinary reads only",
+      "operation": "GET /api/v1/invitation-notifications",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-invitation-feed.ts:51:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.list (D:/New folder/planner/src/data/api/api-invitation-feed.ts:49:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/invitation-notifications",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "df7650f0-3cac-4e13-8a1e-adc046c63c3b",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:33.615Z",
+      "recordedAt": "2026-12-09T10:22:33.685Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Current Shared invitation feeds ordinary reads only",
+      "operation": "GET /api/v1/invitation-notifications",
+      "adapter": [
+        "at D:/New folder/planner/src/data/api/api-invitation-feed.ts:51:36",
+        "at mapErrors (D:/New folder/planner/src/data/api/api-shared.ts:14:18)",
+        "at Object.list (D:/New folder/planner/src/data/api/api-invitation-feed.ts:49:7)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/invitation-notifications",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "e378751a-1bb3-4f32-a77d-cafe20ee4352",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:34.376Z",
+      "recordedAt": "2026-12-09T10:22:34.464Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Current Shared invitation feeds ordinary reads only",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "d94c962f-8e46-4f26-9993-c6dfeeac422f",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:35.126Z",
+      "recordedAt": "2026-12-09T10:22:35.181Z"
+    },
+    {
+      "identity": "client-1",
+      "workflow": "Current Shared invitation feeds ordinary reads only",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "0a1aedbc-0cb4-4cee-b2e7-984c38669765",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:35.885Z",
+      "recordedAt": "2026-12-09T10:22:35.914Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Current Shared invitation feeds ordinary reads only",
+      "operation": "POST /api/v1/auth/sign-out",
+      "adapter": [
+        "at signOut (D:/New folder/planner/src/features/auth/auth-api.ts:32:16)"
+      ],
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "inputClassification": "Owner-authorized synthetic fixture or reversible account setting; request body withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "1122279a-7ac2-4601-a16c-a333e9419fc4",
+      "cookieAttributes": [
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+        "Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"
+      ],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:36.649Z",
+      "recordedAt": "2026-12-09T10:22:36.688Z"
+    },
+    {
+      "identity": "client-2",
+      "workflow": "Current Shared invitation feeds ordinary reads only",
+      "operation": "GET /api/v1/auth/get-session",
+      "adapter": [
+        "at probeSession (D:/New folder/planner/src/api/session.ts:19:33)"
+      ],
+      "method": "GET",
+      "path": "/api/v1/auth/get-session",
+      "inputClassification": "Read; query values withheld",
+      "status": 200,
+      "responseSchema": {
+        "valid": true
+      },
+      "requestId": "c2d7e859-72b8-43cb-b3ad-e73c8050818a",
+      "cookieAttributes": [],
+      "credentials": "include",
+      "cache": "no-store",
+      "startedAt": "2026-12-09T10:22:37.411Z",
+      "recordedAt": "2026-12-09T10:22:37.446Z"
+    }
+  ]
+}

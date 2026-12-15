@@ -1,0 +1,29 @@
+{
+  "observedAt": "2026-12-12T10:22:41.319Z",
+  "status": 200,
+  "buildId": "n_7lnQtDq4NtTvKaM_ZuS",
+  "forms": [
+    "<form noValidate=\"\" class=\"flex flex-col gap-4\">"
+  ],
+  "assets": [
+    "/_next/static/chunks/0u59_mh3fb-c-.js",
+    "/_next/static/chunks/1bhl2-6f2q_ba.js",
+    "/_next/static/chunks/208hyjm25-j0-.js",
+    "/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+    "/_next/static/chunks/00-f9varjmeiy.js",
+    "/_next/static/chunks/191oml0nk9g45.js",
+    "/_next/static/chunks/3eg-vw-62ae-p.js",
+    "/_next/static/chunks/069db2587y8xx.js",
+    "/_next/static/chunks/0698608fi6-om.js",
+    "/_next/static/chunks/0-vxe10gmj0k7.js",
+    "/_next/static/chunks/2xjv4lxd71_p5.js",
+    "/_next/static/chunks/1vwkrlgo_dgs0.js",
+    "/_next/static/chunks/0cx08fyfer4wi.js",
+    "/_next/static/chunks/3s33mjit7rggx.js",
+    "/_next/static/chunks/05ismmwgv4_11.js",
+    "/_next/static/chunks/0xek-u7te8ot9.js",
+    "/_next/static/chunks/0yuqjiq4s1juz.js",
+    "/_next/static/chunks/0cz1d0mv5g_q7.js",
+    "/_next/static/chunks/30getrsh8qyka.js"
+  ]
+}
