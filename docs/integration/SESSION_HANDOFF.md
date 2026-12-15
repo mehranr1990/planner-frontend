@@ -2,6 +2,20 @@
 
 Start of every session: read `CLAUDE.md`, this file, `INTEGRATION_STATE.md`, then only the matrix rows for the next task. Treat this as a navigation aid; if the repo disagrees, investigate and correct the docs.
 
+## PROJECT UX PUBLISHED — 2026-12-15 (owner-accepted, not deployed)
+
+Read [project-ux-audit.md](../project-ux-audit.md).
+
+- **Branch:** `fix/project-ux` (local), committed and pushed to `origin/main`. The evidence stays local in the UX worktree.
+- **Fixed (A/B):**
+  - PX4: the workspace channel composer was under the bottom nav (mobile) or below the fold (desktop). Project, Team and Company are fixed; `/messages` is unchanged.
+  - PX1/PX2: the actions of the New project and Reassign sheets were below the fold; they now use `sheet-actions`.
+  - PX3: the Case Flow badge hit area was too small.
+- **Deferred (C):** the rail grows after capabilities load (permission gating by design); the Overview shifts as its sections load.
+- **Checks:** 56 affected tests pass; typecheck, lint and build pass.
+- **Open:** live-only states were source reviewed only; WebKit and real devices were not available.
+- Team, Company, Social and Shared UX have not started.
+
 ## PERSONAL UX BASELINE PUBLISHED — 2026-12-15
 
 Read [personal-mobile-ux-audit.md](../personal-mobile-ux-audit.md).

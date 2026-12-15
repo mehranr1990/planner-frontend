@@ -164,7 +164,7 @@ export function AssignmentReassignSheet({ onDone }: { onDone: () => void }) {
         onChange={(event) => setNote(event.target.value)}
         placeholder={t("reassign.note")}
       />
-      <div className="flex justify-end gap-2">
+      <div className="sheet-actions flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onDone}>
           {t("cancel")}
         </Button>

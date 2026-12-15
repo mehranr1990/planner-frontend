@@ -237,7 +237,8 @@ export function CaseFlow({
           type="button"
           aria-label={t("badgeNone", { name: person.name })}
           onClick={() => onPersonAction?.(person.id)}
-          className="-mt-2 inline-flex size-5 items-center justify-center rounded-full bg-surface text-fg-secondary ring-2 ring-surface hover:bg-subtle"
+          // A 36px hit area around the 20px badge (touch), same pattern as TaskCheck.
+          className="relative -mt-2 inline-flex size-5 items-center justify-center rounded-full bg-surface text-fg-secondary ring-2 ring-surface before:absolute before:-inset-2 before:content-[''] hover:bg-subtle focus-visible:focus-ring"
         >
           <Icon icon={Plus} size={12} />
         </button>

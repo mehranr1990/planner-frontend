@@ -236,7 +236,7 @@ export function ProjectInviteSheet({ onDone }: { onDone: () => void }) {
         </section>
       ) : null}
 
-      <div className="flex justify-end">
+      <div className="sheet-actions flex justify-end">
         <Button type="submit" disabled={actions.send.isPending}>
           {t("invite.submit")}
         </Button>

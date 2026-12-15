@@ -180,7 +180,7 @@ function ConversationBody({ conversation: c, hrefs, highlightId, reconnecting }:
         : t("channel", { workspace: c.source.name, count: c.memberCount });
 
   return (
-    <section aria-labelledby="conv-title" className="flex min-h-[calc(100dvh-8rem)] min-w-0 flex-col gap-3 lg:min-h-[calc(100dvh-7.5rem)]">
+    <section aria-labelledby="conv-title" className="flex min-h-[calc(100dvh-var(--conv-offset,8rem))] min-w-0 flex-col gap-3 lg:min-h-[calc(100dvh-var(--conv-offset-lg,7.5rem))]">
       <header className="flex items-center gap-3 rounded-[28px] bg-surface p-3 shadow-island">
         <IconButton icon={ArrowLeft} mirror size="sm" variant="ghost" label={t("back")} onClick={() => router.push(hrefs.back)} className="lg:hidden" />
         <ConversationAvatar kind={c.kind} initials={c.initials} source={c.source} size={c.kind === "channel" ? 48 : 40} />

@@ -83,7 +83,8 @@ export function ChannelsScreen({ kind }: { kind: WorkspaceKind }) {
   return (
     <>
       <WorkspaceHeader kind={kind} title={t("title")} />
-      <div data-scope={sourceScope(source)} className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-5">
+      {/* The workspace page header and the bottom nav sit around the conversation: a larger offset keeps the composer on screen. */}
+      <div data-scope={sourceScope(source)} className="[--conv-offset:18rem] lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-5 lg:[--conv-offset-lg:13.5rem]">
         <nav aria-label={t("listLabel", { workspace: source.name })} className={cn("flex flex-col gap-1 rounded-[28px] bg-surface p-3 shadow-island lg:sticky lg:top-4", selected && "max-lg:hidden")}>
           <Link
             href={announcementsHref(source)}
