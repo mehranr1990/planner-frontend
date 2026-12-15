@@ -1,148 +1,138 @@
-# SH-B1 (and SH-B2) — Backend diagnostic handoff
+# SH-B1 and SH-B2 — Backend diagnosis and correction handoff
 
-Date: 2026-12-15. Read-only source and configuration review of `planner-backend` `abdab4f`. **No Backend change, no restart, no production reconfiguration and no repeat of the 50-request probe.**
+Updated 2026-12-15. The corrections are **published** in Backend `3c7bdbf` (`origin/main`). **Not deployed.**
 
-**SH-B1 — ROOT CAUSE UNCONFIRMED; PRODUCTION LOGS REQUIRED.**
+Both root causes were **reproduced locally** on the isolated test database, with synthetic fixtures only. No production data was used. No production load was repeated, and no production service was touched.
 
-## 1. Affected operations
+## SH-B2 — unified calendar returns 404 (two confirmed root causes)
 
-Observed with HTTP 500 `INTERNAL_ERROR`, deployed `https://planexa.ir:8443`, one signed-in user:
-
-| Operation | Context |
-|---|---|
-| `GET /api/v1/projects/{id}/access/me` | parallel burst |
-| `GET /api/v1/teams/{id}/access/me` | parallel burst |
-| `GET /api/v1/companies/{id}/contexts/{scopeId}/access/me` | parallel burst |
-| `GET /api/v1/projects/{id}/members` | single read, **just after** a burst |
-| project leave (`ProjectRepository.members.leave`) | single mutation, **just after** a burst |
-
-## 2. Failed request IDs and UTC time windows
-
-Exact per-request timestamps were not recorded, only the run start times. Search each window (2026-12-14, UTC).
-
-| Window (UTC) | Source | Request IDs (examples) |
+| | Root cause (reproduced) | Correction |
 |---|---|---|
-| 21:50:40–21:52:00 | probe, full run (`meetings.sources()`) | not captured (5xx logging added afterwards) |
-| 21:54:25–21:55:30 | probe, targeted run 1 | `30548d67-3a45-4807-b3da-509e3ae5033e`, `e1978bfb-29b8-41fa-ac11-d0a471993020`, `6079ed1e-cd7b-48b5-9174-0dd389335fe2`, `d41f69f8-fc04-4ca7-82c0-1c741a2c8097`, `943676a3-4fe9-4873-8b8e-dc8face1945f`, `a5595960-f599-4c64-ac00-c29bcac789ef` |
-| about 21:55:30–21:58:00 | read-only fetch diagnostic, round 1 (50 parallel) | `78005215-6b01-4134-84cd-3e6e6991486c`, `5170ba68-ff30-4cb8-8fb7-fb3d985fb943`, `2c04d151-509e-4d1b-a317-a79118d0409f`, `bed92f71-00a4-41d6-a6ff-aade91cd3ab3` |
-| same, round 2 | read-only fetch diagnostic | `f34a6e20-c471-493c-8ea2-e64d1cee5dd6`, `9f81bc25-eb22-4940-a883-9e8ba6354c83`, `6da55d37-c4fd-45f5-90e8-b1b3d856838c`, `fdbda766-8850-4d7b-816b-8e02bd558c79` |
-| 21:58:07–21:59:30 | probe, targeted run 2 (incl. members 500 and leave 500) | `f184c317-2b12-4eb0-be99-7b46af131c54`, `9b14fcf5-f0ae-4162-b1d1-e191f6e1a387` (members), `3546a726-c37e-4603-b68a-0c1d092d2ffd`; the full list is in [shared-live-evidence/discovery-2026-12-15.txt](shared-live-evidence/discovery-2026-12-15.txt) |
+| **PROJECT section and unfiltered calendar** | `meetings.list` skips meetings that have become unavailable (403/404, `meetingUnavailable`) **only when no `sourceFilter` is passed**. With a filter it rethrew them: `if (sourceFilter) throw error`, added with the aggregation in `5074455`. The calendar aggregation **always** passes a `sourceFilter`. So one meeting whose Project was archived (or that the user left) made `/me/calendar/aggregate` 404 for **every** member and the organiser. Reproduced: after archiving one Project, `NotFoundException` with `sourceKind=PROJECT` and without a filter, for both member and owner. | `apps/api/src/modules/meetings/application/meetings.service.ts`: remove that line. The unavailable meeting is left out exactly as in the unfiltered `GET /meetings`. Every other error still propagates. |
+| **SOCIAL section** | `activities.unified` selects activities by my participation and skips only `DELETED` activities. Deleting a Group does not delete its activities, and the per-Group `rt.run(actor, groupId)` → `kernel.participate` answers **404 before any read**, because the Group's custody is no longer `ACTIVE`. Reproduced: after the Owner deletes a Group, the Social calendar 404s for the Owner (organiser). A member who only **left** is handled correctly (no failure; the activity is not shown). | `apps/api/src/modules/social/application/activities.service.ts`: for a **Group** context only, the kernel's admission `NotFoundException` means "this Group is no longer readable": its activities are not projected. Any other error, and any error for independent activities, still propagates. |
 
-## 3. Observed concurrency and failure rates
+**Verified not defective:** for Project **tasks**, archive keeps accepted work visible to the assignee (approved `allowArchived` semantics), while leave and delete remove it. Neither ever failed the calendar.
 
-| Pattern | Requests | 500s |
-|---|---|---|
-| sequential `access/me`, 27 projects | 27 | 0 |
-| parallel, 27 projects only | 27 | 0 |
-| parallel, 50 (27 projects + 9 teams + 14 companies), round 1 | 50 | **13** (26%) |
-| parallel, 50, round 2 (seconds later) | 50 | **26** (52%) |
-| **after the Client fix SH-C1** (at most 4 in flight), 2 paced runs at 22:14Z and 22:17Z | ~50 each | **0** |
+**Shared code:** the unified Work aggregation uses the same `activities.unified` (fixed), and workload uses the same meeting collection (fixed). The meeting `calendarOccurrences` path is unchanged.
 
-The failure rate rose between consecutive bursts, and single requests failed right after a burst. That suggests queued work outlived the burst. This is an observation, not a cause.
+**Regression tests**, each confirmed to **fail without** the fix and pass with it:
 
-## 4. Source and configuration findings (read-only)
+- `meetings.spec.ts` — "SH-B2: an archived or left Project meeting never breaks the unified calendar and is not exposed". Covers PROJECT and unfiltered, member and owner; the archived meeting stays unavailable; an outsider gets `[]`.
+- `social-hardening.spec.ts` — "SH-B2: a left or deleted Group does not break the unified Social calendar, and exposes nothing".
+- `project-work.spec.ts` — "SH-B2: archived, deleted or left Projects never break the unified Project task calendar". Guards the approved semantics.
 
-| Finding | Where |
+## SH-B1 — HTTP 500 under concurrent reads (root cause confirmed locally)
+
+### Local reproduction
+
+New integration file `apps/api/test/integration/sh-b1-concurrency.spec.ts`. The database client uses the **exact production `DatabaseService` settings**: pg pool `max: 5`; `connectionTimeoutMillis`, `query_timeout` and `statement_timeout` = `DB_HEALTH_TIMEOUT_MS` = 2000 ms; interactive transaction `timeout: 15000`; Prisma's default `maxWait`. One user reads `GET /projects/{id}/access/me` for 50 projects at once.
+
+| Measurement | Result |
 |---|---|
-| The pg pool of each API process is fixed at **`max: 5`**. | `apps/api/src/platform/database/database.service.ts:16` |
-| The pool's `connectionTimeoutMillis`, `query_timeout` and `statement_timeout` all use **`DB_HEALTH_TIMEOUT_MS`** (default **2000 ms**; compose does not set it). | `database.service.ts:17-19`, `bootstrap/environment.ts:32-37`, `compose.yaml` |
-| Prisma interactive transactions: `timeout: 15000`; **`maxWait` not set**, so Prisma's default of 2000 ms applies. | `database.service.ts:25` |
-| Every `access/me` runs `kernel.run` → `db.client.$transaction(...)`. Each request takes **lock steps on the caller's own account and identity** (`accounts`, `identity.lock`) and custody locks, with `lock_timeout 5s` and a per-transaction `statement_timeout`. Up to 3 attempts within a 30 s budget. | `modules/spaces/application/shared-kernel.service.ts:3245-3262`, `project-overview.service.ts:32` |
-| Error mapping: `P2034` → 409, `P2024`/`P1001`/`P1002`/`P1017` → 503, `P2025` → 404. **`P2028` (cannot start a transaction within `maxWait`), driver-adapter pool-wait errors and PostgreSQL `57014` (statement timeout) / `55P03` (lock timeout) are not mapped**, so they become a generic 500. | `platform/database/persistence-error.ts`, `bootstrap/api-exception.filter.ts` |
-| **Logs hide the cause:** the pino `err` serializer emits only `{ type: 'RequestError' }`. API logs show the requestId and status 500 but not the exception class or code. | `platform/observability/logging.ts:55-62` |
-| The API container is limited to `cpus: 1.0` and `mem_limit: 512m`; one API replica. | `compose.yaml` (api service) |
+| One `access/me`, sequential | ~300 ms; it holds one pooled connection for its whole `kernel.run` transaction |
+| 50 parallel, production settings | **39 × 500**, 11 × 200; total 3.6 s; **every** failure was pg-pool's `timeout exceeded when trying to connect` |
+| Same run with the pool acquisition timeout raised to 60 s (test only) | the next 2 s limit fires instead: **Prisma `P2028`** "Unable to start a transaction in the given time" |
+| Lock, statement or deadlock errors | **none** |
 
-## 5. Ranked hypotheses (all unconfirmed)
+**Confirmed root cause:** a throughput limit, not lock contention. 50 transactions of ~300 ms each on a 5-connection pool queue for about 3 s (5 at a time; same-user serialization would take about 15 s). The waiting requests exceed the 2 s pool-acquisition limit (pg-pool) and the 2 s transaction-start limit (Prisma `maxWait`).
 
-1. **Transaction start wait exceeded (P2028).** About 50 concurrent `kernel.run` transactions compete for 5 pooled connections, and those waiting longer than Prisma's 2 s `maxWait` fail. P2028 is unmapped, so the result is 500. It fits the 0% sequential vs 26–52% burst pattern.
-2. **Pool connection wait (driver adapter) exceeded the 2 s `connectionTimeoutMillis`.** Same mechanism at the pg-pool layer; also unmapped.
-3. **Lock contention on the caller's own account and identity row.** All 50 requests lock the same user, so they serialize behind each other. A `lock_timeout` (5 s), or a statement timeout derived from the shrinking budget, can fire and is unmapped. This would explain why the failure rate rose in round 2 and why single requests and a mutation failed shortly after.
-4. **CPU saturation of the single 1-CPU API container**, which lengthens every transaction and amplifies 1–3.
-5. **PostgreSQL `max_connections` or proxy timeout:** less likely. The 500 carries the API's JSON envelope and requestId, so it came from the API, not from the proxy.
+- Both errors were **unmapped**, so they became HTTP 500.
+- Prisma's native code for the same condition, `P2024`, was **already** mapped to 503. With the `PrismaPg` driver adapter that code never appears, and pg-pool's error arrives instead.
+- This is consistent with the production failure rates, and with the brief degradation after a burst (queued transactions still drain).
 
-## 6. Read-only diagnostic commands (owner, Windows production host, PowerShell)
+### Correction (minimal, evidence-based)
 
-The compose project name is `mehran-planner` (`compose.yaml` `name:`). Default container names are `mehran-planner-api-1`, `mehran-planner-postgres-1` and `mehran-planner-proxy-1`. Confirm them with step 1 first. **None of these commands prints a secret or modifies anything.**
+`apps/api/src/platform/database/persistence-error.ts`:
+
+- `P2028` → 503, next to the existing `P2024`.
+- pg-pool's **exact** acquisition-timeout error (plain `Error`, message `timeout exceeded when trying to connect`, raised only by pg-pool's queue timer) → 503.
+
+Both are established overload conditions. The response is the existing safe envelope `SERVICE_UNAVAILABLE` plus the requestId. **Unchanged:** the global exception filter, pool size, timeouts, locks, authorization and transactions.
+
+**Tests:**
+
+- `foundation.spec.ts` (unit): P2028 → 503; the exact pg-pool error → 503; look-alikes (another class, another text) stay unmapped.
+- `sh-b1-concurrency.spec.ts` (integration): 50 parallel reads give only 200 or 503 with the safe envelope, never 500, and the causes are exactly the two overload errors. It **fails without** the correction (the 500s return).
+
+**Client mitigation (published, `12cb6af`):** SH-C1 keeps at most 4 meeting-source reads in flight, and treats a refused source as unavailable with explicit retry.
+
+### What this does not change (owner decision, not applied)
+
+Capacity stays as it is: about 5 concurrent transactions per API instance, and `access/me` costs ~300 ms locally. Any capacity change is a **production configuration or code decision** and must follow the production diagnostics below:
+
+1. **Pool size (`max: 5`).** Raise it only after confirming PostgreSQL `max_connections`, current usage and database CPU (step 5 below), and with every API and worker process counted. It is hard-coded today, so changing it is a code change.
+2. **Pool acquisition timeout tied to `DB_HEALTH_TIMEOUT_MS` (2 s).** The same value also sets every query and statement timeout. Decoupling them is a small code change. **Not proposed for this batch.**
+
+**SH-B1 is not closed by tuning.** Bursts now get an honest, retryable 503 instead of a 500, but capacity stays the same.
+
+## Production diagnostics (read-only, one block)
+
+Run in PowerShell on the production host. The script **prints no secrets**: no environment dump, connection string or password. PostgreSQL is queried with the container's own environment, and only non-sensitive settings are printed. Nothing is restarted, written or reconfigured.
 
 ```powershell
-# 1. Containers, restarts, OOM kills (confirm the names used below)
-docker ps -a --filter "name=mehran-planner" --format "table {{.Names}}\t{{.Status}}\t{{.Image}}"
-docker inspect mehran-planner-api-1 --format "OOMKilled={{.State.OOMKilled}} Restarts={{.RestartCount}} StartedAt={{.State.StartedAt}}"
-
-# 2. Running image vs repository (is production at abdab4f?)
-docker inspect mehran-planner-api-1 --format "{{.Image}} created {{.Created}}"
-docker image inspect mehran-planner/api:local --format "{{.Id}} {{.Created}}"
-
-# 3. API log lines for the failing request ids (cause is redacted by design; confirms timing and status)
-$ids = '30548d67-3a45-4807-b3da-509e3ae5033e','78005215-6b01-4134-84cd-3e6e6991486c','f184c317-2b12-4eb0-be99-7b46af131c54','9b14fcf5-f0ae-4162-b1d1-e191f6e1a387'
-docker logs mehran-planner-api-1 --since 2026-12-14T21:50:00Z --until 2026-12-14T22:00:00Z 2>&1 | Select-String -SimpleMatch -Pattern $ids
-#    Count failures and look for any non-request error lines in that window:
-docker logs mehran-planner-api-1 --since 2026-12-14T21:50:00Z --until 2026-12-14T22:00:00Z 2>&1 | Select-String -Pattern '"statusCode":500' | Measure-Object
-docker logs mehran-planner-api-1 --since 2026-12-14T21:50:00Z --until 2026-12-14T22:00:00Z 2>&1 | Select-String -Pattern 'Transaction|timeout|pool|ECONN|heap|unhandled' | Select-Object -First 40
-
-# 4. PostgreSQL log for the same window: statement / lock timeouts, connection limits (decisive for H1-H3)
-docker logs mehran-planner-postgres-1 --since 2026-12-14T21:50:00Z --until 2026-12-14T22:00:00Z 2>&1 | Select-String -Pattern 'timeout|lock|deadlock|too many|could not serialize|canceling statement|terminating' | Select-Object -First 60
-
-# 5. PostgreSQL limits and current connection use (read-only queries; credentials come from the container env, never printed)
-docker exec mehran-planner-postgres-1 sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SHOW max_connections; SHOW log_lock_waits; SHOW log_min_error_statement; SELECT coalesce(state, ''(none)''), count(*) FROM pg_stat_activity GROUP BY 1 ORDER BY 2 DESC;"'
-
-# 6. Non-secret API runtime settings (empty output = default 2000 ms)
-docker exec mehran-planner-api-1 printenv DB_HEALTH_TIMEOUT_MS LOG_LEVEL NODE_ENV
-
-# 7. Current resource use of the API and database containers
-docker stats --no-stream mehran-planner-api-1 mehran-planner-postgres-1
-
-# 8. Proxy access log: did the 500s originate upstream (API)? (path inside the NPM container may differ; read-only grep)
-docker exec mehran-planner-proxy-1 sh -c "grep -h ' 500 ' /data/logs/proxy-host-*_access.log 2>/dev/null | tail -n 40"
+# Planexa SH-B1 / SH-B2 read-only diagnostics — prints no secrets
+$ErrorActionPreference = 'Continue'
+Set-Location 'D:\personal\planner-backend'
+$from = '2026-12-14T21:45:00Z'; $to = '2026-12-14T22:25:00Z'
+$api = docker ps -a --filter 'label=com.docker.compose.project=mehran-planner' --filter 'label=com.docker.compose.service=api' --format '{{.Names}}' | Select-Object -First 1
+$wrk = docker ps -a --filter 'label=com.docker.compose.project=mehran-planner' --filter 'label=com.docker.compose.service=worker' --format '{{.Names}}' | Select-Object -First 1
+$pg  = docker ps -a --filter 'label=com.docker.compose.project=mehran-planner' --filter 'label=com.docker.compose.service=postgres' --format '{{.Names}}' | Select-Object -First 1
+$px  = docker ps -a --filter 'label=com.docker.compose.project=mehran-planner' --filter 'label=com.docker.compose.service=proxy' --format '{{.Names}}' | Select-Object -First 1
+"== 1. Containers"; docker ps -a --filter 'label=com.docker.compose.project=mehran-planner' --format 'table {{.Names}}\t{{.Status}}\t{{.Image}}'
+"== 2. Restarts / OOM / start time"
+foreach ($c in @($api, $wrk, $pg, $px)) { if ($c) { docker inspect $c --format "$c OOMKilled={{.State.OOMKilled}} Restarts={{.RestartCount}} StartedAt={{.State.StartedAt}} Image={{.Image}}" } }
+"== 3. Image build times (is production at the reviewed revision?)"; docker image inspect mehran-planner/api:local --format '{{.Id}} created {{.Created}}'
+git -C 'D:\personal\planner-backend' log -1 --format='source HEAD %h %cd'
+"== 4. API: 5xx count and non-request errors in the window (causes are redacted by design)"
+docker logs $api --since $from --until $to 2>&1 | Select-String -Pattern '"statusCode":5\d\d' | Measure-Object | ForEach-Object { "5xx lines: $($_.Count)" }
+docker logs $api --since $from --until $to 2>&1 | Select-String -SimpleMatch -Pattern '30548d67-3a45-4807-b3da-509e3ae5033e','78005215-6b01-4134-84cd-3e6e6991486c','f184c317-2b12-4eb0-be99-7b46af131c54','9b14fcf5-f0ae-4162-b1d1-e191f6e1a387','79ae724c-7cba-4759-be9d-19430395b336' | Select-Object -First 20
+docker logs $api --since $from --until $to 2>&1 | Select-String -Pattern 'timeout exceeded|Transaction|P20\d\d|heap|unhandled|ECONN' | Select-Object -First 20
+"== 5. Worker errors in the window"; if ($wrk) { docker logs $wrk --since $from --until $to 2>&1 | Select-String -Pattern '"level":(50|60)|error' | Select-Object -First 20 }
+"== 6. PostgreSQL log: timeouts, locks, connection limits"
+docker logs $pg --since $from --until $to 2>&1 | Select-String -Pattern 'timeout|lock|deadlock|too many|could not serialize|canceling statement|terminating|remaining connection slots' | Select-Object -First 40
+"== 7. PostgreSQL limits and current use (non-sensitive settings only)"
+docker exec $pg sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -AtF " | " -c "SELECT name, setting FROM pg_settings WHERE name IN (''max_connections'',''superuser_reserved_connections'',''statement_timeout'',''lock_timeout'',''idle_in_transaction_session_timeout'',''log_lock_waits'',''deadlock_timeout'') ORDER BY 1;" -c "SELECT coalesce(state,''(none)'') AS state, count(*) FROM pg_stat_activity GROUP BY 1 ORDER BY 2 DESC;" -c "SELECT count(*) AS total_connections FROM pg_stat_activity;"'
+"== 8. Effective non-sensitive API pool settings (empty = default 2000 ms; pool max is fixed at 5 in code)"
+docker exec $api printenv DB_HEALTH_TIMEOUT_MS
+docker exec $api printenv LOG_LEVEL
+docker inspect $api --format 'cpus={{.HostConfig.NanoCpus}} memory={{.HostConfig.Memory}}'
+"== 9. Resource use now"; docker stats --no-stream $api $pg
+"== 10. Reverse proxy: 5xx in access logs (upstream vs proxy)"
+if ($px) { docker exec $px sh -c "grep -h '\" 50[0-9] ' /data/logs/proxy-host-*_access.log 2>/dev/null | tail -n 30; ls /data/logs 2>/dev/null | head -n 20" }
 ```
 
-**Interpreting the results:**
+**What to look for:**
 
-- PostgreSQL `canceling statement due to statement timeout` or `lock timeout` lines inside the window → **H3** (or H1/H2 through the short budget).
-- No PostgreSQL errors, and a near-idle `pg_stat_activity` → the failures happened before a connection was obtained → **H1/H2**.
-- High CPU in step 7 during normal use, or `OOMKilled=true` / restarts in step 1 → **H4**.
-- Step 2 shows whether production runs the reviewed revision.
+- (4)–(6) PostgreSQL shows no timeout or lock errors in the window, and the API shows the 5xx at the probe times → consistent with the locally confirmed pool-wait cause.
+- (7) `max_connections` and the current total decide whether a larger pool is even possible.
+- (2) `OOMKilled=true` or restarts would add a capacity cause.
+- (3) confirms which revision production runs.
 
-## 7. Minimum correction per cause (only once it is confirmed)
+**Production configuration changes required for the corrections: none.**
 
-| Confirmed cause | Minimum correction (needs owner approval) |
-|---|---|
-| H1 / H2 (pool or transaction-start wait) | Give the pool and transactions their **own** wait settings instead of `DB_HEALTH_TIMEOUT_MS` (2 s) and Prisma's default `maxWait`. Map the **established** overload errors (P2028, pool-wait timeout) to 503 with `Retry-After`. Size the pool against `max_connections`. |
-| H3 (self lock contention) | Avoid exclusive locks on the caller's own account and identity row for **read-only** `access/me` (shared or no lock). Map lock-timeout `55P03` to an explicit retryable status only after that is established. |
-| H4 (CPU) | Capacity decision (CPU limit or replicas). Not a code change. |
-| Any | Add the **non-sensitive** Prisma/PostgreSQL error *code* (never the message) to the 500 log line, so the next incident is diagnosable. |
+## Owner deployment (existing procedure, `docs/deployment/docker-deployment.md` § Update)
 
-The Client already avoids the trigger: SH-C1 keeps at most 4 requests in flight. **This mitigates SH-B1 but does not resolve it.** Other Client fan-outs (Social directory, Company departments) and other users or devices can still produce bursts.
-
----
-
-## SH-B2 (new, found during the paced verification): unified calendar returns 404
-
-`GET /api/v1/me/calendar/aggregate` returns **404 `NOT_FOUND`** for **both** test accounts, using the Personal Calendar's exact query (`from`/`to` dates + `timezone` + `limit=100`). Request ids: `79ae724c-7cba-4759-be9d-19430395b336`, `2e02d728-58f7-451a-bd50-973904d2082d` (2026-12-14 about 22:18Z).
-
-**Read-only bisection by `sourceKind`:**
-
-- PERSONAL, TEAM, COMPANY, MEETING → **200**
-- **PROJECT → 404**, **SOCIAL → 404**, no filter → 404
-
-The route exists (`personal-aggregation.module.ts:52`, registered unconditionally). The service throws no 404 itself, so a 404 thrown by a sub-read propagates and fails the whole response.
-
-- **Candidates (unconfirmed):** a task source in an archived or left project (`work.collect`), or a Social activity in a deleted group (`social.items` → `SocialPlanningService`).
-- **Not the cause:** meetings were checked and rejected; every listed meeting is readable.
-
-**Impact:**
-
-- The live Personal Calendar's external layer (`use-calendar-data.ts`) and My Day commitments (`my-day-commitments.tsx`) show an error for any user who has archived or left a project or had a Social group deleted. These are ordinary lifecycle events, not only test churn.
-- Meeting calendar projection could not be verified (§ audit).
-
-**Read-only diagnostics:**
+Run on the production host in PowerShell. `$P` is the existing compose wrapper; it reads the operator env file and never prints it.
 
 ```powershell
-docker logs mehran-planner-api-1 --since 2026-12-14T22:15:00Z --until 2026-12-14T22:25:00Z 2>&1 | Select-String -SimpleMatch -Pattern '79ae724c-7cba-4759-be9d-19430395b336','2e02d728-58f7-451a-bd50-973904d2082d'
+Set-Location 'D:personalplanner-backend'
+$P = '.deployplanner-compose.ps1'
+git status --short            # expected: only the owner's local compose.yaml line
+git pull --ff-only            # Backend -> 3c7bdbf
+# Pull the Client checkout used to build the web image the same way (-> the latest origin/main).
+# Take a backup first: docker-deployment.md section 7 (deploy/backup.sh needs a Linux shell, e.g. WSL).
+& $P build
+& $P run --rm migrate         # this batch adds no migration; the documented step stays
+& $P up -d
+& $P ps                        # api, web, proxy, postgres, clamav healthy; worker running
+& $P exec api node -e "fetch('http://127.0.0.1:3000/health/ready').then(async r=>console.log(r.status,await r.text()))"
 ```
 
-Because exception details are redacted, the decisive step is a **local** reproduction with the same lifecycle states (archive a project with tasks; delete a Social group with an activity, then call the aggregate). No production write is needed.
+**Never** use `down -v`, `migrate reset`, `migrate dev` or `db push`.
 
-**Minimum correction (once confirmed):** the aggregate skips, or marks as unavailable, a section item the caller can no longer read, instead of failing the whole response. No contract change, and no broadened access.
+**Single targeted recheck after deployment.** For both test accounts:
 
-**SH-B2 — ROOT CAUSE UNCONFIRMED; LOCAL REPRODUCTION OR PRODUCTION LOGS REQUIRED.**
+- `GET /api/v1/me/calendar/aggregate` with `from`/`to` dates, the account timezone and `limit=100`: no filter, `sourceKind=PROJECT` and `sourceKind=SOCIAL` must all return **200**.
+- An authorized meeting appears **once**.
+
+No production concurrency test. The existing `api-shared-roles.live.test.ts` targeted segment can do this with env-only credentials.

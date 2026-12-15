@@ -2,7 +2,57 @@
 
 Date: 2026-12-15. Direction: **stabilize, do not expand** (owner).
 
-## Correction batch SH-C1 / SH-C2 + Backend diagnosis (2026-12-15) — awaiting owner approval
+## Final status — published 2026-12-15; technical feature freeze
+
+- **Published:**
+  - Client `12cb6af`: SH-C1, SH-C2.
+  - Backend `3c7bdbf`: SH-B1, SH-B2.
+  - Both on `origin/main` with normal pushes. **Not deployed.**
+- **SH-B1:**
+  - Root cause reproduced locally with representative production pool settings.
+  - Pool-acquisition and Prisma transaction-start timeouts now return **503 instead of 500**.
+  - **Pool capacity is unchanged.**
+  - Production log correlation is **pending** (owner runs the read-only block).
+- **SH-B2:** both root causes reproduced locally and corrected. The **deployed calendar recheck is pending**.
+- **Backend evidence:**
+  - 128 focused integration tests passed (7 files).
+  - The full `pnpm test` run was **not** entirely green: 1068 passed, 2 timed out (`boundaries` 5 s, `five-features` 15 s).
+  - Isolated follow-up: `boundaries` passed alone. `five-features` timed out alone too (20 s against a 15 s limit) and **passed with `--testTimeout=180000`**; it builds the whole OpenAPI document and is unrelated to the change.
+  - typecheck, lint and build pass.
+- **Freeze:**
+  - Personal, Project, Team, Company and Social are operationally closed.
+  - Shared: technical implementation complete; production acceptance tracked (deployment, diagnostics, calendar recheck).
+  - Super Admin is deferred.
+  - From here: UI/UX stabilization and visual polish only. Only confirmed essential defects justify technical corrections.
+- **Accepted limitations:**
+  - PD-04, BO-5;
+  - SH-B1 capacity (bursts now return 503);
+  - Category C of every phase.
+
+## Backend correction batch SH-B1 / SH-B2 (2026-12-15) — published as `3c7bdbf`
+
+- **Client SH-C1 / SH-C2:** published (`12cb6af`, `origin/main`). Not deployed.
+- **SH-B2** — two root causes reproduced locally and fixed:
+  1. `meetings.list` rethrew an unavailable meeting whenever a source filter was passed (always, from the calendar aggregation). One archived or left Project meeting therefore made the whole calendar 404 (PROJECT and unfiltered).
+  2. `activities.unified` let a **deleted Group's** activities reach `kernel.participate`, which answers 404 (Social section).
+  - Project tasks of archived, left or deleted Projects were **not** a cause; their approved semantics are verified.
+- **SH-B1** — root cause confirmed locally with the production pool settings:
+  - ~300 ms `kernel.run` transactions on a 5-connection pool. The queue exceeds the 2 s pg-pool acquisition limit and Prisma's 2 s `maxWait`, and both errors were unmapped → 500.
+  - Locks and statement timeouts were not involved.
+  - Fixed by mapping exactly those two overload errors to the existing 503 (like the already-mapped P2024).
+  - **Capacity is unchanged:** a pool or timeout change is an owner decision after the production diagnostics.
+- **Backend files:**
+  - `meetings.service.ts`, `activities.service.ts`, `persistence-error.ts`;
+  - tests: `foundation.spec.ts`, `meetings.spec.ts`, `social-hardening.spec.ts`, `project-work.spec.ts`, new `sh-b1-concurrency.spec.ts`.
+  - Owner `compose.yaml` preserved; nothing committed.
+- **Evidence:**
+  - Each new regression test **fails without** its fix.
+  - Affected integration files: 7 files, 128 passed.
+  - Gates: `pnpm typecheck` and `pnpm lint` pass; Prettier clean on changed files; `pnpm build` passes.
+  - `pnpm test`: 1068 passed, 2 timed out (`boundaries` and `five-features`, both unrelated to the change). `boundaries` passed on rerun; `five-features` passes with a longer timeout (it builds the whole OpenAPI document; CPU time on this machine).
+- **Details and production commands:** [SH-B1/SH-B2 handoff](shared-backend-sh-b1-diagnostic-handoff.md).
+
+## Correction batch SH-C1 / SH-C2 + Backend diagnosis (2026-12-15) — superseded: Client published
 
 The batch is Client only. No Backend, migration, endpoint or type change. Nothing is committed, pushed or deployed.
 

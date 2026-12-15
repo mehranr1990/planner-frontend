@@ -2,7 +2,34 @@
 
 Start of every session: read `CLAUDE.md`, this file, `INTEGRATION_STATE.md`, then only the matrix rows for the next task. Treat this as a navigation aid; if the repo disagrees, investigate and correct the docs.
 
-## Shared & Cross-Context — SH-C1/SH-C2 IMPLEMENTED + Backend diagnosis 2026-12-15 (awaiting owner approval)
+## TECHNICAL FEATURE FREEZE — 2026-12-15
+
+- **Published:** Client `12cb6af` (+ this documentation commit) and Backend `3c7bdbf`, both on `origin/main`. **Not deployed.**
+- **Phases:** Personal, Project, Team, Company and Social are operationally closed. Shared is technically complete, with production acceptance tracked. Super Admin is deferred.
+- **Next phase:** UI/UX stabilization and visual polish only. No functional development; only confirmed essential defects justify technical corrections.
+- **Owner production actions** (manual):
+  1. Run the read-only diagnostic block in [shared-backend-sh-b1-diagnostic-handoff.md](../shared-backend-sh-b1-diagnostic-handoff.md).
+  2. Deploy with the existing `docker-deployment.md` update procedure.
+  3. Do the single targeted recheck: `/me/calendar/aggregate` with no filter, with `sourceKind=PROJECT` and with `sourceKind=SOCIAL` → 200 for both accounts, and an authorized meeting projected once.
+  - No repeat of the concurrency test. Capacity changes only after reviewing the diagnostics, with separate approval.
+- **Accepted limitations:** PD-04, BO-5, SH-B1 capacity (bursts → 503), and Category C of every phase.
+
+## Shared & Cross-Context — Backend SH-B1/SH-B2 published as 3c7bdbf (2026-12-15)
+
+Read the top of [shared-stabilization-audit.md](../shared-stabilization-audit.md) and [shared-backend-sh-b1-diagnostic-handoff.md](../shared-backend-sh-b1-diagnostic-handoff.md).
+
+- **Client:** SH-C1 and SH-C2 are published as `12cb6af`. Not deployed.
+- **Backend (uncommitted):**
+  - SH-B2: `meetings.list` filtered-path rethrow, and `activities.unified` deleted-Group admission.
+  - SH-B1: pg-pool acquisition timeout and P2028 → 503.
+  - All reproduced locally and covered by regression tests that fail without the fix. Gates pass (two unrelated suite timeouts).
+- **Owner next:**
+  1. Run the single read-only PowerShell block in the handoff on the production host.
+  2. Approve the Backend commit, push and deployment.
+  3. Decide on capacity (pool size) from the diagnostics.
+  - Platform Admin is deferred.
+
+### Earlier checkpoint — SH-C1/SH-C2 + Backend diagnosis (superseded)
 
 Read the top of [shared-stabilization-audit.md](../shared-stabilization-audit.md) and [shared-backend-sh-b1-diagnostic-handoff.md](../shared-backend-sh-b1-diagnostic-handoff.md).
 
