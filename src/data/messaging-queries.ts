@@ -17,11 +17,11 @@ import { afterHydration } from "./queries";
 export const messagingKeys = { all: ["messaging"] as const };
 
 /** `fresh`: re-read on every mount (server capability hints that change with membership). */
-function useRead<T>(key: readonly unknown[], fn: (repo: MessagingRepository) => Promise<T>, enabled = true, fresh = false) {
+function useRead<T>(key: readonly unknown[], fn: (repo: MessagingRepository) => Promise<T>, enabled = true, fresh = false, explicitRetry = false) {
   const repo = useMessagingRepository();
   const available = useMessagingAvailable();
   const hydrated = useIsClient();
-  return afterHydration(useQuery({ queryKey: [...messagingKeys.all, ...key], queryFn: () => fn(repo), enabled: enabled && available, ...(fresh ? { staleTime: 0 } : {}) }), hydrated);
+  return afterHydration(useQuery({ queryKey: [...messagingKeys.all, ...key], queryFn: () => fn(repo), enabled: enabled && available, ...(fresh ? { staleTime: 0 } : {}), ...(explicitRetry ? { retry: false } : {}) }), hydrated);
 }
 
 /** A messaging command; refreshes every messaging query when it settles. */
@@ -90,7 +90,8 @@ export const useMeetingInvitations = (enabled = true) => useRead(["meeting-invit
 export const useMeeting = (id: string | undefined) => useRead(["meeting", id], (r) => r.meetings.get(id!), id !== undefined);
 export const useMeetingsForCalendar = (source: MsgSource | undefined, from: string, to: string) =>
   useRead(["meetings-cal", source?.kind, source?.workspaceId, from, to], (r) => r.meetings.forCalendar(source!, from, to), source !== undefined);
-export const useMeetingSources = (enabled = true) => useRead(["meeting-sources"], (r) => r.meetings.sources(), enabled, true);
+// SH-C1: a failed source list is retried only by the user (each attempt reads every workspace's access/me).
+export const useMeetingSources = (enabled = true) => useRead(["meeting-sources"], (r) => r.meetings.sources(), enabled, true, true);
 export const useInvitable = (source: MsgSource | undefined) =>
   useRead(["invitable", source?.kind, source?.workspaceId], (r) => r.meetings.invitable(source!), source !== undefined, true);
 export const useMinutes = (meetingId: string | undefined) => useRead(["minutes", meetingId], (r) => r.minutes.get(meetingId!), meetingId !== undefined);

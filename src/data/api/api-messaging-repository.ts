@@ -119,7 +119,8 @@ async function mapped<T>(call: () => Promise<T>): Promise<T> {
       const gate = apiReasonCodes(error).find((code) => SHARED_NOT_ENABLED_CODES.includes(code));
       if (gate) throw new MessagingError("unavailable", gate);
       if (error.status === 404) throw new MessagingError("not-found");
-      if (error.status === 403) throw new MessagingError(error.message === "AUTHOR_WINDOW_CLOSED" ? "window-expired" : "forbidden");
+      // The public API strips domain 403 reasons: edit derives "window-expired" from the message itself (SH-C2).
+      if (error.status === 403) throw new MessagingError("forbidden");
       if (error.status === 400 || error.status === 422) throw new MessagingError("invalid");
       if (error.status === 409) throw new MessagingError("invalid", "Changed elsewhere");
     }
@@ -417,6 +418,21 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
   /** A media message by id (text detail when it is not a media message). */
   const mediaDetails = async (conversationId: string, messageId: string): Promise<Item> =>
     fromMedia((await api.request("get", "/api/v1/conversations/{id}/media-messages/{messageId}", { path: { id: conversationId, messageId } })).data);
+  /** The edit command itself (media caption or text); refusals are interpreted by `edit`. */
+  const editMessage = async (conversationId: string, messageId: string, media: boolean, text: string) => {
+    if (media) {
+      const current = await mediaDetails(conversationId, messageId);
+      await api.request("patch", "/api/v1/conversations/{id}/media-messages/{messageId}", {
+        path: { id: conversationId, messageId },
+        header: { "If-Match": revisionTag(current.revision), "Idempotency-Key": newIdempotencyKey() },
+        body: { caption: text || null },
+      });
+      return oneMessage(conversationId, messageId, true);
+    }
+    if (!text) throw new MessagingError("invalid");
+    await act(conversationId, { action: "edit", messageId, text });
+    return oneMessage(conversationId, messageId);
+  };
   const oneMessage = async (conversationId: string, messageId: string, media = false): Promise<Message> => {
     const [item, context] = await Promise.all([media ? mediaDetails(conversationId, messageId) : details(conversationId, messageId), contextOf(conversationId)]);
     const message = (await mapLoaded([item], context))[0];
@@ -825,18 +841,17 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
       mapped(async () => {
         const { conversationId, media } = located(messageId);
         const text = body.trim();
-        if (media) {
-          const current = await mediaDetails(conversationId, messageId);
-          await api.request("patch", "/api/v1/conversations/{id}/media-messages/{messageId}", {
-            path: { id: conversationId, messageId },
-            header: { "If-Match": revisionTag(current.revision), "Idempotency-Key": newIdempotencyKey() },
-            body: { caption: text || null },
-          });
-          return oneMessage(conversationId, messageId, true);
+        try {
+          return await editMessage(conversationId, messageId, media, text);
+        } catch (error) {
+          // SH-C2: a refusal is "edit window closed" only when the server's own createdAt shows the 48 h author
+          // window (messaging-policy authorWindowOpen) has passed; otherwise the generic refusal stands.
+          if (error instanceof ApiHttpError && error.status === 403) {
+            const current = await (media ? mediaDetails : details)(conversationId, messageId).catch(() => null);
+            if (current && Date.now() > Date.parse(current.createdAt) + AUTHOR_WINDOW_MS) throw new MessagingError("window-expired");
+          }
+          throw error;
         }
-        if (!text) throw new MessagingError("invalid");
-        await act(conversationId, { action: "edit", messageId, text });
-        return oneMessage(conversationId, messageId);
       }),
 
     deleteForEveryone: (messageId) => mapped(async () => void (await act(conversationOfMessage(messageId), { action: "delete", messageId }))),

@@ -2,6 +2,89 @@
 
 Start of every session: read `CLAUDE.md`, this file, `INTEGRATION_STATE.md`, then only the matrix rows for the next task. Treat this as a navigation aid; if the repo disagrees, investigate and correct the docs.
 
+## PERSONAL UX BASELINE PUBLISHED — 2026-12-15
+
+Read [personal-mobile-ux-audit.md](../personal-mobile-ux-audit.md).
+
+- **Published:** the Personal mobile/desktop UX corrections (M1–M6, M3b, D1–D3) were merged with Client `13f46ae` and pushed to `origin/main`. **Not deployed.** This `main` is the baseline for the remaining UI/UX stabilization.
+- **Shared code touched:** `meeting-new-sheet.tsx` merged cleanly; all SH-C1/SH-C2 behavior is kept, and only the time-row layout and pinned submit were added. App-wide changes: the touch input font rule, `interactive-widget`, the `sheet-actions` utility, short-screen bottom-sheet height and the desktop rail fit.
+- **Still open (not verifiable here):**
+  - real iPhone (Safari + installed PWA): no focus zoom, keyboard with pinned actions;
+  - Android: keyboard resize;
+  - live-only surfaces were reviewed from source only;
+  - WebKit is unavailable on this machine.
+- **Evidence:** screenshots stay local in the UX worktree `D:\New folder\planner-mobile-ux\docs\personal-mobile-ux-evidence\` (not committed). The worktree and the `fix/personal-mobile-ux` branch are kept.
+
+## TECHNICAL FEATURE FREEZE — 2026-12-15
+
+- **Published:** Client `12cb6af` (+ this documentation commit) and Backend `3c7bdbf`, both on `origin/main`. **Not deployed.**
+- **Phases:** Personal, Project, Team, Company and Social are operationally closed. Shared is technically complete, with production acceptance tracked. Super Admin is deferred.
+- **Next phase:** UI/UX stabilization and visual polish only. No functional development; only confirmed essential defects justify technical corrections.
+- **Owner production actions** (manual):
+  1. Run the read-only diagnostic block in [shared-backend-sh-b1-diagnostic-handoff.md](../shared-backend-sh-b1-diagnostic-handoff.md).
+  2. Deploy with the existing `docker-deployment.md` update procedure.
+  3. Do the single targeted recheck: `/me/calendar/aggregate` with no filter, with `sourceKind=PROJECT` and with `sourceKind=SOCIAL` → 200 for both accounts, and an authorized meeting projected once.
+  - No repeat of the concurrency test. Capacity changes only after reviewing the diagnostics, with separate approval.
+- **Accepted limitations:** PD-04, BO-5, SH-B1 capacity (bursts → 503), and Category C of every phase.
+
+## Shared & Cross-Context — Backend SH-B1/SH-B2 published as 3c7bdbf (2026-12-15)
+
+Read the top of [shared-stabilization-audit.md](../shared-stabilization-audit.md) and [shared-backend-sh-b1-diagnostic-handoff.md](../shared-backend-sh-b1-diagnostic-handoff.md).
+
+- **Client:** SH-C1 and SH-C2 are published as `12cb6af`. Not deployed.
+- **Backend (uncommitted):**
+  - SH-B2: `meetings.list` filtered-path rethrow, and `activities.unified` deleted-Group admission.
+  - SH-B1: pg-pool acquisition timeout and P2028 → 503.
+  - All reproduced locally and covered by regression tests that fail without the fix. Gates pass (two unrelated suite timeouts).
+- **Owner next:**
+  1. Run the single read-only PowerShell block in the handoff on the production host.
+  2. Approve the Backend commit, push and deployment.
+  3. Decide on capacity (pool size) from the diagnostics.
+  - Platform Admin is deferred.
+
+### Earlier checkpoint — SH-C1/SH-C2 + Backend diagnosis (superseded)
+
+Read the top of [shared-stabilization-audit.md](../shared-stabilization-audit.md) and [shared-backend-sh-b1-diagnostic-handoff.md](../shared-backend-sh-b1-diagnostic-handoff.md).
+
+- **Client (not committed):**
+  - SH-C1: bounded sources with partial / failed / loading states and no automatic retry.
+  - SH-C2: the window is derived from the message's server `createdAt`.
+  - Checks: 92 affected tests pass; tsc, eslint and build pass.
+- **Live meeting run** (paced, corrected source): sources 0 × 5xx; create, invite, RSVP, cold read, minutes edit, submit, review, finalize, the access refusals and revocation all PASS.
+  - Calendar projection FAIL: **SH-B2**, `/me/calendar/aggregate` 404 for both accounts (PROJECT and SOCIAL sections).
+- **Backend blockers:**
+  - **SH-B1 — ROOT CAUSE UNCONFIRMED; PRODUCTION LOGS REQUIRED.** The owner runs §6 of the handoff (read-only).
+  - **SH-B2:** a local reproduction or the logs are needed.
+- **Fixture:** B left "Live SH CGB6" (verified).
+- **Next:** the owner runs the diagnostics, then approves the Backend corrections and the Client batch publication. Platform Admin is not started.
+
+### Discovery checkpoint (superseded)
+
+Read [shared-stabilization-audit.md](../shared-stabilization-audit.md).
+
+- **Baseline:** Client `e30f3cc`, Backend `abdab4f`.
+- **Scope:** discovery only. No product, Backend or type change; nothing committed.
+- **Deployed probe:** `api-shared-roles.live.test.ts` (untracked), with env-only credentials. Evidence: `docs/shared-live-evidence/discovery-2026-12-15.txt`.
+- **PASS on deployed:**
+  - invitation feed;
+  - DM (retry, invite, send, read, thread, edit, refusal);
+  - group conversation;
+  - channels read and revocation;
+  - Project announcements (publish, cold ack, totals, member refusal);
+  - bell;
+  - Social group chat re-entry (the suspected defect is withdrawn).
+- **SH-B1 (A, Backend, essential):** about 50 parallel reads per user return 500 on up to 52% of them, followed by a brief degradation (a project leave also returned 500).
+  - Reproduced read-only; requestIds are in the audit.
+  - It blocks the "New meeting" source list for multi-workspace users, and it blocked the live check of meetings, minutes and the calendar projection.
+- **Client:**
+  - SH-C1 (B): unbounded `sources()` fan-out; one failure fails the whole sheet.
+  - SH-C2 (B): `AUTHOR_WINDOW_CLOSED` is matched on a stripped reason.
+- **Leftover:** B is still a member of the archived "Live SH CGB6" (leave 500, not replayed). No meeting was created.
+- **Next:**
+  1. The owner decides SH-B1 (Backend fix, or accept it with SH-C1) and the Client batch.
+  2. Then one targeted meeting-segment live run.
+  3. Platform Admin is not started.
+
 ## Social Workspace phase — OPERATIONALLY CLOSED 2026-12-15 (owner-accepted limitations)
 
 Read [social-workspace-audit.md](../social-workspace-audit.md); the top section is the final status.

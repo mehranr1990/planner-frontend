@@ -1,6 +1,6 @@
 # Personal — Mobile & Desktop UX audit (2026-12-15)
 
-Status: **corrections implemented, uncommitted, awaiting owner visual review.** Nothing was committed, pushed, merged or deployed.
+Status: **approved and published.** Committed on `fix/personal-mobile-ux`, merged with Client `13f46ae` and pushed to `origin/main`. **Not deployed.** Screenshot evidence stays local (see §13).
 
 ## 13. Branch, worktree, environment
 
@@ -119,7 +119,14 @@ All screenshots: 390×844 unless named, fa/RTL, light, mock data, Chrome emulati
 - `npm run build` (mock): pass.
 - No E2E suite was added or run.
 
-## 14. Merge conflicts with Shared stabilization
+## 14. Merge with Shared stabilization
+
+**Integration result:** the merge with `origin/main` `13f46ae` was clean.
+
+- In `meeting-new-sheet.tsx` every Shared change is kept: the SH-C1 loading, failure and partial-source alerts with retry, and the `sources.data.sources` shape. The only difference from `13f46ae` is the two-column time row and the pinned submit. The submit's `disabled` condition is unchanged.
+- No other file was changed on both sides.
+
+**Before the merge:**
 
 - `src/features/messages/meetings/meeting-new-sheet.tsx` is **also modified (uncommitted) in the Shared working tree** (hunks at old lines 3, 13, 31, 35, 86, 92). This branch changes old lines 94, 96 and 128–130. The hunks do not overlap but are close (line 92 vs 94): expect a clean or trivial merge; review that file when merging.
 - `app-shell.tsx`, `sheet.tsx`, `globals.css`, `utilities.css` are app-wide; no pending Shared edits to them were present at the start of this session.

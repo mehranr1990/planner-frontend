@@ -1,0 +1,57 @@
+--- targeted meeting / announcement run ---
+2026-12-14T22:14:45.728Z
+old fixture: B leaves 'Live SH CGB6' (normal leave): PASS
+old fixture: B no longer admitted: EXPECTED REFUSAL HTTP 404 NOT_FOUND
+fixture: A creates project: PASS
+fixture: A invites B (member): PASS
+fixture: B accepts: PASS
+meeting: A sources (bounded): PASS 5 incl. project=true
+meeting: invitable = exactly B (two-member project): PASS
+meeting: A creates, invites B: PASS
+meeting: B RSVP going: PASS
+meeting: B reads it (cold, fresh adapter): PASS Live SH WV23 meeting
+minutes: A drafts summary + decision + action: PASS
+minutes: A submits to B: PASS
+minutes: A cannot review own submission: EXPECTED REFUSAL forbidden forbidden
+minutes: B (cold) approves with reason: PASS
+minutes: A finalizes: PASS
+minutes: final version visible to B: PASS v1 versions=1
+aggregate (B): meeting projected once: FAIL HTTP 400 VALIDATION_ERROR
+aggregate (A): meeting projected once: FAIL HTTP 400 VALIDATION_ERROR
+announcement: A access: PASS canPublish=true
+announcement: A publishes (ack required): PASS
+announcement: B (cold) sees and acknowledges: PASS
+announcement: A totals: PASS 1/2
+announcement: B cannot publish: EXPECTED REFUSAL forbidden forbidden
+revocation: B leaves the project: PASS
+revoked: project meeting (B): PASS not shown
+cleanup: withdraw announcement: PASS
+cleanup: cancel meeting: PASS
+cleanup: archive project (recoverable): PASS
+--- narrow rerun (meeting only: minutes edit, reviewer finalize refusal, calendar projection; announcement and old-fixture cleanup not repeated) ---
+--- targeted meeting / announcement run ---
+2026-12-14T22:17:02.099Z
+fixture: A creates project: PASS
+fixture: A invites B (member): PASS
+fixture: B accepts: PASS
+meeting: A sources (bounded): PASS 5 incl. project=true
+meeting: invitable = exactly B (two-member project): PASS
+meeting: A creates, invites B: PASS
+meeting: B RSVP going: PASS
+meeting: B reads it (cold, fresh adapter): PASS Live SH ZX8E meeting
+minutes: A drafts summary + decision + action: PASS
+minutes: A edits the draft (new version): PASS
+minutes: draft holds the edit: PASS v2 status=draft
+minutes: A submits to B: PASS
+minutes: A cannot review own submission: EXPECTED REFUSAL forbidden forbidden
+minutes: B (cold) approves with reason: PASS
+minutes: B (reviewer, not organiser) cannot finalize: EXPECTED REFUSAL forbidden forbidden
+minutes: A finalizes: PASS
+minutes: final version visible to B: PASS v2 versions=1
+aggregate (B): meeting projected once: FAIL HTTP 404 NOT_FOUND
+aggregate (A): meeting projected once: FAIL HTTP 404 NOT_FOUND
+announcement: NOT REPEATED (verified in an earlier targeted run)
+revocation: B leaves the project: PASS
+revoked: project meeting (B): PASS not shown
+cleanup: cancel meeting: PASS
+cleanup: archive project (recoverable): PASS

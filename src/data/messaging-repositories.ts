@@ -175,7 +175,8 @@ export interface MeetingRepository {
   /** People the actor may invite for a source. */
   invitable(source: MsgSource): Promise<MsgPerson[]>;
   /** Sources the actor may create meetings in. */
-  sources(): Promise<MsgSource[]>;
+  /** Sources I may organise in, plus work sources that could not be read now (shown, with retry). */
+  sources(): Promise<{ sources: MsgSource[]; unavailable: MsgSource[] }>;
 }
 
 export interface MinutesRepository {

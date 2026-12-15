@@ -1,0 +1,111 @@
+2026-12-14T21:50:39.979Z
+fixture: A creates project: PASS
+fixture: A invites B (member): PASS
+feed (B): PROJECT invitation listed: PASS items=1 unread=1
+feed (B): unread count is a number: PASS total=1
+feed (B): mark read: PASS readAt=set
+fixture: B pending project invitations: PASS (1)
+fixture: B accepts → opens the project: PASS
+DM create (A→B by user id) + same-intent retry: PASS
+DM: B accepts invitation: PASS
+DM: A sends: PASS
+DM: B reads the message: PASS
+DM: unread (B) then mark read: PASS 1 → 0
+DM: B replies in thread; A reads the thread: PASS
+DM: A edits own message: PASS
+DM: B cannot edit A's message: EXPECTED REFUSAL forbidden forbidden
+group: A creates with B: PASS
+group: B accepts: PASS
+group: participants: PASS (2)
+group: B leaves: PASS
+group: B no longer a member: PASS not-found
+channel: A workspace (project): FAIL unavailable Messaging API: creating a channel and the workspace channel defaults (newcomer history, members-can-pin) are not mapped: the API takes participants and has only the author-delete policy
+channel create: FAIL SKIPPED A cannot create
+meeting: A sources: FAIL HTTP 500 INTERNAL_ERROR
+meeting + minutes: FAIL SKIPPED no project source or invitee
+announcement: A access: FAIL HTTP 500 INTERNAL_ERROR
+announcement: B access: PASS canPublish=false
+announcement publish: FAIL SKIPPED A cannot publish
+bell (B): messaging notices: PASS (1)
+bell (B): announcement reminders: PASS (0)
+calendar aggregate: FAIL SKIPPED no meeting
+revocation: B leaves the project: PASS
+revoked: announcements: EXPECTED REFUSAL not-found not-found
+revoked: channel list empty or refused: PASS empty
+social setup: B opts in to discovery (SO-05 seam): PASS
+social setup: A requests B: PASS
+social setup: B accepts: PASS
+social: A creates group: PASS
+social: A invites B: PASS
+social: B accepts: PASS
+social chat: A opens (first visit): PASS
+social chat: A re-enters (second visit): PASS
+social chat: B enters (first visit): PASS
+social chat: B re-enters (second visit): PASS
+cleanup: delete Social group (recoverable): PASS
+cleanup: remove A–B connection (as before the run): PASS
+cleanup: restore B discovery: PASS
+cleanup: A leaves group conversation: PASS
+cleanup: archive project (recoverable): PASS
+--- targeted meeting / announcement run ---
+2026-12-14T21:54:25.868Z
+fixture: A creates project: PASS
+fixture: A invites B (member): PASS
+fixture: B accepts: PASS
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=30548d67-3a45-4807-b3da-509e3ae5033e
+meeting: A sources: FAIL HTTP 500 INTERNAL_ERROR
+meeting + minutes: FAIL SKIPPED no project source or invitee
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=e1978bfb-29b8-41fa-ac11-d0a471993020
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=6079ed1e-cd7b-48b5-9174-0dd389335fe2
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=d41f69f8-fc04-4ca7-82c0-1c741a2c8097
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=943676a3-4fe9-4873-8b8e-dc8face1945f
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=a5595960-f599-4c64-ac00-c29bcac789ef
+announcement: A access: PASS canPublish=true
+announcement: A publishes (ack required): PASS
+announcement: B (cold) sees and acknowledges: PASS
+announcement: A totals: PASS 1/2
+announcement: B cannot publish: EXPECTED REFUSAL forbidden forbidden
+revocation: B leaves the project: PASS
+cleanup: withdraw announcement: PASS
+cleanup: archive project (recoverable): PASS
+--- targeted meeting / announcement run ---
+2026-12-14T21:58:07.444Z
+fixture: A creates project: PASS
+fixture: A invites B (member): PASS
+fixture: B accepts: PASS
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=f184c317-2b12-4eb0-be99-7b46af131c54
+meeting: A sources: FAIL HTTP 500 INTERNAL_ERROR
+meeting: source built directly (sources() bypassed, SH-B1): NOTE
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=756054a8-6199-409a-afd0-bcad612f88b4
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=a42abd4a-f5b4-4098-ba0f-df761fd1d2aa
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=1d87b0f4-14e2-428a-8367-4644b2b6a39d
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=37a87b0c-0cec-4c58-9d2c-3e9f1d657a10
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=ad263a55-51af-44d1-a61c-42ac6cdb81ee
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=395ce7af-9cee-4d35-8c61-dfe077097ba9
+HTTP 500: GET /api/v1/companies/{id}/contexts/{id}/access/me requestId=a5647df1-6be6-474f-b3d5-75d34ed44ae2
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=e884982f-56a4-435b-a627-12bdb4a8a1f7
+HTTP 500: GET /api/v1/teams/{id}/access/me requestId=8903c8a3-c34a-46d2-ae6e-a7edfb04173f
+HTTP 500: GET /api/v1/companies/{id}/contexts/{id}/access/me requestId=025f54e9-d31f-4572-a8ed-5f10cb48f0ed
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=7ad48f18-7976-4bfd-9754-accfcf94f24b
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=1c51036d-3940-49b9-be36-9cb19366b5b2
+HTTP 500: GET /api/v1/teams/{id}/access/me requestId=205c020b-86a0-41ec-833e-22b7a5395e92
+HTTP 500: GET /api/v1/projects/{id}/members requestId=9b14fcf5-f0ae-4162-b1d1-e191f6e1a387
+meeting: invitable = exactly B (two-member project): FAIL HTTP 500 INTERNAL_ERROR
+meeting + minutes: FAIL SKIPPED no project source or invitee
+announcement: NOT REPEATED (verified in the previous targeted run)
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=7301d454-7d18-42aa-9c4f-064d3859bf5a
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=16d70ebb-1fa0-406d-b43e-00a6778e8d8e
+HTTP 500: GET /api/v1/teams/{id}/access/me requestId=2e7a4a80-621e-48a3-9d62-d33688dedb97
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=58c5ad32-4b05-4c9e-ab2c-1d14f0736620
+HTTP 500: GET /api/v1/companies/{id}/contexts/{id}/access/me requestId=62d84075-7955-45eb-9beb-e503a9d9635b
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=817818ca-0ed7-42f7-9641-d31c6096ce2a
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=340e7839-0d63-463c-aff8-87eb661081c7
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=35867558-5a68-47ab-babb-985be4670352
+HTTP 500: GET /api/v1/companies/{id}/contexts/{id}/access/me requestId=ebe5c22c-db90-4b87-9766-37805ddf6d1e
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=1f44f713-30f1-4adc-b23b-ea26fdf1789b
+HTTP 500: GET /api/v1/companies/{id}/contexts/{id}/access/me requestId=862b84ee-2d92-42cc-935b-ce376aac108d
+HTTP 500: GET /api/v1/companies/{id}/contexts/{id}/access/me requestId=3ff480ba-807b-428d-8df7-b9a827a54c1d
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=a42fb673-0f10-43c6-af40-0ba45671aeb3
+revocation: B leaves the project: FAIL HTTP 500 INTERNAL_ERROR
+HTTP 500: GET /api/v1/projects/{id}/access/me requestId=3546a726-c37e-4603-b68a-0c1d092d2ffd
+cleanup: archive project (recoverable): PASS
