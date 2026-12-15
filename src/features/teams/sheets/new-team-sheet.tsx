@@ -117,7 +117,7 @@ export function NewTeamSheet({ onDone }: { onDone: () => void }) {
         </span>
       </div>
       {failed ? <InlineAlert tone="danger" title={t(failed)} /> : null}
-      <div className="flex justify-end gap-2">
+      <div className="sheet-actions flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onDone}>
           {t("cancel")}
         </Button>

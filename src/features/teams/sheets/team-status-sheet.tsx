@@ -134,7 +134,7 @@ function StatusForm({
 
       {failed ? <InlineAlert tone="danger" title={t("failed")} /> : null}
 
-      <div className="flex flex-wrap justify-end gap-2">
+      <div className="sheet-actions flex flex-wrap justify-end gap-2">
         {initial.status ? (
           <Button
             type="button"

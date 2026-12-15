@@ -2,6 +2,20 @@
 
 Start of every session: read `CLAUDE.md`, this file, `INTEGRATION_STATE.md`, then only the matrix rows for the next task. Treat this as a navigation aid; if the repo disagrees, investigate and correct the docs.
 
+## TEAM UX PUBLISHED — 2026-12-15 (owner-accepted, not deployed)
+
+Read [team-ux-audit.md](../team-ux-audit.md).
+
+- **Branch:** `fix/team-ux` from `b20cba7` (Project UX published), committed and pushed to `origin/main`; the branch is local only and the evidence stays in the UX worktree.
+- **Fixed (B):** TX1. The New team, Team status and Invite sheets had their action below the fold at 375 px and below, and in landscape. They now use `sheet-actions`.
+- **Reused and verified:** touch font, rail fit, channel composer, meeting sheet, Case Flow badges.
+- **Deferred (C):**
+  - Settings for a role without access shows about 7 s of skeleton, then an error (query retry);
+  - Team pages shift as the rail and sections load;
+  - the mock analytics data repeats a week key (mock only).
+- **Checks:** 11 affected tests pass; typecheck, lint and build pass.
+- Company, Social and Shared UX have not started.
+
 ## PROJECT UX PUBLISHED — 2026-12-15 (owner-accepted, not deployed)
 
 Read [project-ux-audit.md](../project-ux-audit.md).

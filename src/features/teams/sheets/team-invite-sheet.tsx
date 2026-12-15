@@ -151,7 +151,7 @@ export function TeamInviteSheet({ onDone }: { onDone: () => void }) {
       <p className="text-xs text-fg-secondary">{t("verified")}</p>
       {invalid ? <InlineAlert tone="danger" title={t("invalid")} /> : null}
 
-      <div className="flex justify-end gap-2">
+      <div className="sheet-actions flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onDone}>
           {t("cancel")}
         </Button>
