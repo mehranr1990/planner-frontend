@@ -289,7 +289,7 @@ function UpdateProgressDialog({
       }}
     >
       <DialogContent title={t("update")} description={t("updateDialog.body")}>
-        <form
+        <form method="post"
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
@@ -357,7 +357,7 @@ function NewGoalDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={t("newGoal")}>
-        <form
+        <form method="post"
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();

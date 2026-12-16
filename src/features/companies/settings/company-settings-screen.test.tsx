@@ -40,10 +40,11 @@ describe("CO-14 · Company settings", () => {
     expect(await screen.findByText("Only the Owner can transfer, archive or delete")).toBeInTheDocument();
   });
 
-  it("Owner: transfer needs an eligible Org Admin and re-authentication", async () => {
+  it("Owner: archive and delete only — no ownership transfer (GD-03 / FND-8)", async () => {
     renderCompanyScreen(<CompanySettingsScreen />, { path: "/companies/euroly/settings", search: "tab=lifecycle&state=as-owner" });
-    expect(await screen.findByRole("heading", { name: "Transfer administrative ownership" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Delete company" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Delete company" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Transfer administrative ownership" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /transfer/i })).not.toBeInTheDocument();
     expect(screen.getByText(/retention holds are kept/)).toBeInTheDocument();
   });
 });

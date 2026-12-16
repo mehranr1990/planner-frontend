@@ -83,7 +83,7 @@ export function CircleRename({ circle }: { circle: Circle }) {
       </Button>
     );
   return (
-    <form
+    <form method="post"
       className="flex items-center gap-2"
       onSubmit={(e) => {
         e.preventDefault();

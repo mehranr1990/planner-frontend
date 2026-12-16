@@ -16,7 +16,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { SearchField } from "@/components/ui/search-field";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
-import type { Connection, RequestPrivacy } from "@/data/social-domain";
+import type { Connection, ConnectionRequest, RequestPrivacy } from "@/data/social-domain";
 import { useBalanceBetween, useCircles, useConnectionRequests, useConnections, useDiscoverable, useRequestPrivacy, useSocialMutation } from "@/data/social-queries";
 import { ProductCard } from "@/design-system/surfaces/product-card";
 import { SignatureCard, SignatureCardAction } from "@/design-system/surfaces/signature-card";
@@ -144,6 +144,9 @@ function RequestsCard() {
   );
   const run = (id: string, action: "accept" | "ignore" | "cancel", name: string) =>
     decide.mutate({ id, action }, { onSuccess: () => (action === "accept" ? toast({ title: t("accepted", { name }), tone: "success" }) : undefined), onError: (error) => toast({ title: errorText(error), tone: "danger" }) });
+  // SEC-4: a requester I am not connected to can be blocked from the request itself (the server cancels the request).
+  const [blocking, setBlocking] = useState<ConnectionRequest | null>(null);
+  const block = useSocialMutation((repo, personId: string) => repo.connections.block(personId));
   const list = requests.data ?? [];
   return (
     <ProductCard as="section" aria-labelledby="requests" className="flex flex-col gap-3">
@@ -160,7 +163,10 @@ function RequestsCard() {
               {r.note ? <bdi className="mt-0.5 text-xs text-fg-muted">“{r.note}”</bdi> : null}
             </span>
             {r.direction === "incoming" ? (
-              <span className="flex gap-1.5">
+              <span className="flex flex-wrap gap-1.5">
+                <Button size="sm" variant="ghost" className="text-danger-text" aria-haspopup="dialog" disabled={decide.isPending || block.isPending} onClick={() => setBlocking(r)}>
+                  {t("block")}
+                </Button>
                 <Button size="sm" variant="secondary" title={t("ignoreHint")} disabled={decide.isPending} onClick={() => run(r.id, "ignore", r.person.name)}>
                   {t("ignore")}
                 </Button>
@@ -177,6 +183,21 @@ function RequestsCard() {
         ))}
       </ul>
       <p className="text-xs text-fg-muted">{t("ignoreHint")}</p>
+      <ConfirmDialog
+        open={blocking !== null}
+        onOpenChange={(open) => (open ? undefined : (setBlocking(null), block.reset()))}
+        title={t.rich("blockRequestTitle", { person: blocking?.person.name ?? "", name: (chunks) => <bdi>{chunks}</bdi> })}
+        description={t("blockRequestBody")}
+        confirmLabel={t("block")}
+        tone="destructive"
+        error={block.isError ? errorText(block.error) : undefined}
+        onConfirm={() =>
+          block.mutateAsync(blocking!.person.id).then(() => {
+            toast({ title: t("blocked", { name: blocking!.person.name }) });
+            setBlocking(null);
+          })
+        }
+      />
     </ProductCard>
   );
 }
@@ -275,7 +296,7 @@ function CirclesCard() {
           </li>
         ))}
       </ul>
-      <form
+      <form method="post"
         className="flex gap-2"
         onSubmit={(event) => {
           event.preventDefault();

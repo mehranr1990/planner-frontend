@@ -14,6 +14,7 @@ import type {
   Message,
   MessagePage,
   MessagingNotice,
+  ModerationReport,
   MsgPerson,
   MsgSource,
   Participant,
@@ -472,11 +473,12 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
             if (error instanceof ApiHttpError && (error.status === 403 || error.status === 404)) return { access: "not-found" as const };
             throw error;
           }
-          const [rows, blocks, members, pins] = await Promise.all([
+          const [rows, blocks, members, pins, settings] = await Promise.all([
             conversations(),
             activeBlocks(),
             roster(id),
             allPages<ApiItem>(async (cursor) => (await api.request("get", "/api/v1/conversations/{id}/pins", { path: { id }, query: { cursor, limit: PAGE } })).data),
+            api.request("get", "/api/v1/conversations/{id}/settings", { path: { id } }).then((response) => response.data),
           ]);
           // An archived conversation is only in the archived list.
           let row = rows.find((candidate) => candidate.id === id);
@@ -499,14 +501,17 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
             other: other ? { ...personOf(other, me), presence: { kind: "hidden" } } : null,
             blockedBy: summary.blocked ? "me" : null,
             policy: null,
-            linkPreviews: false,
-            newcomerHistory: mine?.historyAfter ? "from-join" : "full",
+            // SEC-3 / OD-10: every value below is the server's (no hard-coded readback). Unset values fall back to the
+            // server defaults: previews off, history from join, members may pin.
+            linkPreviews: settings.me.linkPreviews ?? settings.linkPreviews ?? false,
+            managedSettings: summary.kind === "direct" ? null : { linkPreviews: settings.linkPreviews ?? false, membersCanPin: settings.membersCanPin !== false },
+            newcomerHistory: settings.newcomerHistory === "FULL" ? "full" : "from-join",
             canPost: has("message.send"),
-            canPin: summary.kind !== "channel" || has("membership.manage"),
+            canPin: settings.membersCanPin === false ? has("membership.manage") : true,
             canManage: has("membership.manage"),
             threadUnread: 0,
             pinnedCount: pins.filter((item) => item.state === "VISIBLE").length,
-            collapseBlocked: false,
+            collapseBlocked: settings.me.collapseBlocked,
           };
           return detail;
         }),
@@ -573,12 +578,48 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
             body: {
               ...(patch.newcomerHistory !== undefined ? { newcomerHistory: patch.newcomerHistory === "full" ? ("FULL" as const) : ("FROM_JOIN" as const) } : {}),
               ...(patch.membersCanPin !== undefined ? { membersCanPin: patch.membersCanPin } : {}),
+              ...(patch.linkPreviews !== undefined ? { linkPreviews: patch.linkPreviews } : {}),
             },
           });
         }),
 
       // OD-10: a conversation-level report goes to the conversation's moderators.
       report: (id, reason) => mapped(async () => void (await api.request("post", "/api/v1/conversations/{id}/reports", { path: { id }, body: { id: newIdempotencyKey(), reason: String(reason).slice(0, 2000) } }))),
+
+      // SEC-6 (ADR 0046): moderators review conversation reports and message reports (the latter only inside
+      // their own history window, as served). Non-moderators are refused by the server (403 → forbidden).
+      reports: (id) =>
+        mapped(async () => {
+          const [conversationReports, messageReports] = await Promise.all([
+            api.request("get", "/api/v1/conversations/{id}/reports", { path: { id } }).then((response) => response.data.items),
+            allPages(async (cursor) => (await api.request("get", "/api/v1/conversations/{id}/message-reports", { path: { id }, query: { cursor, limit: PAGE } })).data),
+          ]);
+          // The reporter's member id is served but never shown: the report dialog promises reporters privacy.
+          const rows: ModerationReport[] = [
+            ...conversationReports.map((r): ModerationReport => ({ id: r.id, kind: "conversation", messageId: null, reason: r.reason, state: r.state === "OPEN" ? "open" : "resolved", resolution: r.resolution, revision: r.revision, at: r.createdAt })),
+            ...messageReports.map((r): ModerationReport => ({ id: r.id, kind: "message", messageId: r.messageId, reason: r.reason, state: r.state === "OPEN" ? "open" : "resolved", resolution: r.resolution, revision: r.revision, at: r.createdAt })),
+          ];
+          return rows.sort((a, b) => Number(b.state === "open") - Number(a.state === "open") || Date.parse(b.at) - Date.parse(a.at));
+        }),
+
+      resolveReport: (id, report, resolution) =>
+        mapped(async () => {
+          const note = resolution.trim().slice(0, 2000);
+          if (report.kind === "message") {
+            if (!note) throw new MessagingError("invalid", "A message report needs a resolution note");
+            await api.request("post", "/api/v1/conversations/{id}/advanced-actions", {
+              path: { id },
+              header: { "Idempotency-Key": newIdempotencyKey(), "If-Match": revisionTag(report.revision) },
+              body: { action: "resolve-report", reportId: report.id, reason: note },
+            });
+            return;
+          }
+          await api.request("post", "/api/v1/conversations/{id}/reports/{reportId}/resolve", {
+            path: { id, reportId: report.id },
+            header: { "If-Match": revisionTag(report.revision) },
+            body: { resolution: note || null },
+          });
+        }),
 
       lookup: (query) =>
         mapped(async () => {

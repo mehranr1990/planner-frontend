@@ -74,6 +74,7 @@ export const useMessagePage =(id: string | undefined, enabled = true) => useRead
 export const useThread = (cid: string, parentId: string | undefined) =>
   useRead(["thread", cid, parentId], (r) => r.messages.thread(cid, parentId!), parentId !== undefined);
 export const usePinnedMessages = (id: string, enabled = true) => useRead(["pinned", id], (r) => r.messages.pinned(id), enabled);
+export const useConversationReports = (id: string, enabled = true) => useRead(["reports", id], (r) => r.conversations.reports(id), enabled, true, true);
 export const useConversationMedia = (id: string, enabled = true) => useRead(["media", id], (r) => r.messages.media(id), enabled);
 export const useForwardTargets = (messageId: string | undefined) =>
   useRead(["forward", messageId], (r) => r.messages.forwardTargets(messageId!), messageId !== undefined);
@@ -83,7 +84,8 @@ export const useLookup = (query: string) => useRead(["lookup", query], (r) => r.
 export const useChannels = (workspaceId: string | undefined) => useRead(["channels", workspaceId], (r) => r.channels.list(workspaceId!), workspaceId !== undefined);
 export const useChannelWorkspace = (workspaceId: string | undefined) =>
   useRead(["channel-ws", workspaceId], (r) => r.channels.workspace(workspaceId!), workspaceId !== undefined);
-export const useMessagingSettings = () => useRead(["settings"], (r) => r.settings.get());
+// An "unavailable" answer is final (live API: no global settings), so it is not retried before the reduced screen shows.
+export const useMessagingSettings = () => useRead(["settings"], (r) => r.settings.get(), true, false, true);
 export const useBlockedPeople = () => useRead(["blocked"], (r) => r.settings.blocked());
 export const useMeetings = (tab: MeetingTab) => useRead(["meetings", tab], (r) => r.meetings.list(tab));
 export const useMeetingInvitations = (enabled = true) => useRead(["meeting-invitations"], (r) => r.meetings.invitations(), enabled);

@@ -112,6 +112,11 @@ export interface GroupMember {
 }
 
 export interface GroupDetail extends GroupSummary {
+  /**
+   * The only text shown in discovery, separate from the private description
+   * (ADR 0050 D3); "" = name only. Never derived from the description.
+   */
+  publicSummary: string;
   rules: string;
   settings: GroupSettings;
   /** Locked after the first approved expense. */

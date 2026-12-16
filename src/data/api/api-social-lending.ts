@@ -1,7 +1,7 @@
 import type { ResponseDataIn } from "@/api/client";
 import type { paths } from "@/api/generated/openapi-p6-social";
 import { getPlannerTimeZone } from "@/lib/dates/zone";
-import type { ClaimAction, EvidenceNote, Loan, LoanAction, LostFoundClaim, LostFoundPost, RecordHistoryRow, Thing } from "../social-domain";
+import type { ClaimAction, EvidenceKind, EvidenceNote, Loan, LoanAction, LostFoundClaim, LostFoundPost, RecordHistoryRow, Thing } from "../social-domain";
 import { SocialError, type LendingRepo, type LendingServerRepo, type LostFoundRepo } from "../social-repositories";
 import { all, call, pageQuery, tag, uuid, wallClock, zonedInstant, type SocialCtx } from "./api-social-shared";
 
@@ -20,6 +20,7 @@ type ApiPost = D<"/api/v1/social-lost-found/{id}", "get">;
 type ApiClaim = D<"/api/v1/social-lost-found/{id}/claims/{claimId}", "get">;
 type ApiEvidence = D<"/api/v1/social-loans/{id}/evidence", "get">["items"][number];
 type ApiHistory = D<"/api/v1/social-loans/{id}/history", "get">["items"][number];
+type ApiReportHistory = D<"/api/v1/social-lost-found/{id}/history", "get">["items"][number];
 
 const STEP_ORDER: LoanAction[] = ["handover", "receive", "return", "confirm-return"];
 
@@ -223,7 +224,11 @@ export function createLendingModules(ctx: SocialCtx): { lending: LendingRepo; lo
   };
 
   const evidence = (rows: ApiEvidence[]): EvidenceNote[] => rows.map((e) => ({ id: e.id, kind: e.kind, label: e.label, note: e.note ?? "", by: people.person(e.addedByUserId), at: e.createdAt }));
-  const historyRows = (rows: ApiHistory[]): RecordHistoryRow[] => rows.map((h) => ({ id: h.id, action: h.action, by: people.person(h.actorUserId), at: h.occurredAt, note: h.note ?? "" }));
+  const historyRows = (rows: (ApiHistory | ApiReportHistory)[]): RecordHistoryRow[] => rows.map((h) => ({ id: h.id, action: h.action, by: people.person(h.actorUserId), at: h.occurredAt, note: h.note ?? "" }));
+  const evidenceBody = (id: string, input: { kind: EvidenceKind; label: string; note: string }) => {
+    if (!input.label.trim()) throw new SocialError("invalid");
+    return { id, kind: input.kind, label: input.label.trim(), note: input.note.trim() || null };
+  };
 
   const lendingServer: LendingServerRepo = {
     act,
@@ -266,6 +271,22 @@ export function createLendingModules(ctx: SocialCtx): { lending: LendingRepo; lo
     },
     matches: async (postId) =>
       Promise.all((await call(() => all((after) => api.request("get", "/api/v1/social-lost-found/{id}/matches", { path: { id: postId }, query: pageQuery(after) }).then((r) => r.data)))).map(post)),
+    postEvidence: async (postId) => evidence((await call(() => api.request("get", "/api/v1/social-lost-found/{id}/evidence", { path: { id: postId } }))).data.items),
+    async addPostEvidence(postId, input) {
+      const id = uuid();
+      const body = evidenceBody(id, input);
+      await intents.run(`report-evidence:${id}`, (key) => call(() => api.request("post", "/api/v1/social-lost-found/{id}/evidence", { path: { id: postId }, header: { "Idempotency-Key": key }, body })));
+    },
+    claimEvidence: async (postId, claimId) =>
+      evidence((await call(() => api.request("get", "/api/v1/social-lost-found/{id}/claims/{claimId}/evidence", { path: { id: postId, claimId } }))).data.items),
+    async addClaimEvidence(postId, claimId, input) {
+      const id = uuid();
+      const body = evidenceBody(id, input);
+      await intents.run(`claim-evidence:${id}`, (key) =>
+        call(() => api.request("post", "/api/v1/social-lost-found/{id}/claims/{claimId}/evidence", { path: { id: postId, claimId }, header: { "Idempotency-Key": key }, body })),
+      );
+    },
+    postHistory: async (postId) => historyRows((await call(() => api.request("get", "/api/v1/social-lost-found/{id}/history", { path: { id: postId } }))).data.items),
     postConnections: (kind, title, note) => createPost({ kind: kind === "missing" ? "LOST" : "FOUND", audience: "CONNECTIONS", groupId: null, title: title.trim(), description: note.trim() || null }),
   };
 

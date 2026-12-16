@@ -321,7 +321,7 @@ function ChangeDialog({ lines, initial, onClose }: { lines: BudgetLine[]; initia
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={t("title")} description={t("description")}>
-        <form
+        <form method="post"
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();

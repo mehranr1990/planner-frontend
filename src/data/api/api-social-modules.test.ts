@@ -123,6 +123,8 @@ const goal = (viewer: object) => ({
   updatedAt: at,
 });
 
+const evidenceRow = (over: object = {}) => ({ id: "ev1", loanId: null, reportId: null, claimId: null, addedByUserId: ME, kind: "IDENTIFYING", label: "Blue sticker", note: "Under the handle", observedAt: null, content: null, createdAt: at, ...over });
+
 function setup(groupRole: "OWNER" | "ADMIN" | "MEMBER" = "MEMBER") {
   const fake = fakeApi((call, parts) => {
     const path = parts.join("/");
@@ -188,6 +190,14 @@ function setup(groupRole: "OWNER" | "ADMIN" | "MEMBER" = "MEMBER") {
         nextCursor: null,
       });
     if (path === "social-goals/go1/entries/en2/actions/approve") return json({}, 201);
+    // SEC-5: lost & found private evidence and history (r1 = my report; r2 = someone else's).
+    if (path === "social-lost-found/r1/evidence" && call.method === "GET") return json({ items: [evidenceRow({ reportId: "r1" })] });
+    if (path === "social-lost-found/r1/evidence" && call.method === "POST") return json(evidenceRow({ id: call.body.id, reportId: "r1" }), 201);
+    if (path === "social-lost-found/r1/claims/c1/evidence" && call.method === "GET") return json({ items: [evidenceRow({ reportId: "r1", claimId: "c1", addedByUserId: ANA, label: "Scratch on the lid" })] });
+    if (path === "social-lost-found/r1/claims/c1/evidence" && call.method === "POST") return json(evidenceRow({ id: call.body.id, reportId: "r1", claimId: "c1" }), 201);
+    if (path === "social-lost-found/r1/history")
+      return json({ items: [{ id: "h1", claimId: null, actorUserId: ME, action: "lost-found.reported", fromState: null, toState: "OPEN", note: null, occurredAt: at }, { id: "h2", claimId: "c1", actorUserId: ANA, action: "claim.submitted", fromState: null, toState: "PENDING", note: "It is mine", occurredAt: at }], truncated: false });
+    if (path.startsWith("social-lost-found/r2/")) return err(404);
     return err(404);
   });
   return { ...fake, repo: createApiSocial(fake.client, { id: ME, name: "Mehran R." }) };
@@ -334,5 +344,35 @@ describe("api-social modules — lending & goals", () => {
     await repo.goals.review("go1", "en2", "approve", "");
     expect(calls.at(-1)).toMatchObject({ path: "/social-goals/go1/entries/en2/actions/approve", ifMatch: '"1"' });
     await expect(repo.challenges.setIndividualTotals("go1", true)).rejects.toMatchObject({ code: "unsupported" });
+  });
+});
+
+describe("api-social modules — SEC-5 lost & found evidence and history", () => {
+  it("reads report and claim evidence from their own private endpoints, with the adder", async () => {
+    const { repo } = setup();
+    expect(await repo.lendingServer.postEvidence("r1")).toEqual([{ id: "ev1", kind: "IDENTIFYING", label: "Blue sticker", note: "Under the handle", by: expect.objectContaining({ name: "Mehran R." }), at }]);
+    expect(await repo.lendingServer.claimEvidence("r1", "c1")).toMatchObject([{ label: "Scratch on the lid", by: { id: expect.any(String) } }]);
+  });
+
+  it("adds evidence once per intent with a fresh id, trimmed label and optional note; an empty label sends nothing", async () => {
+    const { repo, calls, writes } = setup();
+    await repo.lendingServer.addPostEvidence("r1", { kind: "IDENTIFYING", label: "  Blue sticker ", note: " " });
+    expect(calls.at(-1)).toMatchObject({ method: "POST", path: "/social-lost-found/r1/evidence", key: expect.any(String), body: { id: expect.any(String), kind: "IDENTIFYING", label: "Blue sticker", note: null } });
+    await repo.lendingServer.addClaimEvidence("r1", "c1", { kind: "OTHER", label: "Receipt number", note: "INV-7" });
+    expect(calls.at(-1)).toMatchObject({ method: "POST", path: "/social-lost-found/r1/claims/c1/evidence", body: { kind: "OTHER", label: "Receipt number", note: "INV-7" } });
+    const before = writes().length;
+    await expect(repo.lendingServer.addPostEvidence("r1", { kind: "OTHER", label: "  ", note: "x" })).rejects.toMatchObject({ code: "invalid" });
+    expect(writes().length).toBe(before);
+  });
+
+  it("history is the server's authorised rows; a third party is refused (not an empty list)", async () => {
+    const { repo } = setup();
+    expect((await repo.lendingServer.postHistory("r1")).map((h) => [h.action, h.note])).toEqual([
+      ["lost-found.reported", ""],
+      ["claim.submitted", "It is mine"],
+    ]);
+    await expect(repo.lendingServer.postHistory("r2")).rejects.toMatchObject({ code: "not-found" });
+    await expect(repo.lendingServer.postEvidence("r2")).rejects.toMatchObject({ code: "not-found" });
+    await expect(repo.lendingServer.claimEvidence("r2", "c9")).rejects.toMatchObject({ code: "not-found" });
   });
 });

@@ -112,7 +112,7 @@ describe.skipIf(!liveConfigured || !second)("Social roles (live, two accounts)",
       await must("B: circles", () => B.circles.list(), size);
 
       // Group create (retention catalog) + invitation (pending list, fresh proof) + acceptance.
-      gid = await must("A: create group", () => A.groups.create({ name: `Live SO ${suffix}`, description: "", topic: "other", currency: "irr", visibility: "private", inviteIds: [], clientOpId: `so-${suffix}` }));
+      gid = await must("A: create group", () => A.groups.create({ name: `Live SO ${suffix}`, description: "", publicSummary: "", topic: "other", currency: "irr", visibility: "private", inviteIds: [], clientOpId: `so-${suffix}` }));
       if (!gid) throw new Error("no group");
       await must("A: invite B", () => A.invitations.send(gid!, [bPerson.id]), size);
       const pending = (await B.invitations.pending()).items.find((i) => i.groupId === gid);
@@ -264,7 +264,7 @@ describe.skipIf(!liveConfigured || !second)("Social roles (live, two accounts)",
     try {
       const bPerson = (await A.connections.list()).find((c) => c.person.name === userB.name)?.person;
       if (!bPerson) throw new Error("A and B are not connected (run the full check first)");
-      gid = await must("A: create group", () => A.groups.create({ name: `Live SO leave ${suffix}`, description: "", topic: "other", currency: "irr", visibility: "private", inviteIds: [], clientOpId: `sol-${suffix}` }));
+      gid = await must("A: create group", () => A.groups.create({ name: `Live SO leave ${suffix}`, description: "", publicSummary: "", topic: "other", currency: "irr", visibility: "private", inviteIds: [], clientOpId: `sol-${suffix}` }));
       if (!gid) throw new Error("no group");
       await must("A: invite B", () => A.invitations.send(gid!, [bPerson.id]), size);
       const pending = (await B.invitations.pending()).items.find((i) => i.groupId === gid);

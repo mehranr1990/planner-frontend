@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import type { MessagingSettings } from "@/data/messaging-domain";
 import { useBlockedPeople, useMessagingMutation, useMessagingSettings } from "@/data/messaging-queries";
+import { MessagingError } from "@/data/messaging-repositories";
 import { PersonAvatar } from "../visuals";
 
 /*
@@ -38,6 +39,19 @@ export function MessageSettingsScreen() {
   const save = useMessagingMutation((repo, patch: Partial<MessagingSettings>) => repo.settings.set(patch));
   const unblock = useMessagingMutation((repo, id: string) => repo.settings.unblock(id));
   if (settings.isPending) return <AccessLoading />;
+  // FND-8 / BL-14: the live API has no global privacy / notification settings. Only what it supports is shown
+  // (the blocked list); per-conversation notifications stay in each conversation's info.
+  if (settings.isError && settings.error instanceof MessagingError && settings.error.code === "unavailable") {
+    return (
+      <div className="flex flex-col gap-4">
+        <h1 className="type-display">{t("title")}</h1>
+        <p className="text-sm text-fg-secondary">{t("perConversation")}</p>
+        <div className="grid gap-4 xl:grid-cols-2">
+          <BlockedGroup blocked={blocked} unblock={(id) => unblock.mutate(id)} />
+        </div>
+      </div>
+    );
+  }
   if (settings.isError) return <AccessState kind="error" />;
   const s = settings.data;
   const set = (patch: Partial<MessagingSettings>) => save.mutate(patch, { onSuccess: () => toast({ title: t("saved") }) });
@@ -101,25 +115,41 @@ export function MessageSettingsScreen() {
           ) : null}
           <Switch label={t("linkPreviews")} description={t("linkPreviewsHint")} checked={s.linkPreviewsDefault} onCheckedChange={(on) => set({ linkPreviewsDefault: on })} />
         </Group>
-        <Group id="msg-blocked" title={t("blocked")}>
-          {blocked.data?.length ? (
-            <ul className="flex flex-col gap-1">
-              {blocked.data.map((p) => (
-                <li key={p.id} className="flex items-center gap-3 rounded-2xl p-1.5">
-                  <PersonAvatar person={p} />
-                  <bdi className="flex-1 text-sm font-semibold">{p.name}</bdi>
-                  <Button size="sm" variant="secondary" onClick={() => unblock.mutate(p.id)}>
-                    {t("unblock")}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-fg-secondary">{t("noBlocked")}</p>
-          )}
-          <p className="text-xs text-fg-secondary">{t("blockHint")}</p>
-        </Group>
+        <BlockedGroup blocked={blocked} unblock={(id) => unblock.mutate(id)} />
       </div>
     </div>
+  );
+}
+
+function BlockedGroup({ blocked, unblock }: { blocked: ReturnType<typeof useBlockedPeople>; unblock: (id: string) => void }) {
+  const t = useTranslations("Msg.settings");
+  return (
+    <Group id="msg-blocked" title={t("blocked")}>
+      {blocked.isPending ? (
+        <p className="text-sm text-fg-secondary">{t("loadingBlocked")}</p>
+      ) : blocked.isError ? (
+        <div className="flex flex-col items-start gap-2">
+          <p className="text-sm text-fg-secondary">{t("blockedError")}</p>
+          <Button size="sm" variant="secondary" onClick={() => void blocked.refetch()}>
+            {t("retry")}
+          </Button>
+        </div>
+      ) : blocked.data.length ? (
+        <ul className="flex flex-col gap-1">
+          {blocked.data.map((p) => (
+            <li key={p.id} className="flex items-center gap-3 rounded-2xl p-1.5">
+              <PersonAvatar person={p} />
+              <bdi className="flex-1 text-sm font-semibold">{p.name}</bdi>
+              <Button size="sm" variant="secondary" onClick={() => unblock(p.id)}>
+                {t("unblock")}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-fg-secondary">{t("noBlocked")}</p>
+      )}
+      <p className="text-xs text-fg-secondary">{t("blockHint")}</p>
+    </Group>
   );
 }

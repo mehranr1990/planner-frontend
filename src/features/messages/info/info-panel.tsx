@@ -25,6 +25,7 @@ import { useMsgFormat } from "../format";
 import { errorText, ReportDialog } from "../message-dialogs";
 import { messagesHref } from "../paths";
 import { ConversationAvatar, ConversationTitle, PersonAvatar, SourceChip } from "../visuals";
+import { ReportsTab } from "./reports-tab";
 
 /*
  * Conversation info (MS-08): header, quick actions, FolderTabs Members ·
@@ -52,7 +53,7 @@ export function InfoPanel({ conversation: c, closeHref, backHref }: { conversati
 
   const mute = useMessagingMutation((repo, muted: boolean) => repo.conversations.mute(c.id, muted));
   const settings = useMessagingMutation((repo, patch: Parameters<typeof repo.conversations.updateSettings>[1]) => repo.conversations.updateSettings(c.id, patch));
-  const policy = useMessagingMutation((repo, patch: Partial<Record<PolicyKey, boolean | "from-join" | "full">>) => repo.conversations.updatePolicy(c.id, patch as never));
+  const policy = useMessagingMutation((repo, patch: Partial<Record<PolicyKey | "linkPreviews", boolean | "from-join" | "full">>) => repo.conversations.updatePolicy(c.id, patch as never));
   const renameMutation = useMessagingMutation((repo, name: string) => repo.conversations.rename(c.id, name));
   const remove = useMessagingMutation((repo, personId: string) => repo.conversations.removePerson(c.id, personId));
   const leave = useMessagingMutation((repo) => repo.conversations.leave(c.id));
@@ -201,6 +202,10 @@ export function InfoPanel({ conversation: c, closeHref, backHref }: { conversati
               <p className="text-sm text-fg-secondary">{t("noPinned")}</p>
             ),
           },
+          // SEC-6: report review for the conversation's moderators (the server refuses everyone else).
+          ...(c.canManage && c.kind !== "direct"
+            ? [{ value: "reports", label: t("tabs.reports"), content: <ReportsTab conversationId={c.id} messageHref={(messageId: string) => `${closeHref}?m=${encodeURIComponent(messageId)}`} canModerate={c.kind === "channel"} /> }]
+            : []),
         ]}
       />
 
@@ -209,7 +214,7 @@ export function InfoPanel({ conversation: c, closeHref, backHref }: { conversati
           {t("settings")}
         </h3>
         {c.canManage && c.kind !== "direct" ? (
-          <form
+          <form method="post"
             className="flex items-end gap-2"
             onSubmit={(e) => {
               e.preventDefault();
@@ -228,11 +233,13 @@ export function InfoPanel({ conversation: c, closeHref, backHref }: { conversati
         <Switch label={t("notifications")} description={t("notificationsHint")} checked={!c.muted} onCheckedChange={(on) => mute.mutate(!on)} />
         <Switch
           label={t("linkPreviews")}
+          description={c.managedSettings || c.kind === "direct" ? t("linkPreviewsMine") : undefined}
           checked={c.linkPreviews}
-          disabled={c.kind !== "direct" && !c.canManage}
+          // Live: my own preference (every member). Mock Mode: the conversation's, admins only.
+          disabled={!c.managedSettings && c.kind !== "direct" && !c.canManage}
           onCheckedChange={(on) => settings.mutate({ linkPreviews: on }, { onError: fail })}
         />
-        {c.kind === "group" ? (
+        {c.kind === "group" || (c.kind === "channel" && !c.policy) ? (
           <Switch
             label={t("newcomerHistory")}
             description={t("newcomerHint")}
@@ -241,7 +248,25 @@ export function InfoPanel({ conversation: c, closeHref, backHref }: { conversati
             onCheckedChange={(on) => settings.mutate({ newcomerHistory: on ? "full" : "from-join" }, { onError: fail })}
           />
         ) : null}
-        {c.kind !== "direct" ? <Switch label={t("collapseBlocked")} checked={c.collapseBlocked} onCheckedChange={(on) => settings.mutate({ collapseBlocked: on })} /> : null}
+        {c.kind !== "direct" ? <Switch label={t("collapseBlocked")} checked={c.collapseBlocked} onCheckedChange={(on) => settings.mutate({ collapseBlocked: on }, { onError: fail })} /> : null}
+        {c.managedSettings && c.canManage ? (
+          <div className="flex flex-col gap-3 border-t border-hairline pt-3">
+            <h4 className="text-xs font-bold text-fg-secondary">{t("conversationRules")}</h4>
+            <Switch
+              label={t("linkPreviewsDefault")}
+              description={t("linkPreviewsDefaultHint")}
+              checked={c.managedSettings.linkPreviews}
+              disabled={policy.isPending}
+              onCheckedChange={(on) => policy.mutate({ linkPreviews: on }, { onError: fail })}
+            />
+            <Switch
+              label={t("policyPin")}
+              checked={c.managedSettings.membersCanPin}
+              disabled={policy.isPending}
+              onCheckedChange={(on) => policy.mutate({ membersCanPin: on }, { onError: fail })}
+            />
+          </div>
+        ) : null}
         {c.policy ? (
           <div className="flex flex-col gap-3 border-t border-hairline pt-3">
             <h4 className="text-xs font-bold text-fg-secondary">{t("policy")}</h4>

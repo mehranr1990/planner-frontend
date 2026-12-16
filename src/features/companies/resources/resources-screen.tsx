@@ -372,7 +372,7 @@ export function ReasonDialog({
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={title}>
-        <form
+        <form method="post"
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
@@ -420,7 +420,7 @@ function RequestDialog({ initial, onClose }: { initial: CompanyResource | null; 
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={t("title")} description={t("description")}>
-        <form
+        <form method="post"
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
@@ -527,7 +527,7 @@ function AddResourceDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={t("title")} description={t("description")}>
-        <form
+        <form method="post"
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
@@ -711,7 +711,7 @@ function BookRoomDialog({ room, onClose }: { room: CompanyRoom; onClose: () => v
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={t("title", { room: room.name })} description={t("description")}>
-        <form
+        <form method="post"
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { InlineAlert } from "@/components/feedback/inline-alert";
-import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -22,9 +21,7 @@ import {
   useCheckinActions,
   useCheckinSchedule,
   useRestoreTeam,
-  useTeamMemberRows,
   useTeamSettingsActions,
-  useTeamTransfer,
 } from "@/data/team-queries";
 import type { Weekday } from "@/lib/dates/week";
 import { teamHref } from "@/features/navigation/contexts";
@@ -429,64 +426,15 @@ export function LifecycleTab() {
   const { team, capabilities } = useTeam();
   const actions = useTeamSettingsActions(team.id);
   const restore = useRestoreTeam();
-  const transfer = useTeamTransfer(team.id, capabilities.ownTeam);
-  const rows = useTeamMemberRows(team.id);
   const tConflict = useTranslations("Access.states.conflict");
   const tTeams = useTranslations("Teams");
   const onError = (error: unknown) =>
     toast({ tone: "danger", title: error instanceof RepositoryError && error.code === "conflict" ? tConflict("title") : t("error") });
-  const [successor, setSuccessor] = useState("");
-  const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const archived = team.lifecycle === "archived";
-  // OPEN(DECISIONS): exactly one Owner — the successor is one Admin or Lead.
-  const candidates = (rows.data ?? []).filter((row) => row.person.id !== "me" && (row.role === "admin" || row.role === "lead"));
 
   return (
     <div className="flex flex-col gap-2">
-      <SettingRow title={t("lifecycle.transfer")} hint={capabilities.ownTeam ? t("lifecycle.transferHint") : t("ownerOnly")}>
-        {capabilities.ownTeam ? (
-          transfer.data ? (
-            <div className="flex w-full flex-wrap items-center justify-between gap-2">
-              <span className="flex items-center gap-2 text-sm font-semibold text-fg">
-                <Avatar name={transfer.data.successor.name} initials={transfer.data.successor.initials} size={32} decorative className="size-6 text-[0.5625rem]" />
-                <bdi>
-                  {transfer.data.accepted
-                    ? t("lifecycle.accepted", { name: transfer.data.successor.name })
-                    : t("lifecycle.waiting", { name: transfer.data.successor.name })}
-                </bdi>
-              </span>
-              <span className="flex gap-2">
-                {transfer.data.accepted ? <Button onClick={() => setConfirming(true)}>{t("lifecycle.confirm")}</Button> : null}
-                <Button variant="secondary" className="bg-surface" onClick={() => actions.cancelTransfer.mutate(undefined, { onError })}>
-                  {t("lifecycle.cancelRequest")}
-                </Button>
-              </span>
-            </div>
-          ) : candidates.length === 0 ? (
-            <span className="text-xs font-medium text-fg-secondary">{t("lifecycle.noSuccessor")}</span>
-          ) : (
-            <span className="flex w-full flex-wrap gap-2">
-              <Select
-                aria-label={t("lifecycle.chooseSuccessor")}
-                value={successor}
-                onValueChange={setSuccessor}
-                placeholder={t("lifecycle.chooseSuccessor")}
-                className="h-9 w-48 bg-surface"
-              >
-                {candidates.map((row) => (
-                  <SelectItem key={row.person.id} value={row.person.id}>
-                    {row.person.name}
-                  </SelectItem>
-                ))}
-              </Select>
-              <Button variant="secondary" className="bg-surface" disabled={!successor} onClick={() => actions.requestTransfer.mutate(successor, { onError })}>
-                {t("lifecycle.request")}
-              </Button>
-            </span>
-          )
-        ) : null}
-      </SettingRow>
       {archived && capabilities.restore ? (
         <SettingRow title={t("lifecycle.archive")} hint={t("lifecycle.archiveHint")}>
           <Button variant="secondary" className="bg-surface" onClick={() => restore.mutate(team.id, { onError })}>
@@ -506,29 +454,12 @@ export function LifecycleTab() {
           ) : null}
         </SettingRow>
       )}
-      {/* Phase 4: company association is shown, never offered. */}
-      <div aria-disabled="true" className="opacity-60">
-        <SettingRow title={t("joinCompany")} hint={t("lifecycle.joinCompanyHint")}>
-          <span className="inline-flex min-h-7 items-center rounded-pill px-3 text-xs font-semibold text-fg-secondary inset-ring inset-ring-outline">
-            {t("lifecycle.notYet")}
-          </span>
-        </SettingRow>
-      </div>
       {capabilities.ownTeam ? (
         <SettingRow danger title={t("delete")} hint={t("lifecycle.deleteHint")}>
           <Button variant="destructive" onClick={() => setDeleting(true)}>
             {t("lifecycle.deleteAction")}
           </Button>
         </SettingRow>
-      ) : null}
-      {confirming ? (
-        <ReauthDialog
-          scope="team"
-          title={t("lifecycle.confirm")}
-          action={t("lifecycle.confirm")}
-          onClose={() => setConfirming(false)}
-          onSubmit={(password) => actions.confirmTransfer.mutateAsync(password).then(() => toast({ title: t("lifecycle.transferred") }))}
-        />
       ) : null}
       {deleting ? (
         <ReauthDialog

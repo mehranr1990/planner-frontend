@@ -279,7 +279,7 @@ function PageView({ page, folders }: { page: KbPage; folders: KbFolder[] }) {
           ) : null}
         </div>
         {editing ? (
-          <form
+          <form method="post"
             className="flex flex-col gap-3"
             onSubmit={(event) => {
               event.preventDefault();
@@ -477,7 +477,7 @@ function CreatePageDialog({ folders, onClose }: { folders: KbFolder[]; onClose: 
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={t("title")}>
-        <form
+        <form method="post"
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();

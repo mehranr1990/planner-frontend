@@ -208,7 +208,7 @@ function ApprovalCard({ expense: e, currency }: { expense: SharedExpense; curren
       </Sheet>
       <Dialog open={rejecting} onOpenChange={setRejecting}>
         <DialogContent title={t("expense.rejectTitle", { title: e.current.title })}>
-          <form
+          <form method="post"
             className="flex flex-col gap-3"
             onSubmit={(event) => {
               event.preventDefault();

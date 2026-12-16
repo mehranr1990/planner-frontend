@@ -467,7 +467,7 @@ function DetailTabs({ data, workflow }: { data: ProjectTaskDetail; workflow: Pro
               ))}
             </ul>
             {canEdit ? (
-              <form
+              <form method="post"
                 className="flex flex-wrap items-end gap-2"
                 onSubmit={(event) => {
                   event.preventDefault();
@@ -634,7 +634,7 @@ export function TaskComments({
         ))}
       </ul>
       {canComment ? (
-        <form
+        <form method="post"
           className="flex items-end gap-2"
           onSubmit={(event) => {
             event.preventDefault();

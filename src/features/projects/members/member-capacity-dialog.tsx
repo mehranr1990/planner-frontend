@@ -199,7 +199,7 @@ function PatternForm({ projectId, capacity, editable, onDone }: { projectId: str
         {t("patternHint")}
         {capacity.template ? ` ${t("effectiveFrom", { date: format.day(capacity.template.effectiveFrom, "full") })}` : ""}
       </p>
-      <form
+      <form method="post"
         className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault();

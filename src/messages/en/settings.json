@@ -197,15 +197,9 @@
     "email": "Email & password",
     "magicLink": "Magic link",
     "notConnected": "Not connected yet",
-    "import": "Import",
-    "importValue": "CSV · Todoist · Google Calendar",
-    "export": "Export",
-    "exportValue": "JSON · CSV",
     "financeExport": "Finance export",
     "financeExportHint": "Finance transactions only (CSV · JSON), in Finance › Reports",
     "financeExportOpen": "Open reports",
-    "archive": "Archive completed after",
-    "archiveValue": "90 days",
     "reset": "Reset planner settings",
     "resetHint": "Modules, week, planning, focus, privacy and Insights choices go back to their defaults.",
     "resetButton": "Reset",
@@ -214,12 +208,11 @@
     "deleteButton": "Delete…",
     "delete": {
       "title": "Delete account?",
-      "description": "This permanently removes tasks, journal and finance data after a 7-day grace period. Export first?",
+      "description": "This permanently removes tasks, journal and finance data after a 7-day grace period.",
       "typeLabel": "Type DELETE to confirm",
       "confirm": "Delete",
-      "exportFirst": "Export first",
       "unavailable": "Account deletion becomes available when your account is connected.",
-      "exportUnavailable": "Export becomes available when your account is connected."
+      "cancel": "Cancel"
     }
   }
 }

@@ -177,7 +177,7 @@ function RecordCard({ scope, balance: b, currency, prefill }: { scope: ExpenseSc
     <SignatureCard as="section" aria-labelledby="record-title" contentClassName="flex flex-col gap-3" action={<SignatureCardAction label={t("settle.record")} icon={HandCoins} disabled={record.isPending} onClick={submit} />}>
       <h2 id="record-title" className="pe-16 type-h2 text-fg">{t("settle.recordTitle")}</h2>
       <p className="text-xs text-fg-secondary">{t("settle.noMoney")}</p>
-      <form
+      <form method="post"
         className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault();
@@ -276,7 +276,7 @@ export function SettlementRow({ settlement: s }: { settlement: Settlement }) {
       ) : null}
       <Dialog open={disputing} onOpenChange={setDisputing}>
         <DialogContent title={t("settle.disputeTitle")}>
-          <form
+          <form method="post"
             className="flex flex-col gap-3"
             onSubmit={(event) => {
               event.preventDefault();

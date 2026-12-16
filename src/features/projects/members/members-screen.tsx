@@ -48,7 +48,7 @@ import { useMediaQuery } from "../use-media";
  * popover (applies at once, Undo toast), capacity per week (Manager+, used
  * by Workload, never Personal data), open task count, ⋯ menu with Remove
  * (preview: open tasks become Unassigned) or Leave on my own row. The single
- * Owner is never removed or demoted (transfer = Settings › Lifecycle).
+ * Owner is never removed or demoted (no ownership transfer in the Client, GD-03).
  * Pending invitations (Resend / Cancel), a role guide card, and guest task
  * grants with expiry. Invite opens ?sheet=project-invite (PJ-90). Right
  * column drops under the list below 1180px.

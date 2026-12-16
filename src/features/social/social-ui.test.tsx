@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -186,5 +186,23 @@ describe("Social stabilization SO-05", () => {
     await userEvent.click(screen.getByRole("switch", { name: "Allow others to find me by email" }));
     expect(await screen.findByRole("switch", { name: "Allow others to find me by email", checked: false })).toBeInTheDocument();
     expect(await repository.connections.discoverable()).toBe(false);
+  });
+});
+
+describe("SEC-4 block a non-connected requester", () => {
+  it("Block on an incoming request confirms, blocks silently and removes the request", async () => {
+    const { repository } = renderSocial(<ConnectionsScreen />, { path: "/social/connections" });
+    const requests = await screen.findByRole("region", { name: "Requests" });
+    const row = within(requests).getByText("Darya N.").closest("li")!;
+    await userEvent.click(within(row).getByRole("button", { name: "Block" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Block Darya N.?" });
+    expect(within(dialog).getByText("They won’t be able to send you requests. They aren’t told.")).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Block" }));
+    await waitFor(() => expect(within(requests).queryByText("Darya N.")).not.toBeInTheDocument());
+    expect((await repository.connections.requests()).map((r) => r.person.name)).not.toContain("Darya N.");
+    // Outgoing requests offer no Block (only incoming requesters can be blocked from the request).
+    const outgoing = within(requests).getAllByText("Sent").map((label) => label.closest("li")!);
+    expect(outgoing.length).toBeGreaterThan(0);
+    for (const item of outgoing) expect(within(item).queryByRole("button", { name: "Block" })).not.toBeInTheDocument();
   });
 });

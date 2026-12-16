@@ -78,7 +78,14 @@ export interface ConversationDetail extends ConversationSummary {
   /** Direct: who blocked whom. */
   blockedBy: "me" | "them" | null;
   policy: ChannelPolicy | null;
+  /** My effective link-preview choice (live: my preference, else the conversation default). */
   linkPreviews: boolean;
+  /**
+   * Live (OD-10, SEC-3): the conversation's managed settings as served by
+   * GET /conversations/{id}/settings; link previews and collapse are then my
+   * own preferences. null = not served (direct conversations; Mock Mode).
+   */
+  managedSettings: { linkPreviews: boolean; membersCanPin: boolean } | null;
   /** Private group admins choose; channels follow policy. */
   newcomerHistory: "from-join" | "full";
   canPost: boolean;
@@ -185,6 +192,24 @@ export interface SendInput {
 }
 
 export type ReportReason = "spam" | "harassment" | "other";
+
+/**
+ * SEC-6 (ADR 0046): a report as a conversation moderator reviews it. A
+ * conversation report may be resolved with an optional note; a message report
+ * needs one (server rule). Message reports are served only inside the
+ * reviewer's own history window.
+ */
+export interface ModerationReport {
+  id: string;
+  kind: "conversation" | "message";
+  messageId: string | null;
+  // No reporter identity: the report dialog promises reporters that it stays private.
+  reason: string | null;
+  state: "open" | "resolved";
+  resolution: string | null;
+  revision: number;
+  at: string;
+}
 
 export interface ForwardTarget {
   conversationId: string;

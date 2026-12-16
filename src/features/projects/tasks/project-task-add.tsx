@@ -45,7 +45,7 @@ export function ProjectTaskAdd({
     chips.push({ key: "est", label: t("add.estimate", { h: format.number(parsed.estimateHours) }) });
 
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-1.5 rounded-row bg-subtle px-3 py-2.5"
       onSubmit={(event) => {
         event.preventDefault();

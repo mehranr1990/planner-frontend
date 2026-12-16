@@ -38,9 +38,8 @@ import { useCompanyLabels } from "../labels";
  * can never be relaxed). Approval chains: sequential steps per subject with
  * amount conditions and escalation, draft → publish (new requests only).
  * Roles & access: roles + special grants (Finance / HR / Security reviewer —
- * explicit, time-limited, not roles). Lifecycle (Owner): transfer ownership
- * (acceptance + re-auth, ≥1 eligible custodian), archive, delete with
- * retention holds. Policies and the chain editor are read-only on phones.
+ * explicit, time-limited, not roles). Lifecycle (Owner): archive, delete
+ * with retention holds (no ownership transfer, GD-03). Policies and the chain editor are read-only on phones.
  */
 
 type Tab = "general" | "policies" | "chains" | "roles" | "lifecycle";
@@ -148,7 +147,7 @@ function General({ settings }: { settings: CompanySettings }) {
     repo.updateGeneral(id, vars),
   );
   return (
-    <form
+    <form method="post"
       className="flex max-w-2xl flex-col gap-4 p-1"
       onSubmit={(event) => {
         event.preventDefault();
@@ -387,7 +386,7 @@ function StepDialog({ step, onClose, onSave }: { step: ChainStep; onClose: () =>
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={step.label ? t("editTitle", { label: step.label }) : t("addTitle")} description={t("stepDescription")}>
-        <form
+        <form method="post"
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
@@ -544,7 +543,7 @@ function GrantDialog({
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={t("addGrant")} description={t("grantsNote")}>
-        <form
+        <form method="post"
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
@@ -596,13 +595,10 @@ function Lifecycle({ settings }: { settings: CompanySettings }) {
   const { company, capabilities } = useCompany();
   const writable = useCompanyWritable();
   const router = useRouter();
-  const [toPersonId, setToPersonId] = useState("");
-  const [password, setPassword] = useState("");
   const [archiving, setArchiving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmName, setConfirmName] = useState("");
   const [deletePassword, setDeletePassword] = useState("");
-  const transfer = useCompanyMutation(company.id, (repo, id, vars: { toPersonId: string; password: string }) => repo.requestTransfer(id, vars.toPersonId, vars.password));
   const archive = useCompanyMutation(company.id, (repo, id) => repo.archive(id));
   const remove = useCompanyMutation(company.id, (repo, id, vars: { confirmName: string; password: string }) => repo.remove(id, vars.confirmName, vars.password));
   if (!capabilities.lifecycle) {
@@ -612,53 +608,9 @@ function Lifecycle({ settings }: { settings: CompanySettings }) {
       </div>
     );
   }
-  const eligible = settings.eligibleOwners;
+  // GD-03 / FND-8: no ownership transfer in the Client; the Owner stays the Owner (Backend contract kept).
   return (
     <div className="flex max-w-2xl flex-col gap-5 p-1">
-      <section aria-labelledby="transfer-title" className="flex flex-col gap-3">
-        <h3 id="transfer-title" className="text-sm font-bold text-fg">
-          {t("transfer")}
-        </h3>
-        {settings.transfer ? (
-          <InlineAlert tone="info" title={t("transferPending", { name: settings.transfer.toName })} />
-        ) : eligible.length === 0 ? (
-          <InlineAlert tone="warning" title={t("noEligible")} />
-        ) : (
-          <form method="post"
-            className="flex flex-col gap-3"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!toPersonId) return;
-              transfer.mutate({ toPersonId, password }, { onSuccess: () => toast({ title: t("transferSent") }) });
-            }}
-          >
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field>
-                <FieldLabel>{t("to")}</FieldLabel>
-                <Select value={toPersonId} onValueChange={setToPersonId} placeholder={t("choose")}>
-                  {eligible.map((person) => (
-                    <SelectItem key={person.id} value={person.id}>
-                      {person.name}
-                    </SelectItem>
-                  ))}
-                </Select>
-              </Field>
-              {settings.transferReauth ? (
-                <Field invalid={transfer.isError}>
-                  <FieldLabel>{t("password")}</FieldLabel>
-                  <Input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
-                  {transfer.isError ? <FieldError>{t("reauthFailed")}</FieldError> : null}
-                </Field>
-              ) : null}
-            </div>
-            {transfer.isError && !settings.transferReauth ? <InlineAlert tone="danger" title={t("transferFailed")} /> : null}
-            <p className="text-xs text-fg-secondary">{t("transferNote")}</p>
-            <Button type="submit" variant="secondary" className="self-start" disabled={!writable || !toPersonId || transfer.isPending}>
-              {t("transferSubmit")}
-            </Button>
-          </form>
-        )}
-      </section>
       <section aria-labelledby="archive-title" className="flex flex-col gap-2">
         <h3 id="archive-title" className="text-sm font-bold text-fg">
           {t("archive")}

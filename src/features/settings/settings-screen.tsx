@@ -26,7 +26,7 @@ import { toast } from "@/components/ui/toast";
 import { UtilityCard, UtilityField } from "@/design-system/surfaces/utility-card";
 import { useAccount } from "@/features/auth/account-provider";
 import { AccountSettingsPanel } from "@/features/auth/account-settings-panel";
-import { AccountDeletionRow, AccountExportRow } from "@/features/personal-services/account-data";
+import { AccountDeletionRow } from "@/features/personal-services/account-data";
 import { NotificationPreferencesPanel } from "@/features/personal-services/notification-settings";
 import { RetentionSettings } from "@/features/personal-services/runtime-settings";
 import { WorkingIntervals } from "@/features/planning/working-intervals";
@@ -722,7 +722,6 @@ function withoutVersion(settings: PlannerSettings): PlannerSettingsPatch {
 function DataGroup() {
   const t = useTranslations("Settings.data");
   const tPage = useTranslations("Settings.page");
-  const n = useDigits();
   const settings = usePlannerSettings();
   const { update } = usePlannerSettingsActions();
   const account = useAccount();
@@ -756,20 +755,14 @@ function DataGroup() {
           </ul>
         </UtilityField>
       )}
-      <PlaceholderRow label={t("import")} value={t("importValue")} />
+      {/* FND-8 / SEC-8 (GD-24): no import, no full account export, no auto-archive. Finance keeps its own export. */}
       {account ? (
-        <>
-          <AccountExportRow />
-          <Row label={t("financeExport")} hint={t("financeExportHint")}>
-            <Button asChild size="sm" variant="secondary">
-              <Link href="/personal/finance?tab=reports">{t("financeExportOpen")}</Link>
-            </Button>
-          </Row>
-        </>
-      ) : (
-        <PlaceholderRow label={t("export")} value={t("exportValue")} />
-      )}
-      <PlaceholderRow label={t("archive")} value={n(t("archiveValue"))} />
+        <Row label={t("financeExport")} hint={t("financeExportHint")}>
+          <Button asChild size="sm" variant="secondary">
+            <Link href="/personal/finance?tab=reports">{t("financeExportOpen")}</Link>
+          </Button>
+        </Row>
+      ) : null}
       <Row label={t("reset")} hint={t("resetHint")}>
         <Button variant="outline" size="sm" onClick={reset}>
           {t("resetButton")}
@@ -814,11 +807,7 @@ function MockDeleteRow() {
             />
           </div>
           <AlertDialogFooter>
-            <AlertDialogCancel
-              onClick={() => toast({ title: t("delete.exportUnavailable"), tone: "info" })}
-            >
-              {t("delete.exportFirst")}
-            </AlertDialogCancel>
+            <AlertDialogCancel>{t("delete.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               tone="destructive"
               disabled={!isDeleteConfirmed(confirmText)}

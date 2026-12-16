@@ -30,7 +30,7 @@ import { convertDigits } from "@/lib/locale/digits";
 import { cn } from "@/lib/cn";
 import { useSocialFormat } from "../format";
 import { useOpenSocialConversation } from "../group/group-chat";
-import { ActivityLivePanel } from "../live/activity-live";
+import { ActivityChatButton, ActivityLivePanel } from "../live/activity-live";
 import { socialHref } from "../paths";
 import { isUnsupported, PersonAvatar, RsvpTag, SocialPageHeader, SocialUnsupported } from "../social-ui";
 import { useSocialErrorText } from "../use-social";
@@ -86,10 +86,15 @@ export function ActivityScreen() {
                 </Link>
               </Button>
             ) : null}
-            <Button variant="secondary" className="gap-2" onClick={() => void openChat(`activity:${a.id}`, a.title, chatPeople)}>
-              <Icon icon={MessageCircle} size={16} />
-              {t("activity.chat")}
-            </Button>
+            {a.server ? (
+              <ActivityChatButton activity={a} />
+            ) : (
+              // Mock Mode only: the in-memory Messages engine (no Activity contract to manage).
+              <Button variant="secondary" className="gap-2" onClick={() => void openChat(`activity:${a.id}`, a.title, chatPeople)}>
+                <Icon icon={MessageCircle} size={16} />
+                {t("activity.chat")}
+              </Button>
+            )}
             <Button asChild variant="secondary" className="gap-2">
               <Link href={socialHref.expenses({ kind: "activity", id: a.id })}>
                 <Icon icon={Receipt} size={16} />
@@ -329,7 +334,7 @@ function AddItemDialog({ activity: a, onClose }: { activity: ActivityDetail; onC
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={t("activity.addItem")}>
-        <form
+        <form method="post"
           className="flex flex-col gap-3"
           onSubmit={(event) => {
             event.preventDefault();
@@ -443,7 +448,7 @@ function Checklist({ activity: a, readOnly }: { activity: ActivityDetail; readOn
         ))}
       </ul>
       {canWrite ? (
-        <form
+        <form method="post"
           className="flex gap-2"
           onSubmit={(event) => {
             event.preventDefault();
@@ -494,7 +499,7 @@ function CancelActivity({ activity: a }: { activity: ActivityDetail }) {
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent title={t("activity.cancelTitle", { title: a.title })} description={t("activity.cancelledNote")}>
-          <form
+          <form method="post"
             className="flex flex-col gap-3"
             onSubmit={(event) => {
               event.preventDefault();

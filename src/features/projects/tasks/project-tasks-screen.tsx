@@ -7,7 +7,10 @@ import {
   Ellipsis,
   Plus,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useMutation } from "@tanstack/react-query";
+import { ApiHttpError } from "@/api/errors";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AccessLoading, AccessState } from "@/components/feedback/access-state";
 import { EmptyState, NoResultsState } from "@/components/feedback/state-views";
@@ -34,13 +37,16 @@ import {
   useProjectTasks,
   useProjectWorkflow,
 } from "@/data/project-queries";
-import type { ProjectTaskPatch } from "@/data/project-repositories";
+import type { ProjectExportFormat, ProjectTaskPatch } from "@/data/project-repositories";
+import { saveBlob } from "@/data/personal-services-queries";
+import { useRepositories } from "@/data/provider";
 import { RepositoryError } from "@/data/repositories";
 import { getPlannerToday } from "@/data/clock";
 import { cn } from "@/lib/cn";
 import { demoAccessOptions } from "../demo-state";
 import { useProjectFormat } from "../format";
 import { useProject } from "../project-gate";
+import { projectHref } from "@/features/navigation/contexts";
 import { ProjectPageHeader } from "../project-page-header";
 import { useWorkflowStatusLabel } from "../workflow-status-chip";
 import { ProjectBulkBar } from "./project-bulk-bar";
@@ -86,6 +92,20 @@ export function ProjectTasksScreen() {
   const [comparing, setComparing] = useState(false);
   const addRef = useRef<HTMLInputElement>(null);
   const guest = project.role === "guest";
+  const router = useRouter();
+  const { reports } = useRepositories();
+  const exporting = useMutation({
+    mutationFn: (format: ProjectExportFormat) => reports.exportTasks(project.id, format),
+    onSuccess: (blob, format) => {
+      saveBlob(blob, `${project.name} tasks.${format}`);
+      toast({ title: t("more.exported"), tone: "success" });
+    },
+    onError: (error) =>
+      toast({
+        tone: "danger",
+        title: error instanceof ApiHttpError && error.status === 413 ? t("more.exportTooLarge") : error instanceof RepositoryError && error.code === "forbidden" ? t("more.exportForbidden") : t("more.exportFailed"),
+      }),
+  });
   const selectable = capabilities.bulkEdit;
   const canAdd = capabilities.createTask;
 
@@ -176,24 +196,29 @@ export function ProjectTasksScreen() {
               {t("newTask")}
             </Button>
           ) : null}
-          <DropdownMenu modal={false}>
-            <DropdownMenuTrigger asChild>
-              <IconButton icon={Ellipsis} label={t("more.label")} className="bg-surface" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" data-scope="project">
-              {capabilities.importCsv ? <DropdownMenuItem comingSoon>{t("more.import")}</DropdownMenuItem> : null}
-              <DropdownMenuItem
-                onSelect={() =>
-                  exportCsv(tasks, project.name, (task) =>
-                    statusLabel(workflow.data?.statuses.find((status) => status.id === task.statusId)),
-                  )
-                }
-              >
-                {t("more.export")}
-              </DropdownMenuItem>
-              <DropdownMenuItem comingSoon>{t("more.templates")}</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {capabilities.importCsv || capabilities.export ? (
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <IconButton icon={Ellipsis} label={t("more.label")} className="bg-surface" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" data-scope="project">
+                {capabilities.importCsv ? (
+                  <DropdownMenuItem onSelect={() => router.push(`${projectHref(project.id, "settings")}?tab=import`)}>{t("more.import")}</DropdownMenuItem>
+                ) : null}
+                {/* SEC-7: the server export, only with export.visible; it applies the project's export limits. */}
+                {capabilities.export ? (
+                  <>
+                    <DropdownMenuItem disabled={exporting.isPending} onSelect={() => exporting.mutate("csv")}>
+                      {t("more.exportCsv")}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem disabled={exporting.isPending} onSelect={() => exporting.mutate("json")}>
+                      {t("more.exportJson")}
+                    </DropdownMenuItem>
+                  </>
+                ) : null}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : null}
         </>
       }
     />
@@ -518,27 +543,6 @@ function undoPatch(task: ProjectTask, patch: ProjectTaskPatch): ProjectTaskPatch
   if (patch.assigneeIds !== undefined)
     back.assigneeIds = task.assignees.filter((a) => a.state !== "declined").map((a) => a.person.id);
   return back;
-}
-
-function exportCsv(tasks: readonly ProjectTask[], projectName: string, status: (task: ProjectTask) => string) {
-  const escape = (value: string) => `"${value.replaceAll('"', '""')}"`;
-  const rows = [
-    ["Title", "Status", "Assignees", "Due", "Estimate (h)", "Priority"],
-    ...tasks.map((task) => [
-      task.title,
-      status(task),
-      task.assignees.map((assignee) => assignee.person.name).join("; "),
-      task.due ?? "",
-      task.estimateHours?.toString() ?? "",
-      task.priority ?? "",
-    ]),
-  ];
-  const blob = new Blob([rows.map((row) => row.map(escape).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = `${projectName} tasks.csv`;
-  link.click();
-  URL.revokeObjectURL(link.href);
 }
 
 /** SH-02 conflict notice on a row: never overwrite silently — Compare or Reload. */

@@ -415,7 +415,7 @@ function RowMenu({ person, onSelect }: { person: WorkProfile; onSelect: () => vo
   const writable = useCompanyWritable();
   const router = useRouter();
   const [leaving, setLeaving] = useState(false);
-  // Self-service leave on my own row; the Owner transfers ownership first (server-checked too).
+  // Self-service leave on my own row; the Owner cannot leave (OC-02, server-checked too).
   const canLeave = writable && person.id === me.id && company.role !== "owner";
   return (
     <>
@@ -613,7 +613,7 @@ function RoleDialog({ person, ownerView, onClose }: { person: WorkProfile; owner
   return (
     <Dialog open onOpenChange={(next) => (next ? undefined : onClose())}>
       <DialogContent title={t("title", { name: person.name })} description={t("description")}>
-        <form
+        <form method="post"
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
@@ -868,7 +868,7 @@ function EditProfileDialog({ person, onClose }: { person: WorkProfile; onClose: 
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={t("title", { name: person.name })} description={t("description")}>
-        <form
+        <form method="post"
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();

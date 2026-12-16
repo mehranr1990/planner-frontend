@@ -3,23 +3,21 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
-import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectItem } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
-import { useMemberList, useOwnershipTransfer, useSettingsActions } from "@/data/project-queries";
+import { useSettingsActions } from "@/data/project-queries";
 import { RepositoryError } from "@/data/repositories";
 import { useProject } from "../project-gate";
 import { SettingRow, useSettingsError } from "./settings-shared";
 
 /*
- * PJ-14 › Lifecycle: Save as template, Archive / Restore (Admin+), Transfer
- * ownership (D17: successor Admin/Manager accepts, then the owner confirms
- * with the password; pending state with Cancel request), Delete (Owner:
- * type the project name + password). Others then see the SH-02 states.
+ * PJ-14 › Lifecycle: Archive / Restore (Admin+), Delete (Owner: type the
+ * project name + password). Others then see the SH-02 states. No Save as
+ * template (GD-12) and no ownership transfer (GD-03, FND-8): the Owner stays
+ * the Owner; the Backend contracts are kept unchanged.
  */
 
 export function LifecycleTab() {
@@ -27,28 +25,14 @@ export function LifecycleTab() {
   const router = useRouter();
   const { project, capabilities } = useProject();
   const actions = useSettingsActions(project.id);
-  const transfer = useOwnershipTransfer(project.id);
-  const members = useMemberList(project.id);
   const onError = useSettingsError();
-  const [successor, setSuccessor] = useState<string>("");
-  const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const archived = project.lifecycle === "archived";
-  const candidates = (members.data ?? []).filter((member) => member.role === "admin" || member.role === "manager");
 
+  const nothing = !(archived && capabilities.restore) && !capabilities.archiveProject && !capabilities.ownProject;
   return (
     <div className="flex flex-col gap-2">
-      {capabilities.archiveProject ? (
-        <SettingRow title={t("lifecycle.template")} hint={t("lifecycle.templateHint")}>
-          <Button
-            variant="secondary"
-            className="bg-surface"
-            onClick={() => actions.saveTemplate.mutate(undefined, { onSuccess: () => toast({ title: t("lifecycle.templateSaved") }), onError })}
-          >
-            {t("lifecycle.templateAction")}
-          </Button>
-        </SettingRow>
-      ) : null}
+      {nothing ? <p className="text-sm text-fg-secondary">{t("readOnly")}</p> : null}
       {archived && capabilities.restore ? (
         <SettingRow title={t("lifecycle.restore")}>
           <Button variant="secondary" className="bg-surface" onClick={() => actions.restore.mutate(undefined, { onError })}>
@@ -66,64 +50,12 @@ export function LifecycleTab() {
           </Button>
         </SettingRow>
       ) : null}
-      <SettingRow title={t("lifecycle.transfer")} hint={capabilities.ownProject ? t("lifecycle.transferHint") : t("ownerOnly")}>
-        {capabilities.ownProject && !archived ? (
-          transfer.data ? (
-            <div className="flex w-full flex-wrap items-center justify-between gap-2">
-              <span className="flex items-center gap-2 text-sm font-semibold text-fg">
-                <Avatar name={transfer.data.successor.name} initials={transfer.data.successor.initials} size={32} decorative className="size-6 text-[0.5625rem]" />
-                <bdi>
-                  {transfer.data.accepted
-                    ? t("lifecycle.accepted", { name: transfer.data.successor.name })
-                    : t("lifecycle.waiting", { name: transfer.data.successor.name })}
-                </bdi>
-              </span>
-              <span className="flex gap-2">
-                {transfer.data.accepted ? <Button onClick={() => setConfirming(true)}>{t("lifecycle.confirm")}</Button> : null}
-                <Button variant="secondary" className="bg-surface" onClick={() => actions.cancelTransfer.mutate(undefined, { onError })}>
-                  {t("lifecycle.cancelRequest")}
-                </Button>
-              </span>
-            </div>
-          ) : candidates.length === 0 ? (
-            <span className="text-xs font-medium text-fg-secondary">{t("lifecycle.noSuccessor")}</span>
-          ) : (
-            <span className="flex flex-wrap gap-2">
-              <Select aria-label={t("lifecycle.successor")} value={successor} onValueChange={setSuccessor} placeholder={t("lifecycle.successor")} className="h-9 w-44">
-                {candidates.map((member) => (
-                  <SelectItem key={member.person.id} value={member.person.id}>
-                    {member.person.name}
-                  </SelectItem>
-                ))}
-              </Select>
-              <Button
-                variant="secondary"
-                className="bg-surface"
-                disabled={!successor}
-                onClick={() => actions.requestTransfer.mutate(successor, { onError })}
-              >
-                {t("lifecycle.request")}
-              </Button>
-            </span>
-          )
-        ) : null}
-      </SettingRow>
       {capabilities.ownProject ? (
         <SettingRow danger title={t("lifecycle.delete")} hint={t("lifecycle.deleteHint")}>
           <Button variant="destructive" onClick={() => setDeleting(true)}>
             {t("lifecycle.deleteAction")}
           </Button>
         </SettingRow>
-      ) : null}
-      {confirming ? (
-        <ReauthDialog
-          title={t("lifecycle.confirm")}
-          action={t("lifecycle.confirm")}
-          onClose={() => setConfirming(false)}
-          onSubmit={(password) =>
-            actions.confirmTransfer.mutateAsync(password).then(() => toast({ title: t("lifecycle.transferred") }))
-          }
-        />
       ) : null}
       {deleting ? (
         <ReauthDialog

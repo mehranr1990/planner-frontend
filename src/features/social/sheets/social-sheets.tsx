@@ -128,17 +128,18 @@ function GroupNewForm({ onDone }: { onDone: (groupId?: string) => void }) {
   const errorText = useSocialErrorText();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [publicSummary, setPublicSummary] = useState("");
   const [topic, setTopic] = useState<GroupTopic>("outdoors");
   const [currency, setCurrency] = useState<SocialCurrency>(CURRENCIES[0]!);
   const [visibility, setVisibility] = useState<"private" | "discoverable">("private");
   const [invites, setInvites] = useState<string[]>([]);
   const [touched, setTouched] = useState(false);
   const opId = useRef(newClientOpId("group"));
-  const create = useSocialMutation((repo) => repo.groups.create({ name, description, topic, currency, visibility, inviteIds: invites, clientOpId: opId.current }));
+  const create = useSocialMutation((repo) => repo.groups.create({ name, description, publicSummary, topic, currency, visibility, inviteIds: invites, clientOpId: opId.current }));
   // Created: the button keeps loading until the new group's page replaces the sheet.
   const [leaving, setLeaving] = useState(false);
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
@@ -192,6 +193,13 @@ function GroupNewForm({ onDone }: { onDone: (groupId?: string) => void }) {
           <RadioGroupItem value="discoverable" label={t("sheets.groupNew.discoverable")} />
         </RadioGroup>
       </fieldset>
+      {visibility === "discoverable" ? (
+        <Field>
+          <FieldLabel>{t("sheets.groupNew.publicSummary")}</FieldLabel>
+          <Textarea dir="auto" maxLength={500} value={publicSummary} onChange={(event) => setPublicSummary(event.target.value)} />
+          <FieldDescription>{t("sheets.groupNew.publicSummaryHint")}</FieldDescription>
+        </Field>
+      ) : null}
       {isLiveApi() ? <p className="text-xs text-fg-secondary">{t("live.invite.afterCreate")}</p> : <ConnectionPicker label={t("sheets.groupNew.invite")} value={invites} onChange={setInvites} />}
       {create.isError ? <InlineAlert tone="danger" title={errorText(create.error)} /> : null}
       <Actions pending={create.isPending || leaving} submit={t("sheets.groupNew.create")} onCancel={() => onDone()} />
@@ -242,7 +250,7 @@ function ActivityNewForm({ groupId: initialGroup, onDone }: { groupId: string | 
     }),
   );
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
@@ -341,7 +349,7 @@ function ConnectForm({ onDone }: { onDone: () => void }) {
   const [touched, setTouched] = useState(false);
   const send = useSocialMutation((repo) => repo.connections.request(contact, note));
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
@@ -404,7 +412,7 @@ function ThingNewForm({ groupId, onDone }: { groupId: string | null; onDone: () 
   const add = useSocialMutation((repo) => repo.lending.addThing({ name, category, condition, notes, groupId: owner === "group" ? groupId : null }));
   const share = useSocialMutation((repo, id: string) => (groupId ? repo.lending.share(id, groupId, true) : Promise.resolve()));
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
@@ -470,7 +478,7 @@ function LendForm({ thingId, onDone }: { thingId: string | null; onDone: () => v
   const [touched, setTouched] = useState(false);
   const lend = useSocialMutation((repo) => repo.lending.lendTo(thing, to, due!, place));
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();

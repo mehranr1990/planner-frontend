@@ -51,7 +51,7 @@ export function AssignmentReassignSheet({ onDone }: { onDone: () => void }) {
   const loadOf = (id: string) => workload.data?.find((entry) => entry.person.id === id);
 
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();

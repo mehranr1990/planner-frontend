@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { isLiveApi } from "@/api/runtime";
 import { AccessLoading, AccessState } from "@/components/feedback/access-state";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -30,6 +31,8 @@ import { ConversationTitle, SourceChip } from "../visuals";
 
 const HISTORY_KEY = "mp-msg-search-history";
 type Has = NonNullable<SearchFilters["has"]> | "any";
+// FND-8: the live search finds text and links only; file / image / voice filters return when media search exists (SH-2).
+const HAS_OPTIONS: readonly Has[] = isLiveApi() ? ["any", "link"] : ["any", "file", "image", "voice", "link"];
 
 const EMPTY: string[] = [];
 const historyListeners = new Set<() => void>();
@@ -101,7 +104,7 @@ export function SearchScreen() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="type-display">{t("title")}</h1>
-      <form
+      <form method="post"
         role="search"
         className="flex flex-col gap-3 rounded-[28px] bg-surface p-4 shadow-island"
         onSubmit={(e) => {
@@ -143,7 +146,7 @@ export function SearchScreen() {
           label={t("has")}
           value={has}
           onValueChange={setHas}
-          options={(["any", "file", "image", "voice", "link"] as const).map((value) => ({ value, label: t(`hasOptions.${value}`) }))}
+          options={HAS_OPTIONS.map((value) => ({ value, label: t(`hasOptions.${value}`) }))}
         />
         <p className="text-xs text-fg-secondary">{t("scopeNote")}</p>
       </form>

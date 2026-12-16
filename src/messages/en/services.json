@@ -323,7 +323,7 @@
       "net": "Net"
     },
     "exportTitle": "Export finance transactions",
-    "exportHint": "Downloads this period’s finance transactions only. For all your planner data use Settings › Data & account › Export all data.",
+    "exportHint": "Downloads this period’s finance transactions only.",
     "export": {
       "csv": "CSV",
       "json": "JSON"
@@ -402,29 +402,6 @@
   "account": {
     "password": "Current password",
     "cancel": "Cancel",
-    "export": {
-      "title": "Export all data",
-      "hint": "Every planner record of your account as one private file",
-      "open": "Export…",
-      "preparing": "Preparing…",
-      "ready": "Download…",
-      "description": "Creates a complete copy of your planner data. Only one export can run at a time; the file stays available for 24 hours.",
-      "sensitive": "The file contains everything, including journal and finance. Keep it somewhere safe.",
-      "start": "Start export",
-      "size": "{size} KB",
-      "expires": "available until {at}",
-      "again": "New export",
-      "download": "Download",
-      "notReady": "The export isn’t ready to download.",
-      "state": {
-        "QUEUED": "Waiting to start…",
-        "RUNNING": "Preparing your export…",
-        "READY": "Your export is ready.",
-        "FAILED": "The export failed.",
-        "EXPIRED": "The export expired. Start a new one.",
-        "CANCELED": "The export was cancelled."
-      }
-    },
     "delete": {
       "title": "Delete account",
       "hint": "Closes your account now and erases it after a 7-day grace period",

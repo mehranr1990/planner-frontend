@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, Plus } from "lucide-react";
+import { Award, MessageCircle, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -13,8 +13,10 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectItem } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import type { ActivityDetail, Challenge, ClaimAction, EvidenceKind, FinancePostingPreview, Loan, LoanAction, LostFoundPost, NewPollInput, Settlement, SharedExpense } from "@/data/social-domain";
-import { useClaims, useFinanceAccounts, useGoalEntries, useGoalsFor, useInvitable, useLoanEvidence, useSocialMutation, useSocialPurgeMutation } from "@/data/social-queries";
+import type { ActivityDetail, Challenge, ClaimAction, EvidenceKind, FinancePostingPreview, Loan, LoanAction, LostFoundClaim, LostFoundPost, NewPollInput, Settlement, SharedExpense } from "@/data/social-domain";
+import { useSocialRepository } from "@/data/social-provider";
+import { useClaimEvidence, useClaims, useFinanceAccounts, useGoalEntries, useGoalsFor, useInvitable, useLoanEvidence, usePostEvidence, usePostHistory, useSocialMutation, useSocialPurgeMutation } from "@/data/social-queries";
+import { SocialError } from "@/data/social-repositories";
 import { messagesHref } from "@/features/messages/paths";
 import { useSocialFormat } from "../format";
 import { newClientOpId, useSocialErrorText } from "../use-social";
@@ -32,6 +34,42 @@ const useToastError = () => {
   const errorText = useSocialErrorText();
   return (e: unknown) => toast({ title: errorText(e), tone: "danger" });
 };
+
+// ── Activity chat (SEC-2, ADR 0062) ──────────────────────────────────────
+
+/**
+ * Live activity chat is only ever the Messaging-owned managed conversation:
+ * an admitted participant joins it (history from join); an organiser opens
+ * it first when none exists; everyone else sees no Chat. Access is rechecked
+ * by the server on every read and send, so removal revokes it. A private
+ * group conversation is never created for an activity.
+ */
+export function ActivityChatButton({ activity }: { activity: ActivityDetail }) {
+  const t = useTranslations("Social");
+  const router = useRouter();
+  const onError = useToastError();
+  const chat = useSocialMutation(async (repo, open: boolean) => {
+    if (open) await repo.activityAdmin.openConversation(activity.id);
+    return repo.activityAdmin.joinConversation(activity.id);
+  });
+  const s = activity.server;
+  if (!s) return null;
+  const join = s.conversation.managed && s.myRole !== null;
+  const open = !s.conversation.managed && s.manage && s.state === "planned" && s.myRole === "organiser";
+  if (!join && !open) return null;
+  return (
+    <Button
+      variant="secondary"
+      className="gap-2"
+      disabled={chat.isPending}
+      title={open ? t("live.activity.chatOpen") : t("live.activity.chatJoin")}
+      onClick={() => chat.mutate(open, { onSuccess: (id) => router.push(messagesHref.conversation(id)), onError })}
+    >
+      <Icon icon={MessageCircle} size={16} />
+      {t("activity.chat")}
+    </Button>
+  );
+}
 
 // ── Activity organiser / participant tools ───────────────────────────────
 
@@ -121,11 +159,6 @@ export function ActivityLivePanel({ activity }: { activity: ActivityDetail }) {
       ) : null}
 
       <div className="flex flex-wrap gap-2">
-        {s.conversation.managed && s.myRole ? (
-          <Button size="sm" variant="secondary" disabled={run.isPending} onClick={() => run.mutate((r) => r.activityAdmin.joinConversation(activity.id).then((id) => router.push(messagesHref.conversation(id))), { onError })}>{t("chatJoin")}</Button>
-        ) : s.manage && planned && s.myRole === "organiser" ? (
-          <Button size="sm" variant="secondary" disabled={run.isPending} onClick={() => go((r) => r.activityAdmin.openConversation(activity.id), t("chatOpened"))}>{t("chatOpen")}</Button>
-        ) : null}
         {s.manage && planned ? <Button size="sm" variant="secondary" onClick={() => go((r) => r.activityAdmin.close(activity.id), t("closed"))}>{t("close")}</Button> : null}
         {s.manage && s.state !== "deleted" ? <Button size="sm" variant="ghost" className="text-danger-text" onClick={() => go((r) => r.activityAdmin.remove(activity.id), t("deleted"))}>{t("delete")}</Button> : null}
         {s.myRole === "participant" ? <Button size="sm" variant="ghost" onClick={() => leaveRun.mutate(undefined, { onSuccess: () => router.replace("/social/activities"), onError })}>{t("leave")}</Button> : null}
@@ -147,7 +180,7 @@ function NewPollForm({ activityId }: { activityId: string }) {
   if (!open) return <Button size="sm" variant="ghost" className="self-start" onClick={() => setOpen(true)}><Icon icon={Plus} size={14} />{t("new")}</Button>;
   const valid = question.trim() && options.filter((o) => o.label.trim() && (kind === "general" || o.day)).length >= 2;
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-3 border-t border-line pt-3"
       onSubmit={(e) => {
         e.preventDefault();
@@ -311,11 +344,137 @@ export function LoanLiveActions({ loan }: { loan: Loan }) {
   );
 }
 
-export function ClaimPanel({ post }: { post: LostFoundPost }) {
+/** One private evidence list (report or claim): read, and add when allowed. Text only (ADR 0064). */
+function PrivateEvidence({ query, add, canAdd }: { query: ReturnType<typeof usePostEvidence>; add?: (input: { kind: EvidenceKind; label: string; note: string }) => Promise<void>; canAdd: boolean }) {
+  const t = useTranslations("Social.live");
+  const format = useSocialFormat();
+  const errorText = useSocialErrorText();
+  const [kind, setKind] = useState<EvidenceKind>("IDENTIFYING");
+  const [label, setLabel] = useState("");
+  const [note, setNote] = useState("");
+  const save = useSocialMutation((_repo, input: { kind: EvidenceKind; label: string; note: string }) => add!(input));
+  const rows = query.data ?? [];
+  const refused = query.error instanceof SocialError && (query.error.code === "not-found" || query.error.code === "forbidden");
+  return (
+    <div className="flex flex-col gap-2 rounded-row bg-surface p-2">
+      {query.isPending ? (
+        <p className="text-xs text-fg-muted">{t("claim.loading")}</p>
+      ) : query.isError ? (
+        <p className="text-xs text-fg-secondary">{refused ? t("claim.evidenceNotShared") : errorText(query.error)}</p>
+      ) : rows.length === 0 ? (
+        <p className="text-xs text-fg-muted">{t("claim.evidenceEmpty")}</p>
+      ) : (
+        <ul className="flex flex-col gap-1.5">
+          {rows.map((e) => (
+            <li key={e.id} className="flex flex-col text-xs">
+              <span>
+                <bdi className="font-semibold text-fg">{e.label}</bdi> · {t(`loan.evidenceKind.${e.kind}`)} · <bdi>{e.by.name || "—"}</bdi> · {format.relative(e.at)}
+              </span>
+              {e.note ? <bdi className="text-fg-secondary">{e.note}</bdi> : null}
+            </li>
+          ))}
+        </ul>
+      )}
+      {canAdd && add && !query.isError ? (
+        <form
+          method="post"
+          className="flex flex-col gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!label.trim() || save.isPending) return;
+            save.mutate(
+              { kind, label, note },
+              {
+                onSuccess: () => {
+                  setLabel("");
+                  setNote("");
+                  toast({ title: t("claim.evidenceAdded") });
+                },
+                onError: (e) => toast({ title: errorText(e), tone: "danger" }),
+              },
+            );
+          }}
+        >
+          <div className="flex flex-wrap gap-2">
+            <Select aria-label={t("claim.evidenceKind")} value={kind} onValueChange={(v) => setKind(v as EvidenceKind)}>
+              {EVIDENCE_KINDS.map((k) => <SelectItem key={k} value={k}>{t(`loan.evidenceKind.${k}`)}</SelectItem>)}
+            </Select>
+            <Input dir="auto" maxLength={200} aria-label={t("claim.evidenceLabel")} placeholder={t("claim.evidenceLabel")} value={label} onChange={(e) => setLabel(e.target.value)} className="min-w-40 flex-1" />
+          </div>
+          <Textarea dir="auto" maxLength={2000} aria-label={t("claim.evidenceNoteLabel")} placeholder={t("claim.evidenceNoteLabel")} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-14" />
+          <Button type="submit" size="sm" variant="secondary" className="self-start" disabled={!label.trim() || save.isPending}>{t("claim.evidenceAdd")}</Button>
+        </form>
+      ) : null}
+      <p className="text-xs text-fg-muted">{t("claim.evidencePrivate")}</p>
+    </div>
+  );
+}
+
+/** History actions as recorded by the server (`lost-found.<verb>` / `claim.<verb>`); unknown ones show as recorded. */
+const HISTORY_KEYS = ["reported", "resolved", "withdraw", "hide", "unhide", "submitted", "superseded", "acknowledge", "reject", "claimWithdraw", "handover", "receive", "dispute", "resume"] as const;
+const historyKey = (action: string): (typeof HISTORY_KEYS)[number] | null => {
+  const [scope, verb = action] = action.split(".");
+  const key = scope === "claim" && verb === "withdraw" ? "claimWithdraw" : verb;
+  return (HISTORY_KEYS as readonly string[]).includes(key) ? (key as (typeof HISTORY_KEYS)[number]) : null;
+};
+
+function PostHistory({ postId }: { postId: string }) {
+  const t = useTranslations("Social.live.claim");
+  const format = useSocialFormat();
+  const errorText = useSocialErrorText();
+  const history = usePostHistory(postId);
+  if (history.isPending) return <p className="text-xs text-fg-muted">{t("loading")}</p>;
+  if (history.isError) {
+    const refused = history.error instanceof SocialError && (history.error.code === "not-found" || history.error.code === "forbidden");
+    return <p className="text-xs text-fg-secondary">{refused ? t("historyNotShared") : errorText(history.error)}</p>;
+  }
+  if (history.data.length === 0) return <p className="text-xs text-fg-muted">{t("historyEmpty")}</p>;
+  return (
+    <ol className="flex flex-col gap-1 rounded-row bg-surface p-2">
+      {history.data.map((h) => {
+        const key = historyKey(h.action);
+        return (
+          <li key={h.id} className="flex flex-col text-xs">
+            <span>
+              <span className="font-semibold text-fg">{key ? t(`historyAction.${key}`) : <bdi dir="ltr">{h.action}</bdi>}</span> · <bdi>{h.by.name || "—"}</bdi> · {format.relative(h.at)}
+            </span>
+            {h.note ? <bdi className="text-fg-secondary">{h.note}</bdi> : null}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function ClaimEvidence({ postId, claimId, canAdd }: { postId: string; claimId: string; canAdd: boolean }) {
+  const repo = useSocialRepository();
+  const query = useClaimEvidence(postId, claimId);
+  return <PrivateEvidence query={query} canAdd={canAdd} add={(input) => repo.lendingServer.addClaimEvidence(postId, claimId, input)} />;
+}
+
+function ReportEvidence({ post }: { post: LostFoundPost }) {
+  const repo = useSocialRepository();
+  const query = usePostEvidence(post.id);
+  return <PrivateEvidence query={query} canAdd={post.mine && post.serverState !== "withdrawn"} add={(input) => repo.lendingServer.addPostEvidence(post.id, input)} />;
+}
+
+const CLOSED_CLAIM: LostFoundClaim["state"][] = ["rejected", "withdrawn", "superseded"];
+
+/**
+ * Lost & Found server panel. SEC-5: private evidence on the report (reporter
+ * adds; an agreed claimant reads) and on each claim (reporter and that
+ * claimant), plus the authorised history (reporter: all; claimant: own claim;
+ * group moderator: report-level). The server refuses everyone else, shown as
+ * "not shared with you" — never as an empty list.
+ */
+export function ClaimPanel({ post, moderator = false }: { post: LostFoundPost; moderator?: boolean }) {
   const t = useTranslations("Social.live.claim");
   const onError = useToastError();
   const [note, setNote] = useState("");
   const [open, setOpen] = useState(false);
+  const [evidenceOpen, setEvidenceOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [claimEvidence, setClaimEvidence] = useState<string | null>(null);
   const claims = useClaims(post.id, open && (post.mine || !!post.myClaimId));
   const claim = useSocialMutation((repo) => repo.lostFound.claim(post.id, note));
   const act = useSocialMutation((repo, input: { claimId: string; action: ClaimAction }) => repo.lendingServer.claimAct(post.id, input.claimId, input.action, ""));
@@ -336,15 +495,27 @@ export function ClaimPanel({ post }: { post: LostFoundPost }) {
       ) : null}
       {open
         ? (claims.data ?? []).map((c) => (
-            <div key={c.id} className="flex flex-wrap items-center gap-1.5 rounded-row bg-surface p-2 text-xs">
-              <bdi className="min-w-0 flex-1">{c.note}</bdi>
-              <span className="text-fg-muted">{t(`state.${c.state}`)}</span>
-              {c.allowedActions.map((a) => (
-                <Button key={a} size="sm" variant="secondary" disabled={act.isPending} onClick={() => act.mutate({ claimId: c.id, action: a }, { onError })}>{t(`action.${a}`)}</Button>
-              ))}
+            <div key={c.id} className="flex flex-col gap-1.5 rounded-row bg-surface p-2 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <bdi className="min-w-0 flex-1">{c.note}</bdi>
+                <span className="text-fg-muted">{t(`state.${c.state}`)}</span>
+                {c.allowedActions.map((a) => (
+                  <Button key={a} size="sm" variant="secondary" disabled={act.isPending} onClick={() => act.mutate({ claimId: c.id, action: a }, { onError })}>{t(`action.${a}`)}</Button>
+                ))}
+                <Button size="sm" variant="ghost" aria-expanded={claimEvidence === c.id} onClick={() => setClaimEvidence((v) => (v === c.id ? null : c.id))}>{t("claimEvidence")}</Button>
+              </div>
+              {claimEvidence === c.id ? <ClaimEvidence postId={post.id} claimId={c.id} canAdd={!CLOSED_CLAIM.includes(c.state)} /> : null}
             </div>
           ))
         : null}
+      {post.mine || post.myClaimId ? (
+        <Button size="sm" variant="ghost" className="self-start" aria-expanded={evidenceOpen} onClick={() => setEvidenceOpen((v) => !v)}>{t("evidence")}</Button>
+      ) : null}
+      {evidenceOpen ? <ReportEvidence post={post} /> : null}
+      {post.mine || post.myClaimId || moderator ? (
+        <Button size="sm" variant="ghost" className="self-start" aria-expanded={historyOpen} onClick={() => setHistoryOpen((v) => !v)}>{t("history")}</Button>
+      ) : null}
+      {historyOpen ? <PostHistory postId={post.id} /> : null}
       {post.mine && isOpen ? (
         <div className="flex gap-2">
           <Button size="sm" variant="ghost" onClick={() => postAct.mutate("withdraw", { onError })}>{t("withdraw")}</Button>
@@ -453,7 +624,7 @@ export function ActivityGoals({ activityId, canCreate }: { activityId: string; c
         ))}
       </ul>
       {canCreate ? (
-        <form
+        <form method="post"
           className="flex flex-col gap-3 rounded-row bg-subtle p-4"
           onSubmit={(e) => {
             e.preventDefault();

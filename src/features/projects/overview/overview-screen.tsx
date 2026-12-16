@@ -254,7 +254,7 @@ function StatusControl({ project, canEdit }: { project: ProjectSummary; canEdit:
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" aria-label={t("title")} className="w-88" data-scope="project">
-        <form
+        <form method="post"
           className="flex flex-col gap-3"
           onSubmit={(event) => {
             event.preventDefault();

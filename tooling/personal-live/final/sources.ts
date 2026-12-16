@@ -49,7 +49,7 @@ export async function sourceChecks({ client, secondary, step, fixtures, record }
     record({ check: 'C11 positive Company', companyId: made.id, goalId: goal.id, sourceIdentity: true, nonmemberExcluded: true, personalResourcesCopied: false });
   });
   await step('C12 ordinary private Social group explicit Goal opt-in and workload boundary', async () => {
-    const groupId = await social.groups.create({ name: `${tag} Social`, description: '[QA] Dedicated Personal projection fixture', topic: 'other', currency: 'irr', visibility: 'private', inviteIds: [], clientOpId: crypto.randomUUID() }); keep('social-group', groupId);
+    const groupId = await social.groups.create({ name: `${tag} Social`, description: '[QA] Dedicated Personal projection fixture', publicSummary: '', topic: 'other', currency: 'irr', visibility: 'private', inviteIds: [], clientOpId: crypto.randomUUID() }); keep('social-group', groupId);
     const goalId = await social.challenges.create(groupId, { title: `${tag} Social Goal`, unit: 'check', target: 3, endDay: '2026-12-15' }); keep('social-goal', goalId, { groupId });
     await social.challenges.join(goalId);
     const page = await api.work.getAggregate({ query: { resourceKind: 'GOAL', sourceKind: 'SOCIAL' } }); expect(page.items.some(i => i.id === goalId && i.resourceType === 'SOCIAL_GOAL')).toBe(true);

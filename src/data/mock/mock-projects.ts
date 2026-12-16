@@ -502,6 +502,17 @@ export function createMockProjects({
           }),
         );
       },
+      // Mock Mode stand-in for the server export (fixtures only): Viewer+ may export, as the server role defaults.
+      async exportTasks(projectId, format) {
+        const found = find(projectId);
+        if (!found) throw new RepositoryError("not-found", `No project ${projectId}`);
+        if (found.role === "guest") throw new RepositoryError("forbidden", "No export for guests");
+        const tasks = work.tasks.get(projectId) ?? [];
+        if (format === "json") return respond(new Blob([JSON.stringify({ schemaVersion: 1, projectId, tasks: tasks.map((task) => ({ task: { id: task.id, title: task.title, due: task.due } })) })], { type: "application/json" }));
+        const escape = (value: string) => `"${value.replaceAll('"', '""')}"`;
+        const rows = [["id", "title", "due"], ...tasks.map((task) => [task.id, task.title, task.due ?? ""])];
+        return respond(new Blob([rows.map((row) => row.map(escape).join(",")).join("\n")], { type: "text/csv" }));
+      },
     } satisfies ReportRepository,
     workload: {
       ...workRepos.workload,

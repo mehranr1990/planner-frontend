@@ -190,7 +190,7 @@ function IssueDialog({ loanId, onClose }: { loanId: string; onClose: () => void 
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={t("lending.issue")} description={t("lending.noFines")}>
-        <form
+        <form method="post"
           className="flex flex-col gap-3"
           onSubmit={(event) => {
             event.preventDefault();
@@ -228,7 +228,7 @@ export function RequestDialog({ thing, onClose }: { thing: Thing; onClose: () =>
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={t("lending.requestTitle", { thing: thing.name })}>
-        <form
+        <form method="post"
           className="flex flex-col gap-3"
           onSubmit={(event) => {
             event.preventDefault();
@@ -256,7 +256,8 @@ export function RequestDialog({ thing, onClose }: { thing: Thing; onClose: () =>
   );
 }
 
-export function LostFoundList({ posts, showGroup = false }: { posts: readonly LostFoundPost[]; showGroup?: boolean }) {
+/** `moderator`: the viewer moderates the group (server `settings.manage`), which authorises the report-level history. */
+export function LostFoundList({ posts, showGroup = false, moderator = false }: { posts: readonly LostFoundPost[]; showGroup?: boolean; moderator?: boolean }) {
   const t = useTranslations("Social");
   const format = useSocialFormat();
   const claim = useSocialMutation((repo, id: string) => repo.lostFound.claim(id));
@@ -284,7 +285,7 @@ export function LostFoundList({ posts, showGroup = false }: { posts: readonly Lo
             </div>
             {p.note ? <bdi className="text-xs text-fg-secondary">{p.note}</bdi> : null}
             {p.claim ? <p className="text-xs font-semibold text-fg">{t("lending.lostFound.claimedBy", { name: p.claim.by.name, claim: claimText })}</p> : null}
-            {p.serverState ? <ClaimPanel post={p} /> : null}
+            {p.serverState ? <ClaimPanel post={p} moderator={moderator} /> : null}
             {!p.resolved && !p.serverState ? (
               <div className="flex flex-wrap items-center gap-2">
                 {!p.mine && !p.claim ? (

@@ -39,7 +39,7 @@
   "leaveBody": "{n, plural, =0 {You have no open tasks here.} one {Your # open task becomes Unassigned.} other {Your # open tasks become Unassigned.}} Their projections leave your Personal tasks and calendar.",
   "leaveAction": "Leave",
   "left": "You left {project}",
-  "lastOwner": "The Owner can’t leave; transfer ownership first (Settings › Lifecycle).",
+  "lastOwner": "The Owner can’t leave the project.",
   "cancel": "Cancel",
   "capacityEdit": "Capacity of {name}",
   "capacityHint": "Weekly project hours (used by Workload)",

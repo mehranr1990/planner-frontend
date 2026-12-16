@@ -224,7 +224,7 @@ function StatusDialog({ group, current, onClose }: { group: GroupDetail; current
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={t("members.statusTitle", { group: group.name })} description={t("members.statusOnly")}>
-        <form className="flex flex-col gap-3" onSubmit={(event) => { event.preventDefault(); save.mutate({ status, note: note.trim(), clearsAt: clearsAt() }, { onSuccess: () => { toast({ title: t("members.statusSaved") }); onClose(); } }); }}>
+        <form method="post" className="flex flex-col gap-3" onSubmit={(event) => { event.preventDefault(); save.mutate({ status, note: note.trim(), clearsAt: clearsAt() }, { onSuccess: () => { toast({ title: t("members.statusSaved") }); onClose(); } }); }}>
           <RadioGroup value={status} onValueChange={(v) => setStatus(v as GroupStatus["status"])} aria-label={t("members.setStatus")}>
             {(["available", "busy", "away"] as const).map((s) => <RadioGroupItem key={s} value={s} label={t(`status.${s}`)} />)}
           </RadioGroup>

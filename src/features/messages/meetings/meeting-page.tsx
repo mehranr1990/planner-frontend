@@ -212,7 +212,7 @@ function AgendaTab({ meeting: m }: { meeting: MeetingDetail }) {
         ))}
       </ul>
       {!m.canEditAgenda && m.canProposeAgenda ? (
-        <form
+        <form method="post"
           className="flex flex-wrap items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault();
@@ -231,7 +231,7 @@ function AgendaTab({ meeting: m }: { meeting: MeetingDetail }) {
         </form>
       ) : null}
       {m.canEditAgenda ? (
-        <form
+        <form method="post"
           className="flex flex-wrap items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault();

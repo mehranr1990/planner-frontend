@@ -275,7 +275,7 @@ describe.skipIf(!liveConfigured || !second)("Shared & Cross-Context (live, two a
       if (incoming) connected = !!(await must("social setup: B accepts", () => SB.connections.accept(incoming.id)));
       const bPerson = (await SA.connections.list()).find((c) => c.person.id === userB.id)?.person;
       if (connected && bPerson) {
-        const gid = await must("social: A creates group", () => SA.groups.create({ name: `${stamp} social`, description: "", topic: "other", currency: "irr", visibility: "private", inviteIds: [], clientOpId: crypto.randomUUID() }));
+        const gid = await must("social: A creates group", () => SA.groups.create({ name: `${stamp} social`, description: "", publicSummary: "", topic: "other", currency: "irr", visibility: "private", inviteIds: [], clientOpId: crypto.randomUUID() }));
         if (ok(gid)) {
           socialGroup = gid;
           await must("social: A invites B", () => SA.invitations.send(gid, [bPerson.id]));

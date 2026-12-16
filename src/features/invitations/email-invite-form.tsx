@@ -35,7 +35,7 @@ export function EmailInviteForm({ send, revoke }: { send: (email: string) => Pro
         {t("title")}
       </h3>
       <p className="text-xs text-fg-secondary">{t("hint")}</p>
-      <form
+      <form method="post"
         className="flex flex-wrap items-end gap-2"
         onSubmit={async (event) => {
           event.preventDefault();

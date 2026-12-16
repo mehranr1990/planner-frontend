@@ -55,7 +55,7 @@ import { InvitationsList } from "./invitations-list";
  * strip (rows hidden) at the top picks the person for the whole page: the
  * highlighted member row and the Person signature card follow it. Member
  * rows: manual status (set by each person only), role (Owner/Admin change it
- * in a menu; Owner only by transfer), weekly capacity and this week's
+ * in a menu; the Owner role is never assigned here, GD-03), weekly capacity and this week's
  * booking (Viewers: not shown, OPEN default). Person card notch: Assign a
  * task (Lead+) → Work quick add with that assignee; others: Copy profile
  * link. Capacity editor, Move to another team and Remove previews (open

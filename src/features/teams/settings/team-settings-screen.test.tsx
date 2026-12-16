@@ -37,10 +37,12 @@ describe("TM-14 · Team settings", () => {
     expect(within(dialog).getByRole("link", { name: "Open sprint" })).toHaveAttribute("href", "/teams/mobile/planning?tab=sprint");
   });
 
-  it("Lifecycle: Join a company disabled; transfer and delete are Owner only", async () => {
+  it("Lifecycle: no ownership transfer or company-custody row (GD-03 / GD-15); delete stays Owner only", async () => {
     renderSettings("mobile", "tab=lifecycle");
-    expect(await screen.findByText("Not available yet")).toBeInTheDocument();
-    expect(screen.getByText("Only the Owner can do this.")).toBeInTheDocument();
+    expect(await screen.findByText("Archive team")).toBeInTheDocument();
+    expect(screen.queryByText("Transfer ownership")).not.toBeInTheDocument();
+    expect(screen.queryByText("Join a company")).not.toBeInTheDocument();
+    expect(screen.queryByText("Not available yet")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Delete…" })).not.toBeInTheDocument();
   });
 });

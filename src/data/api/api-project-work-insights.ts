@@ -101,6 +101,14 @@ export function createApiProjectWorkInsights(
             selfId: me.accessId,
           });
         }),
+      // SEC-7: never assembled in the browser; the server applies export.visible and its export limits.
+      exportTasks: (projectId, format) =>
+        mapErrors(async () => {
+          const { data } = await api.request("post", "/api/v1/projects/{projectId}/exports", { path: { projectId }, body: { format: format === "csv" ? "CSV" : "JSON" } });
+          const raw: unknown = data;
+          if (raw instanceof Blob) return raw;
+          return new Blob([typeof raw === "string" ? raw : JSON.stringify(raw)], { type: format === "csv" ? "text/csv" : "application/json" });
+        }),
     },
   };
 }

@@ -222,7 +222,9 @@
       "sent": "Request sent",
       "rateLimited": "Too many requests. Try again in a minute."
     },
-    "sharedUnknown": "Not shown by the server"
+    "sharedUnknown": "Not shown by the server",
+    "blockRequestTitle": "Block <name>{person}</name>?",
+    "blockRequestBody": "They won’t be able to send you requests. They aren’t told."
   },
   "groups": {
     "title": "Groups",
@@ -322,7 +324,9 @@
       "invite": "Invite connections",
       "create": "Create group",
       "created": "Group created",
-      "nameRequired": "Give the group a name"
+      "nameRequired": "Give the group a name",
+      "publicSummary": "Public summary (visible to anyone)",
+      "publicSummaryHint": "Only this text is shown in discovery. Leave it empty to show the name only."
     },
     "activityNew": {
       "title": "New activity",
@@ -856,7 +860,12 @@
     "deleteBody": "Only after balances are settled or acknowledged. Albums are deleted after notice.",
     "deleteBlocked": "Settle open balances first.",
     "deleted": "Group deleted",
-    "settleFirst": "Settle up"
+    "settleFirst": "Settle up",
+    "publicSummary": "Public summary (visible to anyone)",
+    "publicSummaryHint": "Only this text is shown in discovery. Leave it empty to show the name only. The description stays private.",
+    "summaryMatchesTitle": "Your public summary matches your private description",
+    "summaryMatchesBody": "Anyone who finds this group can read it. Edit the public summary if the description should stay private.",
+    "summaryEdit": "Edit summary"
   },
   "members": {
     "title": "Members",
@@ -1227,6 +1236,36 @@
         "receive": "Received",
         "dispute": "Disagree",
         "resume": "Resume"
+      },
+      "loading": "Loading…",
+      "evidence": "Private evidence",
+      "claimEvidence": "Evidence",
+      "evidenceEmpty": "No evidence yet.",
+      "evidenceNotShared": "Not shared with you.",
+      "evidenceKind": "Kind",
+      "evidenceLabel": "What identifies it",
+      "evidenceNoteLabel": "Details (optional)",
+      "evidenceAdd": "Add evidence",
+      "evidenceAdded": "Evidence added",
+      "evidencePrivate": "Evidence is visible only to the reporter and the claimant. Text only — no photos or files.",
+      "history": "History",
+      "historyEmpty": "No history yet.",
+      "historyNotShared": "History isn’t shared with you.",
+      "historyAction": {
+        "reported": "Reported",
+        "resolved": "Resolved",
+        "withdraw": "Post withdrawn",
+        "hide": "Hidden by a moderator",
+        "unhide": "Shown again",
+        "submitted": "Claim sent",
+        "superseded": "Claim superseded",
+        "acknowledge": "Claim acknowledged",
+        "reject": "Claim rejected",
+        "claimWithdraw": "Claim withdrawn",
+        "handover": "Handed over",
+        "receive": "Received",
+        "dispute": "Disagreement recorded",
+        "resume": "Resumed"
       }
     },
     "goal": {

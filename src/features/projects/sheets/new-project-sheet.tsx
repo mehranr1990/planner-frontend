@@ -150,7 +150,7 @@ export function NewProjectSheet({ onDone, ownerTeam }: { onDone: () => void; own
   };
 
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();

@@ -102,7 +102,7 @@ export function LendingScreen() {
               content: (
                 <div className="flex flex-col gap-3">
                   <p className="text-xs text-fg-muted">{t("lostFound.worksWithoutLoan")}</p>
-                  <LostFoundList posts={posts.data!} />
+                  <LostFoundList posts={posts.data!} moderator={group.capabilities.makeDiscoverable} />
                   <Button size="sm" variant="secondary" className="self-start" aria-haspopup="dialog" onClick={() => setPosting(true)}>{t("lostFound.post")}</Button>
                 </div>
               ),
@@ -126,7 +126,7 @@ function PostDialog({ groupId, onClose }: { groupId: string; onClose: () => void
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={t("lending.lostFound.postTitle")} description={t("lending.placeHint")}>
-        <form
+        <form method="post"
           className="flex flex-col gap-3"
           onSubmit={(event) => {
             event.preventDefault();

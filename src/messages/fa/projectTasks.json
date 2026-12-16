@@ -117,8 +117,12 @@
   "more": {
     "label": "اقدام‌های بیشتر",
     "import": "ورود CSV",
-    "export": "خروجی CSV",
-    "templates": "الگوها"
+    "exportCsv": "خروجی CSV",
+    "exportJson": "خروجی JSON",
+    "exported": "خروجی دانلود شد",
+    "exportTooLarge": "خروجی از سقف پروژه بیشتر است",
+    "exportForbidden": "اجازه‌ی خروجی گرفتن از این پروژه را ندارید",
+    "exportFailed": "خروجی ناموفق بود. دوباره تلاش کنید."
   },
   "compare": {
     "title": "مقایسه‌ی تغییرات",

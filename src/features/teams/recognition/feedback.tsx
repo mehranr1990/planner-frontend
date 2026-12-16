@@ -80,7 +80,7 @@ function FeedbackForm({
   };
 
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-3"
       aria-describedby={privacyId}
       onSubmit={(event) => {

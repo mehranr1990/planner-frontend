@@ -270,6 +270,7 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
     });
     return {
       ...summary(g, a, active.length, pending.length),
+      publicSummary: g.publicSummary ?? "",
       rules: "",
       settings: { ...DEFAULT_SETTINGS, visibility: g.discoverable ? "discoverable" : "private" },
       currencyLocked: true,
@@ -538,8 +539,8 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
                 id,
                 name: input.name.trim(),
                 description: input.description.trim() || null,
-                // The public preview is only what the owner chose to make discoverable.
-                ...(discoverable && input.description.trim() ? { publicSummary: input.description.trim() } : {}),
+                // SEC-1: discovery shows only the summary the owner typed; the private description is never copied into it.
+                ...(discoverable && input.publicSummary.trim() ? { publicSummary: input.publicSummary.trim() } : {}),
                 discoverable,
                 retentionPolicyVersion,
               },
@@ -585,14 +586,19 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
       },
       async updateSettings(groupId, patch) {
         const g = groups.get(groupId) ?? (await loadGroup(groupId));
-        const { name, description, visibility, ...rest } = patch;
+        const { name, description, publicSummary, visibility, ...rest } = patch;
         const changed = Object.entries(rest).filter(([k, v]) => v !== undefined && v !== (DEFAULT_SETTINGS as Record<string, unknown>)[k] && !(k === "rules" && v === "") && !(k === "currency" && v === LEDGER_CURRENCY));
         if (changed.length > 0) fail(SOCIAL_GAPS.settings);
         const { data } = await call(() =>
           api.request("patch", "/api/v1/social-groups/{id}", {
             path: { id: groupId },
             header: { "If-Match": tag(g.revision) },
-            body: { ...(name !== undefined ? { name } : {}), ...(description !== undefined ? { description } : {}), ...(visibility !== undefined ? { discoverable: visibility === "discoverable" } : {}) },
+            body: {
+              ...(name !== undefined ? { name } : {}),
+              ...(description !== undefined ? { description } : {}),
+              ...(publicSummary !== undefined ? { publicSummary: publicSummary.trim() } : {}),
+              ...(visibility !== undefined ? { discoverable: visibility === "discoverable" } : {}),
+            },
           }),
         );
         groups.set(groupId, data);

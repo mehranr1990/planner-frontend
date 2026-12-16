@@ -79,9 +79,13 @@ function messagingApi(extra: (call: FakeCall, parts: string[]) => Response | nul
     if (tail === "messages/x3/receipts") return json({ messageId: "x3", sharing: true, deliveredCount: 1, readCount: 1 });
     if (tail.startsWith("message-details/")) return json(TIMELINE.find((entry) => entry.id === parts[3]) ?? item("x9", "9", "mb1", 0));
     if (tail === "notification-settings") return json({ mode: "ALL", quietStart: null, quietEnd: null, mentionQuiet: false, revision: 7 });
+    if (tail === "settings") return json(SETTINGS);
     return err(404);
   });
 }
+
+/** Conversation settings as served: nothing set yet (server defaults apply). */
+const SETTINGS = { conversationId: CV, linkPreviews: null, newcomerHistory: null, membersCanPin: null, revision: 1, canManage: true, me: { archived: false, hidden: false, linkPreviews: null, collapseBlocked: false, revision: 1 } };
 
 describe("live Messaging repository", () => {
   it("lists conversations from the summary API: names, workspace, unread, unread mentions after my read-through, newest first", async () => {
@@ -106,6 +110,8 @@ describe("live Messaging repository", () => {
     const detail = await repo.conversations.get(CV);
     expect(detail).toMatchObject({ access: "member", myRole: "admin", canPost: true, canManage: true, memberCount: 2, threadUnread: 0, policy: null });
     await expect(repo.conversations.get("zz")).resolves.toEqual({ access: "not-found" });
+    // SEC-3: unset settings read back as the server defaults, never as invented values.
+    expect(detail).toMatchObject({ linkPreviews: false, newcomerHistory: "from-join", collapseBlocked: false, canPin: true, managedSettings: { linkPreviews: false, membersCanPin: true } });
     const people = await repo.conversations.participants(CV);
     expect(people.map((person) => [person.id, person.you])).toEqual([
       ["u1", true],
@@ -258,5 +264,107 @@ describe("live Messaging repository", () => {
     await repo.messages.deleteForEveryone("x3");
     const post = api.calls.find((call) => call.method === "POST")!;
     expect(post).toMatchObject({ path: `/conversations/${CV}/advanced-actions`, ifMatch: '"1"', body: { action: "delete", messageId: "x3" } });
+  });
+});
+
+describe("SEC-3 conversation settings readback (OD-10)", () => {
+  const served = (over: Record<string, unknown>, me: Record<string, unknown> = {}) => ({ ...SETTINGS, ...over, me: { ...SETTINGS.me, ...me } });
+  const withSettings = (body: unknown, extra: (call: FakeCall, parts: string[]) => Response | null = () => null) =>
+    messagingApi((call, parts) => extra(call, parts) ?? (call.method === "GET" && parts[2] === "settings" ? json(body) : null));
+
+  it("maps link previews, collapse, newcomer history and member pinning from GET settings", async () => {
+    const on = await createApiMessaging(withSettings(served({ linkPreviews: true, newcomerHistory: "FULL", membersCanPin: false, revision: 5 }, { collapseBlocked: true })).client, USER).conversations.get(CV);
+    expect(on).toMatchObject({ linkPreviews: true, newcomerHistory: "full", collapseBlocked: true, canPin: true, managedSettings: { linkPreviews: true, membersCanPin: false } });
+    // My own preference wins over the conversation default.
+    const mine = await createApiMessaging(withSettings(served({ linkPreviews: true }, { linkPreviews: false })).client, USER).conversations.get(CV);
+    expect(mine).toMatchObject({ linkPreviews: false, managedSettings: { linkPreviews: true } });
+  });
+
+  it("a member who is not a manager cannot pin once members' pinning is off", async () => {
+    const api = withSettings(served({ membersCanPin: false, canManage: false }), (call, parts) =>
+      call.method === "GET" && parts[2] === "access" ? json({ ...ME, role: "MEMBER", capabilities: ["message.read", "message.send"] }) : null,
+    );
+    expect(await createApiMessaging(api.client, USER).conversations.get(CV)).toMatchObject({ canManage: false, canPin: false });
+  });
+
+  it("direct conversations have no managed settings; previews are my preference", async () => {
+    const detail = await createApiMessaging(withSettings(served({}, { linkPreviews: true })).client, USER).conversations.get("c2");
+    expect(detail).toMatchObject({ kind: "direct", linkPreviews: true, managedSettings: null });
+  });
+
+  it("toggling writes my preferences with my revision; the default and pinning go to settings with the settings revision", async () => {
+    const api = withSettings(served({ revision: 5 }, { revision: 3 }));
+    const repo = createApiMessaging(api.client, USER);
+    await repo.conversations.updateSettings(CV, { linkPreviews: true });
+    expect(api.calls.at(-1)).toMatchObject({ method: "PATCH", path: `/conversations/${CV}/preferences`, ifMatch: '"3"', body: { linkPreviews: true } });
+    await repo.conversations.updateSettings(CV, { collapseBlocked: true });
+    expect(api.calls.at(-1)).toMatchObject({ method: "PATCH", path: `/conversations/${CV}/preferences`, body: { collapseBlocked: true } });
+    await repo.conversations.updatePolicy(CV, { linkPreviews: false, membersCanPin: false });
+    expect(api.calls.at(-1)).toMatchObject({ method: "PATCH", path: `/conversations/${CV}/settings`, ifMatch: '"5"', body: { linkPreviews: false, membersCanPin: false } });
+    await repo.conversations.updateSettings(CV, { newcomerHistory: "full" });
+    expect(api.calls.at(-1)).toMatchObject({ method: "PATCH", path: `/conversations/${CV}/settings`, ifMatch: '"5"', body: { newcomerHistory: "FULL" } });
+  });
+
+  it("a stale revision (409) is reported as changed elsewhere, never retried blindly", async () => {
+    const api = withSettings(served({ revision: 5 }), (call) => (call.method === "PATCH" ? err(409) : null));
+    await expect(createApiMessaging(api.client, USER).conversations.updatePolicy(CV, { membersCanPin: false })).rejects.toMatchObject({ code: "invalid", message: "Changed elsewhere" });
+    expect(api.calls.filter((call) => call.method === "PATCH")).toHaveLength(1);
+  });
+});
+
+describe("SEC-6 report review (ADR 0046)", () => {
+  const conversationReport = (over: Record<string, unknown> = {}) => ({ id: "r1", conversationId: CV, memberId: "mb2", reason: "spam", state: "OPEN", resolution: null, revision: 2, createdAt: iso(3), resolvedAt: null, ...over });
+  const messageReport = (over: Record<string, unknown> = {}) => ({ id: "mr1", conversationId: CV, messageId: "x2", memberId: "mb2", reason: "harassment", state: "OPEN", resolution: null, revision: 1, createdAt: iso(1), ...over });
+  const reportsApi = (extra: (call: FakeCall, parts: string[]) => Response | null = () => null) =>
+    messagingApi((call, parts) => {
+      const answer = extra(call, parts);
+      if (answer) return answer;
+      if (call.method === "GET" && parts[2] === "reports") return json({ items: [conversationReport({ id: "r0", state: "RESOLVED", resolution: "Handled", createdAt: iso(10) }), conversationReport()] });
+      if (call.method === "GET" && parts[2] === "message-reports") return json({ items: [messageReport()], nextCursor: null, hasMore: false });
+      return null;
+    });
+
+  it("lists conversation and message reports together, open first then newest, without the reporter's identity", async () => {
+    const reports = await createApiMessaging(reportsApi().client, USER).conversations.reports(CV);
+    expect(reports.map((r) => [r.id, r.kind, r.state, r.messageId])).toEqual([
+      ["mr1", "message", "open", "x2"],
+      ["r1", "conversation", "open", null],
+      ["r0", "conversation", "resolved", null],
+    ]);
+    expect(reports[2]).toMatchObject({ resolution: "Handled", reason: "spam" });
+    for (const report of reports) expect(JSON.stringify(report)).not.toContain("mb2");
+  });
+
+  it("a conversation report resolves with its revision and an optional note", async () => {
+    const api = reportsApi();
+    const repo = createApiMessaging(api.client, USER);
+    const [, open] = await repo.conversations.reports(CV);
+    await repo.conversations.resolveReport(CV, open!, "  ");
+    expect(api.calls.at(-1)).toMatchObject({ method: "POST", path: `/conversations/${CV}/reports/r1/resolve`, ifMatch: '"2"', body: { resolution: null } });
+    await repo.conversations.resolveReport(CV, open!, " Warned the sender ");
+    expect(api.calls.at(-1)!.body).toEqual({ resolution: "Warned the sender" });
+  });
+
+  it("a message report resolves through resolve-report with its revision; a missing note sends nothing", async () => {
+    const api = reportsApi();
+    const repo = createApiMessaging(api.client, USER);
+    const [message] = await repo.conversations.reports(CV);
+    const before = api.writes().length;
+    await expect(repo.conversations.resolveReport(CV, message!, " ")).rejects.toMatchObject({ code: "invalid" });
+    expect(api.writes().length).toBe(before);
+    await repo.conversations.resolveReport(CV, message!, "Removed the message");
+    expect(api.calls.at(-1)).toMatchObject({ method: "POST", path: `/conversations/${CV}/advanced-actions`, ifMatch: '"1"', key: expect.any(String), body: { action: "resolve-report", reportId: "mr1", reason: "Removed the message" } });
+  });
+
+  it("non-moderators are refused by the server (403 → forbidden), never shown an empty list", async () => {
+    const api = reportsApi((call, parts) => (call.method === "GET" && parts[2] === "reports" ? err(403) : null));
+    await expect(createApiMessaging(api.client, USER).conversations.reports(CV)).rejects.toMatchObject({ code: "forbidden" });
+  });
+
+  it("an already-resolved or changed report (409) is reported as changed elsewhere", async () => {
+    const api = reportsApi((call) => (call.method === "POST" ? err(409) : null));
+    const repo = createApiMessaging(api.client, USER);
+    const [, open] = await repo.conversations.reports(CV);
+    await expect(repo.conversations.resolveReport(CV, open!, "x")).rejects.toMatchObject({ code: "invalid", message: "Changed elsewhere" });
   });
 });

@@ -4,9 +4,9 @@ import { CircleAlert, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { isLiveApi } from "@/api/runtime";
-import { InlineAlert } from "@/components/feedback/inline-alert";
+import { InlineAlert, InlineAlertAction } from "@/components/feedback/inline-alert";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -74,13 +74,19 @@ function General({ group }: { group: GroupDetail }) {
   const editable = group.capabilities.editSettings;
   const [name, setName] = useState(group.name);
   const [description, setDescription] = useState(group.description);
+  const [publicSummary, setPublicSummary] = useState(group.publicSummary);
+  const summaryRef = useRef<HTMLTextAreaElement>(null);
   const [rules, setRules] = useState(group.rules);
   const [settings, setSettings] = useState<GroupSettings>(group.settings);
   const [currency, setCurrency] = useState<SocialCurrency | null>(group.currency);
-  const save = useSocialMutation((repo) => repo.groups.updateSettings(group.id, { ...settings, name, description, rules, ...(currency ? { currency } : {}) }));
+  const save = useSocialMutation((repo) =>
+    repo.groups.updateSettings(group.id, { ...settings, name, description, ...(publicSummary !== group.publicSummary ? { publicSummary } : {}), rules, ...(currency ? { currency } : {}) }),
+  );
+  // SEC-1: an existing discoverable group whose summary repeats the private description is shown to its owner for review; nothing changes automatically.
+  const summaryMatches = group.capabilities.makeDiscoverable && group.visibility === "discoverable" && group.publicSummary.trim() !== "" && group.publicSummary.trim() === group.description.trim();
   const set = <K extends keyof GroupSettings>(key: K, value: GroupSettings[K]) => setSettings((s) => ({ ...s, [key]: value }));
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4 p-1"
       onSubmit={(event) => {
         event.preventDefault();
@@ -88,6 +94,14 @@ function General({ group }: { group: GroupDetail }) {
       }}
     >
       {!editable ? <InlineAlert tone="info" title={t("settings.readOnly")} /> : null}
+      {summaryMatches ? (
+        <InlineAlert
+          tone="warning"
+          title={t("settings.summaryMatchesTitle")}
+          description={t("settings.summaryMatchesBody")}
+          action={<InlineAlertAction onClick={() => summaryRef.current?.focus()}>{t("settings.summaryEdit")}</InlineAlertAction>}
+        />
+      ) : null}
       <fieldset disabled={!editable} className="flex flex-col gap-4">
         <Field><FieldLabel>{t("settings.name")}</FieldLabel><Input dir="auto" value={name} onChange={(e) => setName(e.target.value)} /></Field>
         <Field><FieldLabel>{t("settings.description")}</FieldLabel><Textarea dir="auto" value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
@@ -99,6 +113,13 @@ function General({ group }: { group: GroupDetail }) {
             <RadioGroupItem value="discoverable" label={t("sheets.groupNew.discoverable")} />
           </RadioGroup>
           <p className="text-xs text-fg-muted">{t("settings.visibilityOwner")}</p>
+          {settings.visibility === "discoverable" ? (
+            <Field>
+              <FieldLabel>{t("settings.publicSummary")}</FieldLabel>
+              <Textarea ref={summaryRef} dir="auto" maxLength={500} value={publicSummary} onChange={(e) => setPublicSummary(e.target.value)} />
+              <FieldDescription>{t("settings.publicSummaryHint")}</FieldDescription>
+            </Field>
+          ) : null}
         </fieldset>
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1.5 text-sm font-bold text-fg">{t("settings.invites")}</legend>

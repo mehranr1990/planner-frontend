@@ -82,14 +82,16 @@ describe("PJ-14 · Project settings", () => {
     expect(screen.getByRole("button", { name: "Undo" })).toBeInTheDocument();
   });
 
-  it("Lifecycle: Owner sees transfer + delete (name + password); Manager sees owner-only", async () => {
+  it("Lifecycle: Owner sees delete (name + password); Manager is read-only; nobody gets transfer or Save as template (GD-03 / GD-12)", async () => {
     const user = userEvent.setup();
     const { unmount } = renderSettings("tab=lifecycle");
-    expect(await screen.findByText("Only the Owner can do this.")).toBeInTheDocument();
+    expect(await screen.findByText("Only Owners and Admins can change this.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Delete…" })).not.toBeInTheDocument();
     unmount();
     renderSettings("tab=lifecycle", "mobile-onboarding");
     await user.click(await screen.findByRole("button", { name: "Delete…" }));
+    expect(screen.queryByText("Transfer ownership")).not.toBeInTheDocument();
+    expect(screen.queryByText("Save as template")).not.toBeInTheDocument();
     const dialog = await screen.findByRole("dialog", { name: "Delete Mobile Onboarding?" });
     const submit = within(dialog).getByRole("button", { name: "Delete project" });
     expect(submit).toBeDisabled();

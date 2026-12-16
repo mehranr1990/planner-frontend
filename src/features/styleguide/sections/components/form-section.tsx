@@ -70,7 +70,7 @@ export function FormSection() {
 
   return (
     <StyleguideSection tier="utility" id="form" span="twoThirds" title={t("title")} description={t("description")}>
-      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" aria-label={t("formLabel")}>
+      <form method="post" noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" aria-label={t("formLabel")}>
         <FormErrorSummary errors={fieldErrorsToSummary(errors, fieldId)} focusKey={submitCount} />
 
         <Field controlId={fieldId("title")} required invalid={Boolean(errors.title)}>

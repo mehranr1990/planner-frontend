@@ -102,7 +102,7 @@ function AlbumList({ albums }: { albums: Album[] }) {
       )}
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent title={t("newAlbum")}>
-          <form
+          <form method="post"
             className="flex flex-col gap-3"
             onSubmit={(event) => {
               event.preventDefault();

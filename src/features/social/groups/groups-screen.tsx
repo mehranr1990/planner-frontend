@@ -256,7 +256,7 @@ function AskDialog({ group, onClose }: { group: GroupPreview; onClose: () => voi
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={t("groups.askTitle", { group: group.name })} description={t("groups.askHint")}>
-        <form
+        <form method="post"
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();

@@ -173,7 +173,7 @@ function WeekFocus({ plan }: { plan: TeamWeekPlan }) {
         {t("focus")}
       </h2>
       {editing ? (
-        <form
+        <form method="post"
           className="flex min-w-0 flex-1 flex-col gap-2"
           onSubmit={(event) => {
             event.preventDefault();

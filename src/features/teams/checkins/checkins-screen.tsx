@@ -207,7 +207,7 @@ function YourCheckin({ data, onCurrent }: { data: CheckinWeek; onCurrent: () => 
       </SignatureCardHeader>
 
       {showForm ? (
-        <form className="flex flex-col gap-3" onSubmit={onSubmit} aria-labelledby={titleId}>
+        <form method="post" className="flex flex-col gap-3" onSubmit={onSubmit} aria-labelledby={titleId}>
           {data.status === "late" ? <p className="text-xs text-fg-secondary">{t("lateHint")}</p> : null}
           {QUESTIONS.map((key) => (
             <div key={key} className="flex flex-col gap-1.5">
@@ -400,7 +400,7 @@ function CommentThread({ reply, data }: { reply: CheckinReply; data: CheckinWeek
         ) : null}
       </div>
       {open ? (
-        <form
+        <form method="post"
           className="flex items-end gap-2"
           onSubmit={(event) => {
             event.preventDefault();

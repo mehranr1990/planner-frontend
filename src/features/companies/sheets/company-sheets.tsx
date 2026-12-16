@@ -62,7 +62,7 @@ export function NewCompanySheet({ onDone }: { onDone: () => void }) {
   const [leaving, setLeaving] = useState(false);
   const nameError = touched && !name.trim() ? t("nameRequired") : null;
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
@@ -159,7 +159,7 @@ export function CompanyInviteSheet({
   // Position and supervisor travel with the invitation; the staff profile is created only when it is accepted.
   const emailError = touched && !/^\S+@\S+\.\S+$/.test(email) ? t("emailInvalid") : null;
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
@@ -260,7 +260,7 @@ export function NewDepartmentSheet({ companyId, companyName, onDone }: { company
   const nameError = touched && !name.trim() ? t("nameRequired") : null;
   const all = policies.data ?? [];
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();

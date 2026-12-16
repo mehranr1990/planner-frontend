@@ -194,12 +194,36 @@ describe("api-social-repository — connections & groups", () => {
 
   it("group create takes the single catalog policy; an empty catalog refuses without writing", async () => {
     const ok = setup();
-    const id = await ok.repo.groups.create({ name: "Climbers", description: "Rocks", topic: "other", currency: "irr", visibility: "private", inviteIds: [], clientOpId: "op1" });
+    const id = await ok.repo.groups.create({ name: "Climbers", description: "Rocks", publicSummary: "", topic: "other", currency: "irr", visibility: "private", inviteIds: [], clientOpId: "op1" });
     expect(ok.calls.at(-1)).toMatchObject({ method: "POST", path: "/social-groups", key: expect.any(String), body: { id, name: "Climbers", description: "Rocks", discoverable: false, retentionPolicyVersion: "rp-7" } });
     expect(ok.calls.at(-1)!.body).not.toHaveProperty("publicSummary");
     const none = setup({ catalog: [] });
-    await expect(none.repo.groups.create({ name: "x", description: "", topic: "other", currency: "irr", visibility: "private", inviteIds: [], clientOpId: "op2" })).rejects.toMatchObject({ code: "unsupported", reason: "SHARED_RETENTION_UNAVAILABLE" });
+    await expect(none.repo.groups.create({ name: "x", description: "", publicSummary: "", topic: "other", currency: "irr", visibility: "private", inviteIds: [], clientOpId: "op2" })).rejects.toMatchObject({ code: "unsupported", reason: "SHARED_RETENTION_UNAVAILABLE" });
     expect(none.writes()).toEqual([]);
+  });
+
+  it("SEC-1: a discoverable group never copies its private description into the public summary", async () => {
+    const { repo, calls } = setup();
+    await repo.groups.create({ name: "Climbers", description: "Private plans", publicSummary: "", topic: "other", currency: "irr", visibility: "discoverable", inviteIds: [], clientOpId: "op3" });
+    expect(calls.at(-1)).toMatchObject({ method: "POST", path: "/social-groups", body: { description: "Private plans", discoverable: true } });
+    expect(calls.at(-1)!.body).not.toHaveProperty("publicSummary");
+    await repo.groups.create({ name: "Climbers 2", description: "Private plans", publicSummary: "  Weekend climbs  ", topic: "other", currency: "irr", visibility: "discoverable", inviteIds: [], clientOpId: "op4" });
+    expect(calls.at(-1)!.body).toMatchObject({ description: "Private plans", publicSummary: "Weekend climbs", discoverable: true });
+    // A private group sends no summary even when one was typed before switching back to private.
+    await repo.groups.create({ name: "Climbers 3", description: "", publicSummary: "Typed", topic: "other", currency: "irr", visibility: "private", inviteIds: [], clientOpId: "op5" });
+    expect(calls.at(-1)!.body).not.toHaveProperty("publicSummary");
+  });
+
+  it("SEC-1: the served summary is read back separately and can be edited or cleared with the group revision", async () => {
+    const { repo, calls } = setup();
+    const access = await repo.groups.access("g1");
+    expect(access).toMatchObject({ kind: "member", group: { description: "", publicSummary: "Weekend hikes" } });
+    await repo.groups.updateSettings("g1", { publicSummary: " Sunday hikes " });
+    expect(calls.at(-1)).toMatchObject({ method: "PATCH", path: "/social-groups/g1", ifMatch: '"4"', body: { publicSummary: "Sunday hikes" } });
+    await repo.groups.updateSettings("g1", { publicSummary: "" });
+    expect(calls.at(-1)!.body).toEqual({ publicSummary: "" });
+    await repo.groups.updateSettings("g1", { description: "Only for members" });
+    expect(calls.at(-1)!.body).toEqual({ description: "Only for members" });
   });
 
   it("invitations: the proof travels only in the link fragment and the X-Invitation-Proof header", async () => {

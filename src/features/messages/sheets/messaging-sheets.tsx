@@ -43,7 +43,7 @@ export function ConversationNewSheet({ onDone }: { onDone: () => void }) {
   const rateLimited = lookup.error instanceof MessagingError && lookup.error.code === "unavailable";
 
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       onSubmit={async (event) => {
         event.preventDefault();
@@ -128,7 +128,7 @@ export function ChannelNewSheet({ source, onDone }: { source: MsgSource; onDone:
   const locked = (allowedByWorkspace: boolean) => (allowedByWorkspace ? undefined : t("locked", { workspace: ws.source.name }));
 
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       onSubmit={async (event) => {
         event.preventDefault();

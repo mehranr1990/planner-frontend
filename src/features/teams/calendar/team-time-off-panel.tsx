@@ -140,7 +140,7 @@ export function TeamTimeOffPanel({ teamId }: { teamId: string }) {
       />
       <Dialog open={pending?.kind === "reject"} onOpenChange={(open) => (open || decide.isPending ? undefined : close())}>
         <DialogContent title={t("rejectTitle", { name: pending?.request.person.name ?? "" })}>
-          <form
+          <form method="post"
             className="flex flex-col gap-4"
             onSubmit={(event) => {
               event.preventDefault();

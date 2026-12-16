@@ -197,7 +197,7 @@ export function createMessagingServer({ now: clock, simulate = true, uploadStepM
     ["harry", { kind: "last-seen", at: iso(base - 3 * 3600_000) }],
   ]);
   const othersHideLastSeen = new Set(["leila"]);
-  const reports: { by: string; target: string; reason: string }[] = [];
+  const reports: { id: string; by: string; target: string; conversationId: string; kind: "conversation" | "message"; reason: string; state: "open" | "resolved"; resolution: string | null; revision: number; at: number }[] = [];
   const lookups = new Map<string, number[]>();
   const listeners = new Set<(event: MessagingEvent) => void>();
   const emit = (event: MessagingEvent) => listeners.forEach((listener) => listener(event));
@@ -705,6 +705,7 @@ export function createMessagingServer({ now: clock, simulate = true, uploadStepM
             blockedBy: otherId ? (blockSet(actor).has(otherId) ? "me" : blockSet(otherId).has(actor) ? "them" : null) : null,
             policy: policyOf(c),
             linkPreviews: c.linkPreviews,
+            managedSettings: null,
             newcomerHistory: c.kind === "channel" ? policyOf(c)!.newcomerHistory : c.newcomerHistory,
             canPost: canPost(c, actor),
             canPin: canPin(c, actor),
@@ -852,7 +853,26 @@ export function createMessagingServer({ now: clock, simulate = true, uploadStepM
         },
         async report(id, reason) {
           requireMember(id, actor);
-          reports.push({ by: actor, target: id, reason });
+          reports.push({ id: `rep-${reports.length + 1}`, by: actor, target: id, conversationId: id, kind: "conversation", reason, state: "open", resolution: null, revision: 1, at: now() });
+        },
+        async reports(id) {
+          const c = requireMember(id, actor);
+          if (c.kind === "direct" || !isAdminHere(c, actor)) throw new MessagingError("forbidden");
+          return reports
+            .filter((r) => r.conversationId === id)
+            .map((r) => ({ id: r.id, kind: r.kind, messageId: r.kind === "message" ? r.target : null, reason: r.reason, state: r.state, resolution: r.resolution, revision: r.revision, at: iso(r.at) }))
+            .sort((a, b) => Number(b.state === "open") - Number(a.state === "open") || b.at.localeCompare(a.at));
+        },
+        async resolveReport(id, report, resolution) {
+          const c = requireMember(id, actor);
+          if (c.kind === "direct" || !isAdminHere(c, actor)) throw new MessagingError("forbidden");
+          const r = reports.find((x) => x.id === report.id && x.conversationId === id);
+          if (!r) throw new MessagingError("not-found");
+          if (r.state !== "open" || r.revision !== report.revision) throw new MessagingError("invalid", "Changed elsewhere");
+          if (r.kind === "message" && !resolution.trim()) throw new MessagingError("invalid");
+          r.state = "resolved";
+          r.resolution = resolution.trim() || null;
+          r.revision += 1;
         },
         async unreadCount() {
           return [...conversations.values()].filter((c) => activeMember(c, actor) && !c.members.get(actor)!.muted && summary(c, actor).unread > 0).length;
@@ -1035,8 +1055,8 @@ export function createMessagingServer({ now: clock, simulate = true, uploadStepM
           emit({ type: "message", conversationId: targetId });
         },
         async report(mid, reason) {
-          requireMessage(mid, actor);
-          reports.push({ by: actor, target: mid, reason });
+          const { m } = requireMessage(mid, actor);
+          reports.push({ id: `rep-${reports.length + 1}`, by: actor, target: mid, conversationId: m.cid, kind: "message", reason, state: "open", resolution: null, revision: 1, at: now() });
         },
         async search(query, filters) {
           const q = query.trim().toLowerCase();

@@ -141,7 +141,7 @@ function MinutesBody({ meeting: m, minutes: min }: { meeting: MeetingDetail; min
             {shownDecisions.length === 0 ? <li className="text-sm text-fg-secondary">{t("noDecisions")}</li> : null}
           </ul>
           {min.can.write ? (
-            <form className="flex gap-2" onSubmit={(e) => (e.preventDefault(), addDecision())}>
+            <form method="post" className="flex gap-2" onSubmit={(e) => (e.preventDefault(), addDecision())}>
               <Input value={decision} onChange={(e) => setDecision(e.target.value)} aria-label={t("addDecision")} placeholder={t("addDecision")} className="flex-1" />
               <Button type="submit" size="sm" variant="secondary" disabled={!decision.trim()}>
                 <Icon icon={Plus} size={16} />
@@ -191,7 +191,7 @@ function MinutesBody({ meeting: m, minutes: min }: { meeting: MeetingDetail; min
             {shownActions.length === 0 ? <li className="text-sm text-fg-secondary">{t("noActions")}</li> : null}
           </ul>
           {min.can.write ? (
-            <form className="flex gap-2" onSubmit={(e) => (e.preventDefault(), addAction())}>
+            <form method="post" className="flex gap-2" onSubmit={(e) => (e.preventDefault(), addAction())}>
               <Input value={action} onChange={(e) => setAction(e.target.value)} aria-label={t("addAction")} placeholder={t("addAction")} className="flex-1" />
               <Button type="submit" size="sm" variant="secondary" disabled={!action.trim()}>
                 <Icon icon={Plus} size={16} />

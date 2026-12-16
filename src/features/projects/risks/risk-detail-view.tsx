@@ -207,7 +207,7 @@ function RiskHead({
         </nav>
       </div>
       {editing ? (
-        <form
+        <form method="post"
           onSubmit={(event) => {
             event.preventDefault();
             saveTitle();
@@ -787,7 +787,7 @@ function RiskTabs({ risk, canEdit, phaseId }: { risk: ProjectRisk; canEdit: bool
             </ul>
           )}
           {capabilities.comment && !comments.isError ? (
-            <form
+            <form method="post"
               className="flex items-end gap-2"
               onSubmit={(event) => {
                 event.preventDefault();

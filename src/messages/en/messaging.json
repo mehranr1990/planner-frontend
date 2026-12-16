@@ -308,7 +308,8 @@
     "tabs": {
       "members": "Members",
       "media": "Media & files",
-      "pinned": "Pinned"
+      "pinned": "Pinned",
+      "reports": "Reports"
     },
     "you": "You",
     "roles": {
@@ -363,7 +364,32 @@
     "deleteForMe": "Delete for me",
     "deleteForMeHint": "Removes this conversation and its history from your view only. The other person keeps everything.",
     "deleteForMeTitle": "Delete this conversation for you?",
-    "deleteForMeDescription": "The conversation and its history disappear for you only; nothing is deleted for anyone else. If a new message arrives, the conversation comes back without the earlier history."
+    "deleteForMeDescription": "The conversation and its history disappear for you only; nothing is deleted for anyone else. If a new message arrives, the conversation comes back without the earlier history.",
+    "linkPreviewsMine": "Only for you.",
+    "conversationRules": "Conversation rules",
+    "linkPreviewsDefault": "Link previews on by default",
+    "linkPreviewsDefaultHint": "Each member can still turn previews on or off for themselves.",
+    "reports": {
+      "loading": "Loading reports…",
+      "empty": "No reports.",
+      "forbidden": "Only this conversation’s moderators can review reports.",
+      "retry": "Try again",
+      "aboutConversation": "About the conversation",
+      "aboutMessage": "About a message",
+      "open": "Open",
+      "resolved": "Resolved",
+      "reason": "Reason",
+      "openMessage": "Open the message",
+      "resolution": "Resolution",
+      "resolve": "Resolve",
+      "cancel": "Cancel",
+      "noteRequired": "Resolution note",
+      "noteOptional": "Resolution note (optional)",
+      "noteMissing": "A message report needs a resolution note.",
+      "noteHint": "Up to 2,000 characters. The reporter stays anonymous.",
+      "moderateHint": "To remove the message, open it and choose “Remove as moderator”. The reporter stays anonymous.",
+      "done": "Report resolved"
+    }
   },
   "search": {
     "title": "Search messages",
@@ -430,7 +456,11 @@
     "blocked": "Blocked people",
     "noBlocked": "You haven’t blocked anyone.",
     "unblock": "Unblock",
-    "blockHint": "They can’t message you directly or see your presence."
+    "blockHint": "They can’t message you directly or see your presence.",
+    "perConversation": "Notifications and link previews are set in each conversation’s info.",
+    "loadingBlocked": "Loading…",
+    "blockedError": "Couldn’t load the blocked list.",
+    "retry": "Try again"
   },
   "meetings": {
     "title": "Meetings",

@@ -89,7 +89,7 @@ function CapacityForm({
   const [days, setDays] = useState<ReadonlySet<Weekday>>(new Set(initialDays));
   const [error, setError] = useState<string | null>(null);
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();

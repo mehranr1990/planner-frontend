@@ -51,7 +51,7 @@ export function MeetingNewSheet({ initialSource, day, onDone }: { initialSource:
   const label = (s: MsgSource) => (s.kind === "personal" ? tMsg("meetings.personal") : s.name);
 
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       onSubmit={async (event) => {
         event.preventDefault();

@@ -544,7 +544,7 @@ function EditDepartmentDialog({ department, onClose }: { department: Department;
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={t("title", { name: department.name })}>
-        <form
+        <form method="post"
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
@@ -686,7 +686,7 @@ function OverrideDialog({ policy, department, onClose }: { policy: EffectivePoli
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent title={t("title", { policy: policy.name, department: department.name })} description={t("description")}>
-        <form
+        <form method="post"
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();

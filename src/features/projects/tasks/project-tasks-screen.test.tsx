@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { renderWithProviders } from "@/test/render";
-import { routerReplace, setMockPathname, setMockSearch } from "@/test/setup";
+import { routerPush, routerReplace, setMockPathname, setMockSearch } from "@/test/setup";
 import { ProjectGate } from "../project-gate";
 import { ProjectTasksScreen } from "./project-tasks-screen";
 
@@ -147,5 +147,28 @@ describe("PJ-02 · Project tasks (List)", () => {
     await screen.findByRole("link", { name: "Checkout flow" });
     expect(screen.getByRole("radio", { name: "کارهای من ۵" })).toBeInTheDocument();
     expect(within(row("Checkout flow")).getByText("مسدود توسط ۱")).toBeInTheDocument();
+  });
+});
+
+describe("SEC-7 / FND-8 · Tasks ⋯ menu", () => {
+  it("export comes from the server and only with export.visible; no Templates; Import opens Settings › Import", async () => {
+    const user = userEvent.setup();
+    renderTasks();
+    await screen.findByRole("link", { name: "Checkout flow" });
+    await user.click(screen.getByRole("button", { name: "More task actions" }));
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).getByRole("menuitem", { name: "Export CSV" })).toBeInTheDocument();
+    expect(within(menu).getByRole("menuitem", { name: "Export JSON" })).toBeInTheDocument();
+    expect(within(menu).queryByRole("menuitem", { name: /Templates/ })).not.toBeInTheDocument();
+    await user.click(within(menu).getByRole("menuitem", { name: "Import CSV" }));
+    expect(routerPush).toHaveBeenCalledWith("/projects/website-redesign/settings?tab=import");
+  });
+
+  it("a role without export.visible sees no export", async () => {
+    renderTasks("state=guest");
+    await screen.findByRole("link", { name: "API integration" });
+    // Guests have neither import nor export: no empty ⋯ menu either.
+    expect(screen.queryByRole("button", { name: "More task actions" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /Export/ })).not.toBeInTheDocument();
   });
 });

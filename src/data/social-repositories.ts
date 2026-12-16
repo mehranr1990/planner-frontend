@@ -119,6 +119,8 @@ export interface CircleRepo {
 export interface NewGroupInput {
   name: string;
   description: string;
+  /** Sent only for a discoverable group and only as typed; never copied from the description. */
+  publicSummary: string;
   topic: GroupTopic;
   currency: SocialCurrency;
   visibility: "private" | "discoverable";
@@ -145,7 +147,7 @@ export interface SocialGroupRepo {
   removeMember(groupId: string, personId: string): Promise<void>;
   /** Successor must accept (S10); the mock accepts for them. */
   transferOwnership(groupId: string, personId: string): Promise<void>;
-  updateSettings(groupId: string, patch: Partial<GroupSettings> & { name?: string; description?: string; rules?: string; currency?: SocialCurrency }): Promise<void>;
+  updateSettings(groupId: string, patch: Partial<GroupSettings> & { name?: string; description?: string; publicSummary?: string; rules?: string; currency?: SocialCurrency }): Promise<void>;
   setMyStatus(groupId: string, status: GroupStatus | null): Promise<void>;
   leaveChecklist(groupId: string): Promise<LeaveChecklist>;
   leave(groupId: string, removeMyPhotos: boolean): Promise<void>;
@@ -393,6 +395,15 @@ export interface LendingServerRepo {
   claims(postId: string): Promise<LostFoundClaim[]>;
   claimAct(postId: string, claimId: string, action: ClaimAction, note: string): Promise<void>;
   postAct(postId: string, action: "withdraw" | "hide" | "unhide"): Promise<void>;
+  /** SEC-5 (ADR 0064): private report evidence — the reporter, and the claimant of an agreed claim; others are refused. */
+  postEvidence(postId: string): Promise<EvidenceNote[]>;
+  /** Reporter only. */
+  addPostEvidence(postId: string, input: { kind: EvidenceKind; label: string; note: string }): Promise<void>;
+  /** The reporter and that claim's claimant only. */
+  claimEvidence(postId: string, claimId: string): Promise<EvidenceNote[]>;
+  addClaimEvidence(postId: string, claimId: string, input: { kind: EvidenceKind; label: string; note: string }): Promise<void>;
+  /** Reporter: every event; claimant: own claim events; group moderator: report-level events. */
+  postHistory(postId: string): Promise<RecordHistoryRow[]>;
   matches(postId: string): Promise<LostFoundPost[]>;
   postConnections(kind: "missing" | "found", title: string, note: string): Promise<void>;
 }

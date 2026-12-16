@@ -23,6 +23,7 @@ import type {
   MessagePage,
   MessagingEvent,
   MessagingNotice,
+  ModerationReport,
   MessagingSettings,
   Minutes,
   MsgPerson,
@@ -91,8 +92,13 @@ export interface ConversationRepository {
   addPeople(id: string, personIds: string[]): Promise<void>;
   removePerson(id: string, personId: string): Promise<void>;
   updateSettings(id: string, patch: { linkPreviews?: boolean; newcomerHistory?: "from-join" | "full"; collapseBlocked?: boolean }): Promise<void>;
-  updatePolicy(id: string, patch: Partial<Pick<ChannelPolicy, "authorDeleteForEveryone" | "newcomerHistory" | "membersCanPin">>): Promise<void>;
+  /** `linkPreviews` here is the conversation default (managers); the personal choice goes through `updateSettings`. */
+  updatePolicy(id: string, patch: Partial<Pick<ChannelPolicy, "authorDeleteForEveryone" | "newcomerHistory" | "membersCanPin">> & { linkPreviews?: boolean }): Promise<void>;
   report(id: string, reason: ReportReason): Promise<void>;
+  /** SEC-6: conversation + message reports for the conversation's moderators (others are refused). Open first, newest first. */
+  reports(id: string): Promise<ModerationReport[]>;
+  /** Resolve once with the report's revision; a message report needs a resolution note. */
+  resolveReport(id: string, report: ModerationReport, resolution: string): Promise<void>;
   /** Total unread, unmuted conversations (header badge). */
   unreadCount(): Promise<number>;
   /** Unread mentions in a workspace's channels (rail badge). */

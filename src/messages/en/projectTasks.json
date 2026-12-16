@@ -117,8 +117,12 @@
   "more": {
     "label": "More task actions",
     "import": "Import CSV",
-    "export": "Export CSV",
-    "templates": "Templates"
+    "exportCsv": "Export CSV",
+    "exportJson": "Export JSON",
+    "exported": "Export downloaded",
+    "exportTooLarge": "Export exceeds the project’s limit",
+    "exportForbidden": "You can’t export this project",
+    "exportFailed": "Export failed. Try again."
   },
   "compare": {
     "title": "Compare changes",

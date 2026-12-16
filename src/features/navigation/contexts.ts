@@ -48,6 +48,7 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+import { isLiveApi } from "@/api/runtime";
 import type { AppContext, ContextId, NavItem, NavItemId } from "./types";
 
 /*
@@ -557,7 +558,8 @@ export const socialGroupRail = {
   footer: ["settings"],
 } as const satisfies AppContext["rail"];
 
-const socialGroupNavIds: readonly NavItemId[] = [...socialGroupRail.groups.flat(), ...socialGroupRail.footer];
+// Photo albums are deferred (GD-21 / FND-8): no Album entry point against the live API.
+const socialGroupNavIds: readonly NavItemId[] = [...socialGroupRail.groups.flat(), ...socialGroupRail.footer].filter((id) => !(id === "album" && isLiveApi()));
 const socialGroupContexts = new Map<string, AppContext>();
 
 /** The social group context for one group id (nav hrefs carry the id). */

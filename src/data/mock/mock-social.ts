@@ -89,6 +89,8 @@ interface GroupRec {
   id: string;
   name: string;
   description: string;
+  /** Discovery text only (SEC-1); never derived from the description. */
+  publicSummary?: string;
   topic: GroupTopic;
   currency: SocialCurrency;
   rules: string;
@@ -357,6 +359,7 @@ export function createMockSocial(options: MockSocialOptions = {}): SocialReposit
     createdAt: at("2026-01-15"),
     members: [m("leila", "owner"), m("me"), m("tara"), m("omid"), m("shirin"), m("kian")],
     settings: { ...DEFAULT_SETTINGS, visibility: "discoverable" },
+    publicSummary: "One book a month, online and in Berlin.",
   });
   group({
     id: "runners",
@@ -369,6 +372,7 @@ export function createMockSocial(options: MockSocialOptions = {}): SocialReposit
     members: [m("omid", "owner"), m("tara")],
     size: 48,
     settings: { ...DEFAULT_SETTINGS, visibility: "discoverable" },
+    publicSummary: "Easy 10K runs every Sunday morning in Chitgar park.",
   });
   group({
     id: "darband",
@@ -381,6 +385,7 @@ export function createMockSocial(options: MockSocialOptions = {}): SocialReposit
     members: [m("mina", "owner")],
     size: 64,
     settings: { ...DEFAULT_SETTINGS, visibility: "discoverable" },
+    publicSummary: "Early hikes up Darband and Shirpala.",
     requests: [{ id: "jr-3", personId: "me", note: "I hike Darband most Fridays.", at: at("2026-10-11") }],
   });
   group({
@@ -394,6 +399,7 @@ export function createMockSocial(options: MockSocialOptions = {}): SocialReposit
     members: [m("hamed", "owner")],
     size: 23,
     settings: { ...DEFAULT_SETTINGS, visibility: "discoverable" },
+    publicSummary: "Thursday evenings, strategy and party games.",
   });
   group({
     id: "supper",
@@ -1086,6 +1092,7 @@ export function createMockSocial(options: MockSocialOptions = {}): SocialReposit
     const admin = owner || me.role === "admin";
     return {
       ...summary(g),
+      publicSummary: g.publicSummary ?? "",
       rules: g.rules,
       settings: { ...g.settings },
       currencyLocked: [...expenses.values()].some((e) => e.scope.kind === "group" && e.scope.id === g.id && (e.status === "approved" || e.revisions.some((r) => r.kind === "approved"))),
@@ -1110,7 +1117,7 @@ export function createMockSocial(options: MockSocialOptions = {}): SocialReposit
   }
 
   function preview(g: GroupRec) {
-    return { id: g.id, name: g.name, description: g.description, topic: g.topic, size: g.size ?? g.members.length, rules: g.rules, requested: g.requests.some((r) => r.personId === ME) };
+    return { id: g.id, name: g.name, description: g.publicSummary ?? "", topic: g.topic, size: g.size ?? g.members.length, rules: g.rules, requested: g.requests.some((r) => r.personId === ME) };
   }
 
   const event = (g: GroupRec, kind: GroupEventKindRec, subject: string) => g.events.unshift({ id: nextId("ev"), kind, actorId: ME, subject, at: stamp() });
@@ -1416,7 +1423,7 @@ export function createMockSocial(options: MockSocialOptions = {}): SocialReposit
         return [...groups.values()]
           .filter((g) => !g.deleted && g.settings.visibility === "discoverable" && !memberOf(g))
           .filter((g) => topic === "all" || g.topic === topic)
-          .filter((g) => !q || g.name.toLowerCase().includes(q) || g.description.toLowerCase().includes(q))
+          .filter((g) => !q || g.name.toLowerCase().includes(q) || (g.publicSummary ?? "").toLowerCase().includes(q))
           .map(preview);
       },
       async requestJoin(groupId, note) {
@@ -1452,6 +1459,7 @@ export function createMockSocial(options: MockSocialOptions = {}): SocialReposit
           id,
           name: input.name.trim(),
           description: input.description.trim(),
+          ...(input.visibility === "discoverable" && input.publicSummary.trim() ? { publicSummary: input.publicSummary.trim() } : {}),
           topic: input.topic,
           currency: input.currency,
           rules: "",
@@ -1520,7 +1528,7 @@ export function createMockSocial(options: MockSocialOptions = {}): SocialReposit
       async updateSettings(groupId, patch) {
         const g = requireAdmin(groupId);
         if (patch.visibility !== undefined && patch.visibility !== g.settings.visibility && memberOf(g)?.role !== "owner") throw new SocialError("forbidden");
-        const { name, description, rules, currency, ...settings } = patch;
+        const { name, description, publicSummary, rules, currency, ...settings } = patch;
         if (currency !== undefined && currency !== g.currency) {
           if (detail(g).currencyLocked) throw new SocialError("conflict", "currency locked");
           g.currency = currency;
@@ -1530,6 +1538,7 @@ export function createMockSocial(options: MockSocialOptions = {}): SocialReposit
           g.name = name.trim();
         }
         if (description !== undefined) g.description = description;
+        if (publicSummary !== undefined) g.publicSummary = publicSummary.trim();
         if (rules !== undefined) g.rules = rules;
         g.settings = { ...g.settings, ...settings };
       },

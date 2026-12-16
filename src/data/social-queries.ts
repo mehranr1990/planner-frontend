@@ -126,6 +126,9 @@ export const useInvitable = (activityId: string, enabled = true) => useRead(["in
 export const useFinanceAccounts = (enabled = true) => useRead(["finance-accounts"], (r) => r.finance.accounts(), enabled);
 export const useLoanEvidence = (loanId: string, enabled = true) => useRead(["loan-evidence", loanId], (r) => r.lendingServer.loanEvidence(loanId), enabled);
 export const useClaims = (postId: string, enabled = true) => useRead(["claims", postId], (r) => r.lendingServer.claims(postId), enabled);
+export const usePostEvidence = (postId: string, enabled = true) => useRead(["post-evidence", postId], (r) => r.lendingServer.postEvidence(postId), enabled);
+export const useClaimEvidence = (postId: string, claimId: string, enabled = true) => useRead(["claim-evidence", postId, claimId], (r) => r.lendingServer.claimEvidence(postId, claimId), enabled);
+export const usePostHistory = (postId: string, enabled = true) => useRead(["post-history", postId], (r) => r.lendingServer.postHistory(postId), enabled);
 export const useGoalsFor = (context: { groupId: string } | { activityId: string }) => useRead(["goals", JSON.stringify(context)], (r) => r.goals.listFor(context));
 export const useGoalEntries = (goalId: string, enabled = true) => useRead(["goal-entries", goalId], (r) => r.goals.entries(goalId), enabled);
 export const useNotices = () => useRead(["notices"], (r) => r.notices.list());
