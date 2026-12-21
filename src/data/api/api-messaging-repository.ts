@@ -63,6 +63,7 @@ type ApiItem = Data<"/api/v1/conversations/{id}/timeline", "get">["items"][numbe
 type ApiMediaItem = Data<"/api/v1/conversations/{id}/media-timeline", "get">["items"][number];
 type ApiAttachment = ApiMediaItem["attachments"][number];
 type ApiInvitation = Data<"/api/v1/conversation-invitations", "get">["items"][number];
+type SentApi = Data<"/api/v1/conversations/{id}/invitations", "get">["items"][number];
 type ApiNotice = Data<"/api/v1/messaging-notifications", "get">["items"][number];
 
 const toNotice = (dto: ApiNotice): MessagingNotice => ({
@@ -742,6 +743,21 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
             body: {},
           });
           return toEmailOffer(data, offer.email);
+        }),
+
+      emailOfferStatus: (id, offer) =>
+        mapped(async () => toEmailOffer((await api.request("get", "/api/v1/conversations/{id}/email-invitations/{invitationId}", { path: { id, invitationId: offer.id } })).data, offer.email)),
+
+      sentInvitations: (id) =>
+        mapped(async () =>
+          (await allPages<SentApi>(async (cursor) => (await api.request("get", "/api/v1/conversations/{id}/invitations", { path: { id }, query: { cursor, limit: PAGE } })).data))
+            .filter((row) => row.state === "PENDING" && Date.parse(row.expiresAt) > Date.now())
+            .map((row) => ({ id: row.id, revision: row.revision, inviterName: row.inviterDisplayName?.trim() || null, expiresAt: row.expiresAt })),
+        ),
+
+      revokeInvitation: (id, invitation) =>
+        mapped(async () => {
+          await api.request("post", "/api/v1/conversations/{id}/invitations/{invitationId}/revoke", { path: { id, invitationId: invitation.id }, header: { "If-Match": revisionTag(invitation.revision) }, body: {} });
         }),
 
       // The proof goes only in the header; a malformed / wrong-account / expired / used proof is the same 404.

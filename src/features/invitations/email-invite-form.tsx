@@ -19,7 +19,7 @@ import { useMsgFormat } from "@/features/messages/format";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function EmailInviteForm({ send, revoke }: { send: (email: string) => Promise<EmailOffer>; revoke: (offer: EmailOffer) => Promise<EmailOffer> }) {
+export function EmailInviteForm({ send, revoke, status }: { send: (email: string) => Promise<EmailOffer>; revoke: (offer: EmailOffer) => Promise<EmailOffer>; status?: (offer: EmailOffer) => Promise<EmailOffer> }) {
   const t = useTranslations("Invitations.byEmail");
   const format = useMsgFormat();
   const inputId = useId();
@@ -78,6 +78,11 @@ export function EmailInviteForm({ send, revoke }: { send: (email: string) => Pro
                   {offer.state === "pending" ? ` · ${t("expires", { date: format.date(offer.expiresAt) })}` : ""}
                 </span>
               </span>
+              {status ? (
+                <Button size="sm" variant="ghost" onClick={() => status(offer).then(replace, () => toast({ title: t("failed"), tone: "danger" }))}>
+                  {t("checkStatus")}
+                </Button>
+              ) : null}
               {offer.state === "pending" ? (
                 <Button
                   size="sm"

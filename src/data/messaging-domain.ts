@@ -420,6 +420,14 @@ export interface EmailOffer {
   expiresAt: string;
 }
 
+/** A pending in-app invitation sent from a conversation (the issuer's ledger; the server names no recipient). */
+export interface SentConversationInvitation {
+  id: string;
+  revision: number;
+  inviterName: string | null;
+  expiresAt: string;
+}
+
 export interface ConversationInvitation {
   id: string;
   revision: number;

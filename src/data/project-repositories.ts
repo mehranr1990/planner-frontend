@@ -31,7 +31,9 @@ import type {
   ProjectRisk,
   GuestGrant,
   ProjectMember,
+  FileFolder,
   FileLibrary,
+  FileRemoval,
   FileServerConfig,
   ProjectFile,
   RiskCloseReason,
@@ -230,6 +232,17 @@ export interface FileRepository {
   restoreVersion(projectId: string, fileId: string, version: number): Promise<ProjectFile>;
   /** Rejects "invalid" until the file is scanned and ready. */
   download(projectId: string, fileId: string): Promise<Blob>;
+  /** Accepted delete: durable at once; the result carries the server Undo deadline (no recycle bin). */
+  remove(projectId: string, fileId: string): Promise<FileRemoval>;
+  /** Undo inside the served window; rejects "conflict" once the window has ended. */
+  undoRemove(projectId: string, removal: FileRemoval): Promise<void>;
+  createFolder(projectId: string, name: string): Promise<FileFolder>;
+  renameFolder(projectId: string, folderId: string, name: string): Promise<void>;
+  /** Only an empty folder; the server refuses otherwise ("conflict"). */
+  removeFolder(projectId: string, folderId: string): Promise<void>;
+  moveFile(projectId: string, fileId: string, folderId: string | null): Promise<void>;
+  /** Team files only (the server names project files by their version). */
+  renameFile?(projectId: string, fileId: string, name: string): Promise<void>;
 }
 
 /**
@@ -487,6 +500,8 @@ export interface TaskDetailRepository {
   toggleSubtask(projectId: string, taskId: string, subtaskId: string): Promise<ProjectTaskDetail>;
   /** My own projection setting (never visible to the project). */
   setShowInCalendar(projectId: string, taskId: string, on: boolean): Promise<ProjectTaskDetail>;
+  /** A READY file attached to this task, through the task's own content route (scan and authorisation are the server's). */
+  downloadFile(projectId: string, taskId: string, fileId: string): Promise<Blob>;
 }
 
 export interface CommentRepository {

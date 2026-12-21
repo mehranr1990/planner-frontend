@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { InlineAlert } from "@/components/feedback/inline-alert";
+import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
@@ -160,7 +161,20 @@ export function ActivityLivePanel({ activity }: { activity: ActivityDetail }) {
 
       <div className="flex flex-wrap gap-2">
         {s.manage && planned ? <Button size="sm" variant="secondary" onClick={() => go((r) => r.activityAdmin.close(activity.id), t("closed"))}>{t("close")}</Button> : null}
-        {s.manage && s.state !== "deleted" ? <Button size="sm" variant="ghost" className="text-danger-text" onClick={() => go((r) => r.activityAdmin.remove(activity.id), t("deleted"))}>{t("delete")}</Button> : null}
+        {s.manage && s.state !== "deleted" ? (
+          <ConfirmDialog
+            tone="destructive"
+            title={t("deleteConfirm.title")}
+            description={t("deleteConfirm.body")}
+            confirmLabel={t("delete")}
+            onConfirm={() => go((r) => r.activityAdmin.remove(activity.id), t("deleted"))}
+            trigger={
+              <Button size="sm" variant="ghost" className="text-danger-text">
+                {t("delete")}
+              </Button>
+            }
+          />
+        ) : null}
         {s.myRole === "participant" ? <Button size="sm" variant="ghost" onClick={() => leaveRun.mutate(undefined, { onSuccess: () => router.replace("/social/activities"), onError })}>{t("leave")}</Button> : null}
       </div>
       {s.manage && planned ? <NewPollForm activityId={activity.id} /> : null}
@@ -537,6 +551,10 @@ export function GoalLivePanel({ challenge }: { challenge: Challenge }) {
   const entries = useGoalEntries(challenge.id, reviewing);
   const review = useSocialMutation((repo, input: { entryId: string; action: "approve" | "reject" | "retract" }) => repo.goals.review(challenge.id, input.entryId, input.action, ""));
   const end = useSocialMutation((repo, action: "close" | "cancel") => repo.goals.end(challenge.id, action));
+  const edit = useSocialMutation((repo, patch: { title: string; target: number }) => repo.goals.edit!(challenge.id, patch));
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState(challenge.title);
+  const [target, setTarget] = useState(String(challenge.target));
   if (!s) return null;
   return (
     <div className="flex flex-col gap-2 border-t border-line pt-2 text-sm">
@@ -551,11 +569,32 @@ export function GoalLivePanel({ challenge }: { challenge: Challenge }) {
           <Button size="sm" variant="secondary" onClick={() => setReviewing((v) => !v)}>{t("review", { n: s.pendingReviewCount ?? 0 })}</Button>
           {s.state === "active" ? (
             <>
+              <Button size="sm" variant="ghost" onClick={() => setEditing((v) => !v)}>{t("edit")}</Button>
               <Button size="sm" variant="ghost" onClick={() => end.mutate("close", { onError })}>{t("close")}</Button>
               <Button size="sm" variant="ghost" onClick={() => end.mutate("cancel", { onError })}>{t("cancel")}</Button>
             </>
           ) : null}
         </div>
+      ) : null}
+      {editing && s.organizer ? (
+        <form
+          method="post"
+          className="flex flex-wrap items-end gap-2 rounded-row bg-surface p-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            edit.mutate({ title, target: Number(target) }, { onSuccess: () => { toast({ title: t("edited") }); setEditing(false); }, onError });
+          }}
+        >
+          <Field className="min-w-40 flex-1">
+            <FieldLabel>{t("editTitle")}</FieldLabel>
+            <Input value={title} maxLength={200} onChange={(event) => setTitle(event.target.value)} />
+          </Field>
+          <Field>
+            <FieldLabel>{t("editTarget", { unit: challenge.unit })}</FieldLabel>
+            <Input type="number" inputMode="numeric" dir="ltr" min={1} value={target} onChange={(event) => setTarget(event.target.value)} />
+          </Field>
+          <Button type="submit" size="sm" disabled={edit.isPending || !title.trim()}>{t("saveEdit")}</Button>
+        </form>
       ) : null}
       {reviewing
         ? (entries.data ?? [])

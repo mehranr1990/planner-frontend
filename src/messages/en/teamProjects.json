@@ -1,6 +1,10 @@
 {
   "title": "Projects",
-  "view": { "label": "Projects view", "table": "Table", "timeline": "Timeline" },
+  "view": {
+    "label": "Projects view",
+    "table": "Table",
+    "timeline": "Timeline"
+  },
   "link": "Link a project",
   "new": "New team project",
   "owned": "Team-owned",
@@ -42,7 +46,17 @@
   "filtered": "No projects match this filter.",
   "requests": {
     "title": "Link requests",
-    "pending": "Waiting for the project owner · requested {date}"
+    "pending": "Waiting for the project owner · requested {date}",
+    "approve": "Approve",
+    "reject": "Reject",
+    "cancel": "Cancel request",
+    "history": "History",
+    "approved": "Link approved",
+    "rejected": "Link rejected",
+    "canceled": "Request canceled",
+    "needsOwner": "This needs the project owner or admin.",
+    "failed": "The request could not be updated. Refresh and try again.",
+    "noHistory": "No recorded history yet."
   },
   "unlink": {
     "action": "Unlink {project}",

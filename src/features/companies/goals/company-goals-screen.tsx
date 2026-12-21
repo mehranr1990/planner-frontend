@@ -22,6 +22,7 @@ import { StatusChip } from "@/design-system/feedback/status-chip";
 import { ProductCard } from "@/design-system/surfaces/product-card";
 import { SignatureCard, SignatureCardAction } from "@/design-system/surfaces/signature-card";
 import { companyHref } from "@/features/navigation/contexts";
+import { CompanyGoalManage } from "./company-goal-manage";
 import { parseLocalizedNumber } from "@/lib/locale/digits";
 import { cn } from "@/lib/cn";
 import { useCompany, useCompanyWritable } from "../company-gate";
@@ -257,6 +258,7 @@ function GoalCard({ goal, childGoals }: { goal: CompanyGoal; childGoals: Company
         ))}
       </ul>
       <p className="text-xs text-fg-muted">{t("noScore")}</p>
+      <CompanyGoalManage goal={goal} />
       {updating ? <UpdateProgressDialog goal={goal} manual={manual} onClose={() => setUpdating(false)} /> : null}
     </SignatureCard>
   );

@@ -1,0 +1,37 @@
+{
+  "title": "Notification center",
+  "unread": "{n, plural, =0 {Nothing unread} one {# unread} other {# unread}}",
+  "unreadAtLeast": "At least {n} unread. This is only part of your notifications; the list below shows what the server could gather.",
+  "filter": {
+    "source": "Source",
+    "state": "State",
+    "all": "All sources",
+    "everything": "All",
+    "unread": "Unread"
+  },
+  "source": {
+    "PERSONAL": "Personal",
+    "PROJECT": "Project",
+    "TEAM": "Team",
+    "COMPANY": "Company",
+    "SOCIAL": "Social",
+    "MEETING": "Meeting",
+    "CONVERSATION": "Messages",
+    "PLATFORM": "Platform"
+  },
+  "truncated": "Only the most recent notifications are gathered here. Older ones stay in their own workspace.",
+  "loading": "Loading notifications",
+  "loadFailed": "Notifications could not be loaded.",
+  "empty": "No notifications",
+  "emptyUnread": "Nothing unread",
+  "emptyBody": "New notifications from all your workspaces appear here.",
+  "list": "Notifications",
+  "more": "Show more",
+  "end": "That is everything.",
+  "endTruncated": "That is everything gathered here; older notifications stay in their own workspace.",
+  "untitled": "Notification",
+  "actionRequired": "Needs your answer",
+  "unreadState": "Unread",
+  "markRead": "Mark as read",
+  "readFailed": "It could not be marked as read."
+}

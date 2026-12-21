@@ -108,5 +108,67 @@
       "conflict": "Someone else changed this pattern. The latest version is loaded; review it and save again.",
       "failed": "Couldn’t save the capacity. Try again."
     }
+  },
+  "guestAccess": {
+    "title": "Invite a guest",
+    "intro": "A guest sees only what you choose below. They are never added to the project team. The person must already have a verified Planexa account.",
+    "email": "Guest e-mail",
+    "target": "What they can open",
+    "wholeProject": "Project overview (read only)",
+    "rights": "Rights",
+    "cap": {
+      "read": "View",
+      "comment": "Comment",
+      "update": "Edit",
+      "complete": "Mark done",
+      "file": {
+        "read": "View files"
+      }
+    },
+    "expires": "Access ends after",
+    "days": "{n, plural, one {# day} other {# days}}",
+    "expiresHint": "The guest has seven days to accept; access then ends on the date shown.",
+    "send": "Create invitation",
+    "failed": "The invitation could not be created. Check the address and try again.",
+    "state": {
+      "PENDING": "Waiting for an answer",
+      "ACCEPTED": "Accepted",
+      "DECLINED": "Declined",
+      "REVOKED": "Revoked",
+      "EXPIRED": "Expired"
+    },
+    "until": "access until {when}",
+    "linkHint": "Send this link to the guest. It works once, only for the account that owns that e-mail address, and cannot be shown again after you leave this page.",
+    "copyLink": "Copy invitation link",
+    "copied": "Link copied",
+    "copyFailed": "The link could not be copied.",
+    "revokeInvitation": "Revoke invitation",
+    "revokeAccess": "Revoke access",
+    "revoked": "Revoked",
+    "revokeFailed": "It could not be revoked. Check the status and try again.",
+    "created": "Invitation created. Copy the link below and send it to the guest yourself; Planexa does not send an e-mail.",
+    "reason": {
+      "RECIPIENT_NOT_REGISTERED": "This e-mail address is not registered in Planexa. The person must create a Planexa account first; then you can invite them. No invitation was created and no e-mail was sent.",
+      "RECIPIENT_NOT_VERIFIED": "An account exists for this address, but its e-mail is not verified yet. Ask the person to verify it, then try again. No invitation was created.",
+      "RECIPIENT_NOT_ELIGIBLE": "This account cannot receive guest access right now. No invitation was created."
+    },
+    "invitationsTitle": "Invitations",
+    "invitationsEmpty": "No invitations yet.",
+    "grantsTitle": "Guests with access",
+    "grantsEmpty": "No guest has access yet.",
+    "unknownRecipient": "Unknown account",
+    "aTask": "A task",
+    "answerBy": "answer by {when}",
+    "accessUntil": "access until {when}",
+    "endedOn": "ended {when}",
+    "grantState": {
+      "ACTIVE": "Has access",
+      "REVOKED": "Access revoked",
+      "EXPIRED": "Access expired"
+    },
+    "linkGone": "The link was shown only when the invitation was created. To send a new one, revoke this invitation and create another.",
+    "listFailed": "The guest list could not be loaded.",
+    "retry": "Try again",
+    "truncated": "Only the newest entries are shown."
   }
 }

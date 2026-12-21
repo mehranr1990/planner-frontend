@@ -1,0 +1,30 @@
+{
+  "title": "Goals",
+  "new": "New goal",
+  "editTitle": "Edit goal",
+  "edit": "Edit",
+  "empty": "No goals yet.",
+  "goalTitle": "Goal",
+  "horizonLabel": "Horizon",
+  "horizon": {
+    "SHORT_TERM": "Short term",
+    "LONG_TERM": "Long term"
+  },
+  "description": "Description (optional)",
+  "statusLabel": "Status",
+  "status": {
+    "PLANNED": "Planned",
+    "ACTIVE": "Active",
+    "PAUSED": "Paused",
+    "COMPLETED": "Completed",
+    "ABANDONED": "Abandoned"
+  },
+  "progress": "Progress (%)",
+  "progressHint": "0–100, saved as you enter it. It is not calculated from tasks.",
+  "milestone": "Milestone",
+  "noMilestone": "No milestone",
+  "saved": "Goal saved",
+  "failed": "The goal could not be saved. Check your role and the values, then try again.",
+  "cancel": "Cancel",
+  "save": "Save"
+}

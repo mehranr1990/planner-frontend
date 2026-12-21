@@ -17,6 +17,7 @@ import { PillGroup } from "@/components/ui/pills";
 import { Segmented } from "@/components/ui/segmented";
 import { Select, SelectItem } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
+import { useAnnounceDeletion } from "@/features/recovery/use-announce-deletion";
 import { useIsDesktop } from "@/components/ui/use-is-desktop";
 import { isLiveApi } from "@/api/runtime";
 import type { ApprovalChain, ApprovalSubject, ChainStep, CompanyCurrency, CompanyGrantKind, CompanySettings, PolicyLevel } from "@/data/company-domain";
@@ -594,7 +595,7 @@ function Lifecycle({ settings }: { settings: CompanySettings }) {
   const t = useTranslations("Company.settings.lifecycle");
   const { company, capabilities } = useCompany();
   const writable = useCompanyWritable();
-  const router = useRouter();
+  const announce = useAnnounceDeletion();
   const [archiving, setArchiving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmName, setConfirmName] = useState("");
@@ -653,10 +654,7 @@ function Lifecycle({ settings }: { settings: CompanySettings }) {
                 remove.mutate(
                   { confirmName, password: deletePassword },
                   {
-                    onSuccess: () => {
-                      toast({ title: t("deleted") });
-                      router.push("/companies");
-                    },
+                    onSuccess: () => void announce("COMPANY", company.id, t("deleted")),
                   },
                 );
               }}

@@ -16,7 +16,8 @@
     "completion": "{done} of {total} tasks done",
     "onTime": "{onTime} of {withDue} done tasks that had a due date",
     "cycle": "In progress → Done · {n} tasks",
-    "overdue": "open tasks past due · {blocked} blocked"
+    "overdue": "open tasks past due · {blocked} blocked",
+    "overdueOnly": "open tasks past due"
   },
   "days": "{n} d",
   "none": "—",
@@ -38,7 +39,14 @@
   "status": {
     "title": "By status",
     "caption": "Workflow v{version} statuses · denominator {total} tasks",
-    "summary": "Tasks by status"
+    "summary": "Tasks by status",
+    "category": {
+      "OPEN": "Open",
+      "IN_PROGRESS": "In progress",
+      "DONE": "Done",
+      "CANCELED": "Canceled"
+    },
+    "captionCategories": "By status category as the server counts them · {total} tasks"
   },
   "assignee": {
     "title": "Done by assignee",

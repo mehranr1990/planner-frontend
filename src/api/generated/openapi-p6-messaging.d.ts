@@ -4673,7 +4673,9 @@ export interface operations {
                     /** Format: uuid */
                     id: string;
                     /** Format: uuid */
-                    userId: string;
+                    userId?: string;
+                    /** Format: uuid */
+                    actorId?: string;
                 };
             };
         };
@@ -5118,6 +5120,7 @@ export interface operations {
                     /** Format: uuid */
                     sourceId: string;
                     participants: string[];
+                    participantActorIds?: string[];
                 } | {
                     /** Format: uuid */
                     id: string;
@@ -5127,6 +5130,7 @@ export interface operations {
                     /** Format: uuid */
                     sourceId: string;
                     participants: string[];
+                    participantActorIds?: string[];
                 } | {
                     /** Format: uuid */
                     id: string;
@@ -5136,6 +5140,7 @@ export interface operations {
                     /** Format: uuid */
                     sourceId: string;
                     participants: string[];
+                    participantActorIds?: string[];
                 };
             };
         };

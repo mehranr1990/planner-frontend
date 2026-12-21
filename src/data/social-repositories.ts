@@ -415,6 +415,8 @@ export interface GoalRepo {
   review(goalId: string, entryId: string, action: "approve" | "reject" | "retract", note: string): Promise<void>;
   correct(goalId: string, participantId: string, delta: number, reason: string): Promise<void>;
   end(goalId: string, action: "close" | "cancel"): Promise<void>;
+  /** Organizer edit (live only): title, description, target (a number of the goal's unit). The window and review rule stay as created. */
+  edit?(goalId: string, patch: { title?: string; description?: string; target?: number }): Promise<void>;
   history(goalId: string): Promise<RecordHistoryRow[]>;
 }
 

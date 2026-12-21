@@ -54,7 +54,8 @@
     "restoredFrom": "restored v{n}",
     "linkedTasks": "Linked tasks",
     "noLinks": "Not linked to tasks",
-    "back": "Back to files"
+    "back": "Back to files",
+    "manage": "File actions"
   },
   "versionPrompt": {
     "title": "Upload as new version?",
@@ -64,5 +65,32 @@
   "guest": "Shown: files shared with guests and files linked to your tasks.",
   "noMatch": "No files match these filters",
   "uploadUnavailable": "This upload is not available here yet (folders and new versions are not supported).",
-  "uploadFailed": "The file was not uploaded. Check its type and size, then try again."
+  "uploadFailed": "The file was not uploaded. Check its type and size, then try again.",
+  "removed": "Deleted “{name}”",
+  "deleted": "Deleted “{name}”",
+  "undo": "Undo",
+  "undoAlt": "Undo deleting {name}",
+  "undone": "“{name}” was restored",
+  "undoEnded": "Too late to undo: the file is already deleted for good.",
+  "deleteFailed": "“{name}” was not deleted. Try again.",
+  "deleteConflict": "“{name}” changed or is in use, so it was not deleted. Refresh and try again.",
+  "delete": "Delete",
+  "moveTo": "Move to folder",
+  "moved": "“{name}” moved",
+  "moveFailed": "The file was not moved. Refresh and try again.",
+  "newFolderTitle": "New folder",
+  "folderName": "Folder name",
+  "fileName": "File name",
+  "create": "Create",
+  "save": "Save",
+  "cancelDialog": "Cancel",
+  "renameFolder": "Rename folder",
+  "removeFolder": "Remove folder",
+  "renameFile": "Rename file",
+  "folderActions": "Actions for folder {name}",
+  "folderRemoved": "Folder “{name}” removed",
+  "folderRemoveFailed": "The folder was not removed. It may not be empty any more; refresh and try again.",
+  "folderNotEmpty": "Only an empty folder can be removed. Move its files first.",
+  "folderSaveFailed": "The folder was not saved. Check the name and try again.",
+  "fileSaveFailed": "The file was not renamed. Check the name and try again."
 }

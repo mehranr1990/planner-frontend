@@ -73,13 +73,33 @@ describe("live project workload and analytics (computed from the visible tasks)"
     ).rejects.toMatchObject({ code: "forbidden" });
   });
 
-  it("analytics: counts of the visible tasks; cycle time unknown (no first In progress instant)", async () => {
-    const insights = createApiProjectWorkInsights(work().client, { today: () => "2026-11-14", now: () => "2026-11-14T10:00:00.000Z" });
-    const summary = await insights.reports.summary(P, { range: "4w", weekStartsOn: 6 });
-    expect(summary.kpis).toMatchObject({ done: 1, total: 4, onTime: 1, doneWithDue: 1, cycleMedianDays: null, cycleSample: 0, overdue: 0 });
-    expect(summary.weeks).toHaveLength(4);
-    expect(summary.throughput).toEqual([0, 0, 1, 0]);
-    expect(summary.byAssignee).toEqual([{ person: expect.objectContaining({ id: "m2" }), done: 1 }]);
+  it("analytics: every figure is the server's report and analytics; nothing is derived from tasks, and unserved series are absent", async () => {
+    const report = { projectId: P, fromAt: "x", toAt: "y", asOf: "2026-11-14T10:00:00.000Z", basis: "CURRENT_VISIBLE_TASKS_AND_EXPLICIT_SHARED_WORK", taskCount: 41, statusCounts: { OPEN: 10, IN_PROGRESS: 6, DONE: 24, CANCELED: 1 }, completedInWindow: 9, overdueTaskCount: 3, estimatedMinutes: 100, unknownEstimates: 2, recordedSeconds: 60, workLogCount: 1, openRiskCount: 0, openIssueCount: 0 };
+    const analytics = {
+      projectId: P, fromAt: "x", toAt: "y", asOf: "2026-11-14T10:00:00.000Z", taskCount: 41, completedTasks: 9, overdueTasks: 3, estimatedMinutes: 100, unknownEstimates: 2, recordedSeconds: 60,
+      onTime: { completedWithDueDate: 8, completedOnTime: 6, percent: 75 },
+      cycleTime: { knownCompletedTasks: 5, unknownCompletedTasks: 4, medianSeconds: 172800 },
+      weeklyThroughput: [{ fromAt: "2026-10-24T00:00:00.000Z", toAt: "2026-10-31T00:00:00.000Z", completedTasks: 0 }, { fromAt: "2026-10-31T00:00:00.000Z", toAt: "2026-11-07T00:00:00.000Z", completedTasks: 4 }],
+      assignees: [{ accessId: "m2", generation: 1, taskCount: 5, completedTasks: 4, overdueTasks: 1, estimatedMinutes: 0, unknownEstimates: 0, recordedSeconds: 0 }, { accessId: "gone", generation: 1, taskCount: 1, completedTasks: 1, overdueTasks: 0, estimatedMinutes: 0, unknownEstimates: 0, recordedSeconds: 0 }],
+    };
+    const fake = fakeApi((_call, parts) => {
+      if (parts[2] === "members") return json({ items: [member("m1", "OWNER"), member("m2", "MEMBER")], nextCursor: null });
+      if (parts[2] === "reports") return json(report);
+      if (parts[2] === "analytics") return json(analytics);
+      return err(404);
+    });
+    const summary = await createApiProjectWorkInsights(fake.client, { today: () => "2026-11-14", now: () => "2026-11-14T10:00:00.000Z" }).reports.summary(P, { range: "4w", weekStartsOn: 6 });
+    expect(summary.kpis).toEqual({ done: 24, total: 41, onTime: 6, doneWithDue: 8, cycleMedianDays: 2, cycleSample: 5, overdue: 3, overdueBlocked: null });
+    expect(summary.throughput).toEqual([0, 4]);
+    expect(summary.weeks).toEqual(["2026-10-24", "2026-10-31"]);
+    expect(summary.byStatus).toEqual([{ statusId: "OPEN", count: 10 }, { statusId: "IN_PROGRESS", count: 6 }, { statusId: "DONE", count: 24 }, { statusId: "CANCELED", count: 1 }]);
+    expect(summary.byAssignee).toEqual([{ person: expect.objectContaining({ id: "m2" }), done: 4 }]);
+    // The server serves no scope-over-time series: no burn-up is invented.
+    expect(summary.scope).toEqual([]);
+    expect(summary.enoughData).toBe(true);
+    // No task list is read: nothing is derived in the browser.
+    expect(fake.calls.some((call) => call.path.includes("/views") || call.path.includes("/assignments"))).toBe(false);
+    expect(fake.calls.filter((call) => call.path.endsWith("/reports/current") || call.path.endsWith("/analytics")).every((call) => Date.parse(call.query.toAt!) - Date.parse(call.query.fromAt!) === 28 * 86_400_000)).toBe(true);
   });
 });
 

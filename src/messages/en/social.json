@@ -909,7 +909,12 @@
     "memberCard": "Member",
     "statusLine": "{status} · {note}",
     "you": "You",
-    "removeConfirm": "Remove"
+    "removeConfirm": "Remove",
+    "inviteRole": {
+      "admin": "Invitation as admin",
+      "member": "Invitation as member"
+    },
+    "inviteExpires": "Expires {date}"
   },
   "balances": {
     "title": "My balances",
@@ -1144,7 +1149,11 @@
       "delete": "Delete",
       "deleted": "Activity deleted — restorable for 7 days",
       "leave": "Leave activity",
-      "recoverExpired": "The restore period ended {when}."
+      "recoverExpired": "The restore period ended {when}.",
+      "deleteConfirm": {
+        "title": "Delete this activity?",
+        "body": "The activity is hidden from everyone. You can restore it from the activity page or from Recently deleted for seven days; after that it is deleted permanently."
+      }
     },
     "poll": {
       "new": "New poll",
@@ -1303,7 +1312,12 @@
       "endDay": "Ends",
       "reviewRequired": "Organisers approve progress",
       "create": "Create",
-      "screenTitle": "Goals"
+      "screenTitle": "Goals",
+      "edit": "Edit",
+      "edited": "Goal updated",
+      "editTitle": "Title",
+      "editTarget": "Target ({unit})",
+      "saveEdit": "Save"
     },
     "pending": {
       "title": "Group invitations",

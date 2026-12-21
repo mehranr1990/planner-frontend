@@ -68,6 +68,10 @@ function setup({ role = "OWNER" as "OWNER" | "ADMIN" | "MEMBER", catalog = [{ ve
     if (path === "social-groups/g1/join-requests/r1/approve") return json({ id: "r1", groupId: "g1", requesterUserId: ANA, state: "APPROVED", revision: 3 }, 201);
     if (path === "social-groups/g2/join-requests") return json({ id: "r9", groupId: "g2", requesterUserId: ME, state: "PENDING", revision: 1 }, 201);
     if (path === "social-groups/g2/balances/me") return err(404);
+    if (path === "social-groups/g1/invitations" && call.method === "GET")
+      return json({ items: [{ id: "o1", spaceId: "s1", scopeId: "sc1", kind: "MEMBERSHIP", memberRole: "ADMIN", state: "PENDING", revision: 1, expiresAt: new Date(Date.now() + 86_400_000).toISOString(), acceptedAccessId: null }, { id: "o2", spaceId: "s1", scopeId: "sc1", kind: "MEMBERSHIP", memberRole: "MEMBER", state: "REVOKED", revision: 2, expiresAt: new Date(Date.now() + 86_400_000).toISOString(), acceptedAccessId: null }], nextCursor: null });
+    if (path === "social-group-join-requests") return json({ items: [{ id: "r7", groupId: "g2", groupName: "Runners", state: "PENDING", revision: 4 }, { id: "r6", groupId: "g3", groupName: null, state: "REJECTED", revision: 2 }], nextCursor: null });
+    if (path === "social-groups/g2/join-requests/r7/cancel") return json({ id: "r7", groupId: "g2", requesterUserId: ME, state: "CANCELED", revision: 5 }, 201);
     if (path === "social-groups/g1/invitations") return json({ invitation: { id: "o1", spaceId: "s1", scopeId: "sc1", kind: "MEMBERSHIP", memberRole: "MEMBER", state: "PENDING", revision: 1, expiresAt: at, acceptedAccessId: null }, proof: "secret-proof" }, 201);
     if (path === "social-group-invitations" && call.method === "GET")
       return json(
@@ -300,11 +304,24 @@ describe("api-social-repository — connections & groups", () => {
   it("still refuses what the contract does not serve, without calling the server", async () => {
     const { repo, calls } = setup();
     const before = calls.length;
-    for (const attempt of [() => repo.groups.chatMembers("g1"), () => repo.albums.list("g1"), () => repo.files.list("a1"), () => repo.groups.invites("g1"), () => repo.balances.between(BEN), () => repo.groups.setMyStatus("g1", null)]) {
+    for (const attempt of [() => repo.groups.chatMembers("g1"), () => repo.albums.list("g1"), () => repo.files.list("a1"), () =>  repo.balances.between(BEN), () => repo.groups.setMyStatus("g1", null)]) {
       const error = await attempt().then(() => null, (e: unknown) => e);
       expect(error).toBeInstanceOf(SocialError);
       expect((error as SocialError).code).toBe("unsupported");
     }
     expect(calls.length).toBe(before);
+  });
+
+  it("FND-3: the group's outstanding invitations and my own join requests are persistent server lists", async () => {
+    const { repo, calls } = setup();
+    const invites = await repo.groups.invites("g1");
+    // Only live pending offers; the role and the offer's own expiry (the server names no recipient or inviter).
+    expect(invites.map((invite) => [invite.id, invite.role, invite.invitedBy])).toEqual([["o1", "admin", null]]);
+    // A fresh session (no request sent here) still sees the pending request and can cancel it with the served revision.
+    const directory = await repo.groups.directory();
+    expect(directory.joinRequestsPending).toEqual([{ groupId: "g2", groupName: "Runners" }]);
+    await repo.groups.cancelJoin("g2");
+    const cancel = calls.find((call) => call.path.endsWith("/join-requests/r7/cancel"))!;
+    expect([cancel.method, cancel.ifMatch]).toEqual(["POST", '"4"']);
   });
 });

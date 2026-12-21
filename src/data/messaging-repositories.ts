@@ -9,6 +9,7 @@ import type {
   ConversationAccess,
   ConversationDetail,
   ConversationInvitation,
+  SentConversationInvitation,
   EmailOffer,
   ConversationSummary,
   ConversationTab,
@@ -111,6 +112,11 @@ export interface ConversationRepository {
   inviteByEmail(conversationId: string, email: string): Promise<EmailOffer>;
   /** Before it is claimed; afterwards the claimed invitation follows the usual rules. */
   revokeEmailOffer(conversationId: string, offer: EmailOffer): Promise<EmailOffer>;
+  /** The offer's current state as the server holds it (after a reload or a claim). */
+  emailOfferStatus(conversationId: string, offer: EmailOffer): Promise<EmailOffer>;
+  /** Admins: the conversation's outstanding in-app invitations (persistent server ledger, newest first). */
+  sentInvitations(conversationId: string): Promise<SentConversationInvitation[]>;
+  revokeInvitation(conversationId: string, invitation: SentConversationInvitation): Promise<void>;
   /** The signed-in recipient turns the email link into their pending invitation (grants nothing yet). */
   claimEmailInvitation(invitationId: string, proof: string): Promise<ConversationInvitation>;
   /** Messaging notices for the bell (newest first). */
@@ -163,6 +169,7 @@ export interface MeetingRepository {
   /** Organisers: offer the meeting to an exact email (same answer for every address). */
   inviteByEmail(meetingId: string, email: string): Promise<EmailOffer>;
   revokeEmailOffer(meetingId: string, offer: EmailOffer): Promise<EmailOffer>;
+  emailOfferStatus(meetingId: string, offer: EmailOffer): Promise<EmailOffer>;
   /** The signed-in recipient claims the email link: a pending invitation to RSVP to (grants nothing yet). */
   claimEmailInvitation(invitationId: string, proof: string): Promise<MeetingInvitation>;
   create(input: NewMeetingInput): Promise<string>;

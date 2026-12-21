@@ -191,12 +191,11 @@ function Invites({ group }: { group: GroupDetail }) {
       {list.map((i) => (
         <li key={i.id} className="flex flex-wrap items-center gap-3 rounded-row bg-subtle px-3 py-2">
           <span className="flex min-w-0 flex-1 flex-col">
-            <bdi className="text-sm font-semibold text-fg">{i.label}</bdi>
-            <span className="text-xs text-fg-secondary">{t("invitedBy", { name: i.invitedBy.name, date: format.relative(i.at) })}</span>
+            <bdi className="text-sm font-semibold text-fg">{i.label || t(i.role === "admin" ? "inviteRole.admin" : "inviteRole.member")}</bdi>
+            <span className="text-xs text-fg-secondary">{i.invitedBy ? t("invitedBy", { name: i.invitedBy.name, date: format.relative(i.at) }) : t("inviteExpires", { date: format.relative(i.expiresAt ?? i.at) })}</span>
           </span>
           {group.capabilities.decideJoins ? (
             <span className="flex gap-1.5">
-              <Button size="sm" variant="secondary" onClick={() => act.mutate({ id: i.id, action: "resend" })}>{t("resend")}</Button>
               <Button size="sm" variant="ghost" onClick={() => act.mutate({ id: i.id, action: "cancel" })}>{t("cancelInvite")}</Button>
             </span>
           ) : null}

@@ -629,6 +629,29 @@ function createApiProjectAssociations(api: TeamsClient, client: ApiClient): Proj
         );
       }),
 
+    decide: (requestId, decision) =>
+      mapErrors(async () => {
+        const where = known.get(requestId);
+        if (!where) throw new RepositoryError("not-found", "Request not loaded (open the list again)");
+        const current = await read(where.teamId, where.projectId);
+        if (current.request?.id !== requestId || current.request.state !== "PENDING") throw new RepositoryError("conflict", "The request changed");
+        await conflictAware(() =>
+          api.request("post", "/api/v1/teams/{id}/projects/{projectId}/association-request/decision", {
+            path: { id: where.teamId, projectId: where.projectId },
+            header: { "If-Match": revisionTag(current.revision) },
+            body: { decision },
+          }),
+        );
+      }),
+
+    history: (teamId, projectId) =>
+      mapErrors(async () => {
+        const rows = await pageAll<Data<"/api/v1/teams/{id}/projects/{projectId}/association-history", "get">["items"][number]>(
+          async (after) => (await api.request("get", "/api/v1/teams/{id}/projects/{projectId}/association-history", { path: { id: teamId, projectId }, query: { limit: PAGE, after } })).data,
+        );
+        return rows.map((row) => ({ id: row.id, at: row.at, action: row.action })).sort((a, b) => b.at.localeCompare(a.at));
+      }),
+
     unlink: (teamId, projectId) =>
       mapErrors(async () => {
         const read = async () => {

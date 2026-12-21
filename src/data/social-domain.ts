@@ -162,8 +162,12 @@ export interface JoinRequest {
 export interface GroupInvite {
   id: string;
   label: string;
-  invitedBy: SocialPerson;
+  /** Null when the server does not name the inviter (the persistent sent-invitations list). */
+  invitedBy: SocialPerson | null;
   at: string;
+  /** Offered group role and the offer's own expiry (served by the sent-invitations list). */
+  role?: "admin" | "member";
+  expiresAt?: string;
 }
 
 /** SO-01 access answer for /social/groups/[id]. */

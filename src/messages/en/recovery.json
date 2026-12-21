@@ -1,0 +1,49 @@
+{
+  "title": "Recently deleted",
+  "intro": "Projects, teams, companies, groups, activities, conversations and meetings you deleted can be recovered with your password until the deadline shown. After it they are deleted permanently.",
+  "loading": "Loading recently deleted items",
+  "loadFailed": "Recently deleted items could not be loaded.",
+  "empty": "Nothing to recover",
+  "emptyBody": "Items you delete appear here for seven days.",
+  "filesNote": "Deleted files are not listed here: they can be undone only for a few seconds right after deleting.",
+  "untitled": "Untitled",
+  "until": "Recoverable until {when}",
+  "left": "{days} d {hours} h left",
+  "leftHours": "{hours} h left",
+  "recover": "Recover",
+  "cancel": "Cancel",
+  "password": "Your password",
+  "passwordHint": "Your password is checked now and never stored.",
+  "dialogTitle": "Recover “{name}”?",
+  "open": "Open",
+  "openAlt": "Open {name}",
+  "done": "“{name}” was recovered",
+  "scheduled": "Scheduled for deletion. You can recover it until {when}.",
+  "scheduledUnknown": "Scheduled for deletion. You can recover it for seven days.",
+  "goRecover": "Recently deleted",
+  "kind": {
+    "PROJECT": "Project",
+    "TEAM": "Team",
+    "COMPANY": "Company",
+    "SOCIAL_GROUP": "Group",
+    "SOCIAL_ACTIVITY": "Activity",
+    "CONVERSATION": "Conversation",
+    "MEETING": "Meeting"
+  },
+  "restores": {
+    "PROJECT": "The project returns with its tasks, files and members.",
+    "TEAM": "The team returns with its members and work.",
+    "COMPANY": "The company returns with its departments, people and records.",
+    "SOCIAL_GROUP": "The group returns with its members, activities and balances.",
+    "SOCIAL_ACTIVITY": "The activity returns as it was.",
+    "CONVERSATION": "The conversation returns with its messages.",
+    "MEETING": "The meeting returns with its details."
+  },
+  "errors": {
+    "password": "That password was not accepted.",
+    "forbidden": "Only the person who owned this item can recover it.",
+    "ended": "The recovery window has ended; this item can no longer be recovered.",
+    "changed": "This item changed. Close this window and try again.",
+    "generic": "It could not be recovered. Try again."
+  }
+}

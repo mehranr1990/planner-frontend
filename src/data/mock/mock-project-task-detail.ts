@@ -131,6 +131,9 @@ export function createMockTaskDetail({ store, now, respond, withCan, onCalendarC
       task.subtasks = { done: current.subtasks.filter((item) => item.done).length, total: current.subtasks.length };
       return respond(detail(taskId));
     },
+    async downloadFile() {
+      return respond(new Blob(["Mock file"], { type: "application/octet-stream" }));
+    },
     async setShowInCalendar(_projectId, taskId, on) {
       const task = taskOrThrow(taskId);
       if (!task.assignees.some((assignee) => assignee.person.id === CURRENT_USER_ID)) {

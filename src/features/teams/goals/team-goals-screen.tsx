@@ -26,6 +26,7 @@ import { useProjectFormat } from "@/features/projects/format";
 import { cn } from "@/lib/cn";
 import { teamDemoAccessOptions } from "../demo-state";
 import { SourceChip } from "../source-chip";
+import { GoalManage } from "./goal-manage";
 import { useTeam } from "../team-gate";
 import { TeamPageHeader } from "../team-page-header";
 
@@ -174,7 +175,8 @@ function GoalDetailCard({ goal, periodLabel }: { goal: TeamGoal; periodLabel: st
   const tStatus = useTranslations("TeamWork.status");
   const format = useProjectFormat();
   const router = useRouter();
-  const { team } = useTeam();
+  const { team, capabilities } = useTeam();
+  const actions = useTeamGoalActions(team.id);
   const [updating, setUpdating] = useState(false);
   const manual = goal.keyResults.filter((kr) => kr.canUpdate);
   const action = manual.length ? (
@@ -257,6 +259,7 @@ function GoalDetailCard({ goal, periodLabel }: { goal: TeamGoal; periodLabel: st
           <p className="text-sm text-fg-muted">{t("noLinked")}</p>
         )}
       </div>
+      {capabilities.editAnyTask && actions.supportsManage ? <GoalManage goal={goal} /> : null}
       <UpdateProgressDialog goal={goal} manual={manual} open={updating} onOpenChange={setUpdating} />
     </SignatureCard>
   );

@@ -3,13 +3,16 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
+import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { useSettingsActions } from "@/data/project-queries";
+import { useRepositories } from "@/data/provider";
 import { RepositoryError } from "@/data/repositories";
+import { useAnnounceDeletion } from "@/features/recovery/use-announce-deletion";
 import { useProject } from "../project-gate";
 import { SettingRow, useSettingsError } from "./settings-shared";
 
@@ -22,12 +25,42 @@ import { SettingRow, useSettingsError } from "./settings-shared";
 
 export function LifecycleTab() {
   const t = useTranslations("ProjectSettings");
+  const announce = useAnnounceDeletion();
   const router = useRouter();
+  const { guestAccess } = useRepositories();
   const { project, capabilities } = useProject();
   const actions = useSettingsActions(project.id);
   const onError = useSettingsError();
   const [deleting, setDeleting] = useState(false);
   const archived = project.lifecycle === "archived";
+
+  // FND-3: a guest's own exit (leave-collaboration); owners and members never see it.
+  if (project.role === "guest")
+    return (
+      <div className="flex flex-col gap-2">
+        <SettingRow danger title={t("lifecycle.leaveGuest")} hint={t("lifecycle.leaveGuestHint")}>
+          <ConfirmDialog
+            tone="destructive"
+            title={t("lifecycle.leaveGuestTitle", { name: project.name })}
+            description={t("lifecycle.leaveGuestBody")}
+            confirmLabel={t("lifecycle.leaveGuestAction")}
+            onConfirm={() =>
+              guestAccess.leave(project.id).then(
+                () => {
+                  toast({ title: t("lifecycle.leftGuest") });
+                  router.replace("/projects");
+                },
+                (cause: unknown) => {
+                  toast({ title: t("lifecycle.leaveGuestFailed"), tone: "danger" });
+                  throw cause;
+                },
+              )
+            }
+            trigger={<Button variant="destructive">{t("lifecycle.leaveGuestAction")}</Button>}
+          />
+        </SettingRow>
+      </div>
+    );
 
   const nothing = !(archived && capabilities.restore) && !capabilities.archiveProject && !capabilities.ownProject;
   return (
@@ -65,11 +98,8 @@ export function LifecycleTab() {
           confirmName={project.name}
           onClose={() => setDeleting(false)}
           onSubmit={(password, name) => {
-            // The project leaves every list: navigate even though this view unmounts.
-            return actions.remove.mutateAsync({ name: name ?? "", password }).then(() => {
-              toast({ title: t("lifecycle.deleted") });
-              router.push("/projects");
-            });
+            // The project leaves every list: land on "Recently deleted" (with the server's recovery deadline) even though this view unmounts.
+            return actions.remove.mutateAsync({ name: name ?? "", password }).then(() => announce("PROJECT", project.id, t("lifecycle.deleted")));
           }}
         />
       ) : null}

@@ -391,6 +391,68 @@ export function createCompanyCompletion(api: Client, deps: CompletionDeps): Part
         return goal;
       }),
 
+    setGoalStatus: (id, goalId, status) =>
+      mapErrors(async () => {
+        if (!goalScope.has(goalId)) await allGoals(id);
+        const scopeId = goalScope.get(goalId);
+        if (!scopeId) throw new RepositoryError("not-found", "Not found");
+        const read = async () => (await api.request("get", "/api/v1/companies/{id}/contexts/{scopeId}/goals/{goalId}", { path: { id, scopeId, goalId } })).data;
+        let current = await read();
+        const send = () => api.request("patch", "/api/v1/companies/{id}/contexts/{scopeId}/goals/{goalId}", { path: { id, scopeId, goalId }, header: { "If-Match": revisionTag(current.revision) }, body: { status } });
+        await conflictAware(() => retryOnConflict(send, async () => (current = await read())));
+        const goal = (await allGoals(id)).find((entry) => entry.id === goalId);
+        if (!goal) throw new RepositoryError("not-found", "Not found");
+        return goal;
+      }),
+
+    addKeyResult: (id, goalId, input) =>
+      mapErrors(async () => {
+        const title = input.title.trim();
+        if (!title || title.length > 300) invalid("A key result needs a title (up to 300 characters)");
+        if (!Number.isFinite(input.start) || !Number.isFinite(input.target) || input.start === input.target) invalid("Start and target must be different numbers");
+        if (!goalScope.has(goalId)) await allGoals(id);
+        const scopeId = goalScope.get(goalId);
+        if (!scopeId) throw new RepositoryError("not-found", "Not found");
+        await api.request("post", "/api/v1/companies/{id}/contexts/{scopeId}/goals/{goalId}/key-results", {
+          path: { id, scopeId, goalId },
+          header: { "Idempotency-Key": newIdempotencyKey() },
+          body: { id: crypto.randomUUID(), title, unit: input.unit.trim() || null, startValue: String(input.start), targetValue: String(input.target) },
+        });
+        const goal = (await allGoals(id)).find((entry) => entry.id === goalId);
+        if (!goal) throw new RepositoryError("not-found", "Not found");
+        return goal;
+      }),
+
+    archiveKeyResult: (id, goalId, krId) =>
+      mapErrors(async () => {
+        if (!goalScope.has(goalId)) await allGoals(id);
+        const scopeId = goalScope.get(goalId);
+        if (!scopeId) throw new RepositoryError("not-found", "Not found");
+        const read = async () => {
+          const { data } = await api.request("get", "/api/v1/companies/{id}/contexts/{scopeId}/goals/{goalId}", { path: { id, scopeId, goalId } });
+          const found = data.keyResults.find((item) => item.id === krId);
+          if (!found) throw new RepositoryError("not-found", "No such key result");
+          return found;
+        };
+        let current = await read();
+        const send = () => api.request("patch", "/api/v1/companies/{id}/contexts/{scopeId}/goals/{goalId}/key-results/{keyResultId}", { path: { id, scopeId, goalId, keyResultId: krId }, header: { "If-Match": revisionTag(current.revision) }, body: { archived: true } });
+        await conflictAware(() => retryOnConflict(send, async () => (current = await read())));
+        const goal = (await allGoals(id)).find((entry) => entry.id === goalId);
+        if (!goal) throw new RepositoryError("not-found", "Not found");
+        return goal;
+      }),
+
+    keyResultHistory: (id, goalId, krId) =>
+      mapErrors(async () => {
+        if (!goalScope.has(goalId)) await allGoals(id);
+        const scopeId = goalScope.get(goalId);
+        if (!scopeId) throw new RepositoryError("not-found", "Not found");
+        const rows = await pageAll<{ id: string; value: string; note: string | null; createdAt: string }>(
+          async (after) => (await api.request("get", "/api/v1/companies/{id}/contexts/{scopeId}/goals/{goalId}/key-results/{keyResultId}/checkins", { path: { id, scopeId, goalId, keyResultId: krId }, query: { limit: 100, after } })).data,
+        );
+        return rows.map((row) => ({ id: row.id, value: row.value, note: row.note, at: row.createdAt })).sort((a, b) => b.at.localeCompare(a.at));
+      }),
+
     // Recipient list is public-safe: no company name, inviter, role or department before accepting.
     invitations: () =>
       mapErrors(async (): Promise<CompanyInvitation[]> =>

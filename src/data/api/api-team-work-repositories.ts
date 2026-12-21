@@ -5,7 +5,7 @@ import { IRAN_WEEK, type Weekday } from "@/lib/dates/week";
 import { getPlannerTimeZone } from "@/lib/dates/zone";
 import { getJalaliParts } from "@/lib/dates/jalali";
 import { newDate as jalaliDate } from "date-fns-jalali";
-import type { FileLibrary, ProjectFile, ProjectFileVersion, ProjectPerson } from "../project-domain";
+import { undoRemainingMs, type FileLibrary, type FileRemoval, type ProjectFile, type ProjectFileVersion, type ProjectPerson } from "../project-domain";
 import type { FileUploadInput } from "../project-repositories";
 import { RepositoryError } from "../repositories";
 import type {
@@ -52,7 +52,7 @@ import type {
   TeamTaskRepository,
 } from "../team-repositories";
 import { conflictAware } from "./api-project-shared";
-import { invalid, mapErrors, pageAll, retryOnConflict, revisionTag } from "./api-shared";
+import { invalid, mapErrors, pageAll, retryOnConflict, revisionTag, serverClockOffset } from "./api-shared";
 import { accessMe, roster, teamPerson, type TeamsClient } from "./api-team-repositories";
 import { localInstant } from "./api-tasks-repository";
 
@@ -104,6 +104,12 @@ export function createApiTeamFiles(api: TeamsClient): TeamFileRepository {
   const inFlight = new Set<string>();
 
   const limitsOf = async (teamId: string) => (await api.request("get", "/api/v1/teams/{id}/files/config", { path: { id: teamId } })).data;
+  const folderOf = async (teamId: string, folderId: string): Promise<ApiFolder> => {
+    const all = await pageAll<ApiFolder>(async (after) => (await api.request("get", "/api/v1/teams/{id}/file-folders", { path: { id: teamId }, query: { limit: PAGE, after } })).data);
+    const found = all.find((folder) => folder.id === folderId);
+    if (!found) throw new RepositoryError("not-found", "Not found");
+    return found;
+  };
   const getFile = async (teamId: string, fileId: string) => (await api.request("get", "/api/v1/teams/{id}/files/{fileId}", { path: { id: teamId, fileId } })).data;
   const versionsOf = (teamId: string, fileId: string) =>
     pageAll<ApiVersion>(async (after) => (await api.request("get", "/api/v1/teams/{id}/files/{fileId}/versions", { path: { id: teamId, fileId }, query: { limit: PAGE, after } })).data);
@@ -174,14 +180,25 @@ export function createApiTeamFiles(api: TeamsClient): TeamFileRepository {
           teamPeople(api, teamId),
         ]);
         const files: ProjectFile[] = [];
+        const removed: FileRemoval[] = [];
+        let offset = 0;
         for (const folderId of ["root", ...folders.map((folder) => folder.id)]) {
-          const items = await pageAll<ApiFile>(async (after) => (await api.request("get", "/api/v1/teams/{id}/files", { path: { id: teamId }, query: { limit: PAGE, after, folderId } })).data);
+          const items = await pageAll<ApiFile>(async (after) => {
+            const page = await api.request("get", "/api/v1/teams/{id}/files", { path: { id: teamId }, query: { limit: PAGE, after, folderId } });
+            offset = serverClockOffset(page.headers);
+            return page.data;
+          });
+          // Removed files whose server Undo window is still open are offered again after a reload.
+          for (const item of items)
+            if (item.removed && item.undoUntil && undoRemainingMs({ undoUntil: item.undoUntil, clockOffsetMs: offset }) > 0)
+              removed.push({ fileId: item.id, name: item.title, undoUntil: item.undoUntil, clockOffsetMs: offset, revision: item.revision });
           for (const file of items.filter((item) => !item.removed)) files.push(toFile(file, file.versionCount > 1 ? await versionsOf(teamId, file.id) : [file.current, file.latest].filter((v): v is ApiVersion => v !== null), person));
         }
         return {
           folders: folders.map((folder) => ({ id: folder.id, name: folder.title, count: files.filter((file) => file.folderId === folder.id).length })),
           files,
           total: files.length,
+          removed,
         };
       }),
 
@@ -255,6 +272,67 @@ export function createApiTeamFiles(api: TeamsClient): TeamFileRepository {
       }),
 
     download: (teamId, fileId) => mapErrors(async () => (await readyBytes(teamId, fileId)).blob),
+
+    remove: (teamId, fileId) =>
+      mapErrors(async (): Promise<FileRemoval> => {
+        let file = await getFile(teamId, fileId);
+        const send = () => api.request("post", "/api/v1/teams/{id}/files/{fileId}/remove", { path: { id: teamId, fileId }, header: { "If-Match": revisionTag(file.revision) }, body: {} });
+        const { data, headers } = await conflictAware(() => retryOnConflict(send, async () => (file = await getFile(teamId, fileId))));
+        // No deadline = final at once (an unfinished upload): nothing to undo.
+        if (!data.undoUntil) return { fileId, name: data.title, undoUntil: new Date(0).toISOString(), clockOffsetMs: 0, revision: data.revision };
+        return { fileId, name: data.title, undoUntil: data.undoUntil, clockOffsetMs: serverClockOffset(headers), revision: data.revision };
+      }),
+
+    undoRemove: (teamId, removal) =>
+      mapErrors(async () => {
+        await conflictAware(() =>
+          api.request("post", "/api/v1/teams/{id}/files/{fileId}/undo-remove", { path: { id: teamId, fileId: removal.fileId }, header: { "If-Match": revisionTag(removal.revision) }, body: {} }),
+        );
+      }),
+
+    createFolder: (teamId, name) =>
+      mapErrors(async () => {
+        const title = name.trim();
+        if (title.length < 1 || title.length > 200) invalid("A folder name is 1–200 characters");
+        const { data } = await api.request("post", "/api/v1/teams/{id}/file-folders", {
+          path: { id: teamId },
+          header: { "Idempotency-Key": newIdempotencyKey() },
+          body: { id: crypto.randomUUID(), title, parentId: null },
+        });
+        return { id: data.id, name: data.title };
+      }),
+
+    renameFolder: (teamId, folderId, name) =>
+      mapErrors(async () => {
+        const title = name.trim();
+        if (title.length < 1 || title.length > 200) invalid("A folder name is 1–200 characters");
+        let folder = await folderOf(teamId, folderId);
+        const send = () => api.request("patch", "/api/v1/teams/{id}/file-folders/{folderId}", { path: { id: teamId, folderId }, header: { "If-Match": revisionTag(folder.revision) }, body: { title } });
+        await conflictAware(() => retryOnConflict(send, async () => (folder = await folderOf(teamId, folderId))));
+      }),
+
+    removeFolder: (teamId, folderId) =>
+      mapErrors(async () => {
+        let folder = await folderOf(teamId, folderId);
+        const send = () => api.request("post", "/api/v1/teams/{id}/file-folders/{folderId}/remove", { path: { id: teamId, folderId }, header: { "If-Match": revisionTag(folder.revision) }, body: {} });
+        await conflictAware(() => retryOnConflict(send, async () => (folder = await folderOf(teamId, folderId))));
+      }),
+
+    moveFile: (teamId, fileId, folderId) =>
+      mapErrors(async () => {
+        let file = await getFile(teamId, fileId);
+        const send = () => api.request("patch", "/api/v1/teams/{id}/files/{fileId}", { path: { id: teamId, fileId }, header: { "If-Match": revisionTag(file.revision) }, body: { folderId } });
+        await conflictAware(() => retryOnConflict(send, async () => (file = await getFile(teamId, fileId))));
+      }),
+
+    renameFile: (teamId, fileId, name) =>
+      mapErrors(async () => {
+        const title = name.trim();
+        if (title.length < 1 || title.length > 300) invalid("A file name is 1–300 characters");
+        let file = await getFile(teamId, fileId);
+        const send = () => api.request("patch", "/api/v1/teams/{id}/files/{fileId}", { path: { id: teamId, fileId }, header: { "If-Match": revisionTag(file.revision) }, body: { title } });
+        await conflictAware(() => retryOnConflict(send, async () => (file = await getFile(teamId, fileId))));
+      }),
   };
 }
 
@@ -1063,6 +1141,74 @@ export function createApiTeamGoals(api: TeamsClient): TeamGoalRepository {
         return one(teamId, goal.id);
       }),
 
+    setStatus: (goalId, status) =>
+      mapErrors(async () => {
+        const teamId = teamFor(goalId);
+        const read = async () => (await api.request("get", "/api/v1/teams/{id}/goals/{sourceId}", { path: { id: teamId, sourceId: goalId } })).data;
+        let current = await read();
+        const send = () =>
+          api.request("patch", "/api/v1/teams/{id}/goals/{sourceId}", {
+            path: { id: teamId, sourceId: goalId },
+            header: { "If-Match": revisionTag(current.revision), "Idempotency-Key": newIdempotencyKey() },
+            body: { status },
+          });
+        await conflictAware(() => retryOnConflict(send, async () => (current = await read())));
+        return one(teamId, goalId);
+      }),
+
+    addKeyResult: (goalId, input) =>
+      mapErrors(async () => {
+        const teamId = teamFor(goalId);
+        const title = input.title.trim();
+        if (!title || title.length > 300) invalid("A key result needs a title (up to 300 characters)");
+        if (!Number.isFinite(input.start) || !Number.isFinite(input.target) || input.start === input.target) invalid("Start and target must be different numbers");
+        await api.request("post", "/api/v1/teams/{id}/goals/{goalId}/key-results", {
+          path: { id: teamId, goalId },
+          header: { "Idempotency-Key": newIdempotencyKey() },
+          body: { id: crypto.randomUUID(), title, source: input.source, startValue: String(input.start), targetValue: String(input.target), unit: input.unit.trim() || null },
+        });
+        return one(teamId, goalId);
+      }),
+
+    editKeyResult: (goalId, keyResultId, patch) =>
+      mapErrors(async () => {
+        const teamId = teamFor(goalId);
+        const read = async () => {
+          const { data } = await api.request("get", "/api/v1/teams/{id}/goals/{goalId}/key-results", { path: { id: teamId, goalId } });
+          const found = data.items.find((item) => item.id === keyResultId);
+          if (!found) throw new RepositoryError("not-found", "No such key result");
+          return found;
+        };
+        let current = await read();
+        const body = { ...(patch.title !== undefined ? { title: patch.title.trim() } : {}), ...(patch.target !== undefined ? { targetValue: String(patch.target) } : {}), ...(patch.archived !== undefined ? { archived: patch.archived } : {}) };
+        const send = () => api.request("patch", "/api/v1/teams/{id}/goals/{goalId}/key-results/{keyResultId}", { path: { id: teamId, goalId, keyResultId }, header: { "If-Match": revisionTag(current.revision) }, body });
+        await conflictAware(() => retryOnConflict(send, async () => (current = await read())));
+        return one(teamId, goalId);
+      }),
+
+    keyResultHistory: (goalId, keyResultId) =>
+      mapErrors(async () => {
+        const teamId = teamFor(goalId);
+        const rows = await pageAll<Data<"/api/v1/teams/{id}/goals/{goalId}/key-results/{keyResultId}/checkins", "get">["items"][number]>(
+          async (after) => (await api.request("get", "/api/v1/teams/{id}/goals/{goalId}/key-results/{keyResultId}/checkins", { path: { id: teamId, goalId, keyResultId }, query: { limit: PAGE, after } })).data,
+        );
+        const members = await roster(api, teamId);
+        const nameOf = (accessId: string) => {
+          const member = members.find((candidate) => candidate.id === accessId);
+          return member ? teamPerson(member).name || null : null;
+        };
+        return rows.map((row) => ({ id: row.id, value: row.value, note: row.note, at: row.createdAt, by: row.by ? nameOf(row.by.accessId) : null })).sort((a, b) => b.at.localeCompare(a.at));
+      }),
+
+    linkTask: (goalId, taskId) =>
+      mapErrors(async () => {
+        const teamId = teamFor(goalId);
+        const read = async () => (await api.request("get", "/api/v1/teams/{id}/goals/{sourceId}", { path: { id: teamId, sourceId: goalId } })).data;
+        let current = await read();
+        const send = () => api.request("put", "/api/v1/teams/{id}/goals/{goalId}/tasks/{taskId}", { path: { id: teamId, goalId, taskId }, header: { "If-Match": revisionTag(current.revision) }, body: {} });
+        await conflictAware(() => retryOnConflict(send, async () => (current = await read())));
+      }),
+
     update: (goalId, values) =>
       mapErrors(async () => {
         const teamId = teamFor(goalId);
@@ -1146,8 +1292,7 @@ export function createApiTeamCapacity(api: TeamsClient): TeamCapacityRepository 
 
 /**
  * Team analytics: weeks = the team's WEEK plans in range (plan summaries:
- * planned / done / carried to the next plan), cycle time median, booked % from
- * the capacity summary, work mix from the dashboard (team vs projects by
+ * planned / done / carried to the next plan), cycle time median, work mix from the dashboard (team vs projects by
  * completed-in-window). Not served: done tasks of projects the viewer cannot
  * open (`other` = null).
  */
@@ -1159,10 +1304,9 @@ export function createApiTeamReports(api: TeamsClient): TeamReportRepository {
         const from = range === "4w" ? addDaysToDay(weekOf(today), -21) : range === "12w" ? addDaysToDay(weekOf(today), -77) : quarterOf(today).start;
         const timezone = getPlannerTimeZone();
         const path = { id: teamId };
-        const [plans, cycle, capacity, dashboard, projects] = await Promise.all([
+        const [plans, cycle, dashboard, projects] = await Promise.all([
           pageAll<ApiPlan>(async (after) => (await api.request("get", "/api/v1/teams/{id}/plans", { path, query: { limit: PAGE, after } })).data),
           api.request("get", "/api/v1/teams/{id}/analytics/cycle-time", { path, query: { from: localInstant(from, "00:00"), to: new Date().toISOString() } }).then((r) => r.data),
-          api.request("get", "/api/v1/teams/{id}/capacity/summary", { path, query: { from: weekOf(today), to: addDaysToDay(weekOf(today), 6), timezone } }).then((r) => r.data),
           api.request("get", "/api/v1/teams/{id}/dashboard", { path, query: { fromDate: from, toDate: today, timezone } }).then((r) => r.data),
           pageAll<Data<"/api/v1/teams/{id}/project-summaries", "get">["items"][number]>(async (after) => (await api.request("get", "/api/v1/teams/{id}/project-summaries", { path, query: { limit: PAGE, after } })).data),
         ]);
@@ -1188,7 +1332,8 @@ export function createApiTeamReports(api: TeamsClient): TeamReportRepository {
           carried,
           cycleMedianDays: cycle.medianMinutes === null ? null : Math.round((cycle.medianMinutes / 1440) * 10) / 10,
           cycleSample: cycle.measuredTasks,
-          capacityBooked: capacity.totals.bookedBasisPoints === null ? null : Math.round(capacity.totals.bookedBasisPoints / 100),
+          // Capacity is shown once, from the server's availability figures (Workload and capacity panel).
+          capacityBooked: null,
           mix: { team: sources.filter((source) => source.kind === "TEAM").reduce((sum, source) => sum + source.summary.completedInWindow, 0), projects: mixProjects, other: null },
           asOf: dashboard.portfolio.asOf,
         };

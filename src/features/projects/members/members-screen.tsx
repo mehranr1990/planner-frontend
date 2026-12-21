@@ -69,6 +69,8 @@ function useSaveError() {
     });
 }
 
+import { GuestAccessPanel } from "./guest-access-panel";
+
 export function MembersScreen() {
   const t = useTranslations("Members");
   const router = useRouter();
@@ -152,7 +154,10 @@ export function MembersScreen() {
           ) : view === "invitations" ? (
             <PendingInvites invites={invitesUnavailable ? null : pending} />
           ) : (
-            <GuestList guests={guests} grants={grantList} grantsUnavailable={grants.isError} />
+            <>
+              {capabilities.manageGrants ? <GuestAccessPanel /> : null}
+              <GuestList guests={guests} grants={grantList} grantsUnavailable={grants.isError} />
+            </>
           )}
         </div>
         <RoleGuide />
@@ -535,7 +540,8 @@ function GuestList({
   grantsUnavailable: boolean;
 }) {
   const t = useTranslations("Members");
-  if (grantsUnavailable) return <EmptyState variant="card" title={t("grantsUnavailable")} titleAs="h2" />;
+  // Live: guests holding only task grants are listed by the persistent guest-access lists above, never "unavailable".
+  if (grantsUnavailable) return null;
   if (guests.length === 0) return <EmptyState variant="card" title={t("guestsEmpty")} titleAs="h2" />;
   return (
     <section aria-label={t("view.guests")} className="flex flex-col gap-3">

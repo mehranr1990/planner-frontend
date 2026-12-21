@@ -869,6 +869,23 @@ export function createMockCompanies({ empty = false }: MockCompaniesOptions = {}
       return clone(get(id).invites);
     },
 
+    async revokeInvite(id, inviteId) {
+      await wait();
+      const state = get(id);
+      if (!state.invites.some((item) => item.id === inviteId)) throw new RepositoryError("not-found", "Not found");
+      state.invites = state.invites.filter((item) => item.id !== inviteId);
+    },
+
+    async acceptAssociation() {
+      await wait();
+    },
+    async requestAttachment() {
+      await wait();
+    },
+    async detach() {
+      await wait();
+    },
+
     async resendInvite(id, inviteId) {
       await wait();
       const invite = get(id).invites.find((item) => item.id === inviteId);

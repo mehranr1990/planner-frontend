@@ -340,9 +340,34 @@ export interface TeamGoalRepository {
   create(teamId: string, input: { title: string; periodId: string; dueDay: string }): Promise<TeamGoal>;
   /** Manual KR numbers ("Update progress"): Lead+ any, Members their own; others "forbidden". */
   update(goalId: string, values: Readonly<Record<string, number>>): Promise<TeamGoal>;
+  /** FND-6 (live only; absent on the demo source). Lead+: complete, abandon or reopen a goal. */
+  setStatus?(goalId: string, status: "ACTIVE" | "COMPLETED" | "ABANDONED"): Promise<TeamGoal>;
+  /** Lead+: a measurable key result (Manual numbers, or Tasks = computed by the server from linked tasks). */
+  addKeyResult?(goalId: string, input: { title: string; source: "MANUAL" | "TASKS"; start: number; target: number; unit: string }): Promise<TeamGoal>;
+  /** Lead+: rename, retarget or archive (never deletes its history). */
+  editKeyResult?(goalId: string, keyResultId: string, patch: { title?: string; target?: number; archived?: boolean }): Promise<TeamGoal>;
+  /** Who recorded which value when, newest first. */
+  keyResultHistory?(goalId: string, keyResultId: string): Promise<readonly TeamCheckinEntry[]>;
+  /** Lead+: this team task now counts towards the goal's task-sourced key results. */
+  linkTask?(goalId: string, taskId: string): Promise<void>;
+}
+
+export interface TeamCheckinEntry {
+  id: string;
+  value: string;
+  note: string | null;
+  at: string;
+  by: string | null;
 }
 
 /** projectAssociationRepo (TM-06; P2-03 association interface → P3). */
+export interface TeamLinkHistoryEntry {
+  id: string;
+  at: string;
+  /** The server's action word (e.g. ASSOCIATION_REQUESTED); shown through a label map, unknown words stay generic. */
+  action: string;
+}
+
 export interface ProjectAssociationRepository {
   /** Pending link requests of this team (waiting for each project's owner). */
   requests(teamId: string): Promise<readonly TeamLinkRequest[]>;
@@ -354,6 +379,10 @@ export interface ProjectAssociationRepository {
   request(teamId: string, projectId: string): Promise<TeamLinkRequest>;
   /** Project owner side (approval lives in the project; mock only here). */
   approve(requestId: string): Promise<void>;
+  /** Either side's settings authority rejects; the requester cancels. The server decides who may; a refusal is "forbidden". */
+  decide(requestId: string, decision: "REJECT" | "CANCEL"): Promise<void>;
+  /** Recorded metadata of the association between this team and a project, newest first (no content). */
+  history(teamId: string, projectId: string): Promise<readonly TeamLinkHistoryEntry[]>;
   /** Team or project Owner/Admin; never deletes the project or changes its members. */
   unlink(teamId: string, projectId: string): Promise<void>;
 }

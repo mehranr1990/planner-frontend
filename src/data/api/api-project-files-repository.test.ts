@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { undoRemainingMs } from "../project-domain";
 import { createApiProjectFileRepository } from "./api-project-files-repository";
 import { err, fakeApi, json } from "./test-support";
 
@@ -95,5 +96,85 @@ describe("live project files", () => {
     const restore = api.calls.find((call) => call.method === "POST" && call.path.endsWith("/versions"))!;
     expect([restore.body.filename, restore.ifMatch]).toEqual(["v1.pdf", '"3"']);
     expect(api.calls.some((call) => call.path === `/projects/${P}/files/f1/versions/f1/download`)).toBe(true);
+  });
+});
+
+describe("live project files · FND-5 delete with server Undo, folders, move", () => {
+  const served = (body: unknown, date: string, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", Date: date } });
+
+  it("delete is sent at once (If-Match) and returns the SERVER deadline with the clock offset; Undo posts the DELETED revision", async () => {
+    const serverNow = new Date(Date.now() + 120_000); // the device clock is two minutes behind the server
+    const until = new Date(serverNow.getTime() + 10_000).toISOString();
+    const api = fakeApi((call, parts) => {
+      if (call.method === "GET" && parts[6] === "f1") return json(file("f1", { revision: 4 }));
+      if (call.method === "DELETE") return served(file("f1", { status: "DELETED", revision: 5, undoUntil: until }), serverNow.toUTCString());
+      if (call.method === "POST" && parts[7] === "undo-delete") return json(file("f1", { revision: 6, undoUntil: null }));
+      return err(404);
+    });
+    const repo = createApiProjectFileRepository(api.client);
+    const removal = await repo.remove(P, "f1");
+    expect(api.calls.find((call) => call.method === "DELETE")).toMatchObject({ path: `/projects/${P}/content/PROJECT/${P}/files/f1`, ifMatch: '"4"' });
+    expect(removal).toMatchObject({ fileId: "f1", undoUntil: until, revision: 5 });
+    // The countdown follows the server clock: ~10 s left (the Date header has 1 s resolution), not 130 s, despite the 2-minute local skew.
+    expect(undoRemainingMs(removal)).toBeGreaterThan(8_000);
+    expect(undoRemainingMs(removal)).toBeLessThanOrEqual(11_000);
+    await repo.undoRemove(P, removal);
+    expect(api.calls.find((call) => call.path.endsWith("/undo-delete"))).toMatchObject({ method: "POST", path: `/projects/${P}/content/PROJECT/${P}/files/f1/undo-delete`, ifMatch: '"5"' });
+  });
+
+  it("an expired Undo (409) is reported as a conflict, never as success", async () => {
+    const api = fakeApi(() => err(409, "UNDO_UNAVAILABLE"));
+    const repo = createApiProjectFileRepository(api.client);
+    await expect(repo.undoRemove(P, { fileId: "f1", name: "a", undoUntil: new Date().toISOString(), clockOffsetMs: 0, revision: 5 })).rejects.toMatchObject({ code: "conflict" });
+  });
+
+  it("a delete the server accepts without a deadline offers no Undo", async () => {
+    const api = fakeApi((call, parts) => (call.method === "DELETE" ? json(file("f1", { status: "DELETED", revision: 5, undoUntil: null })) : parts[6] === "f1" ? json(file("f1")) : err(404)));
+    const removal = await createApiProjectFileRepository(api.client).remove(P, "f1");
+    expect(undoRemainingMs(removal)).toBeLessThanOrEqual(0);
+  });
+
+  it("after a reload only files inside the served Undo window are offered again (library roots only)", async () => {
+    const soon = new Date(Date.now() + 6_000).toISOString();
+    const past = new Date(Date.now() - 6_000).toISOString();
+    const api = fakeApi((call, parts) => {
+      if (parts[2] === "file-folders") return json({ items: [], nextCursor: null });
+      if (parts[2] === "file-library") return json({ items: [entry("f1")], nextCursor: null });
+      if (parts[2] === "members") return json(roster);
+      if (parts[4] === "metadata") return parts[3] === "f1" ? json(entry("f1")) : err(404);
+      if (call.method === "GET" && parts[5] === "files" && parts.length === 6)
+        return json({ items: [file("f1", { status: "DELETED", revision: 7, undoUntil: soon }), file("old", { status: "DELETED", undoUntil: past }), file("vers", { status: "DELETED", undoUntil: soon })], nextCursor: null });
+      return err(404);
+    });
+    const library = await createApiProjectFileRepository(api.client).list(P);
+    expect(library.files).toEqual([]);
+    expect(library.removed?.map((item) => [item.fileId, item.revision])).toEqual([["f1", 7]]);
+  });
+
+  it("folders: create (Idempotency-Key), rename and remove with the folder revision, move a file with the library revision", async () => {
+    const folder = { id: "d1", parentId: null, title: "Specs", revision: 3, createdAt: "x", updatedAt: "x", archivedAt: null };
+    const api = fakeApi((call, parts) => {
+      if (call.method === "POST" && parts[2] === "file-folders") return json({ ...folder, id: call.body.id, title: call.body.title }, 201);
+      if (call.method === "GET" && parts[2] === "file-folders") return json({ items: [folder], nextCursor: null });
+      if (call.method === "PATCH" && parts[2] === "file-folders") return json({ ...folder, title: call.body.title, revision: 4 });
+      if (call.method === "DELETE" && parts[2] === "file-folders") return json({ ...folder, archivedAt: "2026-11-10T08:00:00.000Z" });
+      if (parts[4] === "metadata") return json(entry("f1", { revision: 9 }));
+      if (call.method === "PATCH" && parts[4] === "folder") return json({ id: "f1", folderId: call.body.folderId, revision: 10 });
+      return err(404);
+    });
+    const repo = createApiProjectFileRepository(api.client);
+    const created = await repo.createFolder(P, "  Briefs ");
+    const create = api.calls.find((call) => call.method === "POST")!;
+    expect([created.name, create.body.title, create.body.parentId, Boolean(create.key)]).toEqual(["Briefs", "Briefs", null, true]);
+    await repo.renameFolder(P, "d1", "Specs v2");
+    await repo.removeFolder(P, "d1");
+    await repo.moveFile(P, "f1", "d1");
+    expect(api.calls.filter((call) => ["PATCH", "DELETE"].includes(call.method)).map((call) => [call.method, call.path, call.ifMatch, call.body])).toEqual([
+      ["PATCH", `/projects/${P}/file-folders/d1`, '"3"', { title: "Specs v2" }],
+      ["DELETE", `/projects/${P}/file-folders/d1`, '"3"', {}],
+      ["PATCH", `/projects/${P}/files/f1/folder`, '"9"', { folderId: "d1" }],
+    ]);
+    await expect(repo.createFolder(P, "   ")).rejects.toMatchObject({ code: "invalid" });
   });
 });

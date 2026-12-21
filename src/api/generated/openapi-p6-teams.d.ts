@@ -2447,6 +2447,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teams/{id}/files/{fileId}/undo-remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["teamFilespostteamsidfilesfileIdundoremove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -23828,6 +23844,7 @@ export interface operations {
                             } | null;
                             versionCount: number;
                             removed: boolean;
+                            undoUntil: string | null;
                             revision: number;
                             /** Format: date-time */
                             createdAt: string;
@@ -24034,6 +24051,7 @@ export interface operations {
                         } | null;
                         versionCount: number;
                         removed: boolean;
+                        undoUntil: string | null;
                         revision: number;
                         /** Format: date-time */
                         createdAt: string;
@@ -24217,6 +24235,7 @@ export interface operations {
                         } | null;
                         versionCount: number;
                         removed: boolean;
+                        undoUntil: string | null;
                         revision: number;
                         /** Format: date-time */
                         createdAt: string;
@@ -24410,6 +24429,7 @@ export interface operations {
                         } | null;
                         versionCount: number;
                         removed: boolean;
+                        undoUntil: string | null;
                         revision: number;
                         /** Format: date-time */
                         createdAt: string;
@@ -24600,6 +24620,7 @@ export interface operations {
                         } | null;
                         versionCount: number;
                         removed: boolean;
+                        undoUntil: string | null;
                         revision: number;
                         /** Format: date-time */
                         createdAt: string;
@@ -31824,6 +31845,197 @@ export interface operations {
                             detailsBasis: "RECORDED_METADATA_ONLY";
                         }[];
                         nextCursor: string | null;
+                    };
+                };
+            };
+            /** @description Safe error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    teamFilespostteamsidfilesfileIdundoremove: {
+        parameters: {
+            query?: never;
+            header: {
+                Origin: string;
+                "If-Match": string;
+            };
+            path: {
+                id: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Current authorized Team file library result */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        folderId: string | null;
+                        title: string;
+                        owner: {
+                            /** Format: uuid */
+                            accessId: string;
+                            generation: number;
+                        };
+                        current: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            fileId: string;
+                            number: number;
+                            filename: string;
+                            /** @enum {string} */
+                            mimeType: "text/plain" | "application/pdf" | "image/png" | "image/jpeg";
+                            expectedSize: number;
+                            size: number | null;
+                            sha256: string | null;
+                            /** @enum {string} */
+                            status: "INITIATED" | "READY" | "REJECTED" | "DELETED";
+                            uploader: {
+                                /** Format: uuid */
+                                accessId: string;
+                                generation: number;
+                            };
+                            revision: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                        } | null;
+                        latest: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            fileId: string;
+                            number: number;
+                            filename: string;
+                            /** @enum {string} */
+                            mimeType: "text/plain" | "application/pdf" | "image/png" | "image/jpeg";
+                            expectedSize: number;
+                            size: number | null;
+                            sha256: string | null;
+                            /** @enum {string} */
+                            status: "INITIATED" | "READY" | "REJECTED" | "DELETED";
+                            uploader: {
+                                /** Format: uuid */
+                                accessId: string;
+                                generation: number;
+                            };
+                            revision: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                        } | null;
+                        versionCount: number;
+                        removed: boolean;
+                        undoUntil: string | null;
+                        revision: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        can: {
+                            upload: boolean;
+                            edit: boolean;
+                            remove: boolean;
+                        };
                     };
                 };
             };

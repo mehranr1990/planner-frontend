@@ -12,6 +12,7 @@ import type {
   GroupEventKind,
   GroupMember,
   GroupPreview,
+  GroupInvite,
   GroupSettings,
   GroupSummary,
   JoinRequest,
@@ -327,6 +328,14 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
     return data;
   };
 
+  // The caller's own join requests, persistent on the server (GET /social-group-join-requests); pending ones refresh the session cache.
+  const loadOwnJoins = async () => {
+    const rows = await call(() => all((after) => api.request("get", "/api/v1/social-group-join-requests", { query: pageQuery(after) }).then((r) => r.data)));
+    for (const row of rows) if (row.state === "PENDING") myJoin.set(row.groupId, { ...row, requesterUserId: "" } as ApiJoinRequest);
+    for (const [groupId, request] of [...myJoin]) if (request.state === "PENDING" && !rows.some((row) => row.groupId === groupId && row.state === "PENDING")) myJoin.delete(groupId);
+    return rows.filter((row) => row.state === "PENDING");
+  };
+
   const sendInvitations = async (groupId: string, personIds: string[]) => {
     const links = [];
     for (const personId of personIds) {
@@ -479,12 +488,13 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
         return {
           groups: rows.sort((a, b) => a.name.localeCompare(b.name)),
           incomingRequests: (await repo.connections.requests()).filter((r) => r.direction === "incoming").length,
-          joinRequestsPending: [...myJoin.entries()].filter(([, r]) => r.state === "PENDING").map(([groupId]) => ({ groupId, groupName: previews.get(groupId)?.name ?? "" })),
+          joinRequestsPending: (await loadOwnJoins()).map((row) => ({ groupId: row.groupId, groupName: row.groupName ?? previews.get(row.groupId)?.name ?? "" })),
         };
       },
       async access(groupId): Promise<GroupAccess> {
         const a = await loadAccess(groupId);
         if (a) return { kind: "member", group: await detail(await loadGroup(groupId), a) };
+        await loadOwnJoins().catch(() => []);
         const mine = myJoin.get(groupId);
         const preview = previews.get(groupId);
         if (mine?.state === "PENDING" && preview) return { kind: "join-requested", preview: { ...preview, requested: true } };
@@ -506,8 +516,14 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
         if (preview) previews.set(groupId, { ...preview, requested: true });
       },
       async cancelJoin(groupId) {
-        const mine = myJoin.get(groupId);
-        if (!mine) fail("the applicant's own pending request id is known only for requests sent in this session (no own-request list)");
+        // The caller's own requests are persistent (GET /social-group-join-requests): a request sent in an earlier session can be cancelled too.
+        let mine = myJoin.get(groupId);
+        if (!mine || mine.state !== "PENDING") {
+          const own = await call(() => all((after) => api.request("get", "/api/v1/social-group-join-requests", { query: pageQuery(after) }).then((r) => r.data)));
+          const found = own.find((row) => row.groupId === groupId && row.state === "PENDING");
+          if (!found) throw new SocialError("not-found");
+          mine = { ...found, requesterUserId: "" } as ApiJoinRequest;
+        }
         const { data } = await call(() =>
           api.request("post", "/api/v1/social-groups/{id}/join-requests/{requestId}/{action}", { path: { id: groupId, requestId: mine!.id, action: "cancel" }, header: { "If-Match": tag(mine!.revision) } }),
         );
@@ -558,7 +574,13 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
           .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
           .map((r): GroupEvent => ({ id: r.id, kind: HISTORY_KIND[r.action]!, actor: { id: r.actorId, name: r.actorDisplayName ?? "", initials: initials(r.actorDisplayName ?? "") }, subject: "", at: r.occurredAt }));
       },
-      invites: refuse(SOCIAL_GAPS.invites),
+      // Persistent list of the group's outstanding invitations (GET /social-groups/{id}/invitations, same authority as inviting).
+      async invites(groupId) {
+        const rows = await call(() => all((after) => api.request("get", "/api/v1/social-groups/{id}/invitations", { path: { id: groupId }, query: pageQuery(after) }).then((r) => r.data)));
+        return rows
+          .filter((row) => row.state === "PENDING" && Date.parse(row.expiresAt) > Date.now())
+          .map((row): GroupInvite => ({ id: row.id, label: "", invitedBy: null, at: row.expiresAt, role: row.memberRole === "ADMIN" ? "admin" : "member", expiresAt: row.expiresAt }));
+      },
       async invite(groupId, personIds) {
         await sendInvitations(groupId, personIds);
       },

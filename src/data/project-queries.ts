@@ -20,6 +20,7 @@ import { useRepositories } from "./provider";
 import { RepositoryError } from "./repositories";
 import { afterHydration } from "./queries";
 import type {
+  FileRemoval,
   DependencyType,
   RiskCloseReason,
   ImportTarget,
@@ -401,6 +402,7 @@ export function useTaskDetailActions(projectId: string, taskId: string) {
       mutationFn: (on: boolean) => taskDetails.setShowInCalendar(projectId, taskId, on),
       onSettled: refresh,
     }),
+    downloadFile: (fileId: string) => taskDetails.downloadFile(projectId, taskId, fileId),
     addComment: useMutation({ mutationFn: (body: string) => comments.add(projectId, taskId, body), onSettled: refresh }),
     addDependency: useMutation({
       mutationFn: (input: { predecessorId: string; type: DependencyType; lagDays: number }) =>
@@ -753,6 +755,16 @@ export function useFileActions(projectId: string) {
       onSettled: refresh,
     }),
     download: (fileId: string) => files.download(projectId, fileId),
+    remove: useMutation({ mutationFn: (fileId: string) => files.remove(projectId, fileId), onSettled: refresh }),
+    undoRemove: useMutation({ mutationFn: (removal: FileRemoval) => files.undoRemove(projectId, removal), onSettled: refresh }),
+    createFolder: useMutation({ mutationFn: (name: string) => files.createFolder(projectId, name), onSettled: refresh }),
+    renameFolder: useMutation({ mutationFn: ({ folderId, name }: { folderId: string; name: string }) => files.renameFolder(projectId, folderId, name), onSettled: refresh }),
+    removeFolder: useMutation({ mutationFn: (folderId: string) => files.removeFolder(projectId, folderId), onSettled: refresh }),
+    moveFile: useMutation({ mutationFn: ({ fileId, folderId }: { fileId: string; folderId: string | null }) => files.moveFile(projectId, fileId, folderId), onSettled: refresh }),
+    renameFile: useMutation({
+      mutationFn: ({ fileId, name }: { fileId: string; name: string }) => (files.renameFile ? files.renameFile(projectId, fileId, name) : Promise.reject(new RepositoryError("unsupported", "Rename"))),
+      onSettled: refresh,
+    }),
   };
 }
 

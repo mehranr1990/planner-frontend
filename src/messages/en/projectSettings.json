@@ -200,7 +200,14 @@
     "typeName": "Type the project name",
     "nameMismatch": "The name doesn’t match",
     "deleted": "Project deleted",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "leaveGuest": "Leave collaboration",
+    "leaveGuestHint": "Ends your guest access to this project. Ask the project team for a new invitation to return.",
+    "leaveGuestTitle": "Leave {name}?",
+    "leaveGuestBody": "You will lose access to everything shared with you in this project.",
+    "leaveGuestAction": "Leave",
+    "leftGuest": "You left the project",
+    "leaveGuestFailed": "You could not leave. Try again."
   },
   "accessUnavailable": "Access settings are not available yet: the server keeps per-role permission defaults, not these options.",
   "rolePolicy": {

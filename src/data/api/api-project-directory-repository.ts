@@ -124,7 +124,8 @@ export function capabilitiesOf(me: ApiAccessMe): ProjectCapabilities {
     manageJuniorMembers: has("membership.manager"),
     // Member weekday overrides: PUT capacity-templates needs work.manage.
     editCapacity: manage,
-    manageGrants: false,
+    // Guest offers and grants: managers and up (the server still checks the issuer's own rights on the exact resource).
+    manageGrants: full && manage,
     seeAllWorkload: full && manage,
     exportAnalytics: has("export.visible"),
     editGeneral: has("settings.manage"),

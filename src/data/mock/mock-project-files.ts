@@ -1,6 +1,6 @@
 import { projectPeople } from "@/fixtures/projects";
 import { sampleFileConfig, sampleFileFolders, sampleFiles } from "@/fixtures/project-files";
-import type { FileFolder, ProjectFile, ProjectPerson, ProjectRole } from "../project-domain";
+import type { FileFolder, FileRemoval, ProjectFile, ProjectPerson, ProjectRole } from "../project-domain";
 import type { FileRepository, ProjectAccessOptions } from "../project-repositories";
 import { RepositoryError } from "../repositories";
 import { isMine, type ProjectWorkStore } from "./mock-project-work";
@@ -48,6 +48,7 @@ export function createMockFiles({
   /** Fixture that drops once ("connection lost") so Retry is reachable. */
   const failOnce = new Set(dropOnce);
   let seq = 0;
+  const removed = new Map<string, { projectId: string; file: ProjectFile }>();
   let timer: ReturnType<typeof setInterval> | null = null;
 
   const locate = (fileId: string) => {
@@ -217,6 +218,45 @@ export function createMockFiles({
       const { file } = locate(fileId);
       if (file.state !== "ready") throw new RepositoryError("invalid", "Not ready for download");
       return new Blob([`Mock contents of ${file.name}`], { type: "application/octet-stream" });
+    },
+    async remove(_projectId, fileId) {
+      const { list, index, file } = locate(fileId);
+      list.splice(index, 1);
+      const removal: FileRemoval = { fileId, name: file.name, undoUntil: new Date(Date.now() + 10_000).toISOString(), clockOffsetMs: 0, revision: 1 };
+      removed.set(fileId, { projectId: _projectId, file });
+      return respond(removal);
+    },
+    async undoRemove(_projectId, removal) {
+      const entry = removed.get(removal.fileId);
+      if (!entry || Date.parse(removal.undoUntil) <= Date.now()) throw new RepositoryError("conflict", "Undo window ended");
+      removed.delete(removal.fileId);
+      (files.get(entry.projectId) ?? []).unshift(entry.file);
+      return respond(undefined);
+    },
+    async createFolder(projectId, name) {
+      const folder = { id: `folder-new-${++seq}`, name: name.trim() };
+      const list = folders.get(projectId) ?? [];
+      folders.set(projectId, [...list, folder]);
+      return respond(folder);
+    },
+    async renameFolder(projectId, folderId, name) {
+      const folder = (folders.get(projectId) ?? []).find((candidate) => candidate.id === folderId);
+      if (!folder) throw new RepositoryError("not-found", "No folder");
+      folder.name = name.trim();
+      return respond(undefined);
+    },
+    async removeFolder(projectId, folderId) {
+      if ((files.get(projectId) ?? []).some((candidate) => candidate.folderId === folderId)) throw new RepositoryError("conflict", "Folder is not empty");
+      folders.set(projectId, (folders.get(projectId) ?? []).filter((candidate) => candidate.id !== folderId));
+      return respond(undefined);
+    },
+    async moveFile(_projectId, fileId, folderId) {
+      locate(fileId).file.folderId = folderId;
+      return respond(undefined);
+    },
+    async renameFile(_projectId, fileId, name) {
+      locate(fileId).file.name = name.trim();
+      return respond(undefined);
     },
   };
 

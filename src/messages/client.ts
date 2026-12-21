@@ -29,6 +29,11 @@ import enProjectBoard from "./en/projectBoard.json";
 import enRisks from "./en/risks.json";
 import enRisk from "./en/risk.json";
 import enFiles from "./en/files.json";
+import enRecovery from "./en/recovery.json";
+import enProjectGoals from "./en/projectGoals.json";
+import enTeamFigures from "./en/teamFigures.json";
+import enProjectFigures from "./en/projectFigures.json";
+import enNotificationCenter from "./en/notificationCenter.json";
 import enMembers from "./en/members.json";
 import enWorkload from "./en/workload.json";
 import enAnalytics from "./en/analytics.json";
@@ -95,6 +100,11 @@ import faProjectBoard from "./fa/projectBoard.json";
 import faRisks from "./fa/risks.json";
 import faRisk from "./fa/risk.json";
 import faFiles from "./fa/files.json";
+import faRecovery from "./fa/recovery.json";
+import faProjectGoals from "./fa/projectGoals.json";
+import faTeamFigures from "./fa/teamFigures.json";
+import faProjectFigures from "./fa/projectFigures.json";
+import faNotificationCenter from "./fa/notificationCenter.json";
 import faMembers from "./fa/members.json";
 import faWorkload from "./fa/workload.json";
 import faAnalytics from "./fa/analytics.json";
@@ -180,6 +190,11 @@ const en = {
   Risks: enRisks,
   Risk: enRisk,
   Files: enFiles,
+  Recovery: enRecovery,
+  ProjectGoals: enProjectGoals,
+  TeamFigures: enTeamFigures,
+  ProjectFigures: enProjectFigures,
+  NotificationCenter: enNotificationCenter,
   Members: enMembers,
   Workload: enWorkload,
   Analytics: enAnalytics,
@@ -251,6 +266,11 @@ const fa: ClientMessages = {
   Risks: faRisks,
   Risk: faRisk,
   Files: faFiles,
+  Recovery: faRecovery,
+  ProjectGoals: faProjectGoals,
+  TeamFigures: faTeamFigures,
+  ProjectFigures: faProjectFigures,
+  NotificationCenter: faNotificationCenter,
   Members: faMembers,
   Workload: faWorkload,
   Analytics: faAnalytics,

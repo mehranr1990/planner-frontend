@@ -1,8 +1,7 @@
 import type { ApiClient } from "@/api/client";
-import type { ProjectMember, ProjectRole, WorkloadEntry, WorkloadGrid } from "../project-domain";
+import type { AnalyticsSummary, ProjectMember, ProjectRole, WorkloadEntry, WorkloadGrid } from "../project-domain";
 import type { ReportRepository, WorkloadRepository } from "../project-repositories";
 import { RepositoryError } from "../repositories";
-import { computeAnalytics } from "../mock/mock-project-reports";
 import { computeWorkloadGrid, workloadPeriods } from "../mock/mock-project-workload";
 import { mapErrors } from "./api-shared";
 import { accessMe, projectsClient, toProjectPerson, type ApiAccessMe, type ProjectsClient } from "./api-project-shared";
@@ -20,10 +19,10 @@ import { loadProjectTasks } from "./api-project-tasks-repository";
  * - `GET …/workload` is not used: it only sums explicit per-day work
  *   allocations (no editor exists) and its per-day task counts cannot be
  *   rolled up into weeks without double counting.
- * - Analytics: cycle time = the task's recorded `firstStartedAt` → completion
- *   (tasks without start evidence are not sampled). Scope per week = visible
- *   tasks created by the week end (`createdAt`); deleted tasks are not in the
- *   visible list, so earlier weeks never count them.
+ * - Analytics (Decision 5): every figure is the server's (reports/current and analytics for the window).
+ *   Nothing is derived in the browser. The server serves no scope-over-time series, so the burn-up is
+ *   absent (`scope` empty); counts by status are the server's four categories; blocked-overdue is not
+ *   served (null). A view the caller may not read makes the whole screen "not available".
  * - Visibility follows `access/me`: Viewers / guests are refused the grid,
  *   Members get their own row only (no Unassigned row), Manager+ everything.
  */
@@ -79,27 +78,41 @@ export function createApiProjectWorkInsights(
         }),
     },
     reports: {
-      summary: (projectId, { range, weekStartsOn }) =>
-        mapErrors(async () => {
-          const [me, loaded, metadata] = await Promise.all([
-            accessMe(api, projectId),
-            loadProjectTasks(api, projectId),
-            api.request("get", "/api/v1/projects/{id}/metadata", { path: { id: projectId } }).then((response) => response.data),
+      summary: (projectId, { range }) =>
+        mapErrors(async (): Promise<AnalyticsSummary> => {
+          const toAt = options.now?.() ?? new Date().toISOString();
+          // The server's report window is at most 93 days; 12 weeks is the widest range offered.
+          const days = range === "4w" ? 28 : 84;
+          const query = { fromAt: new Date(Date.parse(toAt) - days * 86_400_000).toISOString(), toAt };
+          const [report, analytics, roster] = await Promise.all([
+            api.request("get", "/api/v1/projects/{projectId}/reports/current", { path: { projectId }, query }).then((response) => response.data),
+            api.request("get", "/api/v1/projects/{projectId}/analytics", { path: { projectId }, query }).then((response) => response.data),
+            members(api, projectId),
           ]);
-          const today = options.today();
-          const firstDone = loaded.tasks.reduce<string | null>((min, task) => (task.completedAt && (!min || task.completedAt < min) ? task.completedAt : min), null);
-          return computeAnalytics({
-            tasks: loaded.tasks,
-            workflow: loaded.catalogue.workflow,
-            role: roleOfMe(me),
-            range,
-            weekStartsOn,
-            // "All time" starts at the project start day; unknown → the first completion, else this week.
-            projectStart: metadata.startDate ?? firstDone?.slice(0, 10) ?? today,
-            today,
-            now: options.now?.() ?? new Date().toISOString(),
-            selfId: me.accessId,
-          });
+          const people = new Map(roster.map((member) => [member.person.id, member.person]));
+          return {
+            asOf: analytics.asOf,
+            kpis: {
+              done: report.statusCounts.DONE,
+              total: report.taskCount,
+              onTime: analytics.onTime.completedOnTime,
+              doneWithDue: analytics.onTime.completedWithDueDate,
+              cycleMedianDays: analytics.cycleTime.medianSeconds === null ? null : Math.round(analytics.cycleTime.medianSeconds / 86_400),
+              cycleSample: analytics.cycleTime.knownCompletedTasks,
+              overdue: report.overdueTaskCount,
+              overdueBlocked: null,
+            },
+            weeks: analytics.weeklyThroughput.map((week) => week.fromAt.slice(0, 10)),
+            scope: [],
+            doneCumulative: [],
+            throughput: analytics.weeklyThroughput.map((week) => week.completedTasks),
+            byStatus: (["OPEN", "IN_PROGRESS", "DONE", "CANCELED"] as const).map((statusId) => ({ statusId, count: report.statusCounts[statusId] })),
+            byAssignee: analytics.assignees.flatMap((row) => {
+              const person = people.get(row.accessId);
+              return person ? [{ person, done: row.completedTasks }] : [];
+            }),
+            enoughData: analytics.weeklyThroughput.some((week) => week.completedTasks > 0),
+          };
         }),
       // SEC-7: never assembled in the browser; the server applies export.visible and its export limits.
       exportTasks: (projectId, format) =>

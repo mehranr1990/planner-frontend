@@ -909,7 +909,12 @@
     "memberCard": "عضو",
     "statusLine": "{status} · {note}",
     "you": "شما",
-    "removeConfirm": "حذف"
+    "removeConfirm": "حذف",
+    "inviteRole": {
+      "admin": "دعوت به‌عنوان مدیر",
+      "member": "دعوت به‌عنوان عضو"
+    },
+    "inviteExpires": "منقضی می‌شود {date}"
   },
   "balances": {
     "title": "مانده‌های من",
@@ -1144,7 +1149,11 @@
       "delete": "حذف",
       "deleted": "فعالیت حذف شد — تا ۷ روز قابل بازگردانی",
       "leave": "خروج از فعالیت",
-      "recoverExpired": "مهلت بازگردانی {when} تمام شد."
+      "recoverExpired": "مهلت بازگردانی {when} تمام شد.",
+      "deleteConfirm": {
+        "title": "این فعالیت حذف شود؟",
+        "body": "فعالیت برای همه پنهان می‌شود. تا هفت روز می‌توانید آن را از صفحه‌ی فعالیت یا «حذف‌شده‌های اخیر» بازیابی کنید؛ پس از آن برای همیشه حذف می‌شود."
+      }
     },
     "poll": {
       "new": "نظرسنجی تازه",
@@ -1303,7 +1312,12 @@
       "endDay": "پایان",
       "reviewRequired": "برگزارکنندگان پیشرفت را تأیید کنند",
       "create": "ساخت",
-      "screenTitle": "هدف‌ها"
+      "screenTitle": "هدف‌ها",
+      "edit": "ویرایش",
+      "edited": "هدف به‌روز شد",
+      "editTitle": "عنوان",
+      "editTarget": "هدف ({unit})",
+      "saveEdit": "ذخیره"
     },
     "pending": {
       "title": "دعوت‌های گروه",

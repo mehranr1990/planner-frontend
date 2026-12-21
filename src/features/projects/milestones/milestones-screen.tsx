@@ -33,6 +33,7 @@ import { SchedulePreviewDialog } from "../schedule/schedule-preview-dialog";
 import { useMediaQuery } from "../use-media";
 import { MilestoneDetail } from "./milestone-detail";
 import { PhaseList } from "./phase-list";
+import { ProjectGoalsPanel } from "./project-goals-panel";
 
 /*
  * PJ-08 · Phases & milestones (/projects/[id]/milestones). Left: PhaseList
@@ -179,6 +180,7 @@ export function MilestonesScreen() {
     <>
       {header}
       {demo === "pending" || demo === "quota" ? <AccessState kind={demo} titleAs="h2" /> : null}
+      <ProjectGoalsPanel />
       <div className="grid gap-4 sm:grid-cols-[240px_minmax(0,1fr)] min-[1180px]:grid-cols-[260px_minmax(0,1fr)_minmax(320px,380px)]">
         <PhaseList
           rows={phases.data}

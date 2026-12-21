@@ -1,16 +1,16 @@
 "use client";
 
-import { Download, FileText, Folder, Plus, RotateCcw, Upload, X } from "lucide-react";
+import { Download, Ellipsis, FileText, Folder, FolderInput, Pencil, Plus, RotateCcw, Trash2, Upload, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { createContext, useContext, useId, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { AccessLoading, AccessState } from "@/components/feedback/access-state";
 import { EmptyState, NoResultsState } from "@/components/feedback/state-views";
-import { ComingSoonBadge } from "@/components/navigation/coming-soon-badge";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, IconButton } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Icon } from "@/components/ui/icon";
 import { PillGroup } from "@/components/ui/pills";
 import { SearchField } from "@/components/ui/search-field";
@@ -20,12 +20,13 @@ import { toast } from "@/components/ui/toast";
 import { RepositoryError } from "@/data/repositories";
 import { SignatureCard, SignatureCardAction } from "@/design-system/surfaces/signature-card";
 import { Progress } from "@/design-system/feedback/progress";
-import type { FileLibrary, ProjectFile } from "@/data/project-domain";
+import { undoRemainingMs, type FileLibrary, type FileRemoval, type ProjectFile } from "@/data/project-domain";
 import { useFileActions, useFileLibrary, useProjectTasks } from "@/data/project-queries";
 import { projectHref } from "@/features/navigation/contexts";
 import { cn } from "@/lib/cn";
 import { demoAccessOptions } from "../demo-state";
 import { useProjectFormat } from "../format";
+import { NameDialog } from "./name-dialog";
 import { useProject } from "../project-gate";
 import { ProjectPageHeader } from "../project-page-header";
 import { useMediaQuery } from "../use-media";
@@ -47,14 +48,21 @@ import { useMediaQuery } from "../use-media";
  * project binding is `FilesScreen` below.
  */
 
+type AllFileActions = ReturnType<typeof useFileActions>;
+type ExtendedKeys = "remove" | "undoRemove" | "createFolder" | "renameFolder" | "removeFolder" | "moveFile" | "renameFile";
+export type FileActions = Omit<AllFileActions, ExtendedKeys> & Partial<Pick<AllFileActions, ExtendedKeys>>;
+
 export interface FilesScope {
   scope: "project" | "team" | "social";
   /** The page header with these actions (upload, list/grid). */
   header: (actions: ReactNode) => ReactNode;
   library: { data: FileLibrary | undefined };
-  actions: ReturnType<typeof useFileActions>;
+  /** Social activity files only upload / download / version; folders, move and delete are Project and Team (FND-5). */
+  actions: FileActions;
   canUpload: boolean;
   canManage: boolean;
+  /** Team files can be renamed (the server names a project file by its version). */
+  canRenameFile?: boolean;
   guest: boolean;
   /** Demo state (?state=): "empty" / "pending" / "quota" are handled here. */
   demo: string | null;
@@ -146,7 +154,53 @@ function FilesBody() {
   const [search, setSearch] = useState("");
   const [pendingVersion, setPendingVersion] = useState<{ file: File; existing: ProjectFile } | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [dialog, setDialog] = useState<
+    { kind: "newFolder" } | { kind: "renameFolder"; id: string; name: string } | { kind: "renameFile"; file: ProjectFile } | null
+  >(null);
+  const offered = useRef(new Set<string>());
   const canUpload = scope.canUpload && demo !== "empty";
+
+  // FND-5: the Undo toast lasts exactly as long as the SERVER's deadline says (server clock, not a local guess).
+  const undoNow = (removal: FileRemoval) => {
+    if (undoRemainingMs(removal) <= 0) {
+      toast({ title: t("undoEnded"), tone: "warning" });
+      return;
+    }
+    actions.undoRemove?.mutate(removal, {
+      onSuccess: () => toast({ title: t("undone", { name: removal.name }), tone: "success" }),
+      onError: () => toast({ title: t("undoEnded"), tone: "warning" }),
+    });
+  };
+  const offerUndo = (removal: FileRemoval) => {
+    const remaining = undoRemainingMs(removal);
+    if (remaining <= 0) {
+      toast({ title: t("deleted", { name: removal.name }) });
+      return;
+    }
+    offered.current.add(removal.fileId);
+    toast({
+      id: `file-undo-${removal.fileId}`,
+      title: t("removed", { name: removal.name }),
+      duration: remaining,
+      action: { label: t("undo"), altText: t("undoAlt", { name: removal.name }), onClick: () => undoNow(removal) },
+    });
+  };
+  const removeFile = (file: ProjectFile) =>
+    actions.remove?.mutate(file.id, {
+      onSuccess: (removal) => {
+        setParam("file", null);
+        setSheetOpen(false);
+        offerUndo({ ...removal, name: removal.name || file.name });
+      },
+      onError: (cause) =>
+        toast({ title: t(cause instanceof RepositoryError && cause.code === "conflict" ? "deleteConflict" : "deleteFailed", { name: file.name }), tone: "danger" }),
+    });
+  // After a reload a file deleted moments ago can still be undone, but only inside the served window.
+  const removedKey = (library.data?.removed ?? []).map((item) => `${item.fileId}:${item.undoUntil}`).join("|");
+  useEffect(() => {
+    for (const removal of library.data?.removed ?? []) if (!offered.current.has(removal.fileId) && undoRemainingMs(removal) > 0) offerUndo(removal);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [removedKey]);
   // A refused or rejected upload never fails silently (live: no folders / versions, type / size checks).
   const onUploadError = (cause: unknown) =>
     toast({ title: t(cause instanceof RepositoryError && cause.code === "unsupported" ? "uploadUnavailable" : "uploadFailed") });
@@ -267,7 +321,19 @@ function FilesBody() {
     <FilePreview
       file={selected}
       folderName={folderName(selected.folderId)}
+      folders={data.folders}
       onUploadVersion={() => inputRef.current?.click()}
+      onDelete={() => removeFile(selected)}
+      onMove={(folderId) =>
+        actions.moveFile?.mutate(
+          { fileId: selected.id, folderId },
+          {
+            onSuccess: () => toast({ title: t("moved", { name: selected.name }) }),
+            onError: () => toast({ title: t("moveFailed"), tone: "danger" }),
+          },
+        )
+      }
+      onRename={() => setDialog({ kind: "renameFile", file: selected })}
     />
   ) : null;
 
@@ -301,17 +367,21 @@ function FilesBody() {
             </li>
           );
         })}
-        {!phone && scope.canManage ? (
-          <li>
-            {/* Folder creation has no spec yet (one level, D14): coming soon. */}
+        {scope.canManage && actions.createFolder ? (
+          // On a phone the pill row scrolls sideways, so the action sits first where it is always reachable.
+          <li className={cn("shrink-0", phone && "order-first")}>
             <button
               type="button"
-              aria-disabled
-              className="flex min-h-11 w-full items-center gap-2.5 rounded-[18px] px-3 text-start text-sm font-semibold text-fg-secondary opacity-70"
+              onClick={() => setDialog({ kind: "newFolder" })}
+              className={cn(
+                phone
+                  ? "inline-flex min-h-9 items-center gap-1.5 rounded-pill px-3.5 text-xs font-semibold text-fg-secondary inset-ring inset-ring-outline"
+                  : "flex min-h-11 w-full items-center gap-2.5 rounded-[18px] px-3 text-start text-sm font-semibold text-fg-secondary hover:text-fg",
+                "focus-visible:focus-ring",
+              )}
             >
               <Icon icon={Plus} size={16} />
               {t("newFolder")}
-              <ComingSoonBadge />
             </button>
           </li>
         ) : null}
@@ -349,6 +419,38 @@ function FilesBody() {
               className="w-full sm:w-56"
             />
           </div>
+          {folder && scope.canManage && actions.removeFolder ? (
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("folderActions", { name: folder.name })}>
+              <Button size="sm" variant="secondary" className="gap-2" onClick={() => setDialog({ kind: "renameFolder", id: folder.id, name: folder.name })}>
+                <Icon icon={Pencil} size={14} />
+                {t("renameFolder")}
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                className="gap-2"
+                disabled={folder.count > 0 || actions.removeFolder?.isPending}
+                aria-describedby={folder.count > 0 ? "folder-remove-reason" : undefined}
+                onClick={() =>
+                  actions.removeFolder?.mutate(folder.id, {
+                    onSuccess: () => {
+                      setParam("folder", null);
+                      toast({ title: t("folderRemoved", { name: folder.name }) });
+                    },
+                    onError: () => toast({ title: t("folderRemoveFailed"), tone: "danger" }),
+                  })
+                }
+              >
+                <Icon icon={Trash2} size={14} />
+                {t("removeFolder")}
+              </Button>
+              {folder.count > 0 ? (
+                <p id="folder-remove-reason" className="text-xs font-medium text-fg-secondary">
+                  {t("folderNotEmpty")}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
           {shown.length === 0 ? (
             <NoResultsState variant="dashed" title={t("noMatch")} titleAs="h3" />
           ) : (
@@ -377,6 +479,47 @@ function FilesBody() {
             {preview}
           </SheetContent>
         </Sheet>
+      ) : null}
+      {dialog?.kind === "newFolder" ? (
+        <NameDialog
+          title={t("newFolderTitle")}
+          label={t("folderName")}
+          confirmLabel={t("create")}
+          cancelLabel={t("cancelDialog")}
+          maxLength={200}
+          failedMessage={t("folderSaveFailed")}
+          scope={scope.scope}
+          onClose={() => setDialog(null)}
+          onSubmit={(name) => actions.createFolder!.mutateAsync(name).then((created) => setParam("folder", created.id))}
+        />
+      ) : null}
+      {dialog?.kind === "renameFolder" ? (
+        <NameDialog
+          title={t("renameFolder")}
+          label={t("folderName")}
+          initial={dialog.name}
+          confirmLabel={t("save")}
+          cancelLabel={t("cancelDialog")}
+          maxLength={200}
+          failedMessage={t("folderSaveFailed")}
+          scope={scope.scope}
+          onClose={() => setDialog(null)}
+          onSubmit={(name) => actions.renameFolder!.mutateAsync({ folderId: dialog.id, name })}
+        />
+      ) : null}
+      {dialog?.kind === "renameFile" ? (
+        <NameDialog
+          title={t("renameFile")}
+          label={t("fileName")}
+          initial={dialog.file.name}
+          confirmLabel={t("save")}
+          cancelLabel={t("cancelDialog")}
+          maxLength={300}
+          failedMessage={t("fileSaveFailed")}
+          scope={scope.scope}
+          onClose={() => setDialog(null)}
+          onSubmit={(name) => actions.renameFile!.mutateAsync({ fileId: dialog.file.id, name })}
+        />
       ) : null}
       {pendingVersion ? (
         <Dialog open onOpenChange={(open) => !open && setPendingVersion(null)}>
@@ -583,21 +726,32 @@ function FileRow({
 function FilePreview({
   file,
   folderName,
+  folders,
   onUploadVersion,
+  onDelete,
+  onMove,
+  onRename,
 }: {
   file: ProjectFile;
   folderName: string;
+  folders: FileLibrary["folders"];
   onUploadVersion: () => void;
+  onDelete: () => void;
+  onMove: (folderId: string | null) => void;
+  onRename: () => void;
 }) {
   const t = useTranslations("Files");
   const format = useProjectFormat();
   const size = useFileSize();
-  const { actions, tasks, canManage, canUpload, taskHref } = useFilesScope();
+  const { actions, tasks, canManage, canUpload, canRenameFile, taskHref } = useFilesScope();
   const reasonId = useId();
   const headingId = useId();
   const ready = file.state === "ready";
   const reason = ready ? null : file.state === "blocked" || file.state === "failed" ? t("preview.downloadBlocked") : t("preview.downloadOff");
   const canVersion = canManage || (canUpload && file.uploadedBy.id === "me");
+  // Delete / move follow the server's own rule (manager, or the uploader); a refusal is reported, never hidden.
+  const canChange = canVersion && Boolean(actions.remove || actions.moveFile || (canRenameFile && actions.renameFile));
+  const settled = file.state === "ready" || file.state === "blocked";
   const linked = file.taskIds
     .map((id) => tasks?.find((task) => task.id === id))
     .filter((task) => task !== undefined);
@@ -657,6 +811,42 @@ function FilePreview({
       >
         {file.media === "image" || file.media === "pdf" ? t("preview.hint") : t("preview.noPreview")}
       </div>
+      {canChange && settled ? (
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("preview.manage")}>
+          {canRenameFile && actions.renameFile ? (
+            <Button size="sm" variant="secondary" className="gap-2" onClick={onRename}>
+              <Icon icon={Pencil} size={14} />
+              {t("renameFile")}
+            </Button>
+          ) : null}
+          {actions.moveFile ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="sm" variant="secondary" className="gap-2">
+                <Icon icon={FolderInput} size={14} />
+                {t("moveTo")}
+                <Icon icon={Ellipsis} size={14} />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              {[{ id: null as string | null, name: t("unfiled") }, ...folders]
+                .filter((target) => target.id !== file.folderId)
+                .map((target) => (
+                  <DropdownMenuItem key={target.id ?? "none"} onSelect={() => onMove(target.id)}>
+                    <bdi>{target.name}</bdi>
+                  </DropdownMenuItem>
+                ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          ) : null}
+          {actions.remove ? (
+            <Button size="sm" variant="secondary" className="gap-2" disabled={actions.remove.isPending} onClick={onDelete}>
+              <Icon icon={Trash2} size={14} />
+              {t("delete")}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
       <div className="flex flex-col gap-2">
         <h3 className="text-xs font-bold tracking-[0.08em] text-fg-secondary uppercase">{t("preview.versions")}</h3>
         <ul className="flex flex-col gap-1.5">

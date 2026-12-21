@@ -10,7 +10,12 @@ import type {
   NotificationFilter,
   NotificationPreferencesPatch,
   PlannerNotification,
+  ProjectGoalStatus,
   PushDevice,
+  CenterNotification,
+  CenterQuery,
+  NotificationCenterPage,
+  RecoverableItem,
   PushSubscriptionInput,
   Reminder,
   ReminderInput,
@@ -33,6 +38,14 @@ import { blockKeys, financeKeys } from "./query-keys";
  */
 
 export const serviceKeys = {
+  /** A Project's persisted guest offers and grants. */
+  guestAccess: (projectId: string) => ["guest-access", projectId] as const,
+  /** The server's recoverable-items directory. */
+  recoverable: ["recoverable-items"] as const,
+  /** The server-aggregated notification center. */
+  center: ["notification-center"] as const,
+  /** Team workspace notices. */
+  teamNotices: ["team-notices"] as const,
   /** The invitation notification feed (all kinds); refresh it after any invitation answer. */
   invitationFeed: ["invitation-feed"] as const,
   invitationFeedKind: (kind: InvitationFeedKind) => ["invitation-feed", kind] as const,
@@ -98,6 +111,129 @@ export function useInvitationUnreadCount() {
   const { invitationFeed } = useRepositories();
   const hydrated = useIsClient();
   return useQuery({ queryKey: [...serviceKeys.invitationFeed, "unread-count"], queryFn: () => invitationFeed.unreadCount!(), enabled: hydrated && !!invitationFeed.unreadCount, refetchInterval: UNREAD_POLL_MS, retry: false });
+}
+
+// ── Central notification center (FND-2) ──────────────────────────────────
+
+/** The server-aggregated center, page by page (opaque actor-bound cursors); the first page is re-read gently. */
+export function useNotificationCenter(query: CenterQuery) {
+  const { notificationCenter } = useRepositories();
+  const hydrated = useIsClient();
+  return useInfiniteQuery({
+    queryKey: [...serviceKeys.center, query.unread ?? false, query.sourceKind ?? "ALL"],
+    queryFn: ({ pageParam }) => notificationCenter.list(query, pageParam),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last: NotificationCenterPage) => last.next,
+    refetchInterval: UNREAD_POLL_MS,
+    retry: false,
+    enabled: hydrated,
+  });
+}
+
+/** Marks one item read through its own source operation, then refreshes the center and the bell badges. */
+export function useMarkCenterRead() {
+  const { notificationCenter } = useRepositories();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (item: CenterNotification) => notificationCenter.markRead(item),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: serviceKeys.center });
+      void client.invalidateQueries({ queryKey: serviceKeys.unread });
+      void client.invalidateQueries({ queryKey: serviceKeys.invitationFeed });
+      void client.invalidateQueries({ queryKey: ["notifications"] as const });
+    },
+  });
+}
+
+/** The recipient's own notices in one Team (polled like the bell). */
+export function useTeamNotices(teamId: string | undefined) {
+  const { teamNotices } = useRepositories();
+  const hydrated = useIsClient();
+  return useQuery({ queryKey: [...serviceKeys.teamNotices, teamId], queryFn: () => teamNotices.list(teamId!), enabled: hydrated && teamId !== undefined, refetchInterval: UNREAD_POLL_MS, retry: false });
+}
+
+export function useReadTeamNotice(teamId: string) {
+  const { teamNotices } = useRepositories();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (noticeId: string) => teamNotices.read(teamId, noticeId),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: serviceKeys.teamNotices });
+      void client.invalidateQueries({ queryKey: serviceKeys.center });
+    },
+  });
+}
+
+/** Project goals (server list, one read per goal for its milestone link). */
+export function useProjectGoals(projectId: string) {
+  const { projectGoals } = useRepositories();
+  const hydrated = useIsClient();
+  return useQuery({ queryKey: ["project-goals", projectId], queryFn: () => projectGoals.list(projectId), enabled: hydrated, retry: false });
+}
+
+export function useProjectGoalActions(projectId: string) {
+  const { projectGoals } = useRepositories();
+  const client = useQueryClient();
+  const refresh = () => client.invalidateQueries({ queryKey: ["project-goals", projectId] });
+  return {
+    create: useMutation({ mutationFn: (input: { title: string; horizon: "SHORT_TERM" | "LONG_TERM"; description: string; milestoneId: string | null }) => projectGoals.create(projectId, input), onSettled: refresh }),
+    update: useMutation({ mutationFn: ({ goalId, patch }: { goalId: string; patch: { title?: string; status?: ProjectGoalStatus; progress?: number } }) => projectGoals.update(projectId, goalId, patch), onSettled: refresh }),
+    setMilestone: useMutation({ mutationFn: ({ goalId, milestoneId }: { goalId: string; milestoneId: string | null }) => projectGoals.setMilestone(projectId, goalId, milestoneId), onSettled: refresh }),
+  };
+}
+
+/** Server-authoritative Team workload / capacity / availability / forecast figures for a window. */
+export function useTeamFigures(teamId: string, range: { from: string; to: string }) {
+  const { figures } = useRepositories();
+  const hydrated = useIsClient();
+  return useQuery({ queryKey: ["team-figures", teamId, range.from, range.to], queryFn: () => figures.team(teamId, range), enabled: hydrated, retry: false });
+}
+
+export function useSetTeamCapacity(teamId: string) {
+  const { figures } = useRepositories();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { accessId: string; generation: number; date: string; availableMinutes: number | null }) => figures.setCapacity(teamId, input),
+    onSettled: () => client.invalidateQueries({ queryKey: ["team-figures", teamId] }),
+  });
+}
+
+export function useProjectFigures(projectId: string, range: { fromAt: string; toAt: string }) {
+  const { figures } = useRepositories();
+  const hydrated = useIsClient();
+  return useQuery({ queryKey: ["project-figures", projectId, range.fromAt, range.toAt], queryFn: () => figures.project(projectId, range), enabled: hydrated, retry: false });
+}
+
+// ── Seven-day recovery (FND-1) ───────────────────────────────────────────
+
+/** The Project's persisted guest offers and grants (server list: survives reload, navigation and sessions). */
+export function useGuestAccess(projectId: string) {
+  const { guestAccess } = useRepositories();
+  const hydrated = useIsClient();
+  return useQuery({ queryKey: serviceKeys.guestAccess(projectId), queryFn: () => guestAccess.list(projectId), enabled: hydrated, retry: false });
+}
+
+/** The server's custodian-scoped recoverable directory (never browser storage); refreshed gently. */
+export function useRecoverableItems() {
+  const { recovery } = useRepositories();
+  const hydrated = useIsClient();
+  return useQuery({ queryKey: serviceKeys.recoverable, queryFn: () => recovery.list(), enabled: hydrated, refetchInterval: UNREAD_POLL_MS, retry: false });
+}
+
+/** Recovers one item; on success every directory and workspace list is stale (the item is back). */
+export function useRecoverItem() {
+  const { recovery } = useRepositories();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ item, password }: { item: Pick<RecoverableItem, "kind" | "id">; password: string }) => recovery.recover(item, password),
+    onSettled: () => client.invalidateQueries(),
+  });
+}
+
+/** Best-effort read of a just-deleted workspace's recovery deadline (null when not served). */
+export function useDeletionStatusReader() {
+  const { recovery } = useRepositories();
+  return (kind: "PROJECT" | "TEAM" | "COMPANY", id: string) => recovery.status(kind, id).then((status) => status.recoveryDeadline, () => null);
 }
 
 export function useUnreadCount() {

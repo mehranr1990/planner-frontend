@@ -22,7 +22,8 @@ describe("TM-12 · Team analytics", () => {
     renderAnalytics();
     expect(await screen.findByText("Plan completion")).toBeInTheDocument();
     expect(screen.getByText("157 of 199 planned tasks done in 12 weeks")).toBeInTheDocument();
-    expect(screen.getByText("avg booked ÷ capacity, all members")).toBeInTheDocument();
+    // Capacity is reported once, by the server's availability figures; no second "booked" tile here.
+    expect(screen.queryByText("avg booked ÷ capacity, all members")).not.toBeInTheDocument();
     const chart = screen.getByRole("region", { name: "Planned vs done per week" });
     expect(within(chart).getByRole("img")).toBeInTheDocument();
     await user.click(within(chart).getByRole("button", { name: "View as table" }));

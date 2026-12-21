@@ -74,7 +74,10 @@
     "send": "Send",
     "empty": "No comments yet"
   },
-  "subtasks": { "empty": "No subtasks", "toggle": "{title}" },
+  "subtasks": {
+    "empty": "No subtasks",
+    "toggle": "{title}"
+  },
   "links": {
     "dependsOn": "Depends on",
     "files": "Files",
@@ -92,9 +95,14 @@
     "submit": "Add",
     "remove": "Remove dependency on {title}",
     "noDependencies": "No dependencies",
-    "noFiles": "No files"
+    "noFiles": "No files",
+    "download": "Download {name}",
+    "downloadAction": "Download",
+    "downloadFailed": "The file could not be downloaded. It may still be scanned or you may not have access."
   },
-  "dep": { "cycle": "This would create a loop" },
+  "dep": {
+    "cycle": "This would create a loop"
+  },
   "calendar": "Show in My Calendar",
   "activity": {
     "assigned": "{actor} assigned {person}",

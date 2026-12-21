@@ -382,6 +382,9 @@ export function createApiMeetings(api: MeetClient, { me: ME, mapped, allPages, w
           return toEmailOffer(data, offer.email);
         }),
 
+      emailOfferStatus: (id, offer) =>
+        mapped(async () => toEmailOffer((await api.request("get", "/api/v1/meetings/{id}/email-invitations/{invitationId}", { path: { id, invitationId: offer.id } })).data, offer.email)),
+
       // Claim grants nothing: the recipient then RSVPs through the usual invitation answer.
       claimEmailInvitation: (invitationId, proof) =>
         mapped(async () => {

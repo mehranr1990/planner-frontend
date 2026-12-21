@@ -82,5 +82,15 @@
   "files": {
     "all": "All team files",
     "note": "Project files stay in their projects. Open them from Projects."
+  },
+  "notices": {
+    "section": "This team",
+    "assignment": "A task was assigned to you",
+    "assignmentReminder": "Your lead reminded you about an assignment",
+    "checkinReminder": "Your lead asked you to post your check-in",
+    "timeOffDecided": "Your time-off request was decided",
+    "markRead": "Mark as read",
+    "error": "Couldn’t load this team’s notifications.",
+    "readFailed": "Couldn’t mark it as read."
   }
 }

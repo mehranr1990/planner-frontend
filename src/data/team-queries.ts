@@ -6,7 +6,7 @@ import { useRepositories } from "./provider";
 import { afterHydration } from "./queries";
 import { RepositoryError } from "./repositories";
 import { taskKeys, teamKeys } from "./query-keys";
-import type { DeclineReason } from "./project-domain";
+import type { DeclineReason, FileRemoval } from "./project-domain";
 import type { FileUploadInput } from "./project-repositories";
 import type { Weekday } from "@/lib/dates/week";
 import type {
@@ -438,6 +438,8 @@ export function useProjectAssociationActions(teamId: string) {
   return {
     request: useMutation({ mutationFn: (projectId: string) => projectAssociations.request(teamId, projectId), onSuccess: refresh }),
     unlink: useMutation({ mutationFn: (projectId: string) => projectAssociations.unlink(teamId, projectId), onSuccess: refresh }),
+    approve: useMutation({ mutationFn: (requestId: string) => projectAssociations.approve(requestId), onSuccess: refresh }),
+    decide: useMutation({ mutationFn: ({ requestId, decision }: { requestId: string; decision: "REJECT" | "CANCEL" }) => projectAssociations.decide(requestId, decision), onSuccess: refresh }),
   };
 }
 
@@ -461,6 +463,18 @@ export function useTeamGoalActions(teamId: string) {
       mutationFn: ({ goalId, values }: { goalId: string; values: Readonly<Record<string, number>> }) => teamGoals.update(goalId, values),
       onSuccess: refresh,
     }),
+    setStatus: useMutation({ mutationFn: ({ goalId, status }: { goalId: string; status: "ACTIVE" | "COMPLETED" | "ABANDONED" }) => teamGoals.setStatus!(goalId, status), onSuccess: refresh }),
+    addKeyResult: useMutation({
+      mutationFn: ({ goalId, input }: { goalId: string; input: { title: string; source: "MANUAL" | "TASKS"; start: number; target: number; unit: string } }) => teamGoals.addKeyResult!(goalId, input),
+      onSuccess: refresh,
+    }),
+    editKeyResult: useMutation({
+      mutationFn: ({ goalId, keyResultId, patch }: { goalId: string; keyResultId: string; patch: { title?: string; target?: number; archived?: boolean } }) => teamGoals.editKeyResult!(goalId, keyResultId, patch),
+      onSuccess: refresh,
+    }),
+    linkTask: useMutation({ mutationFn: ({ goalId, taskId }: { goalId: string; taskId: string }) => teamGoals.linkTask!(goalId, taskId), onSuccess: refresh }),
+    supportsManage: Boolean(teamGoals.setStatus),
+    history: (goalId: string, keyResultId: string) => teamGoals.keyResultHistory!(goalId, keyResultId),
   };
 }
 
@@ -627,6 +641,16 @@ export function useTeamFileActions(teamId: string) {
       onSettled: refresh,
     }),
     download: (fileId: string) => teamFiles.download(teamId, fileId),
+    remove: useMutation({ mutationFn: (fileId: string) => teamFiles.remove(teamId, fileId), onSettled: refresh }),
+    undoRemove: useMutation({ mutationFn: (removal: FileRemoval) => teamFiles.undoRemove(teamId, removal), onSettled: refresh }),
+    createFolder: useMutation({ mutationFn: (name: string) => teamFiles.createFolder(teamId, name), onSettled: refresh }),
+    renameFolder: useMutation({ mutationFn: ({ folderId, name }: { folderId: string; name: string }) => teamFiles.renameFolder(teamId, folderId, name), onSettled: refresh }),
+    removeFolder: useMutation({ mutationFn: (folderId: string) => teamFiles.removeFolder(teamId, folderId), onSettled: refresh }),
+    moveFile: useMutation({ mutationFn: ({ fileId, folderId }: { fileId: string; folderId: string | null }) => teamFiles.moveFile(teamId, fileId, folderId), onSettled: refresh }),
+    renameFile: useMutation({
+      mutationFn: ({ fileId, name }: { fileId: string; name: string }) => (teamFiles.renameFile ? teamFiles.renameFile(teamId, fileId, name) : Promise.reject(new RepositoryError("unsupported", "Rename"))),
+      onSettled: refresh,
+    }),
   };
 }
 

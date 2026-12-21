@@ -37,6 +37,8 @@ import { useWorkflowStatusLabel, WorkflowStatusChip } from "../workflow-status-c
  * Phones: KPIs 2×2 + burn-up; the rest behind "More charts".
  */
 
+import { ProjectFiguresPanel } from "./project-figures-panel";
+
 export function AnalyticsScreen() {
   const t = useTranslations("Analytics");
   const format = useProjectFormat();
@@ -62,7 +64,6 @@ export function AnalyticsScreen() {
             options={[
               { value: "4w", label: t("range.weeks", { n: format.number(4) }) },
               { value: "12w", label: t("range.weeks", { n: format.number(12) }) },
-              { value: "all", label: t("range.all") },
             ]}
           />
           {capabilities.exportAnalytics ? (
@@ -93,12 +94,14 @@ export function AnalyticsScreen() {
   return (
     <>
       {header}
+      <ProjectFiguresPanel />
       <Kpis data={data} />
       {enough ? (
         <>
-          <div className="grid gap-4 min-[1180px]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-            <BurnUp data={data} />
-            {showRest ? <Throughput data={data} /> : null}
+          {/* The server serves no scope-over-time series, so the burn-up exists only where the source has one. */}
+          <div className={cn("grid gap-4", data.scope.length > 0 && "min-[1180px]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]")}>
+            {data.scope.length > 0 ? <BurnUp data={data} /> : null}
+            {showRest || data.scope.length === 0 ? <Throughput data={data} /> : null}
           </div>
           {showRest ? (
             <div className={cn("grid gap-4", data.byAssignee.length > 0 && "lg:grid-cols-2")}>
@@ -166,7 +169,7 @@ function Kpis({ data }: { data: AnalyticsSummary }) {
           {format.number(kpis.overdue)}
         </span>
         <span className="text-xs font-medium text-fg-secondary">
-          {t("captions.overdue", { blocked: format.number(kpis.overdueBlocked) })}
+          {kpis.overdueBlocked === null ? t("captions.overdueOnly") : t("captions.overdue", { blocked: format.number(kpis.overdueBlocked) })}
         </span>
       </li>
     </ul>
@@ -436,12 +439,15 @@ function ByStatus({ data, workflow }: { data: AnalyticsSummary; workflow: Projec
   const statusLabel = useWorkflowStatusLabel();
   const total = data.kpis.total || 1;
   const rows = data.byStatus.map((entry) => ({ ...entry, status: workflow.statuses.find((status) => status.id === entry.statusId) }));
+  // The server counts by status category (open / in progress / done / canceled), not by custom workflow status.
+  const categoryLabel = (id: string) => t(`status.category.${id as "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED"}`);
+  const categoryBar: Record<string, string> = { OPEN: "bg-fg-muted", IN_PROGRESS: "bg-scope-deep", DONE: "bg-personal-deep", CANCELED: "bg-hairline" };
   const table = (
     <table className="w-full text-sm">
       <tbody>
         {rows.map((row) => (
           <tr key={row.statusId}>
-            <th scope="row" className="text-start font-medium">{statusLabel(row.status)}</th>
+            <th scope="row" className="text-start font-medium">{row.status ? statusLabel(row.status) : categoryLabel(row.statusId)}</th>
             <td className="text-end tabular">{format.number(row.count)}</td>
           </tr>
         ))}
@@ -453,10 +459,10 @@ function ByStatus({ data, workflow }: { data: AnalyticsSummary; workflow: Projec
       <ul aria-label={t("status.summary")} className="flex flex-col gap-2.5">
         {rows.map((row) => (
           <li key={row.statusId} className="grid grid-cols-[7rem_minmax(0,1fr)_2.5rem] items-center gap-3">
-            <WorkflowStatusChip status={row.status} />
+            {row.status ? <WorkflowStatusChip status={row.status} /> : <span className="truncate text-sm font-semibold text-fg">{categoryLabel(row.statusId)}</span>}
             <span className="h-1.5 overflow-hidden rounded-pill bg-hairline">
               <span
-                className={cn("block h-full rounded-pill", STATUS_BAR[row.status?.category ?? "todo"])}
+                className={cn("block h-full rounded-pill", row.status ? STATUS_BAR[row.status.category] : (categoryBar[row.statusId] ?? "bg-fg-muted"))}
                 style={{ inlineSize: `${(row.count / total) * 100}%` }}
               />
             </span>
@@ -465,7 +471,7 @@ function ByStatus({ data, workflow }: { data: AnalyticsSummary; workflow: Projec
         ))}
       </ul>
       <p className="text-xs font-medium text-fg-secondary">
-        {t("status.caption", { version: format.number(workflow.version), total: format.number(data.kpis.total) })}
+        {data.byStatus.some((entry) => workflow.statuses.some((status) => status.id === entry.statusId)) ? t("status.caption", { version: format.number(workflow.version), total: format.number(data.kpis.total) }) : t("status.captionCategories", { total: format.number(data.kpis.total) })}
       </p>
     </ChartCard>
   );

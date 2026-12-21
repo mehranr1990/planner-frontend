@@ -19,7 +19,10 @@ import { Progress } from "@/design-system/feedback/progress";
 import { ProductCard } from "@/design-system/surfaces/product-card";
 import { getPlannerToday } from "@/data/clock";
 import { useProjectDirectory } from "@/data/project-queries";
-import type { TeamPortfolioProject } from "@/data/team-domain";
+import type { TeamLinkRequest, TeamPortfolioProject } from "@/data/team-domain";
+import { RepositoryError } from "@/data/repositories";
+import { useRepositories } from "@/data/provider";
+import type { TeamLinkHistoryEntry } from "@/data/team-repositories";
 import { useProjectAssociationActions, useTeamLinkRequests, useTeamProjects } from "@/data/team-queries";
 import { projectHref } from "@/features/navigation/contexts";
 import { daysBetween, useProjectFormat } from "@/features/projects/format";
@@ -134,6 +137,7 @@ export function TeamProjectsScreen() {
                 <span className="text-xs text-fg-secondary">
                   {t("requests.pending", { date: format.day(request.requestedAt.slice(0, 10)) })}
                 </span>
+                <LinkRequestActions teamId={team.id} request={request} />
               </li>
             ))}
           </ul>
@@ -477,5 +481,41 @@ function LinkProjectDialog({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/*
+ * FND-4 · One pending link request: Approve / Reject / Cancel and its recorded history. The server
+ * decides who may act on which side (a refusal reads "needs the project owner"); linking never
+ * grants project membership or content access, as the note says.
+ */
+function LinkRequestActions({ teamId, request }: { teamId: string; request: TeamLinkRequest }) {
+  const t = useTranslations("TeamProjects.requests");
+  const { projectAssociations } = useRepositories();
+  const actions = useProjectAssociationActions(teamId);
+  const [history, setHistory] = useState<readonly TeamLinkHistoryEntry[] | null>(null);
+  const format = useProjectFormat();
+  const fail = (cause: unknown) => toast({ title: t(cause instanceof RepositoryError && cause.code === "forbidden" ? "needsOwner" : "failed"), tone: "danger" });
+  const busy = actions.approve.isPending || actions.decide.isPending;
+  return (
+    <span className="ms-auto flex flex-wrap items-center gap-1.5">
+      <Button size="sm" variant="secondary" disabled={busy} onClick={() => actions.approve.mutate(request.id, { onSuccess: () => toast({ title: t("approved") }), onError: fail })}>
+        {t("approve")}
+      </Button>
+      <Button size="sm" variant="ghost" disabled={busy} onClick={() => actions.decide.mutate({ requestId: request.id, decision: "REJECT" }, { onSuccess: () => toast({ title: t("rejected") }), onError: fail })}>
+        {t("reject")}
+      </Button>
+      <Button size="sm" variant="ghost" disabled={busy} onClick={() => actions.decide.mutate({ requestId: request.id, decision: "CANCEL" }, { onSuccess: () => toast({ title: t("canceled") }), onError: fail })}>
+        {t("cancel")}
+      </Button>
+      <Button size="sm" variant="ghost" aria-expanded={history !== null} onClick={() => (history ? setHistory(null) : void projectAssociations.history(teamId, request.projectId).then(setHistory, fail))}>
+        {t("history")}
+      </Button>
+      {history ? (
+        <ul className="basis-full text-xs text-fg-secondary" aria-label={t("history")}>
+          {history.length === 0 ? <li>{t("noHistory")}</li> : history.map((entry) => <li key={entry.id}>{format.relative(entry.at)} · {entry.action}</li>)}
+        </ul>
+      ) : null}
+    </span>
   );
 }

@@ -161,6 +161,20 @@ export function createGoalModules(ctx: SocialCtx): { challenges: ChallengeRepo; 
       );
       goals.delete(goalId);
     },
+    async edit(goalId, patch) {
+      const g = await load(goalId);
+      const body = {
+        ...(patch.title !== undefined ? { title: patch.title.trim() } : {}),
+        ...(patch.description !== undefined ? { description: patch.description.trim() || null } : {}),
+        ...(patch.target !== undefined ? { target: patch.target } : {}),
+      };
+      if (body.title !== undefined && (body.title.length < 1 || body.title.length > 200)) throw new SocialError("invalid");
+      if (body.target !== undefined && !(Number.isInteger(body.target) && body.target >= 1)) throw new SocialError("invalid");
+      await intents.run(`goal-edit:${goalId}`, (key) =>
+        call(() => api.request("patch", "/api/v1/social-goals/{id}", { path: { id: goalId }, header: { "If-Match": tag(g.revision), "Idempotency-Key": key }, body })),
+      );
+      goals.delete(goalId);
+    },
     async history(goalId) {
       const { data } = await call(() => api.request("get", "/api/v1/social-goals/{id}/history", { path: { id: goalId } }));
       return data.items.map((h): RecordHistoryRow => ({ id: h.id, action: h.action, by: people.person(h.actorUserId), at: h.occurredAt, note: h.amount !== null ? String(h.amount) : "" }));

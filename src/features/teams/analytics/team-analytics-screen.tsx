@@ -40,13 +40,14 @@ function useRangeText() {
     range === "quarter" ? t("thisQuarter") : t("range.weeks", { n: format.number(range === "4w" ? 4 : 12) });
 }
 
+import { TeamFiguresPanel } from "./team-figures-panel";
+
 export function buildTeamSnapshotCsv(data: TeamAnalyticsSummary) {
   return toCsv([
     ["metric", "value", "denominator"],
     ["plan_completion_done", data.plannedDone, data.planned],
     ["carried_over", data.carried, data.planned],
     ["median_cycle_days", data.cycleMedianDays ?? "", data.cycleSample],
-    ["capacity_booked_percent", data.capacityBooked ?? "", ""],
     ["data_as_of", data.asOf, ""],
     [],
     ["week_start", "week", "planned", "done", "current"],
@@ -115,6 +116,7 @@ export function TeamAnalyticsScreen() {
   return (
     <>
       {header}
+      <TeamFiguresPanel />
       <Kpis data={data} />
       <PlannedVsDone data={data} />
       <div className="grid gap-4 lg:grid-cols-2">
@@ -147,7 +149,7 @@ function Kpis({ data }: { data: TeamAnalyticsSummary }) {
   const value = "text-3xl font-bold text-fg tabular";
   const caption = "text-xs font-medium text-fg-secondary";
   return (
-    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
       <li className={tile}>
         <span className="text-xs font-semibold text-fg-secondary">{t("planCompletion")}</span>
         <span className={value}>{completion === null ? t("none") : format.percent(completion)}</span>
@@ -172,11 +174,6 @@ function Kpis({ data }: { data: TeamAnalyticsSummary }) {
           {data.cycleMedianDays === null ? t("none") : t("days", { n: format.number(data.cycleMedianDays) })}
         </span>
         <span className={caption}>{t("captions.cycle", { n: format.number(data.cycleSample) })}</span>
-      </li>
-      <li className={tile}>
-        <span className="text-xs font-semibold text-fg-secondary">{t("capacity")}</span>
-        <span className={value}>{data.capacityBooked === null ? t("none") : format.percent(data.capacityBooked)}</span>
-        <span className={caption}>{t("captions.capacity")}</span>
       </li>
     </ul>
   );

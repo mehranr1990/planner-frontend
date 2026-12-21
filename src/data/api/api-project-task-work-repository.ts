@@ -104,6 +104,12 @@ export function createApiProjectTaskDetailRepository(client: ApiClient): TaskDet
         };
       }),
 
+    downloadFile: (projectId, taskId, fileId) =>
+      mapErrors(async () => {
+        const { data } = await api.request("get", "/api/v1/projects/{projectId}/content/{targetKind}/{targetId}/files/{fileId}/download", { path: { projectId, targetKind: "TASK", targetId: taskId, fileId } });
+        return data as Blob;
+      }),
+
     toggleSubtask: (projectId, taskId, subtaskId) =>
       mapErrors(async () => {
         const child = (await childTasks(api, projectId, taskId)).find((candidate) => candidate.id === subtaskId);

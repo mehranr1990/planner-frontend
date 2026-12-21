@@ -584,6 +584,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/recoverable-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recoverygetmerecoverableitems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notification-center": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["personalAggregationgetmenotificationcenter"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -7623,6 +7655,313 @@ export interface operations {
                         } | null;
                         /** @enum {string} */
                         availability: "AVAILABLE" | "UNAVAILABLE" | "UNLINKED";
+                    };
+                };
+            };
+            /** @description Safe error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    recoverygetmerecoverableitems: {
+        parameters: {
+            query?: {
+                limit?: number;
+                after?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Items the authenticated custodian can still recover; hints only, each recovery re-verifies */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** @enum {string} */
+                            kind: "PROJECT" | "TEAM" | "COMPANY" | "SOCIAL_GROUP" | "SOCIAL_ACTIVITY" | "CONVERSATION" | "MEETING";
+                            /** Format: uuid */
+                            id: string;
+                            title: string | null;
+                            /** @enum {string} */
+                            state: "CLOSING_GRACE" | "OWNER_EXIT_FROZEN" | "DELETED";
+                            /** Format: date-time */
+                            recoveryDeadline: string;
+                            generation: number | null;
+                            revision: number;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            /** @description Safe error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    personalAggregationgetmenotificationcenter: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+                unread?: "true" | "false";
+                sourceKind?: "PERSONAL" | "PROJECT" | "TEAM" | "COMPANY" | "SOCIAL" | "MEETING" | "CONVERSATION" | "PLATFORM";
+                resourceType?: "TASK" | "GOAL" | "SOCIAL_GOAL" | "TASK_ASSIGNMENT" | "TEAM_TASK_ASSIGNMENT" | "TASK_WORKFLOW_APPROVAL" | "COMPANY_FINANCIAL_APPROVAL" | "SOCIAL_JOIN_REQUEST" | "NOTIFICATION" | "SHARED_ASSIGNMENT_NOTIFICATION" | "TEAM_NOTIFICATION" | "COMPANY_NOTIFICATION" | "SOCIAL_NOTICE" | "P4_NOTICE" | "CONTEXT_INVITATION" | "MEETING_INVITATION" | "CONVERSATION_INVITATION" | "CONVERSATION" | "ADMIN_COMMUNICATION_RECIPIENT" | "CONTEXT_ACCESS" | "SOCIAL_ACTIVITY" | "SOCIAL_CHECKLIST_ITEM" | "TASK_CHANGE" | "COMPANY_RESOURCE_REQUEST" | "COMPANY_RESOURCE_ALLOCATION" | "TEAM_DISCLOSURE" | "MESSAGE_ENTRY" | "MESSAGE_NOTICE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Canonical source projections. Source authorization is revalidated on every read; a cursor grants no access. */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            resourceKind: "TASK" | "GOAL" | "COMMITMENT" | "ASSIGNMENT" | "ACTIVITY" | "INVITATION" | "APPROVAL" | "NOTIFICATION" | "COMMUNICATION" | "MEMBERSHIP";
+                            /** @enum {string} */
+                            resourceType: "TASK" | "GOAL" | "SOCIAL_GOAL" | "TASK_ASSIGNMENT" | "TEAM_TASK_ASSIGNMENT" | "TASK_WORKFLOW_APPROVAL" | "COMPANY_FINANCIAL_APPROVAL" | "SOCIAL_JOIN_REQUEST" | "NOTIFICATION" | "SHARED_ASSIGNMENT_NOTIFICATION" | "TEAM_NOTIFICATION" | "COMPANY_NOTIFICATION" | "SOCIAL_NOTICE" | "P4_NOTICE" | "CONTEXT_INVITATION" | "MEETING_INVITATION" | "CONVERSATION_INVITATION" | "CONVERSATION" | "ADMIN_COMMUNICATION_RECIPIENT" | "CONTEXT_ACCESS" | "SOCIAL_ACTIVITY" | "SOCIAL_CHECKLIST_ITEM" | "TASK_CHANGE" | "COMPANY_RESOURCE_REQUEST" | "COMPANY_RESOURCE_ALLOCATION" | "TEAM_DISCLOSURE" | "MESSAGE_ENTRY" | "MESSAGE_NOTICE";
+                            communicationReference: {
+                                /** Format: uuid */
+                                conversationId: string;
+                                messageId: string | null;
+                                sequence: string | null;
+                            } | null;
+                            source: {
+                                /** @enum {string} */
+                                kind: "PERSONAL" | "PROJECT" | "TEAM" | "COMPANY" | "SOCIAL" | "MEETING" | "CONVERSATION" | "PLATFORM";
+                                /** Format: uuid */
+                                contextId: string;
+                                spaceId: string | null;
+                                displayName: string | null;
+                                parentContextId: string | null;
+                                projectId: string | null;
+                                teamId: string | null;
+                                companyId: string | null;
+                                socialGroupId: string | null;
+                            };
+                            title: string | null;
+                            revision: number | null;
+                            state: string;
+                            actionRequired: boolean;
+                            localDate: string | null;
+                            startAt: string | null;
+                            endAt: string | null;
+                            timezone: string | null;
+                            taskDates: {
+                                plannedStartAt: string | null;
+                                dueAt: string | null;
+                                scheduledDate: string | null;
+                            } | null;
+                            estimatedMinutes: number | null;
+                            dateKind: ("PLANNED" | "DUE" | "SCHEDULED_DATE") | null;
+                            progress: number | null;
+                            navigation: {
+                                /** @constant */
+                                method: "GET";
+                                /** Format: starts_with */
+                                path: string;
+                            };
+                            permissions: {
+                                /** @constant */
+                                read: true;
+                                /** @constant */
+                                mutation: "REVALIDATE_AT_SOURCE";
+                            };
+                        }[];
+                        nextCursor: string | null;
+                        unreadCount: number;
+                        truncated: boolean;
+                        /** @constant */
+                        sourceState: "CURRENT_AUTHORIZED_SOURCES";
                     };
                 };
             };

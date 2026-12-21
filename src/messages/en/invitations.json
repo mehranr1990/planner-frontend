@@ -52,7 +52,8 @@
     "revoke": "Withdraw",
     "revoked": "Invitation withdrawn",
     "invalid": "Enter a valid email address.",
-    "failed": "Couldn’t create the invitation. Try again."
+    "failed": "Couldn’t create the invitation. Try again.",
+    "checkStatus": "Check status"
   },
   "feed": {
     "kindFilter": "Invitation type",
@@ -78,5 +79,26 @@
     "loading": "Loading invitations",
     "empty": "No pending invitations of this type.",
     "error": "Couldn’t load your invitations."
+  },
+  "guest": {
+    "title": "Guest access",
+    "body": "You were invited as a guest to a project. Accepting gives you access only to what the invitation names.",
+    "expires": "Answer before {when}",
+    "limited": "You will not become a member of the project team.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "accepted": "Guest access accepted",
+    "declined": "You declined this invitation.",
+    "unavailable": "This invitation is not available.",
+    "unavailableHint": "It may have been answered, revoked or expired, or it belongs to another account. Open the link again while signed in as the invited account."
+  },
+  "sent": {
+    "title": "Pending invitations",
+    "by": "Invited by {name}",
+    "pending": "Invitation waiting for an answer",
+    "expires": "expires {date}",
+    "revoke": "Revoke",
+    "revoked": "Invitation revoked",
+    "failed": "It could not be revoked. It may already have been answered."
   }
 }

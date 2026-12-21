@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { InlineAlert } from "@/components/feedback/inline-alert";
@@ -14,6 +13,7 @@ import { Select, SelectItem } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import { useAnnounceDeletion } from "@/features/recovery/use-announce-deletion";
 import { RepositoryError } from "@/data/repositories";
 import type { CheckinSchedule, TeamEstimateUnit, TeamPlanningMode, TeamRole, TeamSettings } from "@/data/team-domain";
 import type { TeamSettingsPatch } from "@/data/team-repositories";
@@ -422,7 +422,7 @@ export function AccessTab({ settings }: { settings: TeamSettings }) {
 
 export function LifecycleTab() {
   const t = useTranslations("TeamSettings");
-  const router = useRouter();
+  const announce = useAnnounceDeletion();
   const { team, capabilities } = useTeam();
   const actions = useTeamSettingsActions(team.id);
   const restore = useRestoreTeam();
@@ -472,10 +472,7 @@ export function LifecycleTab() {
           onClose={() => setDeleting(false)}
           onSubmit={(password, name) =>
             // OPEN(DECISIONS): delete-team retention period — backend policy pending.
-            actions.remove.mutateAsync({ name: name ?? "", password }).then(() => {
-              toast({ title: t("lifecycle.deleted") });
-              router.push("/teams");
-            })
+            actions.remove.mutateAsync({ name: name ?? "", password }).then(() => announce("TEAM", team.id, t("lifecycle.deleted")))
           }
         />
       ) : null}

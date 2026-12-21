@@ -53,7 +53,8 @@
     "title": "Notifications",
     "emptyTitle": "You’re all caught up",
     "invitations": "Invitations",
-    "emptyDescription": "Reminders you set show up here when they’re due."
+    "emptyDescription": "Reminders you set show up here when they’re due.",
+    "seeAll": "Open notification center"
   },
   "account": {
     "trigger": "Account menu",
@@ -91,7 +92,8 @@
         "jalali": "Jalali",
         "gregorian": "Gregorian"
       }
-    }
+    },
+    "recentlyDeleted": "Recently deleted"
   },
   "mobile": {
     "moreTitle": "{context} pages",

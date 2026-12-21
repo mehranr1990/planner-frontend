@@ -780,6 +780,15 @@ export function createMessagingServer({ now: clock, simulate = true, uploadStepM
         async revokeEmailOffer(_id, offer) {
           return revokeOffer(offer);
         },
+        async emailOfferStatus(_id, offer) {
+          return offer;
+        },
+        async sentInvitations() {
+          return [];
+        },
+        async revokeInvitation() {
+          throw new MessagingError("not-found");
+        },
         async claimEmailInvitation() {
           throw new MessagingError("not-found");
         },
@@ -1261,6 +1270,9 @@ export function createMessagingServer({ now: clock, simulate = true, uploadStepM
         },
         async revokeEmailOffer(_id, offer) {
           return revokeOffer(offer);
+        },
+        async emailOfferStatus(_id, offer) {
+          return offer;
         },
         async claimEmailInvitation() {
           throw new MessagingError("not-found");

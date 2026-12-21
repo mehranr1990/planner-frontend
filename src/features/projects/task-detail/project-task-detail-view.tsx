@@ -545,7 +545,28 @@ function DetailTabs({ data, workflow }: { data: ProjectTaskDetail; workflow: Pro
                   key={file.id}
                   className="flex min-h-10 items-center gap-2 rounded-row bg-subtle px-3 text-sm font-semibold text-fg"
                 >
-                  <bdi>{file.name}</bdi>
+                  <bdi className="min-w-0 flex-1 truncate">{file.name}</bdi>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    aria-label={t("links.download", { name: file.name })}
+                    onClick={() =>
+                      void actions.downloadFile(file.id).then(
+                        (blob) => {
+                          const url = URL.createObjectURL(blob);
+                          const anchor = document.createElement("a");
+                          anchor.href = url;
+                          anchor.download = file.name;
+                          anchor.click();
+                          URL.revokeObjectURL(url);
+                        },
+                        () => toast({ title: t("links.downloadFailed"), tone: "danger" }),
+                      )
+                    }
+                  >
+                    {t("links.downloadAction")}
+                  </Button>
                 </li>
               ))}
             </ul>

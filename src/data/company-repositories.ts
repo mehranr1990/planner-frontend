@@ -130,6 +130,8 @@ export interface CompanyRepository {
   pendingInvites(id: string): Promise<{ id: string; email: string | null; role: CompanyRole; departmentName: string; sentAt: string | null; expiresAt: string | null }[]>;
   /** Resends a pending invitation (same offer, new proof for the recipient; older proofs stop working). */
   resendInvite(id: string, inviteId: string): Promise<void>;
+  /** Withdraws a pending invitation (If-Match = the served revision); it can then no longer be accepted. */
+  revokeInvite(id: string, inviteId: string): Promise<void>;
 
   /** companyWorkRepo + attachRepo */
   projects(id: string, role: CompanyRole): Promise<CompanyProjectRow[]>;
@@ -140,6 +142,12 @@ export interface CompanyRepository {
   requestAttach(id: string, candidateId: string, departmentId: string): Promise<AttachRequest>;
   /** Owner side: accept with re-auth (mock checks a non-empty password). */
   acceptAttach(id: string, requestId: string, password: string, projectConsent: Record<string, boolean>): Promise<AttachRequest>;
+  /** The company side accepts a PROPOSED association (it then reads "associated"; it grants no access and changes no custody). */
+  acceptAssociation(id: string, requestId: string): Promise<void>;
+  /** The source's owner asks to move an ASSOCIATED source into company custody. */
+  requestAttachment(id: string, requestId: string): Promise<void>;
+  /** Ends an ATTACHED association from one side (the source returns to its own custody); memberships and content are not touched. */
+  detach(id: string, kind: "project" | "team", sourceId: string, side: "SOURCE" | "COMPANY"): Promise<void>;
   declineAttach(id: string, requestId: string): Promise<void>;
   cancelAttach(id: string, requestId: string): Promise<void>;
 
@@ -147,6 +155,12 @@ export interface CompanyRepository {
   goals(id: string): Promise<CompanyGoal[]>;
   createGoal(id: string, input: { level: "company" | "department"; title: string; departmentId: string | null; parentId: string | null; krTitle: string; krTarget: number }): Promise<CompanyGoal>;
   updateKeyResult(id: string, goalId: string, krId: string, current: number): Promise<CompanyGoal>;
+  /** FND-6 (live only): complete, abandon or reopen a goal (If-Match = served revision). */
+  setGoalStatus?(id: string, goalId: string, status: "ACTIVE" | "COMPLETED" | "ABANDONED"): Promise<CompanyGoal>;
+  addKeyResult?(id: string, goalId: string, input: { title: string; start: number; target: number; unit: string }): Promise<CompanyGoal>;
+  /** Archives (never deletes) a key result; its history stays. */
+  archiveKeyResult?(id: string, goalId: string, krId: string): Promise<CompanyGoal>;
+  keyResultHistory?(id: string, goalId: string, krId: string): Promise<readonly { id: string; value: string; note: string | null; at: string }[]>;
 
   /** resourceRepo + capacityRepo */
   resources(id: string): Promise<CompanyResource[]>;

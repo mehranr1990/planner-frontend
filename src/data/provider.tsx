@@ -4,6 +4,11 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { getApiClient, isLiveApi } from "@/api/runtime";
 import { createApiBillsRepository, createApiFinanceReportsRepository } from "./api/api-bills-repository";
 import { createApiBlocksRepository } from "./api/api-blocks-repository";
+import { createApiGuestAccess } from "./api/api-guest-access";
+import { createApiProjectGoals } from "./api/api-project-goals";
+import { createApiServerFigures } from "./api/api-server-figures";
+import { createApiNotificationCenter, createApiTeamNotices } from "./api/api-notification-center";
+import { createApiRecoveryRepository } from "./api/api-recovery";
 import { createApiInvitationFeed } from "./api/api-invitation-feed";
 import { createApiPersonalGapServices } from "./api/api-personal-gap-services";
 import { createApiNotificationsRepository } from "./api/api-notifications-repository";
@@ -72,6 +77,12 @@ export function createRepositories(): Repositories {
     // Personal services (gap closure): API only in live mode, never the mock stores.
     notifications: createApiNotificationsRepository(client),
     invitationFeed: createApiInvitationFeed(client),
+    recovery: createApiRecoveryRepository(client),
+    notificationCenter: createApiNotificationCenter(client),
+    teamNotices: createApiTeamNotices(client),
+    guestAccess: createApiGuestAccess(client),
+    figures: createApiServerFigures(client),
+    projectGoals: createApiProjectGoals(client),
     reminders: createApiRemindersRepository(client),
     routines: createApiRoutinesRepository(client),
     workingHours: createApiWorkingHoursRepository(client),

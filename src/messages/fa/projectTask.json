@@ -74,7 +74,10 @@
     "send": "ارسال",
     "empty": "هنوز نظری نیست"
   },
-  "subtasks": { "empty": "زیرکاری نیست", "toggle": "{title}" },
+  "subtasks": {
+    "empty": "زیرکاری نیست",
+    "toggle": "{title}"
+  },
   "links": {
     "dependsOn": "وابسته به",
     "files": "فایل‌ها",
@@ -92,9 +95,14 @@
     "submit": "افزودن",
     "remove": "حذف وابستگی به {title}",
     "noDependencies": "وابستگی‌ای نیست",
-    "noFiles": "فایلی نیست"
+    "noFiles": "فایلی نیست",
+    "download": "دانلود {name}",
+    "downloadAction": "دانلود",
+    "downloadFailed": "فایل دانلود نشد. ممکن است هنوز در حال بررسی باشد یا دسترسی نداشته باشید."
   },
-  "dep": { "cycle": "این کار یک چرخه می‌سازد" },
+  "dep": {
+    "cycle": "این کار یک چرخه می‌سازد"
+  },
   "calendar": "نمایش در تقویم من",
   "activity": {
     "assigned": "{actor} کار را به {person} سپرد",

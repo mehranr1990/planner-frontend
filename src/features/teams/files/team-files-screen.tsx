@@ -30,6 +30,7 @@ export function TeamFilesScreen() {
         actions,
         canUpload: capabilities.uploadFile,
         canManage: capabilities.manageFiles,
+        canRenameFile: true,
         guest: false,
         demo,
         tasks: tasks.data,

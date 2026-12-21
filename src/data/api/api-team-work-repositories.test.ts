@@ -19,6 +19,59 @@ const file = (over: Record<string, unknown> = {}) => ({
   revision: 1, createdAt: "2026-11-10T08:00:00.000Z", updatedAt: "2026-11-10T08:00:00.000Z", can: { upload: true, edit: true, remove: true }, ...over,
 });
 
+describe("team files adapter · FND-5 remove with server Undo", () => {
+  it("remove sends If-Match and returns the served deadline; Undo posts the new revision; an expired window is a conflict", async () => {
+    const until = new Date(Date.now() + 10_000).toISOString();
+    const api = fakeApi((call, parts) => {
+      if (call.method === "GET" && parts[3] === "f1") return json(file({ revision: 2 }));
+      if (call.method === "POST" && parts[4] === "remove") return json(file({ removed: true, undoUntil: until, revision: 3 }));
+      if (call.method === "POST" && parts[4] === "undo-remove") return json(file({ revision: 4 }));
+      return err(404);
+    });
+    const files = createApiTeamFiles(typedAs<paths>(api.client));
+    const removal = await files.remove(TEAM, "f1");
+    expect(api.calls.find((call) => call.path.endsWith("/remove"))).toMatchObject({ path: `/teams/${TEAM}/files/f1/remove`, ifMatch: '"2"' });
+    expect(removal).toMatchObject({ fileId: "f1", undoUntil: until, revision: 3 });
+    await files.undoRemove(TEAM, removal);
+    expect(api.calls.find((call) => call.path.endsWith("/undo-remove"))).toMatchObject({ path: `/teams/${TEAM}/files/f1/undo-remove`, ifMatch: '"3"' });
+    const late = createApiTeamFiles(typedAs<paths>(fakeApi(() => err(409, "UNDO_UNAVAILABLE")).client));
+    await expect(late.undoRemove(TEAM, removal)).rejects.toMatchObject({ code: "conflict" });
+  });
+
+  it("a reload re-offers only removed files still inside the window; folders, rename and move use the revisions", async () => {
+    const soon = new Date(Date.now() + 6_000).toISOString();
+    const folder = { id: "d1", parentId: null, title: "Specs", revision: 5, createdAt: "x", updatedAt: "x", can: { rename: true, remove: true } };
+    const api = fakeApi((call, parts) => {
+      if (parts[2] === "memberships") return json({ items: [member("a1", "Sara")], nextCursor: null });
+      if (call.method === "GET" && parts[2] === "file-folders") return json({ items: [folder], nextCursor: null });
+      if (call.method === "GET" && parts[2] === "files" && parts.length === 3)
+        return json({ items: call.query.folderId === "root" ? [file({ id: "f9", removed: true, undoUntil: soon, revision: 8 }), file({ id: "f8", removed: true, undoUntil: null })] : [], nextCursor: null });
+      if (call.method === "GET" && parts[3] === "f1") return json(file({ revision: 2 }));
+      if (call.method === "PATCH" && parts[2] === "file-folders") return json({ ...folder, title: call.body.title });
+      if (call.method === "POST" && parts[2] === "file-folders" && parts.length === 3) return json({ ...folder, id: call.body.id, title: call.body.title }, 201);
+      if (call.method === "POST" && parts[4] === "remove") return json({ id: "d1", removed: true });
+      if (call.method === "PATCH" && parts[2] === "files") return json(file({ revision: 3 }));
+      return err(404);
+    });
+    const files = createApiTeamFiles(typedAs<paths>(api.client));
+    const library = await files.list(TEAM);
+    expect(library.files).toEqual([]);
+    expect(library.removed?.map((item) => [item.fileId, item.revision])).toEqual([["f9", 8]]);
+    await files.createFolder(TEAM, "Plans");
+    await files.renameFolder(TEAM, "d1", "Specs 2");
+    await files.removeFolder(TEAM, "d1");
+    await files.moveFile(TEAM, "f1", "d1");
+    await files.renameFile?.(TEAM, "f1", "New name.pdf");
+    expect(api.calls.filter((call) => call.method !== "GET").map((call) => [call.method, call.path, call.ifMatch, call.body.title ?? call.body.folderId ?? null])).toEqual([
+      ["POST", `/teams/${TEAM}/file-folders`, null, "Plans"],
+      ["PATCH", `/teams/${TEAM}/file-folders/d1`, '"5"', "Specs 2"],
+      ["POST", `/teams/${TEAM}/file-folders/d1/remove`, '"5"', null],
+      ["PATCH", `/teams/${TEAM}/files/f1`, '"2"', "d1"],
+      ["PATCH", `/teams/${TEAM}/files/f1`, '"2"', "New name.pdf"],
+    ]);
+  });
+});
+
 describe("team files adapter", () => {
   it("lists folders and files per folder, named by the roster", async () => {
     const api = fakeApi((call, parts) => {

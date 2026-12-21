@@ -20,6 +20,7 @@ import type { ConversationDetail, PolicyKey } from "@/data/messaging-domain";
 import { messagingKeys, useChannelWorkspace, useConversationMedia, useLookup, useMessagingMutation, useParticipants, usePinnedMessages } from "@/data/messaging-queries";
 import { plainText } from "@/data/mock/mock-messaging";
 import { useMessagingRepository } from "@/data/messaging-provider";
+import { SentInvitations } from "./sent-invitations";
 import { EmailInviteForm } from "@/features/invitations/email-invite-form";
 import { useMsgFormat } from "../format";
 import { errorText, ReportDialog } from "../message-dialogs";
@@ -123,7 +124,10 @@ export function InfoPanel({ conversation: c, closeHref, backHref }: { conversati
       </div>
 
       {c.canManage && c.kind !== "direct" ? (
-        <EmailInviteForm send={(email) => repo.conversations.inviteByEmail(c.id, email)} revoke={(offer) => repo.conversations.revokeEmailOffer(c.id, offer)} />
+        <EmailInviteForm send={(email) => repo.conversations.inviteByEmail(c.id, email)} revoke={(offer) => repo.conversations.revokeEmailOffer(c.id, offer)} status={(offer) => repo.conversations.emailOfferStatus(c.id, offer)} />
+      ) : null}
+      {c.canManage && c.kind !== "direct" ? (
+        <SentInvitations conversationId={c.id} />
       ) : null}
 
       <FolderTabsCard

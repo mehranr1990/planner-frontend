@@ -53,6 +53,12 @@ export async function pageAll<T>(fetchPage: (cursor: string | undefined) => Prom
 /** The documented revision ETag: the quoted revision number. */
 export const revisionTag = (revision: number): string => `"${revision}"`;
 
+/** Server clock minus this device's clock (ms), from the response `Date` header; 0 when absent. */
+export function serverClockOffset(headers: Headers, now: number = Date.now()): number {
+  const served = Date.parse(headers.get("Date") ?? "");
+  return Number.isNaN(served) ? 0 : served - now;
+}
+
 export function unsupported(message: string): never {
   throw new RepositoryError("unsupported", message);
 }

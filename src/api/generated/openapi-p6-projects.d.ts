@@ -2527,6 +2527,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/content/{targetKind}/{targetId}/files/{fileId}/undo-delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["projectCollaborationpostprojectsprojectIdcontenttargetKindtargetIdfilesfileIdundodelete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/guest-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["projectgetprojectsidguestaccess"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -9770,7 +9802,9 @@ export interface operations {
                     /** Format: uuid */
                     id: string;
                     /** Format: uuid */
-                    recipientUserId: string;
+                    recipientUserId?: string;
+                    /** Format: email */
+                    recipientEmail?: string;
                     target: {
                         /** @constant */
                         kind: "PROJECT";
@@ -24061,6 +24095,7 @@ export interface operations {
                             /** Format: date-time */
                             uploadExpiresAt: string;
                             completedAt: string | null;
+                            undoUntil: string | null;
                             /** Format: uuid */
                             createdByActorId?: string;
                         }[];
@@ -27394,6 +27429,7 @@ export interface operations {
                         /** Format: date-time */
                         uploadExpiresAt: string;
                         completedAt: string | null;
+                        undoUntil: string | null;
                         /** Format: uuid */
                         createdByActorId?: string;
                     };
@@ -27540,6 +27576,7 @@ export interface operations {
                             /** Format: date-time */
                             uploadExpiresAt: string;
                             completedAt: string | null;
+                            undoUntil: string | null;
                             /** Format: uuid */
                             createdByActorId?: string;
                         }[];
@@ -27686,6 +27723,7 @@ export interface operations {
                         /** Format: date-time */
                         uploadExpiresAt: string;
                         completedAt: string | null;
+                        undoUntil: string | null;
                         /** Format: uuid */
                         createdByActorId?: string;
                     };
@@ -27837,6 +27875,7 @@ export interface operations {
                         /** Format: date-time */
                         uploadExpiresAt: string;
                         completedAt: string | null;
+                        undoUntil: string | null;
                         /** Format: uuid */
                         createdByActorId?: string;
                     };
@@ -27988,6 +28027,7 @@ export interface operations {
                         /** Format: date-time */
                         uploadExpiresAt: string;
                         completedAt: string | null;
+                        undoUntil: string | null;
                         /** Format: uuid */
                         createdByActorId?: string;
                     };
@@ -28445,7 +28485,9 @@ export interface operations {
                     /** Format: uuid */
                     id: string;
                     /** Format: uuid */
-                    recipientUserId: string;
+                    recipientUserId?: string;
+                    /** Format: email */
+                    recipientEmail?: string;
                     target: {
                         /** @constant */
                         kind: "PROJECT";
@@ -33261,6 +33303,7 @@ export interface operations {
                         /** Format: date-time */
                         uploadExpiresAt: string;
                         completedAt: string | null;
+                        undoUntil: string | null;
                         /** Format: uuid */
                         createdByActorId?: string;
                     };
@@ -33530,6 +33573,342 @@ export interface operations {
                 };
             };
             /** @description Safe error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    projectCollaborationpostprojectsprojectIdcontenttargetKindtargetIdfilesfileIdundodelete: {
+        parameters: {
+            query?: never;
+            header: {
+                Origin: string;
+                "If-Match": string;
+            };
+            path: {
+                projectId: string;
+                targetKind: "PROJECT" | "TASK" | "GOAL" | "DOCUMENT";
+                targetId: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Current authorized P2-07 result */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        projectId: string;
+                        target: {
+                            /** @enum {string} */
+                            kind: "PROJECT" | "TASK" | "GOAL" | "DOCUMENT";
+                            /** Format: uuid */
+                            id: string;
+                        };
+                        filename: string;
+                        /** @enum {string} */
+                        mimeType: "text/plain" | "application/pdf" | "image/png" | "image/jpeg";
+                        expectedSize: number;
+                        actualSize: number | null;
+                        sha256: string | null;
+                        /** @enum {string} */
+                        status: "INITIATED" | "READY" | "REJECTED" | "DELETED";
+                        revision: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        uploadExpiresAt: string;
+                        completedAt: string | null;
+                        undoUntil: string | null;
+                        /** Format: uuid */
+                        createdByActorId?: string;
+                    };
+                };
+            };
+            /** @description Safe error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    projectgetprojectsidguestaccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Authorized P2-03 result; shared activation prerequisites remain mandatory */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        offers: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            spaceId: string;
+                            target: {
+                                /** @constant */
+                                kind: "PROJECT";
+                                /** Format: uuid */
+                                id: string;
+                            } | {
+                                /** @constant */
+                                kind: "TASK";
+                                /** Format: uuid */
+                                id: string;
+                            } | {
+                                /** @constant */
+                                kind: "GOAL";
+                                /** Format: uuid */
+                                id: string;
+                            };
+                            capabilities: string[];
+                            /** @enum {string} */
+                            state: "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "EXPIRED";
+                            revision: number;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            /** Format: date-time */
+                            grantExpiresAt: string;
+                            grantId: string | null;
+                            recipientName: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        grants: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            spaceId: string;
+                            /** Format: uuid */
+                            scopeId: string;
+                            /** Format: uuid */
+                            granteeAccessId: string;
+                            granteeGeneration: number;
+                            target: {
+                                /** @constant */
+                                kind: "PROJECT";
+                                /** Format: uuid */
+                                id: string;
+                            } | {
+                                /** @constant */
+                                kind: "TASK";
+                                /** Format: uuid */
+                                id: string;
+                            } | {
+                                /** @constant */
+                                kind: "GOAL";
+                                /** Format: uuid */
+                                id: string;
+                            };
+                            capabilities: string[];
+                            /** Format: date-time */
+                            expiresAt: string;
+                            revokedAt: string | null;
+                            revision: number;
+                            recipientName: string | null;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "REVOKED" | "EXPIRED";
+                        }[];
+                        truncated: boolean;
+                    };
+                };
+            };
+            /** @description Safe error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe absence or generic invalid invitation proof */
             404: {
                 headers: {
                     [name: string]: unknown;

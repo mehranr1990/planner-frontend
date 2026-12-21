@@ -148,7 +148,7 @@ function MeetingBody({ meeting: m }: { meeting: MeetingDetail }) {
         />
         {m.myRole === "organizer" ? (
           <section className="rounded-[28px] bg-surface p-4 shadow-island">
-            <EmailInviteForm send={(email) => repo.meetings.inviteByEmail(m.id, email)} revoke={(offer) => repo.meetings.revokeEmailOffer(m.id, offer)} />
+            <EmailInviteForm send={(email) => repo.meetings.inviteByEmail(m.id, email)} revoke={(offer) => repo.meetings.revokeEmailOffer(m.id, offer)} status={(offer) => repo.meetings.emailOfferStatus(m.id, offer)} />
           </section>
         ) : null}
       </div>

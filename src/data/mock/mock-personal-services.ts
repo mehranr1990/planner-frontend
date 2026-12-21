@@ -127,6 +127,45 @@ export function createMockPersonalServices({
   };
 
   return {
+    // Mock Mode has no Project goals source (nothing fabricated).
+    projectGoals: {
+      list: async () => [],
+      create: async () => invalid("Goals are not available in demo mode"),
+      update: async () => notFound("goal"),
+      setMilestone: async () => notFound("goal"),
+    },
+    // Mock Mode serves no analytics figures (nothing fabricated).
+    figures: {
+      team: async () => ({ window: { from: "", to: "" }, workload: null, portfolio: null, availability: null, forecast: null, crossTeam: null, readiness: null, capacity: null, members: [] }),
+      setCapacity: async () => invalid("Capacity is not available in demo mode"),
+      project: async () => ({ asOf: null, report: null, analytics: null }),
+    },
+    // Mock Mode has no guest offers (nothing fabricated).
+    guestAccess: {
+      invite: async () => invalid("Guest access is not available in demo mode"),
+      list: async () => ({ offers: [], grants: [], truncated: false }),
+      read: async () => notFound("offer"),
+      revokeOffer: async () => notFound("offer"),
+      revokeGrant: async () => notFound("grant"),
+      leave: async () => notFound("project"),
+      preview: async () => notFound("offer"),
+      accept: async () => notFound("offer"),
+      decline: async () => notFound("offer"),
+    },
+    // Mock Mode has no Team notices (nothing fabricated).
+    teamNotices: { list: async () => [], read: async () => notFound("team notice") },
+    // Mock Mode has no other sources to aggregate: an empty center, nothing fabricated.
+    notificationCenter: {
+      list: async () => ({ items: [], next: null, unreadCount: 0, truncated: false }),
+      canMarkRead: () => false,
+      markRead: async () => undefined,
+    },
+    // Mock Mode has nothing deleted to recover: an empty directory, nothing fabricated.
+    recovery: {
+      list: async () => [],
+      status: async () => ({ state: "ACTIVE", recoveryDeadline: null, jobState: null }),
+      recover: async () => notFound("recoverable item"),
+    },
     // Mock Mode has no other people inviting me: an empty feed, nothing fabricated.
     invitationFeed: {
       list: async () => ({ items: [], next: null }),

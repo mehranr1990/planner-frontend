@@ -700,7 +700,29 @@ export interface FileLibrary {
   folders: readonly (FileFolder & { count: number })[];
   files: readonly ProjectFile[];
   total: number;
+  /** Deleted files whose server Undo window is still open (offered again after a reload). */
+  removed?: readonly FileRemoval[];
 }
+
+/**
+ * An accepted file delete with its server-authoritative Undo deadline (OC-13).
+ * `clockOffsetMs` = server clock minus this device's clock when the deadline was read,
+ * so the countdown follows the server, not a local timer.
+ */
+export interface FileRemoval {
+  fileId: string;
+  name: string;
+  /** ISO instant after which the Backend finalises the delete; no Undo after it. */
+  undoUntil: string;
+  clockOffsetMs: number;
+  /** Revision of the deleted row: the `If-Match` of Undo. */
+  revision: number;
+  target?: { kind: string; id: string };
+}
+
+/** Milliseconds of Undo left by the server's clock (<= 0: no Undo). */
+export const undoRemainingMs = (removal: Pick<FileRemoval, "undoUntil" | "clockOffsetMs">, now: number = Date.now()): number =>
+  Date.parse(removal.undoUntil) - (now + removal.clockOffsetMs);
 
 // ── Members (PJ-13) ──────────────────────────────────────────────────────
 
@@ -793,7 +815,8 @@ export interface AnalyticsSummary {
     cycleSample: number;
     /** Open with due < today, and how many of those are blocked. */
     overdue: number;
-    overdueBlocked: number;
+    /** null: the source does not report blocked tasks (the server figures do not). */
+    overdueBlocked: number | null;
   };
   /** Start day (Gregorian) of each week in the range; the last one is the current week. */
   weeks: readonly string[];

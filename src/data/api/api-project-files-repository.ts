@@ -1,8 +1,8 @@
 import { newIdempotencyKey, type ApiClient } from "@/api/client";
-import type { FileLibrary, ProjectFile, ProjectFileVersion } from "../project-domain";
+import { undoRemainingMs, type FileLibrary, type FileRemoval, type ProjectFile, type ProjectFileVersion } from "../project-domain";
 import type { FileRepository, FileUploadInput } from "../project-repositories";
 import { RepositoryError } from "../repositories";
-import { invalid, mapErrors, pageAll, retryOnConflict, revisionTag, unsupported } from "./api-shared";
+import { invalid, isNotFound, mapErrors, pageAll, retryOnConflict, revisionTag, serverClockOffset, unsupported } from "./api-shared";
 import { conflictAware, personOf, projectRoster, projectsClient, type ApiProjectMember, type ProjectsClient, type ProjectsData } from "./api-project-shared";
 
 /*
@@ -109,6 +109,13 @@ export function createApiProjectFileRepository(client: ApiClient): FileRepositor
   const getStored = async (projectId: string, target: ApiTarget, fileId: string) =>
     (await api.request("get", "/api/v1/projects/{projectId}/content/{targetKind}/{targetId}/files/{fileId}", { path: { ...contentPath(projectId, target), fileId } })).data;
 
+  const folderOf = async (projectId: string, folderId: string): Promise<ApiFolder> => {
+    const all = await pageAll<ApiFolder>(async (after) => (await api.request("get", "/api/v1/projects/{projectId}/file-folders", { path: { projectId }, query: { limit: PAGE, after } })).data);
+    const found = all.find((folder) => folder.id === folderId);
+    if (!found) throw new RepositoryError("not-found", "Not found");
+    return found;
+  };
+
   const one = async (projectId: string, rootId: string): Promise<ProjectFile> => {
     const [entry, list, roster] = await Promise.all([entryOf(projectId, rootId), versionsOf(api, projectId, rootId), projectRoster(api, projectId)]);
     return fromVersions(entry, list, roster);
@@ -153,13 +160,15 @@ export function createApiProjectFileRepository(client: ApiClient): FileRepositor
   return {
     list: (projectId) =>
       mapErrors(async (): Promise<FileLibrary> => {
+        let listHeaders = new Headers();
         const [folders, entries, stored, roster] = await Promise.all([
           pageAll<ApiFolder>(async (after) => (await api.request("get", "/api/v1/projects/{projectId}/file-folders", { path: { projectId }, query: { limit: PAGE, after } })).data),
           pageAll<ApiEntry>(async (after) => (await api.request("get", "/api/v1/projects/{projectId}/file-library", { path: { projectId }, query: { limit: PAGE, after } })).data),
-          pageAll<ApiStoredFile>(
-            async (after) =>
-              (await api.request("get", "/api/v1/projects/{projectId}/content/{targetKind}/{targetId}/files", { path: contentPath(projectId, projectTarget(projectId)), query: { limit: PAGE, after } })).data,
-          ),
+          pageAll<ApiStoredFile>(async (after) => {
+            const page = await api.request("get", "/api/v1/projects/{projectId}/content/{targetKind}/{targetId}/files", { path: contentPath(projectId, projectTarget(projectId)), query: { limit: PAGE, after } });
+            listHeaders = page.headers;
+            return page.data;
+          }),
           projectRoster(api, projectId),
         ]);
         const byId = new Map(stored.map((file) => [file.id, file]));
@@ -175,10 +184,19 @@ export function createApiProjectFileRepository(client: ApiClient): FileRepositor
           );
         const live = files.filter((file) => byId.get(file.id)?.status !== "DELETED");
         const shown = folders.filter((folder) => folder.archivedAt === null);
+        // Deleted files still inside their server Undo window (library roots only), offered again after a reload.
+        const offset = serverClockOffset(listHeaders);
+        const open = stored.filter((file) => file.status === "DELETED" && file.undoUntil && undoRemainingMs({ undoUntil: file.undoUntil, clockOffsetMs: offset }) > 0);
+        const removed: FileRemoval[] = [];
+        for (const file of open) {
+          const root = await entryOf(projectId, file.id).then(() => true, (error) => (isNotFound(error) ? false : Promise.reject(error)));
+          if (root) removed.push({ fileId: file.id, name: file.filename, undoUntil: file.undoUntil!, clockOffsetMs: offset, revision: file.revision, target: file.target });
+        }
         return {
           folders: shown.map((folder) => ({ id: folder.id, name: folder.title, count: live.filter((file) => file.folderId === folder.id).length })),
           files: live,
           total: live.length,
+          removed,
         };
       }),
 
@@ -241,6 +259,71 @@ export function createApiProjectFileRepository(client: ApiClient): FileRepositor
         if (!current || current.status !== "READY") invalid("The file is not ready to download");
         const { data } = await api.request("get", "/api/v1/projects/{projectId}/files/{fileId}/versions/{versionId}/download", { path: { projectId, fileId, versionId: current.id } });
         return data as Blob;
+      }),
+    remove: (projectId, fileId) =>
+      mapErrors(async (): Promise<FileRemoval> => {
+        const target = pending.get(fileId)?.target ?? projectTarget(projectId);
+        let current = await getStored(projectId, target, fileId);
+        const send = () =>
+          api.request("delete", "/api/v1/projects/{projectId}/content/{targetKind}/{targetId}/files/{fileId}", {
+            path: { ...contentPath(projectId, target), fileId },
+            header: { "If-Match": revisionTag(current.revision) },
+          });
+        const { data, headers } = await conflictAware(() => retryOnConflict(send, async () => (current = await getStored(projectId, target, fileId))));
+        // A delete accepted without a deadline (e.g. a file that never completed) is final at once: nothing to undo.
+        if (!data.undoUntil) return { fileId, name: data.filename, undoUntil: new Date(0).toISOString(), clockOffsetMs: 0, revision: data.revision, target: data.target };
+        return { fileId, name: data.filename, undoUntil: data.undoUntil, clockOffsetMs: serverClockOffset(headers), revision: data.revision, target: data.target };
+      }),
+
+    undoRemove: (projectId, removal) =>
+      mapErrors(async () => {
+        const target = removal.target ?? projectTarget(projectId);
+        await conflictAware(() =>
+          api.request("post", "/api/v1/projects/{projectId}/content/{targetKind}/{targetId}/files/{fileId}/undo-delete", {
+            path: { ...contentPath(projectId, target as ApiTarget), fileId: removal.fileId },
+            header: { "If-Match": revisionTag(removal.revision) },
+            body: {},
+          }),
+        );
+      }),
+
+    createFolder: (projectId, name) =>
+      mapErrors(async () => {
+        const title = name.trim();
+        if (title.length < 1 || title.length > 200) invalid("A folder name is 1–200 characters");
+        const { data } = await api.request("post", "/api/v1/projects/{projectId}/file-folders", {
+          path: { projectId },
+          header: { "Idempotency-Key": newIdempotencyKey() },
+          body: { id: crypto.randomUUID(), title, parentId: null },
+        });
+        return { id: data.id, name: data.title };
+      }),
+
+    renameFolder: (projectId, folderId, name) =>
+      mapErrors(async () => {
+        const title = name.trim();
+        if (title.length < 1 || title.length > 200) invalid("A folder name is 1–200 characters");
+        let folder = await folderOf(projectId, folderId);
+        const send = () =>
+          api.request("patch", "/api/v1/projects/{projectId}/file-folders/{folderId}", { path: { projectId, folderId }, header: { "If-Match": revisionTag(folder.revision) }, body: { title } });
+        await conflictAware(() => retryOnConflict(send, async () => (folder = await folderOf(projectId, folderId))));
+      }),
+
+    removeFolder: (projectId, folderId) =>
+      mapErrors(async () => {
+        let folder = await folderOf(projectId, folderId);
+        const send = () =>
+          api.request("delete", "/api/v1/projects/{projectId}/file-folders/{folderId}", { path: { projectId, folderId }, header: { "If-Match": revisionTag(folder.revision) }, body: {} });
+        // A non-empty folder is a 409 FOLDER_NOT_EMPTY: it must not be retried, only reported.
+        await conflictAware(() => retryOnConflict(send, async () => (folder = await folderOf(projectId, folderId))));
+      }),
+
+    moveFile: (projectId, fileId, folderId) =>
+      mapErrors(async () => {
+        let entry = await entryOf(projectId, fileId);
+        const send = () =>
+          api.request("patch", "/api/v1/projects/{projectId}/files/{fileId}/folder", { path: { projectId, fileId }, header: { "If-Match": revisionTag(entry.revision) }, body: { folderId } });
+        await conflictAware(() => retryOnConflict(send, async () => (entry = await entryOf(projectId, fileId))));
       }),
   };
 }

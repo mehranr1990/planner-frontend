@@ -264,7 +264,12 @@
       "resend": "Resend",
       "resent": "Invitation sent again",
       "resendStale": "This invitation changed or is no longer pending. The list was refreshed.",
-      "resendFailed": "Couldn’t resend the invitation. Try again."
+      "resendFailed": "Couldn’t resend the invitation. Try again.",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke this invitation?",
+      "revokeBody": "The invitation link stops working. The person is not told.",
+      "revoked": "Invitation revoked",
+      "revokeFailed": "It could not be revoked. It may already have been answered."
     },
     "workloadTitle": "{department} · people & workload",
     "workloadNote": "Workload = booked estimates of company work assigned this week ÷ work-profile hours; shown to Org Admin / Owner and the department’s manager only. Never a ranking.",
@@ -662,7 +667,19 @@
       "requested": "requested {when}",
       "body": "The owner sees a custody & privacy preview and must accept. Until then the company sees only the name — no members, tasks or files.",
       "cancel": "Cancel request",
-      "cancelled": "Request cancelled"
+      "cancelled": "Request cancelled",
+      "stage": {
+        "proposed": "Proposed by the owner. The company must accept the association first.",
+        "associated": "Associated. The owner can now ask to move it into company custody.",
+        "attach-pending": "Attachment requested. The owner must accept; the request lapses if left unanswered."
+      },
+      "noAccess": "An association never gives the company members, tasks or files, and never changes who belongs to the project or team.",
+      "acceptAssociation": "Accept association",
+      "accepted": "Association accepted",
+      "requestAttachment": "Request attachment",
+      "attachRequested": "Attachment requested",
+      "notYours": "Only the other side’s owner can do this.",
+      "failed": "It could not be updated. Refresh and try again."
     },
     "preview": {
       "title": "Attach preview · {subject}",
@@ -710,7 +727,12 @@
       "noSeat": "You aren’t a member of this department, so you can’t attach work to it.",
       "noCandidates": "You own no project or team that can be attached here.",
       "candidatesFailed": "Couldn’t load your projects and teams. Try again."
-    }
+    },
+    "detach": "Detach",
+    "detachTitle": "Detach {name}?",
+    "detachBody": "It returns to its own custody. Memberships, tasks and files are not changed or removed.",
+    "detached": "Detached",
+    "detachFailed": "It could not be detached. Refresh and try again."
   },
   "goals": {
     "title": "Goals",
@@ -771,6 +793,28 @@
       "cancel": "Cancel",
       "submit": "Create goal",
       "created": "Goal created"
+    },
+    "manage": {
+      "title": "Manage goal",
+      "failed": "It could not be saved. Refresh and try again.",
+      "complete": "Mark complete",
+      "completed": "Goal completed",
+      "abandon": "Abandon",
+      "abandoned": "Goal abandoned",
+      "abandonTitle": "Abandon this goal?",
+      "abandonBody": "It moves out of the active list. Its history stays.",
+      "addKr": "Add key result",
+      "krTitle": "Key result",
+      "krStart": "Start value",
+      "krTarget": "Target value",
+      "krUnit": "Unit (optional)",
+      "krAdded": "Key result added",
+      "krFailed": "The key result was not added. Check the numbers (start and target must differ).",
+      "cancel": "Cancel",
+      "history": "Check-ins",
+      "noHistory": "No check-ins yet.",
+      "archiveKr": "Archive",
+      "krArchived": "Key result archived"
     }
   },
   "resources": {
@@ -1514,6 +1558,8 @@
     "openFile": "Open the employee file",
     "markRead": "Mark as read",
     "error": "Couldn't load this company's notifications.",
-    "readFailed": "Couldn't mark it as read."
+    "readFailed": "Couldn't mark it as read.",
+    "budgetThreshold": "A budget reached its alert threshold",
+    "approvalEscalated": "An approval was escalated to you"
   }
 }

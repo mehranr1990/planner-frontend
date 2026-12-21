@@ -73,6 +73,8 @@ export function CompanyPeopleScreen() {
   const departments = useDepartments(company.id);
   const invites = usePendingCompanyInvites(company.id, capabilities.invite);
   const resend = useCompanyMutation(company.id, (repo, cid, inviteId: string) => repo.resendInvite(cid, inviteId));
+  const revoke = useCompanyMutation(company.id, (repo, cid, inviteId: string) => repo.revokeInvite(cid, inviteId));
+  const [revoking, setRevoking] = useState<string | null>(null);
   const openSheet = useOpenCompanySheet();
   const [view, setView] = useState<View>("directory");
   const format = useCompanyFormat(company.currency);
@@ -171,6 +173,30 @@ export function CompanyPeopleScreen() {
                     >
                       {t("invitations.resend")}
                     </Button>
+                  ) : null}
+                  {capabilities.invite ? (
+                    <ConfirmDialog
+                      open={revoking === invite.id}
+                      onOpenChange={(open) => setRevoking(open ? invite.id : null)}
+                      tone="destructive"
+                      title={t("invitations.revokeTitle")}
+                      description={t("invitations.revokeBody")}
+                      confirmLabel={t("invitations.revoke")}
+                      onConfirm={() =>
+                        revoke.mutateAsync(invite.id).then(
+                          () => toast({ title: t("invitations.revoked"), tone: "success" }),
+                          (error: unknown) => {
+                            toast({ title: t("invitations.revokeFailed"), tone: "danger" });
+                            throw error;
+                          },
+                        )
+                      }
+                      trigger={
+                        <Button size="sm" variant="ghost" className="text-danger-text">
+                          {t("invitations.revoke")}
+                        </Button>
+                      }
+                    />
                   ) : null}
                 </li>
               ))}

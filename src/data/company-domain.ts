@@ -303,7 +303,7 @@ export interface DepartmentTransferPreview {
 
 /* ── Notifications (server-created; read state only) ─────────────── */
 
-export type CompanyNotificationKind = "kb-ack-reminder" | "file-request";
+export type CompanyNotificationKind = "kb-ack-reminder" | "file-request" | "budget-threshold" | "approval-escalated";
 
 export interface CompanyNotification {
   id: string;
@@ -363,6 +363,8 @@ export interface AttachRequest {
   members: number;
   linkedProjects: { id: string; name: string; consent: "pending" | "accepted" | "declined" }[];
   status: "pending" | "accepted" | "declined" | "cancelled";
+  /** The association's own stage: proposed -> associated -> attach-pending -> attached (server states PENDING / ASSOCIATED / ATTACH_PENDING / ATTACHED). */
+  stage?: "proposed" | "associated" | "attach-pending";
   requestedAt: string;
   /** The viewer is the subject's owner (sees the custody & privacy preview). */
   iAmOwner: boolean;

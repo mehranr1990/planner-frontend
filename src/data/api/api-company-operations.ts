@@ -341,9 +341,15 @@ export function createCompanyOperations(api: Client, deps: OperationsDeps): Part
   const notificationScope = new Map<string, string>();
   /** Sent invitation id → its context scope (filled by pendingInvites, used by resend). */
   const inviteScope = new Map<string, string>();
+  const COMPANY_NOTICE_KIND = {
+    KNOWLEDGE_ACK_REMINDER: "kb-ack-reminder",
+    EMPLOYEE_FILE_REQUEST: "file-request",
+    BUDGET_THRESHOLD: "budget-threshold",
+    APPROVAL_ESCALATED: "approval-escalated",
+  } as const satisfies Record<ApiNotification["kind"], CompanyNotification["kind"]>;
   const toNotification = (row: ApiNotification): CompanyNotification => ({
     id: row.id,
-    kind: row.kind === "KNOWLEDGE_ACK_REMINDER" ? "kb-ack-reminder" : "file-request",
+    kind: COMPANY_NOTICE_KIND[row.kind],
     subjectId: row.subjectId,
     createdAt: row.createdAt,
     read: row.readAt !== null,
@@ -450,7 +456,7 @@ export function createCompanyOperations(api: Client, deps: OperationsDeps): Part
         const requests: AttachRequest[] = [];
         for (const scope of await scopes(id)) {
           const rows = await orNull(pageAll<ApiAssociation>(async (after) => (await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/associations`, { path: { id, scopeId: scope.scopeId }, query: { limit: PAGE, after } })).data));
-          const pending = (rows ?? []).filter((row) => row.state === "PENDING" || row.state === "ATTACH_PENDING");
+          const pending = (rows ?? []).filter((row) => row.state === "PENDING" || row.state === "ASSOCIATED" || row.state === "ATTACH_PENDING");
           if (!pending.length) continue;
           const summaries = await summariesOf(id, scope.scopeId);
           for (const row of pending) {
@@ -466,8 +472,10 @@ export function createCompanyOperations(api: Client, deps: OperationsDeps): Part
               members: source?.memberCount ?? 0,
               linkedProjects: [],
               status: "pending",
+              stage: row.state === "PENDING" ? "proposed" : row.state === "ASSOCIATED" ? "associated" : "attach-pending",
               requestedAt: row.createdAt,
-              iAmOwner: false,
+              // The server decides who may answer; the owner's preview is offered where an answer is expected.
+              iAmOwner: row.state === "ATTACH_PENDING",
             });
           }
         }
@@ -596,6 +604,18 @@ export function createCompanyOperations(api: Client, deps: OperationsDeps): Part
             header: { "If-Match": revisionTag(row.revision), "Idempotency-Key": newIdempotencyKey() },
             body: {},
           }),
+        );
+      }),
+
+    revokeInvite: (id, inviteId) =>
+      mapErrors(async () => {
+        const scopeId = inviteScope.get(inviteId);
+        if (!scopeId) throw new RepositoryError("not-found", "Not found");
+        const rows = await pageAll<ApiSentInvitation>(async (after) => (await api.request("get", "/api/v1/companies/{id}/contexts/{scopeId}/sent-invitations", { path: { id, scopeId }, query: { limit: PAGE, after } })).data);
+        const row = rows.find((candidate) => candidate.id === inviteId);
+        if (!row || row.state !== "PENDING") throw new RepositoryError("not-found", "No longer pending");
+        await conflictAware(() =>
+          api.request("post", "/api/v1/companies/{id}/contexts/{scopeId}/invitations/{invitationId}/revoke", { path: { id, scopeId, invitationId: inviteId }, header: { "If-Match": revisionTag(row.revision) }, body: {} }),
         );
       }),
 

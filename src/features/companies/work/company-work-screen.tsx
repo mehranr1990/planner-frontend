@@ -7,6 +7,7 @@ import { useState } from "react";
 import { AccessLoading } from "@/components/feedback/access-state";
 import { EmptyState, ErrorState } from "@/components/feedback/state-views";
 import { InlineAlert } from "@/components/feedback/inline-alert";
+import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
@@ -237,6 +238,7 @@ function ProjectsTable({ projects }: { projects: CompanyProjectRow[] }) {
               ) : null}
               <td className="py-3 text-xs text-fg-secondary">
                 {project.custody === "attached" && project.attachedAt ? t("attachedOn", { date: format.day(project.attachedAt) }) : t("custody.company")}
+                {project.custody === "attached" && capabilities.requestAttach ? <DetachButton kind="project" sourceId={project.id} name={project.name} /> : null}
               </td>
             </tr>
           ))}
@@ -248,7 +250,7 @@ function ProjectsTable({ projects }: { projects: CompanyProjectRow[] }) {
 
 function TeamsTable({ teams }: { teams: CompanyTeamRow[] }) {
   const t = useTranslations("Company.work");
-  const { company } = useCompany();
+  const { company, capabilities } = useCompany();
   const format = useCompanyFormat(company.currency);
   return (
     <ProductCard as="section" aria-label={t("tabs.teamsLabel")} className="gap-3">
@@ -294,7 +296,10 @@ function TeamsTable({ teams }: { teams: CompanyTeamRow[] }) {
                       <span className="text-xs font-bold tabular text-fg">{team.planCompletion === null ? "—" : format.percent(team.planCompletion)}</span>
                     </div>
                   </td>
-                  <td className="py-3 text-xs text-fg-secondary">{t(`custody.${team.custody}`)}</td>
+                  <td className="py-3 text-xs text-fg-secondary">
+                    {t(`custody.${team.custody}`)}
+                    {team.custody === "attached" && capabilities.requestAttach ? <DetachButton kind="team" sourceId={team.id} name={team.name} /> : null}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -306,11 +311,43 @@ function TeamsTable({ teams }: { teams: CompanyTeamRow[] }) {
   );
 }
 
+/** FND-4 · Ends an attached association from the company side; nothing inside the project or team is touched. */
+function DetachButton({ kind, sourceId, name }: { kind: "project" | "team"; sourceId: string; name: string }) {
+  const t = useTranslations("Company.work");
+  const { company } = useCompany();
+  const detach = useCompanyMutation(company.id, (repo, id) => repo.detach(id, kind, sourceId, "COMPANY"));
+  return (
+    <ConfirmDialog
+      tone="destructive"
+      title={t("detachTitle", { name })}
+      description={t("detachBody")}
+      confirmLabel={t("detach")}
+      onConfirm={() =>
+        detach.mutateAsync(undefined).then(
+          () => toast({ title: t("detached") }),
+          (error: unknown) => {
+            toast({ title: t("detachFailed"), tone: "danger" });
+            throw error;
+          },
+        )
+      }
+      trigger={
+        <Button size="sm" variant="ghost" className="ms-2 text-danger-text">
+          {t("detach")}
+        </Button>
+      }
+    />
+  );
+}
+
 function PendingAttachCard({ request }: { request: AttachRequest }) {
   const t = useTranslations("Company.work.pending");
   const { company, capabilities } = useCompany();
   const format = useCompanyFormat(company.currency);
   const cancel = useCompanyMutation(company.id, (repo, id) => repo.cancelAttach(id, request.id));
+  const accept = useCompanyMutation(company.id, (repo, id) => repo.acceptAssociation(id, request.id));
+  const attach = useCompanyMutation(company.id, (repo, id) => repo.requestAttachment(id, request.id));
+  const onError = (error: unknown) => toast({ title: error instanceof RepositoryError && error.code === "forbidden" ? t("notYours") : t("failed"), tone: "danger" });
   return (
     <li>
       <ProductCard as="article" aria-label={t("title")} className="h-full gap-3 inset-ring-[1.5px] inset-ring-warning-text/40">
@@ -324,7 +361,18 @@ function PendingAttachCard({ request }: { request: AttachRequest }) {
           </span>
           {t("requested", { when: format.relative(request.requestedAt) })}
         </p>
+        <p className="text-xs text-fg-secondary">{t(`stage.${request.stage ?? "attach-pending"}`)}</p>
         <p className="text-xs text-fg-secondary">{t("body")}</p>
+        {request.stage === "proposed" ? (
+          <Button size="sm" className="self-start" disabled={accept.isPending} onClick={() => accept.mutate(undefined, { onSuccess: () => toast({ title: t("accepted") }), onError })}>
+            {t("acceptAssociation")}
+          </Button>
+        ) : null}
+        {request.stage === "associated" ? (
+          <Button size="sm" className="self-start" disabled={attach.isPending} onClick={() => attach.mutate(undefined, { onSuccess: () => toast({ title: t("attachRequested") }), onError })}>
+            {t("requestAttachment")}
+          </Button>
+        ) : null}
         {capabilities.requestAttach ? (
           <Button
             variant="ghost"

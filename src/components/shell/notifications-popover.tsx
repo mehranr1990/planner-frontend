@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BellOff, Building2, Check, Clock, MessageSquare, X } from "lucide-react";
+import { Bell, BellOff, Building2, Check, Clock, MessageSquare, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -20,10 +20,11 @@ import type { MessagingNotice } from "@/data/messaging-domain";
 import { useMessagingMutation, useMessagingNotices } from "@/data/messaging-queries";
 import { RepositoryError } from "@/data/repositories";
 import type { NotificationFilter, PlannerNotification } from "@/data/personal-services";
-import { useNotificationAction, useNotificationInbox, useUnreadCount, useInvitationUnreadCount, type NotificationAction } from "@/data/personal-services-queries";
-import { companyHref } from "@/features/navigation/contexts";
+import { useNotificationAction, useNotificationInbox, useUnreadCount, useInvitationUnreadCount, useReadTeamNotice, useTeamNotices, type NotificationAction } from "@/data/personal-services-queries";
+import type { TeamNotice } from "@/data/personal-services";
+import { companyHref, teamHref } from "@/features/navigation/contexts";
 import { announcementsHref, messagesHref } from "@/features/messages/paths";
-import { getCompanyIdFromPathname } from "@/features/navigation/paths";
+import { getCompanyIdFromPathname, getTeamIdFromPathname } from "@/features/navigation/paths";
 import { taskDetailHref } from "@/features/personal/routes";
 import { useServiceError } from "@/features/personal-services/service-error";
 import { useServiceFormat } from "@/features/personal-services/use-service-format";
@@ -65,7 +66,11 @@ export function NotificationsPopover({ triggerClassName }: NotificationsPopoverP
   const sourceTrigger=useRef<HTMLSpanElement>(null);
   useEffect(()=>{const node=sourceTrigger.current;const show=(event:Event)=>{setCommunications((event as CustomEvent<unknown>).detail==="communications");setOpen(true);};node?.addEventListener("planexa-open-notification-source",show);return()=>node?.removeEventListener("planexa-open-notification-source",show);},[setOpen]);
   const [filter, setFilter] = useState<NotificationFilter>("all");
-  const companyId = getCompanyIdFromPathname(usePathname());
+  const pathname = usePathname();
+  const companyId = getCompanyIdFromPathname(pathname);
+  const teamId = getTeamIdFromPathname(pathname);
+  const team = useTeamNotices(teamId);
+  const teamUnread = (team.data ?? []).filter((item) => !item.read).length;
   const company = useCompanyNotifications(companyId);
   const companyUnread = (company.data ?? []).filter((item) => !item.read).length;
   const personalUnread = useUnreadCount().data ?? 0;
@@ -75,7 +80,7 @@ export function NotificationsPopover({ triggerClassName }: NotificationsPopoverP
   const newInvitations = useHasUnreadInvitations();
   const invitationUnread = useInvitationUnreadCount();
   const markerOnly = invitationUnread.data === undefined && newInvitations;
-  const unread = personalUnread + companyUnread + messagingUnread + (invitationUnread.data ?? 0);
+  const unread = personalUnread + companyUnread + teamUnread + messagingUnread + (invitationUnread.data ?? 0);
   const inbox = useNotificationInbox(filter, open);
   const action = useNotificationAction();
   const message = useServiceError();
@@ -121,6 +126,7 @@ export function NotificationsPopover({ triggerClassName }: NotificationsPopoverP
         <InvitationsNoticeSection onNavigate={() => setOpen(false)} />
         <MessagingSection query={messaging} unreadOnly={filter === "unread"} onNavigate={() => setOpen(false)} />
         {companyId ? <CompanySection companyId={companyId} query={company} unreadOnly={filter === "unread"} onNavigate={() => setOpen(false)} /> : null}
+        {teamId ? <TeamSection teamId={teamId} query={team} unreadOnly={filter === "unread"} onNavigate={() => setOpen(false)} /> : null}
         {inbox.isPending ? (
           <LoadingState>
             <div className="flex flex-col gap-2">
@@ -152,9 +158,14 @@ export function NotificationsPopover({ triggerClassName }: NotificationsPopoverP
           </ul>
         )}
         </>}
-        <Link href={NOTIFICATION_SETTINGS_HREF} onClick={() => setOpen(false)} className="self-end rounded-pill px-2 py-1 text-xs font-semibold text-fg-secondary hover:text-fg">
-          {ts("settings")}
-        </Link>
+        <div className="flex items-center justify-between gap-2">
+          <Link href="/notifications" onClick={() => setOpen(false)} className="rounded-pill px-2 py-1 text-xs font-semibold text-scope-deep hover:underline">
+            {t("seeAll")}
+          </Link>
+          <Link href={NOTIFICATION_SETTINGS_HREF} onClick={() => setOpen(false)} className="rounded-pill px-2 py-1 text-xs font-semibold text-fg-secondary hover:text-fg">
+            {ts("settings")}
+          </Link>
+        </div>
       </PopoverContent>
     </Popover>
   );
@@ -305,6 +316,61 @@ function MessagingSection({ query, unreadOnly, onNavigate }: { query: ReturnType
   );
 }
 
+const TEAM_NOTICE_TEXT = { assignment: "assignment", "assignment-reminder": "assignmentReminder", "checkin-reminder": "checkinReminder", "time-off-decided": "timeOffDecided" } as const;
+
+/* Team notices: a task assigned to me, a Lead's manual reminder, a check-in reminder, a decided time-off request. */
+function TeamSection({ teamId, query, unreadOnly, onNavigate }: { teamId: string; query: ReturnType<typeof useTeamNotices>; unreadOnly: boolean; onNavigate(): void }) {
+  const t = useTranslations("Team.notices");
+  const ts = useTranslations("Services.inbox");
+  const format = useServiceFormat();
+  const titleId = useId();
+  const read = useReadTeamNotice(teamId);
+  const markRead = (item: TeamNotice) => {
+    if (item.read) return;
+    read.mutate(item.id, { onError: () => toast({ title: t("readFailed"), tone: "danger" }) });
+  };
+  if (query.isError && query.error instanceof RepositoryError && (query.error.code === "forbidden" || query.error.code === "not-found")) return null;
+  if (query.isPending) return null;
+  if (query.isError) return <ErrorState variant="bare" title={t("error")} onRetry={() => void query.refetch()} />;
+  const items = query.data.filter((item) => !unreadOnly || !item.read);
+  if (!items.length) return null;
+  const hrefOf = (item: TeamNotice) => (item.kind === "checkin-reminder" ? teamHref(teamId, "checkins") : item.kind === "time-off-decided" ? teamHref(teamId, "calendar") : teamHref(teamId, "work"));
+  return (
+    <section aria-labelledby={titleId} className="flex flex-col gap-1 border-b border-line pb-2">
+      <h3 id={titleId} className="flex items-center gap-1.5 px-1.5 text-xs font-bold text-fg-secondary">
+        <Users aria-hidden="true" className="size-3.5" />
+        {t("section")}
+      </h3>
+      <ul className="flex max-h-60 flex-col gap-1 overflow-y-auto" aria-busy={read.isPending}>
+        {items.map((item) => (
+          <li key={item.id} className={cn("flex items-start gap-2 rounded-row p-2", !item.read && "bg-subtle")}>
+            <span aria-hidden="true" className={cn("mt-1.5 size-2 shrink-0 rounded-full", item.read ? "bg-transparent" : "bg-scope-deep")} />
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <Link
+                href={hrefOf(item)}
+                onClick={() => {
+                  markRead(item);
+                  onNavigate();
+                }}
+                className={cn("min-w-0 truncate text-sm hover:underline", item.read ? "font-semibold text-fg-secondary" : "font-bold text-fg")}
+              >
+                {t(TEAM_NOTICE_TEXT[item.kind])}
+              </Link>
+              <span className="text-xs text-fg-muted">
+                {format.instant(item.createdAt)}
+                {item.read ? null : <span className="sr-only"> · {ts("unreadState")}</span>}
+              </span>
+            </div>
+            {item.read ? null : <IconButton size="sm" variant="ghost" icon={Check} label={t("markRead")} disabled={read.isPending} onClick={() => markRead(item)} />}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const COMPANY_NOTICE_TEXT = { "kb-ack-reminder": "kbReminder", "file-request": "fileRequest", "budget-threshold": "budgetThreshold", "approval-escalated": "approvalEscalated" } as const;
+
 /* Company notifications: a knowledge page to acknowledge, or (Owner) a request to open an employee file. */
 function CompanySection({
   companyId,
@@ -340,7 +406,14 @@ function CompanySection({
       </h3>
       <ul className="flex max-h-60 flex-col gap-1 overflow-y-auto" aria-busy={read.isPending}>
         {items.map((item) => {
-          const href = item.kind === "kb-ack-reminder" ? `${companyHref(companyId, "knowledge")}/${item.subjectId}` : `${companyHref(companyId, "people")}/${item.subjectId}/file`;
+          const href =
+            item.kind === "kb-ack-reminder"
+              ? `${companyHref(companyId, "knowledge")}/${item.subjectId}`
+              : item.kind === "budget-threshold"
+                ? companyHref(companyId, "budgets")
+                : item.kind === "approval-escalated"
+                  ? companyHref(companyId, "approvals")
+                  : `${companyHref(companyId, "people")}/${item.subjectId}/file`;
           return (
             <li key={item.id} className={cn("flex items-start gap-2 rounded-row p-2", !item.read && "bg-subtle")}>
               <span aria-hidden="true" className={cn("mt-1.5 size-2 shrink-0 rounded-full", item.read ? "bg-transparent" : "bg-scope-deep")} />
@@ -353,7 +426,7 @@ function CompanySection({
                   }}
                   className={cn("min-w-0 truncate text-sm hover:underline", item.read ? "font-semibold text-fg-secondary" : "font-bold text-fg")}
                 >
-                  {t(item.kind === "kb-ack-reminder" ? "kbReminder" : "fileRequest")}
+                  {t(COMPANY_NOTICE_TEXT[item.kind])}
                 </Link>
                 <span className="text-xs text-fg-muted">
                   {format.instant(item.createdAt)}

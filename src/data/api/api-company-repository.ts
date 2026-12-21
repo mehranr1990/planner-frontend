@@ -1054,6 +1054,39 @@ function createCompanyModules(api: CompaniesClient, deps: ModuleDeps): Partial<C
           iAmOwner: true,
         };
       }),
+    acceptAssociation: (id, requestId) =>
+      mapErrors(async () => {
+        const { scopeId, row } = await association(id, requestId);
+        await conflictAware(() =>
+          api.request("post", "/api/v1/companies/{id}/contexts/{scopeId}/associations/{kind}/{target}/accept", { path: { id, scopeId, kind: row.kind, target: row.id }, header: { "If-Match": revisionTag(row.revision) }, body: {} }),
+        );
+      }),
+    requestAttachment: (id, requestId) =>
+      mapErrors(async () => {
+        const { scopeId, row } = await association(id, requestId);
+        await conflictAware(() =>
+          api.request("post", "/api/v1/companies/{id}/contexts/{scopeId}/associations/{kind}/{target}/attachment-requests", { path: { id, scopeId, kind: row.kind, target: row.id }, header: { "If-Match": revisionTag(row.revision) }, body: {} }),
+        );
+      }),
+    detach: (id, kind, sourceId, side) =>
+      mapErrors(async () => {
+        const [root, departments] = await Promise.all([ctx(id), deps.structure(id)]);
+        for (const scopeId of [root, ...departments.map((department) => department.scopeId)]) {
+          const rows = await pageAll<ApiAssociation>(
+            async (after) => (await api.request("get", "/api/v1/companies/{id}/contexts/{scopeId}/associations", { path: { id, scopeId }, query: { limit: PAGE, after } })).data,
+          ).catch((error: unknown) => {
+            if (isHidden(error)) return [] as ApiAssociation[];
+            throw error;
+          });
+          const row = rows.find((candidate) => candidate.sourceId === sourceId && candidate.kind === (kind === "team" ? "TEAM" : "PROJECT") && candidate.state === "ATTACHED");
+          if (!row) continue;
+          await conflictAware(() =>
+            api.request("post", "/api/v1/companies/{id}/contexts/{scopeId}/associations/{kind}/{target}/detach", { path: { id, scopeId, kind: row.kind, target: row.id }, header: { "If-Match": revisionTag(row.revision) }, body: { side } }),
+          );
+          return;
+        }
+        throw new RepositoryError("not-found", "Not attached");
+      }),
     declineAttach: revoke("SOURCE"),
     cancelAttach: revoke("COMPANY"),
 

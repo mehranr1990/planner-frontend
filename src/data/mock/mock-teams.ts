@@ -685,6 +685,15 @@ export function createMockTeams({
       team.linkedProjectIds = [...team.linkedProjectIds, request!.projectId];
       return respond(undefined);
     },
+    async decide(requestId) {
+      const index = linkRequests.findIndex((item) => item.id === requestId);
+      if (index < 0) throw new RepositoryError("not-found", "Request not found");
+      linkRequests.splice(index, 1);
+      return respond(undefined);
+    },
+    async history() {
+      return respond([]);
+    },
     async unlink(teamId, projectId) {
       const team = memberOf(teamId);
       if (!team.linkedProjectIds.includes(projectId)) throw new RepositoryError("not-found", "Not linked");

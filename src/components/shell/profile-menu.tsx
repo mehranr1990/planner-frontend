@@ -9,6 +9,7 @@ import {
   LogOut,
   Palette,
   Settings,
+  Trash2,
   type LucideIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -268,6 +269,9 @@ export function ProfileMenu({ align = "end", className }: ProfileMenuProps) {
         <DropdownMenuSeparator />
         <DropdownMenuItem icon={Settings} onSelect={() => router.push("/personal/settings")}>
           {t("settings")}
+        </DropdownMenuItem>
+        <DropdownMenuItem icon={Trash2} onSelect={() => router.push("/recently-deleted")}>
+          {t("recentlyDeleted")}
         </DropdownMenuItem>
         {account ? (
           <DropdownMenuItem
