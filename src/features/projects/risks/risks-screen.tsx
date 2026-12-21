@@ -7,7 +7,6 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { AccessLoading, AccessState } from "@/components/feedback/access-state";
 import { EmptyState, NoResultsState } from "@/components/feedback/state-views";
-import { ComingSoonBadge } from "@/components/navigation/coming-soon-badge";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,6 +29,7 @@ import { useProject } from "../project-gate";
 import { ProjectPageHeader } from "../project-page-header";
 import { FilterChip, FilterSection } from "../tasks/task-view-shared";
 import { useMediaQuery } from "../use-media";
+import { RiskCreateDialog } from "../work/risk-register-forms";
 import { ProbabilityChip, RiskStatusChip, SeverityChip } from "./risk-chips";
 import { RiskHeatMap } from "./risk-heat-map";
 import {
@@ -301,13 +301,16 @@ function ViewLabel({ label, n }: { label: string; n: number }) {
 
 function NewRiskButton() {
   const t = useTranslations("Risks");
-  // Creating a risk has no form in the PJ-09 spec yet: shown as coming soon (like PJ-08 New milestone).
+  const { project } = useProject();
+  const [open, setOpen] = useState(false);
   return (
-    <Button size="lg" aria-disabled className="gap-2 opacity-70">
-      <Icon icon={Plus} size={18} />
-      {t("new")}
-      <ComingSoonBadge />
-    </Button>
+    <>
+      <Button size="lg" className="gap-2" onClick={() => setOpen(true)}>
+        <Icon icon={Plus} size={18} />
+        {t("new")}
+      </Button>
+      {open ? <RiskCreateDialog projectId={project.id} onClose={() => setOpen(false)} /> : null}
+    </>
   );
 }
 

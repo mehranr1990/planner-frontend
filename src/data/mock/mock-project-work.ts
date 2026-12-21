@@ -218,19 +218,69 @@ export function createMockProjectWork({
       store.phases.set(projectId, next);
       return respond(next);
     },
-    async updateMilestone(_projectId, milestoneId, { title }, revision) {
+    async updateMilestone(_projectId, milestoneId, change, revision) {
       for (const [projectId, list] of store.milestones) {
         const milestone = list.find((item) => item.id === milestoneId);
         if (!milestone) continue;
         editGuard(projectId);
         if ((milestone.revision ?? 1) !== revision) throw new RepositoryError("conflict", `Milestone ${milestoneId} changed`);
-        const trimmed = title.trim();
-        if (!trimmed) throw new RepositoryError("invalid", "Title is required");
-        milestone.title = trimmed;
+        if (change.title !== undefined) {
+          const trimmed = change.title.trim();
+          if (!trimmed) throw new RepositoryError("invalid", "Title is required");
+          milestone.title = trimmed;
+        }
+        if (change.due !== undefined && change.due !== null) milestone.due = change.due;
+        if (change.done !== undefined) milestone.done = change.done;
         milestone.revision = (milestone.revision ?? 1) + 1;
         return respond(milestone);
       }
       throw new RepositoryError("not-found", `No milestone ${milestoneId}`);
+    },
+    async createPhase(projectId, input) {
+      editGuard(projectId);
+      const name = input.name.trim();
+      if (!name) throw new RepositoryError("invalid", "Name is required");
+      if (input.start && input.end && input.end < input.start) throw new RepositoryError("invalid", "End is before start");
+      const phase: ProjectPhase = { id: `phase-${crypto.randomUUID()}`, name, start: input.start, end: input.end, progress: null, done: false, behindDays: null };
+      store.phases.set(projectId, [...(store.phases.get(projectId) ?? []), phase]);
+      return respond(phase);
+    },
+    async updatePhase(projectId, phaseId, change) {
+      editGuard(projectId);
+      const phase = (store.phases.get(projectId) ?? []).find((item) => item.id === phaseId);
+      if (!phase) throw new RepositoryError("not-found", `No phase ${phaseId}`);
+      if (change.name !== undefined) {
+        if (!change.name.trim()) throw new RepositoryError("invalid", "Name is required");
+        phase.name = change.name.trim();
+      }
+      if (change.start !== undefined) phase.start = change.start;
+      if (change.end !== undefined) phase.end = change.end;
+      if (phase.start && phase.end && phase.end < phase.start) throw new RepositoryError("invalid", "End is before start");
+      return respond(phase);
+    },
+    async deletePhase(projectId, phaseId) {
+      editGuard(projectId);
+      const list = store.phases.get(projectId) ?? [];
+      if (!list.some((item) => item.id === phaseId)) throw new RepositoryError("not-found", `No phase ${phaseId}`);
+      if ((store.tasks.get(projectId) ?? []).some((task) => task.phaseId === phaseId) || (store.milestones.get(projectId) ?? []).some((milestone) => milestone.phaseId === phaseId)) throw new RepositoryError("conflict", "in-use");
+      store.phases.set(projectId, list.filter((item) => item.id !== phaseId));
+      return respond(undefined);
+    },
+    async createMilestone(projectId, input) {
+      editGuard(projectId);
+      const title = input.title.trim();
+      if (!title) throw new RepositoryError("invalid", "Title is required");
+      const milestone: ProjectMilestone = { id: `milestone-${crypto.randomUUID()}`, title, due: input.due, phaseId: input.phaseId, done: false, tasksLeft: 0, revision: 1 };
+      store.milestones.set(projectId, [...(store.milestones.get(projectId) ?? []), milestone]);
+      return respond(milestone);
+    },
+    async deleteMilestone(projectId, milestoneId) {
+      editGuard(projectId);
+      const list = store.milestones.get(projectId) ?? [];
+      if (!list.some((item) => item.id === milestoneId)) throw new RepositoryError("not-found", `No milestone ${milestoneId}`);
+      if ((store.tasks.get(projectId) ?? []).some((task) => task.milestoneId === milestoneId)) throw new RepositoryError("conflict", "in-use");
+      store.milestones.set(projectId, list.filter((item) => item.id !== milestoneId));
+      return respond(undefined);
     },
   };
 

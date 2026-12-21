@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { ProjectHealthCard } from "../work/project-level-panels";
 import { ChevronDown, Plus, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -47,6 +49,7 @@ import { ProjectStatusCard } from "./status-card";
  */
 export function ProjectOverviewScreen() {
   const t = useTranslations("Project");
+  const tWork = useTranslations("ProjectWork.overview");
   const router = useRouter();
   const labels = useProjectLabels();
   const format = useProjectFormat();
@@ -147,6 +150,10 @@ export function ProjectOverviewScreen() {
       <div className="grid gap-4 min-[1180px]:grid-cols-[minmax(0,2fr)_minmax(20rem,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
           <ProjectStatusCard project={project} kpis={summary.data} />
+          <ProjectHealthCard />
+          <Link href={`/projects/${encodeURIComponent(project.id)}/documents`} className="self-start text-sm font-semibold text-fg underline underline-offset-2">
+            {tWork("openDocuments")}
+          </Link>
         </div>
         <div className="flex min-w-0 flex-col gap-4 min-[1180px]:row-span-2">
           <ForYouCard projectId={project.id} workflow={workflow.data} canAccept={capabilities.acceptAssignments} />

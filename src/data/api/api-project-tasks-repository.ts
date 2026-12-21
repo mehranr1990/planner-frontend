@@ -1,4 +1,6 @@
+import { ApiHttpError } from "@/api/errors";
 import { newIdempotencyKey, type ApiClient } from "@/api/client";
+import { bindNewTask } from "./api-project-work";
 import { dayOfInstant } from "@/lib/dates/clock-time";
 import type {
   AssignmentState,
@@ -308,19 +310,28 @@ export function createApiProjectTaskRepository(client: ApiClient, options: { tod
     );
   };
 
-  const setDue = async (projectId: string, taskId: string, due: string | null) => {
+  /** One schedule write for a task's planned start and/or due day (the other keeps what the server holds). */
+  const setSchedule = async (projectId: string, taskId: string, change: { start?: string | null; due?: string | null }) => {
     const [{ data: schedule }, { tag }] = await Promise.all([
       api.request("get", "/api/v1/projects/{projectId}/tasks/{taskId}/schedule", { path: { projectId, taskId } }),
       task(projectId, taskId),
     ]);
+    const start = change.start !== undefined ? change.start : schedule.plannedStartAt ? dayOfInstant(schedule.plannedStartAt) : null;
+    const due = change.due !== undefined ? change.due : schedule.dueAt ? dayOfInstant(schedule.dueAt) : null;
+    if (start && due && due < start) invalid("dates");
     await conflictAware(() =>
       api.request("put", "/api/v1/projects/{projectId}/tasks/{taskId}/schedule", {
         path: { projectId, taskId },
         header: { "If-Match": tag },
-        body: { plannedStartAt: schedule.plannedStartAt ?? null, dueAt: due === null ? null : localInstant(due, "23:59"), scheduledDate: schedule.scheduledDate ?? null },
+        body: {
+          plannedStartAt: change.start !== undefined ? (change.start === null ? null : localInstant(change.start, "00:00")) : (schedule.plannedStartAt ?? null),
+          dueAt: change.due !== undefined ? (change.due === null ? null : localInstant(change.due, "23:59")) : (schedule.dueAt ?? null),
+          scheduledDate: schedule.scheduledDate ?? null,
+        },
       }),
     );
   };
+  const setDue = (projectId: string, taskId: string, due: string | null) => setSchedule(projectId, taskId, { due });
 
   const setEstimate = async (projectId: string, taskId: string, hours: number | null) => {
     const { tag } = await task(projectId, taskId);
@@ -437,6 +448,7 @@ export function createApiProjectTaskRepository(client: ApiClient, options: { tod
           header: { "Idempotency-Key": newIdempotencyKey() },
           body: { id: crypto.randomUUID(), title: input.title.trim(), priority: input.priority ? (input.priority.toUpperCase() as ApiTask["priority"]) : "NONE", sectionId },
         });
+        await bindNewTask(client, projectId, data.id);
         if (input.due) await setDue(projectId, data.id, input.due);
         if (input.estimateHours !== undefined) await setEstimate(projectId, data.id, input.estimateHours);
         if (input.assigneeId) await setAssignees(projectId, data.id, [input.assigneeId]);
@@ -462,7 +474,7 @@ export function createApiProjectTaskRepository(client: ApiClient, options: { tod
         }
         if (patch.statusId !== undefined) await transition(projectId, taskId, patch.statusId);
         if (patch.phaseId !== undefined || patch.milestoneId !== undefined) await place(projectId, taskId, patch);
-        if (patch.due !== undefined) await setDue(projectId, taskId, patch.due);
+        if (patch.due !== undefined || patch.start !== undefined) await setSchedule(projectId, taskId, { ...(patch.start !== undefined ? { start: patch.start } : {}), ...(patch.due !== undefined ? { due: patch.due } : {}) });
         if (patch.estimateHours !== undefined) await setEstimate(projectId, taskId, patch.estimateHours);
         if (patch.assigneeIds !== undefined) await setAssignees(projectId, taskId, patch.assigneeIds);
         return one(projectId, taskId);
@@ -471,6 +483,37 @@ export function createApiProjectTaskRepository(client: ApiClient, options: { tod
     bulkUpdate: (projectId, taskIds, patch) =>
       mapErrors(async () => {
         const { tasks } = await loadProjectTasks(api, projectId);
+        // Priority, due day and estimate go through one server change plan: previewed, then applied all-or-nothing.
+        const planned = Object.keys(patch).length > 0 && Object.keys(patch).every((key) => ["priority", "due", "estimateHours"].includes(key));
+        if (planned && taskIds.length > 0 && taskIds.length <= 100 && taskIds.every((id) => tasks.some((candidate) => candidate.id === id))) {
+          try {
+            const operations = [];
+            for (const id of taskIds) {
+              const found = tasks.find((candidate) => candidate.id === id)!;
+              let schedule: { plannedStartAt: string | null; dueAt: string | null; scheduledDate: string | null } | undefined;
+              if (patch.due !== undefined) {
+                const { data: current } = await api.request("get", "/api/v1/projects/{projectId}/tasks/{taskId}/schedule", { path: { projectId, taskId: id } });
+                schedule = { plannedStartAt: current.plannedStartAt ?? null, dueAt: patch.due === null ? null : localInstant(patch.due, "23:59"), scheduledDate: current.scheduledDate ?? null };
+              }
+              operations.push({
+                kind: "UPDATE_TASK" as const,
+                taskId: id,
+                sourceRevision: found.revision,
+                ...(patch.priority ? { patch: { priority: patch.priority.toUpperCase() as ApiTask["priority"] } } : {}),
+                ...(patch.estimateHours !== undefined ? { estimatedMinutes: patch.estimateHours === null ? null : Math.round(patch.estimateHours * 60) } : {}),
+                ...(schedule ? { schedule } : {}),
+              });
+            }
+            const { data: plan } = await api.request("post", "/api/v1/projects/{projectId}/change-plans/bulk", { path: { projectId }, header: { "Idempotency-Key": newIdempotencyKey() }, body: { id: crypto.randomUUID(), operations } as never });
+            await api.request("post", "/api/v1/projects/{projectId}/change-plans/{planId}/apply", { path: { projectId, planId: plan.id }, header: { "If-Match": revisionTag(plan.revision) }, body: { manifestHash: plan.manifestHash } });
+            const fresh = (await loadProjectTasks(api, projectId)).tasks.filter((candidate) => taskIds.includes(candidate.id));
+            return { updated: fresh, failedIds: [] as string[] };
+          } catch (error) {
+            if (!(error instanceof ApiHttpError) || ![403, 404, 409, 422].includes(error.status)) throw error;
+            // A plan is all-or-nothing: nothing was applied.
+            return { updated: [] as ProjectTask[], failedIds: [...taskIds] };
+          }
+        }
         const updated: ProjectTask[] = [];
         const failedIds: string[] = [];
         for (const id of taskIds) {

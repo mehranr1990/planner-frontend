@@ -1,0 +1,284 @@
+{
+  "loading": "Loading…",
+  "retry": "Try again",
+  "error": {
+    "demo": "This is not available in demo mode.",
+    "conflict": "It was changed elsewhere. Reload and try again.",
+    "forbidden": "You do not have permission to do this.",
+    "invalid": "Check what you entered and try again.",
+    "gone": "It no longer exists.",
+    "failed": "It could not be saved. Try again."
+  },
+  "workflow": {
+    "title": "Workflow",
+    "on": "On workflow v{version} · {state}",
+    "none": "Not on a workflow: it moves between the basic statuses.",
+    "move": "Move to v{version}",
+    "bind": "Start workflow v{version}",
+    "moved": "Moved to workflow v{version}",
+    "notMigrated": "Publishing never moves existing tasks. This one stays on its version until you move it to v{version}.",
+    "pending": "Waiting for approval",
+    "requestedBy": "requested by {name} {when}",
+    "someone": "someone",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "approverOnly": "Only the designated approvers can decide this.",
+    "decided": {
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "EXPIRED": "Expired",
+      "REQUESTED": "Waiting"
+    }
+  },
+  "fields": {
+    "empty": "This project has no custom fields yet.",
+    "none": "Not set"
+  },
+  "checklist": {
+    "progress": "{done} of {total} done",
+    "empty": "No checklist items.",
+    "placeholder": "New checklist item",
+    "add": "Add",
+    "remove": "Remove {title}"
+  },
+  "time": {
+    "total": "Recorded: {time}",
+    "hm": "{h} h {m} min",
+    "empty": "No time recorded.",
+    "someone": "Someone",
+    "voided": "voided",
+    "void": "Void",
+    "day": "Day",
+    "from": "From",
+    "to": "To",
+    "wrong": "The end must be after the start.",
+    "add": "Record time",
+    "added": "Time recorded"
+  },
+  "history": {
+    "changes": "Changes",
+    "activity": "Activity",
+    "empty": "Nothing recorded yet.",
+    "someone": "Someone"
+  },
+  "comments": {
+    "history": "History",
+    "edit": "Edit",
+    "delete": "Delete",
+    "editTitle": "Edit comment",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Comment saved",
+    "deleteTitle": "Delete this comment?",
+    "deleteBody": "It disappears from the thread. Its earlier versions stay in the history.",
+    "deleted": "Comment deleted",
+    "historyTitle": "Comment history",
+    "revision": "Version {n}",
+    "someone": "someone",
+    "removed": "(deleted)",
+    "loading": "Loading…",
+    "authorOnly": "Only the author or a manager can change this comment."
+  },
+  "goal": {
+    "title": "Project goal",
+    "pick": "Choose a goal",
+    "link": "Link to goal",
+    "linked": "Linked to the goal"
+  },
+  "search": {
+    "findByField": "Find by field value",
+    "title": "Find tasks by field",
+    "field": "Field",
+    "operator": "Condition",
+    "value": "Value",
+    "find": "Find",
+    "close": "Close",
+    "noFields": "No custom field can be searched yet.",
+    "none": "No task matches.",
+    "results": "Matching tasks",
+    "yes": "Yes",
+    "no": "No",
+    "op": {
+      "EQ": "is",
+      "GT": "is after / more than",
+      "GTE": "is on or after / at least",
+      "LT": "is before / less than",
+      "LTE": "is on or before / at most",
+      "HAS": "includes"
+    },
+    "status": {
+      "OPEN": "Open",
+      "IN_PROGRESS": "In progress",
+      "DONE": "Done",
+      "CANCELED": "Canceled"
+    }
+  },
+  "register": {
+    "newTitle": "New risk or issue",
+    "kind": "Type",
+    "risk": "Risk",
+    "issue": "Issue",
+    "name": "Title",
+    "severity": "Severity",
+    "level": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High",
+      "CRITICAL": "Critical"
+    },
+    "description": "Description",
+    "mitigation": "Mitigation plan",
+    "create": "Create",
+    "riskCreated": "Risk created",
+    "issueCreated": "Issue created",
+    "delete": "Delete",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteBody": "It leaves the register. Its history is kept by the server.",
+    "deleted": "Deleted",
+    "checklistPlaceholder": "New checklist item",
+    "checklistAdd": "Add",
+    "checklistRemove": "Remove {title}",
+    "probability": "Probability (%)"
+  },
+  "workload": {
+    "title": "Workload",
+    "basis": "Planned work per person and day, exactly as the server holds it. Capacity the server does not know reads “Unknown”.",
+    "unknown": "Unknown",
+    "hm": "{h} h {m} min",
+    "retry": "Try again",
+    "notServed": "Workload is not available to you.",
+    "previous": "Previous week",
+    "next": "Next week",
+    "from": "Start day",
+    "member": "Member",
+    "someone": "Someone",
+    "empty": "Nobody has planned work in this window yet.",
+    "capacity": "capacity {value}",
+    "over": "over by {value}",
+    "allocations": "Planned work",
+    "noAllocations": "No planned work in this window.",
+    "aTask": "A task",
+    "plan": "Plan work",
+    "task": "Task",
+    "day": "Day",
+    "minutes": "Minutes (0–1440)",
+    "planNote": "The person must be assigned to the task. Saving a day that already has a plan for this person and task changes that plan.",
+    "save": "Save plan",
+    "saved": "Work planned",
+    "updated": "Plan updated",
+    "noAssignment": "This person is not assigned to the task, or has not accepted the assignment yet.",
+    "weekday": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    }
+  },
+  "overview": {
+    "openDocuments": "Project documents"
+  },
+  "assignments": {
+    "title": "Responsibilities",
+    "intro": "Who looks after a phase or a milestone. This is not task assignment and gives no extra access.",
+    "loading": "Loading…",
+    "empty": "No responsibilities assigned.",
+    "someone": "Someone",
+    "kind": {
+      "PHASE": "Phase",
+      "SECTION": "Section",
+      "MILESTONE": "Milestone"
+    },
+    "revoke": "Revoke",
+    "revoked": "Responsibility revoked",
+    "assigned": "Responsibility assigned",
+    "member": "Member",
+    "what": "Kind",
+    "target": "Phase or milestone",
+    "assign": "Assign"
+  },
+  "health": {
+    "title": "Project health",
+    "advisory": "Advisory: a reading of the visible work, not a verdict.",
+    "unknown": "Unknown",
+    "state": {
+      "ON_TRACK": "On track",
+      "AT_RISK": "At risk",
+      "OFF_TRACK": "Off track",
+      "UNKNOWN": "Not enough information"
+    },
+    "reason": {
+      "PROJECT_DEADLINE_PASSED": "The project end date has passed.",
+      "OVERDUE_WORK": "Some work is overdue.",
+      "BLOCKED_WORK": "Some work is blocked.",
+      "ALL_ELIGIBLE_WORK_COMPLETED": "All eligible work is complete.",
+      "INSUFFICIENT_BASELINE": "There is not enough planned work to judge yet."
+    },
+    "observed": {
+      "eligible": "Eligible tasks",
+      "completed": "Completed",
+      "overdue": "Overdue",
+      "blocked": "Blocked",
+      "progress": "Progress"
+    },
+    "asOf": "As of {when}"
+  },
+  "snapshots": {
+    "title": "Report snapshots",
+    "intro": "A snapshot freezes the server's report for a window so it can be compared later.",
+    "window": "Window",
+    "lastDays": "Last {n} days",
+    "take": "Take snapshot",
+    "taken": "Snapshot saved",
+    "takenAt": "Taken {when}",
+    "empty": "No snapshots yet.",
+    "line": "{tasks} tasks · {done} done · {overdue} overdue · {risks} open risks"
+  },
+  "scope": {
+    "title": "Scope history",
+    "loading": "Loading…",
+    "empty": "No scope changes recorded.",
+    "someone": "Someone",
+    "entity": {
+      "PROJECT": "Project",
+      "TASK": "Task",
+      "GOAL": "Goal",
+      "DOCUMENT": "Document",
+      "PHASE": "Phase",
+      "SECTION": "Section",
+      "MILESTONE": "Milestone",
+      "REGISTER_ITEM": "Risk or issue",
+      "FILE": "File",
+      "WORKFLOW": "Workflow"
+    }
+  },
+  "documents": {
+    "title": "Documents",
+    "link": "Documents",
+    "list": "Documents",
+    "new": "New document",
+    "newTitle": "New document",
+    "titleField": "Title",
+    "bodyField": "Write here…",
+    "create": "Create",
+    "created": "Document created",
+    "empty": "No documents yet.",
+    "pick": "Choose a document to read or edit.",
+    "save": "Save",
+    "saved": "Document saved",
+    "versions": "Versions",
+    "versionsTitle": "Earlier versions",
+    "version": "Version {n}",
+    "someone": "someone",
+    "loading": "Loading…",
+    "delete": "Delete",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteBody": "It leaves the list. Earlier versions are kept by the server.",
+    "deleted": "Document deleted",
+    "retry": "Try again"
+  }
+}

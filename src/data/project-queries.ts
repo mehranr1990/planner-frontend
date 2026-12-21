@@ -16,6 +16,7 @@ import type {
   RiskPatch,
   FileUploadInput,
 } from "./project-repositories";
+import type { MilestonePatch, PhaseInput } from "./project-repositories";
 import { useRepositories } from "./provider";
 import { RepositoryError } from "./repositories";
 import { afterHydration } from "./queries";
@@ -325,7 +326,7 @@ export function useProjectMembers(projectId: string) {
 export function useProjectTaskActions(projectId: string) {
   const { projectTasks } = useRepositories();
   const client = useQueryClient();
-  const refresh = () => client.invalidateQueries({ queryKey: projectKeys.scope(projectId) });
+  const refresh = () => Promise.all([client.invalidateQueries({ queryKey: projectKeys.scope(projectId) }), client.invalidateQueries({ queryKey: ["project-work", projectId] })]);
   const create = useMutation({
     mutationFn: (input: NewProjectTaskInput) => projectTasks.create(projectId, input),
     onSettled: refresh,
@@ -396,6 +397,14 @@ export function useTaskDetailActions(projectId: string, taskId: string) {
   return {
     toggleSubtask: useMutation({
       mutationFn: (subtaskId: string) => taskDetails.toggleSubtask(projectId, taskId, subtaskId),
+      onSettled: refresh,
+    }),
+    addSubtask: useMutation({
+      mutationFn: (title: string) => taskDetails.addSubtask(projectId, taskId, title),
+      onSettled: refresh,
+    }),
+    detachSubtask: useMutation({
+      mutationFn: (subtaskId: string) => taskDetails.detachSubtask(projectId, taskId, subtaskId),
       onSettled: refresh,
     }),
     setShowInCalendar: useMutation({
@@ -552,6 +561,23 @@ export function useScheduleGraph(projectId: string) {
     useQuery({ queryKey: scoped(projectId, "schedule"), queryFn: () => schedule.graph(projectId) }),
     hydrated,
   );
+}
+
+/** PRJ-1 · Phases and milestones: create, edit, delete, mark reached; writes refresh the project's scoped queries. */
+export function useStructureActions(projectId: string) {
+  const { milestones } = useRepositories();
+  const client = useQueryClient();
+  const refresh = () => client.invalidateQueries({ queryKey: projectKeys.scope(projectId) });
+  const createPhase = useMutation({ mutationFn: (input: PhaseInput) => milestones.createPhase(projectId, input), onSettled: refresh });
+  const updatePhase = useMutation({ mutationFn: ({ phaseId, patch }: { phaseId: string; patch: Partial<PhaseInput> }) => milestones.updatePhase(projectId, phaseId, patch), onSettled: refresh });
+  const deletePhase = useMutation({ mutationFn: (phaseId: string) => milestones.deletePhase(projectId, phaseId), onSettled: refresh });
+  const createMilestone = useMutation({ mutationFn: (input: { title: string; phaseId: string | null; due: string | null }) => milestones.createMilestone(projectId, input), onSettled: refresh });
+  const updateMilestone = useMutation({
+    mutationFn: ({ milestoneId, patch, revision }: { milestoneId: string; patch: MilestonePatch; revision: number }) => milestones.updateMilestone(projectId, milestoneId, patch, revision),
+    onSettled: refresh,
+  });
+  const deleteMilestone = useMutation({ mutationFn: (milestoneId: string) => milestones.deleteMilestone(projectId, milestoneId), onSettled: refresh });
+  return { createPhase, updatePhase, deletePhase, createMilestone, updateMilestone, deleteMilestone };
 }
 
 /** Phase order, milestone rename, schedule preview / apply; writes refresh the project's scoped queries. */
@@ -943,7 +969,7 @@ export function useSettingsActions(projectId: string) {
       mutationFn: (confirm: { name: string; password: string }) => settings.remove(projectId, confirm),
     }),
     saveDraft: useMutation({
-      mutationFn: (input: Pick<WorkflowDraft, "statuses" | "transitions">) => workflowDrafts.saveDraft(projectId, input),
+      mutationFn: (input: Pick<WorkflowDraft, "statuses" | "transitions" | "approvals">) => workflowDrafts.saveDraft(projectId, input),
       onSettled: refresh,
     }),
     discardDraft: useMutation({ mutationFn: () => workflowDrafts.discardDraft(projectId), onSettled: refresh }),

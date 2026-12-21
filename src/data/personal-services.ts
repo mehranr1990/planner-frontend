@@ -1,3 +1,4 @@
+import type { ProjectWorkRepository } from "./project-work-domain";
 import type { Weekday } from "@/lib/dates/week";
 
 /*
@@ -725,6 +726,7 @@ export interface ProjectGoalsRepository {
 }
 
 export interface PersonalServiceRepositories {
+  projectWork: ProjectWorkRepository;
   projectGoals: ProjectGoalsRepository;
   figures: ServerFiguresRepository;
   guestAccess: GuestAccessRepository;

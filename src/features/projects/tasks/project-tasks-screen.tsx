@@ -33,11 +33,15 @@ import {
   useProjectMembers,
   useProjectMilestones,
   useProjectPhases,
+  useStructureActions,
   useProjectTaskActions,
   useProjectTasks,
   useProjectWorkflow,
 } from "@/data/project-queries";
-import type { ProjectExportFormat, ProjectTaskPatch } from "@/data/project-repositories";
+import type {
+  ProjectExportFormat,
+  ProjectTaskPatch,
+} from "@/data/project-repositories";
 import { saveBlob } from "@/data/personal-services-queries";
 import { useRepositories } from "@/data/provider";
 import { RepositoryError } from "@/data/repositories";
@@ -49,10 +53,22 @@ import { useProject } from "../project-gate";
 import { projectHref } from "@/features/navigation/contexts";
 import { ProjectPageHeader } from "../project-page-header";
 import { useWorkflowStatusLabel } from "../workflow-status-chip";
+import { PhaseDialog } from "../milestones/structure-dialogs";
+import { FieldSearchDialog } from "../work/field-search-dialog";
 import { ProjectBulkBar } from "./project-bulk-bar";
 import { ProjectTaskAdd } from "./project-task-add";
-import { GROUP_OPTIONS, groupProjectTasks, type ProjectTaskGroupBy } from "./project-task-groups";
-import { ActiveTaskFilters, TASK_VIEWS, TaskFiltersPopover, TaskViewSwitch, useTasksUrlState } from "./task-view-shared";
+import {
+  GROUP_OPTIONS,
+  groupProjectTasks,
+  type ProjectTaskGroupBy,
+} from "./project-task-groups";
+import {
+  ActiveTaskFilters,
+  TASK_VIEWS,
+  TaskFiltersPopover,
+  TaskViewSwitch,
+  useTasksUrlState,
+} from "./task-view-shared";
 import { PROJECT_ROW_GRID, ProjectTaskRow } from "./project-task-row";
 
 /*
@@ -71,6 +87,8 @@ const VIEWS = TASK_VIEWS;
 
 export function ProjectTasksScreen() {
   const t = useTranslations("ProjectTasks");
+  const tStructure = useTranslations("Milestones.structure");
+  const tWork = useTranslations("ProjectWork.search");
   const format = useProjectFormat();
   const statusLabel = useWorkflowStatusLabel();
   const { project, capabilities, demo } = useProject();
@@ -78,7 +96,11 @@ export function ProjectTasksScreen() {
   const [searchText, setSearchText] = useState(url.search);
   const preview = demoAccessOptions(demo);
   const taskFilters = url.taskFilters;
-  const list = useProjectTasks(project.id, { view: url.view, filters: taskFilters, search: url.search }, preview);
+  const list = useProjectTasks(
+    project.id,
+    { view: url.view, filters: taskFilters, search: url.search },
+    preview,
+  );
   const workflow = useProjectWorkflow(project.id);
   const phases = useProjectPhases(project.id);
   const milestones = useProjectMilestones(project.id);
@@ -86,16 +108,19 @@ export function ProjectTasksScreen() {
   const actions = useProjectTaskActions(project.id);
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
-  const [conflict, setConflict] = useState<{ task: ProjectTask; patch: ProjectTaskPatch; theirs: ProjectTask } | null>(
-    null,
-  );
+  const [conflict, setConflict] = useState<{
+    task: ProjectTask;
+    patch: ProjectTaskPatch;
+    theirs: ProjectTask;
+  } | null>(null);
   const [comparing, setComparing] = useState(false);
   const addRef = useRef<HTMLInputElement>(null);
   const guest = project.role === "guest";
   const router = useRouter();
   const { reports } = useRepositories();
   const exporting = useMutation({
-    mutationFn: (format: ProjectExportFormat) => reports.exportTasks(project.id, format),
+    mutationFn: (format: ProjectExportFormat) =>
+      reports.exportTasks(project.id, format),
     onSuccess: (blob, format) => {
       saveBlob(blob, `${project.name} tasks.${format}`);
       toast({ title: t("more.exported"), tone: "success" });
@@ -103,16 +128,29 @@ export function ProjectTasksScreen() {
     onError: (error) =>
       toast({
         tone: "danger",
-        title: error instanceof ApiHttpError && error.status === 413 ? t("more.exportTooLarge") : error instanceof RepositoryError && error.code === "forbidden" ? t("more.exportForbidden") : t("more.exportFailed"),
+        title:
+          error instanceof ApiHttpError && error.status === 413
+            ? t("more.exportTooLarge")
+            : error instanceof RepositoryError && error.code === "forbidden"
+              ? t("more.exportForbidden")
+              : t("more.exportFailed"),
       }),
   });
   const selectable = capabilities.bulkEdit;
   const canAdd = capabilities.createTask;
+  const canStructure = capabilities.createMilestone;
+  const noPhase = phases.data?.length === 0;
+  const structure = useStructureActions(project.id);
+  const [phaseOpen, setPhaseOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   // Debounced search into the URL.
   useEffect(() => {
     if (searchText === url.search) return;
-    const timer = window.setTimeout(() => url.set({ q: searchText || null }), 250);
+    const timer = window.setTimeout(
+      () => url.set({ q: searchText || null }),
+      250,
+    );
     return () => window.clearTimeout(timer);
   }, [searchText, url]);
 
@@ -122,10 +160,16 @@ export function ProjectTasksScreen() {
   }, [url.add, list.data]);
 
   const tasks = useMemo(() => list.data?.tasks ?? [], [list.data]);
-  const byId = useMemo(() => new Map(tasks.map((task) => [task.id, task])), [tasks]);
-  const selectedTasks = selected.map((id) => byId.get(id)).filter((task) => task !== undefined);
+  const byId = useMemo(
+    () => new Map(tasks.map((task) => [task.id, task])),
+    [tasks],
+  );
+  const selectedTasks = selected
+    .map((id) => byId.get(id))
+    .filter((task) => task !== undefined);
 
-  const groupBy: ProjectTaskGroupBy = guest && url.group === "assignee" ? "phase" : url.group;
+  const groupBy: ProjectTaskGroupBy =
+    guest && url.group === "assignee" ? "phase" : url.group;
   const groups = useMemo(
     () =>
       workflow.data && phases.data && milestones.data
@@ -140,8 +184,14 @@ export function ProjectTasksScreen() {
 
   const today = getPlannerToday();
   const currentPhase =
-    phases.data?.find((phase) => !phase.done && phase.start !== null && phase.end !== null && today >= phase.start && today <= phase.end) ??
-    phases.data?.find((phase) => !phase.done);
+    phases.data?.find(
+      (phase) =>
+        !phase.done &&
+        phase.start !== null &&
+        phase.end !== null &&
+        today >= phase.start &&
+        today <= phase.end,
+    ) ?? phases.data?.find((phase) => !phase.done);
 
   const saveStatus = (task: ProjectTask, statusId: string) => {
     const patch = { statusId };
@@ -150,7 +200,11 @@ export function ProjectTasksScreen() {
       {
         onError: async (error) => {
           if (error instanceof RepositoryError && error.code === "conflict") {
-            setConflict({ task, patch, theirs: await actions.fetchTask(task.id) });
+            setConflict({
+              task,
+              patch,
+              theirs: await actions.fetchTask(task.id),
+            });
           } else toast({ title: t("error"), tone: "danger" });
         },
       },
@@ -159,7 +213,10 @@ export function ProjectTasksScreen() {
 
   const applyBulk = (patch: ProjectTaskPatch) => {
     const ids = selectedTasks.map((task) => task.id);
-    const before = selectedTasks.map((task) => ({ task, patch: undoPatch(task, patch) }));
+    const before = selectedTasks.map((task) => ({
+      task,
+      patch: undoPatch(task, patch),
+    }));
     actions.bulkUpdate.mutate(
       { taskIds: ids, patch },
       {
@@ -172,7 +229,10 @@ export function ProjectTasksScreen() {
               altText: t("bulk.undoAlt"),
               onClick: () => {
                 for (const { task, patch: back } of before)
-                  actions.bulkUpdate.mutate({ taskIds: [task.id], patch: back });
+                  actions.bulkUpdate.mutate({
+                    taskIds: [task.id],
+                    patch: back,
+                  });
               },
             },
           });
@@ -189,29 +249,63 @@ export function ProjectTasksScreen() {
       title={t("title")}
       actions={
         <>
-          <TaskViewSwitch projectId={project.id} current="list" query={url.query} />
+          <TaskViewSwitch
+            projectId={project.id}
+            current="list"
+            query={url.query}
+          />
           {canAdd ? (
-            <Button size="lg" onClick={() => addRef.current?.focus()}>
+            <Button
+              size="lg"
+              onClick={() =>
+                noPhase && canStructure
+                  ? setPhaseOpen(true)
+                  : addRef.current?.focus()
+              }
+            >
               <Icon icon={Plus} size={18} />
               {t("newTask")}
             </Button>
           ) : null}
-          {capabilities.importCsv || capabilities.export ? (
+          {capabilities.importCsv || capabilities.export || !guest ? (
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
-                <IconButton icon={Ellipsis} label={t("more.label")} className="bg-surface" />
+                <IconButton
+                  icon={Ellipsis}
+                  label={t("more.label")}
+                  className="bg-surface"
+                />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" data-scope="project">
+                {!guest ? (
+                  <DropdownMenuItem onSelect={() => setSearchOpen(true)}>
+                    {tWork("findByField")}
+                  </DropdownMenuItem>
+                ) : null}
                 {capabilities.importCsv ? (
-                  <DropdownMenuItem onSelect={() => router.push(`${projectHref(project.id, "settings")}?tab=import`)}>{t("more.import")}</DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      router.push(
+                        `${projectHref(project.id, "settings")}?tab=import`,
+                      )
+                    }
+                  >
+                    {t("more.import")}
+                  </DropdownMenuItem>
                 ) : null}
                 {/* SEC-7: the server export, only with export.visible; it applies the project's export limits. */}
                 {capabilities.export ? (
                   <>
-                    <DropdownMenuItem disabled={exporting.isPending} onSelect={() => exporting.mutate("csv")}>
+                    <DropdownMenuItem
+                      disabled={exporting.isPending}
+                      onSelect={() => exporting.mutate("csv")}
+                    >
                       {t("more.exportCsv")}
                     </DropdownMenuItem>
-                    <DropdownMenuItem disabled={exporting.isPending} onSelect={() => exporting.mutate("json")}>
+                    <DropdownMenuItem
+                      disabled={exporting.isPending}
+                      onSelect={() => exporting.mutate("json")}
+                    >
                       {t("more.exportJson")}
                     </DropdownMenuItem>
                   </>
@@ -235,8 +329,13 @@ export function ProjectTasksScreen() {
 
   const counts = list.data.counts;
   const showEmptyFirstUse =
-    demo === "empty" || (counts.all === 0 && filterCount === 0 && !url.search && url.view === "all");
-  const showFiltered = demo === "filtered" || (!showEmptyFirstUse && tasks.length === 0);
+    demo === "empty" ||
+    (counts.all === 0 &&
+      filterCount === 0 &&
+      !url.search &&
+      url.view === "all");
+  const showFiltered =
+    demo === "filtered" || (!showEmptyFirstUse && tasks.length === 0);
 
   return (
     <>
@@ -245,7 +344,9 @@ export function ProjectTasksScreen() {
         <PillGroup
           label={t("tab.label")}
           value={url.view}
-          onValueChange={(view) => url.set({ view: view === "all" ? null : view })}
+          onValueChange={(view) =>
+            url.set({ view: view === "all" ? null : view })
+          }
           options={VIEWS.map((view) => ({
             value: view,
             label: t(`tab.${view}`),
@@ -277,9 +378,13 @@ export function ProjectTasksScreen() {
           <DropdownMenuContent align="end" data-scope="project">
             <DropdownMenuRadioGroup
               value={groupBy}
-              onValueChange={(value) => url.set({ group: value === "phase" ? null : value })}
+              onValueChange={(value) =>
+                url.set({ group: value === "phase" ? null : value })
+              }
             >
-              {GROUP_OPTIONS.filter((option) => !(guest && option === "assignee")).map((option) => (
+              {GROUP_OPTIONS.filter(
+                (option) => !(guest && option === "assignee"),
+              ).map((option) => (
                 <DropdownMenuRadioItem key={option} value={option}>
                   {t(`group.${option}`)}
                 </DropdownMenuRadioItem>
@@ -289,12 +394,46 @@ export function ProjectTasksScreen() {
         </DropdownMenu>
       </div>
 
-      <ActiveTaskFilters url={url} workflow={workflow.data} members={members.data ?? []} milestones={milestones.data} />
+      <ActiveTaskFilters
+        url={url}
+        workflow={workflow.data}
+        members={members.data ?? []}
+        milestones={milestones.data}
+      />
 
-      {demo === "pending" || demo === "quota" ? <AccessState kind={demo} titleAs="h2" /> : null}
+      {demo === "pending" || demo === "quota" ? (
+        <AccessState kind={demo} titleAs="h2" />
+      ) : null}
 
       {showEmptyFirstUse ? (
-        <EmptyState variant="card" title={t("empty.title")} description={t("empty.description")} titleAs="h2" />
+        noPhase ? (
+          // PRJ-1: a Project created in the Client has no phase yet, and a task lives in a phase's section.
+          <EmptyState
+            variant="card"
+            title={t("empty.noPhaseTitle")}
+            description={
+              canStructure
+                ? t("empty.noPhaseManager")
+                : t("empty.noPhaseMember")
+            }
+            titleAs="h2"
+            primaryAction={
+              canStructure ? (
+                <Button onClick={() => setPhaseOpen(true)}>
+                  <Icon icon={Plus} size={18} />
+                  {t("empty.createPhase")}
+                </Button>
+              ) : undefined
+            }
+          />
+        ) : (
+          <EmptyState
+            variant="card"
+            title={t("empty.title")}
+            description={t("empty.description")}
+            titleAs="h2"
+          />
+        )
       ) : showFiltered ? (
         <NoResultsState
           variant="card"
@@ -328,7 +467,8 @@ export function ProjectTasksScreen() {
           </div>
           {groups.map((group) => {
             const allDone = group.open === 0;
-            const isCollapsed = collapsed[group.id] ?? (groupBy === "phase" && allDone);
+            const isCollapsed =
+              collapsed[group.id] ?? (groupBy === "phase" && allDone);
             const label =
               groupBy === "status"
                 ? statusLabel(group.status)
@@ -344,22 +484,30 @@ export function ProjectTasksScreen() {
             const metaText = allDone
               ? t("group.allDone", { n: format.number(group.done) })
               : group.done > 0
-                ? t("group.meta", { open: format.number(group.open), done: format.number(group.done) })
+                ? t("group.meta", {
+                    open: format.number(group.open),
+                    done: format.number(group.done),
+                  })
                 : t("group.count", { n: format.number(group.open) });
             // Live phases carry no dates: no date line.
             const dates =
               phase && phase.start !== null && phase.end !== null
-              ? phase.start > today
-                ? t("group.starts", { date: format.day(phase.start) })
-                : format.range(phase.start, phase.end)
-              : null;
+                ? phase.start > today
+                  ? t("group.starts", { date: format.day(phase.start) })
+                  : format.range(phase.start, phase.end)
+                : null;
             return (
               <div key={group.id} className="flex flex-col gap-1">
                 <button
                   type="button"
                   aria-expanded={!isCollapsed}
                   aria-label={t("group.toggle", { group: label })}
-                  onClick={() => setCollapsed((current) => ({ ...current, [group.id]: !isCollapsed }))}
+                  onClick={() =>
+                    setCollapsed((current) => ({
+                      ...current,
+                      [group.id]: !isCollapsed,
+                    }))
+                  }
                   className="flex min-h-10 items-center gap-2 rounded-row px-2 text-start text-sm transition-colors hover:bg-subtle"
                 >
                   <Icon
@@ -369,10 +517,18 @@ export function ProjectTasksScreen() {
                     className="text-fg-secondary"
                   />
                   <bdi className="font-bold text-fg">{label}</bdi>
-                  <span className="text-xs font-semibold text-fg-secondary">{metaText}</span>
-                  {dates ? <span className="text-xs font-medium text-fg-muted">· {dates}</span> : null}
+                  <span className="text-xs font-semibold text-fg-secondary">
+                    {metaText}
+                  </span>
+                  {dates ? (
+                    <span className="text-xs font-medium text-fg-muted">
+                      · {dates}
+                    </span>
+                  ) : null}
                   {isCollapsed && allDone ? (
-                    <span className="text-xs font-medium text-fg-muted">{t("group.collapsed")}</span>
+                    <span className="text-xs font-medium text-fg-muted">
+                      {t("group.collapsed")}
+                    </span>
                   ) : null}
                 </button>
                 {isCollapsed ? null : (
@@ -388,7 +544,9 @@ export function ProjectTasksScreen() {
                         selected={selected.includes(task.id)}
                         onToggleSelected={() =>
                           setSelected((current) =>
-                            current.includes(task.id) ? current.filter((id) => id !== task.id) : [...current, task.id],
+                            current.includes(task.id)
+                              ? current.filter((id) => id !== task.id)
+                              : [...current, task.id],
                           )
                         }
                         canChangeStatus={capabilities.changeStatus}
@@ -396,10 +554,15 @@ export function ProjectTasksScreen() {
                         conflict={
                           conflict?.task.id === task.id ? (
                             <ConflictNotice
-                              person={conflict.theirs.assignees[0]?.person.name ?? "—"}
+                              person={
+                                conflict.theirs.assignees[0]?.person.name ?? "—"
+                              }
                               task={task.title}
                               status={statusLabel(
-                                workflow.data!.statuses.find((status) => status.id === conflict.theirs.statusId),
+                                workflow.data!.statuses.find(
+                                  (status) =>
+                                    status.id === conflict.theirs.statusId,
+                                ),
                               )}
                               onCompare={() => setComparing(true)}
                               onReload={() => {
@@ -407,11 +570,16 @@ export function ProjectTasksScreen() {
                                 void list.refetch();
                               }}
                             />
-                          ) : demo === "conflict" && task.id === "checkout-flow" ? (
+                          ) : demo === "conflict" &&
+                            task.id === "checkout-flow" ? (
                             <ConflictNotice
                               person="Sara P."
                               task={task.title}
-                              status={statusLabel(workflow.data!.statuses.find((status) => status.id === "in-review"))}
+                              status={statusLabel(
+                                workflow.data!.statuses.find(
+                                  (status) => status.id === "in-review",
+                                ),
+                              )}
                               onReload={() => void list.refetch()}
                             />
                           ) : undefined
@@ -436,7 +604,9 @@ export function ProjectTasksScreen() {
                       title: t("add.added", { phase: currentPhase.name }),
                       description:
                         task.assignees[0]?.state === "pending"
-                          ? t("add.pendingFor", { name: task.assignees[0].person.name })
+                          ? t("add.pendingFor", {
+                              name: task.assignees[0].person.name,
+                            })
                           : undefined,
                     }),
                 })
@@ -445,6 +615,22 @@ export function ProjectTasksScreen() {
           ) : null}
         </section>
       )}
+
+      {searchOpen ? (
+        <FieldSearchDialog
+          projectId={project.id}
+          onClose={() => setSearchOpen(false)}
+        />
+      ) : null}
+      {phaseOpen ? (
+        <PhaseDialog
+          onClose={() => setPhaseOpen(false)}
+          onSave={async (input) => {
+            await structure.createPhase.mutateAsync(input);
+            toast({ title: tStructure("phase.created") });
+          }}
+        />
+      ) : null}
 
       {selectable ? (
         <ProjectBulkBar
@@ -458,7 +644,11 @@ export function ProjectTasksScreen() {
               selectedTasks.map((task) => task.id),
               {
                 onSuccess: () => {
-                  toast({ title: t("bulk.deleted", { n: format.number(selectedTasks.length) }) });
+                  toast({
+                    title: t("bulk.deleted", {
+                      n: format.number(selectedTasks.length),
+                    }),
+                  });
                   setSelected([]);
                 },
               },
@@ -493,12 +683,20 @@ export function ProjectTasksScreen() {
                     </th>
                     <td className="py-2">
                       <bdi>
-                        {statusLabel(workflow.data.statuses.find((status) => status.id === conflict.patch.statusId))}
+                        {statusLabel(
+                          workflow.data.statuses.find(
+                            (status) => status.id === conflict.patch.statusId,
+                          ),
+                        )}
                       </bdi>
                     </td>
                     <td className="py-2">
                       <bdi>
-                        {statusLabel(workflow.data.statuses.find((status) => status.id === conflict.theirs.statusId))}
+                        {statusLabel(
+                          workflow.data.statuses.find(
+                            (status) => status.id === conflict.theirs.statusId,
+                          ),
+                        )}
                       </bdi>
                     </td>
                   </tr>
@@ -521,7 +719,11 @@ export function ProjectTasksScreen() {
                   const { theirs, patch } = conflict;
                   setComparing(false);
                   setConflict(null);
-                  actions.update.mutate({ taskId: theirs.id, patch, revision: theirs.revision });
+                  actions.update.mutate({
+                    taskId: theirs.id,
+                    patch,
+                    revision: theirs.revision,
+                  });
                 }}
               >
                 {t("compare.keepMine")}
@@ -535,13 +737,19 @@ export function ProjectTasksScreen() {
 }
 
 /** The patch that puts a task back the way it was before `patch` (bulk Undo). */
-function undoPatch(task: ProjectTask, patch: ProjectTaskPatch): ProjectTaskPatch {
+function undoPatch(
+  task: ProjectTask,
+  patch: ProjectTaskPatch,
+): ProjectTaskPatch {
   const back: ProjectTaskPatch = {};
   if (patch.statusId !== undefined) back.statusId = task.statusId;
-  if (patch.phaseId !== undefined && task.phaseId !== null) back.phaseId = task.phaseId;
+  if (patch.phaseId !== undefined && task.phaseId !== null)
+    back.phaseId = task.phaseId;
   if (patch.due !== undefined) back.due = task.due;
   if (patch.assigneeIds !== undefined)
-    back.assigneeIds = task.assignees.filter((a) => a.state !== "declined").map((a) => a.person.id);
+    back.assigneeIds = task.assignees
+      .filter((a) => a.state !== "declined")
+      .map((a) => a.person.id);
   return back;
 }
 
@@ -571,11 +779,21 @@ function ConflictNotice({
         <bdi>{tAccess("description", { person, task, status })}</bdi>
       </span>
       {onCompare ? (
-        <Button variant="secondary" size="sm" className="bg-surface" onClick={onCompare}>
+        <Button
+          variant="secondary"
+          size="sm"
+          className="bg-surface"
+          onClick={onCompare}
+        >
           {tAccess("compare")}
         </Button>
       ) : null}
-      <Button variant="secondary" size="sm" className="bg-surface" onClick={onReload}>
+      <Button
+        variant="secondary"
+        size="sm"
+        className="bg-surface"
+        onClick={onReload}
+      >
         {tAccess("reload")}
       </Button>
     </div>

@@ -5,6 +5,7 @@ import type { AssignmentRepository, ProjectCalendarRepository, ReassignRepositor
 import { RepositoryError } from "../repositories";
 import { mapErrors, pageAll, revisionTag, unsupported } from "./api-shared";
 import { accessMe, conflictAware, liveOnly, personOf, projectsClient, type ProjectsClient, type ProjectsData } from "./api-project-shared";
+import { bindNewTask } from "./api-project-work";
 import { childTasks, loadProjectTasks, moveToBase, type ApiAssignment, type LoadedTasks } from "./api-project-tasks-repository";
 
 /*
@@ -108,6 +109,34 @@ export function createApiProjectTaskDetailRepository(client: ApiClient): TaskDet
       mapErrors(async () => {
         const { data } = await api.request("get", "/api/v1/projects/{projectId}/content/{targetKind}/{targetId}/files/{fileId}/download", { path: { projectId, targetKind: "TASK", targetId: taskId, fileId } });
         return data as Blob;
+      }),
+
+    addSubtask: (projectId, taskId, title) =>
+      mapErrors(async () => {
+        const name = title.trim();
+        if (!name || name.length > 200) throw new RepositoryError("invalid", "title");
+        const id = crypto.randomUUID();
+        await api.request("post", "/api/v1/projects/{id}/tasks", {
+          path: { id: projectId },
+          header: { "Idempotency-Key": newIdempotencyKey() },
+          body: { id, title: name, parentTaskId: taskId },
+        });
+        await bindNewTask(client, projectId, id);
+        return repo.get!(projectId, taskId);
+      }),
+
+    detachSubtask: (projectId, taskId, subtaskId) =>
+      mapErrors(async () => {
+        const { data, etag } = await api.request("get", "/api/v1/projects/{id}/tasks/{taskId}", { path: { id: projectId, taskId: subtaskId } });
+        if (data.parentTaskId !== taskId) throw new RepositoryError("not-found", "Not found");
+        await conflictAware(() =>
+          api.request("patch", "/api/v1/projects/{id}/tasks/{taskId}", {
+            path: { id: projectId, taskId: subtaskId },
+            header: { "If-Match": etag ?? revisionTag(data.revision), "Idempotency-Key": newIdempotencyKey() },
+            body: { parentTaskId: null },
+          }),
+        );
+        return repo.get!(projectId, taskId);
       }),
 
     toggleSubtask: (projectId, taskId, subtaskId) =>

@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { AccessLoading, AccessState } from "@/components/feedback/access-state";
 import { EmptyState } from "@/components/feedback/state-views";
-import { ComingSoonBadge } from "@/components/navigation/coming-soon-badge";
+import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
@@ -14,7 +14,7 @@ import { toast } from "@/components/ui/toast";
 import { StatusChip } from "@/design-system/feedback/status-chip";
 import type { StatusTone } from "@/design-system/tokens/colors";
 import { Avatar } from "@/components/ui/avatar";
-import type { MilestoneRow, MilestoneStatus, ScheduleChange } from "@/data/project-domain";
+import type { MilestoneRow, MilestoneStatus, ProjectPhase, ScheduleChange } from "@/data/project-domain";
 import {
   useMilestoneRisk,
   useMilestoneRows,
@@ -22,6 +22,7 @@ import {
   useProjectTasks,
   useProjectWorkflow,
   useScheduleActions,
+  useStructureActions,
 } from "@/data/project-queries";
 import { RepositoryError } from "@/data/repositories";
 import { getPlannerToday } from "@/data/clock";
@@ -33,7 +34,7 @@ import { SchedulePreviewDialog } from "../schedule/schedule-preview-dialog";
 import { useMediaQuery } from "../use-media";
 import { MilestoneDetail } from "./milestone-detail";
 import { PhaseList } from "./phase-list";
-import { ProjectGoalsPanel } from "./project-goals-panel";
+import { MilestoneCreateDialog, PhaseDialog, useStructureError } from "./structure-dialogs";
 
 /*
  * PJ-08 · Phases & milestones (/projects/[id]/milestones). Left: PhaseList
@@ -53,6 +54,8 @@ const STATUS_TONE: Record<MilestoneStatus, StatusTone> = {
   planned: "neutral",
 };
 
+import { ProjectGoalsPanel } from "./project-goals-panel";
+
 export function MilestonesScreen() {
   const t = useTranslations("Milestones");
   const tAccess = useTranslations("Access.states.conflict");
@@ -67,6 +70,13 @@ export function MilestonesScreen() {
   const rows = useMilestoneRows(project.id);
   const workflow = useProjectWorkflow(project.id);
   const actions = useScheduleActions(project.id);
+  const structure = useStructureActions(project.id);
+  const structureMessage = useStructureError();
+  const tStructure = useTranslations("Milestones.structure");
+  const [phaseDialog, setPhaseDialog] = useState<{ phase?: ProjectPhase } | null>(null);
+  const [milestoneDialog, setMilestoneDialog] = useState(false);
+  const [phaseDelete, setPhaseDelete] = useState<ProjectPhase | null>(null);
+  const [phaseDeleteError, setPhaseDeleteError] = useState<string | undefined>();
   const [preview, setPreview] = useState<{ change: ScheduleChange; title: string } | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const detailHeadingId = useId();
@@ -94,16 +104,13 @@ export function MilestonesScreen() {
       actions={
         canEdit ? (
           <>
-            {/* Creating phases / milestones is not part of this step: shown as coming soon. */}
-            <Button variant="secondary" size="lg" aria-disabled className="gap-2 bg-surface opacity-70">
+            <Button variant="secondary" size="lg" className="gap-2 bg-surface" onClick={() => setPhaseDialog({})}>
               <Icon icon={Plus} size={18} />
               {t("phase")}
-              <ComingSoonBadge />
             </Button>
-            <Button size="lg" aria-disabled className="gap-2 opacity-70">
+            <Button size="lg" className="gap-2" onClick={() => setMilestoneDialog(true)}>
               <Icon icon={Flag} size={18} />
               {t("new")}
-              <ComingSoonBadge />
             </Button>
           </>
         ) : null
@@ -173,6 +180,8 @@ export function MilestonesScreen() {
       canEdit={canEdit}
       onSave={(input) => void save(selected, input)}
       headingId={detailHeadingId}
+      onReached={canEdit ? (done) => structure.updateMilestone.mutateAsync({ milestoneId: selected.milestone.id, patch: { done }, revision: selected.milestone.revision ?? 1 }) : undefined}
+      onDelete={canEdit ? () => structure.deleteMilestone.mutateAsync(selected.milestone.id) : undefined}
     />
   ) : null;
 
@@ -187,6 +196,8 @@ export function MilestonesScreen() {
           currentPhaseId={current?.phase.id ?? null}
           canReorder={canEdit}
           onReorder={(ids) => actions.reorderPhases.mutate(ids)}
+          onEdit={canEdit ? (phase) => setPhaseDialog({ phase }) : undefined}
+          onDelete={capabilities.manageMembers ? (phase) => (setPhaseDeleteError(undefined), setPhaseDelete(phase)) : undefined}
         />
         <section aria-labelledby="milestones-list" className="flex flex-col gap-3 sm:rounded-[28px] sm:bg-surface sm:p-4">
           <div className="flex items-baseline justify-between gap-2 px-1">
@@ -222,6 +233,47 @@ export function MilestonesScreen() {
             {detail}
           </SheetContent>
         </Sheet>
+      ) : null}
+      {phaseDialog ? (
+        <PhaseDialog
+          phase={phaseDialog.phase}
+          onClose={() => setPhaseDialog(null)}
+          onSave={async (input) => {
+            if (phaseDialog.phase) await structure.updatePhase.mutateAsync({ phaseId: phaseDialog.phase.id, patch: input });
+            else await structure.createPhase.mutateAsync(input);
+            toast({ title: phaseDialog.phase ? tStructure("phase.saved") : tStructure("phase.created") });
+          }}
+        />
+      ) : null}
+      {milestoneDialog ? (
+        <MilestoneCreateDialog
+          phases={phases.data.map((row) => row.phase)}
+          onClose={() => setMilestoneDialog(false)}
+          onSave={async (input) => {
+            await structure.createMilestone.mutateAsync(input);
+            toast({ title: tStructure("milestone.created") });
+          }}
+        />
+      ) : null}
+      {phaseDelete ? (
+        <ConfirmDialog
+          open
+          tone="destructive"
+          title={tStructure("phase.deleteTitle", { name: phaseDelete.name })}
+          description={tStructure("phase.deleteBody")}
+          error={phaseDeleteError}
+          onOpenChange={(open) => (open ? undefined : setPhaseDelete(null))}
+          onConfirm={async () => {
+            setPhaseDeleteError(undefined);
+            try {
+              await structure.deletePhase.mutateAsync(phaseDelete.id);
+              toast({ title: tStructure("phase.deleted") });
+            } catch (caught) {
+              setPhaseDeleteError(structureMessage(caught));
+              throw caught;
+            }
+          }}
+        />
       ) : null}
       {preview ? (
         <SchedulePreviewDialog

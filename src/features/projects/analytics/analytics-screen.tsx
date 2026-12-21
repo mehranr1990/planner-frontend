@@ -38,6 +38,7 @@ import { useWorkflowStatusLabel, WorkflowStatusChip } from "../workflow-status-c
  */
 
 import { ProjectFiguresPanel } from "./project-figures-panel";
+import { ScopeHistoryPanel, SnapshotsPanel } from "../work/project-level-panels";
 
 export function AnalyticsScreen() {
   const t = useTranslations("Analytics");
@@ -95,6 +96,8 @@ export function AnalyticsScreen() {
     <>
       {header}
       <ProjectFiguresPanel />
+      <SnapshotsPanel />
+      <ScopeHistoryPanel />
       <Kpis data={data} />
       {enough ? (
         <>

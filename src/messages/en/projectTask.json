@@ -59,14 +59,20 @@
     "fields": "Custom fields",
     "calendar": "Show in My Calendar",
     "calendarHint": "on after accept",
-    "none": "—"
+    "none": "—",
+    "editDates": "Edit dates",
+    "datesSaved": "Dates saved"
   },
   "tabs": {
     "label": "Task sections",
     "comments": "Comments",
     "subtasks": "Subtasks",
     "links": "Links",
-    "activity": "Activity"
+    "activity": "Activity",
+    "details": "Details",
+    "checklist": "Checklist",
+    "time": "Time",
+    "history": "History"
   },
   "comments": {
     "placeholder": "Write a comment… @mention",
@@ -76,7 +82,11 @@
   },
   "subtasks": {
     "empty": "No subtasks",
-    "toggle": "{title}"
+    "toggle": "{title}",
+    "detach": "Detach",
+    "add": "Add subtask",
+    "placeholder": "New subtask",
+    "addFailed": "The subtask could not be added."
   },
   "links": {
     "dependsOn": "Depends on",

@@ -31,7 +31,9 @@ import {
 import { Icon } from "@/components/ui/icon";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { TaskDatesDialog } from "../milestones/structure-dialogs";
 import { latinDigitsOnChange } from "@/components/ui/input";
 import { FolderTabsCard, type FolderTab } from "@/design-system/surfaces/folder-tabs-card";
 import { SignatureCard, SignatureCardAction } from "@/design-system/surfaces/signature-card";
@@ -54,6 +56,8 @@ import { useProjectFormat } from "../format";
 import { useProject } from "../project-gate";
 import { useWorkflowStatusLabel, WorkflowStatusChip } from "../workflow-status-chip";
 import { AssignmentBlock } from "./assignment-block";
+import { CommentTools } from "../work/comment-tools";
+import { GoalLinkPanel, TaskChecklistPanel, TaskFieldsPanel, TaskHistoryPanel, TaskTimePanel, WorkflowCard } from "../work/task-work-panels";
 
 /*
  * PJ-15 · Project task detail — same container as Personal P06 (drawer on
@@ -120,6 +124,7 @@ export function ProjectTaskDetailView({ taskId, variant, closeControl }: Project
         phaseName={phase?.name ?? ""}
         milestoneTitle={milestone?.title}
       />
+      <WorkflowCard projectId={project.id} taskId={task.id} canMove={capabilities.editWorkflow && task.can?.edit === true} />
       <DetailTabs data={data} workflow={workflow.data} />
     </article>
   );
@@ -266,6 +271,7 @@ function Properties({
   const actions = useProjectTaskActions(project.id);
   const detailActions = useTaskDetailActions(data.task.projectId, data.task.id);
   const task = data.task;
+  const [datesOpen, setDatesOpen] = useState(false);
   const status = workflow.statuses.find((candidate) => candidate.id === task.statusId);
   const moves = (workflow.transitions[task.statusId] ?? [])
     .map((id) => workflow.statuses.find((candidate) => candidate.id === id))
@@ -335,13 +341,36 @@ function Properties({
           </span>
         )}
       </PropertyRow>
-      <PropertyRow icon={CalendarRange} label={t("dates")}>
+      <PropertyRow
+        icon={CalendarRange}
+        label={t("dates")}
+        aside={
+          capabilities.editTasks && task.can?.edit === true ? (
+            <Button type="button" size="sm" variant="ghost" onClick={() => setDatesOpen(true)}>
+              {t("editDates")}
+            </Button>
+          ) : undefined
+        }
+      >
         {data.start && task.due
           ? `${t("start", { date: format.day(data.start) })} → ${t("dueOnly", { date: format.day(task.due) })}`
           : task.due
             ? t("dueOnly", { date: format.day(task.due) })
-            : t("noDates")}
+            : data.start
+              ? t("start", { date: format.day(data.start) })
+              : t("noDates")}
       </PropertyRow>
+      {datesOpen ? (
+        <TaskDatesDialog
+          start={data.start}
+          due={task.due}
+          onClose={() => setDatesOpen(false)}
+          onSave={async (input) => {
+            await actions.update.mutateAsync({ taskId: task.id, patch: input, revision: task.revision });
+            toast({ title: t("datesSaved") });
+          }}
+        />
+      ) : null}
       <PropertyRow icon={Clock} label={t("estimate")} aside={t("logged", { h: format.number(data.loggedHours) })}>
         {task.estimateHours !== null ? t("hours", { h: format.number(task.estimateHours) }) : t("none")}
       </PropertyRow>
@@ -388,6 +417,7 @@ function DetailTabs({ data, workflow }: { data: ProjectTaskDetail; workflow: Pro
   const [type, setType] = useState<DependencyType>("FS");
   const [lag, setLag] = useState("0");
   const [cycle, setCycle] = useState(false);
+  const [subtaskTitle, setSubtaskTitle] = useState("");
   const task = data.task;
   const canEdit = task.can?.edit === true;
   const doneSubtasks = data.subtasks.filter((item) => item.done).length;
@@ -403,6 +433,7 @@ function DetailTabs({ data, workflow }: { data: ProjectTaskDetail; workflow: Pro
           canComment={capabilities.comment}
           busy={actions.addComment.isPending}
           onAdd={(body, done) => actions.addComment.mutate(body, { onSuccess: done })}
+          itemTools={(item) => <CommentTools projectId={project.id} taskId={task.id} commentId={item.id} body={item.body} canManage={capabilities.comment} />}
         />
       ),
     },
@@ -410,27 +441,79 @@ function DetailTabs({ data, workflow }: { data: ProjectTaskDetail; workflow: Pro
       value: "subtasks",
       label: t("tabs.subtasks"),
       count: `${format.number(doneSubtasks)}/${format.number(data.subtasks.length)}`,
-      content:
-        data.subtasks.length === 0 ? (
-          <p className="text-sm text-fg-muted">{t("subtasks.empty")}</p>
-        ) : (
-          <ul className="flex flex-col gap-1">
-            {data.subtasks.map((item) => (
-              <li key={item.id}>
-                <label className="flex min-h-11 items-center gap-3 rounded-row px-2 hover:bg-subtle">
-                  <input
-                    type="checkbox"
-                    checked={item.done}
-                    disabled={!canEdit}
-                    onChange={() => actions.toggleSubtask.mutate(item.id)}
-                    className="size-4 accent-(--primary)"
-                  />
-                  <bdi className={cn("text-sm text-fg", item.done && "text-fg-muted line-through")}>{item.title}</bdi>
-                </label>
-              </li>
-            ))}
-          </ul>
-        ),
+      content: (
+        <div className="flex flex-col gap-3">
+          {data.subtasks.length === 0 ? (
+            <p className="text-sm text-fg-muted">{t("subtasks.empty")}</p>
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {data.subtasks.map((item) => (
+                <li key={item.id} className="flex items-center gap-1">
+                  <label className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-row px-2 hover:bg-subtle">
+                    <input
+                      type="checkbox"
+                      checked={item.done}
+                      disabled={!canEdit}
+                      onChange={() => actions.toggleSubtask.mutate(item.id)}
+                      className="size-4 accent-(--primary)"
+                    />
+                    <bdi className={cn("min-w-0 truncate text-sm text-fg", item.done && "text-fg-muted line-through")}>{item.title}</bdi>
+                  </label>
+                  {canEdit ? (
+                    <Button type="button" size="sm" variant="ghost" disabled={actions.detachSubtask.isPending} onClick={() => actions.detachSubtask.mutate(item.id)}>
+                      {t("subtasks.detach")}
+                    </Button>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+          {canEdit && capabilities.createTask ? (
+            <form
+              method="post"
+              className="flex items-center gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const name = subtaskTitle.trim();
+                if (!name || actions.addSubtask.isPending) return;
+                actions.addSubtask.mutate(name, {
+                  onSuccess: () => setSubtaskTitle(""),
+                  onError: () => toast({ title: t("subtasks.addFailed"), tone: "danger" }),
+                });
+              }}
+            >
+              <Input dir="auto" value={subtaskTitle} maxLength={200} placeholder={t("subtasks.placeholder")} aria-label={t("subtasks.placeholder")} onChange={(event) => setSubtaskTitle(event.target.value)} />
+              <Button type="submit" disabled={!subtaskTitle.trim() || actions.addSubtask.isPending}>
+                {t("subtasks.add")}
+              </Button>
+            </form>
+          ) : null}
+        </div>
+      ),
+    },
+    {
+      value: "details",
+      label: t("tabs.details"),
+      content: (
+        <div className="flex flex-col gap-5">
+          <TaskFieldsPanel projectId={project.id} taskId={task.id} canEdit={canEdit && capabilities.editTasks} />
+          <section aria-label={t("tabs.checklist")} className="flex flex-col gap-2">
+            <h3 className="text-xs font-bold text-fg-secondary">{t("tabs.checklist")}</h3>
+            <TaskChecklistPanel projectId={project.id} taskId={task.id} canEdit={canEdit && capabilities.editTasks} />
+          </section>
+          <GoalLinkPanel projectId={project.id} taskId={task.id} canLink={canEdit && capabilities.editTasks} />
+        </div>
+      ),
+    },
+    {
+      value: "time",
+      label: t("tabs.time"),
+      content: <TaskTimePanel projectId={project.id} taskId={task.id} canLog={capabilities.comment} />,
+    },
+    {
+      value: "history",
+      label: t("tabs.history"),
+      content: <TaskHistoryPanel projectId={project.id} taskId={task.id} />,
     },
     {
       value: "links",
@@ -618,10 +701,13 @@ export function TaskComments({
   canComment,
   busy,
   onAdd,
+  itemTools,
 }: {
   comments: readonly { id: string; author: { name: string; initials: string }; at: string; body: string }[];
   canComment: boolean;
   busy: boolean;
+  /** PRJ-3 · edit / delete / history entries under a comment (project tasks only). */
+  itemTools?: (item: { id: string; body: string }) => ReactNode;
   /** Save the body; call `done` on success to clear the field. */
   onAdd: (body: string, done: () => void) => void;
 }) {
@@ -650,6 +736,7 @@ export function TaskComments({
               <p dir="auto" className="text-sm text-fg">
                 {item.body}
               </p>
+              {itemTools ? itemTools(item) : null}
             </div>
           </li>
         ))}

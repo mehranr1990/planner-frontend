@@ -841,6 +841,12 @@ export interface WorkflowDraft {
   basedOn: number;
   statuses: readonly WorkflowStatus[];
   transitions: Readonly<Record<string, readonly string[]>>;
+  /**
+   * Approval-gated transitions: key `"<from>><to>"` (status ids) → the members (access ids) who may decide.
+   * A listed transition needs an approval before the task moves; an unlisted one moves at once. Absent on a
+   * saved input = keep what the edges already have.
+   */
+  approvals?: Readonly<Record<string, readonly string[]>>;
 }
 
 /** What Publish does: removed / renamed / added statuses and where tasks go. */

@@ -8,7 +8,7 @@ import { createContext, useContext, useEffect, useId, useRef, useState, type Dra
 import { AccessLoading, AccessState } from "@/components/feedback/access-state";
 import { EmptyState, NoResultsState } from "@/components/feedback/state-views";
 import { Avatar } from "@/components/ui/avatar";
-import { Button, IconButton } from "@/components/ui/button";
+import { Button, buttonVariants, IconButton } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Icon } from "@/components/ui/icon";
@@ -110,6 +110,7 @@ function useFileSize() {
 /** PJ-10 binding: the project files. */
 export function FilesScreen() {
   const t = useTranslations("Files");
+  const tDocs = useTranslations("ProjectWork.documents");
   const { project, capabilities, demo } = useProject();
   const library = useFileLibrary(project.id, demoAccessOptions(demo));
   const actions = useFileActions(project.id);
@@ -118,7 +119,20 @@ export function FilesScreen() {
     <FilesView
       scope={{
         scope: "project",
-        header: (actions) => <ProjectPageHeader module="files" title={t("title")} actions={actions} />,
+        header: (actions) => (
+          <ProjectPageHeader
+            module="files"
+            title={t("title")}
+            actions={
+              <>
+                <Link href={`/projects/${encodeURIComponent(project.id)}/documents`} className={buttonVariants({ variant: "secondary", size: "lg" })}>
+                  {tDocs("link")}
+                </Link>
+                {actions}
+              </>
+            }
+          />
+        ),
         library,
         actions,
         canUpload: capabilities.uploadFile,

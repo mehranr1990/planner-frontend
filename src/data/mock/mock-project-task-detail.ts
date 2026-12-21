@@ -123,6 +123,24 @@ export function createMockTaskDetail({ store, now, respond, withCan, onCalendarC
 
   const taskDetails: TaskDetailRepository = {
     get: (_projectId, taskId) => respond(detail(taskId)),
+    async addSubtask(_projectId, taskId, title) {
+      const task = taskOrThrow(taskId);
+      if (!withCan(task).can?.edit) throw new RepositoryError("forbidden", "Not allowed");
+      const name = title.trim();
+      if (!name) throw new RepositoryError("invalid", "title");
+      const current = state(taskId);
+      current.subtasks = [...current.subtasks, { id: `sub-${crypto.randomUUID()}`, title: name, done: false }];
+      task.subtasks = { done: current.subtasks.filter((item) => item.done).length, total: current.subtasks.length };
+      return respond(detail(taskId));
+    },
+    async detachSubtask(_projectId, taskId, subtaskId) {
+      const task = taskOrThrow(taskId);
+      if (!withCan(task).can?.edit) throw new RepositoryError("forbidden", "Not allowed");
+      const current = state(taskId);
+      current.subtasks = current.subtasks.filter((item) => item.id !== subtaskId);
+      task.subtasks = { done: current.subtasks.filter((item) => item.done).length, total: current.subtasks.length };
+      return respond(detail(taskId));
+    },
     async toggleSubtask(_projectId, taskId, subtaskId) {
       const task = taskOrThrow(taskId);
       if (!withCan(task).can?.edit) throw new RepositoryError("forbidden", "Not allowed");

@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkflowApprovals } from "./workflow-approvals";
 import { ArrowDown, ArrowUp, Check, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -11,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectItem } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import type { WorkflowCategory, WorkflowDraft, WorkflowStatus } from "@/data/project-domain";
-import { useProjectWorkflow, useSettingsActions, useWorkflowDraft, useWorkflowKeepsTasksOnPublish, useWorkflowPreview } from "@/data/project-queries";
+import { useProjectMembers, useProjectWorkflow, useSettingsActions, useWorkflowDraft, useWorkflowKeepsTasksOnPublish, useWorkflowPreview } from "@/data/project-queries";
 import { RepositoryError } from "@/data/repositories";
 import { cn } from "@/lib/cn";
 import { useProjectFormat } from "../format";
@@ -32,6 +33,8 @@ type SimpleCategory = "todo" | "active" | "done";
 const simple = (category: WorkflowCategory): SimpleCategory =>
   category === "todo" ? "todo" : category === "done" ? "done" : "active";
 
+const statuses0 = (list: readonly WorkflowStatus[], id: string) => list.find((status) => status.id === id);
+
 export function WorkflowTab({ readOnly }: { readOnly: boolean }) {
   const t = useTranslations("ProjectSettings");
   const format = useProjectFormat();
@@ -39,6 +42,7 @@ export function WorkflowTab({ readOnly }: { readOnly: boolean }) {
   const { project, capabilities } = useProject();
   const published = useProjectWorkflow(project.id);
   const draft = useWorkflowDraft(project.id);
+  const people = useProjectMembers(project.id);
   const actions = useSettingsActions(project.id);
   const onError = useSettingsError();
   const canEdit = capabilities.editWorkflow && !readOnly;
@@ -55,10 +59,18 @@ export function WorkflowTab({ readOnly }: { readOnly: boolean }) {
   const current: Pick<WorkflowDraft, "statuses" | "transitions"> = draft.data ?? live;
   const newIds = new Set(draft.data ? draft.data.statuses.filter((s) => !live.statuses.some((p) => p.id === s.id)).map((s) => s.id) : []);
   const editable = canEdit && !!draft.data;
+  const approvals = draft.data?.approvals ?? {};
+  const gates = Object.entries(current.transitions).flatMap(([from, targets]) =>
+    targets.flatMap((to) => {
+      const source = statuses0(current.statuses, from);
+      const target = statuses0(current.statuses, to);
+      return source && target ? [{ key: `${from}>${to}`, from: label(source), to: label(target), approvers: approvals[`${from}>${to}`] ?? [] }] : [];
+    }),
+  );
 
-  const save = (statuses: readonly WorkflowStatus[], transitions = current.transitions) =>
+  const save = (statuses: readonly WorkflowStatus[], transitions = current.transitions, approvals?: Readonly<Record<string, readonly string[]>>) =>
     actions.saveDraft.mutate(
-      { statuses, transitions },
+      { statuses, transitions, ...(approvals ? { approvals } : {}) },
       {
         onError: (error) => {
           if (error instanceof RepositoryError && error.message === "needs-done") toast({ tone: "danger", title: t("workflow.needsDone") });
@@ -270,6 +282,14 @@ export function WorkflowTab({ readOnly }: { readOnly: boolean }) {
               </tbody>
             </table>
           </div>
+          {draft.data ? (
+            <WorkflowApprovals
+              gates={gates}
+              members={people.data ?? []}
+              editable={editable}
+              onChange={(key, approvers) => save(current.statuses, current.transitions, { ...approvals, [key]: approvers })}
+            />
+          ) : null}
           {draft.data && preview.data && showPreview && canEdit ? (
             <section aria-labelledby="wf-preview" className="flex flex-col gap-2 rounded-[20px] bg-warning-soft p-4">
               <h4 id="wf-preview" className="text-sm font-bold text-warning-text">

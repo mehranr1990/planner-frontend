@@ -70,6 +70,7 @@ function useSaveError() {
 }
 
 import { GuestAccessPanel } from "./guest-access-panel";
+import { ResponsibilitiesPanel } from "../work/project-level-panels";
 
 export function MembersScreen() {
   const t = useTranslations("Members");
@@ -150,6 +151,7 @@ export function MembersScreen() {
             <>
               <MemberList members={list} grants={grantList} />
               <PendingInvites invites={invitesUnavailable ? null : pending} />
+              <ResponsibilitiesPanel />
             </>
           ) : view === "invitations" ? (
             <PendingInvites invites={invitesUnavailable ? null : pending} />

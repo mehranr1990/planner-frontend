@@ -1,10 +1,10 @@
-import type { ApiClient } from "@/api/client";
+import { newIdempotencyKey, type ApiClient } from "@/api/client";
 import { ApiHttpError } from "@/api/errors";
 import type { ProjectMilestone, ProjectPhase } from "../project-domain";
-import type { MilestoneRepository } from "../project-repositories";
+import type { MilestonePatch, MilestoneRepository, PhaseInput } from "../project-repositories";
 import { RepositoryError } from "../repositories";
 import { computeMilestoneRows, computePhaseRows } from "../mock/mock-project-work";
-import { mapErrors, pageAll, retryOnConflict, revisionTag } from "./api-shared";
+import { invalid, mapErrors, pageAll, retryOnConflict, revisionTag } from "./api-shared";
 import { conflictAware, projectsClient, type ProjectsClient, type ProjectsData } from "./api-project-shared";
 import { loadProjectTasks } from "./api-project-tasks-repository";
 
@@ -25,6 +25,11 @@ import { loadProjectTasks } from "./api-project-tasks-repository";
  * 14-day / half-done rule only. Rename = PATCH title, phase order = PATCH
  * positions (If-Match = component revision); each phase that moves is one
  * request, a failure part-way reloads the order the server kept.
+ *
+ * PRJ-1 structure writes: a phase is created with its default section (named like the phase) so a task can be
+ * created in it at once; if the section cannot be created the phase is removed again (no empty phase is left).
+ * Deleting a phase or milestone first checks, from the visible tasks and milestones, that nothing still references
+ * it ("in-use" conflict, nothing changed), then removes the phase's own empty sections before the phase itself.
  */
 
 type ApiComponent = ProjectsData<"/api/v1/projects/{id}/components/{kind}", "get">["items"][number];
@@ -41,7 +46,7 @@ const progressOf = async (api: ProjectsClient, projectId: string): Promise<Map<s
   }
 };
 
-const components = async (api: ProjectsClient, projectId: string, kind: "phases" | "milestones") =>
+const components = async (api: ProjectsClient, projectId: string, kind: "phases" | "sections" | "milestones") =>
   (
     await pageAll<ApiComponent>(
       async (after) => (await api.request("get", "/api/v1/projects/{id}/components/{kind}", { path: { id: projectId, kind }, query: { limit: 100, after } })).data,
@@ -68,6 +73,21 @@ const toMilestone = (milestone: ApiComponent, progress?: ApiProgress): ProjectMi
   revision: milestone.revision,
 });
 
+/** The component body for a phase: a trimmed title and optional dates (end on or after start). */
+function phaseBody(input: Partial<PhaseInput>, partial = false): { title?: string; startDate?: string | null; endDate?: string | null } {
+  const body: { title?: string; startDate?: string | null; endDate?: string | null } = {};
+  if (input.name !== undefined || !partial) {
+    const title = (input.name ?? "").trim();
+    if (!title || title.length > 200) invalid("title");
+    body.title = title;
+  }
+  if (input.start !== undefined) body.startDate = input.start;
+  if (input.end !== undefined) body.endDate = input.end;
+  if (body.startDate && body.endDate && body.endDate < body.startDate) invalid("dates");
+  if (Object.keys(body).length === 0) invalid("empty");
+  return body;
+}
+
 export function createApiProjectMilestoneRepository(client: ApiClient, options: { today(): string }): MilestoneRepository {
   const api = projectsClient(client);
   const patch = (projectId: string, kind: "phases" | "milestones", component: ApiComponent, body: { title?: string; position?: number }) =>
@@ -76,6 +96,16 @@ export function createApiProjectMilestoneRepository(client: ApiClient, options: 
       header: { "If-Match": revisionTag(component.revision) },
       body,
     });
+
+  const removeComponent = async (projectId: string, kind: "phases" | "sections" | "milestones", component: ApiComponent) => {
+    try {
+      await api.request("delete", "/api/v1/projects/{id}/components/{kind}/{componentId}", { path: { id: projectId, kind, componentId: component.id }, header: { "If-Match": revisionTag(component.revision) } });
+    } catch (error) {
+      // A reference the visible task list could not show (e.g. a task the caller may not see) still blocks the delete.
+      if (error instanceof ApiHttpError && error.status === 409) throw new RepositoryError("conflict", "in-use");
+      throw error;
+    }
+  };
 
   return {
     listPhases: (projectId) =>
@@ -107,7 +137,7 @@ export function createApiProjectMilestoneRepository(client: ApiClient, options: 
         });
       }),
 
-    updateMilestone: (projectId, milestoneId, { title }, revision) =>
+    updateMilestone: (projectId, milestoneId, change: MilestonePatch, revision) =>
       mapErrors(async () => {
         const find = async () => {
           const found = (await components(api, projectId, "milestones")).find((milestone) => milestone.id === milestoneId);
@@ -116,8 +146,86 @@ export function createApiProjectMilestoneRepository(client: ApiClient, options: 
         };
         let current = await find();
         if (current.revision !== revision) throw new RepositoryError("conflict", "Changed elsewhere");
-        const { data } = await conflictAware(() => retryOnConflict(() => patch(projectId, "milestones", current, { title: title.trim() }), async () => (current = await find())));
+        const body = {
+          ...(change.title !== undefined ? { title: change.title.trim() } : {}),
+          ...(change.due !== undefined ? { targetDate: change.due } : {}),
+          ...(change.done !== undefined ? { completed: change.done } : {}),
+        };
+        if (body.title !== undefined && !body.title) invalid("title");
+        if (Object.keys(body).length === 0) invalid("empty");
+        const { data } = await conflictAware(() => retryOnConflict(() => patch(projectId, "milestones", current, body), async () => (current = await find())));
         return toMilestone(data, (await progressOf(api, projectId)).get(data.id));
+      }),
+
+    createPhase: (projectId, input) =>
+      mapErrors(async () => {
+        const body = phaseBody(input);
+        const existing = await components(api, projectId, "phases");
+        const { data: phase } = await api.request("post", "/api/v1/projects/{id}/components/{kind}", {
+          path: { id: projectId, kind: "phases" },
+          header: { "Idempotency-Key": newIdempotencyKey() },
+          body: { id: crypto.randomUUID(), title: body.title!, position: Math.max(-1, ...existing.map((item) => item.position)) + 1, startDate: body.startDate ?? null, endDate: body.endDate ?? null },
+        });
+        try {
+          await api.request("post", "/api/v1/projects/{id}/components/{kind}", {
+            path: { id: projectId, kind: "sections" },
+            header: { "Idempotency-Key": newIdempotencyKey() },
+            body: { id: crypto.randomUUID(), title: body.title!, position: 0, phaseId: phase.id },
+          });
+        } catch (error) {
+          // No phase without a section may remain: it could not hold a task.
+          await api.request("delete", "/api/v1/projects/{id}/components/{kind}/{componentId}", { path: { id: projectId, kind: "phases", componentId: phase.id }, header: { "If-Match": revisionTag(phase.revision) } }).catch(() => undefined);
+          throw error;
+        }
+        return toPhase(phase, (await progressOf(api, projectId)).get(phase.id));
+      }),
+
+    updatePhase: (projectId, phaseId, change) =>
+      mapErrors(async () => {
+        const body = phaseBody(change, true);
+        const find = async () => {
+          const found = (await components(api, projectId, "phases")).find((phase) => phase.id === phaseId);
+          if (!found) throw new RepositoryError("not-found", "Not found");
+          return found;
+        };
+        let current = await find();
+        const nextStart = body.startDate !== undefined ? body.startDate : (current.startDate ?? null);
+        const nextEnd = body.endDate !== undefined ? body.endDate : (current.endDate ?? null);
+        if (nextStart && nextEnd && nextEnd < nextStart) invalid("dates");
+        const { data } = await conflictAware(() => retryOnConflict(() => patch(projectId, "phases", current, body), async () => (current = await find())));
+        return toPhase(data, (await progressOf(api, projectId)).get(data.id));
+      }),
+
+    deletePhase: (projectId, phaseId) =>
+      mapErrors(async () => {
+        const [phases, sections, milestones, loaded] = await Promise.all([components(api, projectId, "phases"), components(api, projectId, "sections"), components(api, projectId, "milestones"), loadProjectTasks(api, projectId)]);
+        const phase = phases.find((item) => item.id === phaseId);
+        if (!phase) throw new RepositoryError("not-found", "Not found");
+        if (loaded.tasks.some((task) => task.phaseId === phaseId) || milestones.some((milestone) => milestone.phaseId === phaseId)) throw new RepositoryError("conflict", "in-use");
+        for (const section of sections.filter((item) => item.phaseId === phaseId)) await removeComponent(projectId, "sections", section);
+        await removeComponent(projectId, "phases", phase);
+      }),
+
+    createMilestone: (projectId, input) =>
+      mapErrors(async () => {
+        const title = input.title.trim();
+        if (!title || title.length > 200) invalid("title");
+        const existing = await components(api, projectId, "milestones");
+        const { data } = await api.request("post", "/api/v1/projects/{id}/components/{kind}", {
+          path: { id: projectId, kind: "milestones" },
+          header: { "Idempotency-Key": newIdempotencyKey() },
+          body: { id: crypto.randomUUID(), title, position: Math.max(-1, ...existing.map((item) => item.position)) + 1, phaseId: input.phaseId, targetDate: input.due },
+        });
+        return toMilestone(data, (await progressOf(api, projectId)).get(data.id));
+      }),
+
+    deleteMilestone: (projectId, milestoneId) =>
+      mapErrors(async () => {
+        const [milestones, loaded] = await Promise.all([components(api, projectId, "milestones"), loadProjectTasks(api, projectId)]);
+        const milestone = milestones.find((item) => item.id === milestoneId);
+        if (!milestone) throw new RepositoryError("not-found", "Not found");
+        if (loaded.tasks.some((task) => task.milestoneId === milestoneId)) throw new RepositoryError("conflict", "in-use");
+        await removeComponent(projectId, "milestones", milestone);
       }),
 
     reorderPhases: (projectId, phaseIds) =>

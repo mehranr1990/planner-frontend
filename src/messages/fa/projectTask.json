@@ -59,14 +59,20 @@
     "fields": "فیلدهای سفارشی",
     "calendar": "نمایش در تقویم من",
     "calendarHint": "پس از پذیرش روشن",
-    "none": "—"
+    "none": "—",
+    "editDates": "ویرایش تاریخ‌ها",
+    "datesSaved": "تاریخ‌ها ذخیره شد"
   },
   "tabs": {
     "label": "بخش‌های کار",
     "comments": "نظرها",
     "subtasks": "زیرکارها",
     "links": "پیوندها",
-    "activity": "فعالیت"
+    "activity": "فعالیت",
+    "details": "جزئیات",
+    "checklist": "فهرست کارها",
+    "time": "زمان",
+    "history": "تاریخچه"
   },
   "comments": {
     "placeholder": "نظری بنویسید… ‎@نام",
@@ -76,7 +82,11 @@
   },
   "subtasks": {
     "empty": "زیرکاری نیست",
-    "toggle": "{title}"
+    "toggle": "{title}",
+    "detach": "جداسازی",
+    "add": "افزودن زیروظیفه",
+    "placeholder": "زیروظیفه‌ی جدید",
+    "addFailed": "زیروظیفه اضافه نشد."
   },
   "links": {
     "dependsOn": "وابسته به",

@@ -4,6 +4,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { getApiClient, isLiveApi } from "@/api/runtime";
 import { createApiBillsRepository, createApiFinanceReportsRepository } from "./api/api-bills-repository";
 import { createApiBlocksRepository } from "./api/api-blocks-repository";
+import { createApiProjectWork } from "./api/api-project-work";
 import { createApiGuestAccess } from "./api/api-guest-access";
 import { createApiProjectGoals } from "./api/api-project-goals";
 import { createApiServerFigures } from "./api/api-server-figures";
@@ -81,6 +82,7 @@ export function createRepositories(): Repositories {
     notificationCenter: createApiNotificationCenter(client),
     teamNotices: createApiTeamNotices(client),
     guestAccess: createApiGuestAccess(client),
+    projectWork: createApiProjectWork(client),
     figures: createApiServerFigures(client),
     projectGoals: createApiProjectGoals(client),
     reminders: createApiRemindersRepository(client),

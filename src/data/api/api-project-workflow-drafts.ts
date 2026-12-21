@@ -2,7 +2,7 @@ import { newIdempotencyKey, type ApiClient } from "@/api/client";
 import type { WorkflowCategory, WorkflowDraft, WorkflowMigrationPreview, WorkflowStatus } from "../project-domain";
 import type { WorkflowDraftRepository } from "../project-repositories";
 import { invalid, mapErrors, pageAll, revisionTag, unsupported } from "./api-shared";
-import { accessMe, conflictAware, projectViewItems, projectsClient, type ProjectsClient, type ProjectsData } from "./api-project-shared";
+import { accessMe, conflictAware, projectRoster, projectViewItems, projectsClient, type ProjectsClient, type ProjectsData } from "./api-project-shared";
 import { createApiProjectWorkflowRepository } from "./api-project-tasks-repository";
 
 /*
@@ -80,13 +80,16 @@ function toDraft(base: Base, draft: ApiDraft): WorkflowDraft {
     states.map((state) => [displayId(base, state.id), edges.filter((edge) => edge.fromStateId === state.id).map((edge) => displayId(base, edge.toStateId))]),
   );
   const current = base.workflow?.currentVersion ?? 0;
-  return { version: current + 1, basedOn: current, statuses, transitions };
+  const approvals: Record<string, string[]> = {};
+  for (const edge of edges)
+    if (edge.requiresApproval && edge.approvers.length > 0) approvals[`${displayId(base, edge.fromStateId)}>${displayId(base, edge.toStateId)}`] = edge.approvers.map((approver) => approver.accessId);
+  return { version: current + 1, basedOn: current, statuses, transitions, approvals };
 }
 
 export function createApiProjectWorkflowDraftRepository(client: ApiClient): WorkflowDraftRepository {
   const api = projectsClient(client);
 
-  const definitionOf = (base: Base, existing: ApiDraft | null, input: Pick<WorkflowDraft, "statuses" | "transitions">): ApiDraft["definition"] => {
+  const definitionOf = (base: Base, existing: ApiDraft | null, input: Pick<WorkflowDraft, "statuses" | "transitions" | "approvals">, generations: ReadonlyMap<string, number>): ApiDraft["definition"] => {
     const names = input.statuses.map((status) => status.name.trim().toLocaleLowerCase());
     if (names.some((name) => !name) || new Set(names).size !== names.length) invalid("status-names");
     if (!input.statuses.some((status) => status.category === "done")) invalid("needs-done");
@@ -103,6 +106,18 @@ export function createApiProjectWorkflowDraftRepository(client: ApiClient): Work
         const toStateId = ids.get(to);
         if (!fromStateId || !toStateId || fromStateId === toStateId) return [];
         const kept = previous.find((edge) => edge.fromStateId === fromStateId && edge.toStateId === toStateId);
+        // An explicit approver list decides the gate (the server requires a gate exactly when approvers exist);
+        // without one the edge keeps what it has. A gate never keeps an approver who is no longer a member.
+        const chosen = input.approvals?.[`${from}>${to}`];
+        if (chosen) {
+          if (chosen.length > 20 || new Set(chosen).size !== chosen.length) invalid("approvers");
+          const approvers = chosen.map((accessId) => {
+            const generation = generations.get(accessId);
+            if (generation === undefined) invalid("approvers");
+            return { accessId, generation };
+          });
+          return [{ id: kept?.id ?? crypto.randomUUID(), fromStateId, toStateId, requiresApproval: approvers.length > 0, approvers }];
+        }
         return [kept ? { id: kept.id, fromStateId, toStateId, requiresApproval: kept.requiresApproval, approvers: kept.approvers } : { id: crypto.randomUUID(), fromStateId, toStateId, requiresApproval: false, approvers: [] }];
       }),
     );
@@ -127,8 +142,9 @@ export function createApiProjectWorkflowDraftRepository(client: ApiClient): Work
 
     saveDraft: (projectId, input) =>
       mapErrors(async () => {
-        const [base, existing] = await Promise.all([baseOf(api, projectId), openDraft(api, projectId)]);
-        const definition = definitionOf(base, existing, input);
+        const [base, existing, roster] = await Promise.all([baseOf(api, projectId), openDraft(api, projectId), projectRoster(api, projectId)]);
+        const generations = new Map(roster.filter((member) => member.state === "ACTIVE").map((member) => [member.id, member.generation] as const));
+        const definition = definitionOf(base, existing, input, generations);
         const { data } = existing
           ? await conflictAware(() =>
               api.request("patch", "/api/v1/projects/{projectId}/workflow-drafts/{draftId}", {

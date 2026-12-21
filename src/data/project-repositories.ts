@@ -124,7 +124,31 @@ export interface MilestoneRepository {
   /** Manager+: new phase order (all phase ids). */
   reorderPhases(projectId: string, phaseIds: readonly string[]): Promise<readonly ProjectPhase[]>;
   /** Manager+: rename (dates change through ScheduleRepository). Rejects "conflict" on a stale revision. */
-  updateMilestone(projectId: string, milestoneId: string, patch: { title: string }, revision: number): Promise<ProjectMilestone>;
+  updateMilestone(projectId: string, milestoneId: string, patch: MilestonePatch, revision: number): Promise<ProjectMilestone>;
+  /** PRJ-1 · Manager+: a new phase appended last, with a default section so tasks can be created in it at once. */
+  createPhase(projectId: string, input: PhaseInput): Promise<ProjectPhase>;
+  /** PRJ-1 · Manager+: rename and/or new dates (end on or after start). */
+  updatePhase(projectId: string, phaseId: string, patch: Partial<PhaseInput>): Promise<ProjectPhase>;
+  /** PRJ-1 · Owner/Admin: rejects "conflict" (reason "in-use") while tasks or milestones still reference the phase. */
+  deletePhase(projectId: string, phaseId: string): Promise<void>;
+  /** PRJ-1 · Manager+: a milestone, optionally under a phase and with a target day. */
+  createMilestone(projectId: string, input: { title: string; phaseId: string | null; due: string | null }): Promise<ProjectMilestone>;
+  /** PRJ-1 · Manager+: rejects "conflict" (reason "in-use") while tasks still link to it. */
+  deleteMilestone(projectId: string, milestoneId: string): Promise<void>;
+}
+
+/** A phase's editable fields; dates are "YYYY-MM-DD" or null (no date). */
+export interface PhaseInput {
+  name: string;
+  start: string | null;
+  end: string | null;
+}
+
+/** Milestone edits: rename, target day, reached (done) / reopened. */
+export interface MilestonePatch {
+  title?: string;
+  due?: string | null;
+  done?: boolean;
 }
 
 export interface ProjectCalendarRepository {
@@ -287,7 +311,7 @@ export type ProjectExportFormat = "csv" | "json";
 export interface WorkflowDraftRepository {
   draft(projectId: string): Promise<WorkflowDraft | null>;
   /** Creates the draft from the published version when none exists. */
-  saveDraft(projectId: string, input: Pick<WorkflowDraft, "statuses" | "transitions">): Promise<WorkflowDraft>;
+  saveDraft(projectId: string, input: Pick<WorkflowDraft, "statuses" | "transitions" | "approvals">): Promise<WorkflowDraft>;
   discardDraft(projectId: string): Promise<void>;
   previewPublish(projectId: string): Promise<WorkflowMigrationPreview>;
   /** `mapping`: removed status id → kept status id (required for every removed status with tasks, unless `keepsTasksOnPublish`). */
@@ -452,6 +476,8 @@ export interface ProjectTaskPatch {
   milestoneId?: string | null;
   priority?: ProjectPriority;
   due?: string | null;
+  /** PRJ-1 · planned start day (with `due` it is one schedule write; a start after the due day is refused). */
+  start?: string | null;
   estimateHours?: number | null;
   /** Replaces the assignees; new people get a pending assignment. */
   assigneeIds?: readonly string[];
@@ -498,6 +524,10 @@ export interface ProjectTaskRepository {
 export interface TaskDetailRepository {
   get(projectId: string, taskId: string, options?: ProjectAccessOptions): Promise<ProjectTaskDetail>;
   toggleSubtask(projectId: string, taskId: string, subtaskId: string): Promise<ProjectTaskDetail>;
+  /** PRJ-1 · a child task of `taskId` (a task created with `parentTaskId`); the parent keeps its own phase. */
+  addSubtask(projectId: string, taskId: string, title: string): Promise<ProjectTaskDetail>;
+  /** PRJ-1 · the child stays a task of its own, no longer under the parent. */
+  detachSubtask(projectId: string, taskId: string, subtaskId: string): Promise<ProjectTaskDetail>;
   /** My own projection setting (never visible to the project). */
   setShowInCalendar(projectId: string, taskId: string, on: boolean): Promise<ProjectTaskDetail>;
   /** A READY file attached to this task, through the task's own content route (scan and authorisation are the server's). */

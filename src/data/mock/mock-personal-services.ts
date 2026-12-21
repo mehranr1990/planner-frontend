@@ -1,5 +1,7 @@
 import { addDaysToDay, diffDays, instantAtTime, parseDay, weekdayOfDay } from "@/lib/dates/clock-time";
 import { shiftDecimal } from "@/lib/locale/decimal";
+import { liveOnlyIn } from "../api/api-project-shared";
+import type { ProjectWorkRepository } from "../project-work-domain";
 import type { Transaction } from "../domain";
 import type {
   Bill,
@@ -140,6 +142,8 @@ export function createMockPersonalServices({
       setCapacity: async () => invalid("Capacity is not available in demo mode"),
       project: async () => ({ asOf: null, report: null, analytics: null }),
     },
+    // Mock Mode has none of the P04 task-depth / project-level server data (nothing fabricated).
+    projectWork: liveOnlyIn<ProjectWorkRepository>("Projects", "not available in demo mode"),
     // Mock Mode has no guest offers (nothing fabricated).
     guestAccess: {
       invite: async () => invalid("Guest access is not available in demo mode"),

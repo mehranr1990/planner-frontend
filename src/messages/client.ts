@@ -33,6 +33,7 @@ import enRecovery from "./en/recovery.json";
 import enProjectGoals from "./en/projectGoals.json";
 import enTeamFigures from "./en/teamFigures.json";
 import enProjectFigures from "./en/projectFigures.json";
+import enProjectWork from "./en/projectWork.json";
 import enNotificationCenter from "./en/notificationCenter.json";
 import enMembers from "./en/members.json";
 import enWorkload from "./en/workload.json";
@@ -104,6 +105,7 @@ import faRecovery from "./fa/recovery.json";
 import faProjectGoals from "./fa/projectGoals.json";
 import faTeamFigures from "./fa/teamFigures.json";
 import faProjectFigures from "./fa/projectFigures.json";
+import faProjectWork from "./fa/projectWork.json";
 import faNotificationCenter from "./fa/notificationCenter.json";
 import faMembers from "./fa/members.json";
 import faWorkload from "./fa/workload.json";
@@ -194,6 +196,7 @@ const en = {
   ProjectGoals: enProjectGoals,
   TeamFigures: enTeamFigures,
   ProjectFigures: enProjectFigures,
+  ProjectWork: enProjectWork,
   NotificationCenter: enNotificationCenter,
   Members: enMembers,
   Workload: enWorkload,
@@ -270,6 +273,7 @@ const fa: ClientMessages = {
   ProjectGoals: faProjectGoals,
   TeamFigures: faTeamFigures,
   ProjectFigures: faProjectFigures,
+  ProjectWork: faProjectWork,
   NotificationCenter: faNotificationCenter,
   Members: faMembers,
   Workload: faWorkload,

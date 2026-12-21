@@ -1,5 +1,6 @@
 "use client";
 
+import { RiskChecklistAdd, RiskChecklistRemove, RiskDeleteButton } from "../work/risk-register-forms";
 import { CalendarDays, Check, Flag, Link2, ListTodo, Pencil, Repeat2, UserRound, Zap, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -111,10 +112,11 @@ export function RiskDetailView({ riskId, variant, closeControl }: RiskDetailView
       />
       {!capabilities.editOwnRisk ? <InlineAlert tone="info" title={t("viewer")} /> : null}
       <Properties risk={data} />
-      {data.open && (capabilities.closeRisk || canEdit) ? (
+      {(data.open && (capabilities.closeRisk || canEdit)) || capabilities.editAnyRisk ? (
         <div className="flex flex-wrap items-center justify-center gap-2">
-          {data.kind === "risk" && capabilities.closeRisk ? <ConvertButton risk={data} /> : null}
-          {canEdit ? <EditButton risk={data} /> : null}
+          {data.open && data.kind === "risk" && capabilities.closeRisk ? <ConvertButton risk={data} /> : null}
+          {data.open && canEdit ? <EditButton risk={data} /> : null}
+          {capabilities.editAnyRisk && capabilities.createRisk ? <RiskDeleteButton projectId={project.id} itemId={data.id} title={data.title} /> : null}
         </div>
       ) : null}
       <RiskTabs risk={data} canEdit={canEdit && data.open} phaseId={milestone?.phaseId ?? undefined} />
@@ -681,7 +683,14 @@ function RiskTabs({ risk, canEdit, phaseId }: { risk: ProjectRisk; canEdit: bool
         onSuccess: (task) =>
           actions.setChecklistItem.mutate(
             { riskId: risk.id, itemId, patch: { taskId: task.id }, revision: risk.revision },
-            { onSuccess: () => toast({ title: t("taskMade") }), onError },
+            {
+              onSuccess: () => toast({ title: t("taskMade") }),
+              // The link was refused: remove the task just created so no orphan task is left behind.
+              onError: (error) => {
+                taskActions.remove.mutate([task.id]);
+                onError(error);
+              },
+            },
           ),
         onError,
       },
@@ -728,6 +737,7 @@ function RiskTabs({ risk, canEdit, phaseId }: { risk: ProjectRisk; canEdit: bool
                       </bdi>
                     </span>
                   ) : null}
+                  {canEdit && capabilities.createRisk ? <RiskChecklistRemove projectId={project.id} itemId={risk.id} checklistId={item.id} text={item.text} /> : null}
                   {item.taskId ? (
                     <Link
                       href={`${projectHref(project.id, "tasks")}/${encodeURIComponent(item.taskId)}`}
@@ -750,6 +760,7 @@ function RiskTabs({ risk, canEdit, phaseId }: { risk: ProjectRisk; canEdit: bool
               ))}
             </ul>
           ) : null}
+          {canEdit && capabilities.createRisk ? <RiskChecklistAdd projectId={project.id} itemId={risk.id} /> : null}
         </div>
       ),
     },

@@ -2,12 +2,14 @@
 
 import { closestCenter, DndContext, KeyboardSensor, MouseSensor, TouchSensor, useSensor, useSensors, type Announcements, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { Check, GripVertical } from "lucide-react";
+import { Check, Ellipsis, GripVertical, Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { Progress } from "@/design-system/feedback/progress";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Icon } from "@/components/ui/icon";
-import type { PhaseRow } from "@/data/project-domain";
+import type { PhaseRow, ProjectPhase } from "@/data/project-domain";
 import { cn } from "@/lib/cn";
 import { useProjectFormat } from "../format";
 
@@ -24,9 +26,13 @@ export interface PhaseListProps {
   currentPhaseId: string | null;
   canReorder: boolean;
   onReorder: (phaseIds: string[]) => void;
+  /** PRJ-1 · rename / dates (Manager+). Absent = read only. */
+  onEdit?: (phase: ProjectPhase) => void;
+  /** PRJ-1 · delete (Owner / Admin). Absent = no delete entry. */
+  onDelete?: (phase: ProjectPhase) => void;
 }
 
-export function PhaseList({ rows, currentPhaseId, canReorder, onReorder }: PhaseListProps) {
+export function PhaseList({ rows, currentPhaseId, canReorder, onReorder, onEdit, onDelete }: PhaseListProps) {
   const t = useTranslations("Milestones.phases");
   const tBoard = useTranslations("Tasks.board");
   const sensors = useSensors(
@@ -71,6 +77,7 @@ export function PhaseList({ rows, currentPhaseId, canReorder, onReorder }: Phase
             <bdi>{phase.name}</bdi>
             {phase.done ? <Icon icon={Check} size={12} /> : null}
             {phase.id === currentPhaseId ? <FormatCount done={tasksDone} total={tasksTotal} /> : null}
+            {onEdit || onDelete ? <PhaseMenu phase={phase} onEdit={onEdit} onDelete={onDelete} compact /> : null}
           </li>
         ))}
       </ul>
@@ -84,7 +91,7 @@ export function PhaseList({ rows, currentPhaseId, canReorder, onReorder }: Phase
           <SortableContext items={ids} strategy={verticalListSortingStrategy}>
             <ol className="flex flex-col gap-1.5">
               {rows.map((row) => (
-                <PhaseItem key={row.phase.id} row={row} current={row.phase.id === currentPhaseId} draggable={canReorder} />
+                <PhaseItem key={row.phase.id} row={row} current={row.phase.id === currentPhaseId} draggable={canReorder} onEdit={onEdit} onDelete={onDelete} />
               ))}
             </ol>
           </SortableContext>
@@ -101,7 +108,33 @@ function FormatCount({ done, total }: { done: number; total: number }) {
   return <span>{t("count", { done: format.number(done), total: format.number(total) })}</span>;
 }
 
-function PhaseItem({ row, current, draggable }: { row: PhaseRow; current: boolean; draggable: boolean }) {
+/** Rename / dates / delete for one phase (⋯). Entries appear only for the actions the person may take. */
+function PhaseMenu({ phase, onEdit, onDelete, compact = false }: { phase: ProjectPhase; onEdit?: (phase: ProjectPhase) => void; onDelete?: (phase: ProjectPhase) => void; compact?: boolean }) {
+  const t = useTranslations("Milestones.structure.phase");
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button type="button" variant="ghost" size="icon" className={compact ? "size-7" : "size-8"} aria-label={t("menu", { name: phase.name })}>
+          <Icon icon={Ellipsis} size={16} />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {onEdit ? (
+          <DropdownMenuItem icon={Pencil} onSelect={() => onEdit(phase)}>
+            {t("edit")}
+          </DropdownMenuItem>
+        ) : null}
+        {onDelete ? (
+          <DropdownMenuItem icon={Trash2} tone="destructive" onSelect={() => onDelete(phase)}>
+            {t("delete")}
+          </DropdownMenuItem>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function PhaseItem({ row, current, draggable, onEdit, onDelete }: { row: PhaseRow; current: boolean; draggable: boolean; onEdit?: (phase: ProjectPhase) => void; onDelete?: (phase: ProjectPhase) => void }) {
   const t = useTranslations("Milestones.phases");
   const tBoard = useTranslations("Tasks.board");
   const format = useProjectFormat();
@@ -145,6 +178,7 @@ function PhaseItem({ row, current, draggable }: { row: PhaseRow; current: boolea
         <span className="text-xs font-semibold text-fg-secondary">
           {t("count", { done: format.number(tasksDone), total: format.number(tasksTotal) })}
         </span>
+        {onEdit || onDelete ? <PhaseMenu phase={phase} onEdit={onEdit} onDelete={onDelete} /> : null}
       </div>
       <span className="text-xs font-medium text-fg-secondary">{format.range(phase.start, phase.end)}</span>
       <Progress size="sm" value={tasksTotal ? (tasksDone / tasksTotal) * 100 : 0} label={phase.name} />

@@ -38,5 +38,59 @@
     "name": "Title",
     "due": "Due date"
   },
-  "unavailable": "Milestones and phases are not available yet: phase dates and progress and milestone status are not served by the API."
+  "unavailable": "Milestones and phases are not available yet: phase dates and progress and milestone status are not served by the API.",
+  "structure": {
+    "noDate": "No date",
+    "clearDate": "Clear {label}",
+    "phase": {
+      "newTitle": "New phase",
+      "editTitle": "Edit phase",
+      "name": "Phase name",
+      "start": "Starts",
+      "end": "Ends",
+      "datesWrong": "The end date must be on or after the start date.",
+      "sectionNote": "The phase starts with one section, so you can add tasks to it right away.",
+      "create": "Create phase",
+      "created": "Phase created",
+      "saved": "Phase saved",
+      "menu": "Phase actions: {name}",
+      "edit": "Rename or change dates",
+      "delete": "Delete phase",
+      "deleteTitle": "Delete “{name}”?",
+      "deleteBody": "Only a phase with no tasks and no milestones can be deleted. Move them first if the server refuses.",
+      "deleted": "Phase deleted"
+    },
+    "milestone": {
+      "newTitle": "New milestone",
+      "name": "Milestone name",
+      "phase": "Phase",
+      "noPhase": "No phase",
+      "due": "Target date",
+      "create": "Create milestone",
+      "created": "Milestone created",
+      "reach": "Mark reached",
+      "reopen": "Reopen",
+      "reachedDone": "Milestone marked as reached",
+      "reopenedDone": "Milestone reopened",
+      "delete": "Delete milestone",
+      "deleteTitle": "Delete “{name}”?",
+      "deleteBody": "Only a milestone that no task is linked to can be deleted.",
+      "deleted": "Milestone deleted"
+    },
+    "error": {
+      "inUse": "It is still used: move its tasks (or milestones) elsewhere first, then try again.",
+      "conflict": "It was changed elsewhere. Reload and try again.",
+      "forbidden": "You do not have permission to do this.",
+      "invalid": "Check the name and dates, then try again.",
+      "gone": "It no longer exists.",
+      "failed": "It could not be saved. Try again."
+    },
+    "taskDates": {
+      "title": "Task dates",
+      "start": "Starts",
+      "due": "Due",
+      "wrong": "The due date must be on or after the start date.",
+      "note": "The Timeline and Gantt place the task from these dates."
+    }
+  }
 }

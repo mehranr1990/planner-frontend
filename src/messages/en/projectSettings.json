@@ -80,7 +80,22 @@
     "discard": "Discard draft",
     "needsDone": "Keep at least one Done status",
     "names": "Status names must be filled in and unique",
-    "mapping": "Pick where the tasks of each removed status go"
+    "mapping": "Pick where the tasks of each removed status go",
+    "approvals": {
+      "title": "Approvals",
+      "intro": "Name who must approve a transition. A task only moves along it once an approver agrees. Applies to tasks on the version you publish next; tasks on earlier versions keep their own transitions.",
+      "none": "No approval needed",
+      "approvers": "Approved by: {names}",
+      "require": "Require approval",
+      "change": "Change approvers",
+      "dialog": "Approvers: {from} → {to}",
+      "dialogBody": "Choose up to 20 members. The person who asks cannot decide their own request.",
+      "who": "Approvers",
+      "cancel": "Cancel",
+      "remove": "Remove approval",
+      "save": "Save approvers",
+      "someone": "Someone"
+    }
   },
   "fields": {
     "required": "required",

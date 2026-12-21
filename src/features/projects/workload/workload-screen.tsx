@@ -11,6 +11,9 @@ import { Progress } from "@/design-system/feedback/progress";
 import { SignatureCard, SignatureCardAction } from "@/design-system/surfaces/signature-card";
 import type { WorkloadCell, WorkloadGrid, WorkloadPeriod, WorkloadPeriodUnit, WorkloadRow } from "@/data/project-domain";
 import { useProjectWorkflow, useWorkloadGrid } from "@/data/project-queries";
+import { useProjectAllocations } from "@/data/project-work-queries";
+import { RepositoryError } from "@/data/repositories";
+import { AllocationWorkload } from "./allocation-workload";
 import { getPlannerToday } from "@/data/clock";
 import { cn } from "@/lib/cn";
 import { demoAccessOptions } from "../demo-state";
@@ -72,7 +75,7 @@ const TIER_CLASS: Record<LoadTier, string> = {
   over: "bg-danger-soft text-danger-text",
 };
 
-export function WorkloadScreen() {
+function EstimateWorkloadScreen() {
   const t = useTranslations("Workload");
   const router = useRouter();
   const pathname = usePathname();
@@ -569,4 +572,16 @@ function PhoneList({ grid, label: listLabel }: { grid: WorkloadGrid; label: stri
       ))}
     </ul>
   );
+}
+
+/**
+ * Live: the server's allocation figures (PRJ-5). Demo data has no allocations, so only there the estimate grid
+ * above stays (it is derived from this project's estimates and never shown for a live project).
+ */
+export function WorkloadScreen() {
+  const { project } = useProject();
+  const probe = useProjectAllocations(project.id, { from: getPlannerToday(), to: getPlannerToday() });
+  if (probe.workload.isPending) return <AccessLoading />;
+  const demo = probe.workload.error instanceof RepositoryError && probe.workload.error.code === "unsupported";
+  return demo ? <EstimateWorkloadScreen /> : <AllocationWorkload />;
 }

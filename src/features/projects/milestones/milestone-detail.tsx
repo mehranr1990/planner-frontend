@@ -1,10 +1,12 @@
 "use client";
 
 import { format as formatDay } from "date-fns";
-import { Link2, Pencil, Zap } from "lucide-react";
+import { Check, Link2, Pencil, RotateCcw, Trash2, Zap } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { InlineAlert } from "@/components/feedback/inline-alert";
+import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -18,6 +20,7 @@ import type { MilestoneRow, ProjectPhase, ProjectRisk, ProjectTask, ProjectWorkf
 import { projectHref } from "@/features/navigation/contexts";
 import { cn } from "@/lib/cn";
 import { dayToDate, useProjectFormat } from "../format";
+import { useStructureError } from "./structure-dialogs";
 import { WorkflowStatusChip } from "../workflow-status-chip";
 
 /*
@@ -41,15 +44,36 @@ export interface MilestoneDetailProps {
   onSave: (input: { title: string; due: string }) => void;
   /** Heading level (h2 in the column, h1-less sheet on phones). */
   headingId?: string;
+  /** PRJ-1 · Mark reached / reopen (Manager+); resolves when the server has saved it. */
+  onReached?: (done: boolean) => Promise<unknown>;
+  /** PRJ-1 · Delete (Manager+); rejects with the server's reason while tasks still link to it. */
+  onDelete?: () => Promise<unknown>;
 }
 
-export function MilestoneDetail({ projectId, row, phase, tasks, workflow, risk, canEdit, onSave, headingId }: MilestoneDetailProps) {
+export function MilestoneDetail({ projectId, row, phase, tasks, workflow, risk, canEdit, onSave, headingId, onReached, onDelete }: MilestoneDetailProps) {
   const t = useTranslations("Milestones");
   const tTask = useTranslations("ProjectTask");
   const tRisk = useTranslations("Project.risks.severity");
   const format = useProjectFormat();
   const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const message = useStructureError();
   const { milestone, status, tasksDone, tasksTotal } = row;
+  const reach = async (done: boolean) => {
+    if (!onReached || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await onReached(done);
+      toast({ title: done ? t("structure.milestone.reachedDone") : t("structure.milestone.reopenedDone") });
+    } catch (caught) {
+      setError(message(caught));
+    } finally {
+      setBusy(false);
+    }
+  };
   const daysLeft = milestone.due ? format.daysFromToday(milestone.due) : null;
   const statusText = t(`status.${status}`);
 
@@ -144,6 +168,26 @@ export function MilestoneDetail({ projectId, row, phase, tasks, workflow, risk, 
       >
         {t("detail.open")}
       </Link>
+      {error ? <InlineAlert tone="danger" title={error} /> : null}
+      {canEdit && (onReached || onDelete) ? (
+        <div className="flex flex-wrap gap-2 pt-1">
+          {onReached ? (
+            <Button type="button" size="sm" variant="secondary" className="gap-2" disabled={busy} onClick={() => void reach(!milestone.done)}>
+              <Icon icon={milestone.done ? RotateCcw : Check} size={14} />
+              {milestone.done ? t("structure.milestone.reopen") : t("structure.milestone.reach")}
+            </Button>
+          ) : null}
+          {onDelete ? (
+            <Button type="button" size="sm" variant="ghost" className="gap-2 text-danger-text" disabled={busy} onClick={() => setDeleting(true)}>
+              <Icon icon={Trash2} size={14} />
+              {t("structure.milestone.delete")}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      {deleting && onDelete ? (
+        <DeleteMilestoneConfirm title={milestone.title} onClose={() => setDeleting(false)} onConfirm={onDelete} />
+      ) : null}
       {editing ? (
         <EditMilestoneDialog
           title={milestone.title}
@@ -156,6 +200,32 @@ export function MilestoneDetail({ projectId, row, phase, tasks, workflow, risk, 
         />
       ) : null}
     </SignatureCard>
+  );
+}
+
+function DeleteMilestoneConfirm({ title, onClose, onConfirm }: { title: string; onClose: () => void; onConfirm: () => Promise<unknown> }) {
+  const t = useTranslations("Milestones.structure.milestone");
+  const message = useStructureError();
+  const [error, setError] = useState<string | undefined>();
+  return (
+    <ConfirmDialog
+      open
+      tone="destructive"
+      title={t("deleteTitle", { name: title })}
+      description={t("deleteBody")}
+      error={error}
+      onOpenChange={(open) => (open ? undefined : onClose())}
+      onConfirm={async () => {
+        setError(undefined);
+        try {
+          await onConfirm();
+          toast({ title: t("deleted") });
+        } catch (caught) {
+          setError(message(caught));
+          throw caught;
+        }
+      }}
+    />
   );
 }
 

@@ -135,7 +135,11 @@
   "conflictRow": "{person} changed “{task}” while you were editing.",
   "empty": {
     "title": "No tasks yet",
-    "description": "Add the first task to this project. Assignees get a pending assignment to accept."
+    "description": "Add the first task to this project. Assignees get a pending assignment to accept.",
+    "noPhaseTitle": "Start with a phase",
+    "noPhaseManager": "Tasks live in phases. Create the first phase and you can add tasks to it straight away.",
+    "noPhaseMember": "This project has no phase yet. A manager needs to create one before tasks can be added.",
+    "createPhase": "Create first phase"
   },
   "filtered": {
     "title": "No tasks match",

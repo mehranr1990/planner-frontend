@@ -58,4 +58,40 @@ describe("PJ-08 · Phases & milestones", () => {
     expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Move Planning" })).not.toBeInTheDocument();
   });
+  it("PRJ-1: Phase and New milestone are real actions (no Coming soon); a phase and a milestone are created and the list refreshes", async () => {
+    const user = userEvent.setup();
+    renderMilestones();
+    await screen.findByRole("heading", { level: 2, name: "Payment go-live" });
+    expect(screen.queryByText("Coming soon")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Phase" }));
+    const phaseDialog = await screen.findByRole("dialog", { name: "New phase" });
+    // an empty name cannot be saved
+    expect(within(phaseDialog).getByRole("button", { name: "Create phase" })).toBeDisabled();
+    await user.type(within(phaseDialog).getByRole("textbox", { name: /Phase name/ }), "Hardening");
+    await user.click(within(phaseDialog).getByRole("button", { name: "Create phase" }));
+    expect(await screen.findByText("Phase created")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "New phase" })).not.toBeInTheDocument());
+    expect((await screen.findAllByText("Hardening")).length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole("button", { name: "New milestone" }));
+    const milestoneDialog = await screen.findByRole("dialog", { name: "New milestone" });
+    await user.type(within(milestoneDialog).getByRole("textbox", { name: /Milestone name/ }), "Security review");
+    await user.click(within(milestoneDialog).getByRole("button", { name: "Create milestone" }));
+    expect(await screen.findByText("Milestone created")).toBeInTheDocument();
+    expect((await screen.findAllByText("Security review")).length).toBeGreaterThan(0);
+  });
+
+  it("PRJ-1: a milestone with linked tasks cannot be deleted and the server reason is shown; viewers get no structure controls", async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderMilestones("m=beta");
+    await user.click(await screen.findByRole("button", { name: "Delete milestone" }));
+    const confirm = await screen.findByRole("alertdialog");
+    await user.click(within(confirm).getByRole("button", { name: "Delete" }));
+    expect(await within(confirm).findByText(/still used/)).toBeInTheDocument();
+    unmount();
+    renderMilestones("state=read-only");
+    await screen.findByRole("heading", { level: 2, name: "Payment go-live" });
+    expect(screen.queryByRole("button", { name: "Phase" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Delete milestone" })).not.toBeInTheDocument();
+  });
 });

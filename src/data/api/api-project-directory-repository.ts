@@ -113,7 +113,7 @@ export function capabilitiesOf(me: ApiAccessMe): ProjectCapabilities {
     exceedWip: false,
     reorderTasks: has("task.update") && manage,
     // Register writes need work.manage; creation has no approved form.
-    createRisk: false,
+    createRisk: manage,
     editOwnRisk: manage,
     editAnyRisk: manage,
     closeRisk: manage,
