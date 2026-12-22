@@ -23,6 +23,8 @@ import { SignatureCard, SignatureCardAction } from "@/design-system/surfaces/sig
 import { parseLocalizedNumber } from "@/lib/locale/digits";
 import { cn } from "@/lib/cn";
 import { useCompany, useCompanyWritable } from "../company-gate";
+import { isLiveApi } from "@/api/runtime";
+import { BudgetChangeApproval } from "../finance/budget-route";
 import { CompanyPageHeader } from "../company-page-header";
 import { useCompanyFormat } from "../format";
 
@@ -284,6 +286,7 @@ function BudgetCard({ line, childLines: children, onChange }: { line: BudgetLine
         </p>
       ))}
       {line.changeRequest ? <InlineAlert tone="info" title={t("pendingChange", { amount: format.money(line.changeRequest.amount) })} /> : null}
+      {line.changeRequest && isLiveApi() ? <BudgetChangeApproval line={line} /> : null}
       <p className="text-xs text-fg-secondary">{t("pendingNote", { amount: format.money(line.pending) })}</p>
       <div className="flex flex-col gap-1">
         <h3 className="text-xs font-bold tracking-wide text-fg-secondary uppercase">{t("versions")}</h3>

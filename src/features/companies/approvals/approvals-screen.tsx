@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, Clock, CornerDownRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clock, CornerDownRight, UserRoundPlus } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -19,7 +19,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { useIsDesktop } from "@/components/ui/use-is-desktop";
 import type { Approval, ApprovalDecisionKind, ApprovalStepState } from "@/data/company-domain";
-import { useApprovalHistory, useApprovals, useBudgets, useCompanyMutation } from "@/data/company-queries";
+import { isLiveApi } from "@/api/runtime";
+import { useApprovalHistory, useApprovals, useBudgets, useCompanyMutation, useExpenses } from "@/data/company-queries";
 import { RepositoryError } from "@/data/repositories";
 import { ProductCard } from "@/design-system/surfaces/product-card";
 import { SignatureCard, SignatureCardAction } from "@/design-system/surfaces/signature-card";
@@ -27,6 +28,7 @@ import { companyHref } from "@/features/navigation/contexts";
 import { cn } from "@/lib/cn";
 import { useCompany, useCompanyWritable } from "../company-gate";
 import { CompanyPageHeader } from "../company-page-header";
+import { ApprovalLiveActions, DelegationDialog } from "../finance/approval-actions";
 import { useCompanyFormat } from "../format";
 
 /*
@@ -53,6 +55,11 @@ export function ApprovalsScreen() {
   const approvalId = /\/approvals\/([^/?#]+)/.exec(pathname)?.[1];
   const [tab, setTab] = useState<Tab>(capabilities.approve ? "for-me" : "mine");
   const format = useCompanyFormat(company.currency);
+  const tFinance = useTranslations("CompanyFinance.approval");
+  const [delegating, setDelegating] = useState(false);
+  const live = isLiveApi();
+  const direct = useExpenses(company.id, live);
+  const directCount = (direct.data ?? []).filter((item) => item.reviewerIsMe).length;
 
   const all = approvals.data ?? [];
   const forMe = all.filter((item) => item.forMe && item.status === "pending");
@@ -62,11 +69,19 @@ export function ApprovalsScreen() {
   const base = companyHref(company.id, "approvals");
 
   const header = (
+    <>
     <CompanyPageHeader
       module="approvals"
       title={t("title")}
       resource={!desktop && selected ? selected.title : undefined}
       actions={
+        <>
+        {live && capabilities.approve ? (
+          <Button variant="secondary" className="gap-2" onClick={() => setDelegating(true)}>
+            <Icon icon={UserRoundPlus} size={16} />
+            {tFinance("delegation")}
+          </Button>
+        ) : null}
         <Segmented<Tab>
           label={t("tabs.label")}
           value={tab}
@@ -80,8 +95,11 @@ export function ApprovalsScreen() {
             { value: "history", label: t("tabs.history") },
           ]}
         />
+        </>
       }
     />
+    {delegating ? <DelegationDialog onClose={() => setDelegating(false)} /> : null}
+    </>
   );
 
   if (approvals.isError) {
@@ -128,6 +146,17 @@ export function ApprovalsScreen() {
   return (
     <>
       {header}
+      {live && directCount > 0 ? (
+        <InlineAlert
+          tone="info"
+          title={tFinance("directTitle", { n: format.number(directCount) })}
+          description={
+            <Link href={companyHref(company.id, "expenses")} className="font-bold underline">
+              {tFinance("directOpen")}
+            </Link>
+          }
+        />
+      ) : null}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
         <section aria-label={tab === "for-me" ? t("tabs.forMeLabel") : t("tabs.mineLabel")}>
           {list.length === 0 ? (
@@ -315,6 +344,7 @@ function ApprovalCard({ approval }: { approval: Approval }) {
         ))}
       </ol>
       {own && approval.status === "pending" ? <InlineAlert tone="info" title={t("ownItem")} /> : null}
+      {isLiveApi() ? <ApprovalLiveActions approval={approval} /> : null}
       {canDecide ? (
         <>
           <Field invalid={needComment && !comment.trim()}>
@@ -327,9 +357,11 @@ function ApprovalCard({ approval }: { approval: Approval }) {
             <Button variant="ghost" disabled={decide.isPending} onClick={() => run("rejected")}>
               {t("reject")}
             </Button>
-            <Button variant="secondary" disabled={decide.isPending} onClick={() => run("changes")}>
-              {t("changes")}
-            </Button>
+            {isLiveApi() ? null : (
+              <Button variant="secondary" disabled={decide.isPending} onClick={() => run("changes")}>
+                {t("changes")}
+              </Button>
+            )}
           </div>
         </>
       ) : null}

@@ -92,51 +92,100 @@ describe("companies — session 4", () => {
     expect(api.calls.find((call) => call.path.endsWith("/withdraw"))).toMatchObject({ ifMatch: '"2"' });
   });
 
-  it("an expense is saved with the fixed currency, uploads real receipt bytes and submits through the published chain", async () => {
-    const version = { id: "v1", state: "DRAFT", requester: { accessId: "m1", generation: 4 }, reviewer: null, payer: { accessId: "m1", generation: 4 }, amount: "250000", currency: "IRR", scale: 0, categoryId: "cat1", occurredDate: "2026-11-10", timezone: "Asia/Tehran", vendor: "Taxi", projectReferenceId: null, allocations: [], submittedAt: null, decidedAt: null };
-    const expense = { id: "e1", revision: 1, state: "PENDING", effectiveVersionId: null, current: version, createdAt: "2026-11-10T08:00:00.000Z" };
+  const expenseFixture = (state: string, amount = "250000") => ({
+    id: "e1",
+    revision: 1,
+    state: "PENDING",
+    effectiveVersionId: null,
+    current: { id: "v1", state, kind: "ORIGINAL", requester: { accessId: "m1", generation: 4 }, reviewer: null, payer: { accessId: "m1", generation: 4 }, amount, currency: "IRR", scale: 0, categoryId: "cat1", occurredDate: "2026-11-10", timezone: "Asia/Tehran", vendor: "Taxi", projectReferenceId: null, allocations: [], submittedAt: null, decidedAt: null, number: 1, revision: 1, id_: "v1" },
+    createdAt: "2026-11-10T08:00:00.000Z",
+  });
+  const refusal = (code: string, status = 409) => json({ error: { code: "CONFLICT", message: "x", requestId: "6f1c2b8e-3d4a-4b5c-9d6e-7f8091a2b3c4", details: [{ path: "", code }] } }, status);
+  const input = { title: "Taxi", amount: 250000, date: "2026-11-10", category: "cat1", departmentId: "d1", projectId: null, payer: "me" as const, receipt: null };
+
+  it("an expense is saved with a live category id and the fixed currency, uploads real receipt bytes and is submitted by policy", async () => {
+    const expense = expenseFixture("DRAFT");
     let listed = false;
     const api = companyApi((call, parts) => {
-      if (parts[5] === "categories") return json({ items: [{ id: "cat1", title: "Travel", archived: false }], nextCursor: null });
+      if (parts[5] === "categories") return json({ items: [{ id: "cat1", title: "Office supplies", archived: false, revision: 1 }], nextCursor: null });
       if (parts[4] === "expenses" && parts.length === 5 && call.method === "POST") return json(expense, 201);
       if (parts[4] === "expenses" && parts.length === 5) return json({ items: listed && parts[3] === "d1-scope" ? [expense] : [], nextCursor: null });
       if (parts[8] === "receipts" && call.method === "POST" && parts.length === 9) return json({ id: "rc1", revision: 1, status: "INITIATED" }, 201);
       if (parts[10] === "complete") return json({ id: "rc1", revision: 2, status: "READY" });
-      if (parts[5] === "approval-workflows" && parts.length === 6) return json({ items: [{ id: "wf1", kind: "EXPENSE", title: "Expenses" }], nextCursor: null });
-      if (parts[5] === "approval-workflows" && parts[7] === "versions") return json({ items: [{ id: "wv2", number: 2, state: "PUBLISHED" }], nextCursor: null });
-      if (parts[6] === "workflow-submit") {
+      if (parts[parts.length - 1] === "submit-by-policy") {
         listed = true;
-        return json({ id: "ap1", state: "ACTIVE" });
+        return json({ id: "e1", revision: 2 });
       }
       if (parts[4] === "expenses" && parts.length === 6) return json(expense, 200, '"1"');
       return null;
     });
     const repo = createApiCompanyRepository(api.client);
     const file = new Blob(["%PDF"], { type: "application/pdf" });
-    await repo.saveExpense(C, { title: "Taxi", amount: 250000, date: "2026-11-10", category: "travel", departmentId: "d1", projectId: null, payer: "me", receipt: { name: "r.pdf", file } }, true);
+    await repo.saveExpense(C, { ...input, receipt: { name: "r.pdf", file } }, true);
     const create = api.calls.find((call) => call.method === "POST" && call.path.endsWith("/expenses"))!;
     expect(create.body).toMatchObject({ amount: "250000", currency: "IRR", categoryId: "cat1", vendor: "Taxi", payer: { accessId: "m1", generation: 4 } });
     expect(api.calls.find((call) => call.path.endsWith("/complete"))).toMatchObject({ ifMatch: '"1"' });
-    expect(api.calls.find((call) => call.path.endsWith("/workflow-submit"))).toMatchObject({ ifMatch: '"1"', body: { workflowVersionId: "wv2" } });
+    // The Client never picks a chain itself: it asks the server to route by policy.
+    expect(api.calls.some((call) => call.path.endsWith("/workflow-submit"))).toBe(false);
+    expect(api.calls.find((call) => call.path.endsWith("/submit-by-policy"))).toMatchObject({ ifMatch: '"1"' });
   });
 
-  it("a submission without a published chain reports a saved draft, never a full success", async () => {
-    const expense = { id: "e1", revision: 1, state: "PENDING", effectiveVersionId: null, current: { id: "v1", state: "DRAFT", requester: { accessId: "m1", generation: 4 }, payer: null, amount: "5", currency: "IRR", scale: 0, categoryId: "cat1", occurredDate: "2026-11-10", vendor: "X", projectReferenceId: null }, createdAt: "x" };
+  it("when no policy applies the draft is kept and the reason is explicit — never a saved-draft success", async () => {
+    const expense = expenseFixture("DRAFT", "5");
     const api = companyApi((call, parts) => {
-      if (parts[5] === "categories") return json({ items: [{ id: "cat1", title: "meals", archived: false }], nextCursor: null });
+      if (parts[5] === "categories") return json({ items: [{ id: "cat1", title: "meals", archived: false, revision: 1 }], nextCursor: null });
       if (parts[4] === "expenses" && parts.length === 5 && call.method === "POST") return json(expense, 201);
-      if (parts[4] === "expenses" && parts.length === 6) return json(expense);
+      if (parts[4] === "expenses" && parts.length === 5) return json({ items: [expense], nextCursor: null });
+      if (parts[parts.length - 1] === "submit-by-policy") return refusal("APPROVAL_POLICY_REQUIRED");
+      if (parts[4] === "expenses" && parts.length === 6) return json(expense, 200, '"1"');
       return null;
     });
     const repo = createApiCompanyRepository(api.client);
-    await expect(repo.saveExpense(C, { title: "X", amount: 5, date: "2026-11-10", category: "meals", departmentId: "d1", projectId: null, payer: "card", receipt: null }, true)).rejects.toMatchObject({ message: "saved-as-draft" });
-    expect(api.calls.some((call) => call.path.endsWith("/workflow-submit"))).toBe(false);
+    const error = await repo.saveExpense(C, { ...input, amount: 5, payer: "card" }, true).catch((failure: unknown) => failure);
+    expect(error).toMatchObject({ name: "ExpenseSubmitError", reason: "no-policy", code: "conflict", expense: { id: "e1", status: "draft" } });
+    expect(api.calls.some((call) => call.path.endsWith("/workflow-submit") || call.path.endsWith("/submit"))).toBe(false);
+  });
+
+  it("a chosen chain or one named reviewer is sent through its own route, and a policy that applies refuses both", async () => {
+    const expense = expenseFixture("DRAFT");
+    const api = companyApi((call, parts) => {
+      if (parts[4] === "expenses" && parts.length === 5) return json({ items: [expense], nextCursor: null });
+      if (parts[parts.length - 1] === "workflow-submit") return call.body.workflowVersionId === "wv-other" ? refusal("APPROVAL_POLICY_WORKFLOW_MISMATCH") : json({ id: "ap1" });
+      if (parts[parts.length - 1] === "submit") return call.body.reviewer && (call.body.reviewer as { accessId: string }).accessId === "m3" ? refusal("APPROVAL_POLICY_REQUIRED") : parts[3] ? json({ id: "e1" }) : null;
+      if (parts[5] === "categories") return json({ items: [{ id: "cat1", title: "Travel", archived: false, revision: 1 }], nextCursor: null });
+      if (parts[4] === "expenses" && parts.length === 6) return json(expense, 200, '"1"');
+      return null;
+    });
+    const repo = createApiCompanyRepository(api.client);
+    await repo.expenses(C);
+    await repo.submitExpense(C, "e1", { kind: "chain", workflowVersionId: "wv2" });
+    expect(api.calls.find((call) => call.path.endsWith("/workflow-submit"))).toMatchObject({ ifMatch: '"1"', body: { workflowVersionId: "wv2" } });
+    await expect(repo.submitExpense(C, "e1", { kind: "chain", workflowVersionId: "wv-other" })).rejects.toMatchObject({ reason: "policy-chain-mismatch" });
+    await repo.submitExpense(C, "e1", { kind: "reviewer", accessId: "m2", generation: 2 });
+    expect(api.calls.find((call) => call.method === "POST" && call.path.endsWith("/submit"))).toMatchObject({ ifMatch: '"1"', body: { reviewer: { accessId: "m2", generation: 2 } } });
+    await expect(repo.submitExpense(C, "e1", { kind: "reviewer", accessId: "m3", generation: 2 })).rejects.toMatchObject({ reason: "policy-applies" });
+  });
+
+  it("the legacy reviewer decides an expense that is not under a chain; a chain-controlled one is refused", async () => {
+    const expense = expenseFixture("SUBMITTED");
+    const api = companyApi((call, parts) => {
+      if (parts[4] === "expenses" && parts.length === 5) return json({ items: [expense], nextCursor: null });
+      if (parts[parts.length - 1] === "decision") return call.body.decision === "REJECT" ? refusal("CONTROLLED_FINANCIAL_APPROVAL_REQUIRED") : json({ id: "e1" });
+      if (parts[5] === "categories") return json({ items: [{ id: "cat1", title: "Travel", archived: false, revision: 1 }], nextCursor: null });
+      if (parts[4] === "expenses" && parts.length === 6) return json(expense, 200, '"1"');
+      return null;
+    });
+    const repo = createApiCompanyRepository(api.client);
+    await expect(repo.decideExpense(C, "e1", "rejected", "")).rejects.toMatchObject({ code: "invalid", message: "reason-required" });
+    await repo.decideExpense(C, "e1", "approved", null);
+    expect(api.calls.find((call) => call.path.endsWith("/decision"))).toMatchObject({ ifMatch: '"1"', body: { decision: "APPROVE" } });
+    await expect(repo.decideExpense(C, "e1", "rejected", "too high")).rejects.toMatchObject({ code: "conflict", message: "chain-controlled" });
   });
 
   it("a category that is not configured is refused before any write", async () => {
     const api = companyApi(() => null);
     const repo = createApiCompanyRepository(api.client);
-    await expect(repo.saveExpense(C, { title: "X", amount: 5, date: "2026-11-10", category: "software", departmentId: "d1", projectId: null, payer: "card", receipt: null }, false)).rejects.toMatchObject({ code: "invalid", message: "category-unavailable" });
+    await expect(repo.saveExpense(C, { title: "X", amount: 5, date: "2026-11-10", category: "not-a-category", departmentId: "d1", projectId: null, payer: "card", receipt: null }, false)).rejects.toMatchObject({ code: "invalid", message: "category-unavailable" });
     expect(api.writes()).toEqual([]);
   });
 

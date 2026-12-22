@@ -176,7 +176,12 @@ describe("live Companies repository — stabilization", () => {
     expect(orgAdmin).toMatchObject({ openSettings: true, lifecycle: false });
     expect(orgAdmin.modules.settings).toBe(true);
     const member = companyCapabilitiesOf({ accessId: "m9", actorId: "a-m9", role: "MEMBER", generation: 1, capabilities: ["directory.read"] }, []);
-    expect(member).toMatchObject({ openSettings: false, lifecycle: false });
+    expect(member).toMatchObject({ openSettings: false, lifecycle: false, manageFinanceSettings: false });
+    // A Dept Manager reaches the departmental finance / approval-chain tabs only: never the general Company Settings.
+    const manager = companyCapabilitiesOf({ accessId: "m9", actorId: "a-m9", role: "DEPT_MANAGER", generation: 1, capabilities: ["directory.read"] }, ["d1"]);
+    expect(manager).toMatchObject({ openSettings: false, lifecycle: false, manageFinanceSettings: true, allDepartments: false, managedDepartmentIds: ["d1"] });
+    expect(manager.modules.settings).toBe(true);
+    expect(orgAdmin.manageFinanceSettings).toBe(true);
   });
 
   it("CO-01: People lists ACTIVE members without a staff profile (roster name / role, seat departments, nothing invented); no edit without a profile", async () => {

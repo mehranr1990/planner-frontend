@@ -129,6 +129,8 @@ export interface CompanyCapabilities {
   departmentReports: boolean;
   auditLog: boolean;
   openSettings: boolean;
+  /** Departmental finance and approval-chain settings only (a Dept Manager, in the departments they manage); never the general Company Settings. */
+  manageFinanceSettings: boolean;
   lifecycle: boolean;
   grants: CompanyGrantKind[];
 }
@@ -527,7 +529,8 @@ export interface KbSearchHit {
 
 export type ExpenseStatus = "draft" | "pending" | "approved" | "rejected" | "changes" | "withdrawn";
 export type ExpensePayer = "me" | "card";
-export type ExpenseCategory = "meals" | "travel" | "software" | "equipment" | "training" | "other";
+/** The category's identifier: a served finance category id in live mode (its title is `Expense.categoryName`); the fixed demo keys in mock mode. */
+export type ExpenseCategory = string;
 
 export interface Expense {
   id: string;
@@ -535,12 +538,24 @@ export interface Expense {
   amount: number;
   date: string;
   category: ExpenseCategory;
+  /** The served category title (live); null in mock mode, where `category` is a translated demo key. */
+  categoryName?: string | null;
   departmentId: string;
   departmentName: string;
   projectId: string | null;
   projectName: string | null;
   payer: ExpensePayer;
-  receipt: { name: string; file?: Blob } | null;
+  receipt: { name: string; file?: Blob; id?: string } | null;
+  /** false = the list did not read the receipt (the Backend limits that read per user); open the expense to read it. */
+  receiptLoaded?: boolean;
+  /** Original, or a correction / reversal revision of an approved expense (live). */
+  kind?: "original" | "correction" | "reversal";
+  /** The ledger outcome of the expense (live): an approved expense stays approved while a correction or reversal is being approved. */
+  ledger?: "pending" | "approved" | "reversed";
+  /** The named reviewer of a legacy (direct) submission; null on a chain approval. */
+  reviewer?: { accessId: string; name: string } | null;
+  /** The caller is the named reviewer of a submitted legacy request that is not under a chain. */
+  reviewerIsMe?: boolean;
   authorId: string;
   authorName: string;
   status: ExpenseStatus;
@@ -561,8 +576,133 @@ export interface ExpenseInput {
   projectId: string | null;
   payer: ExpensePayer;
   /** `file` = the picked bytes (uploaded in live mode); absent for an already stored receipt. */
-  receipt: { name: string; file?: Blob } | null;
+  receipt: { name: string; file?: Blob; id?: string } | null;
 }
+
+/* ── P06-A: finance configuration, person-based chains, policies, delegations ── */
+
+export interface FinanceCategory {
+  id: string;
+  title: string;
+  archived: boolean;
+  /** null = the company root context. */
+  departmentId: string | null;
+  revision: number;
+}
+
+export interface ProjectReference {
+  id: string;
+  projectId: string | null;
+  projectName: string;
+  departmentId: string | null;
+}
+
+/** A named person with the seat generation the server requires on every approver reference. */
+export interface FinancePerson {
+  accessId: string;
+  generation: number;
+  name: string;
+}
+
+export type FinanceKind = "expense" | "reimbursement" | "budget";
+
+export interface FinanceChainStep {
+  id: string;
+  label: string;
+  primary: FinancePerson;
+  alternate: FinancePerson | null;
+}
+
+/** One version of a person-based approval chain (a workflow's version). */
+export interface FinanceChain {
+  /** The version id. */
+  id: string;
+  workflowId: string;
+  kind: FinanceKind;
+  title: string;
+  version: number;
+  status: "draft" | "published" | "archived";
+  steps: FinanceChainStep[];
+  departmentId: string | null;
+  revision: number;
+}
+
+export interface ApprovalPolicyTier {
+  minimum: number;
+  maximum: number | null;
+  categoryId: string | null;
+  workflowVersionId: string;
+  /** Whole hours after which the approval may be escalated; null = never. */
+  escalateAfterHours: number | null;
+}
+
+export interface ApprovalPolicy {
+  id: string;
+  kind: FinanceKind;
+  status: "draft" | "published" | "archived";
+  effectiveFrom: string;
+  effectiveUntil: string | null;
+  tiers: ApprovalPolicyTier[];
+  departmentId: string | null;
+  revision: number;
+}
+
+export interface ApprovalDelegation {
+  id: string;
+  delegatorName: string;
+  delegate: { accessId: string; name: string };
+  workflowVersionId: string;
+  validFrom: string;
+  expiresAt: string;
+  revoked: boolean;
+  departmentId: string | null;
+  revision: number;
+}
+
+export interface ExpenseRevisionRow {
+  id: string;
+  number: number;
+  kind: "original" | "correction" | "reversal";
+  state: "draft" | "submitted" | "approved" | "rejected" | "canceled";
+  amount: number;
+  date: string;
+  vendor: string | null;
+  categoryName: string | null;
+  requesterName: string;
+  reviewerName: string | null;
+  submittedAt: string | null;
+  decidedAt: string | null;
+  current: boolean;
+}
+
+export interface ReviewEventRow {
+  id: string;
+  at: string;
+  action: string;
+  reviewerName: string | null;
+  reason: string | null;
+}
+
+export interface ApprovalActionState {
+  approve: boolean;
+  reject: boolean;
+  escalate: boolean;
+  restart: boolean;
+}
+
+export interface ApprovalTimelineRow {
+  id: string;
+  at: string;
+  action: string;
+  actorName: string | null;
+  reviewerName: string | null;
+  reason: string | null;
+  viaDelegation: boolean;
+  resultingStatus: string | null;
+}
+
+/** How an expense is sent for approval. The server decides what is allowed; the Client never pre-computes which policy applies. */
+export type SubmitRoute = { kind: "policy" } | { kind: "chain"; workflowVersionId: string } | { kind: "reviewer"; accessId: string; generation: number };
 
 /* ── Approvals (CO-09) + chains (CO-14) ───────────────────────────── */
 
@@ -608,6 +748,8 @@ export interface ApprovalStepState {
 export interface Approval {
   id: string;
   subject: ApprovalSubject;
+  /** The finance context the approval lives in (null = the company root); live mode. */
+  departmentId?: string | null;
   subjectId: string;
   title: string;
   departmentName: string;

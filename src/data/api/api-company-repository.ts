@@ -31,6 +31,7 @@ import { invalid, mapErrors, pageAll, retryOnConflict, revisionTag } from "./api
 import { conflictAware, initialsOf, liveOnlyIn } from "./api-project-shared";
 import { createCompanyCompletion, CURRENCY_TO_API } from "./api-company-completion";
 import { catalogVersion } from "./api-retention";
+import { createCompanyApprovals } from "./api-company-approvals";
 import { createCompanyFinance, type FinanceScope } from "./api-company-finance";
 import { createCompanyOperations } from "./api-company-operations";
 
@@ -101,7 +102,7 @@ export function companyCapabilitiesOf(me: ApiMe, managedDepartmentIds: string[])
     (["overview", "departments", "people", "work", "goals", "resources", "expenses", "approvals", "budgets", "knowledge", "reports", "settings"] as const).map((module) => [
       module,
       module === "settings"
-        ? lifecycle || has("settings.manage")
+        ? lifecycle || has("settings.manage") || managedDepartmentIds.length > 0
         : module === "people"
           ? has("directory.read")
           : module === "expenses"
@@ -155,6 +156,8 @@ export function companyCapabilitiesOf(me: ApiMe, managedDepartmentIds: string[])
     auditLog: false,
     // Org Admin edits General (settings.manage, CO-05); Lifecycle stays Owner-only (`lifecycle`).
     openSettings: lifecycle || has("settings.manage"),
+    // A Dept Manager reaches only the finance and approval-chain tabs, scoped to their own departments (the server checks every write).
+    manageFinanceSettings: lifecycle || has("settings.manage") || managedDepartmentIds.length > 0,
     lifecycle,
     grants: [],
   };
@@ -304,9 +307,7 @@ export function createApiCompanyRepository(client: ApiClient): CompanyRepository
       return Promise.all(all.map((department) => departmentOf(id, department, root)));
     });
 
-  const finance = createCompanyFinance(
-    api,
-    async (id) => {
+  const financeScopes = async (id: string) => {
       const [{ company }, units] = await Promise.all([read(id), structure(id)]);
       const scopes: FinanceScope[] = [];
       // Resource approvals count the caller's role in the context plus the root role of an Owner / Org Admin (server rule).
@@ -320,9 +321,11 @@ export function createApiCompanyRepository(client: ApiClient): CompanyRepository
         scopes.push({ ...entry, meAccessId: mine.accessId, meGeneration: mine.generation, meRoles: [...new Set(roles)] });
       }
       return scopes;
-    },
-    { currencyOf: async (id) => (await api.request("get", "/api/v1/companies/{id}/settings", { path: { id } })).data.currency ?? null },
-  );
+    };
+  const currencyOf = async (id: string) => (await api.request("get", "/api/v1/companies/{id}/settings", { path: { id } })).data.currency ?? null;
+  const { expenseRow, forgetReceipts, ...finance } = createCompanyFinance(api, financeScopes, { currencyOf });
+  const approvalsApi = createCompanyApprovals(api, financeScopes, { currencyOf, expenseRow, forgetReceipts });
+
 
   /*
    * Company create: the space itself (`POST /companies`, the operator catalog's single COMPANY retention policy —
@@ -473,6 +476,7 @@ export function createApiCompanyRepository(client: ApiClient): CompanyRepository
     ...createCompanyModules(api, { structure, members, me, read: async (id) => (await read(id)).company }),
     ...createCompanyCompletion(api, { read, structure, members, me, departments }),
     ...finance,
+    ...approvalsApi,
     ...createCompanyOperations(api, { read, structure, members, roleOf, approvals: (id) => finance.approvals!(id) }),
 
     // Contract gaps (BACKEND_REQUIREMENTS.md → "Companies — Session 4"): refused with the reason, never faked.

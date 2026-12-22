@@ -12,11 +12,14 @@ import { Segmented } from "@/components/ui/segmented";
 import { Select, SelectItem } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import { getPlannerToday } from "@/data/clock";
-import type { CompanySummary, ExpenseCategory, ExpenseInput, ExpensePayer } from "@/data/company-domain";
-import { useCompanyMutation, useCompanyProjects, useDepartments, useExpenses } from "@/data/company-queries";
+import type { CompanySummary, Expense, ExpenseCategory, ExpenseInput, ExpensePayer } from "@/data/company-domain";
+import { useCompanyMutation, useCompanyProjects, useDepartments, useExpenseCategories, useExpenses } from "@/data/company-queries";
+import { ExpenseSubmitError } from "@/data/api/api-company-submit";
 import { RepositoryError } from "@/data/repositories";
 import { DayField } from "@/features/goals/goal-sheet";
 import { parseLocalizedNumber } from "@/lib/locale/digits";
+import { ExpenseRoutePanel } from "../finance/expense-route";
+import { financeErrorKey } from "../finance/finance-errors";
 import { useCompanyFormat } from "../format";
 
 /*
@@ -30,22 +33,22 @@ import { useCompanyFormat } from "../format";
  * Nothing is written to Personal Finance.
  */
 
-export const EXPENSE_CATEGORIES: readonly ExpenseCategory[] = ["meals", "travel", "software", "equipment", "training", "other"];
-
 export function ExpenseSheet({
   company,
   defaultDepartmentId,
   expenseId,
+  correct = false,
   onDone,
 }: {
   company: CompanySummary;
   /** My first department (the form's default). */
   defaultDepartmentId?: string;
   expenseId?: string;
+  /** Correct an approved expense: saved as a new draft revision (the approved one stays in force until the correction is approved). */
+  correct?: boolean;
   onDone: () => void;
 }) {
   const t = useTranslations("Company.sheets.expense");
-  const tCategory = useTranslations("Company.expenses.category");
   const format = useCompanyFormat(company.currency);
   const departments = useDepartments(company.id);
   const projects = useCompanyProjects(company.id, company.role);
@@ -63,7 +66,7 @@ export function ExpenseSheet({
         title: existing?.title ?? "",
         amount: existing?.amount ?? 0,
         date: existing?.date ?? getPlannerToday(),
-        category: existing?.category ?? "meals",
+        category: existing?.category ?? "",
         departmentId: existing?.departmentId ?? defaultDepartmentId ?? company.departmentId ?? "",
         projectId: existing?.projectId ?? null,
         payer: existing?.payer ?? "me",
@@ -73,7 +76,7 @@ export function ExpenseSheet({
       projects={(projects.data ?? []).map((project) => ({ id: project.id, name: project.name }))}
       unit={format.unit}
       amountText={(value) => format.amount(value)}
-      categoryLabel={(value) => tCategory(value)}
+      correct={correct}
       onDone={onDone}
     />
   );
@@ -88,7 +91,7 @@ function ExpenseForm({
   projects,
   unit,
   amountText,
-  categoryLabel,
+  correct,
   onDone,
 }: {
   company: CompanySummary;
@@ -99,16 +102,27 @@ function ExpenseForm({
   projects: { id: string; name: string }[];
   unit: string;
   amountText: (value: number) => string;
-  categoryLabel: (value: ExpenseCategory) => string;
+  correct: boolean;
   onDone: () => void;
 }) {
   const t = useTranslations("Company.sheets.expense");
+  const tCategory = useTranslations("Company.expenses.category");
+  const tFinance = useTranslations("CompanyFinance.expense");
+  const tError = useTranslations("CompanyFinance.errors");
   const fileId = useId();
   const [title, setTitle] = useState(initial.title);
   const [amountInput, setAmountInput] = useState(initial.amount ? amountText(initial.amount) : "");
   const [date, setDate] = useState<string | null>(initial.date);
-  const [category, setCategory] = useState<ExpenseCategory>(initial.category);
+  const [chosenCategory, setChosenCategory] = useState<ExpenseCategory>(initial.category);
   const [departmentId, setDepartmentId] = useState(initial.departmentId);
+  /** The draft this sheet has already saved (a refused submission keeps it; saving again edits it, never duplicates it). */
+  const [saved, setSaved] = useState<Expense | null>(null);
+  const [refusal, setRefusal] = useState<string | null>(null);
+  // The categories are the finance context's own (a new company has none until a finance manager adds one).
+  const categories = useExpenseCategories(company.id, departmentId || null);
+  const choices = (categories.data ?? []).filter((row) => !row.archived || row.id === chosenCategory);
+  const category = choices.some((row) => row.id === chosenCategory) ? chosenCategory : "";
+  const categoryLabel = (title: string) => (tCategory.has(title as "meals") ? tCategory(title as "meals") : title);
   const [projectId, setProjectId] = useState(initial.projectId ?? "none");
   const [payer, setPayer] = useState<ExpensePayer>(initial.payer);
   const [receipt, setReceipt] = useState(initial.receipt);
@@ -117,7 +131,7 @@ function ExpenseForm({
   // Nothing is recorded before the company currency is chosen (the repository refuses with currency-not-set).
   const currencyMissing = !company.currency;
   const save = useCompanyMutation(company.id, (repo, id, vars: { input: ExpenseInput; submit: boolean }) =>
-    repo.saveExpense(id, vars.input, vars.submit, expenseId),
+    correct && expenseId ? repo.correctExpense(id, departmentId || null, expenseId, vars.input) : repo.saveExpense(id, vars.input, vars.submit, saved?.id ?? expenseId),
   );
 
   const parsed = parseLocalizedNumber(amountInput.replace(/[\s٬,]/g, ""));
@@ -126,22 +140,14 @@ function ExpenseForm({
     title: touched && !title.trim() ? t("titleRequired") : null,
     amount: touched && !amountValid ? t("amountInvalid") : null,
     department: touched && !departmentId ? t("departmentRequired") : null,
-  };
-
-  const failureReason = (error: unknown) => {
-    if (!(error instanceof RepositoryError)) return undefined;
-    if (error.message === "currency-not-set") return t("currencyMissingBody");
-    if (error.message === "category-unavailable") return t("categoryUnavailable");
-    if (error.message === "project-unavailable") return t("projectUnavailable");
-    if (error.message === "receipt-type") return t("receiptType");
-    if (error.code === "forbidden") return t("forbidden");
-    return undefined;
+    category: touched && !category ? tFinance("categoryRequired") : null,
   };
 
   const run = (submit: boolean) => {
     setTouched(true);
     setReceiptRequired(false);
-    if (currencyMissing || !title.trim() || !amountValid || !departmentId || !date) return;
+    setRefusal(null);
+    if (currencyMissing || !title.trim() || !amountValid || !departmentId || !date || !category) return;
     save.mutate(
       {
         input: {
@@ -158,10 +164,17 @@ function ExpenseForm({
       },
       {
         onSuccess: () => {
-          toast({ title: submit ? t("submitted") : t("saved"), description: submit ? t("submittedBody") : undefined });
+          toast({ title: correct ? tFinance("correctionSaved") : submit ? t("submitted") : t("saved"), description: correct ? tFinance("correctionSavedBody") : submit ? t("submittedBody") : undefined });
           onDone();
         },
         onError: (error) => {
+          // The draft exists but the server refused to submit it: say why and keep working on this same draft.
+          if (error instanceof ExpenseSubmitError && error.expense) {
+            setSaved(error.expense);
+            setRefusal(error.reason);
+            toast({ title: tFinance("savedNotSubmitted") });
+            return;
+          }
           if (error instanceof RepositoryError && error.message === "receipt-required") setReceiptRequired(true);
           // Partial success: the draft exists but the receipt / submission did not go through. Say so and close (a retry here would duplicate it).
           if (error instanceof RepositoryError && error.message === "saved-as-draft") {
@@ -246,13 +259,14 @@ function ExpenseForm({
         <DayField label={t("date")} emptyLabel={t("date")} value={date} onChange={setDate} />
         <Field>
           <FieldLabel>{t("category")}</FieldLabel>
-          <Select value={category} onValueChange={(value) => setCategory(value as ExpenseCategory)}>
-            {EXPENSE_CATEGORIES.map((value) => (
-              <SelectItem key={value} value={value}>
-                {categoryLabel(value)}
+          <Select value={category} onValueChange={(value) => setChosenCategory(value)} placeholder={tFinance("chooseCategory")} disabled={choices.length === 0}>
+            {choices.map((value) => (
+              <SelectItem key={value.id} value={value.id}>
+                {categoryLabel(value.title)}
               </SelectItem>
             ))}
           </Select>
+          {errors.category ? <FieldError>{errors.category}</FieldError> : null}
         </Field>
         <Field invalid={errors.department !== null}>
           <FieldLabel>{t("department")}</FieldLabel>
@@ -291,13 +305,34 @@ function ExpenseForm({
       </div>
       <p className="text-xs text-fg-secondary">{t("note")}</p>
       {currencyMissing ? <InlineAlert tone="warning" title={t("currencyMissing")} description={t("currencyMissingBody")} /> : null}
-      {save.isError && !receiptRequired ? <InlineAlert tone="danger" title={t("failed")} description={failureReason(save.error)} /> : null}
+      {categories.isError ? <InlineAlert tone="danger" title={tFinance("categoriesFailedTitle")} description={tError(financeErrorKey(categories.error))} /> : null}
+      {categories.data && categories.data.every((row) => row.archived) ? <InlineAlert tone="warning" title={tFinance("noCategoriesTitle")} description={tFinance("noCategories")} /> : null}
+      {save.isError && !receiptRequired && !refusal ? <InlineAlert tone="danger" title={t("failed")} description={tError(financeErrorKey(save.error))} /> : null}
+      {saved && refusal && refusal !== "no-policy" && refusal !== "not-routed" ? <InlineAlert tone="danger" title={tFinance("notSubmittedTitle")} description={tError(refusal as "stale")} /> : null}
+      {saved && (refusal === "no-policy" || refusal === "not-routed") ? (
+        <ExpenseRoutePanel
+          expense={saved}
+          startAtChooser
+          onSubmitted={() => {
+            toast({ title: t("submitted"), description: t("submittedBody") });
+            onDone();
+          }}
+        />
+      ) : null}
+      {correct ? <p className="text-xs text-fg-secondary">{tFinance("correctNote")}</p> : null}
       <div className="sheet-actions flex justify-end gap-2">
-        <Button type="button" variant="secondary" disabled={save.isPending || currencyMissing} onClick={() => run(false)}>
-          {t("saveDraft")}
-        </Button>
-        <Button type="submit" disabled={save.isPending || currencyMissing}>
-          {changesNote ? t("resubmit") : t("submit")}
+        {saved ? (
+          <Button type="button" variant="secondary" onClick={onDone}>
+            {tFinance("closeKeepDraft")}
+          </Button>
+        ) : null}
+        {correct ? null : (
+          <Button type="button" variant="secondary" disabled={save.isPending || currencyMissing || categories.isError} onClick={() => run(false)}>
+            {t("saveDraft")}
+          </Button>
+        )}
+        <Button type="submit" disabled={save.isPending || currencyMissing || categories.isError || refusal === "no-policy" || refusal === "not-routed"}>
+          {correct ? tFinance("saveCorrection") : changesNote ? t("resubmit") : t("submit")}
         </Button>
       </div>
     </form>

@@ -36,6 +36,20 @@ import type {
   EmployeeFileAccess,
   Expense,
   ExpenseInput,
+  ApprovalActionState,
+  ApprovalDelegation,
+  ApprovalPolicy,
+  ApprovalPolicyTier,
+  ApprovalTimelineRow,
+  ExpenseRevisionRow,
+  FinanceCategory,
+  FinanceChain,
+  FinanceChainStep,
+  FinanceKind,
+  FinancePerson,
+  ProjectReference,
+  ReviewEventRow,
+  SubmitRoute,
   KbFolder,
   KbPage,
   KbPageSummary,
@@ -191,8 +205,46 @@ export interface CompanyRepository {
 
   /** expenseRepo */
   expenses(id: string): Promise<Expense[]>;
-  saveExpense(id: string, input: ExpenseInput, submit: boolean, expenseId?: string): Promise<Expense>;
+  /** `route` (default: by policy) only applies when `submit` is true; a refusal keeps the draft and says why (ExpenseSubmitError). */
+  saveExpense(id: string, input: ExpenseInput, submit: boolean, expenseId?: string, route?: SubmitRoute): Promise<Expense>;
   withdrawExpense(id: string, expenseId: string): Promise<Expense>;
+
+  /* P06-A · CO-1 finance configuration, history and evidence (a null department = the company root context) */
+  expenseCategories(id: string, departmentId: string | null): Promise<FinanceCategory[]>;
+  createExpenseCategory(id: string, departmentId: string | null, title: string): Promise<FinanceCategory>;
+  updateExpenseCategory(id: string, departmentId: string | null, categoryId: string, patch: { title?: string; archived?: boolean }): Promise<FinanceCategory>;
+  projectReferences(id: string, departmentId: string | null): Promise<ProjectReference[]>;
+  addProjectReference(id: string, departmentId: string | null, projectId: string): Promise<ProjectReference>;
+  expenseRevisions(id: string, departmentId: string | null, expenseId: string): Promise<ExpenseRevisionRow[]>;
+  expenseReviewHistory(id: string, departmentId: string | null, expenseId: string): Promise<ReviewEventRow[]>;
+  correctExpense(id: string, departmentId: string | null, expenseId: string, input: ExpenseInput): Promise<Expense>;
+  reverseExpense(id: string, departmentId: string | null, expenseId: string): Promise<Expense>;
+  /** The stored receipt of one expense (read on demand: the Backend throttles per-expense receipt reads). */
+  expenseReceipt(id: string, departmentId: string | null, expenseId: string): Promise<{ id: string; name: string } | null>;
+  downloadReceipt(id: string, departmentId: string | null, expenseId: string): Promise<{ name: string; blob: Blob }>;
+  removeReceipt(id: string, departmentId: string | null, expenseId: string): Promise<Expense>;
+
+  /* P06-A · CO-2 / CO-9 sending for approval, the legacy named reviewer, chains, policies and delegations */
+  submitExpense(id: string, expenseId: string, route: SubmitRoute): Promise<Expense>;
+  submissionOptions(id: string, departmentId: string | null, kind?: FinanceKind): Promise<{ chains: FinanceChain[]; reviewers: FinancePerson[] }>;
+  reassignExpenseReviewer(id: string, expenseId: string, reviewer: { accessId: string; generation: number }): Promise<Expense>;
+  decideExpense(id: string, expenseId: string, decision: "approved" | "rejected", reason: string | null): Promise<Expense>;
+  financeChains(id: string, departmentId: string | null): Promise<FinanceChain[]>;
+  approverCandidates(id: string, departmentId: string | null): Promise<FinancePerson[]>;
+  saveFinanceChain(id: string, departmentId: string | null, kind: FinanceKind, input: { draftId?: string; title: string; steps: Omit<FinanceChainStep, "id">[] }): Promise<FinanceChain[]>;
+  setFinanceChainState(id: string, departmentId: string | null, versionId: string, state: "published" | "archived"): Promise<FinanceChain[]>;
+  approvalPolicies(id: string, departmentId: string | null): Promise<ApprovalPolicy[]>;
+  createApprovalPolicy(id: string, departmentId: string | null, kind: FinanceKind, input: { effectiveFrom: string; effectiveUntil: string | null; tiers: ApprovalPolicyTier[] }): Promise<ApprovalPolicy>;
+  setApprovalPolicyState(id: string, departmentId: string | null, policyId: string, state: "published" | "archived"): Promise<ApprovalPolicy[]>;
+  approvalDelegations(id: string, departmentId: string | null): Promise<ApprovalDelegation[]>;
+  createApprovalDelegation(id: string, departmentId: string | null, input: { delegate: FinancePerson; workflowVersionId: string; validFrom: string; expiresAt: string }): Promise<ApprovalDelegation>;
+  revokeApprovalDelegation(id: string, departmentId: string | null, delegationId: string): Promise<ApprovalDelegation>;
+  approvalActionState(id: string, departmentId: string | null, approvalId: string): Promise<ApprovalActionState>;
+  escalateApproval(id: string, departmentId: string | null, approvalId: string): Promise<void>;
+  /** The requester sends an active approval through another published chain (a matching policy tier still names its own chain). */
+  restartApproval(id: string, departmentId: string | null, approvalId: string, workflowVersionId: string): Promise<void>;
+  approvalTimeline(id: string, departmentId: string | null, approvalId: string): Promise<ApprovalTimelineRow[]>;
+  submitBudgetChangeForApproval(id: string, departmentId: string | null, requestId: string, route: SubmitRoute): Promise<void>;
 
   /** approvalRepo + approvalChainRepo */
   approvals(id: string): Promise<Approval[]>;

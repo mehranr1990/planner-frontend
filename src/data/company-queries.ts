@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useIsClient } from "@/hooks/use-is-client";
-import type { CompanyRole } from "./company-domain";
+import type { CompanyRole, FinanceKind } from "./company-domain";
 import { useCompanyRepository } from "./company-provider";
 import type { CompanyAccessOptions, CompanyRepository, NewCompanyInput } from "./company-repositories";
 import { afterHydration } from "./queries";
@@ -236,6 +236,57 @@ export function useApprovalHistory(id: string) {
 export function useChains(id: string) {
   const repo = useCompanyRepository();
   return useScoped(id, ["chains"], (cid) => repo.chains(cid));
+}
+/* ── P06-A: finance configuration, chains, policies, delegations (a null department = the company root context) ── */
+
+const scopeKey = (departmentId: string | null) => departmentId ?? "root";
+export function useExpenseCategories(id: string | undefined, departmentId: string | null, enabled = true) {
+  const repo = useCompanyRepository();
+  return useScoped(id, ["finance-categories", scopeKey(departmentId)], (cid) => repo.expenseCategories(cid, departmentId), enabled);
+}
+export function useProjectReferences(id: string | undefined, departmentId: string | null, enabled = true) {
+  const repo = useCompanyRepository();
+  return useScoped(id, ["finance-project-references", scopeKey(departmentId)], (cid) => repo.projectReferences(cid, departmentId), enabled);
+}
+export function useExpenseRevisions(id: string, departmentId: string | null, expenseId: string, enabled = true) {
+  const repo = useCompanyRepository();
+  return useScoped(id, ["expense-revisions", expenseId], (cid) => repo.expenseRevisions(cid, departmentId, expenseId), enabled);
+}
+export function useExpenseReviewHistory(id: string, departmentId: string | null, expenseId: string, enabled = true) {
+  const repo = useCompanyRepository();
+  return useScoped(id, ["expense-review-history", expenseId], (cid) => repo.expenseReviewHistory(cid, departmentId, expenseId), enabled);
+}
+export function useExpenseReceipt(id: string, departmentId: string | null, expenseId: string, enabled = true) {
+  const repo = useCompanyRepository();
+  return useScoped(id, ["expense-receipt", expenseId], (cid) => repo.expenseReceipt(cid, departmentId, expenseId), enabled);
+}
+export function useSubmissionOptions(id: string, departmentId: string | null, enabled = true, kind: FinanceKind = "expense") {
+  const repo = useCompanyRepository();
+  return useScoped(id, ["submission-options", scopeKey(departmentId), kind], (cid) => repo.submissionOptions(cid, departmentId, kind), enabled);
+}
+export function useFinanceChains(id: string, departmentId: string | null, enabled = true) {
+  const repo = useCompanyRepository();
+  return useScoped(id, ["finance-chains", scopeKey(departmentId)], (cid) => repo.financeChains(cid, departmentId), enabled);
+}
+export function useApproverCandidates(id: string, departmentId: string | null, enabled = true) {
+  const repo = useCompanyRepository();
+  return useScoped(id, ["approver-candidates", scopeKey(departmentId)], (cid) => repo.approverCandidates(cid, departmentId), enabled);
+}
+export function useApprovalPolicies(id: string, departmentId: string | null, enabled = true) {
+  const repo = useCompanyRepository();
+  return useScoped(id, ["approval-policies", scopeKey(departmentId)], (cid) => repo.approvalPolicies(cid, departmentId), enabled);
+}
+export function useApprovalDelegations(id: string, departmentId: string | null, enabled = true) {
+  const repo = useCompanyRepository();
+  return useScoped(id, ["approval-delegations", scopeKey(departmentId)], (cid) => repo.approvalDelegations(cid, departmentId), enabled);
+}
+export function useApprovalActionState(id: string, departmentId: string | null, approvalId: string, enabled = true) {
+  const repo = useCompanyRepository();
+  return useScoped(id, ["approval-action-state", approvalId], (cid) => repo.approvalActionState(cid, departmentId, approvalId), enabled);
+}
+export function useApprovalTimeline(id: string, departmentId: string | null, approvalId: string, enabled = true) {
+  const repo = useCompanyRepository();
+  return useScoped(id, ["approval-timeline", approvalId], (cid) => repo.approvalTimeline(cid, departmentId, approvalId), enabled);
 }
 export function useBudgets(id: string, enabled = true) {
   const repo = useCompanyRepository();

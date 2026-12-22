@@ -129,6 +129,8 @@ describe("CO-90 · company sheets", () => {
     expect(within(sheet).getByText("Drop receipt or take a photo")).toBeInTheDocument();
     await user.type(within(sheet).getByRole("textbox", { name: "What for" }), "Client dinner");
     await user.type(within(sheet).getByRole("textbox", { name: "Amount (T)" }), "4,200,000");
+    await user.click(within(sheet).getByRole("combobox", { name: "Category" }));
+    await user.click(await screen.findByRole("option", { name: "Meals" }));
     await user.click(within(sheet).getByRole("button", { name: "Submit" }));
     expect(await within(sheet).findByText(/attach the receipt to submit/)).toBeInTheDocument();
     await user.click(within(sheet).getByRole("button", { name: "Save draft" }));

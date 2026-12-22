@@ -23,6 +23,7 @@ export function companySheetHref(pathname: string, search: string, id: CompanySh
   else {
     params.delete(SHEET_PARAM);
     params.delete("expense");
+    params.delete("correct");
   }
   for (const [key, value] of Object.entries(extra)) params.set(key, value);
   const query = params.toString();

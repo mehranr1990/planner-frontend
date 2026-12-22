@@ -22,11 +22,12 @@ export function CompanySheetHost() {
   const params = useSearchParams();
   const id = params.get(SHEET_PARAM);
   if (!isCompanySheetId(id)) return null;
-  return <CompanySheet key={id} id={id} expenseId={params.get("expense") ?? undefined} inviteDepartment={params.get("department") ?? undefined} inviteRole={params.get("role") ?? undefined} />;
+  return <CompanySheet key={id} id={id} expenseId={params.get("expense") ?? undefined} correct={params.get("correct") === "1"} inviteDepartment={params.get("department") ?? undefined} inviteRole={params.get("role") ?? undefined} />;
 }
 
-function CompanySheet({ id, expenseId, inviteDepartment, inviteRole }: { id: CompanySheetId; expenseId: string | undefined; inviteDepartment?: string; inviteRole?: string }) {
+function CompanySheet({ id, expenseId, correct, inviteDepartment, inviteRole }: { id: CompanySheetId; expenseId: string | undefined; correct: boolean; inviteDepartment?: string; inviteRole?: string }) {
   const t = useTranslations("Company.sheets");
+  const tFinance = useTranslations("CompanyFinance.expense");
   const router = useRouter();
   const pathname = usePathname();
   const opener = useRef<Element | null>(typeof document === "undefined" ? null : document.activeElement);
@@ -60,7 +61,9 @@ function CompanySheet({ id, expenseId, inviteDepartment, inviteRole }: { id: Com
         ? t("invite.title", { company: company?.name ?? "" })
         : id === "department-new"
           ? t("department.title")
-          : expenseId
+          : expenseId && correct
+            ? tFinance("correctTitle")
+            : expenseId
             ? t("expense.editTitle")
             : t("expense.title");
 
@@ -82,7 +85,7 @@ function CompanySheet({ id, expenseId, inviteDepartment, inviteRole }: { id: Com
         {id === "company-new" ? <NewCompanySheet onDone={close} /> : null}
         {id === "company-invite" && company ? <CompanyInviteSheet companyId={company.id} initialDepartmentId={inviteDepartment} initialRole={inviteRole} onDone={close} /> : null}
         {id === "department-new" && company ? <NewDepartmentSheet companyId={company.id} companyName={company.name} onDone={close} /> : null}
-        {id === "expense-new" && company ? <ExpenseSheet company={company} defaultDepartmentId={myDepartmentIds[0]} expenseId={expenseId} onDone={close} /> : null}
+        {id === "expense-new" && company ? <ExpenseSheet company={company} defaultDepartmentId={myDepartmentIds[0]} expenseId={expenseId} correct={correct} onDone={close} /> : null}
       </SheetContent>
     </Sheet>
   );

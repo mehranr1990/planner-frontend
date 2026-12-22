@@ -15,13 +15,15 @@ import { PillGroup } from "@/components/ui/pills";
 import { Segmented } from "@/components/ui/segmented";
 import { toast } from "@/components/ui/toast";
 import type { Approval, Expense, ExpenseStatus } from "@/data/company-domain";
-import { useApprovals, useBudgets, useCompanyMutation, useExpenses } from "@/data/company-queries";
+import { useApprovals, useBudgets, useCompanyMutation, useExpenseReceipt, useExpenses } from "@/data/company-queries";
 import { StatusChip } from "@/design-system/feedback/status-chip";
 import { ProductCard } from "@/design-system/surfaces/product-card";
 import { SignatureCard, SignatureCardAction } from "@/design-system/surfaces/signature-card";
 import { companyHref } from "@/features/navigation/contexts";
 import { cn } from "@/lib/cn";
+import { isLiveApi } from "@/api/runtime";
 import { useCompany, useCompanyWritable } from "../company-gate";
+import { ExpenseExtras } from "../finance/expense-extras";
 import { CompanyPageHeader } from "../company-page-header";
 import { useCompanyFormat } from "../format";
 import { useOpenCompanySheet } from "../sheets/company-sheet-params";
@@ -39,7 +41,7 @@ import { useOpenCompanySheet } from "../sheets/company-sheet-params";
  */
 
 type View = "all" | "mine";
-type Filter = "all" | "pending" | "approved" | "changes" | "rejected" | "draft";
+type Filter = "all" | "pending" | "approved" | "changes" | "rejected" | "draft" | "review";
 
 const STATUS_TONE: Record<ExpenseStatus, "success" | "warning" | "danger" | "neutral" | "info"> = {
   draft: "neutral",
@@ -52,6 +54,7 @@ const STATUS_TONE: Record<ExpenseStatus, "success" | "warning" | "danger" | "neu
 
 export function ExpensesScreen() {
   const t = useTranslations("Company.expenses");
+  const tFinance = useTranslations("CompanyFinance.expense");
   const { company, capabilities, me, departmentId } = useCompany();
   const writable = useCompanyWritable();
   const expenses = useExpenses(company.id);
@@ -111,11 +114,12 @@ export function ExpensesScreen() {
   const visible = expenses.data.filter(
     (item) =>
       item.authorId === me.id ||
+      !!item.reviewerIsMe ||
       (item.status !== "draft" && (capabilities.seeAllExpenses || capabilities.managedDepartmentIds.includes(item.departmentId))),
   );
   const scoped = visible.filter((item) => (departmentId === null || item.departmentId === departmentId) && item.status !== "withdrawn");
   const list = view === "mine" ? scoped.filter((item) => item.authorId === me.id) : scoped;
-  const matches = (item: Expense, key: Filter) => key === "all" || item.status === key;
+  const matches = (item: Expense, key: Filter) => key === "all" || (key === "review" ? !!item.reviewerIsMe : item.status === key);
   const shown = list.filter((item) => matches(item, filter));
   const selected = shown.find((item) => item.id === selectedId) ?? shown[0];
 
@@ -128,9 +132,9 @@ export function ExpensesScreen() {
             label={t("filter")}
             value={filter}
             onValueChange={setFilter}
-            options={(["all", "pending", "approved", "changes", "rejected", "draft"] as const).map((key) => ({
+            options={(["all", "pending", "approved", "changes", "rejected", "draft", ...(list.some((item) => item.reviewerIsMe) ? (["review"] as const) : [])] as const).map((key) => ({
               value: key,
-              label: t(`filters.${key}`),
+              label: key === "review" ? tFinance("filterReview") : t(`filters.${key}`),
               count: list.filter((item) => matches(item, key)).length,
             }))}
           />
@@ -158,6 +162,7 @@ function StatusLabel({ expense }: { expense: Expense }) {
 function ExpenseTable({ expenses, selectedId, onSelect }: { expenses: Expense[]; selectedId: string | undefined; onSelect: (id: string) => void }) {
   const t = useTranslations("Company.expenses");
   const tCategory = useTranslations("Company.expenses.category");
+  const tFinance = useTranslations("CompanyFinance.expense");
   const { company } = useCompany();
   const format = useCompanyFormat(company.currency);
   return (
@@ -196,7 +201,8 @@ function ExpenseTable({ expenses, selectedId, onSelect }: { expenses: Expense[];
                   <button type="button" onClick={() => onSelect(expense.id)} className="flex min-h-11 flex-col justify-center text-start">
                     <bdi className="font-bold text-fg">{expense.title}</bdi>
                     <span className="text-xs text-fg-secondary">
-                      <bdi>{expense.departmentName}</bdi> · {tCategory(expense.category)}
+                      <bdi>{expense.departmentName}</bdi> · <bdi>{expense.categoryName ?? (tCategory.has(expense.category as "meals") ? tCategory(expense.category as "meals") : "")}</bdi>
+                      {expense.kind && expense.kind !== "original" ? ` · ${tFinance(`kind.${expense.kind}`)}` : ""}
                     </span>
                   </button>
                 </td>
@@ -205,7 +211,12 @@ function ExpenseTable({ expenses, selectedId, onSelect }: { expenses: Expense[];
                 </td>
                 <td className="py-2.5 pe-3 text-end font-bold tabular text-fg">{format.amount(expense.amount)}</td>
                 <td className="py-2.5 pe-3">
-                  {expense.receipt ? (
+                  {expense.receiptLoaded === false ? (
+                    <>
+                      <span aria-hidden="true" className="text-fg-muted">—</span>
+                      <span className="sr-only">{tFinance("receipt.unknown")}</span>
+                    </>
+                  ) : expense.receipt ? (
                     <>
                       <Icon icon={FileText} size={15} className="text-success-text" />
                       <span className="sr-only">{t("receiptAttached")}</span>
@@ -238,6 +249,9 @@ function ExpenseCard({ expense }: { expense: Expense }) {
   const openSheet = useOpenCompanySheet();
   const router = useRouter();
   const withdraw = useCompanyMutation(company.id, (repo, id) => repo.withdrawExpense(id, expense.id));
+  // A list does not read receipts (the Backend limits that read per user): the opened expense reads its own.
+  const stored = useExpenseReceipt(company.id, expense.departmentId || null, expense.id, expense.receiptLoaded === false);
+  const receipt = expense.receiptLoaded === false ? (stored.data ?? null) : expense.receipt;
   const approval = approvals.data?.find((item) => item.id === expense.approvalId);
   const own = expense.authorId === me.id;
   const steps = approval?.steps.filter((step) => step.state !== "skipped") ?? [];
@@ -309,13 +323,13 @@ function ExpenseCard({ expense }: { expense: Expense }) {
           <Icon icon={FileText} size={16} className="text-fg-secondary" />
         </span>
         <div className="flex min-w-0 flex-col">
-          <bdi className="truncate text-sm font-bold text-fg">{expense.receipt?.name ?? t("noReceipt")}</bdi>
+          <bdi className="truncate text-sm font-bold text-fg">{receipt?.name ?? t("noReceipt")}</bdi>
           <span className="text-xs text-fg-secondary">{expense.payer === "card" ? t("payerCard") : t("payerMe")}</span>
         </div>
       </div>
       <dl className="flex flex-col gap-1.5">
         {[
-          [t("category"), tCategory(expense.category)],
+          [t("category"), expense.categoryName ?? (tCategory.has(expense.category as "meals") ? tCategory(expense.category as "meals") : "—")],
           [t("budgetLine"), line ? t("budgetLineValue", { department: expense.departmentName }) : expense.departmentName],
           [t("project"), expense.projectName ?? t("departmentCost")],
           [t("paidBy"), expense.payer === "card" ? t("paidCard") : t("paidMe")],
@@ -329,6 +343,7 @@ function ExpenseCard({ expense }: { expense: Expense }) {
         ))}
       </dl>
       {approval ? <ApprovalTimeline approval={approval} submittedBy={expense.authorName} /> : null}
+      {isLiveApi() ? <ExpenseExtras expense={{ ...expense, receipt }} /> : null}
       <p className="text-xs text-fg-muted">{expense.status === "approved" ? t("approvedNote") : t("pendingNote")}</p>
       {approvalHref ? (
         <Link href={approvalHref} className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "self-start")}>

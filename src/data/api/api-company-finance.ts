@@ -1,10 +1,12 @@
 import { newIdempotencyKey, type ApiClientFor, type ResponseDataIn } from "@/api/client";
+import { ApiHttpError } from "@/api/errors";
 import type { paths } from "@/api/generated/openapi-p6-companies";
 import { getPlannerTimeZone } from "@/lib/dates/zone";
-import type { Approval, ApprovalHistoryRow, ApprovalStepState, BudgetLine, CompanyRole, Expense, ExpenseCategory, ExpenseInput, ExpenseStatus, PaymentRun, Reimbursement } from "../company-domain";
+import type { Approval, ApprovalHistoryRow, ApprovalStepState, BudgetLine, CompanyRole, Expense, ExpenseInput, ExpenseStatus, PaymentRun, Reimbursement, SubmitRoute } from "../company-domain";
 import type { CompanyRepository } from "../company-repositories";
 import { RepositoryError } from "../repositories";
 import { conflictAware } from "./api-project-shared";
+import { ExpenseSubmitError, submitExpenseRoute, submitReasonOf } from "./api-company-submit";
 import { invalid, mapErrors, pageAll, retryOnConflict, revisionTag } from "./api-shared";
 
 /*
@@ -42,8 +44,6 @@ type ApiChange = Data<`${X}/finance/budgets/{budgetId}/change-requests`, "get">[
 type ApiRun = Data<`${X}/finance/payment-runs`, "get">["items"][number];
 type ApiCategory = Data<`${X}/finance/categories`, "get">["items"][number];
 type ApiReference = Data<`${X}/finance/project-references`, "get">["items"][number];
-type ApiWorkflow = Data<`${X}/finance/approval-workflows`, "get">["items"][number];
-type ApiWorkflowVersion = Data<`${X}/finance/approval-workflows/{target}/versions`, "get">["items"][number];
 type ApiReceipt = Data<`${X}/expenses/{expenseId}/revisions/{versionId}/receipts`, "get">["items"][number];
 type ApiResourceRequest = Data<`${X}/resource-requests`, "get">["items"][number];
 type ApiResourceWorkflow = Data<`${X}/resource-workflows/{versionId}`, "get">;
@@ -72,18 +72,21 @@ export interface FinanceDeps {
 const PAGE = 100;
 const STATUS: Partial<Record<ApiApproval["state"], Approval["status"]>> = { ACTIVE: "pending", APPROVED: "approved", REJECTED: "rejected" };
 const EXPENSE_STATUS: Record<ApiExpense["current"]["state"], ExpenseStatus> = { DRAFT: "draft", SUBMITTED: "pending", APPROVED: "approved", REJECTED: "rejected", CANCELED: "withdrawn" };
-const CATEGORIES: readonly ExpenseCategory[] = ["meals", "travel", "software", "equipment", "training", "other"];
 const RECEIPT_TYPES = ["application/pdf", "image/png", "image/jpeg"] as const;
-const categoryKey = (title: string | undefined): ExpenseCategory => CATEGORIES.find((key) => key === title?.trim().toLowerCase()) ?? "other";
 
-export function createCompanyFinance(api: Client, scopesOf: (id: string) => Promise<FinanceScope[]>, deps?: FinanceDeps): Partial<CompanyRepository> {
+export function createCompanyFinance(api: Client, scopesOf: (id: string) => Promise<FinanceScope[]>, deps?: FinanceDeps): Partial<CompanyRepository> & { expenseRow: (id: string, expenseId: string) => Promise<Expense | undefined>; forgetReceipts: () => void } {
   const approvalScope = new Map<string, string>();
   const expenseScope = new Map<string, string>();
   const budgetScope = new Map<string, string>();
   const runScope = new Map<string, string>();
   const versions = new Map<string, ApiVersion>();
 
-  const list = <T>(fetch: (after: string | undefined) => Promise<{ items: T[]; nextCursor: string | null }>) => pageAll<T>(fetch).catch(() => [] as T[]);
+  /** A context the caller cannot open (403 / 404) reads as empty; any other failure (a server error) propagates, never "nothing here". */
+  const list = <T>(fetch: (after: string | undefined) => Promise<{ items: T[]; nextCursor: string | null }>) =>
+    pageAll<T>(fetch).catch((error: unknown) => {
+      if (error instanceof ApiHttpError && (error.status === 403 || error.status === 404)) return [] as T[];
+      throw error;
+    });
 
   async function versionOf(id: string, scopeId: string, versionId: string): Promise<ApiVersion> {
     if (!versions.has(versionId)) {
@@ -112,11 +115,13 @@ export function createCompanyFinance(api: Client, scopesOf: (id: string) => Prom
         .map((step, index) => {
           const decided = history.filter((entry) => entry.stepId === step.id && (entry.action === "APPROVE" || entry.action === "REJECT")).at(-1);
           const state: ApprovalStepState["state"] = index < item.stepIndex || (decided && item.state !== "ACTIVE") ? "done" : index === item.stepIndex && item.state === "ACTIVE" ? "current" : "waiting";
+          // The stage's reviewer is its named primary; only after an escalation does the named alternate hold it.
+          const holder = item.escalated && step.alternate && index === item.stepIndex ? step.alternate : step.primary;
           return {
             stepId: step.id,
             label: step.label,
-            reviewerId: step.primary.accessId,
-            reviewerName: step.primary.displayName ?? null,
+            reviewerId: holder.accessId,
+            reviewerName: holder.displayName ?? null,
             routedNote: null,
             state,
             decision: decided
@@ -126,10 +131,21 @@ export function createCompanyFinance(api: Client, scopesOf: (id: string) => Prom
           };
         });
       const current = version.steps.find((step) => step.position === item.stepIndex) ?? [...version.steps].sort((a, b) => a.position - b.position)[item.stepIndex];
+      // Whose turn it is is the server's answer (the stage holder, a valid delegate): never inferred from names here.
+      const holder = current && item.escalated && current.alternate ? current.alternate : current?.primary;
+      const named = item.state === "ACTIVE" && !!holder && holder.accessId === scope.meAccessId;
+      const delegated =
+        item.state === "ACTIVE" && !named && item.requester.accessId !== scope.meAccessId
+          ? await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/finance/approvals/{approvalId}/action-state`, { path: { id, scopeId: scope.scopeId, approvalId: item.id } }).then(
+              (response) => response.data.can.approve,
+              () => false,
+            )
+          : false;
       rows.push({
         id: item.id,
-        subject: "expenses",
-        subjectId: expense?.id ?? item.reimbursementId ?? item.id,
+        subject: item.budgetChangeRequestId ? "budget" : "expenses",
+        departmentId: scope.departmentId,
+        subjectId: expense?.id ?? item.reimbursementId ?? item.budgetChangeRequestId ?? item.id,
         title: expense?.current.vendor ?? version.title,
         departmentName: scope.name,
         amount: expense ? Number(expense.current.amount) : null,
@@ -142,7 +158,7 @@ export function createCompanyFinance(api: Client, scopesOf: (id: string) => Prom
         steps,
         submittedAt: item.createdAt,
         outcomes: [],
-        forMe: item.state === "ACTIVE" && !!current && (current.primary.accessId === scope.meAccessId || current.alternate?.accessId === scope.meAccessId),
+        forMe: named || delegated,
         mine: item.requester.accessId === scope.meAccessId,
       });
     }
@@ -195,6 +211,7 @@ export function createCompanyFinance(api: Client, scopesOf: (id: string) => Prom
       rows.push({
         id: request.id,
         subject: "resources",
+        departmentId: scope.departmentId,
         subjectId: request.resourceId,
         title: resources.find((resource) => resource.id === request.resourceId)?.title ?? "",
         departmentName: scope.name,
@@ -288,13 +305,23 @@ export function createCompanyFinance(api: Client, scopesOf: (id: string) => Prom
   }
 
   // ── Expenses ──
-  const categoriesIn = (id: string, scopeId: string) =>
-    list<ApiCategory>(async (after) => (await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/finance/categories`, { path: { id, scopeId }, query: { limit: PAGE, after } })).data).then((rows) =>
-      rows.filter((row) => !row.archived),
-    );
+  /** Every category of the context (archived ones still name old expenses). */
+  const categoriesIn = (id: string, scopeId: string) => list<ApiCategory>(async (after) => (await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/finance/categories`, { path: { id, scopeId }, query: { limit: PAGE, after } })).data);
   const referencesIn = (id: string, scopeId: string) =>
     list<ApiReference>(async (after) => (await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/finance/project-references`, { path: { id, scopeId }, query: { limit: PAGE, after } })).data);
-  const receiptsOf = (id: string, scopeId: string, expense: ApiExpense) =>
+  /** Receipts of a revision change only through this adapter's own writes: reading them once per expense per few seconds keeps a long list from hitting the read throttle. */
+  const receiptCache = new Map<string, { at: number; rows: Promise<ApiReceipt[]> }>();
+  const forgetReceipts = () => receiptCache.clear();
+  const receiptsOf = (id: string, scopeId: string, expense: ApiExpense) => {
+    const key = `${expense.current.id}:${expense.revision}`;
+    const hit = receiptCache.get(key);
+    if (hit && Date.now() - hit.at < 8000) return hit.rows;
+    const rows = readReceipts(id, scopeId, expense);
+    receiptCache.set(key, { at: Date.now(), rows });
+    rows.catch(() => receiptCache.delete(key));
+    return rows;
+  };
+  const readReceipts = (id: string, scopeId: string, expense: ApiExpense) =>
     list<ApiReceipt>(
       async (after) =>
         (
@@ -305,47 +332,86 @@ export function createCompanyFinance(api: Client, scopesOf: (id: string) => Prom
         ).data,
     );
 
-  async function expensesIn(id: string, scope: FinanceScope): Promise<Expense[]> {
+  /** What one context's expenses are read against: its categories, project references and approvals (read once per context, not per expense). */
+  interface ExpenseContext {
+    scope: FinanceScope;
+    categories: ApiCategory[];
+    references: ApiReference[];
+    approvals: ApiApproval[];
+  }
+  async function expenseContext(id: string, scope: FinanceScope): Promise<ExpenseContext> {
     const path = { id, scopeId: scope.scopeId };
-    const items = await list<ApiExpense>(async (after) => (await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/expenses`, { path, query: { limit: PAGE, after } })).data);
-    if (!items.length) return [];
     const [categories, references, approvals] = await Promise.all([
       categoriesIn(id, scope.scopeId),
       referencesIn(id, scope.scopeId),
       list<ApiApproval>(async (after) => (await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/finance/approvals`, { path, query: { limit: PAGE, after } })).data),
     ]);
+    return { scope, categories, references, approvals };
+  }
+  async function toExpense(id: string, { scope, categories, references, approvals }: ExpenseContext, expense: ApiExpense): Promise<Expense> {
+    expenseScope.set(expense.id, scope.scopeId);
+    const current = expense.current;
+    const reference = references.find((row) => row.id === current.projectReferenceId);
+    const approval = approvals.filter((row) => row.expenseVersionId === current.id).at(-1);
+    const status = EXPENSE_STATUS[current.state];
+    return {
+      id: expense.id,
+      title: current.vendor ?? "",
+      amount: Number(current.amount),
+      date: current.occurredDate,
+      category: current.categoryId,
+      categoryName: categories.find((row) => row.id === current.categoryId)?.title ?? null,
+      kind: current.kind === "CORRECTION" ? "correction" : current.kind === "REVERSAL" ? "reversal" : "original",
+      ledger: expense.state === "APPROVED" ? "approved" : expense.state === "REVERSED" ? "reversed" : "pending",
+      reviewer: current.reviewer ? { accessId: current.reviewer.accessId, name: current.reviewer.displayName ?? "" } : null,
+      reviewerIsMe: current.state === "SUBMITTED" && !approval && current.reviewer?.accessId === scope.meAccessId,
+      departmentId: scope.departmentId ?? "",
+      departmentName: scope.name,
+      projectId: reference?.project?.id ?? null,
+      projectName: reference?.project?.title ?? null,
+      payer: current.payer && current.payer.accessId === current.requester.accessId ? "me" : "card",
+      // Not read for a list: the Backend limits receipt reads per user, so the receipt is read for the expense that is opened.
+      receipt: null,
+      receiptLoaded: false,
+      authorId: current.requester.accessId,
+      authorName: current.requester.displayName ?? "",
+      status,
+      step: status === "pending" && approval?.state === "ACTIVE" ? approval.stepIndex + 1 : null,
+      approvalId: approval?.id ?? null,
+      revision: expense.revision,
+      // An approval is approved or rejected; there is no "request changes" note.
+      changesNote: null,
+      createdAt: expense.createdAt,
+    };
+  }
+  async function expensesIn(id: string, scope: FinanceScope): Promise<Expense[]> {
+    const path = { id, scopeId: scope.scopeId };
+    const items = await list<ApiExpense>(async (after) => (await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/expenses`, { path, query: { limit: PAGE, after } })).data);
+    if (!items.length) return [];
+    const context = await expenseContext(id, scope);
     const rows: Expense[] = [];
-    for (const expense of items) {
-      expenseScope.set(expense.id, scope.scopeId);
-      const current = expense.current;
-      const reference = references.find((row) => row.id === current.projectReferenceId);
-      const approval = approvals.filter((row) => row.expenseVersionId === current.id).at(-1);
-      const receipt = (await receiptsOf(id, scope.scopeId, expense)).find((row) => row.status === "READY") ?? null;
-      const status = EXPENSE_STATUS[current.state];
-      rows.push({
-        id: expense.id,
-        title: current.vendor ?? "",
-        amount: Number(current.amount),
-        date: current.occurredDate,
-        category: categoryKey(categories.find((row) => row.id === current.categoryId)?.title),
-        departmentId: scope.departmentId ?? "",
-        departmentName: scope.name,
-        projectId: reference?.project?.id ?? null,
-        projectName: reference?.project?.title ?? null,
-        payer: current.payer && current.payer.accessId === current.requester.accessId ? "me" : "card",
-        receipt: receipt ? { name: receipt.filename } : null,
-        authorId: current.requester.accessId,
-        authorName: current.requester.displayName ?? "",
-        status,
-        step: status === "pending" && approval?.state === "ACTIVE" ? approval.stepIndex + 1 : null,
-        approvalId: approval?.id ?? null,
-        revision: expense.revision,
-        // An approval is approved or rejected; there is no "request changes" note.
-        changesNote: null,
-        createdAt: expense.createdAt,
-      });
-    }
+    for (const expense of items) rows.push(await toExpense(id, context, expense));
     return rows;
+  }
+  /** One expense of one context (a save or decision re-reads only the expense it changed, not the whole list). */
+  async function oneExpenseIn(id: string, scope: FinanceScope, expenseId: string): Promise<Expense> {
+    const { data } = await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/expenses/{target}`, { path: { id, scopeId: scope.scopeId, target: expenseId } });
+    return toExpense(id, await expenseContext(id, scope), data);
+  }
+  /** The expense by id (its context is remembered from an earlier read; otherwise each context is tried once). */
+  async function expenseRowOf(id: string, expenseId: string): Promise<Expense | undefined> {
+    const scopes = await scopesOf(id);
+    const known = expenseScope.get(expenseId);
+    const ordered = known ? [...scopes.filter((entry) => entry.scopeId === known), ...scopes.filter((entry) => entry.scopeId !== known)] : scopes;
+    for (const scope of ordered) {
+      try {
+        return await oneExpenseIn(id, scope, expenseId);
+      } catch (error) {
+        if (error instanceof ApiHttpError && (error.status === 403 || error.status === 404)) continue;
+        throw error;
+      }
+    }
+    return undefined;
   }
   const allExpenses = async (id: string) => (await Promise.all((await scopesOf(id)).map((scope) => expensesIn(id, scope)))).flat().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
@@ -357,21 +423,8 @@ export function createCompanyFinance(api: Client, scopesOf: (id: string) => Prom
     return { scopeId, expense: data, tag: etag ?? revisionTag(data.revision) };
   }
 
-  /** The context's PUBLISHED expense workflow version (null = no published chain). */
-  async function publishedExpenseVersion(id: string, scopeId: string): Promise<string | null> {
-    const workflows = await list<ApiWorkflow>(async (after) => (await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/finance/approval-workflows`, { path: { id, scopeId }, query: { limit: PAGE, after } })).data);
-    for (const workflow of workflows.filter((row) => row.kind === "EXPENSE")) {
-      const versions = await list<ApiWorkflowVersion>(
-        async (after) =>
-          (await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/finance/approval-workflows/{target}/versions`, { path: { id, scopeId, target: workflow.id }, query: { limit: PAGE, after } })).data,
-      );
-      const published = versions.filter((version) => version.state === "PUBLISHED").sort((a, b) => b.number - a.number)[0];
-      if (published) return published.id;
-    }
-    return null;
-  }
-
-  async function saveExpense(id: string, input: ExpenseInput, submit: boolean, expenseId?: string): Promise<Expense> {
+  async function saveExpense(id: string, input: ExpenseInput, submit: boolean, expenseId?: string, route: SubmitRoute = { kind: "policy" }): Promise<Expense> {
+    forgetReceipts();
     const title = input.title.trim();
     if (!title || !Number.isFinite(input.amount) || input.amount <= 0 || !input.date) invalid("Title, amount and date are required");
     const scope = (await scopesOf(id)).find((entry) => entry.departmentId === (input.departmentId || null));
@@ -380,7 +433,8 @@ export function createCompanyFinance(api: Client, scopesOf: (id: string) => Prom
     // One fixed company currency: nothing is recorded before it is chosen.
     if (!currency) invalid("currency-not-set");
     const [categories, references] = await Promise.all([categoriesIn(id, scope.scopeId), input.projectId ? referencesIn(id, scope.scopeId) : Promise.resolve([] as ApiReference[])]);
-    const category = categories.find((row) => row.title.trim().toLowerCase() === input.category);
+    // The category is the context's own (live id); an archived or foreign one is refused.
+    const category = categories.find((row) => row.id === input.category && !row.archived);
     if (!category) invalid("category-unavailable");
     const reference = input.projectId ? references.find((row) => row.project?.id === input.projectId) : null;
     if (input.projectId && !reference) invalid("project-unavailable");
@@ -411,9 +465,10 @@ export function createCompanyFinance(api: Client, scopesOf: (id: string) => Prom
       ).data;
     }
     expenseScope.set(saved.id, scope.scopeId);
-    // From here the draft exists: a later failure is reported as a saved draft, never as a full success.
-    try {
-      if (file) {
+    const savedRow = () => oneExpenseIn(id, scope, saved.id);
+    // From here the draft exists. A receipt failure is a saved draft; a refused submission keeps the server's reason (never a fake success).
+    if (file) {
+      try {
         const path = { id, scopeId: scope.scopeId, expenseId: saved.id, versionId: saved.current.id };
         const { data: receipt } = await api.request("post", `/api/v1/companies/{id}/contexts/{scopeId}/expenses/{expenseId}/revisions/{versionId}/receipts`, {
           path,
@@ -425,23 +480,21 @@ export function createCompanyFinance(api: Client, scopesOf: (id: string) => Prom
           header: { "If-Match": revisionTag(receipt.revision) },
           body: file,
         });
+      } catch {
+        throw new RepositoryError("invalid", "saved-as-draft");
       }
-      if (submit) {
-        const versionId = await publishedExpenseVersion(id, scope.scopeId);
-        if (!versionId) throw new RepositoryError("invalid", "no-approval-chain");
-        const { tag } = await expenseIn(id, saved.id);
-        await api.request("post", `/api/v1/companies/{id}/contexts/{scopeId}/expenses/{target}/workflow-submit`, {
-          path: { id, scopeId: scope.scopeId, target: saved.id },
-          header: { "If-Match": tag },
-          body: { workflowVersionId: versionId },
-        });
-      }
-    } catch {
-      throw new RepositoryError("invalid", "saved-as-draft");
     }
-    const row = (await expensesIn(id, scope)).find((entry) => entry.id === saved.id);
-    if (!row) throw new RepositoryError("not-found", "Expense not found");
-    return row;
+    if (submit) {
+      const { tag } = await expenseIn(id, saved.id);
+      try {
+        await submitExpenseRoute(api, id, scope.scopeId, saved.id, tag, route);
+      } catch (error) {
+        const mapped = submitReasonOf(error, route);
+        if (mapped) throw new ExpenseSubmitError(mapped.code, mapped.reason, await savedRow());
+        throw error;
+      }
+    }
+    return savedRow();
   }
 
   async function runScopeFor(id: string, runId: string): Promise<string> {
@@ -452,9 +505,21 @@ export function createCompanyFinance(api: Client, scopesOf: (id: string) => Prom
   }
 
   return {
+    /** Internal (not a repository method): one expense by id, for the approvals adapter. */
+    expenseRow: (id, expenseId) => expenseRowOf(id, expenseId),
+    expenseReceipt: (id, departmentId, expenseId) =>
+      mapErrors(async () => {
+        const scope = (await scopesOf(id)).find((entry) => entry.departmentId === (departmentId || null));
+        if (!scope) throw new RepositoryError("forbidden", "Not allowed");
+        const { data } = await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/expenses/{target}`, { path: { id, scopeId: scope.scopeId, target: expenseId } });
+        const receipt = (await receiptsOf(id, scope.scopeId, data)).find((row) => row.status === "READY");
+        return receipt ? { id: receipt.id, name: receipt.filename } : null;
+      }),
+    forgetReceipts,
+
     expenses: (id) => mapErrors(() => allExpenses(id)),
 
-    saveExpense: (id, input, submit, expenseId) => mapErrors(() => saveExpense(id, input, submit, expenseId)),
+    saveExpense: (id, input, submit, expenseId, route) => mapErrors(() => saveExpense(id, input, submit, expenseId, route)),
 
     withdrawExpense: (id, expenseId) =>
       mapErrors(async () => {
@@ -462,9 +527,8 @@ export function createCompanyFinance(api: Client, scopesOf: (id: string) => Prom
         const send = () => api.request("post", `/api/v1/companies/{id}/contexts/{scopeId}/expenses/{target}/cancel`, { path: { id, scopeId: current.scopeId, target: expenseId }, header: { "If-Match": current.tag }, body: {} });
         await conflictAware(() => retryOnConflict(send, async () => (current = await expenseIn(id, expenseId))));
         const scope = (await scopesOf(id)).find((entry) => entry.scopeId === current.scopeId);
-        const row = scope ? (await expensesIn(id, scope)).find((entry) => entry.id === expenseId) : undefined;
-        if (!row) throw new RepositoryError("not-found", "Expense not found");
-        return row;
+        if (!scope) throw new RepositoryError("not-found", "Expense not found");
+        return oneExpenseIn(id, scope, expenseId);
       }),
 
     approvals: (id) => mapErrors(() => allApprovals(id)),

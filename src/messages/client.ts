@@ -49,6 +49,7 @@ import enTasks from "./en/tasks.json";
 import enUi from "./en/ui.json";
 import enTeams from "./en/teams.json";
 import enCompany from "./en/company.json";
+import enCompanyFinance from "./en/companyFinance.json";
 import enPeopleWorkload from "./en/peopleWorkload.json";
 import enCaseFlow from "./en/caseFlow.json";
 import enTeam from "./en/team.json";
@@ -121,6 +122,7 @@ import faTasks from "./fa/tasks.json";
 import faUi from "./fa/ui.json";
 import faTeams from "./fa/teams.json";
 import faCompany from "./fa/company.json";
+import faCompanyFinance from "./fa/companyFinance.json";
 import faPeopleWorkload from "./fa/peopleWorkload.json";
 import faCaseFlow from "./fa/caseFlow.json";
 import faTeam from "./fa/team.json";
@@ -204,6 +206,7 @@ const en = {
   ProjectSettings: enProjectSettings,
   Teams: enTeams,
   Company: enCompany,
+  CompanyFinance: enCompanyFinance,
   PeopleWorkload: enPeopleWorkload,
   CaseFlow: enCaseFlow,
   Team: enTeam,
@@ -281,6 +284,7 @@ const fa: ClientMessages = {
   ProjectSettings: faProjectSettings,
   Teams: faTeams,
   Company: faCompany,
+  CompanyFinance: faCompanyFinance,
   PeopleWorkload: faPeopleWorkload,
   CaseFlow: faCaseFlow,
   Team: faTeam,

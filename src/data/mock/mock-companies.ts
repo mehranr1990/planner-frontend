@@ -100,6 +100,43 @@ const ADMIN_ROLES: readonly CompanyRole[] = ["owner", "admin"];
 const isAdmin = (role: CompanyRole) => ADMIN_ROLES.includes(role);
 
 /** SPEC permission tables → capabilities. Special grants never come from the role. */
+/** P06-A finance operations the demo data does not model: refused with the reason, never faked. */
+const UNSUPPORTED_FINANCE = [
+  "createExpenseCategory",
+  "updateExpenseCategory",
+  "projectReferences",
+  "addProjectReference",
+  "expenseRevisions",
+  "expenseReviewHistory",
+  "correctExpense",
+  "reverseExpense",
+  "downloadReceipt",
+  "expenseReceipt",
+  "removeReceipt",
+  "submitExpense",
+  "submissionOptions",
+  "reassignExpenseReviewer",
+  "decideExpense",
+  "financeChains",
+  "approverCandidates",
+  "saveFinanceChain",
+  "setFinanceChainState",
+  "approvalPolicies",
+  "createApprovalPolicy",
+  "setApprovalPolicyState",
+  "approvalDelegations",
+  "createApprovalDelegation",
+  "revokeApprovalDelegation",
+  "approvalActionState",
+  "escalateApproval",
+  "restartApproval",
+  "approvalTimeline",
+  "submitBudgetChangeForApproval",
+] as const;
+const unsupportedFinance = Object.fromEntries(
+  UNSUPPORTED_FINANCE.map((name) => [name, () => Promise.reject(new RepositoryError("unsupported", "Person-based finance approvals are served by the live Backend only"))]),
+) as unknown as Pick<CompanyRepository, (typeof UNSUPPORTED_FINANCE)[number]>;
+
 export function companyCapabilities(
   role: CompanyRole,
   managedDepartmentIds: string[],
@@ -159,6 +196,7 @@ export function companyCapabilities(
     departmentReports: lead,
     auditLog: admin || grants.includes("security"),
     openSettings: admin,
+    manageFinanceSettings: admin,
     lifecycle: role === "owner",
     grants,
   };
@@ -1595,6 +1633,13 @@ export function createMockCompanies({ empty = false }: MockCompaniesOptions = {}
       refreshForMe(approval);
       return clone(approval);
     },
+
+    /* P06-A: the demo data has the six fixed categories and role-based demo chains only; everything else is reported as unsupported, never faked. */
+    async expenseCategories(_id, departmentId) {
+      await wait();
+      return (["meals", "travel", "software", "equipment", "training", "other"] as const).map((key) => ({ id: key, title: key, archived: false, departmentId, revision: 1 }));
+    },
+    ...unsupportedFinance,
 
     async chains(id) {
       await wait();

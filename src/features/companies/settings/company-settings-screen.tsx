@@ -1,6 +1,6 @@
 "use client";
 
-import { LockKeyhole, Pencil, Plus, Trash2, Zap } from "lucide-react";
+import { LockKeyhole, Plus, Zap } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -8,25 +8,25 @@ import { AccessLoading } from "@/components/feedback/access-state";
 import { ErrorState, UnavailableState } from "@/components/feedback/state-views";
 import { InlineAlert } from "@/components/feedback/inline-alert";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
-import { Button, IconButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
-import { PillGroup } from "@/components/ui/pills";
 import { Segmented } from "@/components/ui/segmented";
 import { Select, SelectItem } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import { useAnnounceDeletion } from "@/features/recovery/use-announce-deletion";
 import { useIsDesktop } from "@/components/ui/use-is-desktop";
 import { isLiveApi } from "@/api/runtime";
-import type { ApprovalChain, ApprovalSubject, ChainStep, CompanyCurrency, CompanyGrantKind, CompanySettings, PolicyLevel } from "@/data/company-domain";
-import { useApprovals, useChains, useCompanyMutation, useCompanySettings, useStaff } from "@/data/company-queries";
+import type { CompanyCurrency, CompanyGrantKind, CompanySettings, PolicyLevel } from "@/data/company-domain";
+import { useCompanyMutation, useCompanySettings, useStaff } from "@/data/company-queries";
 import { RepositoryError } from "@/data/repositories";
 import { FolderTabsCard } from "@/design-system/surfaces/folder-tabs-card";
-import { parseLocalizedNumber } from "@/lib/locale/digits";
 import { cn } from "@/lib/cn";
 import { useCompany, useCompanyWritable } from "../company-gate";
+import { ChainsPanel } from "../finance/chains-panel";
+import { FinanceSetup } from "../finance/finance-setup";
 import { CompanyPageHeader } from "../company-page-header";
 import { useCompanyFormat } from "../format";
 import { useCompanyLabels } from "../labels";
@@ -43,9 +43,8 @@ import { useCompanyLabels } from "../labels";
  * with retention holds (no ownership transfer, GD-03). Policies and the chain editor are read-only on phones.
  */
 
-type Tab = "general" | "policies" | "chains" | "roles" | "lifecycle";
-const TABS: readonly Tab[] = ["general", "policies", "chains", "roles", "lifecycle"];
-const SUBJECTS: readonly ApprovalSubject[] = ["expenses", "resources", "headcount", "budget"];
+type Tab = "general" | "policies" | "finance" | "chains" | "roles" | "lifecycle";
+const TABS: readonly Tab[] = ["general", "policies", "finance", "chains", "roles", "lifecycle"];
 const CURRENCIES: readonly CompanyCurrency[] = ["toman", "rial", "usd", "eur"];
 const GRANTS: readonly CompanyGrantKind[] = ["finance", "hr", "security"];
 
@@ -53,12 +52,13 @@ export function CompanySettingsScreen() {
   const t = useTranslations("Company.settings");
   const { company, capabilities } = useCompany();
   const settings = useCompanySettings(company.id, capabilities.openSettings);
-  const chains = useChains(company.id);
+  /** Dept Managers: only the departmental finance and approval-chain tabs (no general Company Settings). */
+  const financeOnly = !capabilities.openSettings && capabilities.manageFinanceSettings;
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const raw = params.get("tab");
-  const tab: Tab = TABS.includes(raw as Tab) ? (raw as Tab) : "general";
+  const tab: Tab = financeOnly ? (raw === "chains" ? "chains" : "finance") : TABS.includes(raw as Tab) ? (raw as Tab) : "general";
   const setTab = (next: string) => {
     const search = new URLSearchParams(params.toString());
     search.set("tab", next);
@@ -80,6 +80,22 @@ export function CompanySettingsScreen() {
     />
   );
 
+  if (financeOnly) {
+    return (
+      <>
+        {header}
+        <FolderTabsCard
+          label={t("tabs.label")}
+          value={tab}
+          onValueChange={setTab}
+          tabs={[
+            { value: "finance", label: t("tabs.finance"), content: <FinanceSetup /> },
+            { value: "chains", label: t("tabs.chains"), content: <ChainsPanel /> },
+          ]}
+        />
+      </>
+    );
+  }
   if (!capabilities.openSettings) {
     return (
       <>
@@ -96,7 +112,7 @@ export function CompanySettingsScreen() {
       </>
     );
   }
-  // Only settings gate the page: chains are refused in live mode (not in the contract) and stay inside their tab.
+  // Only settings gate the page; the finance and chain tabs load and report their own state.
   if (!settings.data) {
     return (
       <>
@@ -106,15 +122,6 @@ export function CompanySettingsScreen() {
     );
   }
   const data = settings.data;
-  const chainsContent = chains.data ? (
-    <Chains chains={chains.data} />
-  ) : chains.error instanceof RepositoryError && chains.error.code === "unsupported" ? (
-    <UnavailableState title={t("chainsUnavailable.title")} description={t("chainsUnavailable.body")} titleAs="h2" />
-  ) : chains.isError ? (
-    <ErrorState onRetry={() => void chains.refetch()} />
-  ) : (
-    <AccessLoading />
-  );
   return (
     <>
       {header}
@@ -125,7 +132,8 @@ export function CompanySettingsScreen() {
         tabs={[
           { value: "general", label: t("tabs.general"), content: <General key={data.name} settings={data} /> },
           { value: "policies", label: t("tabs.policies"), count: data.policies.length, content: <Policies settings={data} /> },
-          { value: "chains", label: t("tabs.chains"), count: SUBJECTS.length, content: chainsContent },
+          { value: "finance", label: t("tabs.finance"), content: <FinanceSetup /> },
+          { value: "chains", label: t("tabs.chains"), content: <ChainsPanel /> },
           { value: "roles", label: t("tabs.roles"), content: <Roles settings={data} /> },
           { value: "lifecycle", label: t("tabs.lifecycle"), content: <Lifecycle settings={data} /> },
         ]}
@@ -256,188 +264,6 @@ function Policies({ settings }: { settings: CompanySettings }) {
       </ul>
       <p className="text-xs text-fg-secondary">{desktop ? t("rule") : t("readOnlyPhone")}</p>
     </div>
-  );
-}
-
-function Chains({ chains }: { chains: ApprovalChain[] }) {
-  const t = useTranslations("Company.settings.chains");
-  const tSubject = useTranslations("Company.approvals.subject");
-  const { company } = useCompany();
-  const writable = useCompanyWritable();
-  const desktop = useIsDesktop();
-  const format = useCompanyFormat(company.currency);
-  const approvals = useApprovals(company.id);
-  const [subject, setSubject] = useState<ApprovalSubject>("expenses");
-  const published = chains.find((chain) => chain.subject === subject && chain.status === "published");
-  const draft = chains.find((chain) => chain.subject === subject && chain.status === "draft");
-  const [editing, setEditing] = useState<{ index: number; step: ChainStep } | null>(null);
-  const save = useCompanyMutation(company.id, (repo, id, steps: ChainStep[]) => repo.saveChainDraft(id, subject, steps));
-  const publish = useCompanyMutation(company.id, (repo, id) => repo.publishChain(id, subject));
-  const steps = draft?.steps ?? published?.steps ?? [];
-  const editable = writable && desktop;
-  const pending = (approvals.data ?? []).filter((item) => item.subject === subject && item.status === "pending" && item.chainVersion === published?.version).length;
-  const approverLabel = (step: ChainStep) => t(`approver.${step.approver}`);
-  const escalateLabel = (to: ChainStep["escalateTo"]) => t(`approver.${to}`);
-  const condition = (step: ChainStep) =>
-    `${step.minAmount === null ? t("always") : t("ifAmount", { amount: format.money(step.minAmount) })} · ${t("escalation", { days: step.escalateAfterDays, to: escalateLabel(step.escalateTo) })}`;
-
-  const commit = (next: ChainStep[]) => save.mutate(next, { onSuccess: () => toast({ title: t("draftSaved", { v: (published?.version ?? 0) + 1 }) }) });
-
-  return (
-    <div className="flex flex-col gap-3 p-1">
-      <PillGroup<ApprovalSubject>
-        label={t("subjects")}
-        value={subject}
-        onValueChange={setSubject}
-        options={SUBJECTS.map((value) => {
-          const chain = chains.find((item) => item.subject === value && item.status === "published");
-          return { value, label: `${tSubject(value)} v${chain?.version ?? 1}` };
-        })}
-      />
-      <p className="flex flex-wrap gap-2 text-xs font-bold">
-        {published ? (
-          <span className="rounded-pill bg-subtle px-3 py-1 text-fg">
-            {t("published", { v: published.version, date: published.publishedAt ? format.day(published.publishedAt.slice(0, 10)) : "" })}
-          </span>
-        ) : null}
-        {draft ? <span className="rounded-pill bg-info-soft px-3 py-1 text-info-text">{t("draft", { v: draft.version })}</span> : null}
-      </p>
-      <ol className="flex flex-col gap-2" aria-label={t("steps")}>
-        {steps.map((step, index) => (
-          <li key={step.id} className="flex items-center gap-3 rounded-row bg-subtle px-3 py-2.5">
-            <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-surface text-xs font-bold tabular text-fg">{format.number(index + 1)}</span>
-            <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-              <bdi className="text-sm font-bold text-fg">
-                {step.label} <span className="font-medium text-fg-secondary">· {approverLabel(step)}</span>
-              </bdi>
-              <span className="text-xs text-fg-secondary">{condition(step)}</span>
-            </div>
-            {editable ? (
-              <>
-                <IconButton icon={Pencil} size="sm" variant="ghost" label={t("editStep", { n: index + 1 })} onClick={() => setEditing({ index, step })} />
-                <IconButton
-                  icon={Trash2}
-                  size="sm"
-                  variant="ghost"
-                  label={t("removeStep", { n: index + 1 })}
-                  disabled={steps.length === 1}
-                  onClick={() => commit(steps.filter((_, other) => other !== index))}
-                />
-              </>
-            ) : null}
-          </li>
-        ))}
-      </ol>
-      {editable ? (
-        <Button
-          variant="ghost"
-          className="gap-2 self-start"
-          onClick={() =>
-            setEditing({
-              index: steps.length,
-              step: { id: `s-${Date.now()}`, label: "", approver: "dept-manager", minAmount: null, escalateAfterDays: 3, escalateTo: "admin" },
-            })
-          }
-        >
-          <Icon icon={Plus} size={16} />
-          {t("addStep")}
-        </Button>
-      ) : (
-        <p className="text-xs text-fg-secondary">{t("readOnlyPhone")}</p>
-      )}
-      {draft && editable ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-row bg-warning-soft px-4 py-3">
-          <p className="min-w-0 flex-1 text-xs font-semibold text-warning-text">
-            {t("publishNote", { v: draft.version, n: pending, old: published?.version ?? 1 })}
-          </p>
-          <Button disabled={publish.isPending} onClick={() => publish.mutate(undefined, { onSuccess: () => toast({ title: t("publishedToast", { v: draft.version }) }) })}>
-            {t("publish", { v: draft.version })}
-          </Button>
-        </div>
-      ) : null}
-      {editing ? (
-        <StepDialog
-          step={editing.step}
-          onClose={() => setEditing(null)}
-          onSave={(step) => {
-            const next = [...steps];
-            next[editing.index] = step;
-            commit(next);
-            setEditing(null);
-          }}
-        />
-      ) : null}
-    </div>
-  );
-}
-
-function StepDialog({ step, onClose, onSave }: { step: ChainStep; onClose: () => void; onSave: (step: ChainStep) => void }) {
-  const t = useTranslations("Company.settings.chains");
-  const { company } = useCompany();
-  const format = useCompanyFormat(company.currency);
-  const [label, setLabel] = useState(step.label);
-  const [approver, setApprover] = useState(step.approver);
-  const [minAmount, setMinAmount] = useState(step.minAmount === null ? "" : format.amount(step.minAmount));
-  const [days, setDays] = useState(String(step.escalateAfterDays));
-  const [escalateTo, setEscalateTo] = useState(step.escalateTo);
-  const [touched, setTouched] = useState(false);
-  const amount = minAmount.trim() ? parseLocalizedNumber(minAmount.replace(/[\s٬,]/g, "")) : null;
-  const dayCount = parseLocalizedNumber(days);
-  const invalid = !label.trim() || (minAmount.trim() !== "" && (amount === null || amount < 0)) || dayCount === null || dayCount < 1;
-  return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent title={step.label ? t("editTitle", { label: step.label }) : t("addTitle")} description={t("stepDescription")}>
-        <form method="post"
-          className="flex flex-col gap-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setTouched(true);
-            if (invalid) return;
-            onSave({ ...step, label: label.trim(), approver, minAmount: amount, escalateAfterDays: dayCount!, escalateTo });
-          }}
-        >
-          <Field invalid={touched && !label.trim()}>
-            <FieldLabel>{t("stepLabel")}</FieldLabel>
-            <Input dir="auto" value={label} onChange={(event) => setLabel(event.target.value)} />
-            {touched && !label.trim() ? <FieldError>{t("labelRequired")}</FieldError> : null}
-          </Field>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-4">
-            <Field>
-              <FieldLabel>{t("approverLabel")}</FieldLabel>
-              <Select value={approver} onValueChange={(value) => setApprover(value as ChainStep["approver"])}>
-                {(["dept-manager", "finance", "hr", "admin", "owner"] as const).map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {t(`approver.${value}`)}
-                  </SelectItem>
-                ))}
-              </Select>
-            </Field>
-            <Field invalid={touched && minAmount.trim() !== "" && amount === null}>
-              <FieldLabel>{t("minAmount", { unit: format.unit })}</FieldLabel>
-              <Input dir="ltr" inputMode="numeric" className="tabular" placeholder={t("always")} value={minAmount} onChange={(event) => setMinAmount(event.target.value)} />
-            </Field>
-            <Field invalid={touched && (dayCount === null || dayCount < 1)}>
-              <FieldLabel>{t("escalateDays")}</FieldLabel>
-              <Input dir="ltr" inputMode="numeric" value={days} onChange={(event) => setDays(event.target.value)} />
-            </Field>
-            <Field>
-              <FieldLabel>{t("escalateTo")}</FieldLabel>
-              <Select value={escalateTo} onValueChange={(value) => setEscalateTo(value as ChainStep["escalateTo"])}>
-                <SelectItem value="admin">{t("approver.admin")}</SelectItem>
-                <SelectItem value="owner">{t("approver.owner")}</SelectItem>
-              </Select>
-            </Field>
-          </div>
-          <p className="text-xs text-fg-secondary">{t("requesterRule")}</p>
-          <DialogFooter className="sheet-actions">
-            <Button type="button" variant="secondary" onClick={onClose}>
-              {t("cancel")}
-            </Button>
-            <Button type="submit">{t("saveStep")}</Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
   );
 }
 

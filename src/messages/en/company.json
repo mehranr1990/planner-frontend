@@ -1427,6 +1427,7 @@
       "label": "Settings sections",
       "general": "General",
       "policies": "Policies",
+      "finance": "Finance",
       "chains": "Approval chains",
       "roles": "Roles & access",
       "lifecycle": "Lifecycle"
