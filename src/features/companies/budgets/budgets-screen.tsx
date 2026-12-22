@@ -16,6 +16,7 @@ import { Select, SelectItem } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import type { BudgetLine } from "@/data/company-domain";
+import { useBudgetFlowAvailable } from "@/data/company-budget-queries";
 import { useBudgets, useCompanyMutation } from "@/data/company-queries";
 import { RepositoryError } from "@/data/repositories";
 import { ProductCard } from "@/design-system/surfaces/product-card";
@@ -27,6 +28,7 @@ import { isLiveApi } from "@/api/runtime";
 import { BudgetChangeApproval } from "../finance/budget-route";
 import { CompanyPageHeader } from "../company-page-header";
 import { useCompanyFormat } from "../format";
+import { LiveBudgetsScreen } from "./live-budgets-screen";
 
 /*
  * CO-10 · Budgets & variance (/companies/[id]/budgets). Company →
@@ -45,7 +47,12 @@ type View = "department" | "project";
 const usedOf = (line: BudgetLine) => line.approved + line.committed;
 const variance = (line: BudgetLine) => line.budget - line.approved - line.committed;
 
+/** Live data (CO-4) shows the budget flow; the demo store keeps the sample screen below. */
 export function BudgetsScreen() {
+  return useBudgetFlowAvailable() ? <LiveBudgetsScreen /> : <DemoBudgetsScreen />;
+}
+
+function DemoBudgetsScreen() {
   const t = useTranslations("Company.budgets");
   const { company, capabilities, departmentId } = useCompany();
   const writable = useCompanyWritable();
@@ -286,7 +293,7 @@ function BudgetCard({ line, childLines: children, onChange }: { line: BudgetLine
         </p>
       ))}
       {line.changeRequest ? <InlineAlert tone="info" title={t("pendingChange", { amount: format.money(line.changeRequest.amount) })} /> : null}
-      {line.changeRequest && isLiveApi() ? <BudgetChangeApproval line={line} /> : null}
+      {line.changeRequest && isLiveApi() ? <BudgetChangeApproval requestId={line.changeRequest.id} departmentId={line.departmentId || null} /> : null}
       <p className="text-xs text-fg-secondary">{t("pendingNote", { amount: format.money(line.pending) })}</p>
       <div className="flex flex-col gap-1">
         <h3 className="text-xs font-bold tracking-wide text-fg-secondary uppercase">{t("versions")}</h3>

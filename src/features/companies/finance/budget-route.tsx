@@ -9,7 +9,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Select, SelectItem } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
-import type { BudgetLine, SubmitRoute } from "@/data/company-domain";
+import type { SubmitRoute } from "@/data/company-domain";
 import { useApprovals, useCompanyMutation, useSubmissionOptions } from "@/data/company-queries";
 import { companyHref } from "@/features/navigation/contexts";
 import Link from "next/link";
@@ -21,21 +21,19 @@ import { financeErrorKey } from "./finance-errors";
  * no policy applies through a chain the requester picks (CO-2). Once it is in an approval the control is replaced by a
  * link to it. Budget changes have no named-reviewer route.
  */
-export function BudgetChangeApproval({ line }: { line: BudgetLine }) {
+export function BudgetChangeApproval({ requestId, departmentId: scopeDepartmentId, canSubmit = true }: { requestId: string; departmentId: string | null; /** Only the person who raised the request may send it (the server refuses anyone else). */ canSubmit?: boolean }) {
   const t = useTranslations("CompanyFinance.budget");
   const tError = useTranslations("CompanyFinance.errors");
   const tChains = useTranslations("CompanyFinance.chains");
   const { company, capabilities } = useCompany();
   const writable = useCompanyWritable();
-  const request = line.changeRequest;
-  const departmentId = line.departmentId || null;
+  const departmentId = scopeDepartmentId || null;
   const approvals = useApprovals(company.id);
   const [chooser, setChooser] = useState(false);
   const [chainId, setChainId] = useState("");
   const options = useSubmissionOptions(company.id, departmentId, chooser, "budget");
-  const send = useCompanyMutation(company.id, (repo, id, route: SubmitRoute) => repo.submitBudgetChangeForApproval(id, departmentId, request!.id, route));
-  if (!request) return null;
-  const existing = (approvals.data ?? []).find((approval) => approval.subject === "budget" && approval.subjectId === request.id);
+  const send = useCompanyMutation(company.id, (repo, id, route: SubmitRoute) => repo.submitBudgetChangeForApproval(id, departmentId, requestId, route));
+  const existing = (approvals.data ?? []).find((approval) => approval.subject === "budget" && approval.subjectId === requestId);
   if (existing) {
     return (
       <Link href={`${companyHref(company.id, "approvals")}/${existing.id}`} className="text-xs font-bold underline">
@@ -43,7 +41,7 @@ export function BudgetChangeApproval({ line }: { line: BudgetLine }) {
       </Link>
     );
   }
-  if (!writable || !capabilities.requestBudgetChange) return null;
+  if (!writable || !capabilities.requestBudgetChange || !canSubmit) return null;
   const reason = send.error ? financeErrorKey(send.error) : null;
   const run = (route: SubmitRoute) =>
     send.mutate(route, {

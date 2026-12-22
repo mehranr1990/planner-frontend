@@ -50,7 +50,8 @@ describe("company closure batch", () => {
     const budget = { id: "b1", title: "Ops", currency: "IRR", scale: 2, limit: "1000.00", spent: "200.00", reserved: "100.00", available: "700.00", archived: false, projectReferenceId: null, revision: 2 };
     const api = companyApi((call, parts) => {
       if (parts[5] === "budgets" && parts.length === 6) return json({ items: [budget], nextCursor: null });
-      if (parts[5] === "budgets" && parts[7] === "change-requests" && call.method === "POST") return json({ id: "cr1" }, 201);
+      if (parts[5] === "budgets" && parts[7] === "change-requests" && call.method === "POST")
+        return json({ id: "cr1", budgetId: "b1", budgetRevision: 2, amount: "250.00", direction: "INCREASE", currency: "IRR", requester: { accessId: "a1", generation: 1, displayName: "Me" }, reason: "Q4 hiring", state: "PENDING", decidedAt: null, decisionReason: null, adjustmentId: null, revision: 1, createdAt: "2026-11-15T00:00:00.000Z", can: { decide: false, withdraw: true } }, 201);
       if (parts[5] === "budgets" && parts[7] === "change-requests") return json({ items: [], nextCursor: null });
       if (parts[5] === "budgets" && parts.length === 7) return json(budget);
       return null;

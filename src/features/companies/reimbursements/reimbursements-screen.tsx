@@ -15,6 +15,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/segmented";
 import { toast } from "@/components/ui/toast";
+import { isLiveApi } from "@/api/runtime";
 import { getPlannerToday } from "@/data/clock";
 import type { PaymentRun, Reimbursement } from "@/data/company-domain";
 import { useCompanyMutation, usePaymentRuns, useReimbursements } from "@/data/company-queries";
@@ -29,6 +30,7 @@ import { useCompany, useCompanyWritable } from "../company-gate";
 import { CompanyPageHeader } from "../company-page-header";
 import { useCompanyFormat } from "../format";
 import { ReasonDialog } from "../resources/resources-screen";
+import { LiveReimbursementsScreen } from "./live-reimbursements";
 
 /*
  * CO-11 · Reimbursements (/companies/[id]/expenses/reimbursements). Flow:
@@ -44,7 +46,12 @@ import { ReasonDialog } from "../resources/resources-screen";
 type Tab = "settle" | "mine" | "settled";
 const DISPUTE_DAYS = 14;
 
+/** Live mode runs the real Backend flow (never mock data); demo mode keeps the demonstration screen below. */
 export function ReimbursementsScreen() {
+  return isLiveApi() ? <LiveReimbursementsScreen /> : <DemoReimbursementsScreen />;
+}
+
+function DemoReimbursementsScreen() {
   const t = useTranslations("Company.reimbursements");
   const { company, capabilities, me, departmentId } = useCompany();
   const items = useReimbursements(company.id);

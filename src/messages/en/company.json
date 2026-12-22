@@ -1028,7 +1028,8 @@
       "expenses": "Expense",
       "resources": "Resource",
       "headcount": "Headcount",
-      "budget": "Budget change"
+      "budget": "Budget change",
+      "reimbursements": "Reimbursement"
     },
     "status": {
       "pending": "Pending",

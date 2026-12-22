@@ -706,7 +706,7 @@ export type SubmitRoute = { kind: "policy" } | { kind: "chain"; workflowVersionI
 
 /* ── Approvals (CO-09) + chains (CO-14) ───────────────────────────── */
 
-export type ApprovalSubject = "expenses" | "resources" | "headcount" | "budget";
+export type ApprovalSubject = "expenses" | "resources" | "headcount" | "budget" | "reimbursements";
 
 export interface ChainStep {
   id: string;

@@ -50,6 +50,8 @@ import enUi from "./en/ui.json";
 import enTeams from "./en/teams.json";
 import enCompany from "./en/company.json";
 import enCompanyFinance from "./en/companyFinance.json";
+import enCompanyReimbursementFlow from "./en/companyReimbursementFlow.json";
+import enCompanyBudgetFlow from "./en/companyBudgetFlow.json";
 import enPeopleWorkload from "./en/peopleWorkload.json";
 import enCaseFlow from "./en/caseFlow.json";
 import enTeam from "./en/team.json";
@@ -123,6 +125,8 @@ import faUi from "./fa/ui.json";
 import faTeams from "./fa/teams.json";
 import faCompany from "./fa/company.json";
 import faCompanyFinance from "./fa/companyFinance.json";
+import faCompanyReimbursementFlow from "./fa/companyReimbursementFlow.json";
+import faCompanyBudgetFlow from "./fa/companyBudgetFlow.json";
 import faPeopleWorkload from "./fa/peopleWorkload.json";
 import faCaseFlow from "./fa/caseFlow.json";
 import faTeam from "./fa/team.json";
@@ -207,6 +211,8 @@ const en = {
   Teams: enTeams,
   Company: enCompany,
   CompanyFinance: enCompanyFinance,
+  CompanyReimbursementFlow: enCompanyReimbursementFlow,
+  CompanyBudgetFlow: enCompanyBudgetFlow,
   PeopleWorkload: enPeopleWorkload,
   CaseFlow: enCaseFlow,
   Team: enTeam,
@@ -285,6 +291,8 @@ const fa: ClientMessages = {
   Teams: faTeams,
   Company: faCompany,
   CompanyFinance: faCompanyFinance,
+  CompanyReimbursementFlow: faCompanyReimbursementFlow,
+  CompanyBudgetFlow: faCompanyBudgetFlow,
   PeopleWorkload: faPeopleWorkload,
   CaseFlow: faCaseFlow,
   Team: faTeam,

@@ -33,6 +33,8 @@ import { createCompanyCompletion, CURRENCY_TO_API } from "./api-company-completi
 import { catalogVersion } from "./api-retention";
 import { createCompanyApprovals } from "./api-company-approvals";
 import { createCompanyFinance, type FinanceScope } from "./api-company-finance";
+import { createCompanyBudgets } from "./api-company-budgets";
+import { createCompanyReimbursements } from "./api-company-reimbursements";
 import { createCompanyOperations } from "./api-company-operations";
 
 /*
@@ -477,6 +479,8 @@ export function createApiCompanyRepository(client: ApiClient): CompanyRepository
     ...createCompanyCompletion(api, { read, structure, members, me, departments }),
     ...finance,
     ...approvalsApi,
+    ...createCompanyReimbursements(api, financeScopes, { currencyOf }),
+    ...createCompanyBudgets(api, financeScopes, { currencyOf }),
     ...createCompanyOperations(api, { read, structure, members, roleOf, approvals: (id) => finance.approvals!(id) }),
 
     // Contract gaps (BACKEND_REQUIREMENTS.md → "Companies — Session 4"): refused with the reason, never faked.

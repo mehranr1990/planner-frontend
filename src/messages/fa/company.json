@@ -1028,7 +1028,8 @@
       "expenses": "هزینه",
       "resources": "منبع",
       "headcount": "نیروی انسانی",
-      "budget": "تغییر بودجه"
+      "budget": "تغییر بودجه",
+      "reimbursements": "بازپرداخت"
     },
     "status": {
       "pending": "در انتظار",

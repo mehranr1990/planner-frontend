@@ -261,7 +261,9 @@ function ApprovalCard({ approval }: { approval: Approval }) {
         ? `${companyHref(company.id, "resources")}?tab=equipment`
         : approval.subject === "budget"
           ? companyHref(company.id, "budgets")
-          : companyHref(company.id, "people");
+          : approval.subject === "reimbursements"
+            ? `${companyHref(company.id, "expenses")}/reimbursements`
+            : companyHref(company.id, "people");
 
   const action = canDecide ? (
     <SignatureCardAction icon={Check} label={t("approve")} disabled={decide.isPending} onClick={() => run("approved")} />

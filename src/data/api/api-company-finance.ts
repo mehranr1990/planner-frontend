@@ -41,7 +41,8 @@ type ApiVersion = Data<`${X}/finance/approval-workflow-versions/{target}`, "get"
 type ApiExpense = Data<`${X}/expenses`, "get">["items"][number];
 type ApiBudget = Data<`${X}/finance/budgets`, "get">["items"][number];
 type ApiChange = Data<`${X}/finance/budgets/{budgetId}/change-requests`, "get">["items"][number];
-type ApiRun = Data<`${X}/finance/payment-runs`, "get">["items"][number];
+type ApiReimbursementRequest = Data<`${X}/reimbursements`, "get">["items"][number];
+type ApiRun =Data<`${X}/finance/payment-runs`, "get">["items"][number];
 type ApiCategory = Data<`${X}/finance/categories`, "get">["items"][number];
 type ApiReference = Data<`${X}/finance/project-references`, "get">["items"][number];
 type ApiReceipt = Data<`${X}/expenses/{expenseId}/revisions/{versionId}/receipts`, "get">["items"][number];
@@ -103,6 +104,10 @@ export function createCompanyFinance(api: Client, scopesOf: (id: string) => Prom
       list<ApiApproval>(async (after) => (await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/finance/approvals`, { path, query: { limit: PAGE, after } })).data),
       list<ApiExpense>(async (after) => (await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/expenses`, { path, query: { limit: PAGE, after } })).data),
     ]);
+    // Reimbursement approvals name the request's amount and beneficiary: read once per context, and only when one exists.
+    const requests = items.some((item) => item.reimbursementId)
+      ? await list<ApiReimbursementRequest>(async (after) => (await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/reimbursements`, { path, query: { limit: PAGE, after } })).data).catch(() => [] as ApiReimbursementRequest[])
+      : [];
     const rows: Approval[] = [];
     for (const item of items) {
       const status = STATUS[item.state];
@@ -141,14 +146,15 @@ export function createCompanyFinance(api: Client, scopesOf: (id: string) => Prom
               () => false,
             )
           : false;
+      const request = item.reimbursementId ? requests.find((entry) => entry.id === item.reimbursementId) : undefined;
       rows.push({
         id: item.id,
-        subject: item.budgetChangeRequestId ? "budget" : "expenses",
+        subject: item.budgetChangeRequestId ? "budget" : item.reimbursementId ? "reimbursements" : "expenses",
         departmentId: scope.departmentId,
         subjectId: expense?.id ?? item.reimbursementId ?? item.budgetChangeRequestId ?? item.id,
-        title: expense?.current.vendor ?? version.title,
+        title: expense?.current.vendor ?? (request?.beneficiary.displayName ? `${version.title} · ${request.beneficiary.displayName}` : version.title),
         departmentName: scope.name,
-        amount: expense ? Number(expense.current.amount) : null,
+        amount: expense ? Number(expense.current.amount) : request ? Number(request.amount) : null,
         amountNote: null,
         requesterId: item.requester.accessId,
         requesterName: item.requester.displayName ?? "",
