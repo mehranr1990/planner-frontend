@@ -1,5 +1,7 @@
 import type { BudgetFlowRepository } from "./company-budget-repo";
+import type { KnowledgeFlowRepository } from "./company-knowledge-repo";
 import type { ReimbursementFlowRepository } from "./company-reimbursement-repo";
+import type { ResourceFlowRepository } from "./company-resource-repo";
 import type {
   Approval,
   ApprovalChain,
@@ -104,7 +106,7 @@ export interface NewDepartmentInput {
   managerId: string | null;
 }
 
-export interface CompanyRepository extends Partial<ReimbursementFlowRepository>, Partial<BudgetFlowRepository> {
+export interface CompanyRepository extends Partial<ReimbursementFlowRepository>, Partial<BudgetFlowRepository>, Partial<ResourceFlowRepository>, Partial<KnowledgeFlowRepository> {
   /** companyRepo.list — companies I belong to. */
   list(): Promise<CompanyDirectory>;
   access(id: string, options?: CompanyAccessOptions): Promise<CompanyAccess>;

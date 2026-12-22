@@ -18,6 +18,7 @@ import { Select, SelectItem } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import type { KbFolder, KbPage } from "@/data/company-domain";
+import { useKnowledgeFlowAvailable } from "@/data/company-knowledge-queries";
 import { useCompanyMutation, useKbFolders, useKbPage, useKbPages, useKbSearch, useKbVersionBody } from "@/data/company-queries";
 import { RepositoryError } from "@/data/repositories";
 import { ProductCard } from "@/design-system/surfaces/product-card";
@@ -26,6 +27,7 @@ import { cn } from "@/lib/cn";
 import { useCompany, useCompanyWritable } from "../company-gate";
 import { CompanyPageHeader } from "../company-page-header";
 import { useCompanyFormat } from "../format";
+import { LiveKnowledgeScreen } from "./live-knowledge-screen";
 
 /*
  * CO-07 · Knowledge base (/companies/[id]/knowledge[/pageId]). Private to
@@ -38,7 +40,12 @@ import { useCompanyFormat } from "../format";
  * one reminder per version. Product cards only (no notch on reading pages).
  */
 
+/** Live data (CO-6) shows the knowledge flow; the demo store keeps the sample screen below. */
 export function KnowledgeScreen() {
+  return useKnowledgeFlowAvailable() ? <LiveKnowledgeScreen /> : <DemoKnowledgeScreen />;
+}
+
+function DemoKnowledgeScreen() {
   const t = useTranslations("Company.knowledge");
   const { company, capabilities } = useCompany();
   const writable = useCompanyWritable();

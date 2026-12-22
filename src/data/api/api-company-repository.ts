@@ -34,6 +34,8 @@ import { catalogVersion } from "./api-retention";
 import { createCompanyApprovals } from "./api-company-approvals";
 import { createCompanyFinance, type FinanceScope } from "./api-company-finance";
 import { createCompanyBudgets } from "./api-company-budgets";
+import { createCompanyKnowledge } from "./api-company-knowledge";
+import { createCompanyResources } from "./api-company-resources";
 import { createCompanyReimbursements } from "./api-company-reimbursements";
 import { createCompanyOperations } from "./api-company-operations";
 
@@ -481,6 +483,8 @@ export function createApiCompanyRepository(client: ApiClient): CompanyRepository
     ...approvalsApi,
     ...createCompanyReimbursements(api, financeScopes, { currencyOf }),
     ...createCompanyBudgets(api, financeScopes, { currencyOf }),
+    ...createCompanyResources(api, financeScopes),
+    ...createCompanyKnowledge(api, financeScopes),
     ...createCompanyOperations(api, { read, structure, members, roleOf, approvals: (id) => finance.approvals!(id) }),
 
     // Contract gaps (BACKEND_REQUIREMENTS.md → "Companies — Session 4"): refused with the reason, never faked.

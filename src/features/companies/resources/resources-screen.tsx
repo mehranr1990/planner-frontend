@@ -4,6 +4,7 @@ import { Archive, Check, Clock, Link2, Plus, Undo2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { isLiveApi } from "@/api/runtime";
 import { AccessLoading } from "@/components/feedback/access-state";
 import { EmptyState, ErrorState } from "@/components/feedback/state-views";
 import { InlineAlert } from "@/components/feedback/inline-alert";
@@ -39,6 +40,7 @@ import { cn } from "@/lib/cn";
 import { useCompany, useCompanyWritable } from "../company-gate";
 import { CompanyPageHeader } from "../company-page-header";
 import { useCompanyFormat } from "../format";
+import { LiveResourcesScreen } from "./live-resources-screen";
 
 /*
  * CO-06 · Resources & capacity (/companies/[id]/resources?tab=equipment ·
@@ -81,7 +83,12 @@ export function findConflict(resource: CompanyResource, from: string, to: string
   return { overlap, suggestion: { from: start, to: addDays(start, length) } };
 }
 
+/** Live data runs the real CO-5 flow (never mock data); demo mode keeps the demonstration screen below. */
 export function ResourcesScreen() {
+  return isLiveApi() ? <LiveResourcesScreen capacityHeat={<Capacity />} /> : <DemoResourcesScreen />;
+}
+
+function DemoResourcesScreen() {
   const t = useTranslations("Company.resources");
   const { capabilities } = useCompany();
   const writable = useCompanyWritable();
