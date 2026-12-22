@@ -23,6 +23,8 @@ import {
   type TeamFixture,
 } from "@/fixtures/teams";
 import { RepositoryError } from "../repositories";
+import { liveOnlyIn } from "../api/api-project-shared";
+import type { TeamWorkRepository } from "../team-work-domain";
 import { getPlannerNow } from "../clock";
 import { addDaysToDay, dayOfInstant } from "@/lib/dates/clock-time";
 import { checkinWeekOf, createMockTeamCheckins } from "./mock-team-checkins";
@@ -194,7 +196,7 @@ export type TeamProjectSource = TeamProjectLink &
     memberIds?: readonly string[];
   };
 
-export interface MockTeamsStore extends TeamRepositories {
+export interface MockTeamsStore extends Omit<TeamRepositories, "teamWork"> {
   /** Mock-only: a project created under the team (TM-06 New team project) becomes Team-owned. */
   adoptProject(teamId: string, projectId: string): void;
   /** Mock-only: the live team fixtures (other team mocks read linked projects, lead, members). */
@@ -1489,5 +1491,7 @@ export function teamRepositories(store: MockTeamsStore): TeamRepositories {
     teamGoals: store.teamGoals,
     teamMembers: store.teamMembers,
     teamBacklog: store.teamBacklog,
+    // Mock Mode has none of the P05 task-editing / planning depth (nothing fabricated).
+    teamWork: liveOnlyIn<TeamWorkRepository>("Teams", "not available in demo mode"),
   };
 }

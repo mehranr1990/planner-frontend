@@ -328,14 +328,17 @@ export interface TeamEventDetail extends TeamEvent {
   /** "HH:mm" end, or null (all-day / point in time). */
   end: string | null;
   organiser: TeamPerson | null;
-  invitees: readonly { person: TeamPerson; rsvp: TeamRsvp | null }[];
+  /** `invitationId` is the server's invitation (live only; what Revoke acts on). */
+  invitees: readonly { person: TeamPerson; rsvp: TeamRsvp | null; invitationId?: string }[];
   agenda: readonly TeamAgendaItem[];
   /** External meeting URL (user content), or null. */
   url: string | null;
   /** My answer, or null (no reply / not invited). */
   myRsvp: TeamRsvp | null;
   /** Server-computed for the viewer; `cancel` = cancel the event for everyone (organiser / Lead+). */
-  can: { edit: boolean; rsvp: boolean; cancel: boolean };
+  can: { edit: boolean; rsvp: boolean; cancel: boolean; /** Recurring meeting: cancel this occurrence and every later one (live only). */ cancelFuture?: boolean };
+  /** Live only: the meeting behind the event (agenda, RSVP summary, invitations) and its series key, when recurring. */
+  meeting?: { id: string; eventId: string; recurrenceKey: string | null };
 }
 
 // ── Time-off requests (TM-03) ───────────────────────────────────────────
@@ -437,6 +440,8 @@ export type TeamTaskStatus = "todo" | "in-progress" | "review" | "blocked" | "do
 export const teamTaskStatuses: readonly TeamTaskStatus[] = ["todo", "in-progress", "review", "blocked", "done"];
 
 export type TeamTaskPriority = "urgent" | "high" | "medium" | "low";
+
+export const teamTaskPriorities: readonly TeamTaskPriority[] = ["urgent", "high", "medium", "low"];
 
 export type TeamAssignmentState = "pending" | "accepted" | "declined";
 

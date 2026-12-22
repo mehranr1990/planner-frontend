@@ -1,4 +1,5 @@
-import { newIdempotencyKey, type ResponseDataIn } from "@/api/client";
+import { newIdempotencyKey, type ApiClient, type ResponseDataIn } from "@/api/client";
+import { createApiProjectDirectory } from "./api-project-directory-repository";
 import type { paths } from "@/api/generated/openapi-p6-teams";
 import { addDaysToDay, dayOfInstant } from "@/lib/dates/clock-time";
 import { IRAN_WEEK, type Weekday } from "@/lib/dates/week";
@@ -420,7 +421,7 @@ export function toTeamTask(teamId: string, snap: TeamWorkSnapshot, row: ApiPlann
     goal: null,
     revision: row.task.revision,
     updatedAt: row.task.completedAt ?? "",
-    can: { edit: manage, status: manage || assignedToMe },
+    can: { edit: manage || snap.me.capabilities.includes("task.update"), status: manage || assignedToMe },
   };
   if (row.task.completedAt) task.completedAt = row.task.completedAt;
   if (carried) task.carriedFrom = snap.plans.find((plan) => plan.id === carried.carriedFromPlanId)?.startDate ?? null;
@@ -436,7 +437,7 @@ export function toTeamTask(teamId: string, snap: TeamWorkSnapshot, row: ApiPlann
  * the recipient's assignment revert (P3 gap closure). Removing a task (Undo of
  * create) cancels it: the contract has no delete.
  */
-export function createApiTeamTasks(api: TeamsClient): TeamTaskRepository {
+export function createApiTeamTasks(api: TeamsClient, client?: ApiClient): TeamTaskRepository {
   const teamOf = new Map<string, string>();
 
   const listOf = async (teamId: string) => {
@@ -481,47 +482,55 @@ export function createApiTeamTasks(api: TeamsClient): TeamTaskRepository {
     });
   }
 
+  // Authorized Project tasks visible to this Team, read-only and with their source kept. hiddenWork is UNKNOWN:
+  // absence never means a colleague has no work. Due / estimate / assignees are not served for them.
+  const projectRefsOf = async (teamId: string): Promise<TeamTask[]> => {
+    const items = await pageAll<Data<"/api/v1/teams/{id}/visible-tasks", "get">["items"][number]>(
+      async (after) => (await api.request("get", "/api/v1/teams/{id}/visible-tasks", { path: { id: teamId }, query: { source: "PROJECT", limit: PAGE, after } })).data,
+    );
+    const directory = client ? await createApiProjectDirectory(client).listAccessible().catch(() => null) : null;
+    const names = new Map((directory?.projects ?? []).map((project) => [project.id, project.name]));
+    return items.flatMap((item): TeamTask[] => {
+      const status = VISIBLE_STATUS[item.task.status];
+      if (!status || item.task.deletedAt) return [];
+      return [
+        {
+          id: item.task.id,
+          teamId,
+          title: item.task.title,
+          status,
+          priority: PRIORITY[item.task.priority],
+          due: null,
+          estimateHours: null,
+          assignees: [],
+          // The project title is not part of the read; a neutral empty name, never a cached one.
+          source: { kind: "project", projectId: item.scopeId, projectName: names.get(item.scopeId) ?? "" },
+          planWeek: null,
+          progress: status === "done" ? 100 : 0,
+          blockedBy: [],
+          goal: null,
+          revision: item.task.revision,
+          updatedAt: item.task.completedAt ?? item.task.createdAt ?? "",
+          ...(item.task.completedAt ? { completedAt: item.task.completedAt } : {}),
+          can: { edit: false, status: false },
+        },
+      ];
+    });
+  };
+
   return {
+    // Team tasks plus (unless includeProjects is false) the authorized Project tasks the Team may read (P05 TM-1).
+    // A caller who may not read them, or a failing read, gets the team's own tasks only.
     list: (teamId, query = {}) =>
       mapErrors(async () => {
         const { tasks } = await listOf(teamId);
-        return query.status ? tasks.filter((task) => task.status === query.status) : tasks;
+        // Project tasks are optional here: any failure of that read leaves the team's own tasks (the Work screen loads them apart and warns).
+        const refs = query.includeProjects === false ? [] : await projectRefsOf(teamId).catch(() => []);
+        const all = [...tasks, ...refs];
+        return query.status ? all.filter((task) => task.status === query.status) : all;
       }),
 
-    // P3 gap closure: authorized Project tasks visible to this Team, read-only and with their source kept.
-    // hiddenWork is UNKNOWN: absence never means a colleague has no work. Due / estimate / assignees are not served.
-    projectRefs: (teamId) =>
-      mapErrors(async () => {
-        const items = await pageAll<Data<"/api/v1/teams/{id}/visible-tasks", "get">["items"][number]>(
-          async (after) => (await api.request("get", "/api/v1/teams/{id}/visible-tasks", { path: { id: teamId }, query: { source: "PROJECT", limit: PAGE, after } })).data,
-        );
-        return items.flatMap((item): TeamTask[] => {
-          const status = VISIBLE_STATUS[item.task.status];
-          if (!status || item.task.deletedAt) return [];
-          return [
-            {
-              id: item.task.id,
-              teamId,
-              title: item.task.title,
-              status,
-              priority: PRIORITY[item.task.priority],
-              due: null,
-              estimateHours: null,
-              assignees: [],
-              // The project title is not part of the read; a neutral empty name, never a cached one.
-              source: { kind: "project", projectId: item.scopeId, projectName: "" },
-              planWeek: null,
-              progress: status === "done" ? 100 : 0,
-              blockedBy: [],
-              goal: null,
-              revision: item.task.revision,
-              updatedAt: item.task.completedAt ?? item.task.createdAt ?? "",
-              ...(item.task.completedAt ? { completedAt: item.task.completedAt } : {}),
-              can: { edit: false, status: false },
-            },
-          ];
-        });
-      }),
+    projectRefs: (teamId) => mapErrors(() => projectRefsOf(teamId)),
 
     doneByMe: (teamId, week) =>
       mapErrors(async () => {
@@ -928,6 +937,26 @@ export function createApiTeamCheckins(api: TeamsClient): TeamCheckinRepository {
   const periodOf = new Map<string, string>();
   const read = async (teamId: string, period: string) => (await api.request("get", "/api/v1/teams/{id}/checkins/{period}", { path: { id: teamId, period } })).data;
 
+  /**
+   * A check-in period is the calendar day its window opens on (the server refuses any other date), so it follows the
+   * team's own schedule: weekly windows open on `opensDay` (any weekday), daily windows every day. Without a schedule
+   * the Iranian week start is used. `step` is the days between periods.
+   */
+  async function cadenceOf(teamId: string): Promise<{ opensDay: number | null; step: number }> {
+    const { data } = await api.request("get", "/api/v1/teams/{id}/settings", { path: { id: teamId } });
+    const schedule = data.checkinSchedule;
+    if (schedule?.cadence === "DAILY") return { opensDay: null, step: 1 };
+    return { opensDay: schedule?.cadence === "WEEKLY" ? schedule.opensDay : IRAN_WEEK.weekStartsOn, step: 7 };
+  }
+  /** The latest opening day on or before `day` (for a daily schedule, the day itself). */
+  const periodOnOrBefore = (day: string, opensDay: number | null) =>
+    opensDay === null ? day : addDaysToDay(day, -((new Date(`${day}T12:00:00Z`).getUTCDay() - opensDay + 7) % 7));
+  async function periodFor(teamId: string, day: string | undefined): Promise<{ period: string; current: string; step: number }> {
+    const { opensDay, step } = await cadenceOf(teamId);
+    const current = periodOnOrBefore(dayOfInstant(new Date().toISOString()), opensDay);
+    return { period: day ? periodOnOrBefore(day, opensDay) : current, current, step };
+  }
+
   function scheduleOf(api: ApiCheckin["schedule"], period: string): CheckinSchedule {
     if (api.cadence === "WEEKLY") return { opensDay: api.opensDay as Weekday, opensTime: api.opensTime, closesDay: api.closesDay as Weekday, closesTime: api.closesTime };
     const day = new Date(`${period}T12:00:00Z`).getUTCDay() as Weekday;
@@ -935,8 +964,7 @@ export function createApiTeamCheckins(api: TeamsClient): TeamCheckinRepository {
   }
 
   async function weekFor(teamId: string, week?: string): Promise<CheckinWeek> {
-    const current = weekOf(dayOfInstant(new Date().toISOString()));
-    const period = week ? weekOf(week) : current;
+    const { period, current, step } = await periodFor(teamId, week);
     const [data, person, me] = await Promise.all([read(teamId, period), teamPeople(api, teamId), accessMe(api, teamId)]);
     const reply = (item: ApiReply): CheckinReply => {
       periodOf.set(item.id, data.period);
@@ -959,7 +987,7 @@ export function createApiTeamCheckins(api: TeamsClient): TeamCheckinRepository {
       closesAt: data.closesAt,
       schedule: scheduleOf(data.schedule, data.period),
       current: { week: current, weekNumber: weekNumberOf(current) },
-      previous: Array.from({ length: PREVIOUS_WEEKS }, (_, index) => addDaysToDay(current, -7 * (index + 1))).map((day) => ({ week: day, weekNumber: weekNumberOf(day) })),
+      previous: Array.from({ length: PREVIOUS_WEEKS }, (_, index) => addDaysToDay(current, -step * (index + 1))).map((day) => ({ week: day, weekNumber: weekNumberOf(day) })),
       replies: others.map(reply).sort((a, b) => b.sentAt.localeCompare(a.sentAt)),
       mine: { state: data.mine.state === "SENT" ? "sent" : data.mine.state === "SKIPPED" ? "skipped" : "missing", reply: data.mine.reply ? reply(data.mine.reply) : null },
       replied: data.replies.map((item) => person(item.member.accessId)),
@@ -979,7 +1007,7 @@ export function createApiTeamCheckins(api: TeamsClient): TeamCheckinRepository {
     week: (teamId, week) => mapErrors(() => weekFor(teamId, week)),
     reply: (teamId, week, input) =>
       mapErrors(async () => {
-        const period = weekOf(week);
+        const { period } = await periodFor(teamId, week);
         const body = "skip" in input ? { kind: "SKIP" as const } : { kind: "ANSWER" as const, did: input.did.trim(), next: input.next.trim(), blocked: input.blocked.trim() };
         if (body.kind === "ANSWER" && !body.did && !body.next) invalid("Did and Next can't both be empty");
         const data = await read(teamId, period);
@@ -1005,12 +1033,12 @@ export function createApiTeamCheckins(api: TeamsClient): TeamCheckinRepository {
         return { id: data.id, author: person(data.author.accessId), body: data.body, at: data.createdAt };
       }),
     remind: (teamId, week) =>
-      mapErrors(async () => ({ reminded: (await api.request("post", "/api/v1/teams/{id}/checkins/{period}/remind", { path: { id: teamId, period: weekOf(week) }, body: {} })).data.delivered })),
+      mapErrors(async () => ({ reminded: (await api.request("post", "/api/v1/teams/{id}/checkins/{period}/remind", { path: { id: teamId, period: (await periodFor(teamId, week)).period }, body: {} })).data.delivered })),
     schedule: (teamId) =>
       mapErrors(async () => {
         const { data } = await api.request("get", "/api/v1/teams/{id}/settings", { path: { id: teamId } });
         if (!data.checkinSchedule) throw new RepositoryError("not-found", "No check-in schedule yet");
-        return scheduleOf(data.checkinSchedule, weekOf(dayOfInstant(new Date().toISOString())));
+        return scheduleOf(data.checkinSchedule, (await periodFor(teamId, undefined)).period);
       }),
     setSchedule: (teamId, schedule) =>
       mapErrors(async () => {
@@ -1018,7 +1046,7 @@ export function createApiTeamCheckins(api: TeamsClient): TeamCheckinRepository {
         const timezone = data.checkinSchedule?.timezone ?? getPlannerTimeZone();
         const body = { checkinSchedule: { cadence: "WEEKLY" as const, opensDay: schedule.opensDay, opensTime: schedule.opensTime, closesDay: schedule.closesDay, closesTime: schedule.closesTime, timezone } };
         const { data: saved } = await conflictAware(() => api.request("patch", "/api/v1/teams/{id}/settings", { path: { id: teamId }, header: { "If-Match": revisionTag(data.revision) }, body }));
-        return scheduleOf(saved.checkinSchedule!, weekOf(dayOfInstant(new Date().toISOString())));
+        return scheduleOf(saved.checkinSchedule!, dayOfInstant(new Date().toISOString()));
       }),
   };
 }

@@ -25,7 +25,7 @@ export function SourceChip({ source, className }: { source: TeamTaskSource; clas
       )}
     >
       <Circle aria-hidden size={7} className="shrink-0 fill-current" strokeWidth={0} />
-      <bdi className="truncate">{project ? source.projectName : t("team")}</bdi>
+      <bdi className="truncate">{project ? source.projectName || t("project") : t("team")}</bdi>
     </span>
   );
 }

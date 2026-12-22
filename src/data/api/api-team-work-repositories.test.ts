@@ -187,8 +187,12 @@ describe("team tasks adapter", () => {
 
   it("maps board state, priority, estimate, plan week, assignments, dependencies and checklist progress", async () => {
     const t = setup();
-    const list = await t.tasks.list(TEAM);
+    const list = await t.tasks.list(TEAM, { includeProjects: false });
     expect(list.map((x) => x.id)).toEqual(["k1", "k3"]);
+    // P05: by default the authorized Project tasks the Team may read are listed after the team's own, read-only and with their source.
+    const all = await t.tasks.list(TEAM);
+    expect(all.map((x) => x.id)).toEqual(["k1", "k3", "pk1"]);
+    expect(all[2]).toMatchObject({ source: { kind: "project", projectId: "p1" }, can: { edit: false, status: false } });
     expect(list[0]).toMatchObject({ status: "todo", priority: "high", estimateHours: 1.5, planWeek: "2026-11-14", progress: 25, goal: null, can: { edit: false, status: false } });
     expect(list[0]!.assignees).toEqual([{ person: { id: "me", name: "Mehran", initials: expect.any(String) }, state: "pending", by: { id: "a1", name: "Sara", initials: expect.any(String) } }]);
     expect(list[1]).toMatchObject({ status: "blocked", priority: null, blockedBy: ["k1"], planWeek: null });

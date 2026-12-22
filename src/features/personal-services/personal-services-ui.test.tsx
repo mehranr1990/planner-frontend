@@ -160,6 +160,33 @@ describe("RoutinesCard", () => {
     expect(await screen.findByText("No routines yet")).toBeInTheDocument();
   });
 
+  // The mock returns instants with the zone offset ("…+03:30") while the clock is UTC ("…Z"): the day's start must be
+  // compared as a moment. These times straddle Tehran midnight (00:00 = 20:30Z), where comparing strings misreads a past start.
+  it.each(["2026-12-21T20:29:00Z", "2026-12-21T20:31:00Z", "2026-12-21T23:59:00Z", "2026-12-22T00:01:00Z", "2026-12-22T12:00:00Z"])(
+    "a routine whose day started at 00:00 offers Start at %s",
+    async (now) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(now));
+      try {
+        const user = userEvent.setup();
+        const repositories = createMockRepositories();
+        const habits = await repositories.habits.list();
+        renderWith(<RoutinesCard habits={habits} />, repositories);
+        await user.click(await screen.findByRole("button", { name: "New routine" }));
+        const dialog = await screen.findByRole("dialog");
+        await user.type(within(dialog).getByLabelText("Name"), "Night");
+        await user.click(within(dialog).getByRole("checkbox", { name: habits[0]!.title }));
+        await user.click(within(dialog).getByRole("checkbox", { name: "Repeat on a schedule" }));
+        fireEvent.change(within(dialog).getByLabelText("Time"), { target: { value: "00:00" } });
+        await user.click(within(dialog).getByRole("button", { name: "Add routine" }));
+        expect(await screen.findByText("Not started")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Start" })).toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+
   it("schedules a routine daily and runs today's day (Start → Complete)", async () => {
     const user = userEvent.setup();
     const repositories = createMockRepositories();

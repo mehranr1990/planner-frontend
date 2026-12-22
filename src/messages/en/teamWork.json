@@ -14,7 +14,8 @@
     "low": "Low"
   },
   "source": {
-    "team": "Team"
+    "team": "Team",
+    "project": "Project"
   },
   "newTask": "New task",
   "includeProject": "Include project tasks",
@@ -100,5 +101,8 @@
     "copied": "Link copied",
     "meta": "{name} · {day}",
     "empty": "Nothing planned this week."
-  }
+  },
+  "hiddenNote": "Project work you cannot open is not listed, so this list may not show all work.",
+  "projectLoadFailed": "Some Project tasks could not be loaded. Your team's own tasks are shown.",
+  "retry": "Retry"
 }

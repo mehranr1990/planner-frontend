@@ -231,6 +231,32 @@ describe("team events adapter (TM-03)", () => {
     expect(off).toMatchObject({ kind: "time-off", personId: "a1", can: { edit: false } });
   });
 
+  it("create: a repeating meeting sends one recurrence rule from the first occurrence; once-only and all-day meetings send none", async () => {
+    const day = "2026-11-20";
+    const fake = fakeApi((call, parts) => {
+      const shared = base(call, parts);
+      if (shared) return shared;
+      if (parts[2] === "meetings" && call.method === "POST" && parts.length === 3) return json(meeting({ event: event({ schedule: timed(day, "00:00", "23:00") }) }), 201);
+      if (parts[4] === "invitations" && call.method === "POST") return json(invite("ix", String((call.body.member as { accessId: string }).accessId), "PENDING"), 201);
+      if (parts[4] === "invitations") return json({ items: [], nextCursor: null });
+      if (parts[2] === "meetings" && parts.length === 4) return json(meeting());
+      return err(404);
+    });
+    const events = createApiTeamEvents(typedAs<paths>(fake.client));
+    const post = () => fake.calls.filter((call) => call.method === "POST" && call.path === `/teams/${TEAM}/meetings`).at(-1)!.body as { event: { recurrence?: Record<string, unknown> } };
+    const input = { kind: "meeting" as const, title: "Stand-up", day, time: "09:00", end: "09:15" };
+    await events.create(TEAM, { ...input, repeat: "daily" });
+    expect(post().event.recurrence).toMatchObject({ version: 1, startDate: day, endDate: null, localTime: "09:00", rule: { kind: "DAILY", interval: 1 }, exclusionDates: [] });
+    await events.create(TEAM, { ...input, repeat: "weekly" });
+    expect(post().event.recurrence).toMatchObject({ rule: { kind: "WEEKLY", interval: 1 } });
+    await events.create(TEAM, { ...input, repeat: "workdays" });
+    expect(post().event.recurrence).toMatchObject({ rule: { kind: "WEEKDAYS", weekdays: [6, 7, 1, 2, 3] } });
+    await events.create(TEAM, input);
+    expect(post().event.recurrence).toBeUndefined();
+    await events.create(TEAM, { ...input, time: null, end: null, repeat: "daily" });
+    expect(post().event.recurrence).toBeUndefined();
+  });
+
   it("overlays: due dates of open team tasks in the range", async () => {
     const row = (id: string, dueAt: string | null, boardState: string) => ({
       task: { id, title: `Task ${id}`, deletedAt: null, revision: 1, priority: "NONE" },

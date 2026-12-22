@@ -1,6 +1,11 @@
 {
   "subtitle": "Sprints on",
-  "tabs": { "label": "Planning view", "backlog": "Backlog", "sprint": "Sprint {n}", "reviews": "Reviews" },
+  "tabs": {
+    "label": "Planning view",
+    "backlog": "Backlog",
+    "sprint": "Sprint {n}",
+    "reviews": "Reviews"
+  },
   "kicker": "Sprint {n} · day {day} of {days}",
   "meta": "{range} · committed {committed} · capacity {capacity}",
   "doneOf": "of {committed} done",
@@ -47,5 +52,33 @@
     "completed": "Sprint {n} completed",
     "ranked": "Backlog order saved",
     "failed": "Couldn’t save. Try again."
+  },
+  "insights": {
+    "capacity": {
+      "title": "Point capacity",
+      "edit": "Edit capacity",
+      "editTitle": "Sprint point capacity",
+      "capacity": "Capacity",
+      "committed": "Committed",
+      "remaining": "Remaining",
+      "notSet": "No capacity is set for this sprint yet.",
+      "unestimated": "{n} tasks have no points, so the remaining figure is not known.",
+      "hint": "A whole number of points. Leave blank to clear it.",
+      "invalid": "Enter a whole number, 0 or more."
+    },
+    "history": {
+      "title": "Sprint history",
+      "empty": "Nothing has been recorded for this sprint yet.",
+      "someone": "Someone"
+    },
+    "velocity": {
+      "title": "Velocity",
+      "basis": "Completed points per closed sprint, as recorded when each sprint closed. Hours are never converted to points.",
+      "empty": "No sprint has closed yet.",
+      "points": "{n} points",
+      "tasks": "{n} tasks done",
+      "unestimated": "{n} without points",
+      "unknown": "No recorded evidence"
+    }
   }
 }

@@ -23,6 +23,8 @@ describe("live workflow drafts", () => {
     fakeApi((call, parts) => {
       if (parts[2] === "workflows" && parts.length === 3) return json({ items: [{ id: W, name: "Delivery", currentVersion: 2, revision: 7 }], nextCursor: null });
       if (parts[3] === "me") return json({ accessId: "m1", role: "OWNER", scope: "FULL", capabilities: ["workflow.publish"] });
+      // Saving a draft reads the roster to send each approver with the member's current generation (P04 approval correction).
+      if (parts[2] === "members") return json({ items: [member("m1")], nextCursor: null });
       if (parts[2] === "workflows") return json(version);
       if (parts[2] === "workflow-drafts" && parts[4] === "publish-preview") return json({ id: "d1", revision: 2, preservesExistingBindings: true, removedStates: [{ version: 2, stateId: "s-todo", taskCount: 3 }] });
       if (parts[2] === "workflow-drafts" && call.method === "GET") return json({ items: open, nextCursor: null });

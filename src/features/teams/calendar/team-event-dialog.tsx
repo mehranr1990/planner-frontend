@@ -7,20 +7,22 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { isLiveApi } from "@/api/runtime";
 import { Segmented } from "@/components/ui/segmented";
 import { Select, SelectItem } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import type { TeamEventDetail } from "@/data/team-domain";
 import { useTeamEventActions } from "@/data/team-queries";
-import type { TeamEventInput } from "@/data/team-repositories";
+import type { TeamEventInput, TeamEventRepeat } from "@/data/team-repositories";
 import { useProjectFormat } from "@/features/projects/format";
 
 /*
  * TM-03 create / edit a team event: kind (Team event · Time off), title,
  * day (from the shown days), start / end and an external meeting link.
  * Every team member is invited; time off is always the creator's own (T7)
- * and never changes the manual status. Agenda editing is not in this
- * dialog (the board shows it on the event only).
+ * and never changes the manual status. In live mode a meeting's agenda
+ * (one item per line) is edited here and saved with the meeting.
  */
 
 type Kind = TeamEventInput["kind"];
@@ -82,6 +84,11 @@ function EventForm({
   const [start, setStart] = useState(editing?.time ?? "10:00");
   const [end, setEnd] = useState(editing?.end ?? "11:00");
   const [url, setUrl] = useState(editing?.url ?? "");
+  const [agenda, setAgenda] = useState(() => (editing?.agenda ?? []).map((item) => item.title).join("\n"));
+  const agendaEditable = isLiveApi();
+  const [repeat, setRepeat] = useState<TeamEventRepeat | "once">("once");
+  // A recurring meeting's title and time belong to the series: only its agenda changes here.
+  const recurring = Boolean(editing?.can.cancelFuture);
   const [touched, setTouched] = useState(false);
   const [failed, setFailed] = useState(false);
   const meeting = kind === "meeting";
@@ -104,6 +111,8 @@ function EventForm({
       time: meeting ? start || null : null,
       end: meeting ? end || null : null,
       url: meeting ? url.trim() || null : null,
+      ...(meeting && agendaEditable ? { agenda } : {}),
+      ...(meeting && !editing && repeat !== "once" && agendaEditable ? { repeat } : {}),
     };
     const options = {
       onSuccess: () => {
@@ -140,12 +149,12 @@ function EventForm({
       )}
       <Field invalid={touched && errors.title !== null}>
         <FieldLabel>{t("dialog.title")}</FieldLabel>
-        <Input dir="auto" value={title} maxLength={80} onChange={(event) => setTitle(event.target.value)} autoFocus />
+        <Input dir="auto" value={title} maxLength={80} disabled={recurring} onChange={(event) => setTitle(event.target.value)} autoFocus />
         {touched && errors.title ? <FieldError>{errors.title}</FieldError> : null}
       </Field>
       <Field>
         <FieldLabel>{t("dialog.day")}</FieldLabel>
-        <Select value={day} onValueChange={setDay}>
+        <Select value={day} onValueChange={setDay} disabled={recurring}>
           {dayOptions.map((option) => (
             <SelectItem key={option} value={option}>
               {format.day(option, "weekdayShort")} {format.day(option, "dayMonth")}
@@ -158,11 +167,11 @@ function EventForm({
           <div className="grid grid-cols-2 gap-3">
             <Field>
               <FieldLabel>{t("dialog.start")}</FieldLabel>
-              <Input type="time" dir="ltr" value={start} onChange={(event) => setStart(event.target.value)} />
+              <Input type="time" dir="ltr" value={start} disabled={recurring} onChange={(event) => setStart(event.target.value)} />
             </Field>
             <Field invalid={touched && errors.end !== null}>
               <FieldLabel>{t("dialog.end")}</FieldLabel>
-              <Input type="time" dir="ltr" value={end} onChange={(event) => setEnd(event.target.value)} />
+              <Input type="time" dir="ltr" value={end} disabled={recurring} onChange={(event) => setEnd(event.target.value)} />
               {touched && errors.end ? <FieldError>{errors.end}</FieldError> : null}
             </Field>
           </div>
@@ -178,6 +187,26 @@ function EventForm({
             {touched && errors.url ? <FieldError>{errors.url}</FieldError> : null}
             <FieldDescription>{t("dialog.invitees")}</FieldDescription>
           </Field>
+          {agendaEditable && !editing && start ? (
+            <Field>
+              <FieldLabel>{t("dialog.repeat.label")}</FieldLabel>
+              <Select value={repeat} onValueChange={(value) => setRepeat(value as TeamEventRepeat | "once")}>
+                <SelectItem value="once">{t("dialog.repeat.once")}</SelectItem>
+                <SelectItem value="daily">{t("dialog.repeat.daily")}</SelectItem>
+                <SelectItem value="weekly">{t("dialog.repeat.weekly")}</SelectItem>
+                <SelectItem value="workdays">{t("dialog.repeat.workdays")}</SelectItem>
+              </Select>
+              {repeat !== "once" ? <FieldDescription>{t("dialog.repeat.hint")}</FieldDescription> : null}
+            </Field>
+          ) : null}
+          {recurring ? <p className="text-sm text-fg-secondary">{t("dialog.repeat.editNote")}</p> : null}
+          {agendaEditable ? (
+            <Field invalid={agenda.length > 10_000}>
+              <FieldLabel>{t("dialog.agenda")}</FieldLabel>
+              <Textarea dir="auto" rows={4} value={agenda} maxLength={10_000} onChange={(event) => setAgenda(event.target.value)} />
+              <FieldDescription>{t("dialog.agendaHint")}</FieldDescription>
+            </Field>
+          ) : null}
         </>
       ) : (
         <p className="text-sm text-fg-secondary">{t("dialog.timeOffHint")}</p>

@@ -1,5 +1,7 @@
 "use client";
 
+import { isLiveApi } from "@/api/runtime";
+import { SprintCapacityCard, SprintHistoryCard, SprintVelocityCard } from "./sprint-insights";
 import {
   closestCenter,
   DndContext,
@@ -120,7 +122,10 @@ export function SprintScreen() {
     <>
       {header}
       {tab === "reviews" ? (
-        <SprintReviews />
+        <>
+          <SprintReviews />
+          {state.data.unit === "points" ? <SprintVelocityCard /> : null}
+        </>
       ) : tab === "backlog" ? (
         <BacklogCard unit={state.data.unit} />
       ) : (
@@ -142,6 +147,12 @@ export function SprintScreen() {
           )}
         </div>
       )}
+      {tab === "sprint" && state.data.sprint ? (
+        <div className="grid min-w-0 gap-4 lg:grid-cols-2 lg:items-start">
+          {state.data.unit === "points" ? <SprintCapacityCard sprintId={state.data.sprint.id} /> : null}
+          <SprintHistoryCard sprintId={state.data.sprint.id} />
+        </div>
+      ) : null}
       <StartSprintDialog
         teamId={team.id}
         state={state.data}
@@ -467,9 +478,12 @@ function SprintReviews() {
       </h2>
       {reviews.data.length ? (
         <>
-          <p className="text-sm font-semibold text-fg">
-            {t("velocity", { n: estimate(velocity, recent[0]!.unit), count: format.number(recent.length) })}
-          </p>
+          {/* Live mode shows the server's own velocity (below); the browser-side average is for demo data only. */}
+          {isLiveApi() ? null : (
+            <p className="text-sm font-semibold text-fg">
+              {t("velocity", { n: estimate(velocity, recent[0]!.unit), count: format.number(recent.length) })}
+            </p>
+          )}
           <ul className="flex flex-col gap-1.5">
             {reviews.data.map((review) => (
               <li

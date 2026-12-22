@@ -45,9 +45,14 @@ function useWindow() {
   return { today, from: addDaysToDay(today, 1 - HISTORY_DAYS), to: addDaysToDay(today, 1) };
 }
 
+/** Whether an instant is still ahead. Instants arrive with a zone offset ("…+03:30") or as UTC ("…Z"): compare moments, never strings. */
+export function startsLater(instant: string, now: number = Date.now()): boolean {
+  return Date.parse(instant) > now;
+}
+
 function actionsFor(day: RoutineOccurrence): RoutineAction[] {
   // The server refuses a day before its start time and any terminal day.
-  if (day.scheduledAt === null || day.scheduledAt > new Date().toISOString()) return [];
+  if (day.scheduledAt === null || startsLater(day.scheduledAt)) return [];
   if (day.state === "PENDING") return ["START", "COMPLETE", "SKIP"];
   if (day.state === "RUNNING") return ["COMPLETE", "SKIP"];
   return [];
@@ -160,7 +165,6 @@ function RoutineDays({ routine }: { routine: Routine }) {
   const { schedule, occurrences } = days.data;
   const todayItem = occurrences.find((day) => day.date === today);
   const history = occurrences.filter((day) => day.date < today).reverse();
-  const now = new Date().toISOString();
   const run = (occurrence: RoutineOccurrence, action: RoutineAction) =>
     execute.mutate({ occurrence, action }, { onError: (error) => toast({ tone: "danger", title: message(error) }) });
   const progress = (day: RoutineOccurrence) =>
@@ -173,7 +177,7 @@ function RoutineDays({ routine }: { routine: Routine }) {
           <span className="font-bold text-fg">{t("today")}</span>
           <span className="rounded-pill bg-subtle px-2 py-0.5 font-semibold text-fg-secondary">{t(`states.${todayItem.state}`)}</span>
           {progress(todayItem)}
-          {todayItem.state === "PENDING" && todayItem.scheduledAt && todayItem.scheduledAt > now ? (
+          {todayItem.state === "PENDING" && todayItem.scheduledAt && startsLater(todayItem.scheduledAt) ? (
             <span className="text-fg-muted">{t("startsAt", { time: format.instant(todayItem.scheduledAt) })}</span>
           ) : null}
           {actionsFor(todayItem).map((action) => (

@@ -147,6 +147,8 @@ export function PhaseDialog({ phase, onClose, onSave }: PhaseDialogProps) {
 }
 
 export interface TaskDatesDialogProps {
+  /** Tint of the dialog (a Team task keeps the Team colour). */
+  scope?: "project" | "team";
   start: string | null;
   due: string | null;
   onClose: () => void;
@@ -155,7 +157,7 @@ export interface TaskDatesDialogProps {
 }
 
 /** PRJ-1 · a task's planned start and due day (the Timeline and Gantt place it from these). */
-export function TaskDatesDialog({ start: initialStart, due: initialDue, onClose, onSave }: TaskDatesDialogProps) {
+export function TaskDatesDialog({ start: initialStart, due: initialDue, onClose, onSave, scope = "project" }: TaskDatesDialogProps) {
   const t = useTranslations("Milestones.structure.taskDates");
   const tCommon = useTranslations("Common");
   const message = useStructureError();
@@ -182,7 +184,7 @@ export function TaskDatesDialog({ start: initialStart, due: initialDue, onClose,
 
   return (
     <Dialog open onOpenChange={(open) => (open || pending ? undefined : onClose())}>
-      <DialogContent title={t("title")} size="md" data-scope="project">
+      <DialogContent title={t("title")} size="md" data-scope={scope}>
         <form method="post" className="flex flex-col gap-4" onSubmit={submit} noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
             <DayField label={t("start")} value={start} onChange={setStart} />

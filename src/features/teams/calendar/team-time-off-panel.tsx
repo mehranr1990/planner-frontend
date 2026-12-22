@@ -16,6 +16,8 @@ import { RepositoryError } from "@/data/repositories";
 import type { TeamTimeOffRequest, TeamTimeOffState } from "@/data/team-domain";
 import { useTeamTimeOff, useTeamTimeOffActions, useTeamTimeOffHistory } from "@/data/team-queries";
 import { useProjectFormat } from "@/features/projects/format";
+import { isLiveApi } from "@/api/runtime";
+import { TimeOffEditButton } from "./time-off-edit";
 
 /*
  * TM-03 time-off requests: a quiet Utility card under the event card. Rows
@@ -225,6 +227,7 @@ function TimeOffRow({
             </Button>
           </>
         ) : null}
+        {request.mine && request.state === "pending" && isLiveApi() ? <TimeOffEditButton teamId={teamId} request={request} disabled={busy} /> : null}
         {request.can.cancel ? (
           <Button size="sm" variant="secondary" disabled={busy} onClick={onCancel}>
             {t("cancelRequest")}

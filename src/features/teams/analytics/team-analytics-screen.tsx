@@ -1,5 +1,10 @@
 "use client";
 
+import { isLiveApi } from "@/api/runtime";
+import { toast } from "@/components/ui/toast";
+import { useTeamExport } from "@/data/team-work-queries";
+import { useWorkError } from "@/features/projects/work/task-work-panels";
+import { downloadText } from "@/features/projects/settings/settings-shared";
 import { Download } from "lucide-react";
 import { Direction } from "radix-ui";
 import { useTranslations } from "next-intl";
@@ -60,6 +65,33 @@ export function buildTeamSnapshotCsv(data: TeamAnalyticsSummary) {
   ]);
 }
 
+/** The server's own export of the Team's data (members, tasks, plans, goals), saved as JSON; only for those the server authorizes. */
+function ServerExportButton({ teamId }: { teamId: string }) {
+  const t = useTranslations("TeamAnalytics.serverExport");
+  const message = useWorkError();
+  const run = useTeamExport(teamId);
+  return (
+    <Button
+      variant="secondary"
+      size="lg"
+      className="gap-2 bg-surface"
+      loading={run.isPending}
+      onClick={() =>
+        run.mutate(undefined, {
+          onSuccess: (file) => {
+            downloadText(file.filename, file.content, `${file.mimeType};charset=utf-8`);
+            toast({ title: t("done") });
+          },
+          onError: (caught) => toast({ tone: "danger", title: message(caught) }),
+        })
+      }
+    >
+      <Icon icon={Download} size={18} />
+      {t("action")}
+    </Button>
+  );
+}
+
 export function TeamAnalyticsScreen() {
   const t = useTranslations("TeamAnalytics");
   const format = useProjectFormat();
@@ -90,6 +122,7 @@ export function TeamAnalyticsScreen() {
               {t("export")}
             </Button>
           ) : null}
+          {capabilities.exportAnalytics && isLiveApi() ? <ServerExportButton teamId={team.id} /> : null}
         </>
       }
     />

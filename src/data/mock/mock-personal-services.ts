@@ -279,7 +279,7 @@ export function createMockPersonalServices({
         const before = executions.get(key);
         const revision = before?.revision ?? routine(occurrence.routineId).revision;
         if (revision !== occurrence.revision || (before && before.state !== "RUNNING") || (action === "START" && before)) conflict();
-        if (occurrence.scheduledAt === null || occurrence.scheduledAt > new Date().toISOString()) invalid("This day hasn’t started yet");
+        if (occurrence.scheduledAt === null || Date.parse(occurrence.scheduledAt) > Date.now()) invalid("This day hasn’t started yet");
         const now = new Date().toISOString();
         const next: RoutineOccurrence = {
           ...occurrence,

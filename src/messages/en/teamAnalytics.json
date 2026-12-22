@@ -49,5 +49,9 @@
     "progress": "Progress"
   },
   "footnote": "Team-level numbers only. No per-person performance.",
-  "thisQuarter": "this quarter"
+  "thisQuarter": "this quarter",
+  "serverExport": {
+    "action": "Export team data",
+    "done": "Team data exported"
+  }
 }

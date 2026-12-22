@@ -56,6 +56,15 @@ describe("live Teams repositories", () => {
     expect(api.writes()).toEqual([]);
   });
 
+  it("access carries the team's own planning mode (sprint teams reach the Sprint screen); no setting reads as weekly", async () => {
+    const sprints = createApiTeamRepositories(teamApi((call, parts) => (parts[2] === "settings" && call.method === "GET" ? json({ planningMode: "SPRINTS", estimateUnit: "POINTS", checkinsEnabled: false, statusEnabled: false, revision: 1 }) : null)).client);
+    const answer = await sprints.teams.access(T);
+    expect(answer.status === "ok" && answer.team.planningMode).toBe("sprints");
+    const weekly = createApiTeamRepositories(teamApi().client);
+    const plain = await weekly.teams.access(T);
+    expect(plain.status === "ok" && plain.team.planningMode).toBe("weekly");
+  });
+
   it("members: rows with per-row rights; role change and removal PATCH the membership with its revision", async () => {
     const api = teamApi((call) => (call.method === "PATCH" ? json({ ...member("m3", call.body.memberRole as string, null, call.body.state as string), revision: 3 }) : null));
     const { teamMembers } = createApiTeamRepositories(api.client);

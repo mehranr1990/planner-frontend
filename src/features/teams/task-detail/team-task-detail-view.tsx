@@ -1,6 +1,7 @@
 "use client";
 
-import { CalendarDays, Check, Clock, Link2, Target, UserRound, CircleDot } from "lucide-react";
+import { isLiveApi } from "@/api/runtime";
+import { CalendarDays, Check, CircleDot, Clock, Flag, Link2, Target, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -13,6 +14,7 @@ import { toast } from "@/components/ui/toast";
 import { FolderTabsCard, type FolderTab } from "@/design-system/surfaces/folder-tabs-card";
 import { SignatureCard, SignatureCardAction } from "@/design-system/surfaces/signature-card";
 import type { TeamTaskDetail, TeamTaskStatus } from "@/data/team-domain";
+import type { TeamTaskEditing } from "@/data/team-work-domain";
 import {
   useTeamTaskActions,
   useTeamTaskDetail,
@@ -24,6 +26,8 @@ import { useProjectFormat } from "@/features/projects/format";
 import { AssignmentBlockView } from "@/features/projects/task-detail/assignment-block";
 import { PropertyRow, TaskComments } from "@/features/projects/task-detail/project-task-detail-view";
 import { SourceChip } from "../source-chip";
+import { useTeamTaskEditing } from "@/data/team-work-queries";
+import { DatesEditor, EstimateEditor, NeedsSection, PriorityControl, RenameTask, TeamChecklistPanel } from "./team-task-edit";
 import { teamDemoAccessOptions } from "../demo-state";
 import { useTeam } from "../team-gate";
 import { TeamStatusChip, TeamStatusControl } from "../work/team-task-row";
@@ -51,6 +55,8 @@ export function TeamTaskDetailView({
   const { team, demo } = useTeam();
   const detail = useTeamTaskDetail(team.id, taskId, teamDemoAccessOptions(demo));
   const plan = useTeamWeekPlan(team.id);
+  // P05: the server's edit state (dates, points, checklist, needs). Absent in demo mode and for a task that is not readable.
+  const editing = useTeamTaskEditing(team.id, taskId);
 
   if (detail.isError) {
     return (
@@ -75,11 +81,12 @@ export function TeamTaskDetailView({
   const weekNumber = plan.data && plan.data.week === data.task.planWeek ? plan.data.weekNumber : null;
   return (
     <article className="flex flex-col gap-3" data-scope="team">
-      <DetailHead data={data} weekNumber={weekNumber} closeControl={closeControl} headingLevel={variant === "page" ? "h1" : "h2"} />
+      <DetailHead data={data} weekNumber={weekNumber} closeControl={closeControl} headingLevel={variant === "page" ? "h1" : "h2"} canRename={editing.data?.can.edit === true} />
       {team.role === "viewer" ? <InlineAlert tone="info" title={t("viewer")} /> : null}
       <Assignment data={data} />
-      <Properties data={data} weekNumber={weekNumber} />
-      <DetailTabs data={data} />
+      <Properties data={data} weekNumber={weekNumber} editing={editing.data ?? null} />
+      {editing.data ? <NeedsSection task={data.task} editing={editing.data} /> : null}
+      <DetailTabs data={data} editing={editing.data ?? null} />
     </article>
   );
 }
@@ -89,11 +96,13 @@ function DetailHead({
   weekNumber,
   closeControl,
   headingLevel: Heading,
+  canRename,
 }: {
   data: TeamTaskDetail;
   weekNumber: number | null;
   closeControl?: ReactNode;
   headingLevel: "h1" | "h2";
+  canRename: boolean;
 }) {
   const t = useTranslations("TeamTask");
   const tNav = useTranslations("Navigation");
@@ -158,9 +167,12 @@ function DetailHead({
           </Link>
         </nav>
       </div>
-      <Heading className="type-h2 break-words text-fg">
-        <bdi>{task.title}</bdi>
-      </Heading>
+      <div className="flex min-w-0 items-start gap-1">
+        <Heading className="type-h2 min-w-0 flex-1 break-words text-fg">
+          <bdi>{task.title}</bdi>
+        </Heading>
+        {canRename ? <RenameTask task={task} /> : null}
+      </div>
       <div className="flex flex-wrap items-center gap-1.5">
         <TeamStatusChip status={task.status} />
         <SourceChip source={task.source} />
@@ -221,7 +233,7 @@ function Assignment({ data }: { data: TeamTaskDetail }) {
   );
 }
 
-function Properties({ data, weekNumber }: { data: TeamTaskDetail; weekNumber: number | null }) {
+function Properties({ data, weekNumber, editing }: { data: TeamTaskDetail; weekNumber: number | null; editing: TeamTaskEditing | null }) {
   const t = useTranslations("TeamTask");
   const format = useProjectFormat();
   const { team } = useTeam();
@@ -256,11 +268,21 @@ function Properties({ data, weekNumber }: { data: TeamTaskDetail; weekNumber: nu
           t("unassigned")
         )}
       </PropertyRow>
-      <PropertyRow icon={CalendarDays} label={t("props.dates")}>
-        {dates}
+      <PropertyRow icon={Flag} label={t("props.priority")}>
+        <PriorityControl task={task} canEdit={editing?.can.edit === true} />
       </PropertyRow>
-      <PropertyRow icon={Clock} label={t("props.estimate")}>
-        {task.estimateHours !== null ? t("hours", { h: format.number(task.estimateHours) }) : t("none")}
+      <PropertyRow icon={CalendarDays} label={t("props.dates")} aside={editing?.can.edit ? <DatesEditor task={task} editing={editing} /> : undefined}>
+        {dates}
+        {editing?.schedule.start ? <span className="text-fg-secondary"> · {t("startsOn", { date: format.day(editing.schedule.start) })}</span> : null}
+      </PropertyRow>
+      <PropertyRow icon={Clock} label={editing?.unit === "points" ? t("props.points") : t("props.estimate")} aside={editing?.can.edit ? <EstimateEditor task={task} editing={editing} /> : undefined}>
+        {editing?.unit === "points"
+          ? editing.points !== null
+            ? t("pointsValue", { n: format.number(editing.points) })
+            : t("none")
+          : task.estimateHours !== null
+            ? t("hours", { h: format.number(task.estimateHours) })
+            : t("none")}
       </PropertyRow>
       <PropertyRow icon={Target} label={t("props.goal")}>
         {task.goal ? (
@@ -287,7 +309,7 @@ function Properties({ data, weekNumber }: { data: TeamTaskDetail; weekNumber: nu
   );
 }
 
-function DetailTabs({ data }: { data: TeamTaskDetail }) {
+function DetailTabs({ data, editing }: { data: TeamTaskDetail; editing: TeamTaskEditing | null }) {
   const t = useTranslations("TeamTask");
   const tWork = useTranslations("TeamWork");
   const format = useProjectFormat();
@@ -295,23 +317,29 @@ function DetailTabs({ data }: { data: TeamTaskDetail }) {
   const actions = useTeamTaskDetailActions(team.id);
   const bold = (chunks: ReactNode) => <strong className="font-bold">{chunks}</strong>;
   const tabs: FolderTab[] = [
-    {
-      value: "comments",
-      label: t("tabs.comments"),
-      count: data.comments.length,
-      content: (
-        <TaskComments
-          comments={data.comments}
-          canComment={capabilities.createTask}
-          busy={actions.addComment.isPending}
-          onAdd={(body, done) => actions.addComment.mutate({ taskId: data.task.id, body }, { onSuccess: done })}
-        />
-      ),
-    },
+    // Team task comments are not part of the Team contract: no tab and no composer in live mode (demo keeps its sample thread).
+    ...(isLiveApi()
+      ? []
+      : [
+          {
+            value: "comments",
+            label: t("tabs.comments"),
+            count: data.comments.length,
+            content: (
+              <TaskComments
+                comments={data.comments}
+                canComment={capabilities.createTask}
+                busy={actions.addComment.isPending}
+                onAdd={(body: string, done: () => void) => actions.addComment.mutate({ taskId: data.task.id, body }, { onSuccess: done })}
+              />
+            ),
+          },
+        ]),
     {
       value: "subtasks",
-      label: t("tabs.subtasks"),
-      content: <p className="text-sm text-fg-secondary">{t("subtasks", { percent: format.percent(data.task.progress) })}</p>,
+      label: t("tabs.checklist"),
+      count: editing ? editing.checklist.total : undefined,
+      content: editing ? <TeamChecklistPanel task={data.task} editing={editing} /> : <p className="text-sm text-fg-secondary">{t("subtasks", { percent: format.percent(data.task.progress) })}</p>,
     },
     {
       value: "activity",
@@ -334,5 +362,5 @@ function DetailTabs({ data }: { data: TeamTaskDetail }) {
       ),
     },
   ];
-  return <FolderTabsCard label={t("tabs.label")} tabs={tabs} defaultValue="comments" />;
+  return <FolderTabsCard label={t("tabs.label")} tabs={tabs} defaultValue={isLiveApi() ? "subtasks" : "comments"} />;
 }

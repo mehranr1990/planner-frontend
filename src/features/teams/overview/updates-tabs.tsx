@@ -1,5 +1,7 @@
 "use client";
 
+import { isLiveApi } from "@/api/runtime";
+import { RecordedActivityButton } from "./recorded-activity-dialog";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
@@ -35,6 +37,7 @@ export function UpdatesTabs({ teamId, canReply }: { teamId: string; canReply: bo
       ) : activity.data.length === 0 ? (
         <p className="text-sm text-fg-muted">{t("activity.empty")}</p>
       ) : (
+        <div className="flex flex-col gap-3">
         <ul className="flex flex-col gap-3">
           {activity.data.map((item) => (
             <li key={item.id} className="flex items-start gap-3">
@@ -53,6 +56,8 @@ export function UpdatesTabs({ teamId, canReply }: { teamId: string; canReply: bo
             </li>
           ))}
         </ul>
+        {isLiveApi() ? <RecordedActivityButton teamId={teamId} /> : null}
+        </div>
       ),
     },
     {

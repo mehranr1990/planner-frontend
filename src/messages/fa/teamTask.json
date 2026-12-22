@@ -19,7 +19,9 @@
     "dates": "تاریخ‌ها",
     "estimate": "تخمین",
     "goal": "هدف",
-    "related": "مرتبط"
+    "related": "مرتبط",
+    "priority": "اولویت",
+    "points": "امتیاز داستانی"
   },
   "you": "شما",
   "state": {
@@ -38,7 +40,8 @@
     "label": "بخش‌های کار",
     "comments": "نظرها",
     "subtasks": "زیرکارها",
-    "activity": "فعالیت"
+    "activity": "فعالیت",
+    "checklist": "چک‌لیست"
   },
   "subtasks": "{percent} از چک‌لیست انجام شده",
   "activity": {
@@ -55,5 +58,43 @@
   },
   "accepted": "پذیرفته شد · به کارهای شما اضافه شد",
   "declined": "سپردن کار رد شد",
-  "reminded": "یادآوری برای {name} فرستاده شد"
+  "reminded": "یادآوری برای {name} فرستاده شد",
+  "startsOn": "شروع {date}",
+  "pointsValue": "{n} امتیاز",
+  "edit": {
+    "rename": "تغییر نام وظیفه",
+    "renameTitle": "تغییر نام وظیفه",
+    "titleLabel": "عنوان وظیفه",
+    "priority": "اولویت",
+    "noPriority": "بدون اولویت",
+    "changeDates": "تغییر تاریخ‌ها",
+    "changeEstimate": "ویرایش برآورد",
+    "estimateTitle": "برآورد",
+    "estimateLabel": "برآورد به ساعت",
+    "estimateHint": "ساعت، مثلاً ۱٫۵. برای نداشتن برآورد خالی بگذارید.",
+    "estimateInvalid": "ساعت را به صورت عدد صفر یا بیشتر وارد کنید.",
+    "changePoints": "ویرایش امتیاز",
+    "pointsTitle": "امتیاز داستانی",
+    "pointsLabel": "امتیاز داستانی",
+    "pointsHint": "عدد صحیح از ۰ تا ۱۰۰۰. برای برآورد نشده خالی بگذارید.",
+    "pointsInvalid": "یک عدد صحیح صفر یا بیشتر وارد کنید.",
+    "checklist": {
+      "progress": "{done} از {total} انجام شد",
+      "empty": "موردی در چک‌لیست نیست.",
+      "placeholder": "مورد تازه‌ی چک‌لیست",
+      "add": "افزودن",
+      "remove": "حذف {title}"
+    },
+    "needs": {
+      "title": "پیش‌نیازها",
+      "empty": "این وظیفه منتظر چیزی نیست.",
+      "unknown": "وظیفه‌ی دیگر",
+      "pick": "وظیفه‌ای که منتظرش است را انتخاب کنید",
+      "add": "افزودن",
+      "added": "وابستگی افزوده شد",
+      "retireAction": "حذف",
+      "retire": "پایان انتظار برای {title}",
+      "retired": "وابستگی حذف شد"
+    }
+  }
 }

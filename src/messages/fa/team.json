@@ -92,5 +92,41 @@
     "markRead": "علامت‌گذاری به‌عنوان خوانده‌شده",
     "error": "اعلان‌های این تیم بارگیری نشد.",
     "readFailed": "علامت‌گذاری انجام نشد."
+  },
+  "recorded": {
+    "open": "فعالیت ثبت‌شده",
+    "title": "فعالیت ثبت‌شده",
+    "basis": "آنچه برای این تیم ثبت شده است: چه کسی چه نوع تغییری و چه زمانی انجام داده است. محتوا هرگز نمایش داده نمی‌شود.",
+    "filter": "فیلتر بر اساس کنش",
+    "allActions": "همه‌ی کنش‌ها",
+    "empty": "هنوز چیزی ثبت نشده است.",
+    "more": "نمایش بیشتر",
+    "someone": "یک نفر",
+    "action": {
+      "team_task_update": "وظیفه‌ای تغییر کرد",
+      "team_task_create": "وظیفه‌ای ساخته شد",
+      "team_task_schedule": "تاریخ‌های یک وظیفه تغییر کرد",
+      "team_task_estimate": "برآورد یک وظیفه تغییر کرد",
+      "team_task_points": "امتیاز یک وظیفه تغییر کرد",
+      "team_task_checklist": "چک‌لیست یک وظیفه تغییر کرد",
+      "team_task_board_state": "وظیفه‌ای جابه‌جا شد",
+      "team_task_dependency_create": "وابستگی افزوده شد",
+      "team_task_dependency_retire": "وابستگی حذف شد",
+      "team_plan_create": "برنامه‌ای ساخته شد",
+      "team_plan_update": "برنامه‌ای تغییر کرد",
+      "team_plan_capacity": "ظرفیت امتیاز تغییر کرد",
+      "team_plan_review": "مرور هفته نوشته شد",
+      "team_plan_carry_over": "کار به برنامه‌ی بعد منتقل شد",
+      "team_meeting_create": "جلسه‌ای ساخته شد",
+      "team_meeting_agenda": "دستور جلسه تغییر کرد",
+      "team_meeting_invite": "دعوت‌نامه‌ی جلسه فرستاده شد",
+      "team_timeoff_create": "مرخصی درخواست شد",
+      "team_timeoff_edit": "درخواست مرخصی ویرایش شد",
+      "team_timeoff_decision": "درباره‌ی درخواست مرخصی تصمیم گرفته شد",
+      "team_timeoff_cancel": "درخواست مرخصی لغو شد",
+      "team_calendar_series": "رویداد تکرارشونده‌ای تغییر کرد",
+      "team_goal_update": "هدفی تغییر کرد",
+      "team_settings_update": "تنظیمات تیم تغییر کرد"
+    }
   }
 }

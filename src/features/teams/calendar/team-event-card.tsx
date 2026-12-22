@@ -15,6 +15,7 @@ import { useProjectFormat } from "@/features/projects/format";
 import { convertDigits } from "@/lib/locale/digits";
 import { cn } from "@/lib/cn";
 import { rsvpCounts } from "./calendar-model";
+import { CancelFutureButton, InvitationList, RsvpSummaryLine } from "./team-meeting-tools";
 
 /*
  * TM-03 event detail: a Signature card whose notch is never empty — Open
@@ -131,14 +132,19 @@ export function TeamEventCard({
                 tone: "team",
               }))}
             />
-            <span className="text-xs font-medium text-fg-secondary">
-              {t("rsvp.summary", {
-                going: format.number(counts.going),
-                maybe: format.number(counts.maybe),
-                none: format.number(counts.none),
-              })}
-            </span>
+            {event.meeting ? (
+              <RsvpSummaryLine teamId={teamId} event={event} />
+            ) : (
+              <span className="text-xs font-medium text-fg-secondary">
+                {t("rsvp.summary", {
+                  going: format.number(counts.going),
+                  maybe: format.number(counts.maybe),
+                  none: format.number(counts.none),
+                })}
+              </span>
+            )}
           </div>
+          <InvitationList teamId={teamId} event={event} />
           <div className="flex flex-col gap-2">
             <h3 className="text-xs font-bold tracking-wide text-fg-secondary uppercase">{t("agenda")}</h3>
             {event.agenda.length ? (
@@ -172,6 +178,7 @@ export function TeamEventCard({
               {event.url.replace(/^https?:\/\//, "")}
             </a>
           ) : null}
+          <CancelFutureButton teamId={teamId} event={event} />
           {event.can.cancel ? (
             <ConfirmDialog
               tone="destructive"

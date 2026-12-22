@@ -27,6 +27,7 @@ import {
   createApiTeamReports,
   createApiTeamTasks,
 } from "./api-team-work-repositories";
+import { createApiTeamWork } from "./api-team-work-p05";
 
 const liveOnly = <T extends object>(requirement: string, supported: Partial<T> = {}): T => liveOnlyIn("Teams", requirement, supported);
 
@@ -195,7 +196,9 @@ function createApiTeamDirectory(api: TeamsClient, client: ApiClient): TeamReposi
         const entry = await summaryOf(api, team);
         if (!entry) return { status: "not-available" };
         const flags = await api.request("get", "/api/v1/teams/{id}/settings", { path: { id } }).then((response) => response.data, () => null);
-        return { status: "ok", team: entry.summary, capabilities: teamCapabilitiesOf(entry.me, team, flags) };
+        // The planning mode is the team's own setting: sprint teams get the Sprint screen (capacity, history, velocity).
+        const withMode = { ...entry.summary, planningMode: flags?.planningMode === "SPRINTS" ? ("sprints" as const) : ("weekly" as const) };
+        return { status: "ok", team: withMode, capabilities: teamCapabilitiesOf(entry.me, team, flags) };
       } catch (error) {
         // Forbidden and not found are the same answer (no discovery).
         if (isHidden(error)) return { status: "not-available" };
@@ -687,11 +690,12 @@ export function createApiTeamRepositories(client: ApiClient): TeamRepositories {
     teamFiles: createApiTeamFiles(api),
     teamReports: createApiTeamReports(api),
     teamSettings: createApiTeamSettings(api),
-    teamTasks: createApiTeamTasks(api),
+    teamTasks: createApiTeamTasks(api, client),
     teamSprints: createApiTeamSprints(api),
     projectAssociations: createApiProjectAssociations(api, client),
     teamGoals: createApiTeamGoals(api),
     teamMembers: createApiTeamMembers(api),
     teamBacklog: createApiTeamBacklog(api),
+    teamWork: createApiTeamWork(api),
   };
 }

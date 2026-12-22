@@ -1,5 +1,7 @@
 "use client";
 
+import { isLiveApi } from "@/api/runtime";
+import { OccupancySummary } from "./occupancy-summary";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -266,6 +268,7 @@ function TeamCalendarLayout() {
           ) : (
             <p className="rounded-[28px] bg-surface p-5 text-sm text-fg-muted">{t("pickEvent")}</p>
           )}
+          {demo || !isLiveApi() ? null : <OccupancySummary teamId={team.id} from={from} to={to} />}
           {demo ? null : <TeamTimeOffPanel teamId={team.id} />}
         </div>
       </div>

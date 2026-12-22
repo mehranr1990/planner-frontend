@@ -54,7 +54,18 @@
     "cancel": "Cancel",
     "save": "Save",
     "created": "Event added",
-    "updated": "Event updated"
+    "updated": "Event updated",
+    "agenda": "Agenda",
+    "agendaHint": "One item per line. Everyone invited sees it.",
+    "repeat": {
+      "label": "Repeat",
+      "once": "Does not repeat",
+      "daily": "Every day",
+      "weekly": "Every week",
+      "workdays": "Every work day (Sat–Wed)",
+      "hint": "Repeats with no end date. Invitations last up to 7 days; cancel this and future from any occurrence.",
+      "editNote": "This meeting repeats. Its title and time belong to the series; here you can change the agenda, or cancel this and future occurrences."
+    }
   },
   "cancelEvent": {
     "action": "Cancel event",
@@ -104,6 +115,55 @@
     "keep": "Keep",
     "conflict": "This request changed in the meantime. The list is refreshed.",
     "forbidden": "You can’t do this for this request.",
-    "failed": "Couldn’t save. Try again."
+    "failed": "Couldn’t save. Try again.",
+    "edit": {
+      "action": "Edit",
+      "title": "Edit time off",
+      "start": "First day",
+      "end": "Last day",
+      "wrong": "The last day is before the first day.",
+      "reason": "Reason (optional)",
+      "saved": "Time off updated",
+      "conflict": "It changed elsewhere. Reload and try again.",
+      "forbidden": "Only your own pending request can be edited.",
+      "invalid": "Check the dates; they may overlap another request.",
+      "failed": "It could not be saved. Try again."
+    }
+  },
+  "meeting": {
+    "loading": "Loading answers…",
+    "summaryUnavailable": "The answer count is not available.",
+    "summary": "{accepted} going · {maybe} maybe · {declined} not going · {pending} waiting",
+    "invitations": "Invitations",
+    "waiting": "No answer",
+    "revoke": {
+      "action": "Revoke",
+      "aria": "Revoke the invitation of {name}",
+      "title": "Revoke this invitation?",
+      "body": "{name} will no longer be invited to this meeting.",
+      "confirm": "Revoke invitation",
+      "keep": "Keep it",
+      "done": "Invitation of {name} revoked",
+      "conflict": "It changed elsewhere. Reload and try again.",
+      "forbidden": "You do not have permission to revoke invitations.",
+      "failed": "The invitation could not be revoked. Try again."
+    },
+    "future": {
+      "action": "Cancel this and future",
+      "title": "Cancel this and all later meetings?",
+      "body": "“{title}” is canceled from this occurrence on. Earlier occurrences stay.",
+      "confirm": "Cancel this and future",
+      "keep": "Keep them",
+      "done": "This and later occurrences canceled",
+      "conflict": "It changed elsewhere. Reload and try again.",
+      "forbidden": "You do not have permission to cancel this series.",
+      "failed": "It could not be canceled. Try again."
+    }
+  },
+  "occupancy": {
+    "title": "Calendar occupancy",
+    "summary": "{events} events you can see occupy {hours} hours in this range.",
+    "unknown": "{n} events have no placeable time and are not counted. They are not free time.",
+    "private": "Counts only; no titles or people are shown."
   }
 }

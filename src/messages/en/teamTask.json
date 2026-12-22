@@ -19,7 +19,9 @@
     "dates": "Dates",
     "estimate": "Estimate",
     "goal": "Goal",
-    "related": "Related"
+    "related": "Related",
+    "priority": "Priority",
+    "points": "Story points"
   },
   "you": "You",
   "state": {
@@ -38,7 +40,8 @@
     "label": "Task sections",
     "comments": "Comments",
     "subtasks": "Subtasks",
-    "activity": "Activity"
+    "activity": "Activity",
+    "checklist": "Checklist"
   },
   "subtasks": "{percent} of the checklist done",
   "activity": {
@@ -55,5 +58,43 @@
   },
   "accepted": "Accepted · added to your tasks",
   "declined": "Assignment declined",
-  "reminded": "Reminder sent to {name}"
+  "reminded": "Reminder sent to {name}",
+  "startsOn": "starts {date}",
+  "pointsValue": "{n} points",
+  "edit": {
+    "rename": "Rename task",
+    "renameTitle": "Rename task",
+    "titleLabel": "Task title",
+    "priority": "Priority",
+    "noPriority": "No priority",
+    "changeDates": "Change dates",
+    "changeEstimate": "Edit estimate",
+    "estimateTitle": "Estimate",
+    "estimateLabel": "Estimate in hours",
+    "estimateHint": "Hours, for example 1.5. Leave blank for no estimate.",
+    "estimateInvalid": "Enter hours as a number, 0 or more.",
+    "changePoints": "Edit points",
+    "pointsTitle": "Story points",
+    "pointsLabel": "Story points",
+    "pointsHint": "A whole number from 0 to 1000. Leave blank for not estimated.",
+    "pointsInvalid": "Enter a whole number, 0 or more.",
+    "checklist": {
+      "progress": "{done} of {total} done",
+      "empty": "No checklist items.",
+      "placeholder": "New checklist item",
+      "add": "Add",
+      "remove": "Remove {title}"
+    },
+    "needs": {
+      "title": "Needs",
+      "empty": "This task does not wait for anything.",
+      "unknown": "Another task",
+      "pick": "Choose a task it waits for",
+      "add": "Add",
+      "added": "Dependency added",
+      "retireAction": "Remove",
+      "retire": "Stop waiting for {title}",
+      "retired": "Dependency removed"
+    }
+  }
 }

@@ -1,5 +1,8 @@
 "use client";
 
+import { InlineAlert, InlineAlertAction } from "@/components/feedback/inline-alert";
+import { useTeamProjectTasks } from "@/data/team-work-queries";
+import { isLiveApi } from "@/api/runtime";
 import { ArrowDownUp, CalendarDays, Filter, GitBranch, Kanban, List, Plus, Share2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -73,7 +76,11 @@ export function TeamWorkScreen() {
   });
   const [grouping, setGrouping] = useState<TeamWorkGrouping>("plan");
   const [includeProjects, setIncludeProjects] = useState(true);
-  const tasks = useTeamTasks(team.id, { includeProjects }, teamDemoAccessOptions(demo));
+  // Live: the team's own tasks and the Project tasks load apart, so a failing optional read only warns (with Retry).
+  const live = isLiveApi();
+  const own = useTeamTasks(team.id, { includeProjects: live ? false : includeProjects }, teamDemoAccessOptions(demo));
+  const refs = useTeamProjectTasks(team.id, live && includeProjects);
+  const tasks = { data: own.data ? (live && includeProjects ? [...own.data, ...(refs.data ?? [])] : own.data) : undefined };
   const plan = useTeamWeekPlan(team.id);
   const members = useTeamMembers(team.id);
   const actions = useTeamTaskActions(team.id);
@@ -394,6 +401,10 @@ export function TeamWorkScreen() {
     <>
       {header}
       {view === "flow" ? null : toolbar}
+      {view !== "flow" && includeProjects && live ? <p className="text-xs font-medium text-fg-secondary">{t("hiddenNote")}</p> : null}
+      {live && includeProjects && refs.isError ? (
+        <InlineAlert tone="warning" title={t("projectLoadFailed")} action={<InlineAlertAction onClick={() => void refs.refetch()}>{t("retry")}</InlineAlertAction>} />
+      ) : null}
       {body}
     </>
   );

@@ -23,6 +23,7 @@ import { createApiProjectDirectory } from "./api-project-directory-repository";
 import { accessMe, roster, teamPerson, type TeamsClient } from "./api-team-repositories";
 import { teamWork, toTeamTask } from "./api-team-work-repositories";
 import { localInstant } from "./api-tasks-repository";
+import { setMeetingAgenda } from "./api-team-work-p05";
 
 /**
  * Team calendar events + time off (TM-03), sprints (TM-05) and the project
@@ -66,6 +67,8 @@ interface EventRef {
   meetingId: string | null;
   /** Event revision seen by the viewer (cancel refuses a newer version), or null. */
   revision: number | null;
+  seriesId: string | null;
+  recurrenceKey: string | null;
 }
 
 const RSVP: Partial<Record<ApiInvite["state"], TeamRsvp | null>> = { PENDING: null, ACCEPTED: "going", DECLINED: "no", MAYBE: "maybe" };
@@ -87,6 +90,18 @@ function scheduleOf(input: TeamEventInput) {
     localStart: `${input.day}T${input.time}`,
     localEnd: `${input.day}T${input.end}`,
   };
+}
+
+/** A repeating timed meeting: the first occurrence is `day` at the start time; no end date; work days are Sat–Wed (ISO 6, 7, 1, 2, 3). */
+function recurrenceOf(input: TeamEventInput) {
+  if (!input.repeat || !input.time) return null;
+  const rule =
+    input.repeat === "daily"
+      ? { kind: "DAILY" as const, interval: 1 }
+      : input.repeat === "weekly"
+        ? { kind: "WEEKLY" as const, interval: 1 }
+        : { kind: "WEEKDAYS" as const, interval: 1, weekdays: [6, 7, 1, 2, 3] };
+  return { version: 1 as const, startDate: input.day, endDate: null, localTime: input.time, timezone: getPlannerTimeZone(), rule, exclusionDates: [] as string[] };
 }
 
 function timesOf(
@@ -166,12 +181,15 @@ export function createApiTeamEvents(api: TeamsClient): TeamEventRepository {
     when: { day: string; time: string | null; end: string | null },
     meeting: ApiMeeting | null,
     invites: readonly ApiInvite[],
+    occurrence: { seriesId: string | null; recurrenceKey: string | null } = { seriesId: meeting?.event.seriesId ?? null, recurrenceKey: null },
   ): TeamEventDetail {
     refs.set(id, {
       teamId,
       eventId: meeting?.event.id ?? id,
       meetingId: meeting?.id ?? null,
       revision: meeting?.event.revision ?? null,
+      seriesId: occurrence.seriesId,
+      recurrenceKey: occurrence.recurrenceKey,
     });
     const live = invites.filter((invite) => invite.state in RSVP);
     const mine = live.find((invite) => invite.member.accessId === ctx.me.accessId);
@@ -185,6 +203,7 @@ export function createApiTeamEvents(api: TeamsClient): TeamEventRepository {
       invitees: live.map((invite) => ({
         person: ctx.byAccess(invite.member.accessId),
         rsvp: RSVP[invite.state] ?? null,
+        invitationId: invite.id,
       })),
       // The API agenda is free text: one line per item, no owner or minutes.
       agenda: (meeting?.agenda ?? "")
@@ -199,8 +218,11 @@ export function createApiTeamEvents(api: TeamsClient): TeamEventRepository {
       can: {
         edit: ctx.canEdit,
         rsvp: mine !== undefined && ANSWERABLE.has(mine.state),
-        cancel: ctx.canEdit && meeting !== null && !meeting.event.seriesId,
+        cancel: ctx.canEdit && meeting !== null && !occurrence.seriesId,
+        // Recurring meetings: "Cancel this and future" (series scope CANCEL_FUTURE on this occurrence).
+        cancelFuture: ctx.canEdit && meeting !== null && !!occurrence.seriesId && !!occurrence.recurrenceKey,
       },
+      ...(meeting ? { meeting: { id: meeting.id, eventId: meeting.event.id, recurrenceKey: occurrence.recurrenceKey } } : {}),
     };
   }
 
@@ -213,7 +235,7 @@ export function createApiTeamEvents(api: TeamsClient): TeamEventRepository {
       day = addDaysToDay(day, 1)
     ) {
       const id = `${row.id}@${day}`;
-      refs.set(id, { teamId, eventId: null, meetingId: null, revision: null });
+      refs.set(id, { teamId, eventId: null, meetingId: null, revision: null, seriesId: null, recurrenceKey: null });
       days.push({
         id,
         title: person.name,
@@ -284,7 +306,7 @@ export function createApiTeamEvents(api: TeamsClient): TeamEventRepository {
       const meeting = byEvent.get(item.resourceId) ?? null;
       if (meeting && !invites.has(meeting.id)) invites.set(meeting.id, await invitesOf(teamId, meeting.id));
       events.push(
-        meetingDetail(teamId, ctx, item.identity, item.title, when, meeting, meeting ? invites.get(meeting.id)! : []),
+        meetingDetail(teamId, ctx, item.identity, item.title, when, meeting, meeting ? invites.get(meeting.id)! : [], { seriesId: item.seriesId, recurrenceKey: item.recurrenceKey }),
       );
     }
     for (const row of timeOff)
@@ -300,7 +322,8 @@ export function createApiTeamEvents(api: TeamsClient): TeamEventRepository {
     ]);
     const when = timesOf(meeting.event);
     if (!when) throw new RepositoryError("not-found", "Not found");
-    return meetingDetail(teamId, ctx, id, meeting.event.title, when, meeting, invites);
+    const seen = refs.get(id);
+    return meetingDetail(teamId, ctx, id, meeting.event.title, when, meeting, invites, seen ? { seriesId: seen.seriesId, recurrenceKey: seen.recurrenceKey } : undefined);
   }
 
   function refOf(eventId: string): EventRef {
@@ -338,7 +361,7 @@ export function createApiTeamEvents(api: TeamsClient): TeamEventRepository {
           path: { id: teamId },
           header: { "Idempotency-Key": newIdempotencyKey() },
           // The external link is kept as the event description (the API has no URL field).
-          body: { id, event: { title, description: url, schedule: scheduleOf(input) }, agenda: "" },
+          body: { id, event: { title, description: url, schedule: scheduleOf(input), ...(recurrenceOf(input) ? { recurrence: recurrenceOf(input)! } : {}) }, agenda: (input.agenda ?? "").slice(0, 10_000) },
         });
         // Every other active member is invited; invitations live at most 7 days and end with the event.
         const schedule = meeting.event.schedule;
@@ -372,6 +395,12 @@ export function createApiTeamEvents(api: TeamsClient): TeamEventRepository {
         if (input.kind !== "meeting") throw unsupported("an event cannot become time off");
         const title = input.title.trim();
         if (!title) invalid("A team event needs a title");
+        if (ref.seriesId && ref.meetingId) {
+          // A recurring meeting's time and title are the series' (use "Cancel this and future"); its agenda stays editable.
+          if (input.agenda === undefined) throw unsupported("a recurring meeting can only change its agenda here");
+          await setMeetingAgenda(api, ref.teamId, ref.meetingId, input.agenda);
+          return reread(ref.teamId, ref.meetingId, eventId);
+        }
         const { data: event } = await api.request("get", "/api/v1/teams/{id}/calendar/events/{eventId}", {
           path: { id: ref.teamId, eventId: ref.eventId },
         });
@@ -382,6 +411,7 @@ export function createApiTeamEvents(api: TeamsClient): TeamEventRepository {
             body: { title, description: input.url?.trim() || null, schedule: scheduleOf(input) },
           }),
         );
+        if (ref.meetingId && input.agenda !== undefined) await setMeetingAgenda(api, ref.teamId, ref.meetingId, input.agenda);
         if (ref.meetingId) return reread(ref.teamId, ref.meetingId, eventId);
         const ctx = await context(ref.teamId);
         const { data: updated } = await api.request("get", "/api/v1/teams/{id}/calendar/events/{eventId}", {

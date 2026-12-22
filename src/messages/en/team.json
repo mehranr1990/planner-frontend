@@ -92,5 +92,41 @@
     "markRead": "Mark as read",
     "error": "Couldn’t load this team’s notifications.",
     "readFailed": "Couldn’t mark it as read."
+  },
+  "recorded": {
+    "open": "Recorded activity",
+    "title": "Recorded activity",
+    "basis": "What was recorded for this team: who made which kind of change and when. Content is never shown.",
+    "filter": "Filter by action",
+    "allActions": "All actions",
+    "empty": "Nothing recorded yet.",
+    "more": "Show more",
+    "someone": "Someone",
+    "action": {
+      "team_task_update": "A task was changed",
+      "team_task_create": "A task was created",
+      "team_task_schedule": "A task's dates were changed",
+      "team_task_estimate": "A task's estimate was changed",
+      "team_task_points": "A task's points were changed",
+      "team_task_checklist": "A task's checklist was changed",
+      "team_task_board_state": "A task was moved",
+      "team_task_dependency_create": "A dependency was added",
+      "team_task_dependency_retire": "A dependency was removed",
+      "team_plan_create": "A plan was created",
+      "team_plan_update": "A plan was changed",
+      "team_plan_capacity": "Point capacity was changed",
+      "team_plan_review": "A week review was written",
+      "team_plan_carry_over": "Work was carried over",
+      "team_meeting_create": "A meeting was created",
+      "team_meeting_agenda": "A meeting agenda was changed",
+      "team_meeting_invite": "A meeting invitation was sent",
+      "team_timeoff_create": "Time off was requested",
+      "team_timeoff_edit": "A time-off request was edited",
+      "team_timeoff_decision": "A time-off request was decided",
+      "team_timeoff_cancel": "A time-off request was canceled",
+      "team_calendar_series": "A recurring event was changed",
+      "team_goal_update": "A goal was changed",
+      "team_settings_update": "Team settings were changed"
+    }
   }
 }

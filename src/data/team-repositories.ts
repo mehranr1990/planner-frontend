@@ -1,3 +1,4 @@
+import type { TeamWorkRepository } from "./team-work-domain";
 import type {
   SetPresenceInput,
   TeamActivity,
@@ -157,7 +158,13 @@ export interface TeamEventInput {
   time: string | null;
   end: string | null;
   url?: string | null;
+  /** Live only: the meeting agenda, one item per line (a meeting's `agenda` text). undefined = leave as is. */
+  agenda?: string;
+  /** Live only, timed meetings on create: repeat every day, every week or on each work day (Sat–Wed). undefined = once. */
+  repeat?: TeamEventRepeat;
 }
+
+export type TeamEventRepeat = "daily" | "weekly" | "workdays";
 
 /** teamEventRepo (TM-03 light meetings). */
 export interface TeamEventRepository {
@@ -407,6 +414,8 @@ export interface TeamBacklogRepository {
 }
 
 export interface TeamRepositories {
+  /** P05: task editing and planning depth (live only; demo mode reports "not available"). */
+  teamWork: TeamWorkRepository;
   teams: TeamRepository;
   teamInvitations: TeamInvitationRepository;
   presence: PresenceRepository;
