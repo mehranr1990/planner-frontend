@@ -32,6 +32,7 @@ const sessionSchema = z.object({
   completedCycles: z.number().int().nonnegative(),
   focusedMs: z.number().nonnegative(),
   unrecorded: z.number().int().nonnegative(),
+  spans: z.array(z.object({ endAt: z.number(), ms: z.number(), opId: z.string().optional(), timezone: z.string().optional() })).optional(),
   parked: z.array(z.string()),
   parkedCount: z.number().int().nonnegative(),
   startedAt: z.number(),
@@ -112,8 +113,114 @@ export const focusStore = {
   reset() {
     loaded = false;
     current = null;
+    pendingStore.reset();
   },
 };
+
+/*
+ * Finished focus cycles that are not yet confirmed written. A cycle leaves the
+ * session (drain) straight into this queue, persisted with the same
+ * localStorage pattern as the session, and leaves it only when the write is
+ * confirmed (or the user discards it). `opId` is the entry's stable operation
+ * identity: every attempt sends it as the Idempotency-Key.
+ */
+
+export const FOCUS_PENDING_KEY = "mp-focus-pending-entries";
+
+const pendingEntrySchema = z.object({
+  opId: z.string().min(1).max(128),
+  day: z.string(),
+  endAt: z.number(),
+  ms: z.number().nonnegative(),
+  timezone: z.string(),
+  cycle: z.number().int().positive(),
+  /** Failed attempts so far; 0 = never failed (safe to send automatically). */
+  attempts: z.number().int().nonnegative(),
+});
+
+export type PendingFocusEntry = z.infer<typeof pendingEntrySchema>;
+
+export function parsePendingEntries(raw: string | null): readonly PendingFocusEntry[] {
+  if (!raw) return [];
+  try {
+    const parsed = z.array(pendingEntrySchema).safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : [];
+  } catch {
+    return [];
+  }
+}
+
+const NO_PENDING: readonly PendingFocusEntry[] = [];
+const pendingListeners = new Set<Listener>();
+let pendingLoaded = false;
+let pending: readonly PendingFocusEntry[] = NO_PENDING;
+
+function loadPending(): readonly PendingFocusEntry[] {
+  if (!pendingLoaded && typeof window !== "undefined") {
+    pendingLoaded = true;
+    try {
+      pending = parsePendingEntries(window.localStorage.getItem(FOCUS_PENDING_KEY));
+    } catch {
+      pending = NO_PENDING;
+    }
+  }
+  return pending;
+}
+
+function setPending(next: readonly PendingFocusEntry[]) {
+  pending = next.length ? next : NO_PENDING;
+  try {
+    if (next.length) window.localStorage.setItem(FOCUS_PENDING_KEY, JSON.stringify(next));
+    else window.localStorage.removeItem(FOCUS_PENDING_KEY);
+  } catch {
+    // Private mode or blocked storage: the queue still lives for this tab.
+  }
+  for (const listener of pendingListeners) listener();
+}
+
+function onPendingStorage(event: StorageEvent) {
+  if (event.key !== FOCUS_PENDING_KEY) return;
+  pending = parsePendingEntries(event.newValue);
+  for (const listener of pendingListeners) listener();
+}
+
+function subscribePending(listener: Listener) {
+  if (pendingListeners.size === 0 && typeof window !== "undefined") window.addEventListener("storage", onPendingStorage);
+  pendingListeners.add(listener);
+  return () => {
+    pendingListeners.delete(listener);
+    if (pendingListeners.size === 0 && typeof window !== "undefined") window.removeEventListener("storage", onPendingStorage);
+  };
+}
+
+export const pendingStore = {
+  get: loadPending,
+  /** Adds entries not already queued (matched by opId). */
+  add(entries: readonly PendingFocusEntry[]) {
+    const known = new Set(loadPending().map((entry) => entry.opId));
+    const fresh = entries.filter((entry) => !known.has(entry.opId));
+    if (fresh.length) setPending([...loadPending(), ...fresh]);
+  },
+  /** Write confirmed (or discarded by the user): the entry leaves the queue. */
+  remove(opId: string) {
+    const next = loadPending().filter((entry) => entry.opId !== opId);
+    if (next.length !== loadPending().length) setPending(next);
+  },
+  markFailed(opId: string) {
+    if (!loadPending().some((entry) => entry.opId === opId)) return;
+    setPending(loadPending().map((entry) => (entry.opId === opId ? { ...entry, attempts: entry.attempts + 1 } : entry)));
+  },
+  /** Test seam: forget the cached queue so the next read comes from storage. */
+  reset() {
+    pendingLoaded = false;
+    pending = NO_PENDING;
+  },
+};
+
+/** Cycles waiting to be written (empty on the server and before hydration). */
+export function usePendingFocusEntries(): readonly PendingFocusEntry[] {
+  return useSyncExternalStore(subscribePending, loadPending, () => NO_PENDING);
+}
 
 export type FocusClock = () => number;
 const systemClock: FocusClock = () => Date.now();

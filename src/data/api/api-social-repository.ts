@@ -250,10 +250,8 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
     };
   }
 
-  /** BE-18: the scope's ledger currency (unset = Rial until the first record fixes it); only currencies with a known exact scale are shown. */
-  const ledgerToSocial = (code: string | null | undefined): SocialCurrency => {
-    return socialCurrencyOfCode(code) ?? "irr"; // display only (unset shows Rial); records never default, see api-social-ledger sendCurrency
-  };
+  /** BE-18: the scope's ledger currency; null = not chosen yet (shown as "Currency not chosen", never as Rial). Only currencies with a known exact scale are shown. */
+  const ledgerToSocial = (code: string | null | undefined): SocialCurrency | null => socialCurrencyOfCode(code);
   const summary = (g: ApiGroup, a: ApiAccess | null, active: number | null, pending: number): GroupSummary => ({
     id: g.id,
     name: g.name,

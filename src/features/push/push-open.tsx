@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { toast } from "@/components/ui/toast";
 import { useRepositories } from "@/data/provider";
+import { RepositoryError } from "@/data/repositories";
 import { taskDetailHref } from "@/features/personal/routes";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -41,9 +42,11 @@ export function PushOpen() {
         if (!notification.read) await notifications.setRead(notification, true).catch(() => undefined);
         router.replace(notification.taskId ? taskDetailHref(notification.taskId) : here);
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         router.replace(here);
-        toast({ tone: "neutral", title: t("gone") });
+        // Only a refusal meaning "missing / foreign" is "gone"; a 5xx or network failure is not.
+        const gone = error instanceof RepositoryError && (error.code === "not-found" || error.code === "forbidden");
+        toast({ tone: "neutral", title: t(gone ? "gone" : "failed") });
       });
   }, [id, params, pathname, router, notifications, t]);
 

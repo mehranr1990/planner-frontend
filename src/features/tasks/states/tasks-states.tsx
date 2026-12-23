@@ -84,14 +84,6 @@ export function TasksStateView({ kind, data, onAddFirst }: TasksStateViewProps) 
               {t("addFirst")}
             </Button>
           }
-          secondaryAction={
-            <Button size="sm" variant="secondary" disabled aria-describedby="tasks-import-soon">
-              {t("import")}
-              <span id="tasks-import-soon" className="text-xs text-fg-muted">
-                · {t("soon")}
-              </span>
-            </Button>
-          }
         />
       );
     case "no-match": {

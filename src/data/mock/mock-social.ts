@@ -2079,9 +2079,11 @@ export function createMockSocial(options: MockSocialOptions = {}): SocialReposit
         for (const scope of scopes) {
           if (!scopePeople(scope).includes(personId)) continue;
           const b = balanceFor(scope);
+          const cur = b.currency;
+          if (cur === null) continue;
           for (const t of b.transfers) {
-            if (t.fromId === personId && t.toId === ME) out.set(b.currency, (out.get(b.currency) ?? 0) + t.amount);
-            if (t.fromId === ME && t.toId === personId) out.set(b.currency, (out.get(b.currency) ?? 0) - t.amount);
+            if (t.fromId === personId && t.toId === ME) out.set(cur, (out.get(cur) ?? 0) + t.amount);
+            if (t.fromId === ME && t.toId === personId) out.set(cur, (out.get(cur) ?? 0) - t.amount);
           }
         }
         return [...out].filter(([, net]) => net !== 0).map(([currency, net]) => ({ currency, net }));

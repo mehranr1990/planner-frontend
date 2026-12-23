@@ -26,6 +26,7 @@ import { FocusParkPanel, FocusQuickNote } from "./focus-side-panels";
 import { focusStore, useFocusTimer, type FocusClock } from "./focus-store";
 import { FocusTimerCard } from "./focus-timer-card";
 import { useFocusFormat } from "./use-focus-format";
+import { FocusPendingBanner } from "./focus-pending-banner";
 import { useFocusSync } from "./use-focus-sync";
 import { FocusRecords } from "./focus-records";
 
@@ -109,6 +110,8 @@ export function FocusScreen({ clock = systemClock }: { clock?: FocusClock }) {
       <p aria-live="polite" role="status" className="sr-only">
         {announcement}
       </p>
+
+      <FocusPendingBanner />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/personal/my-day" className={cn(buttonVariants({ variant: "secondary" }), "bg-surface shadow-island")}>

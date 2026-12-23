@@ -46,6 +46,24 @@ describe("focus adapter", () => {
     expect(t.calls.length).toBe(0);
   });
 
+
+  it("sends the cycle's operation id as the Idempotency-Key and replays the identical request after an uncertain result", async () => {
+    let attempt = 0;
+    const api = fakeApi((call, parts) => {
+      if (parts[0] === "productivity") return json({ days: [{ localDate: DAY, entryCount: 3 }] });
+      attempt += 1;
+      if (attempt === 1) throw new TypeError("Failed to fetch"); // response lost: the write may have happened
+      return json({ id: "e1" }, 201);
+    });
+    const focus = createApiFocus(api.client);
+    const input = { count: 1, cycle: 2, spans: [{ endAt: END, ms: 25 * 60_000, opId: "op-123", timezone: "Asia/Tehran" }] };
+    await expect(focus.recordFocusSessions(DAY, input)).rejects.toMatchObject({ name: "ApiNetworkError" });
+    await focus.recordFocusSessions(DAY, input);
+    const posts = api.calls.filter((call) => call.method === "POST");
+    expect(posts.map((call) => call.key)).toEqual(["op-123", "op-123"]);
+    expect(posts[1].body).toEqual(posts[0].body);
+    expect(posts[0].body).toMatchObject({ timezone: "Asia/Tehran" });
+  });
   it("reports a rejected entry instead of counting it", async () => {
     const t = setup(true);
     await expect(t.focus.recordFocusSessions(DAY, { count: 1, cycle: 2, spans: [{ endAt: END, ms: 60_000 }] })).rejects.toMatchObject({ code: "invalid" });

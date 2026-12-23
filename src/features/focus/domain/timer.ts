@@ -141,6 +141,11 @@ function nextAfter(session: FocusSession): { phase: FocusPhase; cycle: number } 
   return null;
 }
 
+/** Operation identity of one finished cycle (its Idempotency-Key when written). */
+export function newOpId(): string {
+  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `op-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+
 /** Closes the current phase at `endedAt`; a focus phase counts as a finished cycle. */
 function closePhase(session: FocusSession, endedAt: number, run: boolean): FocusSession {
   let next = session;
@@ -149,7 +154,7 @@ function closePhase(session: FocusSession, endedAt: number, run: boolean): Focus
       ...session,
       completedCycles: session.completedCycles + 1,
       unrecorded: session.unrecorded + 1,
-      spans: [...(session.spans ?? []), { endAt: endedAt, ms: elapsedMs(session, endedAt) }],
+      spans: [...(session.spans ?? []), { endAt: endedAt, ms: elapsedMs(session, endedAt), opId: newOpId() }],
       focusedMs: session.focusedMs + elapsedMs(session, endedAt),
     };
   }

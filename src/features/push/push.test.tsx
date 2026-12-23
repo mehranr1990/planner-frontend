@@ -247,6 +247,17 @@ describe("push click · /personal?push=<id>", () => {
     expect(await screen.findByText("This notification is no longer available")).toBeInTheDocument();
   });
 
+  it("says so honestly when the read fails for a reason other than missing/foreign", async () => {
+    setMockPathname("/personal");
+    setMockSearch(`push=${ID}`);
+    const repositories = createMockRepositories();
+    vi.spyOn(repositories.notifications, "get").mockRejectedValue(new Error("HTTP 503"));
+    renderOpen(repositories);
+    await waitFor(() => expect(routerReplace).toHaveBeenCalledWith("/personal"));
+    expect(await screen.findByText("This notification could not be opened right now. Try again later.")).toBeInTheDocument();
+    expect(screen.queryByText("This notification is no longer available")).not.toBeInTheDocument();
+  });
+
   it("drops a malformed id without calling the API", async () => {
     setMockPathname("/personal");
     setMockSearch("push=..%2Fadmin&sheet=quick-add");

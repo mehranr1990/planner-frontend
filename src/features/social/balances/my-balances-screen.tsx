@@ -42,7 +42,8 @@ export function MyBalancesScreen() {
     if (former.data === undefined && !former.isError) return <>{header}<AccessLoading /></>;
     return <>{header}{former.isError || (former.data?.length ?? 0) > 0 ? <FormerLedgersCard /> : <EmptyState title={t("balances.empty")} />}</>;
   }
-  const totals = totalsByCurrency(rows.map((b) => ({ currency: b.currency, net: b.mine.net })));
+  // Ledgers without a chosen currency hold no money and never join a per-currency total.
+  const totals = totalsByCurrency(rows.flatMap((b) => (b.currency === null ? [] : [{ currency: b.currency, net: b.mine.net }])));
   const open = (b: (typeof rows)[number]) => b.transfers.filter((x) => x.fromId === "me" || x.toId === "me").length;
   const busiest = [...rows].filter((b) => !b.left).sort((a, b) => open(b) - open(a))[0] ?? rows[0]!;
   const waiting = settlements.data.filter((s) => s.awaitingMe);
@@ -61,7 +62,7 @@ export function MyBalancesScreen() {
                       <span className="flex min-w-0 flex-1 flex-col">
                         <bdi className="truncate text-sm font-bold text-fg">{b.name}</bdi>
                         <span className="text-xs text-fg-secondary">
-                          {[b.scope.kind === "activity" ? t("balances.independent") : null, b.left ? t("balances.left") : null, t(`currencyName.${b.currency}`), t("balances.rowLine", { counted: format.number(b.counted), pending: format.number(b.proposedCount + b.pendingEditCount) })].filter(Boolean).join(" · ")}
+                          {[b.scope.kind === "activity" ? t("balances.independent") : null, b.left ? t("balances.left") : null, format.name(b.currency), t("balances.rowLine", { counted: format.number(b.counted), pending: format.number(b.proposedCount + b.pendingEditCount) })].filter(Boolean).join(" · ")}
                         </span>
                       </span>
                       <span className="flex flex-col items-end">

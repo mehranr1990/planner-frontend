@@ -441,6 +441,7 @@
     }
   },
   "pushOpen": {
-    "gone": "This notification is no longer available"
+    "gone": "This notification is no longer available",
+    "failed": "This notification could not be opened right now. Try again later."
   }
 }

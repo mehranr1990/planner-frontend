@@ -209,6 +209,8 @@ describe("api-social modules — activities", () => {
     const a = await repo.activities.get("a1");
     expect(a).toMatchObject({ template: "trip", startDay: "2999-11-20", startTime: "09:00", place: "Dizin", goingCount: 2, waitlistCount: 1, myRsvp: "going", organisedByMe: true, pollId: "po1", hasOpenPoll: true, files: [] });
     expect(a.waitlist.map((w) => w.person.name)).toEqual(["Ana"]);
+    // No ledger currency on the server (unset): the unset marker is null, never Rial.
+    expect(a.currency).toBeNull();
     expect(a.checklist[0]).toMatchObject({ title: "Chains", assignee: { name: "Ana" } });
     expect(a.server).toMatchObject({ state: "planned", timezone: "Asia/Tehran", manage: true, myParticipantId: "p-me" });
   });
@@ -316,6 +318,8 @@ describe("api-social modules — stabilization SO-01 / SO-02 / SO-04", () => {
     expect(member.calls.some((c) => c.path === "/social-groups/g1/balances")).toBe(false);
     const admin = setup("ADMIN");
     expect(await admin.repo.balances.forScope({ kind: "group", id: "g1" })).toMatchObject({ everyone: [] });
+    // No rows and no readable ledger currency: the balance carries the unset marker, never Rial.
+    expect((await admin.repo.balances.forScope({ kind: "group", id: "g1" })).currency).toBeNull();
     expect(admin.calls.some((c) => c.path === "/social-groups/g1/balances/me")).toBe(false);
   });
 });

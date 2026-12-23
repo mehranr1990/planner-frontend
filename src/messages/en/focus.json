@@ -119,6 +119,19 @@
     "hm": "{h}h {m}m",
     "m": "{m}m"
   },
+  "pending": {
+    "title": "Focus time not saved yet",
+    "body": "{count, plural, one {1 finished focus session couldn’t be saved.} other {# finished focus sessions couldn’t be saved.}} It is kept on this device until it’s saved. Retry sends the same save request again.",
+    "retry": "Retry",
+    "retrying": "Retrying…",
+    "retryAlt": "Retry saving the focus time",
+    "discard": "Discard",
+    "discardTitle": "Discard unsaved focus time?",
+    "discardBody": "{count, plural, one {This focus session won’t be added to your time records.} other {These # focus sessions won’t be added to your time records.}} This can’t be undone.",
+    "discardConfirm": "Discard",
+    "toastTitle": "Couldn’t save your focus time",
+    "toastBody": "It’s kept on this device. Retry when you’re ready."
+  },
   "running": {
     "chip": "Back to focus · {status}",
     "running": "running · {time}",

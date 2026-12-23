@@ -105,7 +105,8 @@ export function SocialHomeScreen() {
   const next = planned.find((a) => a.myRsvp === "going");
   const within30 = planned.filter((a) => format.daysFromToday(a.startDay) <= 30);
   const comingUp = within30.filter((a) => a.id !== next?.id);
-  const totals = totalsByCurrency((balances.data ?? []).map((b) => ({ currency: b.currency, net: b.mine.net })));
+  // Ledgers without a chosen currency hold no money and never join a per-currency total.
+  const totals = totalsByCurrency((balances.data ?? []).flatMap((b) => (b.currency === null ? [] : [{ currency: b.currency, net: b.mine.net }])));
 
   return (
     <>

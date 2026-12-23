@@ -311,7 +311,7 @@ describe.skipIf(!live)("P07 Social finance live journey (SOC-2 / SOC-6)", () => 
         const total = 1001 + 10 + 20 + 1000 + 700;
         check(`${L}: approved total exact`, o.approvedTotal === total, `${o.approvedTotal} vs ${total}`);
         check(`${L}: paid minus share = net per member`, [o, p, c].every((b) => b.mine.paid - b.mine.share + b.mine.settled === b.mine.net));
-        check(`${L}: currency shown EUR-exact (scale 2, no float drift)`, o.currency === "eur", o.currency);
+        check(`${L}: currency shown EUR-exact (scale 2, no float drift)`, o.currency === "eur", String(o.currency));
         const sPart = await status(cl.part, "get", `${rawScope(S).replace(S.id, "{id}")}/balances`, { path: { id: S.id } });
         check(`${L}: part's raw GET of everyone's balances is refused`, sPart === 403 || sPart === 404, `HTTP ${sPart}`);
         const sMine = await status(cl.part, "get", `${rawScope(S).replace(S.id, "{id}")}/balances/me`, { path: { id: S.id } });

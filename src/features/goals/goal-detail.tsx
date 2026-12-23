@@ -125,6 +125,7 @@ export function GoalDetail({ goal, today, backHref }: { goal: Goal; today: strin
 
 function GoalHead({ goal, today }: { goal: Goal; today: string }) {
   const t = useTranslations("Goals.detail");
+  const tSheet = useTranslations("Goals.sheet");
   const format = useMyDayFormat();
   const setLifecycle = useSetGoalLifecycle();
   const delayed = isDelayed(goal, today);
@@ -136,11 +137,12 @@ function GoalHead({ goal, today }: { goal: Goal; today: string }) {
     setLifecycle.mutate(
       { id: goal.id, lifecycle: next },
       {
+        onError: () => toast({ tone: "danger", title: tSheet("failed") }),
         onSuccess: () =>
           toast({
             tone: "neutral",
             title: message,
-            action: { label: t("undo"), altText: t("undoAlt"), onClick: () => setLifecycle.mutate({ id: goal.id, lifecycle }) },
+            action: { label: t("undo"), altText: t("undoAlt"), onClick: () => setLifecycle.mutate({ id: goal.id, lifecycle }, { onError: () => toast({ tone: "danger", title: tSheet("failed") }) }) },
           }),
       },
     );

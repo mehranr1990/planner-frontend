@@ -85,7 +85,7 @@ export interface GroupSummary {
   description: string;
   /** null = not served by the API. */
   topic: GroupTopic | null;
-  /** One currency per group; null = not served (no shared expenses in the API yet). */
+  /** One currency per group; null = the ledger currency is not chosen yet (live unset ledger; never shown as Rial). */
   currency: SocialCurrency | null;
   memberCount: number | null;
   /** null = the API exposes no caller membership / role for a group. */
@@ -262,7 +262,8 @@ export interface ActivitySummary {
   /** Position on the waitlist (1-based), or null. */
   myWaitlist: number | null;
   status: "planned" | "cancelled";
-  currency: SocialCurrency;
+  /** The ledger currency; null = not chosen yet (live unset ledger). Never inferred as Rial. */
+  currency: SocialCurrency | null;
   isGuest: boolean;
   organisedByMe: boolean;
   hasOpenPoll: boolean;
@@ -423,7 +424,8 @@ export interface ScopeOption {
 export interface ScopeBalance {
   scope: ExpenseScope;
   name: string;
-  currency: SocialCurrency;
+  /** null = the ledger currency is not chosen yet (no money exists); shown as "Currency not chosen". */
+  currency: SocialCurrency | null;
   /** The viewer left this group: own balance stays visible until settled. */
   left: boolean;
   members: SocialPerson[];

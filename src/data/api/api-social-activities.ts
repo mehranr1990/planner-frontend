@@ -142,7 +142,7 @@ export function createActivityModules(ctx: SocialCtx, invitable: () => Promise<S
       myRsvp: me && me.state !== "INVITED" ? (RSVP_FROM[me.rsvp] ?? "pending") : "pending",
       myWaitlist,
       status: a.state === "CANCELED" ? "cancelled" : "planned",
-      currency: "irr", // the list row carries no ledger currency; the detail read sets the real one
+      currency: null, // the list row carries no ledger currency; the detail read sets the real one (never assumed Rial)
       isGuest: me?.guest ?? false,
       organisedByMe: me?.role === "ORGANIZER",
       hasOpenPoll: false,
@@ -154,7 +154,7 @@ export function createActivityModules(ctx: SocialCtx, invitable: () => Promise<S
   async function detail(id: string): Promise<ActivityDetail> {
     const a = await load(id);
     const [rows, list, pollRows] = await Promise.all([loadParticipants(id).catch(() => [] as ApiParticipant[]), loadItems(id), loadPolls(id).catch(() => [] as ApiPoll[])]);
-    const base = { ...(await summary(a)), currency: (socialCurrencyOfCode(a.ledgerCurrency) ?? "irr") as ActivitySummary["currency"] };
+    const base = { ...(await summary(a)), currency: socialCurrencyOfCode(a.ledgerCurrency) as ActivitySummary["currency"] }; // null = ledger not chosen yet (never Rial)
     const byParticipant = new Map(rows.map((p) => [p.id, p]));
     const personOf = (participantId: string | null) => {
       const p = participantId ? byParticipant.get(participantId) : undefined;

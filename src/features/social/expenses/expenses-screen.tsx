@@ -46,8 +46,7 @@ export function GroupExpensesScreen() {
   const [selected, setSelected] = useState("all");
   const t = useTranslations("Social.expenses");
   const options = scopes.data ?? [];
-  // No group currency served (live API: shared expenses are not in the contract).
-  if (group.currency === null) return <SocialUnsupported />;
+  // group.currency === null = the ledger currency is not chosen yet: the screen opens, the first record asks for it (never assumed Rial).
   const scope: ExpenseScope = selected === "all" ? { kind: "group", id: group.id } : { kind: "activity", id: selected };
   const scopeName = selected === "all" ? group.name : (options.find((o) => o.scope.id === selected)?.name ?? group.name);
   return (
@@ -109,7 +108,7 @@ function ExpensesView({
   routeScope: ExpenseScope;
   scope: ExpenseScope;
   scopeName: string;
-  currency: SocialCurrency;
+  currency: SocialCurrency | null;
   group: { id: string; name: string } | null;
   activityCrumb?: { id: string; title: string };
   guest?: boolean;
@@ -135,7 +134,7 @@ function ExpensesView({
       group={group}
       trail={trail}
       title={t("expenses.title")}
-      titleAddon={<span className="text-sm font-semibold text-fg-secondary">{ledgerUnset ? tLedger("notChosen") : t("expenses.currencyNote", { currency: t(`currencyName.${currency}`), kind: routeScope.kind })}</span>}
+      titleAddon={<span className="text-sm font-semibold text-fg-secondary">{ledgerUnset || currency === null ? tLedger("notChosen") : t("expenses.currencyNote", { currency: format.name(currency), kind: routeScope.kind })}</span>}
       actions={
         <>
           {switcher}
@@ -192,7 +191,7 @@ function ExpensesView({
   );
 }
 
-function ExpenseRow({ expense: e, href, currency }: { expense: SharedExpense; href: string; currency: SocialCurrency }) {
+function ExpenseRow({ expense: e, href, currency }: { expense: SharedExpense; href: string; currency: SocialCurrency | null }) {
   const t = useTranslations("Social");
   const format = useSocialFormat();
   const v = e.current;

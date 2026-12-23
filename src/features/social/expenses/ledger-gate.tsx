@@ -25,22 +25,26 @@ export interface LedgerGate {
   unset: boolean;
   /** Still reading the ledger (submit stays disabled: it is not yet known whether a choice is needed). */
   loading: boolean;
-  /** The currency amounts are typed and shown in: the fixed ledger's, or the current choice while unset. */
+  /** The currency amounts are typed and shown in: the fixed ledger's, or the current choice while unset (the choice starts at the Rial SUGGESTION). */
   currency: SocialCurrency;
+  /** The ledger's own fixed currency; null while it is unset or still unknown (then no unit is claimed as "the ledger's"). */
+  fixed: SocialCurrency | null;
   /** ISO code to send as `ledgerCurrency` (only while unset). */
   confirmedCode: string | undefined;
   chosen: string;
   setChosen: (code: string) => void;
 }
 
-export function useLedgerGate(scope: ExpenseScope, fixed: SocialCurrency, enabled = true): LedgerGate {
+export function useLedgerGate(scope: ExpenseScope, fixed: SocialCurrency | null, enabled = true): LedgerGate {
   const live = isLiveApi();
   const state = useLedgerCurrency(scope, enabled && live);
   const [chosen, setChosen] = useState<string>(DEFAULT_LEDGER_CURRENCY);
   const loading = enabled && live && state.isPending;
   const unset = enabled && live && state.data?.code === null;
-  const picked = socialCurrencyOfCode(chosen) ?? "irr";
-  return { unset, loading, currency: unset ? picked : fixed, confirmedCode: unset ? chosen : undefined, chosen, setChosen };
+  // The pre-selected Rial is a SUGGESTION for the picker only (the person still confirms it); it is never the ledger's currency.
+  const picked = socialCurrencyOfCode(chosen) ?? socialCurrencyOfCode(DEFAULT_LEDGER_CURRENCY)!;
+  const known = fixed ?? (unset ? null : state.data?.currency ?? null);
+  return { unset, loading, currency: unset ? picked : (known ?? picked), fixed: unset ? null : known, confirmedCode: unset ? chosen : undefined, chosen, setChosen };
 }
 
 /** Inline currency choice shown only while the ledger is unset. */

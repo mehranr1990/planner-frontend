@@ -112,7 +112,7 @@ function BalanceCard({ group }: { group: GroupDetail }) {
   const balance = useScopeBalance({ kind: "group", id: group.id });
   const b = balance.data;
   if (balance.isError) return <SocialUnsupported compact />;
-  if (!b || !group.currency) return <ProductCard className="min-h-40" aria-busy="true" />;
+  if (!b) return <ProductCard className="min-h-40" aria-busy="true" />;
   const net = b.mine.net;
   return (
     <ProductCard as="section" aria-labelledby="group-balance" className="flex flex-col gap-2">
@@ -121,7 +121,7 @@ function BalanceCard({ group }: { group: GroupDetail }) {
       </h2>
       <p className="flex flex-wrap items-baseline gap-x-3">
         <span className={cn("type-display tabular", net > 0 ? "text-success-text" : net < 0 ? "text-danger-text" : "text-fg")}>{format.signed(net, b.currency)}</span>
-        <span className="text-sm font-semibold text-fg-secondary">{net > 0 ? t("balance.owed") : net < 0 ? t("balance.owe") : t("balance.even")}</span>
+        <span className="text-sm font-semibold text-fg-secondary">{b.currency === null ? format.name(null) : net > 0 ? t("balance.owed") : net < 0 ? t("balance.owe") : t("balance.even")}</span>
       </p>
       <p className="text-xs text-fg-muted">
         {t("group.fromApproved", { approved: format.number(b.counted), proposed: format.number(b.proposedCount), edits: format.number(b.pendingEditCount) })}

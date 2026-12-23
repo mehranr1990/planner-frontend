@@ -110,8 +110,9 @@ export function createApiFocus(client: ApiClient): Pick<PlanRepository, "focusTo
         try {
           await mapErrors(() =>
             client.request("post", "/api/v1/time-entries", {
-              header: { "Idempotency-Key": newIdempotencyKey() },
-              body: { startAt: new Date(span.endAt - ms).toISOString(), endAt: new Date(span.endAt).toISOString(), timezone },
+              // The cycle's stable operation id: a retry after an uncertain result replays, never duplicates (Backend keeps keys 24 h).
+              header: { "Idempotency-Key": span.opId ?? newIdempotencyKey() },
+              body: { startAt: new Date(span.endAt - ms).toISOString(), endAt: new Date(span.endAt).toISOString(), timezone: span.timezone ?? timezone },
             }),
           );
         } catch (error) {

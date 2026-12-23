@@ -65,6 +65,15 @@ describe("SEC-1 group create", () => {
     expect(groupPost(u)).not.toHaveProperty("ledgerCurrency");
   });
 
+  it("an unset ledger maps to the unset marker (null), never Rial; a chosen one maps exactly", async () => {
+    const unset = await setup().repo.groups.access("g1");
+    expect(unset.kind === "member" && unset.group.currency).toBeNull();
+    const irr = await setup({ group: { ...group, ledgerCurrency: "IRR" } }).repo.groups.access("g1");
+    expect(irr.kind === "member" && irr.group.currency).toBe("irr");
+    const eur = await setup({ group: { ...group, ledgerCurrency: "EUR" } }).repo.groups.access("g1");
+    expect(eur.kind === "member" && eur.group.currency).toBe("eur");
+  });
+
   it("settings: patches the summary and ledger currency; reads ledgerCurrency / locked; keeps the 409 reason", async () => {
     const t = setup({ group: { ...group, ledgerCurrency: "IRR", ledgerLocked: false } });
     const open = await t.repo.groups.access("g1");

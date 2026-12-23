@@ -320,9 +320,6 @@ function TaskDetailContent({ task, variant, closeControl, onDismiss }: TaskDetai
               <DropdownMenuItem icon={Copy} onSelect={duplicate}>
                 {t("duplicate")}
               </DropdownMenuItem>
-              <DropdownMenuItem icon={Calendar} comingSoon>
-                {t("convertToEvent")}
-              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem icon={Trash2} tone="destructive" onSelect={() => setConfirmDelete(true)}>
                 {t("delete")}

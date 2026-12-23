@@ -32,7 +32,7 @@ import { draftToSpec, initialDraft, previewSplit, SplitEditor, type SplitDraft }
 
 export type ExpenseFormMode = { kind: "propose"; scope: ExpenseScope; activities: { id: string; title: string }[]; defaultActivityId: string | null } | { kind: "edit-approve" | "revise"; expense: SharedExpense };
 
-export function ExpenseForm({ mode, currency: ledgerCurrency, onDone }: { mode: ExpenseFormMode; currency: SocialCurrency; onDone: (id?: string) => void }) {
+export function ExpenseForm({ mode, currency: ledgerCurrency, onDone }: { mode: ExpenseFormMode; currency: SocialCurrency | null; onDone: (id?: string) => void }) {
   const t = useTranslations("Social.propose");
   const tCommon = useTranslations("Social.common");
   const tLedger = useTranslations("SocialFinanceFlow.ledger");
@@ -103,7 +103,7 @@ export function ExpenseForm({ mode, currency: ledgerCurrency, onDone }: { mode: 
       </Field>
       <div className="grid grid-cols-2 gap-x-3 gap-y-4">
         <Field invalid={touched && !validAmount}>
-          <FieldLabel>{t("amount", { unit: format.unit(currency) })}</FieldLabel>
+          <FieldLabel>{t("amount", { unit: format.unit(gate.unset ? currency : gate.fixed) })}</FieldLabel>
           <Input dir="ltr" inputMode="decimal" className="tabular" value={amountText} onChange={(event) => setAmountText(event.target.value)} />
           {touched && !validAmount ? <FieldError>{t("amountInvalid")}</FieldError> : null}
         </Field>
@@ -119,9 +119,9 @@ export function ExpenseForm({ mode, currency: ledgerCurrency, onDone }: { mode: 
         </Field>
       </div>
       <LedgerChoiceField gate={gate} onChange={() => setDraft(null)} />
-      {gate.unset ? null : (
+      {gate.unset || gate.fixed === null ? null : (
         <p className="text-xs text-fg-secondary">
-          {tLedger("fixed", { currency: format.unit(currency) })} · {tLedger("hint")}
+          {tLedger("fixed", { currency: format.unit(gate.fixed) })} · {tLedger("hint")}
         </p>
       )}
       <div className="grid grid-cols-2 gap-x-3 gap-y-4">

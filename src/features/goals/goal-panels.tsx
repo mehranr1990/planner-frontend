@@ -496,6 +496,7 @@ export function LinkedPanel({ goal, today }: { goal: Goal; today: string }) {
 
 export function NotesPanel({ goal }: { goal: Goal }) {
   const t = useTranslations("Goals.notes");
+  const tSheet = useTranslations("Goals.sheet");
   const update = useUpdateGoal();
   const [text, setText] = useState(goal.notes ?? "");
   const dirty = text.trim() !== (goal.notes ?? "");
@@ -504,7 +505,10 @@ export function NotesPanel({ goal }: { goal: Goal }) {
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
-        update.mutate({ id: goal.id, patch: { notes: text } }, { onSuccess: () => toast({ tone: "success", title: t("saved") }) });
+        update.mutate(
+          { id: goal.id, patch: { notes: text } },
+          { onSuccess: () => toast({ tone: "success", title: t("saved") }), onError: () => toast({ tone: "danger", title: tSheet("failed") }) },
+        );
       }}
     >
       <Textarea aria-label={t("label")} placeholder={t("placeholder")} value={text} dir="auto" rows={5} onChange={(event) => setText(event.target.value)} />

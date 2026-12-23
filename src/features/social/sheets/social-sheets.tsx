@@ -421,8 +421,10 @@ function ProposeExpense({ scopeParam, activityParam, onDone }: { scopeParam: str
   const activity = useActivity(scope?.kind === "activity" ? scope.id : undefined);
   const groupActivities = useActivities("all", scope?.kind === "group" ? scope.id : undefined);
   if (!scope) return null;
+  // null currency = a loaded ledger without a chosen currency: the form opens and asks for it (the group/activity must be loaded first).
+  const loaded = scope.kind === "group" ? group.data?.kind === "member" : !!activity.data;
+  if (!loaded) return null;
   const currency = scope.kind === "group" ? (group.data?.kind === "member" ? group.data.group.currency : null) : (activity.data?.currency ?? null);
-  if (!currency) return null;
   const activities = scope.kind === "group" ? (groupActivities.data ?? []).filter((a) => a.group?.id === scope.id).map((a) => ({ id: a.id, title: a.title })) : [];
   return <ExpenseForm mode={{ kind: "propose", scope, activities, defaultActivityId: activityParam }} currency={currency} onDone={onDone} />;
 }

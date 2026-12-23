@@ -360,7 +360,7 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
       }
     const currencies = new Set(rows.map((r) => r.currency));
     if (currencies.size > 1) fail("this ledger holds several currencies; the balance screen shows one currency per scope");
-    const currency = rows[0] ? currencyFromApi(rows[0].currency) : (await ledgerOf(scope).catch(() => null)) ?? LEDGER_CURRENCY; // display only; never sent
+    const currency = rows[0] ? currencyFromApi(rows[0].currency) : await ledgerOf(scope).catch(() => null); // null = ledger not chosen yet: shown as "Currency not chosen", never as Rial; never sent
     for (const r of rows) people.learn(r.userId, r.displayName);
     const toBalance = (r: ApiBalanceRow) => {
       const paid = minorFromApi(r.paidMinor);

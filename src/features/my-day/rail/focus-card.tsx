@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useFocusToday } from "@/data/queries";
 import { SignatureCard, SignatureCardAction, SignatureCardHeader } from "@/design-system/surfaces/signature-card";
 import { FocusRunDot, useFocusRunning } from "@/features/focus/focus-running";
+import { FocusPendingBanner } from "@/features/focus/focus-pending-banner";
 import { useFocusSession } from "@/features/focus/focus-store";
 import { useFocusSync } from "@/features/focus/use-focus-sync";
 import { usePlannerSettings } from "@/features/planner-settings/use-planner-settings";
@@ -89,6 +90,7 @@ export function FocusCard({ className }: { className?: string }) {
             : t("plan", counts)}
         </p>
       )}
+      <FocusPendingBanner className="mt-2" />
     </SignatureCard>
   );
 }

@@ -193,6 +193,10 @@ export interface FocusSummary {
 export interface FocusSpan {
   endAt: number;
   ms: number;
+  /** Stable operation id minted when the cycle finished; sent as the Idempotency-Key so a retry never duplicates the entry. */
+  opId?: string;
+  /** Planner zone captured with the cycle, so a retry sends the identical body (a replay with another body is a 409). */
+  timezone?: string;
 }
 
 export type InboxSource = "quick-add" | "voice" | "share" | "note" | "brain-dump";

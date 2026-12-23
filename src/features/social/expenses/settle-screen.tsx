@@ -47,7 +47,6 @@ import { useLedgerErrorText } from "./use-ledger-error";
 
 export function GroupSettleScreen() {
   const group = useSocialGroup();
-  if (group.currency === null) return <SocialUnsupported />;
   return <SettleView scope={{ kind: "group", id: group.id }} currency={group.currency} group={group} />;
 }
 
@@ -60,7 +59,7 @@ export function ActivitySettleScreen() {
   return <SettleView scope={{ kind: "activity", id: a.id }} currency={a.currency} group={a.group && !a.isGuest ? a.group : null} activityCrumb={{ id: a.id, title: a.title }} />;
 }
 
-function SettleView({ scope, group, activityCrumb }: { scope: ExpenseScope; currency: SocialCurrency; group: { id: string; name: string } | null; activityCrumb?: { id: string; title: string } }) {
+function SettleView({ scope, group, activityCrumb }: { scope: ExpenseScope; currency: SocialCurrency | null; group: { id: string; name: string } | null; activityCrumb?: { id: string; title: string } }) {
   const t = useTranslations("Social");
   const format = useSocialFormat();
   const balance = useScopeBalance(scope);
@@ -225,9 +224,9 @@ function RecordCard({ scope, balance: b, prefill }: { scope: ExpenseScope; balan
           </Field>
         </div>
         <LedgerChoiceField gate={gate} />
-        {gate.unset ? null : <p className="text-xs text-fg-secondary">{tLedger("fixed", { currency: format.unit(currency) })}</p>}
+        {gate.unset || gate.fixed === null ? null : <p className="text-xs text-fg-secondary">{tLedger("fixed", { currency: format.unit(gate.fixed) })}</p>}
         <Field invalid={touched && !amountOk}>
-          <FieldLabel>{t("settle.amount", { unit: format.unit(currency) })}</FieldLabel>
+          <FieldLabel>{t("settle.amount", { unit: format.unit(gate.unset ? currency : gate.fixed) })}</FieldLabel>
           <Input dir="ltr" inputMode="decimal" className="tabular" value={amountText} onChange={(event) => setAmountText(event.target.value)} />
           {touched && !amountOk ? <FieldError>{t("settle.amountInvalid")}</FieldError> : null}
         </Field>

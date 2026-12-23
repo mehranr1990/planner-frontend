@@ -1,5 +1,6 @@
 {
   "currency": {
+    "notChosen": "Currency not chosen",
     "toman": "T",
     "try": "TL",
     "eur": "€",
