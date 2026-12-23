@@ -16,6 +16,8 @@ import { Select, SelectItem } from "@/components/ui/select";
 import type { MsgPerson, SearchFilters, SearchHit } from "@/data/messaging-domain";
 import { useConversations, useMessageSearch } from "@/data/messaging-queries";
 import { plainText } from "@/data/mock/mock-messaging";
+import { useSh2Available } from "@/data/shared/sh2-queries";
+import { SearchWorkflow } from "../shared/sh2/search-workflow";
 import { useMsgFormat } from "../format";
 import { channelsHref, messagesHref } from "../paths";
 import { ConversationTitle, SourceChip } from "../visuals";
@@ -67,7 +69,12 @@ function useSearchHistory(): string[] {
   );
 }
 
+/** Live API: the paged, filterable SH-2 workflow; Mock Mode keeps the local search below. */
 export function SearchScreen() {
+  return useSh2Available() ? <SearchWorkflow /> : <LocalSearchScreen />;
+}
+
+function LocalSearchScreen() {
   const t = useTranslations("Msg.search");
   const params = useSearchParams();
   const [draft, setDraft] = useState("");

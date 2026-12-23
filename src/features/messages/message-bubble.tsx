@@ -10,6 +10,7 @@ import {
   FileText,
   Flag,
   Forward,
+  History,
   MessageSquareText,
   MoreHorizontal,
   Pause,
@@ -38,9 +39,12 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useLongPress } from "@/components/ui/use-long-press";
 import type { Attachment, Message } from "@/data/messaging-domain";
 import { cn } from "@/lib/cn";
+import { useSh2Available } from "@/data/shared/sh2-queries";
+import { EditHistoryDialog } from "./shared/sh2/edit-history-dialog";
 import { useMsgFormat } from "./format";
 import { RichText } from "./rich-text";
 import { PersonAvatar } from "./visuals";
+import { ReceiptDetails } from "./shared/sh3/receipt-details";
 
 /*
  * One message (MS-02 / MS-04): bubble (mine = source colour, end side, so
@@ -84,9 +88,13 @@ export interface MessageBubbleProps {
 export function MessageBubble({ message: m, showAuthor, meId, canPost, actions, threadHref, highlighted, collapseBlocked, pending }: MessageBubbleProps) {
   const t = useTranslations("Msg.bubble");
   const tA = useTranslations("Msg.actions");
+  const tHistory = useTranslations("SharedSh2.history");
   const f = useMsgFormat();
   const [menuOpen, setMenuOpen] = useState(false);
   const [revealed, setRevealed] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  // SH-2: the server lists edit history to the author only, for messages it still shows.
+  const historyOffered = useSh2Available() && m.mine && m.state === "visible" && !m.forwarded && !pending;
   const longPress = useLongPress(() => setMenuOpen(true));
   const rowRef = useRef<HTMLDivElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
@@ -189,6 +197,8 @@ export function MessageBubble({ message: m, showAuthor, meId, canPost, actions, 
             <span dir="ltr">{f.time(m.createdAt)}</span>
             {m.editedAt ? <span>{t("edited")}</span> : null}
             {pending ? <PendingMark pending={pending} /> : m.receipt ? <Receipt receipt={m.receipt} /> : null}
+            {/* SH-3: receipt details (counts as the server reports them; live adapter only). */}
+            {m.mine && !pending && m.state === "visible" ? <ReceiptDetails conversationId={m.conversationId} messageId={m.id} /> : null}
           </span>
         </div>
         {m.reactions.length ? (
@@ -266,7 +276,12 @@ export function MessageBubble({ message: m, showAuthor, meId, canPost, actions, 
                 <Icon icon={MoreHorizontal} size={16} />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align={m.mine ? "end" : "start"} onCloseAutoFocus={(e) => (e.preventDefault(), rowRef.current?.focus())}>
+            <DropdownMenuContent align={m.mine ? "end" : "start"} onCloseAutoFocus={(e) => {
+                e.preventDefault();
+                // Edit / reply / thread have just moved focus into the composer: do not pull it back to the row.
+                const active = document.activeElement;
+                if (!(active instanceof HTMLElement && (active.isContentEditable || active.matches("input, textarea, select")))) rowRef.current?.focus();
+              }}>
               {canPost ? (
                 <DropdownMenuItem icon={Reply} onSelect={() => actions.onReply(m)}>
                   {tA("reply")}
@@ -283,6 +298,11 @@ export function MessageBubble({ message: m, showAuthor, meId, canPost, actions, 
               {m.can.editHoursLeft !== null ? (
                 <DropdownMenuItem icon={Pencil} hint={tA("hoursLeft", { count: m.can.editHoursLeft })} onSelect={() => actions.onEdit(m)}>
                   {tA("edit")}
+                </DropdownMenuItem>
+              ) : null}
+              {historyOffered ? (
+                <DropdownMenuItem icon={History} onSelect={() => setHistoryOpen(true)}>
+                  {tHistory("action")}
                 </DropdownMenuItem>
               ) : null}
               {m.can.pin ? (
@@ -313,6 +333,7 @@ export function MessageBubble({ message: m, showAuthor, meId, canPost, actions, 
           </DropdownMenu>
         </div>
       ) : null}
+      {historyOpen ? <EditHistoryDialog conversationId={m.conversationId} messageId={m.id} media={m.attachments.length > 0} onClose={() => setHistoryOpen(false)} /> : null}
     </div>
   );
 }

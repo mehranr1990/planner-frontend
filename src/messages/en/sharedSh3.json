@@ -1,0 +1,103 @@
+{
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "forbidden": "You aren’t allowed to do that.",
+    "notFound": "It’s no longer available.",
+    "conflict": "It changed in the meantime. The latest state is shown; try again.",
+    "rateLimited": "Too many requests. Try again in a minute.",
+    "pushUnavailable": "Push alerts are switched off on this server, so they can’t be turned on.",
+    "contactUnavailable": "Read receipts can’t be shared here because you and this person are not connected.",
+    "notEnabled": "Not enabled yet — the operator hasn’t switched this on for this server.",
+    "retry": "Try again",
+    "loading": "Loading…"
+  },
+  "members": {
+    "makeAdmin": "Make admin",
+    "removeAdmin": "Remove admin",
+    "makeAdminAria": "Make {name} an admin",
+    "removeAdminAria": "Remove {name} as admin",
+    "changed": "{name} is now {role}.",
+    "roleAdmin": "admin",
+    "roleMember": "member",
+    "unavailable": "Roles can’t be changed right now."
+  },
+  "receipts": {
+    "label": "Share read receipts in this conversation",
+    "description": "Your choice for this conversation. When it is off you see no counts for your own messages and nobody sees yours. Counts only include people who also share.",
+    "saved": "Receipt setting saved.",
+    "loadError": "The receipt setting could not be loaded.",
+    "detailOpen": "Receipt details",
+    "detailTitle": "Receipt details",
+    "detailDescription": "Counts as the server reports them for this message. Only you, as the sender, can see them.",
+    "sharingOff": "You aren’t sharing read receipts in this conversation, so no counts are shown. Turn sharing on to see how many people received and read your messages.",
+    "turnOn": "Share read receipts",
+    "delivered": "Delivered to {count, plural, one {# person} other {# people}}",
+    "read": "Read by {count, plural, one {# person} other {# people}}",
+    "note": "Only people who also share read receipts are counted. Nobody is named.",
+    "noCounts": "The server returned no counts for this message.",
+    "forbidden": "Only the sender can see receipt details of a message.",
+    "close": "Close"
+  },
+  "notify": {
+    "title": "Notifications in this conversation",
+    "mode": "Notify me about",
+    "modes": {
+      "all": "All messages",
+      "mentions": "Mentions only",
+      "muted": "Nothing (muted)"
+    },
+    "modeHint": "Applies to alerts for you in this conversation. Unread badges keep counting.",
+    "quiet": "Quiet hours",
+    "quietHint": "Within this window alerts from this conversation are held back.",
+    "quietFrom": "From",
+    "quietTo": "To",
+    "quietInvalid": "Choose two different times.",
+    "mentionQuiet": "Mentions also stay quiet during quiet hours",
+    "save": "Save notification settings",
+    "saved": "Notification settings saved.",
+    "dirty": "Unsaved changes",
+    "loadError": "Notification settings could not be loaded.",
+    "pushOn": "Push alerts for messages are on for your account.",
+    "pushOffAvailable": "Push alerts for messages are off for your account. You can turn them on in message settings.",
+    "pushUnavailable": "Push alerts are switched off on this server. Alerts for this conversation appear in the app only.",
+    "pushLink": "Message settings"
+  },
+  "global": {
+    "title": "Message notification settings",
+    "intro": "These settings come from the server for your account. The mode and quiet hours are set per conversation, in each conversation’s info.",
+    "push": "Push alerts for messages",
+    "pushDescription": "Your consent to receive messaging alerts as browser push.",
+    "stateOn": "Your choice: on",
+    "stateOff": "Your choice: off",
+    "serverUnavailable": "Push is switched off on this server. No push alert is sent, whatever the setting says, and it can’t be turned on.",
+    "serverAvailable": "Push is available on this server.",
+    "browserPush": "Browser push for your whole account: {state}",
+    "stateEnabledShort": "on",
+    "stateDisabledShort": "off",
+    "saved": "Saved. The server now has push alerts for messages {state}.",
+    "loadError": "Message notification settings could not be loaded."
+  },
+  "deliveries": {
+    "toggle": "Delivery details",
+    "toggleAria": "Delivery details of this notice",
+    "title": "Delivery records",
+    "intro": "Exactly what the server recorded for this notice.",
+    "empty": "The server has no delivery records for this notice. Nothing is implied about whether it was delivered.",
+    "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+    "notBefore": "Scheduled {time}",
+    "code": "Code: {code}",
+    "error": "Delivery records could not be loaded.",
+    "forbidden": "Delivery records are only available for your own notices.",
+    "states": {
+      "PENDING": "Pending",
+      "PROCESSING": "Processing",
+      "NETWORK": "Network issue, will retry",
+      "RETRY": "Waiting to retry",
+      "DELIVERED": "Delivered",
+      "CANCELED": "Canceled",
+      "EXPIRED": "Expired",
+      "FAILED": "Failed",
+      "AMBIGUOUS": "Unknown result"
+    }
+  }
+}

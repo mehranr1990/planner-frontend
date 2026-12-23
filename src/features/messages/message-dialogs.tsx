@@ -24,10 +24,12 @@ export function errorText(t: (key: string) => string, error: unknown): string {
   if (isSharedNotEnabled(error)) return t("errors.notEnabled");
   if (error instanceof MessagingError) {
     if (error.code === "window-expired") return t("errors.window");
+    if (error.code === "policy" && error.message === "attachment-blocked") return t("errors.attachmentBlocked");
     if (error.code === "policy") return t("errors.policy");
     if (error.code === "removed") return t("errors.removed");
     if (error.code === "blocked") return t("errors.blocked");
     if (error.code === "too-large" || error.code === "too-long") return t("errors.tooLarge");
+    if (error.code === "invalid" && /not accepted/.test(error.message)) return t("errors.unsupportedType");
     if (error.code === "unavailable") return error.message === "rate-limited" ? t("errors.rateLimited") : t("errors.notAvailable");
     if (error.code === "invalid" && error.message === "reason-required") return t("errors.reasonRequired");
     if (error.code === "invalid" && error.message === "one-reviewer") return t("errors.oneReviewer");

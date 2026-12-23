@@ -13,6 +13,7 @@ import type { ConversationDetail, Message } from "@/data/messaging-domain";
 import { useMessagingAvailable, useMessagingRepository } from "@/data/messaging-provider";
 import { useConversation, useMessagePage, useMessagingMutation, usePinnedMessages } from "@/data/messaging-queries";
 import { plainText } from "@/data/mock/mock-messaging";
+import { useConversationFeed } from "@/data/shared/sh1-queries";
 import { cn } from "@/lib/cn";
 import { Composer } from "./composer";
 import { useMsgFormat } from "./format";
@@ -108,6 +109,8 @@ function ConversationBody({ conversation: c, hrefs, highlightId, reconnecting }:
   const router = useRouter();
   const meId = useMessagingRepository().me.id;
   const page = useMessagePage(c.id);
+  // P08 SH-1: optimized polling + recovery of the open conversation (live API only; stops when access ends).
+  useConversationFeed(c.id, Boolean(page.data));
   const pinned = usePinnedMessages(c.id, c.pinnedCount > 0);
   const outbox = useOutbox(c.id);
   const sender = useSendMessage();

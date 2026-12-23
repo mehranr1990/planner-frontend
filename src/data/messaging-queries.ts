@@ -17,7 +17,7 @@ import { afterHydration } from "./queries";
 export const messagingKeys = { all: ["messaging"] as const };
 
 /** `fresh`: re-read on every mount (server capability hints that change with membership). */
-function useRead<T>(key: readonly unknown[], fn: (repo: MessagingRepository) => Promise<T>, enabled = true, fresh = false, explicitRetry = false) {
+export function useMessagingRead<T>(key: readonly unknown[], fn: (repo: MessagingRepository) => Promise<T>, enabled = true, fresh = false, explicitRetry = false) {
   const repo = useMessagingRepository();
   const available = useMessagingAvailable();
   const hydrated = useIsClient();
@@ -45,13 +45,13 @@ export function useMessagingEvents() {
   }, [repo, client, available]);
 }
 
-export const useConversations = (tab: ConversationTab, archived = false) => useRead(["list", tab, archived], (r) => r.conversations.list(tab, { archived }));
-export const useConversation = (id: string | undefined) => useRead(["conversation", id], (r) => r.conversations.get(id!), id !== undefined);
-export const useParticipants = (id: string, enabled = true) => useRead(["participants", id], (r) => r.conversations.participants(id), enabled);
-export const useUnreadConversations = () => useRead(["unread"], (r) => r.conversations.unreadCount());
+export const useConversations = (tab: ConversationTab, archived = false) => useMessagingRead(["list", tab, archived], (r) => r.conversations.list(tab, { archived }));
+export const useConversation = (id: string | undefined) => useMessagingRead(["conversation", id], (r) => r.conversations.get(id!), id !== undefined);
+export const useParticipants = (id: string, enabled = true) => useMessagingRead(["participants", id], (r) => r.conversations.participants(id), enabled);
+export const useUnreadConversations = () => useMessagingRead(["unread"], (r) => r.conversations.unreadCount());
 export const useWorkspaceMentions = (workspaceId: string | undefined) =>
-  useRead(["mentions", workspaceId], (r) => r.conversations.workspaceMentions(workspaceId!), workspaceId !== undefined);
-export const useConversationInvitations = () => useRead(["conversation-invitations"], (r) => r.conversations.invitations(), true, true);
+  useMessagingRead(["mentions", workspaceId], (r) => r.conversations.workspaceMentions(workspaceId!), workspaceId !== undefined);
+export const useConversationInvitations = () => useMessagingRead(["conversation-invitations"], (r) => r.conversations.invitations(), true, true);
 /** Bell: messaging notices + announcement reminders (polled like the personal badge; no stream exists). */
 export function useMessagingNotices() {
   const repo = useMessagingRepository();
@@ -70,37 +70,37 @@ export function useMessagingNotices() {
     hydrated,
   );
 }
-export const useMessagePage =(id: string | undefined, enabled = true) => useRead(["page", id], (r) => r.messages.page(id!), id !== undefined && enabled);
+export const useMessagePage =(id: string | undefined, enabled = true) => useMessagingRead(["page", id], (r) => r.messages.page(id!), id !== undefined && enabled);
 export const useThread = (cid: string, parentId: string | undefined) =>
-  useRead(["thread", cid, parentId], (r) => r.messages.thread(cid, parentId!), parentId !== undefined);
-export const usePinnedMessages = (id: string, enabled = true) => useRead(["pinned", id], (r) => r.messages.pinned(id), enabled);
-export const useConversationReports = (id: string, enabled = true) => useRead(["reports", id], (r) => r.conversations.reports(id), enabled, true, true);
-export const useConversationMedia = (id: string, enabled = true) => useRead(["media", id], (r) => r.messages.media(id), enabled);
+  useMessagingRead(["thread", cid, parentId], (r) => r.messages.thread(cid, parentId!), parentId !== undefined);
+export const usePinnedMessages = (id: string, enabled = true) => useMessagingRead(["pinned", id], (r) => r.messages.pinned(id), enabled);
+export const useConversationReports = (id: string, enabled = true) => useMessagingRead(["reports", id], (r) => r.conversations.reports(id), enabled, true, true);
+export const useConversationMedia = (id: string, enabled = true) => useMessagingRead(["media", id], (r) => r.messages.media(id), enabled);
 export const useForwardTargets = (messageId: string | undefined) =>
-  useRead(["forward", messageId], (r) => r.messages.forwardTargets(messageId!), messageId !== undefined);
+  useMessagingRead(["forward", messageId], (r) => r.messages.forwardTargets(messageId!), messageId !== undefined);
 export const useMessageSearch = (query: string, filters: SearchFilters) =>
-  useRead(["search", query, filters], (r) => r.messages.search(query, filters), Boolean(query.trim() || filters.from || filters.has || filters.in));
-export const useLookup = (query: string) => useRead(["lookup", query], (r) => r.conversations.lookup(query), query.trim().length > 0);
-export const useChannels = (workspaceId: string | undefined) => useRead(["channels", workspaceId], (r) => r.channels.list(workspaceId!), workspaceId !== undefined);
+  useMessagingRead(["search", query, filters], (r) => r.messages.search(query, filters), Boolean(query.trim() || filters.from || filters.has || filters.in));
+export const useLookup = (query: string) => useMessagingRead(["lookup", query], (r) => r.conversations.lookup(query), query.trim().length > 0);
+export const useChannels = (workspaceId: string | undefined) => useMessagingRead(["channels", workspaceId], (r) => r.channels.list(workspaceId!), workspaceId !== undefined);
 export const useChannelWorkspace = (workspaceId: string | undefined) =>
-  useRead(["channel-ws", workspaceId], (r) => r.channels.workspace(workspaceId!), workspaceId !== undefined);
+  useMessagingRead(["channel-ws", workspaceId], (r) => r.channels.workspace(workspaceId!), workspaceId !== undefined);
 // An "unavailable" answer is final (live API: no global settings), so it is not retried before the reduced screen shows.
-export const useMessagingSettings = () => useRead(["settings"], (r) => r.settings.get(), true, false, true);
-export const useBlockedPeople = () => useRead(["blocked"], (r) => r.settings.blocked());
-export const useMeetings = (tab: MeetingTab) => useRead(["meetings", tab], (r) => r.meetings.list(tab));
-export const useMeetingInvitations = (enabled = true) => useRead(["meeting-invitations"], (r) => r.meetings.invitations(), enabled);
-export const useMeeting = (id: string | undefined) => useRead(["meeting", id], (r) => r.meetings.get(id!), id !== undefined);
+export const useMessagingSettings = () => useMessagingRead(["settings"], (r) => r.settings.get(), true, false, true);
+export const useBlockedPeople = () => useMessagingRead(["blocked"], (r) => r.settings.blocked());
+export const useMeetings = (tab: MeetingTab) => useMessagingRead(["meetings", tab], (r) => r.meetings.list(tab));
+export const useMeetingInvitations = (enabled = true) => useMessagingRead(["meeting-invitations"], (r) => r.meetings.invitations(), enabled);
+export const useMeeting = (id: string | undefined) => useMessagingRead(["meeting", id], (r) => r.meetings.get(id!), id !== undefined);
 export const useMeetingsForCalendar = (source: MsgSource | undefined, from: string, to: string) =>
-  useRead(["meetings-cal", source?.kind, source?.workspaceId, from, to], (r) => r.meetings.forCalendar(source!, from, to), source !== undefined);
+  useMessagingRead(["meetings-cal", source?.kind, source?.workspaceId, from, to], (r) => r.meetings.forCalendar(source!, from, to), source !== undefined);
 // SH-C1: a failed source list is retried only by the user (each attempt reads every workspace's access/me).
-export const useMeetingSources = (enabled = true) => useRead(["meeting-sources"], (r) => r.meetings.sources(), enabled, true, true);
+export const useMeetingSources = (enabled = true) => useMessagingRead(["meeting-sources"], (r) => r.meetings.sources(), enabled, true, true);
 export const useInvitable = (source: MsgSource | undefined) =>
-  useRead(["invitable", source?.kind, source?.workspaceId], (r) => r.meetings.invitable(source!), source !== undefined, true);
-export const useMinutes = (meetingId: string | undefined) => useRead(["minutes", meetingId], (r) => r.minutes.get(meetingId!), meetingId !== undefined);
+  useMessagingRead(["invitable", source?.kind, source?.workspaceId], (r) => r.meetings.invitable(source!), source !== undefined, true);
+export const useMinutes = (meetingId: string | undefined) => useMessagingRead(["minutes", meetingId], (r) => r.minutes.get(meetingId!), meetingId !== undefined);
 export const useAnnouncements = (workspaceId: string | undefined, kind?: MsgSourceKind) =>
-  useRead(["announcements", workspaceId, kind], (r) => r.announcements.list(workspaceId!, kind), workspaceId !== undefined);
+  useMessagingRead(["announcements", workspaceId, kind], (r) => r.announcements.list(workspaceId!, kind), workspaceId !== undefined);
 export const useAnnouncementAccess = (workspaceId: string | undefined, kind?: MsgSourceKind) =>
-  useRead(["announcement-access", workspaceId, kind], (r) => r.announcements.access(workspaceId!, kind), workspaceId !== undefined);
+  useMessagingRead(["announcement-access", workspaceId, kind], (r) => r.announcements.access(workspaceId!, kind), workspaceId !== undefined);
 
 /** Idempotent client op id for one command (retries reuse it). */
 export function newClientOpId(): string {

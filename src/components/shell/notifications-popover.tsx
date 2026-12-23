@@ -33,6 +33,7 @@ import { cn } from "@/lib/cn";
 import { InvitationsNoticeSection, useHasUnreadInvitations } from "./invitations-notice-section";
 import { useRouteScopedOpen, useShellScope } from "./use-shell-ui";
 import { CommunicationsPanel } from "@/features/personal-services/communications-panel";
+import { NoticeDeliveries } from "@/features/messages/shared/sh3/notice-deliveries";
 
 /*
  * Bell + notifications popover (Shell board): the one notification inbox.
@@ -258,6 +259,7 @@ function MessagingSection({ query, unreadOnly, onNavigate }: { query: ReturnType
       read: notice.read,
       at: notice.at,
       label: t(notice.kind),
+      noticeId: notice.id as string | undefined,
       href: notice.kind === "invitation" ? messagesHref.root : messagesHref.conversation(notice.conversationId),
       markRead: () => readNotice.mutate(notice, { onError: failed }),
     })),
@@ -266,6 +268,7 @@ function MessagingSection({ query, unreadOnly, onNavigate }: { query: ReturnType
       read: reminder.read,
       at: reminder.at,
       label: reminder.title ? t("announcement", { title: reminder.title }) : t("announcementGeneric"),
+      noticeId: undefined as string | undefined,
       href: reminder.source ? announcementsHref(reminder.source) : null,
       markRead: () => readReminder.mutate(reminder.id, { onError: failed }),
     })),
@@ -306,6 +309,8 @@ function MessagingSection({ query, unreadOnly, onNavigate }: { query: ReturnType
                   {format.instant(row.at)}
                   {row.read ? null : <span className="sr-only"> · {ts("unreadState")}</span>}
                 </span>
+                {/* SH-3: what the server recorded for this notice's delivery (live adapter only). */}
+                {row.noticeId ? <NoticeDeliveries noticeId={row.noticeId} /> : null}
               </div>
               {row.read ? null : <IconButton size="sm" variant="ghost" icon={Check} label={t("markRead")} disabled={busy} onClick={row.markRead} />}
             </li>

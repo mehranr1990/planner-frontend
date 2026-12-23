@@ -24,6 +24,7 @@ import { errorText } from "../message-dialogs";
 import { messagesHref, sourceScope } from "../paths";
 import { useMsgFormat } from "../format";
 import { MeetingSourceChip, MinutesChip } from "./meeting-parts";
+import { ActionConversionPanel, convertsHere } from "../shared/sh4b/action-conversion";
 
 /*
  * MT-03 · Minutes: Draft (minute taker, explicit Save — OD-18) → In review (one reviewer — OD-17) →
@@ -177,7 +178,7 @@ function MinutesBody({ meeting: m, minutes: min }: { meeting: MeetingDetail; min
                 {a.due ? <span className="text-xs text-fg-secondary">{t("due", { date: f.date(`${a.due}T12:00:00+03:30`) })}</span> : null}
                 {a.task ? (
                   <Link href={a.task.href} className="rounded-pill bg-surface px-3 py-1 text-xs font-bold text-scope-deep hover:underline">
-                    {t("openTask")}
+                    {t("openPersonalTask")}
                   </Link>
                 ) : min.can.makeTask && m.source.kind !== "company" ? (
                   <Button size="sm" variant="secondary" onClick={() => setMaking(a)}>
@@ -200,6 +201,7 @@ function MinutesBody({ meeting: m, minutes: min }: { meeting: MeetingDetail; min
             </form>
           ) : null}
         </section>
+        {min.status === "final" && convertsHere(m) ? <ActionConversionPanel meeting={m} items={min.actionItems} /> : null}
         {min.can.write ? (
           <div className="flex flex-wrap items-center justify-end gap-3">
             {dirty ? (
@@ -360,6 +362,9 @@ function ReviewPanel({ meeting: m, minutes: min, unsaved }: { meeting: MeetingDe
   );
 }
 
+/** Tasks created by "Make task" whose link to the action item has not been stored yet (meeting:item → task): a retry re-links, it never creates a second task. */
+const unlinkedTasks = new Map<string, { id: string; href: string }>();
+
 /** Explicit "Make task": the source workspace's own task engine creates it (normal assignment); minutes only link it. */
 function useMakeTask(m: MeetingDetail) {
   const repos = useRepositories();
@@ -369,7 +374,10 @@ function useMakeTask(m: MeetingDetail) {
     const source = m.source;
     const id = source.workspaceId;
     let task: { id: string; href: string };
-    if (source.kind === "personal") {
+    const pending = unlinkedTasks.get(`${m.id}:${item.id}`);
+    if (pending) {
+      task = pending;
+    } else if (source.kind === "personal") {
       const created = await repos.tasks.create({ title: item.text, deadline: item.due });
       task = { id: created.id, href: `/personal/tasks/${encodeURIComponent(created.id)}` };
     } else if (source.kind === "project" && id) {
@@ -384,7 +392,9 @@ function useMakeTask(m: MeetingDetail) {
     } else {
       throw new Error("unsupported");
     }
+    unlinkedTasks.set(`${m.id}:${item.id}`, task);
     await messaging.minutes.linkTask(m.id, item.id, { ...task, workspace: source });
+    unlinkedTasks.delete(`${m.id}:${item.id}`);
     await client.invalidateQueries();
   };
 }

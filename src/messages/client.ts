@@ -78,6 +78,13 @@ import enTeamFeedback from "./en/teamFeedback.json";
 import enRecognition from "./en/recognition.json";
 import enCheckins from "./en/checkins.json";
 import enMessaging from "./en/messaging.json";
+import enSharedSh1 from "./en/sharedSh1.json";
+import enSharedSh2 from "./en/sharedSh2.json";
+import enSharedSh3 from "./en/sharedSh3.json";
+import enSharedSh4a from "./en/sharedSh4a.json";
+import enSharedSh4b from "./en/sharedSh4b.json";
+import enSharedSh5 from "./en/sharedSh5.json";
+import enSharedSh6 from "./en/sharedSh6.json";
 import enSocial from "./en/social.json";
 import enSocialCreateFlow from "./en/socialCreateFlow.json";
 import enSocialLendingFlow from "./en/socialLendingFlow.json";
@@ -162,6 +169,13 @@ import faTeamFeedback from "./fa/teamFeedback.json";
 import faRecognition from "./fa/recognition.json";
 import faCheckins from "./fa/checkins.json";
 import faMessaging from "./fa/messaging.json";
+import faSharedSh1 from "./fa/sharedSh1.json";
+import faSharedSh2 from "./fa/sharedSh2.json";
+import faSharedSh3 from "./fa/sharedSh3.json";
+import faSharedSh4a from "./fa/sharedSh4a.json";
+import faSharedSh4b from "./fa/sharedSh4b.json";
+import faSharedSh5 from "./fa/sharedSh5.json";
+import faSharedSh6 from "./fa/sharedSh6.json";
 import faSocial from "./fa/social.json";
 import faSocialCreateFlow from "./fa/socialCreateFlow.json";
 import faSocialLendingFlow from "./fa/socialLendingFlow.json";
@@ -257,6 +271,13 @@ const en = {
   Recognition: enRecognition,
   Checkins: enCheckins,
   Msg: enMessaging,
+  SharedSh1: enSharedSh1,
+  SharedSh2: enSharedSh2,
+  SharedSh3: enSharedSh3,
+  SharedSh4a: enSharedSh4a,
+  SharedSh4b: enSharedSh4b,
+  SharedSh5: enSharedSh5,
+  SharedSh6: enSharedSh6,
   Social: enSocial,
   SocialCreateFlow: enSocialCreateFlow,
   SocialLendingFlow: enSocialLendingFlow,
@@ -346,6 +367,13 @@ const fa: ClientMessages = {
   Recognition: faRecognition,
   Checkins: faCheckins,
   Msg: faMessaging,
+  SharedSh1: faSharedSh1,
+  SharedSh2: faSharedSh2,
+  SharedSh3: faSharedSh3,
+  SharedSh4a: faSharedSh4a,
+  SharedSh4b: faSharedSh4b,
+  SharedSh5: faSharedSh5,
+  SharedSh6: faSharedSh6,
   Social: faSocial,
   SocialCreateFlow: faSocialCreateFlow,
   SocialLendingFlow: faSocialLendingFlow,

@@ -9,6 +9,7 @@ import { useMessagingAvailable } from "@/data/messaging-provider";
 import { consumeOpenedSheet, SHEET_PARAM } from "@/features/sheets/sheet-params";
 import { MeetingNewSheet } from "../meetings/meeting-new-sheet";
 import { sourceScope } from "../paths";
+import { Sh6ChannelNew } from "../shared/sh6/sh6-mounts";
 import { isMessagingSheetId, messagingSheetHref, type MessagingSheetId } from "./messaging-sheet-params";
 import { ChannelNewSheet, ConversationNewSheet } from "./messaging-sheets";
 
@@ -61,7 +62,7 @@ function MessagingSheet({ id, ws, source, day }: { id: MessagingSheetId; ws: Msg
     <Sheet defaultOpen onOpenChange={(open) => !open && close()}>
       <SheetContent side="end" size="drawer" title={title} data-scope={scope} data-messaging-sheet={id} onCloseAutoFocus={onCloseAutoFocus}>
         {id === "conversation-new" ? <ConversationNewSheet onDone={close} /> : null}
-        {id === "channel-new" && ws ? <ChannelNewSheet source={ws} onDone={close} /> : null}
+        {id === "channel-new" && ws ? <Sh6ChannelNew source={ws} onDone={close} fallback={<ChannelNewSheet source={ws} onDone={close} />} /> : null}
         {id === "meeting-new" ? <MeetingNewSheet initialSource={source} day={day} onDone={close} /> : null}
       </SheetContent>
     </Sheet>

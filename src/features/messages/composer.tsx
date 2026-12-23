@@ -12,6 +12,7 @@ import { toast } from "@/components/ui/toast";
 import type { Attachment, ConversationDetail, Message } from "@/data/messaging-domain";
 import { useMessagingRepository } from "@/data/messaging-provider";
 import { newClientOpId, useMessagingMutation, useParticipants } from "@/data/messaging-queries";
+import { MESSAGE_ATTACHMENT_MAX_COUNT } from "@/data/file-limits";
 import { VOICE_MAX_BYTES, VOICE_MAX_SECONDS } from "@/data/mock/mock-messaging";
 import { cn } from "@/lib/cn";
 import { useMsgFormat } from "./format";
@@ -88,12 +89,20 @@ export function Composer({ conversation: c, meId, parentId, replyTo, onCancelRep
   const edit = useMessagingMutation((r, vars: { id: string; body: string }) => r.messages.edit(vars.id, vars.body));
 
   // The parent remounts the composer per edited message (key), so the draft starts from it.
+  // The message menu is modal: while it closes it holds focus (then restores it to the row), so a second, delayed focus
+  // is what actually lands the caret in the composer after "Edit" / "Reply" (keyboard and pointer alike).
   useEffect(() => {
-    if (editing) area.current?.focus();
+    if (!editing) return;
+    area.current?.focus();
+    const id = window.setTimeout(() => area.current?.focus(), 150);
+    return () => window.clearTimeout(id);
   }, [editing]);
 
   useEffect(() => {
-    if (replyTo) area.current?.focus();
+    if (!replyTo) return;
+    area.current?.focus();
+    const id = window.setTimeout(() => area.current?.focus(), 150);
+    return () => window.clearTimeout(id);
   }, [replyTo]);
 
   if (!c.canPost) {
@@ -136,7 +145,13 @@ export function Composer({ conversation: c, meId, parentId, replyTo, onCancelRep
   };
 
   const addFiles = (files: FileList | File[]) => {
+    // The server takes at most MESSAGE_ATTACHMENT_MAX_COUNT attachments per message: extra picks are listed as refused, never dropped silently.
+    let room = MESSAGE_ATTACHMENT_MAX_COUNT - uploads.filter((u) => !u.error).length;
     for (const file of Array.from(files)) {
+      if (room-- <= 0) {
+        setUploads((list) => [...list, { key: newClientOpId(), name: file.name, bytes: file.size, kind: "file", progress: 0, error: t("tooManyAttachments", { count: f.number(MESSAGE_ATTACHMENT_MAX_COUNT) }) }]);
+        continue;
+      }
       const image = file.type.startsWith("image/");
       void startUpload({ name: file.name, bytes: file.size, mime: file.type || "application/octet-stream", kind: image ? "image" : "file", url: URL.createObjectURL(file) });
     }

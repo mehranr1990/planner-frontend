@@ -1,4 +1,5 @@
 import { toEmailOffer } from "./api-email-offers";
+import { IMAGE_MIME_TYPES, UPLOAD_MIME_TYPES, VOICE_MIME_TYPE, checkUpload, checkVoiceUpload } from "../file-limits";
 import { newIdempotencyKey, typedAs, type ApiClient, type ApiClientFor, type RequestBodyIn, type ResponseDataIn } from "@/api/client";
 import { ApiHttpError, apiReasonCodes, SHARED_NOT_ENABLED_CODES } from "@/api/errors";
 import type { paths as CompanyPaths } from "@/api/generated/openapi-p6-companies";
@@ -31,6 +32,8 @@ import {
 import { createWorkSources } from "./api-meeting-sources";
 import { createApiAnnouncements } from "./api-announcements-repository";
 import { createApiMeetings } from "./api-meetings-repository";
+import { createApiShared } from "../shared/shared-repository";
+import { pageFeedCursors } from "../shared/sh1";
 import { retryOnConflict, revisionTag } from "./api-shared";
 import { catalogVersion } from "./api-retention";
 import { initialsOf } from "./api-project-shared";
@@ -54,7 +57,7 @@ import { initialsOf } from "./api-project-shared";
  * `API_COVERAGE_MATRIX.md` → "Messages & Meetings".
  */
 
-type MsgClient = ApiClientFor<paths>;
+export type MsgClient = ApiClientFor<paths>;
 type Data<P extends keyof paths, M extends "get" | "post" | "patch" | "put" | "delete"> = ResponseDataIn<paths, P, M>;
 type ApiConversation = Data<"/api/v1/conversations", "get">["items"][number];
 type ApiMember = Data<"/api/v1/conversations/{id}/members", "get">["items"][number];
@@ -84,9 +87,9 @@ const fromMedia = (item: ApiMediaItem): Item => ({ ...item });
 
 /** Accepted upload types per kind (contract enums); anything else is refused before upload. */
 const ACCEPTED: Record<Attachment["kind"], readonly string[]> = {
-  image: ["image/png", "image/jpeg"],
-  voice: ["audio/wav"],
-  file: ["text/plain", "application/pdf", "image/png", "image/jpeg"],
+  image: IMAGE_MIME_TYPES,
+  voice: [VOICE_MIME_TYPE],
+  file: UPLOAD_MIME_TYPES,
 };
 const API_KIND = { image: "IMAGE", voice: "VOICE", file: "FILE" } as const;
 const SEAM_KIND = { IMAGE: "image", VOICE: "voice", FILE: "file" } as const;
@@ -113,7 +116,7 @@ function refused<T extends object>(requirement: string, supported: Partial<T> = 
 }
 
 /** HTTP statuses → the messaging seam's codes. */
-async function mapped<T>(call: () => Promise<T>): Promise<T> {
+export async function mapped<T>(call: () => Promise<T>): Promise<T> {
   try {
     return await call();
   } catch (error) {
@@ -139,7 +142,7 @@ const TAB: Record<ConversationTab, (kind: ConversationKind) => boolean> = {
 };
 
 /** Cursor pages ({items, nextCursor, hasMore?}) until the end. */
-async function allPages<T>(fetchPage: (cursor: string | undefined) => Promise<{ items: T[]; nextCursor?: string | null; hasMore?: boolean }>): Promise<T[]> {
+export async function allPages<T>(fetchPage: (cursor: string | undefined) => Promise<{ items: T[]; nextCursor?: string | null; hasMore?: boolean }>): Promise<T[]> {
   const items: T[] = [];
   let cursor: string | undefined;
   for (;;) {
@@ -156,10 +159,19 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
   const api: MsgClient = typedAs<paths>(client);
   /** messageId → conversationId, filled by every read. */
   const where = new Map<string, { conversationId: string; media: boolean }>();
+  /** messageId → server sequence (SH-1 orders polled updates by it). */
+  const sequences = new Map<string, string>();
   /** Attachment id → object URL of its downloaded bytes. */
   const urls = new Map<string, string>();
   /** Uploads staged by `upload` until `send` posts them into a conversation. */
-  const staged = new Map<string, { blob: Blob; sha256: string; kind: Attachment["kind"]; name: string; mime: string }>();
+  /**
+   * `opId` is the server attachment id AND the Idempotency-Key seed of its create (one per attempt, rotated only after the row was
+   * cancelled), `row` the server row once created and `readyId` set once it is READY: a retry of a failed send reuses them.
+   */
+  type StagedUpload = { blob: Blob; sha256: string; kind: Attachment["kind"]; name: string; mime: string; opId: string; row?: { id: string; revision: number }; readyId?: string };
+  const staged = new Map<string, StagedUpload>();
+  /** clientOpId → the message the server already accepted (a retry after a failed read-back never posts again). */
+  const sentMessages = new Map<string, string>();
   const workspaceNames = new Map<string, Promise<string>>();
   /** clientOpId → the resource id and key of one conversation create (replayed on retry). */
   const creating = new Map<string, { id: string; key: string }>();
@@ -275,6 +287,7 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
   const messageOf = (item: Item, members: readonly ApiMember[], me: ApiMe, context: { authorDelete: boolean; kind: ConversationKind; manage: boolean; byId: ReadonlyMap<string, Item> }): Message | null => {
     if (item.state === "HIDDEN") return null;
     where.set(item.id, { conversationId: item.conversationId, media: item.kind === "MEDIA" });
+    sequences.set(item.id, item.sequence);
     const mine = item.memberId === me.accessId;
     const visible = item.state === "VISIBLE";
     const left = Date.parse(item.createdAt) + AUTHOR_WINDOW_MS - Date.now();
@@ -441,10 +454,23 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
     if (!message) throw new MessagingError("not-found");
     return message;
   };
-  const mediaTimeline = (conversationId: string) =>
-    allPages<ApiMediaItem>(
-      async (cursor) => (await api.request("get", "/api/v1/conversations/{id}/media-timeline", { path: { id: conversationId }, query: { cursor, limit: PAGE } })).data,
-    ).then((items) => items.map(fromMedia));
+  /**
+   * The media timeline (GET /media-timeline): every page, plus the change cursor of the FIRST page. Changes made while the
+   * later pages are read replay from that cursor (idempotent), so nothing falls between the history read and polling.
+   */
+  const mediaTimelineFeed = async (conversationId: string) => {
+    const items: ApiMediaItem[] = [];
+    let changeCursor: string | undefined;
+    let cursor: string | undefined;
+    for (;;) {
+      const { data } = await api.request("get", "/api/v1/conversations/{id}/media-timeline", { path: { id: conversationId }, query: { cursor, limit: PAGE } });
+      changeCursor ??= data.changeCursor;
+      items.push(...data.items);
+      if (!data.nextCursor || data.hasMore === false) return { items: items.map(fromMedia), changeCursor };
+      cursor = data.nextCursor;
+    }
+  };
+  const mediaTimeline = (conversationId: string) => mediaTimelineFeed(conversationId).then((feed) => feed.items);
   /** The other participant's member row in a direct conversation. */
   const otherOf = async (conversationId: string) => {
     const [members, me] = await Promise.all([roster(conversationId), accessMe(conversationId)]);
@@ -796,28 +822,92 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
       ),
     ];
 
-  /** Posts each staged upload into the conversation: create → bytes (complete) → READY attachment ids. */
+  /**
+   * Posts each staged upload into the conversation: create (INITIATED) → bytes (complete) → READY attachment ids.
+   * Nothing is ever shown as sent unless the server says READY. If completion is refused (the scanner / file
+   * policy answers 403, or the file is REJECTED), the half-made upload and any earlier ones of this send are
+   * cancelled (best effort) and the send fails with a policy error that the composer shows.
+   */
+  const cancelRow = (conversationId: string, upload: StagedUpload) => {
+    const row = upload.row;
+    // The row is gone (or going): the next attempt is a NEW operation with a new id and key.
+    upload.row = undefined;
+    upload.readyId = undefined;
+    upload.opId = crypto.randomUUID();
+    if (!row) return Promise.resolve();
+    return api
+      .request("post", "/api/v1/conversations/{id}/attachments/{attachmentId}/cancel", {
+        path: { id: conversationId, attachmentId: row.id },
+        header: { "If-Match": revisionTag(row.revision) },
+        body: {},
+      })
+      .then(() => undefined, () => undefined);
+  };
+
+  /**
+   * Posts each staged upload into the conversation: create (INITIATED) → bytes (complete) → READY attachment ids.
+   * Nothing is ever shown as sent unless the server says READY. The staged upload is KEPT (with its server row and READY id)
+   * until the message itself is accepted, so a retry of the same send (same clientOpId) reuses what already exists: the
+   * create replays by its stable id/key, a READY attachment is not uploaded again. If completion is refused (the scanner /
+   * file policy answers 403, or the file is REJECTED), the half-made upload and the earlier ones of this send are cancelled
+   * (best effort), the next attempt starts them afresh, and the send fails with a policy error that the composer shows.
+   */
   const postAttachments = async (conversationId: string, attachments: readonly Attachment[]) => {
     const ids: string[] = [];
-    for (const attachment of attachments) {
+    const uploads = attachments.map((attachment) => {
       const upload = staged.get(attachment.id);
       if (!upload) throw new MessagingError("invalid", "Messaging API: attachment was not staged by upload");
-      const { data: created } = await api.request("post", "/api/v1/conversations/{id}/attachments", {
-        path: { id: conversationId },
-        header: { "Idempotency-Key": newIdempotencyKey() },
-        body: { id: crypto.randomUUID(), filename: upload.name, expectedSize: upload.blob.size, sha256: upload.sha256, kind: API_KIND[upload.kind], mimeType: upload.mime } as RequestBodyIn<
-          paths,
-          "/api/v1/conversations/{id}/attachments",
-          "post"
-        >,
-      });
-      const { data: done } = await api.request("post", "/api/v1/conversations/{id}/attachments/{attachmentId}/complete", {
-        path: { id: conversationId, attachmentId: created.id },
-        body: upload.blob,
-      });
-      if (done.status !== "READY") throw new MessagingError("invalid", "Messaging API: the attachment was rejected");
+      return upload;
+    });
+    const cleanUp = () => Promise.all(uploads.map((upload) => cancelRow(conversationId, upload)));
+    for (const upload of uploads) {
+      if (upload.readyId) {
+        ids.push(upload.readyId);
+        continue;
+      }
+      // With no malware scanner the server refuses the create itself (403, ADR 0068): nothing was made, say so.
+      const { data: created } = await api
+        .request("post", "/api/v1/conversations/{id}/attachments", {
+          path: { id: conversationId },
+          header: { "Idempotency-Key": `attachment:${upload.opId}` },
+          body: { id: upload.opId, filename: upload.name, expectedSize: upload.blob.size, sha256: upload.sha256, kind: API_KIND[upload.kind], mimeType: upload.mime } as RequestBodyIn<
+            paths,
+            "/api/v1/conversations/{id}/attachments",
+            "post"
+          >,
+        })
+        .catch(async (error: unknown) => {
+          if (error instanceof ApiHttpError && error.status === 403) {
+            await cleanUp();
+            throw new MessagingError("policy", "attachment-blocked");
+          }
+          throw error;
+        });
+      upload.row = { id: created.id, revision: created.revision };
+      let done: Data<"/api/v1/conversations/{id}/attachments/{attachmentId}/complete", "post">;
+      try {
+        // A replayed create of an attachment that already became READY (the earlier complete answer was lost): nothing to upload.
+        done = created.status === "READY" ? created : (
+          await api.request("post", "/api/v1/conversations/{id}/attachments/{attachmentId}/complete", {
+            path: { id: conversationId, attachmentId: created.id },
+            body: upload.blob,
+          })
+        ).data;
+      } catch (error) {
+        // A policy refusal is final for this attempt; a transient failure keeps the row so the retry reuses it.
+        if (error instanceof ApiHttpError && error.status === 403) {
+          await cleanUp();
+          throw new MessagingError("policy", "attachment-blocked");
+        }
+        throw error;
+      }
+      if (done.status !== "READY") {
+        await cleanUp();
+        throw new MessagingError("policy", "attachment-blocked");
+      }
+      upload.row = { id: done.id, revision: done.revision };
+      upload.readyId = done.id;
       urls.set(done.id, URL.createObjectURL(upload.blob));
-      staged.delete(attachment.id);
       ids.push(done.id);
     }
     return ids;
@@ -829,36 +919,51 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
   const messageRepo: MessageRepository = refused<MessageRepository>("not in the API", {
     page: (conversationId) =>
       mapped(async (): Promise<MessagePage> => {
-        const [items, context, progress] = await Promise.all([
-          mediaTimeline(conversationId),
+        const [feed, context, progress] = await Promise.all([
+          mediaTimelineFeed(conversationId),
           contextOf(conversationId),
           api.request("get", "/api/v1/conversations/{id}/progress", { path: { id: conversationId } }).then(({ data }) => data),
         ]);
+        const items = feed.items;
         const ordered = [...items].sort((a, b) => (BigInt(a.sequence) < BigInt(b.sequence) ? -1 : 1));
         const [mappedMessages, receipts] = await Promise.all([mapLoaded(ordered, context), receiptsOf(conversationId, ordered, context)]);
         const messages = mappedMessages.map((message) => (receipts.has(message.id) ? { ...message, receipt: receipts.get(message.id)! } : message));
         const readThrough = BigInt(progress.readThrough);
         const unread = ordered.filter((item) => item.state === "VISIBLE" && item.memberId !== context.me.accessId && BigInt(item.sequence) > readThrough);
         const mine = context.members.find((member) => member.id === context.me.accessId);
-        return {
+        const result: MessagePage = {
           items: messages,
           firstUnreadId: unread[0]?.id ?? null,
           unreadCount: unread.length,
           joinedLater: !!mine?.historyAfter,
           joinedAt: mine?.joinedAt ?? "",
         };
+        if (feed.changeCursor) pageFeedCursors.set(result, feed.changeCursor);
+        return result;
       }),
 
+    /*
+     * One thread is two server feeds: `threads` (text and forwards) and `media-threads` (every kind, with attachments).
+     * Both are read to the end (cursor paging), merged by id (the media feed's richer row wins) and ordered by sequence,
+     * so a media reply is never missing and nothing is cached across calls.
+     */
     thread: (conversationId, parentId) =>
       mapped(async () => {
-        const [replies, parent, context] = await Promise.all([
+        const [textItems, mediaItems, context] = await Promise.all([
           allPages<ApiItem>(
             async (cursor) => (await api.request("get", "/api/v1/conversations/{id}/threads/{messageId}", { path: { id: conversationId, messageId: parentId }, query: { cursor, limit: PAGE } })).data,
           ),
-          details(conversationId, parentId),
+          allPages<ApiMediaItem>(
+            async (cursor) => (await api.request("get", "/api/v1/conversations/{id}/media-threads/{messageId}", { path: { id: conversationId, messageId: parentId }, query: { cursor, limit: PAGE } })).data,
+          ),
           contextOf(conversationId),
         ]);
-        const [mappedParent, ...mappedReplies] = await mapLoaded([parent, ...replies.filter((item) => item.id !== parentId).map(fromTimeline)], context);
+        const merged = new Map<string, Item>();
+        for (const item of textItems) merged.set(item.id, fromTimeline(item));
+        for (const item of mediaItems) merged.set(item.id, fromMedia(item));
+        const parent = merged.get(parentId) ?? (await details(conversationId, parentId));
+        const replies = [...merged.values()].filter((item) => item.id !== parentId).sort((a, b) => (BigInt(a.sequence) < BigInt(b.sequence) ? -1 : 1));
+        const [mappedParent, ...mappedReplies] = await mapLoaded([parent, ...replies], context);
         if (!mappedParent) throw new MessagingError("not-found");
         return { parent: mappedParent, replies: mappedReplies };
       }),
@@ -873,6 +978,8 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
         const mentions = mentionIds(text, members);
         const replyToId = input.parentId ?? input.replyToId;
         if (attachments.length) {
+          const accepted = sentMessages.get(input.clientOpId);
+          if (accepted) return oneMessage(conversationId, accepted, true);
           const ids = await postAttachments(conversationId, attachments);
           const { data } = await api.request("post", "/api/v1/conversations/{id}/media-messages", {
             path: { id: conversationId },
@@ -883,6 +990,9 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
               "post"
             >,
           });
+          // The server has the message: the staged uploads are spent, and a retry of this send must not post again.
+          sentMessages.set(input.clientOpId, data.id);
+          for (const attachment of attachments) staged.delete(attachment.id);
           return oneMessage(conversationId, data.id, true);
         }
         const { data } = await api.request("post", "/api/v1/conversations/{id}/advanced-actions", {
@@ -993,7 +1103,7 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
                 query: {
                   q: query,
                   cursor,
-                  limit: PAGE,
+                  limit: 50,
                   ...(filters.in ? { conversationId: filters.in } : {}),
                   ...(fromMemberId ? { fromMemberId } : {}),
                   ...(filters.has ? { has: "link" as const } : {}),
@@ -1015,6 +1125,17 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
         return results;
       }),
 
+    /** A send was discarded (or its entry removed): cancel what the server already holds for its staged uploads, then forget them. */
+    releaseAttachments: (conversationId, attachments) =>
+      mapped(async () => {
+        for (const attachment of attachments) {
+          const upload = staged.get(attachment.id);
+          if (!upload) continue;
+          await cancelRow(conversationId, upload);
+          staged.delete(attachment.id);
+        }
+      }),
+
     /**
      * Stages a file or a voice clip (the seam has no conversation here): reads the
      * picked / recorded bytes from their object URL and checks them against the
@@ -1025,8 +1146,12 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
         if (!ACCEPTED[file.kind].includes(file.mime)) throw new MessagingError("invalid", `Messaging API: ${file.mime || "this type"} is not accepted for ${file.kind}`);
         if (!file.url) throw new MessagingError("invalid", "Messaging API: no file content");
         const blob = await (await fetch(file.url)).blob();
+        // Server file policy mirrored before anything is staged (shared limits: 10 MiB, 46 B..10 MiB for voice WAV).
+        const problem = file.kind === "voice" ? checkVoiceUpload({ type: file.mime, size: blob.size }) : (() => { const checked = checkUpload({ name: file.name, type: file.mime, size: blob.size }); return checked.ok ? null : checked.problem; })();
+        if (problem === "too-large") throw new MessagingError("too-large");
+        if (problem) throw new MessagingError("invalid", `Messaging API: ${problem === "empty" ? "the file is empty" : `${file.mime} is not accepted for ${file.kind}`}`);
         const id = crypto.randomUUID();
-        staged.set(id, { blob, sha256: await sha256(blob), kind: file.kind, name: file.name, mime: file.mime });
+        staged.set(id, { blob, sha256: await sha256(blob), kind: file.kind, name: file.name, mime: file.mime, opId: id });
         onProgress?.(1);
         return {
           id,
@@ -1110,6 +1235,24 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
     settings: settingsRepo,
     ...createApiMeetings(api, { me: ME, mapped, allPages, workspaceName, work, retention: () => catalogVersion(client, "MEETING") }),
     announcements: createApiAnnouncements(api, { mapped, allPages, workspaceName, work }),
+    // P08 shared completion (SH-1…SH-6): one adapter per workstream, composed here only.
+    shared: createApiShared({
+      client,
+      api,
+      me: ME,
+      mapped,
+      allPages,
+      workspaceName,
+      work,
+      // SH-1: polled / recovered messages go through the page read's own mapper (authors, rights, attachments, receipts).
+      mapFeedMessages: async (conversationId, items) => {
+        const context = await contextOf(conversationId);
+        const ordered = items.map(fromMedia).sort((a, b) => (BigInt(a.sequence) < BigInt(b.sequence) ? -1 : 1));
+        const [mappedMessages, receipts] = await Promise.all([mapLoaded(ordered, context), receiptsOf(conversationId, ordered, context)]);
+        return mappedMessages.map((message) => (receipts.has(message.id) ? { ...message, receipt: receipts.get(message.id)! } : message));
+      },
+      sequenceOf: (messageId) => sequences.get(messageId),
+    }),
     // No realtime transport in the contract: nothing is emitted (never simulated).
     subscribe: () => () => undefined,
   };

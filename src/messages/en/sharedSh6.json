@@ -1,0 +1,40 @@
+{
+  "create": {
+    "workspace": "Workspace",
+    "name": "Channel name",
+    "rosterLegend": "Invite people from {workspace}",
+    "rosterHint": "Chosen people receive an invitation and join the channel after they accept. You are added as the channel admin.",
+    "rosterEmpty": "Nobody else in this workspace can be invited yet.",
+    "rosterLoading": "Loading the workspace roster…",
+    "rosterFailed": "The workspace roster could not be loaded.",
+    "retry": "Try again",
+    "selected": "{count} selected",
+    "limit": "At most 49 people can be invited when a channel is created.",
+    "submit": "Create channel",
+    "notAllowed": "Only workspace owners and admins can create channels here.",
+    "created": "Channel created. {count} invitations sent.",
+    "unnamed": "Unnamed member"
+  },
+  "invite": {
+    "title": "Invite from workspace",
+    "hint": "People from the workspace roster receive an invitation and join after they accept.",
+    "none": "Everyone in the workspace roster is already in this channel.",
+    "pending": "{count} invitations are still waiting for an answer.",
+    "loading": "Loading the workspace roster…",
+    "failed": "The roster could not be loaded.",
+    "retry": "Try again",
+    "submit": "Send invitations",
+    "sent": "Invitation sent",
+    "partial": "{sent} invitations sent, {failed} not sent."
+  },
+  "errors": {
+    "forbidden": "You are not allowed to do this. You may no longer be an admin here, or the person cannot be invited.",
+    "notFound": "This workspace, channel or person is no longer available to you.",
+    "invalid": "The request was not accepted. Check the name and the people chosen.",
+    "conflict": "This changed elsewhere or the person was already invited. Reload and try again.",
+    "rateLimited": "Too many requests. Wait a moment and try again.",
+    "unavailable": "The service is not available right now. Try again shortly.",
+    "generic": "Something went wrong. Nothing was changed that you can rely on; try again.",
+    "alreadyPending": "This person already has a pending invitation to this channel. Wait for a reply or revoke it first."
+  }
+}

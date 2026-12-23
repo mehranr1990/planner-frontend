@@ -26,6 +26,10 @@ import { channelsHref, messagesHref, sourceScope } from "../paths";
 import { PersonAvatar } from "../visuals";
 import { EmailInviteForm } from "@/features/invitations/email-invite-form";
 import { MeetingSourceChip, MinutesChip, useMeetingTime } from "./meeting-parts";
+import { useShared } from "@/data/shared/use-shared";
+import { Sh4aFilesPanel } from "../shared/sh4a/meeting-files";
+import { Sh4aMeetingControls } from "../shared/sh4a/meeting-controls";
+import { AgendaEntryHistoryButton, AgendaSummaryLine } from "../shared/sh4b/agenda-history";
 
 /*
  * MT-02 · /messages/meetings/[id]: signature head (notch = Open meeting link;
@@ -143,7 +147,7 @@ function MeetingBody({ meeting: m }: { meeting: MeetingDetail }) {
             { value: "agenda", label: t("agenda"), count: m.agenda.length, content: <AgendaTab meeting={m} /> },
             // OD-16: live meetings have no shared notes (null) → no Notes tab.
             ...(m.notes !== null ? [{ value: "notes", label: t("notes"), content: <NotesTab meeting={m} /> }] : []),
-            { value: "files", label: t("files"), count: m.files.length, content: <FilesTab meeting={m} /> },
+            { value: "files", label: t("files"), count: m.files.length, content: <FilesSwitch meeting={m} /> },
           ]}
         />
         {m.myRole === "organizer" ? (
@@ -151,6 +155,7 @@ function MeetingBody({ meeting: m }: { meeting: MeetingDetail }) {
             <EmailInviteForm send={(email) => repo.meetings.inviteByEmail(m.id, email)} revoke={(offer) => repo.meetings.revokeEmailOffer(m.id, offer)} status={(offer) => repo.meetings.emailOfferStatus(m.id, offer)} />
           </section>
         ) : null}
+        <Sh4aMeetingControls meeting={m} />
       </div>
       <SourceConversation meeting={m} />
       {editing ? <EditMeetingDialog meeting={m} onClose={() => setEditing(false)} /> : null}
@@ -164,7 +169,15 @@ function AgendaTab({ meeting: m }: { meeting: MeetingDetail }) {
   const [title, setTitle] = useState("");
   const [minutes, setMinutes] = useState("10");
   const toggle = useMessagingMutation((repo, itemId: string) => repo.meetings.toggleAgenda(m.id, itemId));
-  const add = useMessagingMutation((repo, vars: { title: string; minutes: number }) => repo.meetings.addAgenda(m.id, vars.title, vars.minutes));
+  // One id per user operation: a retry of the SAME entry replays (same entry id and Idempotency-Keys); an edited entry is a new operation.
+  const operation = useRef<{ id: string; title: string; minutes: number } | null>(null);
+  const add = useMessagingMutation((repo, vars: { title: string; minutes: number }) => {
+    const current = operation.current && operation.current.title === vars.title && operation.current.minutes === vars.minutes ? operation.current : { id: crypto.randomUUID(), ...vars };
+    operation.current = current;
+    return repo.meetings.addAgenda(m.id, vars.title, vars.minutes, current.id);
+  });
+  // Planned minutes and completion are locked once the minutes are in review / approved / final (server: AGENDA_LOCKED).
+  const minutesLocked = m.minutesStatus === "in-review" || m.minutesStatus === "approved" || m.minutesStatus === "final";
   // OD-16 (live): text proposals, accepted or rejected by the organiser.
   const propose = useMessagingMutation((repo, text: string) => repo.meetings.proposeAgenda(m.id, text));
   const decide = useMessagingMutation((repo, vars: { itemId: string; accept: boolean }) => repo.meetings.decideAgenda(m.id, vars.itemId, vars.accept));
@@ -176,6 +189,7 @@ function AgendaTab({ meeting: m }: { meeting: MeetingDetail }) {
     <div className="flex flex-col gap-2">
       {m.agenda.length === 0 ? <p className="text-sm text-fg-secondary">{t("agendaEmpty")}</p> : null}
       {planned > 0 ? <p className="text-xs font-bold text-fg-secondary">{t("agendaTotal", { count: f.number(planned) })}</p> : null}
+      <AgendaSummaryLine meetingId={m.id} />
       <ul className="flex flex-col gap-2">
         {m.agenda.map((a) => (
           <li key={a.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-subtle p-3">
@@ -185,8 +199,8 @@ function AgendaTab({ meeting: m }: { meeting: MeetingDetail }) {
                 role="checkbox"
                 aria-checked={a.done}
                 aria-label={a.title}
-                disabled={!m.canEditAgenda}
-                onClick={() => toggle.mutate(a.id)}
+                disabled={!m.canEditAgenda || minutesLocked}
+                onClick={() => toggle.mutate(a.id, { onError: fail })}
                 className={cn("grid size-6 shrink-0 place-items-center rounded-pill border-[1.5px] border-outline", a.done && "border-scope-deep bg-scope-deep text-on-accent")}
               >
                 {a.done ? <Icon icon={Check} size={14} /> : null}
@@ -208,6 +222,7 @@ function AgendaTab({ meeting: m }: { meeting: MeetingDetail }) {
               </span>
             ) : null}
             {a.minutes !== null ? <span className="shrink-0 text-xs font-bold">{t("minutesShort", { count: f.number(a.minutes) })}</span> : null}
+            {!a.proposed ? <AgendaEntryHistoryButton meetingId={m.id} entryId={a.id} title={a.title} /> : null}
           </li>
         ))}
       </ul>
@@ -230,13 +245,24 @@ function AgendaTab({ meeting: m }: { meeting: MeetingDetail }) {
           </Button>
         </form>
       ) : null}
+      {m.canEditAgenda && minutesLocked ? <p className="text-xs text-fg-secondary">{t("agendaMinutesLockedHint")}</p> : null}
       {m.canEditAgenda ? (
         <form method="post"
           className="flex flex-wrap items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             if (!title.trim()) return;
-            add.mutate({ title, minutes: Number(minutes) || 5 }, { onSuccess: () => setTitle("") });
+            add.mutate(
+              { title: title.trim(), minutes: minutesLocked ? 0 : Number(minutes) || 5 },
+              {
+                onSuccess: (result) => {
+                  operation.current = null;
+                  setTitle("");
+                  if (result && result.minutes === "locked") toast({ title: t("agendaMinutesLocked"), tone: "warning" });
+                },
+                onError: fail,
+              },
+            );
           }}
         >
           <label className="flex min-w-48 flex-1 flex-col gap-1 text-xs font-semibold">
@@ -245,9 +271,9 @@ function AgendaTab({ meeting: m }: { meeting: MeetingDetail }) {
           </label>
           <label className="flex w-24 flex-col gap-1 text-xs font-semibold">
             {t("duration")}
-            <Input type="number" min={1} max={240} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+            <Input type="number" min={1} max={240} value={minutes} onChange={(e) => setMinutes(e.target.value)} disabled={minutesLocked} />
           </label>
-          <Button type="submit" size="sm" variant="secondary" disabled={!title.trim()}>
+          <Button type="submit" size="sm" variant="secondary" disabled={!title.trim()} loading={add.isPending}>
             <Icon icon={Plus} size={16} />
             {t("addAgenda")}
           </Button>
@@ -277,6 +303,12 @@ function NotesTab({ meeting: m }: { meeting: MeetingDetail }) {
       <p className="text-xs text-fg-secondary">{t("notesHint")}</p>
     </div>
   );
+}
+
+/** P08 SH-4a: live mode shows every status honestly (awaiting scan · ready · shared); Mock Mode keeps the original tab. */
+function FilesSwitch({ meeting: m }: { meeting: MeetingDetail }) {
+  const shared = useShared();
+  return shared ? <Sh4aFilesPanel meeting={m} /> : <FilesTab meeting={m} />;
 }
 
 function FilesTab({ meeting: m }: { meeting: MeetingDetail }) {

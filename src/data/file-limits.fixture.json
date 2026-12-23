@@ -1,0 +1,11 @@
+{
+  "_source": "Derived from Backend planner-backend-p08 (P08 correction 7). Update only together with the Backend.",
+  "fileMaxBytesDefault": { "value": 10485760, "from": "apps/api/src/bootstrap/environment.ts FILE_MAX_BYTES .default(10485760); files.service.ts initiate() refuses expectedSize > FILE_MAX_BYTES (413)" },
+  "contractMaxExpectedSize": { "value": 104857600, "from": "packages/api-contracts/src/files.ts FileUploadSchema.expectedSize.max (looser than the server config: the config wins)" },
+  "mimeTypes": { "value": ["text/plain", "application/pdf", "image/png", "image/jpeg"], "from": "files.ts FileMimeSchema" },
+  "voice": { "mime": "audio/wav", "minBytes": 46, "maxBytes": 10485760, "from": "voice-files.ts VoiceFileUploadSchema; wav-policy.ts validWav size 46..10485760" },
+  "fileNameMax": { "value": 180, "from": "files.ts FileNameSchema.max(180)" },
+  "messageAttachmentsMax": { "value": 5, "from": "messaging-media.ts MediaMessageCreateSchema.attachments.max(5)" },
+  "meetingVersionAttachmentsMax": { "value": 20, "from": "meetings.ts MeetingVersionInput attachments .max(20)" },
+  "announcementVersionAttachmentsMax": { "value": 20, "from": "packages/api-contracts/src/meetings.ts announcement version input attachments .max(20)" }
+}

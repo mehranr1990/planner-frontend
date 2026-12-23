@@ -368,3 +368,92 @@ describe("SEC-6 report review (ADR 0046)", () => {
     await expect(repo.conversations.resolveReport(CV, open!, "x")).rejects.toMatchObject({ code: "invalid", message: "Changed elsewhere" });
   });
 });
+
+/* P08 correction 8a/8d: a failed send keeps its staged attachments; the retry reuses the same ids / keys and never makes a second message. */
+describe("live Messaging repository: attachment send retries", () => {
+  const READY = { ...ATTACHMENT, id: "f9", messageId: null };
+  const stage = async (repo: ReturnType<typeof createApiMessaging>) => repo.messages.upload({ name: "plan.png", bytes: 3, mime: "image/png", kind: "image", url: URL.createObjectURL(new Blob(["PNG"], { type: "image/png" })) });
+  const fake = (script: { completeFails?: number; messageFails?: number; policy?: boolean }) => {
+    let completeFails = script.completeFails ?? 0;
+    let messageFails = script.messageFails ?? 0;
+    return messagingApi((call, parts) => {
+      if (call.method === "POST" && parts[2] === "attachments" && parts.length === 3) return json({ ...READY, status: "INITIATED", id: String(call.body.id) }, 201);
+      if (call.method === "POST" && parts[4] === "complete") {
+        if (script.policy) return err(403, "UNSCANNED_FILES_BLOCKED");
+        if (completeFails-- > 0) return err(503);
+        return json({ ...READY, id: parts[3] }, 201);
+      }
+      if (call.method === "POST" && parts[4] === "cancel") return json({ ...READY, status: "DELETED" });
+      if (call.method === "POST" && parts[2] === "media-messages") return messageFails-- > 0 ? err(503) : json({ ...MEDIA_TIMELINE[4], id: "x5" }, 201);
+      return null;
+    });
+  };
+  const posts = (api: ReturnType<typeof fake>) => api.calls.filter((call) => call.method === "POST").map((call) => `${call.path.split("/").slice(3).join("/")}`);
+
+  it("message POST fails once: the retry reuses the READY attachment (no second upload) with the same message key, one message", async () => {
+    const api = fake({ messageFails: 1 });
+    const repo = createApiMessaging(api.client, USER);
+    const staged = await stage(repo);
+    await expect(repo.messages.send(CV, { clientOpId: "op-r1", body: "look", attachments: [staged] })).rejects.toBeTruthy();
+    await expect(repo.messages.send(CV, { clientOpId: "op-r1", body: "look", attachments: [staged] })).resolves.toMatchObject({ id: "x5" });
+    const writes = api.calls.filter((call) => call.method === "POST");
+    expect(writes.filter((call) => call.path.endsWith("/attachments"))).toHaveLength(1);
+    expect(writes.filter((call) => call.path.endsWith("/complete"))).toHaveLength(1);
+    const messages = writes.filter((call) => call.path.endsWith("/media-messages"));
+    expect(messages.map((call) => call.key)).toEqual(["op-r1", "op-r1"]);
+    expect(messages[1]!.body.attachments).toEqual(messages[0]!.body.attachments);
+    expect(posts(api).some((path) => path.endsWith("cancel"))).toBe(false);
+  });
+
+  it("upload fails transiently (503 on complete): the retry replays the create with the SAME id and Idempotency-Key", async () => {
+    const api = fake({ completeFails: 1 });
+    const repo = createApiMessaging(api.client, USER);
+    const staged = await stage(repo);
+    await expect(repo.messages.send(CV, { clientOpId: "op-r2", body: "", attachments: [staged] })).rejects.toBeTruthy();
+    await repo.messages.send(CV, { clientOpId: "op-r2", body: "", attachments: [staged] });
+    const creates = api.calls.filter((call) => call.method === "POST" && call.path.endsWith("/attachments"));
+    expect(creates).toHaveLength(2);
+    expect(creates[1]!.key).toBe(creates[0]!.key);
+    expect(creates[1]!.body.id).toBe(creates[0]!.body.id);
+    expect(api.calls.filter((call) => call.path.endsWith("/media-messages"))).toHaveLength(1);
+  });
+
+  it("policy refusal cancels the row; the next attempt is a NEW operation (new id and key)", async () => {
+    const api = fake({ policy: true });
+    const repo = createApiMessaging(api.client, USER);
+    const staged = await stage(repo);
+    await expect(repo.messages.send(CV, { clientOpId: "op-r3", body: "x", attachments: [staged] })).rejects.toMatchObject({ code: "policy" });
+    await expect(repo.messages.send(CV, { clientOpId: "op-r3", body: "x", attachments: [staged] })).rejects.toMatchObject({ code: "policy" });
+    const creates = api.calls.filter((call) => call.method === "POST" && call.path.endsWith("/attachments"));
+    expect(creates[1]!.key).not.toBe(creates[0]!.key);
+    expect(creates[1]!.body.id).not.toBe(creates[0]!.body.id);
+    expect(posts(api).filter((path) => path.endsWith("cancel"))).toHaveLength(2);
+    expect(api.calls.some((call) => call.path.endsWith("/media-messages"))).toBe(false);
+  });
+
+  it("an accepted message is never posted twice, and a discarded send cancels the rows it made", async () => {
+    const api = fake({});
+    const repo = createApiMessaging(api.client, USER);
+    const staged = await stage(repo);
+    await repo.messages.send(CV, { clientOpId: "op-r4", body: "once", attachments: [staged] });
+    await repo.messages.send(CV, { clientOpId: "op-r4", body: "once", attachments: [staged] });
+    expect(api.calls.filter((call) => call.path.endsWith("/media-messages") && call.method === "POST")).toHaveLength(1);
+
+    const second = fake({ messageFails: 1 });
+    const other = createApiMessaging(second.client, USER);
+    const again = await stage(other);
+    await expect(other.messages.send(CV, { clientOpId: "op-r5", body: "x", attachments: [again] })).rejects.toBeTruthy();
+    await other.messages.releaseAttachments!(CV, [again]);
+    expect(second.calls.filter((call) => call.path.endsWith("/cancel"))).toHaveLength(1);
+    await expect(other.messages.send(CV, { clientOpId: "op-r5", body: "x", attachments: [again] })).rejects.toMatchObject({ code: "invalid" });
+  });
+
+  it("rejects files the server would refuse before staging: too large, wrong type, empty, voice not WAV", async () => {
+    const repo = createApiMessaging(fake({}).client, USER);
+    const big = URL.createObjectURL(new Blob([new Uint8Array(10 * 1024 * 1024 + 1)], { type: "application/pdf" }));
+    await expect(repo.messages.upload({ name: "big.pdf", bytes: 10 * 1024 * 1024 + 1, mime: "application/pdf", kind: "file", url: big })).rejects.toMatchObject({ code: "too-large" });
+    await expect(repo.messages.upload({ name: "a.zip", bytes: 3, mime: "application/zip", kind: "file", url: URL.createObjectURL(new Blob(["x"])) })).rejects.toMatchObject({ code: "invalid" });
+    await expect(repo.messages.upload({ name: "e.pdf", bytes: 0, mime: "application/pdf", kind: "file", url: URL.createObjectURL(new Blob([])) })).rejects.toMatchObject({ code: "invalid" });
+    await expect(repo.messages.upload({ name: "v.wav", bytes: 10, mime: "audio/wav", kind: "voice", url: URL.createObjectURL(new Blob(["tiny"], { type: "audio/wav" })) })).rejects.toMatchObject({ code: "invalid" });
+  });
+});

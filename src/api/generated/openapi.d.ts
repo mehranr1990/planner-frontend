@@ -134096,6 +134096,11 @@ export interface operations {
                         meetingId: string;
                         /** Format: uuid */
                         memberId: string;
+                        busyVisibility?: {
+                            /** @enum {string} */
+                            visibility: "NONE" | "SOURCE";
+                            revision: number;
+                        };
                         capabilities: ("meeting.read" | "membership.leave" | "agenda.propose" | "minutes.draft" | "meeting.manage")[];
                     };
                 };

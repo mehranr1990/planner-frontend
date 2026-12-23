@@ -1,0 +1,83 @@
+{
+  "manage": {
+    "label": "Manage this announcement"
+  },
+  "pin": {
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "pinned": "Pinned",
+    "unpinned": "Unpinned"
+  },
+  "withdraw": {
+    "action": "Withdraw",
+    "title": "Withdraw this announcement?",
+    "description": "It disappears from the feed for everyone, including its pin, and members can no longer open it. This can’t be undone. To announce it again, publish a new announcement.",
+    "confirm": "Withdraw",
+    "done": "Announcement withdrawn"
+  },
+  "schedule": {
+    "action": "Cancel scheduled publication",
+    "title": "Cancel the scheduled publication?",
+    "description": "It won’t be published at the scheduled time and it leaves this list. To announce it, create it again.",
+    "confirm": "Cancel publication",
+    "done": "Scheduled publication canceled"
+  },
+  "files": {
+    "toggle": "{count, plural, =0 {Attachments} one {# attachment} other {# attachments}}",
+    "loading": "Loading attachments…",
+    "empty": "No attachments you can see yet.",
+    "added": "Attachment added",
+    "uploaded": "File uploaded",
+    "add": "Add attachment",
+    "pick": "Choose a file",
+    "pickFor": "Choose the file for {name}",
+    "limits": "Text, PDF, PNG or JPEG, up to {size}. Files are scanned before they can be opened.",
+    "meta": "{type} · {size}",
+    "status": {
+      "INITIATED": "Waiting for upload",
+      "READY": "Ready",
+      "REJECTED": "Rejected",
+      "DELETED": "Canceled"
+    },
+    "waiting": "Not uploaded yet. The upload window closes {date}.",
+    "details": "Details",
+    "download": "Download",
+    "upload": "Upload file",
+    "cancel": "Cancel upload",
+    "cancelTitle": "Cancel the upload of {name}?",
+    "cancelDescription": "The upload is aborted and the file is removed. You can add it again later.",
+    "cancelConfirm": "Cancel upload",
+    "cancelled": "Upload canceled",
+    "sizeMismatch": "That isn’t the file announced for {name}: the size differs.",
+    "detail": {
+      "type": "Type",
+      "size": "Size",
+      "expected": "{size} expected",
+      "created": "Created",
+      "expires": "Upload window ends",
+      "sha": "SHA-256"
+    }
+  },
+  "composer": {
+    "add": "Attach files",
+    "list": "Files to attach",
+    "remove": "Remove {name}",
+    "hint": "Text, PDF, PNG or JPEG, up to {size} each. They are uploaded and scanned when you publish.",
+    "tooMany": "At most {count} files.",
+    "pinLater": "Pins have no end date. Pin the announcement from its card after publishing."
+  },
+  "errors": {
+    "forbidden": "You don’t have permission to do that.",
+    "notFound": "It’s no longer available.",
+    "tooLarge": "That file is over the size limit.",
+    "tooLargeLimit": "That file is too large (up to {size}).",
+    "conflict": "It changed in the meantime. The list was refreshed; try again.",
+    "invalid": "The server rejected that.",
+    "generic": "Something went wrong. Try again.",
+    "scanOff": "This server can’t scan files right now, so uploads are refused. Nothing was attached.",
+    "unsupportedType": "Only text, PDF, PNG and JPEG files are allowed.",
+    "empty": "That file is empty.",
+    "rateLimited": "Too many requests. Try again in a minute.",
+    "unavailable": "The service is unavailable. Try again shortly."
+  }
+}

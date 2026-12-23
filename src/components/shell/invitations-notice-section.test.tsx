@@ -58,12 +58,12 @@ describe("bell: invitation notification feed", () => {
     expect(feed.markRead).toHaveBeenCalledWith("team", "inv-research");
     expect(routerPush).not.toHaveBeenCalled();
 
-    // Expired: no actions. Meetings open the meeting to RSVP.
+    // Expired: no actions. Meetings open the invitation-aware meeting list to RSVP.
     const expired = within(section).getByText("Old Project").closest("li")!;
     expect(expired).toHaveTextContent("Expired");
     expect(within(expired).queryByRole("button", { name: "Accept" })).not.toBeInTheDocument();
     const meeting = within(section).getByText("Weekly sync").closest("li")!;
-    expect(within(meeting).getByRole("link", { name: "Open meeting to reply" })).toHaveAttribute("href", "/messages/meetings/meet-9");
+    expect(within(meeting).getByRole("link", { name: "Open meeting to reply" })).toHaveAttribute("href", "/messages/meetings");
 
     await user.click(within(section).getByRole("button", { name: "Show more invitations" }));
     expect(await within(section).findByText("Older Team")).toBeInTheDocument();

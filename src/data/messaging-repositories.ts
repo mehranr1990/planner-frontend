@@ -41,6 +41,7 @@ import type {
   SearchHit,
   SendInput,
 } from "./messaging-domain";
+import type { SharedRepository } from "./shared/shared-repository";
 
 /*
  * Messages & Meetings repositories (spec names: conversationRepo, messageRepo,
@@ -128,6 +129,8 @@ export interface MessageRepository {
   page(conversationId: string): Promise<MessagePage>;
   thread(conversationId: string, parentId: string): Promise<{ parent: Message; replies: Message[] }>;
   send(conversationId: string, input: SendInput): Promise<Message>;
+  /** Live only: a failed send was discarded; cancels the server rows its staged attachments created (best effort). */
+  releaseAttachments?(conversationId: string, attachments: readonly Attachment[]): Promise<void>;
   edit(messageId: string, body: string): Promise<Message>;
   deleteForEveryone(messageId: string): Promise<void>;
   deleteForMe(messageId: string): Promise<void>;
@@ -175,7 +178,11 @@ export interface MeetingRepository {
   create(input: NewMeetingInput): Promise<string>;
   update(id: string, patch: Partial<Pick<MeetingDetail, "title" | "start" | "end" | "link" | "description">>): Promise<void>;
   rsvp(id: string, rsvp: Exclude<Rsvp, "none">): Promise<void>;
-  addAgenda(id: string, title: string, minutes: number): Promise<void>;
+  /**
+   * Adds an accepted agenda entry. `operationId` (stable per user operation, reused on retry) fixes the entry id and the idempotency keys.
+   * Resolves with what happened to the planned minutes: "applied", "none" (not requested) or "locked" (minutes under review/final: entry added, minutes NOT stored).
+   */
+  addAgenda(id: string, title: string, minutes: number, operationId?: string): Promise<void | { minutes: "applied" | "none" | "locked" }>;
   toggleAgenda(id: string, itemId: string): Promise<void>;
   /** OD-16: propose an agenda entry (text); the organiser accepts or rejects it. */
   proposeAgenda(id: string, text: string): Promise<void>;
@@ -227,6 +234,8 @@ export interface MessagingRepository {
   meetings: MeetingRepository;
   minutes: MinutesRepository;
   announcements: AnnouncementRepository;
+  /** P08 (SH-1…SH-6) operations; live adapter only — absent in Mock Mode, where the controls are not offered. */
+  shared?: SharedRepository;
   /** Simulated live stream (mock only). Returns the unsubscribe function. */
   subscribe(listener: (event: MessagingEvent) => void): () => void;
 }

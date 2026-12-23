@@ -122,6 +122,8 @@ const timed = (start: string, end: string) => ({
   localEnd: `${dayOfInstant(end)}T${instantToClockTime(end)}`,
 });
 
+/** Server rule (agenda-details.service): planned minutes / completion are locked once any version is IN_REVIEW, APPROVED or FINAL. */
+export const minutesLocked = (versions: readonly Pick<ApiVersion, "state">[]): boolean => versions.some((version) => version.state === "IN_REVIEW" || version.state === "APPROVED" || version.state === "FINAL");
 const newest = (versions: readonly ApiVersion[]): ApiVersion | undefined => versions.reduce<ApiVersion | undefined>((latest, version) => (!latest || version.number > latest.number ? version : latest), undefined);
 
 export function createApiMeetings(api: MeetClient, { me: ME, mapped, allPages, workspaceName, work, retention }: ApiMeetingsDeps): { meetings: MeetingRepository; minutes: MinutesRepository } {
@@ -246,7 +248,11 @@ export function createApiMeetings(api: MeetClient, { me: ME, mapped, allPages, w
         if (source.kind === "personal" || !source.workspaceId) return admitted;
         const { data } = await api
           .request("get", "/api/v1/meeting-busy", { query: { sourceKind: WORK_KIND[source.kind], sourceId: source.workspaceId } })
-          .catch(() => ({ data: { items: [] as { schedule: { kind: string; startAt: string | null; endAt: string | null }; recurrence: unknown }[] } }));
+          // 403 / 404: this person may not read the source's free/busy → none. Any other failure is reported, never swallowed (P08 SH-4a).
+          .catch((error: unknown) => {
+            if (error instanceof ApiHttpError && (error.status === 403 || error.status === 404)) return { data: { items: [] as { schedule: { kind: string; startAt: string | null; endAt: string | null }; recurrence: unknown }[] } };
+            throw error;
+          });
         const busy = data.items
           // One-off timed blocks only (recurring busy series are not expanded here).
           .filter((item) => item.schedule.kind === "TIMED" && item.schedule.startAt && item.schedule.endAt && !item.recurrence)
@@ -397,24 +403,42 @@ export function createApiMeetings(api: MeetClient, { me: ME, mapped, allPages, w
           return { meetingId: invitation.meetingId, title: invitation.title, start: times?.start ?? null, end: times?.end ?? null };
         }),
     // Organiser: create the stable entry, accept it, then set its planned minutes (each step If-Match = the entry's latest revision).
-    addAgenda: (id, title, minutes) =>
+    // `operationId` names ONE user operation: the entry id and every Idempotency-Key derive from it, so a retry replays instead of duplicating.
+    // Planned minutes are refused by the server once any minutes version is in review / approved / final (AGENDA_LOCKED): the independent
+    // agenda entry is still added and the outcome says the minutes were not applied (never a silent partial success).
+    addAgenda: (id, title, minutes, operationId) =>
       mapped(async () => {
-        const { data: created } = await api.request("post", "/api/v1/meetings/{id}/agenda", { path: { id }, header: { "Idempotency-Key": newIdempotencyKey() }, body: { id: newId(), text: title.trim() } });
+        const op = operationId ?? newId();
+        const wantsMinutes = Number.isInteger(minutes) && minutes >= 1;
+        const locked = wantsMinutes && minutesLocked(await orEmpty(versionsOf(id)));
+        const { data: created } = await api.request("post", "/api/v1/meetings/{id}/agenda", { path: { id }, header: { "Idempotency-Key": `${op}:agenda` }, body: { id: op, text: title.trim() } });
         let revision = created.revision;
         if (created.state === "PROPOSED")
           revision = (
             await api.request("patch", "/api/v1/meetings/{id}/agenda/{entryId}", {
               path: { id, entryId: created.id },
-              header: { "If-Match": revisionTag(revision), "Idempotency-Key": newIdempotencyKey() },
+              header: { "If-Match": revisionTag(revision), "Idempotency-Key": `${op}:accept` },
               body: { state: "ACCEPTED" },
             })
           ).data.revision;
-        if (!Number.isInteger(minutes) || minutes < 1) return;
-        await api.request("patch", "/api/v1/meetings/{id}/agenda/{entryId}/details", {
-          path: { id, entryId: created.id },
-          header: { "If-Match": revisionTag(revision), "Idempotency-Key": newIdempotencyKey() },
-          body: { plannedMinutes: minutes },
-        });
+        if (!wantsMinutes) return { minutes: "none" as const };
+        // A replayed operation sees the entry as it is NOW: minutes already stored by the first attempt are not written again
+        // (the key would not match the newer revision), and the write uses the entry's current details revision.
+        const current = await detailsOf(id, created.id);
+        if (current?.detail.plannedMinutes === minutes) return { minutes: "applied" as const };
+        if (locked) return { minutes: "locked" as const };
+        try {
+          await api.request("patch", "/api/v1/meetings/{id}/agenda/{entryId}/details", {
+            path: { id, entryId: created.id },
+            header: { "If-Match": current ? current.tag : revisionTag(revision), "Idempotency-Key": `${op}:minutes` },
+            body: { plannedMinutes: minutes },
+          });
+        } catch (error) {
+          // Locked between the check and the write: the entry exists, the minutes were not stored.
+          if (error instanceof ApiHttpError && error.status === 409 && minutesLocked(await orEmpty(versionsOf(id)))) return { minutes: "locked" as const };
+          throw error;
+        }
+        return { minutes: "applied" as const };
       }),
     toggleAgenda: (id, entryId) =>
       mapped(async () => {
@@ -689,7 +713,8 @@ export function createApiMeetings(api: MeetClient, { me: ME, mapped, allPages, w
       mapped(async () => {
         await api.request("post", "/api/v1/meetings/{id}/actions/{actionId}/tasks", {
           path: { id: meetingId, actionId: itemId },
-          header: { "Idempotency-Key": newIdempotencyKey() },
+          // One link operation per (meeting, action, task): a retry replays; an already linked action returns its link (never a second one).
+          header: { "Idempotency-Key": `minutes-link:${meetingId}:${itemId}:${task.id}` },
           body: { taskId: task.id },
         });
       }),

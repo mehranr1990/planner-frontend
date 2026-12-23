@@ -1,5 +1,5 @@
 import { newIdempotencyKey, type ApiClientFor, type ResponseDataIn } from "@/api/client";
-import { ApiHttpError } from "@/api/errors";
+import { ApiHttpError, ApiNetworkError } from "@/api/errors";
 import type { paths } from "@/api/generated/openapi-p6-messaging";
 import { getPlannerTimeZone } from "@/lib/dates/zone";
 import type { Announcement, AnnouncementReminder, MsgSourceKind } from "../messaging-domain";
@@ -7,6 +7,8 @@ import { MessagingError, type AnnouncementRepository } from "../messaging-reposi
 import type { WorkSources } from "./api-meetings-repository";
 import { initialsOf } from "./api-project-shared";
 import { revisionTag } from "./api-shared";
+import { checkUpload } from "../file-limits";
+import { announcementFileType, stagedAnnouncementFiles } from "../shared/sh5-staging";
 
 /*
  * Announcements (MT-04) in live mode — the read + acknowledge part (M-A1).
@@ -46,6 +48,8 @@ export interface ApiAnnouncementsDeps {
 }
 
 const PAGE = 100;
+/** A failure the same request may succeed after (network, timeout, rate limit, 5xx): the pending upload rows are kept for the replay. */
+const isTransient = (error: unknown) => error instanceof ApiNetworkError || (error instanceof ApiHttpError && (error.status === 408 || error.status === 429 || error.status >= 500));
 const WORK_KIND: Partial<Record<MsgSourceKind, WorkKind>> = { project: "PROJECT", team: "TEAM", company: "COMPANY" };
 const SOURCE_KIND = { PROJECT: "project", TEAM: "team", COMPANY: "company" } as const;
 
@@ -53,7 +57,7 @@ export function createApiAnnouncements(api: AnnClient, { mapped, allPages, works
   /** announcement id → its shown (latest published) version id, filled by `list`. */
   const shown = new Map<string, string>();
   /** clientOpId → the ids and keys of one publish, so a retry replays instead of duplicating. */
-  const publishing = new Map<string, { id: string; versionId: string; keys: [string, string, string] }>();
+  const publishing = new Map<string, { id: string; versionId: string; keys: [string, string, string]; files: { id: string; key: string }[] }>();
 
   /** Manager-only totals; null when the caller may not read them. */
   const totals = async (version: ApiVersion) => {
@@ -161,14 +165,59 @@ export function createApiAnnouncements(api: AnnClient, { mapped, allPages, works
         if (!scope || !input.workspace.workspaceId) throw new MessagingError("unavailable", "Announcements API: announcements belong to a Project, Team or Company");
         if (input.audience.kind !== "workspace") throw new MessagingError("unavailable", "Announcements API: audience subsets are not served (whole source only)");
         if (input.pinDays !== null) throw new MessagingError("unavailable", "Announcements API: pins have no end date in the API");
-        const run = publishing.get(input.clientOpId) ?? { id: newIdempotencyKey(), versionId: newIdempotencyKey(), keys: [newIdempotencyKey(), newIdempotencyKey(), newIdempotencyKey()] };
+        const files = stagedAnnouncementFiles.get(input.clientOpId);
+        const run = publishing.get(input.clientOpId) ?? {
+          id: newIdempotencyKey(),
+          versionId: newIdempotencyKey(),
+          keys: [newIdempotencyKey(), newIdempotencyKey(), newIdempotencyKey()] as [string, string, string],
+          files: files.map(() => ({ id: newIdempotencyKey(), key: newIdempotencyKey() })),
+        };
         publishing.set(input.clientOpId, run);
         const { id, versionId, keys } = run;
+        // Every file is validated BEFORE anything is created for it; the version (the only thing a reader could ever see) is created last.
+        for (const file of files) {
+          const checked = checkUpload(file);
+          if (!checked.ok) throw checked.problem === "too-large" ? new MessagingError("too-large") : new MessagingError("invalid", "Announcement files: txt, pdf, png or jpeg, 1 byte up to the shared limit");
+        }
+        // P08 SH-5: picked files are uploaded to the announcement first; only READY files are linked (the scanner may refuse → the error stops the publish, nothing is linked).
         await api.request("post", "/api/v1/announcements", { header: { "Idempotency-Key": keys[0] }, body: { id, kind: scope, sourceId: input.workspace.workspaceId } });
+        const attachments: string[] = [];
+        const made = new Map<number, { id: string; revision: number }>();
+        try {
+          for (const [index, file] of files.entries()) {
+            const mimeType = announcementFileType(file);
+            if (!mimeType) throw new MessagingError("invalid", "Announcement files: txt, pdf, png or jpeg only");
+            const slot = run.files[index];
+            if (!slot) throw new MessagingError("invalid", "Announcement files: the picked files changed; publish again");
+            const sha256 = [...new Uint8Array(await crypto.subtle.digest("SHA-256", await file.arrayBuffer()))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+            let { data: row } = await api.request("post", "/api/v1/announcements/{id}/attachments", {
+              path: { id },
+              header: { "Idempotency-Key": slot.key },
+              body: { id: slot.id, filename: file.name.slice(0, 180), mimeType, expectedSize: file.size, sha256 },
+            });
+            made.set(index, { id: row.id, revision: row.revision });
+            if (row.status === "INITIATED") row = (await api.request("post", "/api/v1/announcements/{id}/attachments/{attachmentId}/complete", { path: { id, attachmentId: slot.id }, body: file })).data;
+            made.set(index, { id: row.id, revision: row.revision });
+            if (row.status !== "READY") throw new MessagingError("invalid", "Announcement files: an attachment was not accepted");
+            attachments.push(slot.id);
+          }
+        } catch (error) {
+          // Nothing public exists yet (no version was created). A refusal is final for these rows: cancel them (existing lifecycle) and
+          // give the files fresh ids so the retry starts clean; a transient failure keeps them so the retry replays (same ids and keys).
+          if (!isTransient(error)) {
+            await Promise.all(
+              [...made.values()].map((row) =>
+                api.request("post", "/api/v1/announcements/{id}/attachments/{attachmentId}/cancel", { path: { id, attachmentId: row.id }, header: { "If-Match": revisionTag(row.revision) }, body: {} }).then(() => undefined, () => undefined),
+              ),
+            );
+            for (const index of made.keys()) run.files[index] = { id: newIdempotencyKey(), key: newIdempotencyKey() };
+          }
+          throw error;
+        }
         const { data: draft } = await api.request("post", "/api/v1/announcements/{id}/versions", {
           path: { id },
           header: { "Idempotency-Key": keys[1] },
-          body: { id: versionId, title: input.title.trim().slice(0, 300), text: input.body.trim(), acknowledgement: input.requireAck },
+          body: { id: versionId, title: input.title.trim().slice(0, 300), text: input.body.trim(), acknowledgement: input.requireAck, ...(attachments.length ? { attachments } : {}) },
         });
         if (input.scheduleAt) {
           // A replay whose schedule already went through needs no second schedule.
@@ -186,6 +235,7 @@ export function createApiAnnouncements(api: AnnClient, { mapped, allPages, works
             header: { "If-Match": revisionTag(draft.revision), "Idempotency-Key": keys[2] },
             body: { audience: "ALL" },
           });
+        stagedAnnouncementFiles.clear(input.clientOpId);
         // Kept: a later retry of the same intent replays (same ids, keys) instead of creating a second announcement.
         return id;
       }),

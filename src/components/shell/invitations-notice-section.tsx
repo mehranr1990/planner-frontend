@@ -34,7 +34,7 @@ import { cn } from "@/lib/cn";
  * Social) stay the place that never hides an invitation.
  * Mark as read is only a read mark. Accept / Decline run each module's own
  * workflow (Project / Team / Company proof flows, the conversation's
- * pending offer, a fresh Social proof); meetings open the meeting to RSVP.
+ * pending offer, a fresh Social proof); meetings open the invitation-aware meeting list to RSVP.
  * Expired rows are not actionable; answered, revoked or lost offers leave
  * the feed after the refresh that follows every answer.
  */
@@ -168,7 +168,7 @@ function InvitationRow({ row, onNavigate }: { row: InvitationNotice; onNavigate(
   const expired = Date.parse(row.expiresAt) <= now;
   // Meetings are answered with an RSVP on the meeting itself; a conversation only while its pending offer is listed.
   const inPlace = !expired && (row.kind !== "meeting" && (row.kind !== "conversation" || Boolean(conversationOffers.data?.some((item) => item.id === row.id))));
-  const openHref = row.kind === "meeting" ? messagesHref.meeting(row.targetId) : row.kind === "conversation" ? messagesHref.root : row.kind === "socialGroup" ? socialHref.home : null;
+  const openHref = row.kind === "meeting" ? messagesHref.meetings : row.kind === "conversation" ? messagesHref.root : row.kind === "socialGroup" ? socialHref.home : null;
   const Icon = KIND_ICON[row.kind];
 
   const refresh = () => client.invalidateQueries({ queryKey: serviceKeys.invitationFeed });

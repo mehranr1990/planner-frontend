@@ -12,6 +12,7 @@ import type { MessagingSettings } from "@/data/messaging-domain";
 import { useBlockedPeople, useMessagingMutation, useMessagingSettings } from "@/data/messaging-queries";
 import { MessagingError } from "@/data/messaging-repositories";
 import { PersonAvatar } from "../visuals";
+import { GlobalNotifications } from "../shared/sh3/global-notifications";
 
 /*
  * MS-09 · /messages/settings: privacy (read receipts in direct messages —
@@ -47,6 +48,8 @@ export function MessageSettingsScreen() {
         <h1 className="type-display">{t("title")}</h1>
         <p className="text-sm text-fg-secondary">{t("perConversation")}</p>
         <div className="grid gap-4 xl:grid-cols-2">
+          {/* SH-3: the only global notification setting the API has (push consent), shown as the server's actual state. */}
+          <GlobalNotifications />
           <BlockedGroup blocked={blocked} unblock={(id) => unblock.mutate(id)} />
         </div>
       </div>

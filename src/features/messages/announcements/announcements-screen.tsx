@@ -25,6 +25,15 @@ import { PersonAvatar } from "../visuals";
 import { cn } from "@/lib/cn";
 import { errorText } from "../message-dialogs";
 import { sourceScope } from "../paths";
+import { useShared } from "@/data/shared/use-shared";
+import { useAnnouncementControls } from "@/data/shared/sh5-queries";
+import { stagedAnnouncementFiles } from "@/data/shared/sh5-staging";
+import type { Sh5CardControl } from "@/data/shared/sh5";
+import { AnnouncementManageBar } from "../shared/sh5/announcement-controls";
+import { AnnouncementFiles } from "../shared/sh5/announcement-files";
+import { ComposerFiles } from "../shared/sh5/composer-files";
+import { sh5ErrorKey } from "../shared/sh5/sh5-errors";
+import { MessagingError } from "@/data/messaging-repositories";
 
 /*
  * MT-04 · /{workspace}/announcements: workspace-scoped posts for an audience
@@ -51,6 +60,8 @@ export function AnnouncementsBody({ source }: { source: MsgSource }) {
   const available = useMessagingAvailable();
   const list = useAnnouncements(source.workspaceId ?? undefined, source.kind);
   const access = useAnnouncementAccess(source.workspaceId ?? undefined, source.kind);
+  // P08 SH-5 (live only): per-card manager controls and attachments.
+  const controls = useAnnouncementControls(source.workspaceId ?? undefined, source.kind);
   return (
     <>
       {!available ? (
@@ -68,7 +79,7 @@ export function AnnouncementsBody({ source }: { source: MsgSource }) {
                 <p className="text-sm text-fg-secondary">{t("empty", { workspace: source.name })}</p>
               </div>
             ) : (
-              list.data.map((a) => <AnnouncementCard key={a.id} announcement={a} />)
+              list.data.map((a) => <AnnouncementCard key={a.id} announcement={a} control={controls.data?.cards[a.id]} canManage={controls.data?.canManage ?? false} />)
             )}
           </section>
           {access.data?.canPublish ? <Composer source={source} audiences={access.data.audiences} /> : null}
@@ -78,7 +89,7 @@ export function AnnouncementsBody({ source }: { source: MsgSource }) {
   );
 }
 
-function AnnouncementCard({ announcement: a }: { announcement: Announcement }) {
+function AnnouncementCard({ announcement: a, control, canManage }: { announcement: Announcement; control?: Sh5CardControl; canManage: boolean }) {
   const t = useTranslations("Msg.announcements");
   const tMsg = useTranslations("Msg");
   const f = useMsgFormat();
@@ -122,6 +133,8 @@ function AnnouncementCard({ announcement: a }: { announcement: Announcement }) {
       <p dir="auto" className="whitespace-pre-wrap text-sm">
         {a.body}
       </p>
+      {control && (canManage || control.attachmentCount > 0) ? <AnnouncementFiles announcementId={a.id} canManage={canManage} count={control.attachmentCount} /> : null}
+      {control && canManage ? <AnnouncementManageBar announcementId={a.id} control={control} /> : null}
       {a.requireAck && a.publishedAt ? (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-subtle px-4 py-2.5 text-sm">
           <span>{t("ackRequired")}</span>
@@ -170,6 +183,7 @@ function AnnouncementCard({ announcement: a }: { announcement: Announcement }) {
 function Composer({ source, audiences }: { source: MsgSource; audiences: { kind: "workspace" | "subset"; label: string; memberIds: string[] }[] }) {
   const t = useTranslations("Msg.announcements");
   const tMsg = useTranslations("Msg");
+  const tSh5 = useTranslations("SharedSh5");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [audience, setAudience] = useState("0");
@@ -179,11 +193,14 @@ function Composer({ source, audiences }: { source: MsgSource; audiences: { kind:
   const [day, setDay] = useState(getPlannerToday());
   const [time, setTime] = useState("09:00");
   const [opId, setOpId] = useState(newClientOpId);
+  const live = !!useShared();
+  const [files, setFiles] = useState<File[]>([]);
   const publish = useMessagingMutation((repo, input: Parameters<typeof repo.announcements.publish>[0]) => repo.announcements.publish(input));
   const ready = title.trim() && body.trim();
   const submit = () => {
     if (!ready) return;
     const chosen = audiences[Number(audience)] ?? audiences[0]!;
+    stagedAnnouncementFiles.set(opId, files);
     publish.mutate(
       {
         workspace: source,
@@ -200,9 +217,11 @@ function Composer({ source, audiences }: { source: MsgSource; audiences: { kind:
           toast({ title: scheduled ? t("scheduled") : t("published") });
           setTitle("");
           setBody("");
+          setFiles([]);
           setOpId(newClientOpId());
         },
-        onError: (e) => toast({ title: errorText(tMsg as never, e), tone: "danger" }),
+        onError: (e) =>
+          toast({ title: files.length && e instanceof MessagingError && e.code === "forbidden" ? tSh5(sh5ErrorKey(e, "upload") as never) : errorText(tMsg as never, e), tone: "danger" }),
       },
     );
   };
@@ -236,16 +255,32 @@ function Composer({ source, audiences }: { source: MsgSource; audiences: { kind:
         </Select>
       </Field>
       <Switch label={t("requireAck")} checked={ackRequired} onCheckedChange={setAck} />
-      <Field>
-        <FieldLabel>{t("pin")}</FieldLabel>
-        <Select value={pinDays} onValueChange={setPinDays}>
-          {["0", "3", "7", "14"].map((d) => (
-            <SelectItem key={d} value={d}>
-              {d === "0" ? t("noPin") : t("pinDays", { count: Number(d) })}
-            </SelectItem>
-          ))}
-        </Select>
-      </Field>
+      {live ? (
+        // BL-08: the API pins untimed only (no pin-until); pin from the card after publishing.
+        <>
+          <p className="text-xs text-fg-secondary">{tSh5("composer.pinLater")}</p>
+          <ComposerFiles
+            files={files}
+            disabled={publish.isPending}
+            onChange={(next) => {
+              stagedAnnouncementFiles.clear(opId);
+              setFiles(next);
+              setOpId(newClientOpId());
+            }}
+          />
+        </>
+      ) : (
+        <Field>
+          <FieldLabel>{t("pin")}</FieldLabel>
+          <Select value={pinDays} onValueChange={setPinDays}>
+            {["0", "3", "7", "14"].map((d) => (
+              <SelectItem key={d} value={d}>
+                {d === "0" ? t("noPin") : t("pinDays", { count: Number(d) })}
+              </SelectItem>
+            ))}
+          </Select>
+        </Field>
+      )}
       <Switch label={t("scheduleLater")} checked={scheduled} onCheckedChange={setScheduled} />
       {scheduled ? (
         <div className="flex flex-wrap gap-2">

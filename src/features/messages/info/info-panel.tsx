@@ -20,6 +20,10 @@ import type { ConversationDetail, PolicyKey } from "@/data/messaging-domain";
 import { messagingKeys, useChannelWorkspace, useConversationMedia, useLookup, useMessagingMutation, useParticipants, usePinnedMessages } from "@/data/messaging-queries";
 import { plainText } from "@/data/mock/mock-messaging";
 import { useMessagingRepository } from "@/data/messaging-provider";
+import { useShared } from "@/data/shared/use-shared";
+import { MemberRoleControl } from "../shared/sh3/member-role-control";
+import { ConversationNotifications } from "../shared/sh3/conversation-notifications";
+import { ReceiptSetting } from "../shared/sh3/receipt-setting";
 import { SentInvitations } from "./sent-invitations";
 import { EmailInviteForm } from "@/features/invitations/email-invite-form";
 import { useMsgFormat } from "../format";
@@ -27,6 +31,9 @@ import { errorText, ReportDialog } from "../message-dialogs";
 import { messagesHref } from "../paths";
 import { ConversationAvatar, ConversationTitle, PersonAvatar, SourceChip } from "../visuals";
 import { ReportsTab } from "./reports-tab";
+import { Sh6AddPeople } from "../shared/sh6/sh6-mounts";
+import { Sh2MediaFinder } from "../shared/sh2/media-finder";
+import { useSh2Available } from "@/data/shared/sh2-queries";
 
 /*
  * Conversation info (MS-08): header, quick actions, FolderTabs Members ·
@@ -39,6 +46,8 @@ import { ReportsTab } from "./reports-tab";
 export function InfoPanel({ conversation: c, closeHref, backHref }: { conversation: ConversationDetail; closeHref: string; backHref: string }) {
   const t = useTranslations("Msg.info");
   const tMsg = useTranslations("Msg");
+  const tSh2Media = useTranslations("SharedSh2.media");
+  const sh2Available = useSh2Available();
   const f = useMsgFormat();
   const router = useRouter();
   const participants = useParticipants(c.id);
@@ -47,6 +56,7 @@ export function InfoPanel({ conversation: c, closeHref, backHref }: { conversati
   const [confirm, setConfirm] = useState<"leave" | "block" | "delete-for-me" | null>(null);
   const queryClient = useQueryClient();
   const repo = useMessagingRepository();
+  const shared = useShared();
   const [reporting, setReporting] = useState(false);
   const [adding, setAdding] = useState(false);
   const [rename, setRename] = useState(c.title);
@@ -146,6 +156,8 @@ export function InfoPanel({ conversation: c, closeHref, backHref }: { conversati
                     <PersonAvatar person={p} />
                     <bdi className="min-w-0 flex-1 truncate text-sm font-semibold">{p.deleted ? tMsg("bubble.deletedUser") : p.name}</bdi>
                     <span className="text-xs text-fg-secondary">{p.you ? t("you") : t(`roles.${p.role}`)}</span>
+                    {/* SH-3: role change, group admins only (server rule), live adapter only. */}
+                    {shared && c.canManage && c.kind === "group" && !p.you ? <MemberRoleControl conversationId={c.id} actorId={p.id} name={p.name} /> : null}
                     {c.canManage && !p.you ? (
                       <button type="button" aria-label={t("removePerson", { name: p.name })} onClick={() => remove.mutate(p.id, { onError: fail })} className="grid size-8 place-items-center rounded-pill hover:bg-surface">
                         <Icon icon={UserMinus} size={16} />
@@ -183,6 +195,9 @@ export function InfoPanel({ conversation: c, closeHref, backHref }: { conversati
               <p className="text-sm text-fg-secondary">{t("noMedia")}</p>
             ),
           },
+          ...(sh2Available
+            ? [{ value: "find-media", label: tSh2Media("tab"), content: <Sh2MediaFinder conversationId={c.id} messageHref={(messageId: string) => `${closeHref}?m=${encodeURIComponent(messageId)}`} /> }]
+            : []),
           {
             value: "pinned",
             label: t("tabs.pinned"),
@@ -234,7 +249,15 @@ export function InfoPanel({ conversation: c, closeHref, backHref }: { conversati
             </Button>
           </form>
         ) : null}
-        <Switch label={t("notifications")} description={t("notificationsHint")} checked={!c.muted} onCheckedChange={(on) => mute.mutate(!on)} />
+        {shared ? (
+          <>
+            {/* SH-3: per-conversation notification mode / quiet hours and my receipt preference (live adapter). */}
+            <ConversationNotifications conversationId={c.id} />
+            <ReceiptSetting conversationId={c.id} />
+          </>
+        ) : (
+          <Switch label={t("notifications")} description={t("notificationsHint")} checked={!c.muted} onCheckedChange={(on) => mute.mutate(!on)} />
+        )}
         <Switch
           label={t("linkPreviews")}
           description={c.managedSettings || c.kind === "direct" ? t("linkPreviewsMine") : undefined}
@@ -364,7 +387,9 @@ export function InfoPanel({ conversation: c, closeHref, backHref }: { conversati
         />
       ) : null}
       {reporting ? <ReportDialog target={{ conversationId: c.id }} onClose={() => setReporting(false)} /> : null}
-      {adding ? <AddPeopleDialog conversation={c} existing={(participants.data ?? []).map((p) => p.id)} onClose={() => setAdding(false)} /> : null}
+      {adding ? (
+        <Sh6AddPeople conversation={c} onClose={() => setAdding(false)} fallback={<AddPeopleDialog conversation={c} existing={(participants.data ?? []).map((p) => p.id)} onClose={() => setAdding(false)} />} />
+      ) : null}
     </section>
   );
 }

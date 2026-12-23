@@ -13,6 +13,7 @@ import { useOpenMessagingSheet, sourceParam } from "../sheets/messaging-sheet-pa
 import { MeetingRow } from "./meeting-parts";
 import { LoadingState } from "@/components/feedback/state-views";
 import { RuntimeError } from "@/features/personal-runtime/runtime-ui";
+import { Sh4aBusyBlocks } from "../shared/sh4a/busy-blocks";
 
 /*
  * Meetings in a source calendar (MT-01 owner decision): Personal, project and
@@ -53,6 +54,7 @@ export function CalendarMeetings({ source, days, className }: { source: MsgSourc
       ) : (
         <p className="rounded-2xl bg-surface p-3 text-sm text-fg-secondary">{t("noneInRange")}</p>
       )}
+      <Sh4aBusyBlocks source={source} from={instantAt(from, 0)} to={instantAt(last, 24 * 60)} />
     </section>
   );
 }

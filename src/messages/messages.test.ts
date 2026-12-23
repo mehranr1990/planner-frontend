@@ -147,7 +147,7 @@ function clientNamespacesInSource(): Set<string> {
     });
   const namespaces = new Set<string>();
   for (const file of files(src)) {
-    for (const match of readFileSync(file, "utf8").matchAll(/useTranslations\(\s*["'`]([A-Za-z]+)/g)) {
+    for (const match of readFileSync(file, "utf8").matchAll(/useTranslations\(\s*["'`]([A-Za-z0-9]+)/g)) {
       namespaces.add(match[1]!);
     }
   }

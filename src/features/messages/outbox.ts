@@ -1,11 +1,14 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useSyncExternalStore } from "react";
+import { toast } from "@/components/ui/toast";
 import type { Attachment } from "@/data/messaging-domain";
 import { useMessagingAvailable, useMessagingRepository } from "@/data/messaging-provider";
 import { useQueryClient } from "@tanstack/react-query";
 import { messagingKeys } from "@/data/messaging-queries";
 import type { MessagingRepository } from "@/data/messaging-repositories";
+import { errorText } from "./message-dialogs";
 
 /*
  * Client outbox (MS-02 sending states, MS-05 offline queue). Each send has an
@@ -25,6 +28,8 @@ export interface OutboxEntry {
   attachments?: Attachment[];
   createdAt: string;
   status: "sending" | "queued" | "failed";
+  /** Why the last attempt failed (shown once; a refused attachment is not retried silently). */
+  error?: unknown;
 }
 
 let entries: OutboxEntry[] = [];
@@ -93,8 +98,8 @@ async function deliver(repo: MessagingRepository, entry: OutboxEntry, onSent: ()
     set(entries.filter((e) => e.clientOpId !== entry.clientOpId));
     onSent();
     return true;
-  } catch {
-    set(entries.map((e) => (e.clientOpId === entry.clientOpId ? { ...e, status: "failed" } : e)));
+  } catch (error) {
+    set(entries.map((e) => (e.clientOpId === entry.clientOpId ? { ...e, status: "failed", error } : e)));
     return false;
   }
 }
@@ -103,12 +108,20 @@ async function deliver(repo: MessagingRepository, entry: OutboxEntry, onSent: ()
 export function useSendMessage() {
   const repo = useMessagingRepository();
   const client = useQueryClient();
+  const tMsg = useTranslations("Msg");
   const refresh = () => void client.invalidateQueries({ queryKey: messagingKeys.all });
+  /** A send with files that the server refused says why (e.g. the file was not accepted); plain text failures keep the "Not sent" mark. */
+  const run = async (entry: OutboxEntry) => {
+    const ok = await deliver(repo, entry, refresh);
+    const failure = entries.find((e) => e.clientOpId === entry.clientOpId);
+    if (!ok && failure?.error !== undefined && entry.attachments?.length) toast({ title: errorText(tMsg as never, failure.error), tone: "danger" });
+    return ok;
+  };
   return {
     send(entry: Omit<OutboxEntry, "status" | "createdAt">) {
       const full: OutboxEntry = { ...entry, createdAt: new Date().toISOString(), status: isOffline() ? "queued" : "sending" };
       set([...entries, full]);
-      if (full.status === "sending") return deliver(repo, full, refresh);
+      if (full.status === "sending") return run(full);
       return Promise.resolve(false);
     },
     retry(clientOpId: string) {
@@ -118,9 +131,11 @@ export function useSendMessage() {
         set(entries.map((e) => (e.clientOpId === clientOpId ? { ...e, status: "queued" } : e)));
         return Promise.resolve(false);
       }
-      return deliver(repo, entry, refresh);
+      return run(entry);
     },
     discard(clientOpId: string) {
+      const entry = entries.find((e) => e.clientOpId === clientOpId);
+      if (entry?.attachments?.length && repo.messages.releaseAttachments) void repo.messages.releaseAttachments(entry.conversationId, entry.attachments).catch(() => undefined);
       set(entries.filter((e) => e.clientOpId !== clientOpId));
     },
   };

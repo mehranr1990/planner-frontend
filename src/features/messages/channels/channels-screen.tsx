@@ -22,6 +22,7 @@ import { cn } from "@/lib/cn";
 import { ConversationRoute } from "../conversation-route";
 import type { ConversationHrefs } from "../conversation-view";
 import { announcementsHref, channelsHref, sourceScope } from "../paths";
+import { useSh6CanCreate } from "../shared/sh6/sh6-mounts";
 import { sourceParam, useOpenMessagingSheet } from "../sheets/messaging-sheet-params";
 
 /*
@@ -59,6 +60,7 @@ export function ChannelsScreen({ kind }: { kind: WorkspaceKind }) {
   const channels = useChannels(source?.workspaceId ?? undefined);
   const workspace = useChannelWorkspace(source?.workspaceId ?? undefined);
   const openSheet = useOpenMessagingSheet();
+  const sh6CanCreate = useSh6CanCreate(source);
   const selected = params.rest?.[0] ? decodeURIComponent(params.rest[0]) : undefined;
   const panelSegments = params.rest?.slice(1);
 
@@ -123,7 +125,7 @@ export function ChannelsScreen({ kind }: { kind: WorkspaceKind }) {
               ))}
             </ul>
           )}
-          {workspace.data?.canCreate ? (
+          {workspace.data?.canCreate || sh6CanCreate ? (
             <button
               type="button"
               aria-haspopup="dialog"
