@@ -22,8 +22,10 @@ import type { GroupDetail, GroupSettings, SocialCurrency } from "@/data/social-d
 import { useLeaveChecklist, useSocialMutation } from "@/data/social-queries";
 import { FolderTabsCard } from "@/design-system/surfaces/folder-tabs-card";
 import { useSocialFormat } from "../format";
+import { ledgerErrorKey } from "../expenses/ledger-currency";
 import { LiveLeave } from "../live/group-live";
 import { socialHref } from "../paths";
+import { LedgerCurrencyField } from "../sheets/ledger-currency-field";
 import { useSocialGroup } from "../social-gate";
 import { SocialPageHeader, SocialUnsupported } from "../social-ui";
 import { useSocialErrorText } from "../use-social";
@@ -70,6 +72,8 @@ export function GroupSettingsScreen() {
 
 function General({ group }: { group: GroupDetail }) {
   const t = useTranslations("Social");
+  const tFlow = useTranslations("SocialCreateFlow");
+  const live = isLiveApi();
   const errorText = useSocialErrorText();
   const editable = group.capabilities.editSettings;
   const [name, setName] = useState(group.name);
@@ -79,8 +83,18 @@ function General({ group }: { group: GroupDetail }) {
   const [rules, setRules] = useState(group.rules);
   const [settings, setSettings] = useState<GroupSettings>(group.settings);
   const [currency, setCurrency] = useState<SocialCurrency | null>(group.currency);
+  const [ledgerCurrency, setLedgerCurrency] = useState(group.ledgerCurrency ?? "");
+  const ledgerChanged = live && ledgerCurrency !== (group.ledgerCurrency ?? "");
   const save = useSocialMutation((repo) =>
-    repo.groups.updateSettings(group.id, { ...settings, name, description, ...(publicSummary !== group.publicSummary ? { publicSummary } : {}), rules, ...(currency ? { currency } : {}) }),
+    repo.groups.updateSettings(group.id, {
+      ...settings,
+      name,
+      description,
+      ...(publicSummary !== group.publicSummary ? { publicSummary } : {}),
+      rules,
+      ...(live ? {} : currency ? { currency } : {}),
+      ...(ledgerChanged ? { ledgerCurrency } : {}),
+    }),
   );
   // SEC-1: an existing discoverable group whose summary repeats the private description is shown to its owner for review; nothing changes automatically.
   const summaryMatches = group.capabilities.makeDiscoverable && group.visibility === "discoverable" && group.publicSummary.trim() !== "" && group.publicSummary.trim() === group.description.trim();
@@ -105,7 +119,7 @@ function General({ group }: { group: GroupDetail }) {
       <fieldset disabled={!editable} className="flex flex-col gap-4">
         <Field><FieldLabel>{t("settings.name")}</FieldLabel><Input dir="auto" value={name} onChange={(e) => setName(e.target.value)} /></Field>
         <Field><FieldLabel>{t("settings.description")}</FieldLabel><Textarea dir="auto" value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
-        <Field><FieldLabel>{t("settings.rules")}</FieldLabel><Textarea dir="auto" value={rules} onChange={(e) => setRules(e.target.value)} /></Field>
+        {live ? null : <Field><FieldLabel>{t("settings.rules")}</FieldLabel><Textarea dir="auto" value={rules} onChange={(e) => setRules(e.target.value)} /></Field>}
         <fieldset className="flex flex-col gap-2" disabled={!group.capabilities.makeDiscoverable}>
           <legend className="mb-1.5 text-sm font-bold text-fg">{t("settings.visibility")}</legend>
           <RadioGroup value={settings.visibility} onValueChange={(v) => set("visibility", v as GroupSettings["visibility"])}>
@@ -121,6 +135,7 @@ function General({ group }: { group: GroupDetail }) {
             </Field>
           ) : null}
         </fieldset>
+        {live ? null : <>
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1.5 text-sm font-bold text-fg">{t("settings.invites")}</legend>
           <RadioGroup value={settings.invites} onValueChange={(v) => set("invites", v as GroupSettings["invites"])}>
@@ -138,6 +153,10 @@ function General({ group }: { group: GroupDetail }) {
         </fieldset>
         <Switch checked={settings.membersSeeBalances} onCheckedChange={(v) => set("membersSeeBalances", v)} label={t("settings.balances")} />
         <Switch checked={settings.originalsUploaderOnly} onCheckedChange={(v) => set("originalsUploaderOnly", v)} label={t("settings.originals")} />
+        </>}
+        {live ? (
+          <LedgerCurrencyField scope="group" value={ledgerCurrency} onChange={setLedgerCurrency} locked={group.currencyLocked} disabled={!editable} />
+        ) : (
         <Field>
           <FieldLabel>{t("settings.currency")}</FieldLabel>
           <Select value={currency ?? ""} onValueChange={(v) => setCurrency(v as SocialCurrency)} disabled={group.currencyLocked || !editable || currency === null}>
@@ -147,8 +166,9 @@ function General({ group }: { group: GroupDetail }) {
           </Select>
           <FieldDescription>{group.currencyLocked ? t("settings.currencyLocked") : t("sheets.groupNew.currencyHint")}</FieldDescription>
         </Field>
+        )}
       </fieldset>
-      {save.isError ? <InlineAlert tone="danger" title={errorText(save.error)} /> : null}
+      {save.isError ? <InlineAlert tone="danger" title={ledgerErrorKey(save.error) === "locked" ? tFlow("ledger.lockedError") : errorText(save.error)} /> : null}
       {editable ? <Button type="submit" className="self-start" disabled={save.isPending}>{t("common.save")}</Button> : null}
     </form>
   );

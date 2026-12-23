@@ -79,6 +79,10 @@ import enRecognition from "./en/recognition.json";
 import enCheckins from "./en/checkins.json";
 import enMessaging from "./en/messaging.json";
 import enSocial from "./en/social.json";
+import enSocialCreateFlow from "./en/socialCreateFlow.json";
+import enSocialLendingFlow from "./en/socialLendingFlow.json";
+import enSocialFinanceFlow from "./en/socialFinanceFlow.json";
+import enSocialActivityFlow from "./en/socialActivityFlow.json";
 import faAccess from "./fa/access.json";
 import faAuth from "./fa/auth.json";
 import faBrainDump from "./fa/brainDump.json";
@@ -159,6 +163,10 @@ import faRecognition from "./fa/recognition.json";
 import faCheckins from "./fa/checkins.json";
 import faMessaging from "./fa/messaging.json";
 import faSocial from "./fa/social.json";
+import faSocialCreateFlow from "./fa/socialCreateFlow.json";
+import faSocialLendingFlow from "./fa/socialLendingFlow.json";
+import faSocialFinanceFlow from "./fa/socialFinanceFlow.json";
+import faSocialActivityFlow from "./fa/socialActivityFlow.json";
 
 /*
  * The namespaces client components read outside the styleguide. The root
@@ -250,6 +258,10 @@ const en = {
   Checkins: enCheckins,
   Msg: enMessaging,
   Social: enSocial,
+  SocialCreateFlow: enSocialCreateFlow,
+  SocialLendingFlow: enSocialLendingFlow,
+  SocialFinanceFlow: enSocialFinanceFlow,
+  SocialActivityFlow: enSocialActivityFlow,
 };
 
 export type ClientMessages = typeof en;
@@ -335,6 +347,10 @@ const fa: ClientMessages = {
   Checkins: faCheckins,
   Msg: faMessaging,
   Social: faSocial,
+  SocialCreateFlow: faSocialCreateFlow,
+  SocialLendingFlow: faSocialLendingFlow,
+  SocialFinanceFlow: faSocialFinanceFlow,
+  SocialActivityFlow: faSocialActivityFlow,
 };
 
 export const clientMessages: Record<Locale, ClientMessages> = { en, fa };

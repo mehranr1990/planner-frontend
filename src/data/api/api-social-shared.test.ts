@@ -19,8 +19,12 @@ describe("api-social-shared", () => {
   it("currencies: ISO with the server scale; Toman is never sent", () => {
     expect(currencyFromApi("IRR", 2)).toBe("irr");
     expect(() => currencyFromApi("IRR", 0)).toThrow(SocialError);
-    expect(() => currencyFromApi("JPY")).toThrow(SocialError);
+    expect(currencyFromApi("JPY", 0)).toBe("jpy");
+    expect(currencyFromApi("KWD", 3)).toBe("kwd");
+    expect(() => currencyFromApi("JPY", 2)).toThrow(SocialError);
+    expect(() => currencyFromApi("XXX")).toThrow(SocialError);
     expect(currencyToApi("eur")).toBe("EUR");
+    expect(currencyToApi("usd")).toBe("USD");
     expect(() => currencyToApi("toman")).toThrow(SocialError);
   });
 

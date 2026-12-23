@@ -1,0 +1,68 @@
+{
+  "audience": {
+    "label": "Who can see this",
+    "private": "Only me",
+    "connections": "My connections",
+    "group": "A group",
+    "groupPick": "Group",
+    "groupPlaceholder": "Choose a group"
+  },
+  "create": {
+    "title": "Add a thing",
+    "name": "Name",
+    "description": "Description",
+    "descriptionHint": "Condition, notes. Never an address.",
+    "submit": "Add",
+    "done": "Thing added"
+  },
+  "edit": {
+    "title": "Edit thing",
+    "save": "Save",
+    "saved": "Thing updated"
+  },
+  "menu": {
+    "label": "Actions for {name}",
+    "edit": "Edit",
+    "archive": "Archive"
+  },
+  "archive": {
+    "title": "Archive this thing?",
+    "body": "It stops being offered to anyone. Open loans are not changed.",
+    "confirm": "Archive",
+    "done": "Thing archived"
+  },
+  "tabs": {
+    "connections": "From my connections"
+  },
+  "connections": {
+    "empty": "None of your connections is sharing a thing with you yet.",
+    "owner": "Shared by {name}"
+  },
+  "history": {
+    "open": "History",
+    "empty": "No history yet.",
+    "notShared": "This history is not shared with you.",
+    "loading": "Loading history…"
+  },
+  "matches": {
+    "open": "Possible matches",
+    "empty": "No possible matches right now.",
+    "notShared": "Matches are not shared with you.",
+    "loading": "Looking for matches…",
+    "lost": "Lost",
+    "found": "Found"
+  },
+  "moderation": {
+    "hide": "Hide",
+    "unhide": "Unhide",
+    "hidden": "Hidden by a moderator",
+    "hideDone": "Post hidden",
+    "unhideDone": "Post visible again"
+  },
+  "post": {
+    "toConnections": "Post to my connections",
+    "title": "Post to my connections",
+    "hint": "Only your connections can see this. Do not include an address or phone number.",
+    "posted": "Posted to your connections"
+  }
+}

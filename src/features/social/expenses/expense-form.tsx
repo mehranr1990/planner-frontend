@@ -17,7 +17,9 @@ import { ALBUM_MAX_BYTES, type ExpenseScope, type SharedExpense, type SocialCurr
 import { useScopeParticipants, useSocialMutation } from "@/data/social-queries";
 import { DayField } from "@/features/goals/goal-sheet";
 import { minorToInput, parseMinor, useSocialFormat } from "../format";
-import { newClientOpId, useSocialErrorText } from "../use-social";
+import { newClientOpId } from "../use-social";
+import { LedgerChoiceField, LedgerConfirmDialog, useLedgerGate } from "./ledger-gate";
+import { useLedgerErrorText } from "./use-ledger-error";
 import { draftToSpec, initialDraft, previewSplit, SplitEditor, type SplitDraft } from "./split-editor";
 
 /*
@@ -30,12 +32,17 @@ import { draftToSpec, initialDraft, previewSplit, SplitEditor, type SplitDraft }
 
 export type ExpenseFormMode = { kind: "propose"; scope: ExpenseScope; activities: { id: string; title: string }[]; defaultActivityId: string | null } | { kind: "edit-approve" | "revise"; expense: SharedExpense };
 
-export function ExpenseForm({ mode, currency, onDone }: { mode: ExpenseFormMode; currency: SocialCurrency; onDone: (id?: string) => void }) {
+export function ExpenseForm({ mode, currency: ledgerCurrency, onDone }: { mode: ExpenseFormMode; currency: SocialCurrency; onDone: (id?: string) => void }) {
   const t = useTranslations("Social.propose");
   const tCommon = useTranslations("Social.common");
-  const errorText = useSocialErrorText();
+  const tLedger = useTranslations("SocialFinanceFlow.ledger");
+  const errorText = useLedgerErrorText();
   const format = useSocialFormat();
   const existing = mode.kind === "propose" ? null : mode.expense;
+  // An unset ledger (live) lets the person choose the currency here and confirm it before the first record; everything below follows `currency`.
+  const gate = useLedgerGate(mode.kind === "propose" ? mode.scope : existing!.scope, ledgerCurrency, mode.kind === "propose");
+  const currency = gate.currency;
+  const [confirming, setConfirming] = useState(false);
   const [activityId, setActivityId] = useState<string | null>(mode.kind === "propose" ? mode.defaultActivityId : (existing?.activityId ?? null));
   const participantScope: ExpenseScope = mode.kind === "propose" ? (activityId ? { kind: "activity", id: activityId } : mode.scope) : existing!.activityId ? { kind: "activity", id: existing!.activityId } : existing!.scope;
   const participants = useScopeParticipants(participantScope);
@@ -60,11 +67,20 @@ export function ExpenseForm({ mode, currency, onDone }: { mode: ExpenseFormMode;
   const submit = useSocialMutation(async (repo) => {
     const split = draftToSpec(effectiveDraft!, people, currency)!;
     const fields = { title: title.trim(), amount: amount!, payerId, day: day!, split };
-    if (mode.kind === "propose") return repo.expenses.propose({ ...fields, scope: mode.scope, activityId, receipt, clientOpId: opId.current });
+    if (mode.kind === "propose") return repo.expenses.propose({ ...fields, scope: mode.scope, activityId, receipt, clientOpId: opId.current, ...(gate.confirmedCode ? { ledgerCurrency: gate.confirmedCode } : {}) });
     if (mode.kind === "edit-approve") await repo.expenses.editAndApprove(existing!.id, fields);
     else await repo.expenses.revise(existing!.id, fields, note);
     return existing!.id;
   });
+
+  const send = () =>
+    submit.mutate(undefined, {
+      onSuccess: (id) => {
+        toast({ title: mode.kind === "propose" ? t("proposed") : mode.kind === "revise" ? t("submitRevise") : t("submitEdit"), tone: "success" });
+        onDone(id);
+      },
+      onSettled: () => setConfirming(false),
+    });
 
   return (
     <form method="post"
@@ -73,12 +89,11 @@ export function ExpenseForm({ mode, currency, onDone }: { mode: ExpenseFormMode;
         event.preventDefault();
         setTouched(true);
         if (!title.trim() || !validAmount || !day || !splitOk) return;
-        submit.mutate(undefined, {
-          onSuccess: (id) => {
-            toast({ title: mode.kind === "propose" ? t("proposed") : mode.kind === "revise" ? t("submitRevise") : t("submitEdit"), tone: "success" });
-            onDone(id);
-          },
-        });
+        if (gate.unset) {
+          setConfirming(true);
+          return;
+        }
+        send();
       }}
     >
       <Field invalid={touched && !title.trim()}>
@@ -103,6 +118,12 @@ export function ExpenseForm({ mode, currency, onDone }: { mode: ExpenseFormMode;
           </Select>
         </Field>
       </div>
+      <LedgerChoiceField gate={gate} onChange={() => setDraft(null)} />
+      {gate.unset ? null : (
+        <p className="text-xs text-fg-secondary">
+          {tLedger("fixed", { currency: format.unit(currency) })} · {tLedger("hint")}
+        </p>
+      )}
       <div className="grid grid-cols-2 gap-x-3 gap-y-4">
         <DayField label={t("date")} emptyLabel={t("date")} value={day} onChange={setDay} />
         {mode.kind === "propose" && mode.scope.kind === "group" && mode.activities.length > 0 ? (
@@ -160,10 +181,11 @@ export function ExpenseForm({ mode, currency, onDone }: { mode: ExpenseFormMode;
         <Button type="button" variant="secondary" onClick={() => onDone()}>
           {tCommon("cancel")}
         </Button>
-        <Button type="submit" disabled={submit.isPending || (validAmount && !splitOk)}>
+        <Button type="submit" disabled={submit.isPending || gate.loading || (validAmount && !splitOk)}>
           {mode.kind === "propose" ? t("submit") : mode.kind === "revise" ? t("submitRevise") : t("submitEdit")}
         </Button>
       </div>
+      <LedgerConfirmDialog open={confirming} code={gate.chosen} kind="expense" pending={submit.isPending} onConfirm={send} onBack={() => setConfirming(false)} />
     </form>
   );
 }

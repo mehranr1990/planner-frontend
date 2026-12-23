@@ -1,5 +1,6 @@
 import type { ManualStatus } from "@/components/context/presence-dot";
 import type { Share, SplitMethod, SplitSpec, Transfer } from "./social-money";
+import { SOCIAL_ISO_DECIMALS, type SocialIsoLower } from "./social-currencies";
 
 /*
  * Social (Phase 6) domain. Backend Phase 6 is not built: the typed mock
@@ -10,10 +11,11 @@ import type { Share, SplitMethod, SplitSpec, Transfer } from "./social-money";
  * display); instants are ISO strings.
  */
 
-export type SocialCurrency = "toman" | "try" | "eur" | "irr";
+/** "toman" is the Mock-Mode display unit; every other value is a lower-case ISO 4217 code from the Backend scale table (social-currencies.ts). */
+export type SocialCurrency = "toman" | SocialIsoLower;
 
-/** Minor-unit digits per currency (Toman has none; live ledgers use ISO IRR, scale 2). */
-export const CURRENCY_DECIMALS: Record<SocialCurrency, number> = { toman: 0, try: 2, eur: 2, irr: 2 };
+/** Minor-unit digits per currency (Toman has none; the rest are the Backend's canonical scales, e.g. IRR 2, JPY 0, KWD 3). */
+export const CURRENCY_DECIMALS: Record<SocialCurrency, number> = { toman: 0, ...SOCIAL_ISO_DECIMALS };
 
 export type SocialRole = "owner" | "admin" | "member";
 
@@ -121,6 +123,8 @@ export interface GroupDetail extends GroupSummary {
   settings: GroupSettings;
   /** Locked after the first approved expense. */
   currencyLocked: boolean;
+  /** Live (BE-18): the ledger's ISO currency; null = not chosen yet. Absent in Mock Mode. */
+  ledgerCurrency?: string | null;
   members: GroupMember[];
   createdAt: string;
   capabilities: GroupCapabilities;
@@ -223,6 +227,12 @@ export interface ChecklistItem {
   assignee: SocialPerson | null;
   /** Became a Personal task (owner's own task engine). */
   taskId: string | null;
+  /**
+   * Live: what the server lets the viewer do with this item (capability only, never the author's identity).
+   * Managers may edit and remove any item; the author of a checklist item may edit and remove their own.
+   */
+  canEdit?: boolean;
+  canDelete?: boolean;
 }
 
 export interface Attendee {
@@ -468,7 +478,11 @@ export interface Thing {
   sharedWith: { id: string; name: string }[];
   activeLoanId: string | null;
   mine: boolean;
+  /** Live API only (SOC-3): who may see this thing. Undefined in Mock Mode. */
+  audience?: ThingAudience;
 }
+
+export type ThingAudience = "private" | "connections" | "group";
 
 export type LoanStatus = "requested" | "accepted" | "declined" | "out" | "returned";
 export type IssueKind = "lost" | "damaged" | "disputed";

@@ -2998,6 +2998,7 @@ export interface operations {
                         items: {
                             id: string | null;
                             conversationId: string | null;
+                            targetUserId: string | null;
                             active: boolean;
                             revision: number;
                         }[];
@@ -25183,6 +25184,11 @@ export interface operations {
                             owedMinor: string;
                             receivableMinor: string;
                             groupId: string | null;
+                            eligibleCounterparties: {
+                                payeeActorId: string | null;
+                                payeeUserId: string | null;
+                                displayName: string | null;
+                            }[];
                         }[];
                         nextCursor: string | null;
                     };

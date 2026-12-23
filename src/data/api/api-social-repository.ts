@@ -18,6 +18,7 @@ import type {
   JoinRequest,
   NeedsYouItem,
   RequestPrivacy,
+  SocialCurrency,
   SocialNotice,
   SocialPerson,
   SocialRole,
@@ -25,6 +26,7 @@ import type {
 import { SocialError, type SocialRepository } from "../social-repositories";
 import { createActivityModules } from "./api-social-activities";
 import { createGoalModules } from "./api-social-goals";
+import { socialCurrencyOfCode } from "../social-currencies";
 import { createLedgerModules, LEDGER_CURRENCY } from "./api-social-ledger";
 import { createLendingModules } from "./api-social-lending";
 import {
@@ -182,6 +184,8 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
     if (!c) throw new SocialError("not-found");
     return c;
   };
+  /** Block record id per target user (from the list's targetUserId and the block responses). */
+  const blockIds = new Map<string, string>();
   const circleRevision = async (id: string) => {
     const known = revisions.get(`circle:${id}`);
     if (known !== undefined) return known;
@@ -246,13 +250,17 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
     };
   }
 
+  /** BE-18: the scope's ledger currency (unset = Rial until the first record fixes it); only currencies with a known exact scale are shown. */
+  const ledgerToSocial = (code: string | null | undefined): SocialCurrency => {
+    return socialCurrencyOfCode(code) ?? "irr"; // display only (unset shows Rial); records never default, see api-social-ledger sendCurrency
+  };
   const summary = (g: ApiGroup, a: ApiAccess | null, active: number | null, pending: number): GroupSummary => ({
     id: g.id,
     name: g.name,
     description: g.description ?? "",
     topic: null,
     // Proposals in live ledgers are recorded in Rial (IRR); other currencies are read back exactly.
-    currency: LEDGER_CURRENCY,
+    currency: ledgerToSocial(g.ledgerCurrency),
     memberCount: active,
     myRole: role(a?.role),
     visibility: g.discoverable ? "discoverable" : "private",
@@ -274,7 +282,8 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
       publicSummary: g.publicSummary ?? "",
       rules: "",
       settings: { ...DEFAULT_SETTINGS, visibility: g.discoverable ? "discoverable" : "private" },
-      currencyLocked: true,
+      currencyLocked: g.ledgerLocked === true,
+      ledgerCurrency: g.ledgerCurrency ?? null,
       members,
       createdAt: g.createdAt,
       capabilities: caps,
@@ -405,8 +414,36 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
       remove: async (personId) => transition(await connectionFor(personId), "remove"),
       async block(personId) {
         const userId = people.apiId(personId);
-        // A new block starts from the absent block's revision 1 (P6-01 handoff §7).
-        await intents.run(`block:${userId}`, (key) => call(() => api.request("post", "/api/v1/social/blocks", { header: { "If-Match": tag(1), "Idempotency-Key": key }, body: { targetUserId: userId } })));
+        const send = (revision: number) =>
+          intents.run(`block:${userId}:${revision}`, (key) =>
+            call(() => api.request("post", "/api/v1/social/blocks", { header: { "If-Match": tag(revision), "Idempotency-Key": key }, body: { targetUserId: userId } })),
+          );
+        // The server lists every block row (including unblocked ones) with its target; that row's revision is the next If-Match.
+        // No row = never blocked = revision 1 (P6-01 handoff §7).
+        const listed = async () => {
+          const rows = await call(() => all((after) => api.request("get", "/api/v1/social/blocks", { query: pageQuery(after) }).then((r) => r.data)));
+          const row = rows.find((r) => r.targetUserId === userId);
+          if (row?.id) {
+            blockIds.set(userId, row.id);
+            revisions.set(`block:${row.id}`, row.revision);
+          }
+          return row?.revision ?? 1;
+        };
+        const cachedId = blockIds.get(userId);
+        const cached = cachedId ? revisions.get(`block:${cachedId}`) : undefined;
+        const first = cached ?? (await listed());
+        let data: { id: string | null; revision: number };
+        try {
+          data = (await send(first)).data;
+        } catch (error) {
+          if (!(error instanceof SocialError && error.code === "conflict")) throw error;
+          // Stale cache: one fresh read of the server's current revision, one retry (never a guess).
+          data = (await send(await listed())).data;
+        }
+        if (data.id) {
+          blockIds.set(userId, data.id);
+          revisions.set(`block:${data.id}`, data.revision);
+        }
       },
       async privacy() {
         const { data } = await call(() => api.request("get", "/api/v1/social/privacy"));
@@ -558,6 +595,7 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
                 // SEC-1: discovery shows only the summary the owner typed; the private description is never copied into it.
                 ...(discoverable && input.publicSummary.trim() ? { publicSummary: input.publicSummary.trim() } : {}),
                 discoverable,
+                ...(input.ledgerCurrency ? { ledgerCurrency: input.ledgerCurrency as NonNullable<ApiGroup["ledgerCurrency"]> } : {}),
                 retentionPolicyVersion,
               },
             }),
@@ -608,7 +646,7 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
       },
       async updateSettings(groupId, patch) {
         const g = groups.get(groupId) ?? (await loadGroup(groupId));
-        const { name, description, publicSummary, visibility, ...rest } = patch;
+        const { name, description, publicSummary, visibility, ledgerCurrency, ...rest } = patch;
         const changed = Object.entries(rest).filter(([k, v]) => v !== undefined && v !== (DEFAULT_SETTINGS as Record<string, unknown>)[k] && !(k === "rules" && v === "") && !(k === "currency" && v === LEDGER_CURRENCY));
         if (changed.length > 0) fail(SOCIAL_GAPS.settings);
         const { data } = await call(() =>
@@ -620,6 +658,7 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
               ...(description !== undefined ? { description } : {}),
               ...(publicSummary !== undefined ? { publicSummary: publicSummary.trim() } : {}),
               ...(visibility !== undefined ? { discoverable: visibility === "discoverable" } : {}),
+              ...(ledgerCurrency !== undefined ? { ledgerCurrency: (ledgerCurrency || null) as ApiGroup["ledgerCurrency"] } : {}),
             },
           }),
         );
@@ -711,18 +750,23 @@ export function createApiSocial(client: ApiClient, user: SocialUser): SocialRepo
     blocks: {
       async list() {
         const rows = await call(() => all((after) => api.request("get", "/api/v1/social/blocks", { query: pageQuery(after) }).then((r) => r.data)));
-        return rows.filter((b) => b.id && b.active).map((b) => {
+        for (const b of rows) {
+          if (!b.id) continue;
           revisions.set(`block:${b.id}`, b.revision);
+          if (b.targetUserId) blockIds.set(b.targetUserId, b.id);
+        }
+        return rows.filter((b) => b.id && b.active).map((b) => {
           return { id: b.id!, active: b.active };
         });
       },
       async unblock(blockId) {
         const revision = revisions.get(`block:${blockId}`);
         if (revision === undefined) throw new SocialError("not-found");
-        await intents.run(`unblock:${blockId}:${revision}`, (key) =>
+        const { data } = await intents.run(`unblock:${blockId}:${revision}`, (key) =>
           call(() => api.request("post", "/api/v1/social/blocks/{id}/unblock", { path: { id: blockId }, header: { "If-Match": tag(revision), "Idempotency-Key": key }, body: {} })),
         );
-        revisions.drop(`block:${blockId}`);
+        // Keep the record's new revision: re-blocking the same person must send it, not the absent-record tag.
+        revisions.set(`block:${blockId}`, data.revision);
       },
     },
     invitations: {

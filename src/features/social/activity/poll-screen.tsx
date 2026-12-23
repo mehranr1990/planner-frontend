@@ -22,6 +22,7 @@ import { useSocialFormat } from "../format";
 import { socialHref } from "../paths";
 import { isUnsupported, PersonAvatar, queryGate, SocialPageHeader, SocialUnsupported } from "../social-ui";
 import { useSocialErrorText } from "../use-social";
+import { useFlowErrorText } from "./flow-errors";
 
 /*
  * SO-06 · Poll & free/busy (/social/activities/[id]/poll). Date/time poll:
@@ -75,7 +76,7 @@ export function PollScreen() {
             <p className="text-xs text-fg-muted">{t("poll.types.note")}</p>
           </UtilityCard>
         </div>
-        <FreeBusyCard activityId={a.id} />
+        <FreeBusyCard activityId={a.id} live={a.server !== undefined} />
       </div>
     </>
   );
@@ -233,8 +234,10 @@ const CELL: Record<FreeBusyCell, string> = {
   "not-shared": "bg-[repeating-linear-gradient(135deg,var(--border-default)_0_3px,transparent_3px_7px)]",
 };
 
-function FreeBusyCard({ activityId }: { activityId: string }) {
+function FreeBusyCard({ activityId, live }: { activityId: string; live: boolean }) {
   const t = useTranslations("Social.freeBusy");
+  const tFlow = useTranslations("SocialActivityFlow.freeBusy");
+  const flowError = useFlowErrorText();
   const format = useSocialFormat();
   const data = useFreeBusy(activityId);
   const share = useSocialMutation((repo, value: boolean) => repo.freeBusy.share(activityId, value));
@@ -244,8 +247,9 @@ function FreeBusyCard({ activityId }: { activityId: string }) {
   const view: FreeBusyView = data.data!;
   const me = view.rows.find((r) => r.person.id === "me");
   const state = (cell: FreeBusyCell) => (cell === "free" ? t("free") : cell === "busy" ? t("busy") : t("notShared"));
+  // Live: free/busy is shared only by each person's own consent for this activity; there is no "ask to share".
   const askButton = (row: FreeBusyView["rows"][number]) =>
-    row.person.id === "me" ? null : row.consent === "requested" ? (
+    live || row.person.id === "me" ? null : row.consent === "requested" ? (
       <span className="text-xs font-semibold text-fg-muted">{t("asked")}</span>
     ) : row.consent === "none" || row.consent === "declined" ? (
       <Button size="sm" variant="ghost" disabled={ask.isPending} onClick={() => ask.mutate(row.person.id)}>
@@ -278,8 +282,15 @@ function FreeBusyCard({ activityId }: { activityId: string }) {
       ) : me?.consent === "shared" ? (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-row bg-subtle px-3 py-2">
           <p className="text-xs font-semibold text-fg-secondary">{t("shared")}</p>
-          <Button size="sm" variant="ghost" onClick={() => share.mutate(false)}>
-            {t("stop")}
+          <Button size="sm" variant="ghost" disabled={share.isPending} onClick={() => share.mutate(false, { onSuccess: () => (live ? toast({ title: tFlow("stoppedDone") }) : undefined), onError: (e) => toast({ title: flowError(e), tone: "danger" }) })}>
+            {live ? tFlow("stop") : t("stop")}
+          </Button>
+        </div>
+      ) : live && me ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-row bg-subtle px-3 py-2">
+          <p className="min-w-0 flex-1 text-xs text-fg-secondary">{tFlow("shareNote")}</p>
+          <Button size="sm" disabled={share.isPending} onClick={() => share.mutate(true, { onSuccess: () => toast({ title: tFlow("sharedDone") }), onError: (e) => toast({ title: flowError(e), tone: "danger" }) })}>
+            {tFlow("shareMine")}
           </Button>
         </div>
       ) : null}

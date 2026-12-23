@@ -20,6 +20,8 @@ import { useClaimEvidence, useClaims, useFinanceAccounts, useGoalEntries, useGoa
 import { SocialError } from "@/data/social-repositories";
 import { messagesHref } from "@/features/messages/paths";
 import { useSocialFormat } from "../format";
+import { formatNumber } from "@/lib/locale/digits";
+import { useFlowErrorText } from "../activity/flow-errors";
 import { newClientOpId, useSocialErrorText } from "../use-social";
 
 /*
@@ -81,6 +83,8 @@ export function ActivityLivePanel({ activity }: { activity: ActivityDetail }) {
   const format = useSocialFormat();
   const router = useRouter();
   const onError = useToastError();
+  const tFlow = useTranslations("SocialActivityFlow.leave");
+  const flowError = useFlowErrorText();
   const s = activity.server;
   const [invitee, setInvitee] = useState("");
   const [nominee, setNominee] = useState("");
@@ -175,7 +179,23 @@ export function ActivityLivePanel({ activity }: { activity: ActivityDetail }) {
             }
           />
         ) : null}
-        {s.myRole === "participant" ? <Button size="sm" variant="ghost" onClick={() => leaveRun.mutate(undefined, { onSuccess: () => router.replace("/social/activities"), onError })}>{t("leave")}</Button> : null}
+        {s.myRole && planned ? (
+          <ConfirmDialog
+            tone="destructive"
+            icon={null}
+            title={tFlow("title")}
+            description={tFlow("body")}
+            confirmLabel={tFlow("confirm")}
+            error={leaveRun.isError ? flowError(leaveRun.error) : undefined}
+            onOpenChange={(open) => (open ? undefined : leaveRun.reset())}
+            onConfirm={() => leaveRun.mutateAsync(undefined).then(() => router.replace("/social/activities"))}
+            trigger={
+              <Button size="sm" variant="ghost" className="text-danger-text">
+                {tFlow("button")}
+              </Button>
+            }
+          />
+        ) : null}
       </div>
       {s.manage && planned ? <NewPollForm activityId={activity.id} /> : null}
     </section>
@@ -483,6 +503,7 @@ const CLOSED_CLAIM: LostFoundClaim["state"][] = ["rejected", "withdrawn", "super
  */
 export function ClaimPanel({ post, moderator = false }: { post: LostFoundPost; moderator?: boolean }) {
   const t = useTranslations("Social.live.claim");
+  const format = useSocialFormat();
   const onError = useToastError();
   const [note, setNote] = useState("");
   const [open, setOpen] = useState(false);
@@ -505,7 +526,7 @@ export function ClaimPanel({ post, moderator = false }: { post: LostFoundPost; m
         </div>
       ) : null}
       {post.mine || post.myClaimId ? (
-        <Button size="sm" variant="ghost" className="self-start" onClick={() => setOpen((v) => !v)}>{t("claims", { n: post.openClaims ?? 0 })}</Button>
+        <Button size="sm" variant="ghost" className="self-start" onClick={() => setOpen((v) => !v)}>{t("claims", { n: formatNumber(post.openClaims ?? 0, format.digits) })}</Button>
       ) : null}
       {open
         ? (claims.data ?? []).map((c) => (

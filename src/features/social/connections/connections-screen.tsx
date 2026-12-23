@@ -25,6 +25,7 @@ import { cn } from "@/lib/cn";
 import { useSocialFormat } from "../format";
 import { useOpenDirectMessage } from "../group/group-chat";
 import { BlockedSection, CircleRename } from "../live/group-live";
+import { CircleDelete } from "./circle-delete";
 import { useOpenSocialSheet } from "../sheets/social-sheet-params";
 import { PersonAvatar, SectionHead, SocialPageHeader, SocialUnsupported } from "../social-ui";
 import { useSocialErrorText } from "../use-social";
@@ -78,7 +79,9 @@ export function ConnectionsScreen() {
     );
   }
   const needle = query.trim().toLocaleLowerCase();
-  const list = connections.data.filter((c) => (circle === "all" || c.circleIds.includes(circle)) && (!needle || c.person.name.toLocaleLowerCase().includes(needle)));
+  // A deleted circle can no longer be the active filter.
+  const activeCircle = circles.data.some((c) => c.id === circle) ? circle : "all";
+  const list = connections.data.filter((c) => (activeCircle === "all" || c.circleIds.includes(activeCircle)) && (!needle || c.person.name.toLocaleLowerCase().includes(needle)));
   const selected = connections.data.find((c) => c.person.id === selectedId) ?? list[0];
 
   return (
@@ -94,7 +97,7 @@ export function ConnectionsScreen() {
             ) : (
               <>
                 <div className="flex flex-col gap-2">
-                  <PillGroup label={t("circles")} value={circle} onValueChange={setCircle} options={[{ value: "all", label: t("allCircles") }, ...circles.data.map((c) => ({ value: c.id, label: c.name }))]} />
+                  <PillGroup label={t("circles")} value={activeCircle} onValueChange={setCircle} options={[{ value: "all", label: t("allCircles") }, ...circles.data.map((c) => ({ value: c.id, label: c.name }))]} />
                   <p className="text-xs text-fg-muted">{t("circlesHint")}</p>
                 </div>
                 <SearchField aria-label={t("search")} placeholder={t("search")} value={query} onValueChange={setQuery} />
@@ -293,6 +296,7 @@ function CirclesCard() {
           <li key={c.id} className="flex items-center gap-1 rounded-pill bg-surface ps-3 text-xs font-semibold text-fg">
             {c.name}
             <CircleRename circle={c} />
+            <CircleDelete circle={c} />
           </li>
         ))}
       </ul>
@@ -329,7 +333,7 @@ function PrivacyCard() {
       </h3>
       <RadioGroup aria-labelledby="privacy" value={privacy.data} onValueChange={(value) => save.mutate(value as RequestPrivacy)}>
         <RadioGroupItem value="everyone" label={t("everyone")} />
-        <RadioGroupItem value="groups" label={t("groups")} />
+        {isLiveApi() ? null : <RadioGroupItem value="groups" label={t("groups")} />}
         <RadioGroupItem value="nobody" label={t("nobody")} />
       </RadioGroup>
       {/* SO-05: discovery is an explicit opt-in (server default off); shows the persisted value only. */}

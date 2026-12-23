@@ -24,8 +24,10 @@ import { DayField } from "@/features/goals/goal-sheet";
 import { consumeOpenedSheet, SHEET_PARAM } from "@/features/sheets/sheet-params";
 import { toLatinDigits } from "@/lib/locale/digits";
 import { ExpenseForm } from "../expenses/expense-form";
+import { DEFAULT_LEDGER_CURRENCY, ledgerErrorKey } from "../expenses/ledger-currency";
 import { socialHref } from "../paths";
 import { newClientOpId, useSocialErrorText } from "../use-social";
+import { LedgerCurrencyField } from "./ledger-currency-field";
 import { isSocialSheetId, socialSheetHref, type SocialSheetId } from "./social-sheet-params";
 
 /*
@@ -125,17 +127,20 @@ function ConnectionPicker({ label, value, onChange }: { label: string; value: st
 
 function GroupNewForm({ onDone }: { onDone: (groupId?: string) => void }) {
   const t = useTranslations("Social");
+  const tFlow = useTranslations("SocialCreateFlow");
   const errorText = useSocialErrorText();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [publicSummary, setPublicSummary] = useState("");
   const [topic, setTopic] = useState<GroupTopic>("outdoors");
   const [currency, setCurrency] = useState<SocialCurrency>(CURRENCIES[0]!);
+  const [ledgerCurrency, setLedgerCurrency] = useState<string>(DEFAULT_LEDGER_CURRENCY); // IRR is only the suggestion; "Choose later" stays available
+  const live = isLiveApi();
   const [visibility, setVisibility] = useState<"private" | "discoverable">("private");
   const [invites, setInvites] = useState<string[]>([]);
   const [touched, setTouched] = useState(false);
   const opId = useRef(newClientOpId("group"));
-  const create = useSocialMutation((repo) => repo.groups.create({ name, description, publicSummary, topic, currency, visibility, inviteIds: invites, clientOpId: opId.current }));
+  const create = useSocialMutation((repo) => repo.groups.create({ name, description, publicSummary, topic, currency, ...(live && ledgerCurrency ? { ledgerCurrency } : {}), visibility, inviteIds: invites, clientOpId: opId.current }));
   // Created: the button keeps loading until the new group's page replaces the sheet.
   const [leaving, setLeaving] = useState(false);
   return (
@@ -161,8 +166,11 @@ function GroupNewForm({ onDone }: { onDone: (groupId?: string) => void }) {
       </Field>
       <Field>
         <FieldLabel>{t("sheets.groupNew.description")}</FieldLabel>
-        <Textarea dir="auto" value={description} onChange={(event) => setDescription(event.target.value)} />
+        <Textarea dir="auto" maxLength={4000} value={description} onChange={(event) => setDescription(event.target.value)} />
+        {live ? <FieldDescription>{tFlow("groupNew.descriptionHint")}</FieldDescription> : null}
       </Field>
+      {live ? <LedgerCurrencyField scope="group" value={ledgerCurrency} onChange={setLedgerCurrency} /> : null}
+      {live ? null : (
       <div className="grid grid-cols-2 gap-x-3 gap-y-4">
         <Field>
           <FieldLabel>{t("sheets.groupNew.topic")}</FieldLabel>
@@ -186,6 +194,7 @@ function GroupNewForm({ onDone }: { onDone: (groupId?: string) => void }) {
           <FieldDescription>{t("sheets.groupNew.currencyHint")}</FieldDescription>
         </Field>
       </div>
+      )}
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1.5 text-sm font-bold text-fg">{t("sheets.groupNew.visibility")}</legend>
         <RadioGroup value={visibility} onValueChange={(value) => setVisibility(value as "private" | "discoverable")}>
@@ -198,10 +207,11 @@ function GroupNewForm({ onDone }: { onDone: (groupId?: string) => void }) {
           <FieldLabel>{t("sheets.groupNew.publicSummary")}</FieldLabel>
           <Textarea dir="auto" maxLength={500} value={publicSummary} onChange={(event) => setPublicSummary(event.target.value)} />
           <FieldDescription>{t("sheets.groupNew.publicSummaryHint")}</FieldDescription>
+          <FieldDescription>{tFlow("groupNew.publishNote")}</FieldDescription>
         </Field>
       ) : null}
       {isLiveApi() ? <p className="text-xs text-fg-secondary">{t("live.invite.afterCreate")}</p> : <ConnectionPicker label={t("sheets.groupNew.invite")} value={invites} onChange={setInvites} />}
-      {create.isError ? <InlineAlert tone="danger" title={errorText(create.error)} /> : null}
+      {create.isError ? <InlineAlert tone="danger" title={ledgerErrorKey(create.error) === "locked" ? tFlow("ledger.lockedError") : errorText(create.error)} /> : null}
       <Actions pending={create.isPending || leaving} submit={t("sheets.groupNew.create")} onCancel={() => onDone()} />
     </form>
   );
@@ -209,6 +219,8 @@ function GroupNewForm({ onDone }: { onDone: (groupId?: string) => void }) {
 
 function ActivityNewForm({ groupId: initialGroup, onDone }: { groupId: string | null; onDone: (activityId?: string) => void }) {
   const t = useTranslations("Social");
+  const tFlow = useTranslations("SocialCreateFlow");
+  const live = isLiveApi();
   const errorText = useSocialErrorText();
   const directory = useSocialDirectory();
   const groups = directory.data?.groups ?? [];
@@ -224,6 +236,8 @@ function ActivityNewForm({ groupId: initialGroup, onDone }: { groupId: string | 
   const [poll, setPoll] = useState(true);
   const [guests, setGuests] = useState<string[]>([]);
   const [currency, setCurrency] = useState<SocialCurrency>(CURRENCIES[0]!);
+  const [ledgerCurrency, setLedgerCurrency] = useState<string>(DEFAULT_LEDGER_CURRENCY); // IRR is only the suggestion; "Choose later" stays available
+  const [description, setDescription] = useState("");
   const [touched, setTouched] = useState(false);
   const opId = useRef(newClientOpId("activity"));
   const capacityNumber = capacity.trim() === "" ? null : Number(toLatinDigits(capacity.trim()));
@@ -242,10 +256,12 @@ function ActivityNewForm({ groupId: initialGroup, onDone }: { groupId: string | 
       startTime: timeText || null,
       place,
       capacity: capacityNumber,
-      recurringWeekly: template === "sport" && weekly,
+      recurringWeekly: !live && template === "sport" && weekly,
       currency,
+      ...(live && independent && ledgerCurrency ? { ledgerCurrency } : {}),
+      ...(live && description.trim() ? { description } : {}),
       guestIds: guests,
-      withPoll: template === "gathering" && poll,
+      withPoll: !live && template === "gathering" && poll,
       clientOpId: opId.current,
     }),
   );
@@ -317,25 +333,36 @@ function ActivityNewForm({ groupId: initialGroup, onDone }: { groupId: string | 
         <FieldLabel>{t("sheets.activityNew.place")}</FieldLabel>
         <Input dir="auto" value={place} onChange={(event) => setPlace(event.target.value)} />
       </Field>
-      {template === "sport" ? <Switch checked={weekly} onCheckedChange={setWeekly} label={t("sheets.activityNew.weekly")} /> : null}
-      {template === "gathering" ? <Switch checked={poll} onCheckedChange={setPoll} label={t("sheets.activityNew.poll")} /> : null}
+      {live ? (
+        <Field>
+          <FieldLabel>{tFlow("activityNew.description")}</FieldLabel>
+          <Textarea dir="auto" maxLength={4000} value={description} onChange={(event) => setDescription(event.target.value)} />
+          <FieldDescription>{tFlow("activityNew.descriptionHint")}</FieldDescription>
+        </Field>
+      ) : null}
+      {!live && template === "sport" ? <Switch checked={weekly} onCheckedChange={setWeekly} label={t("sheets.activityNew.weekly")} /> : null}
+      {!live && template === "gathering" ? <Switch checked={poll} onCheckedChange={setPoll} label={t("sheets.activityNew.poll")} /> : null}
       {independent ? (
         <>
-          <Field>
-            <FieldLabel>{t("sheets.activityNew.currency")}</FieldLabel>
-            <Select value={currency} onValueChange={(value) => setCurrency(value as SocialCurrency)}>
-              {CURRENCIES.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {t(`currencyName.${value}`)}
-                </SelectItem>
-              ))}
-            </Select>
-            <FieldDescription>{t("sheets.groupNew.currencyHint")}</FieldDescription>
-          </Field>
+          {live ? (
+            <LedgerCurrencyField scope="activity" value={ledgerCurrency} onChange={setLedgerCurrency} />
+          ) : (
+            <Field>
+              <FieldLabel>{t("sheets.activityNew.currency")}</FieldLabel>
+              <Select value={currency} onValueChange={(value) => setCurrency(value as SocialCurrency)}>
+                {CURRENCIES.map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {t(`currencyName.${value}`)}
+                  </SelectItem>
+                ))}
+              </Select>
+              <FieldDescription>{t("sheets.groupNew.currencyHint")}</FieldDescription>
+            </Field>
+          )}
           <ConnectionPicker label={t("sheets.activityNew.guests")} value={guests} onChange={setGuests} />
         </>
       ) : null}
-      {create.isError ? <InlineAlert tone="danger" title={errorText(create.error)} /> : null}
+      {create.isError ? <InlineAlert tone="danger" title={ledgerErrorKey(create.error) === "locked" ? tFlow("ledger.lockedError") : errorText(create.error)} /> : null}
       <Actions pending={create.isPending} submit={t("sheets.activityNew.create")} onCancel={() => onDone()} />
     </form>
   );

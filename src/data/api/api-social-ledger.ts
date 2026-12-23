@@ -2,7 +2,7 @@ import type { ResponseDataIn } from "@/api/client";
 import type { paths } from "@/api/generated/openapi-p6-social";
 import { simplifyTransfers, type SplitMethod, type SplitSpec } from "../social-money";
 import type { ExpenseRevision, ExpenseScope, ExpenseVersion, ScopeBalance, Settlement, SharedExpense, SocialCurrency, SocialPerson } from "../social-domain";
-import { SocialError, type BalanceRepo, type ExpenseFinanceRepo, type NewExpenseInput, type SettlementRepo, type SharedExpenseRepo } from "../social-repositories";
+import { SocialError, type BalanceRepo, type FormerCounterparty, type FormerLedger, type ExpenseFinanceRepo, type NewExpenseInput, type SettlementRepo, type SharedExpenseRepo } from "../social-repositories";
 import { all, call, currencyFromApi, currencyToApi, fail, initials, minorFromApi, minorToApi, pageQuery, refuse, tag, uuid, type SocialCtx } from "./api-social-shared";
 
 /*
@@ -74,6 +74,55 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
 
   // Typed path switches (the contract mirrors both ledgers).
   const g = (s: ExpenseScope) => s.kind === "group";
+  /*
+   * SOC-6 / BE-18: one ledger currency per scope. A fixed ledger sends its own currency. An UNSET
+   * ledger is fixed by its first record, so that record must carry a currency the person explicitly
+   * confirmed (`ledgerCurrency`): nothing here ever defaults an unset ledger to Rial. Only a fixed
+   * currency is cached (an unset ledger can be fixed meanwhile by another member).
+   */
+  const fixedLedger = new Map<string, SocialCurrency>();
+  const ledgerCode = async (s: ExpenseScope): Promise<string | null> => {
+    try {
+      return await call(async () => (g(s) ? (await api.request("get", "/api/v1/social-groups/{id}", { path: { id: s.id } })).data.ledgerCurrency : (await api.request("get", "/api/v1/social-activities/{id}", { path: { id: s.id } })).data.ledgerCurrency));
+    } catch (error) {
+      // A former member can no longer read the scope (403/404) but still settles: the ledger's currency is on its own former-ledger row (amounts only).
+      if (!(error instanceof SocialError && (error.code === "forbidden" || error.code === "not-found"))) throw error;
+      const rows = await call(() => all((after) => api.request("get", "/api/v1/social-former-ledgers", { query: pageQuery(after) }).then((r) => r.data)));
+      const own = rows.find((r) => r.ledgerId === s.id);
+      if (!own) throw error;
+      return own.currency;
+    }
+  };
+  /** The ledger's fixed currency, or null while it is unset. */
+  const ledgerOf = async (s: ExpenseScope): Promise<SocialCurrency | null> => {
+    const hit = fixedLedger.get(key(s));
+    if (hit) return hit;
+    const code = await ledgerCode(s);
+    if (!code) return null;
+    const currency = currencyFromApi(code);
+    fixedLedger.set(key(s), currency);
+    return currency;
+  };
+  /** The currency a record is sent in: the fixed ledger's, else the explicitly confirmed one; never a silent default. */
+  const sendCurrency = async (s: ExpenseScope, confirmed: string | undefined): Promise<SocialCurrency> => {
+    const fixed = await ledgerOf(s);
+    if (fixed) return fixed;
+    if (!confirmed) throw new SocialError("invalid", "LEDGER_CURRENCY_REQUIRED", "LEDGER_CURRENCY_REQUIRED");
+    return currencyFromApi(confirmed);
+  };
+  /** A ledger refusal means the cached currency is stale: forget it so the next attempt reads the server's. */
+  const forgetLedgerOn = <T>(s: ExpenseScope, run: () => Promise<T>) =>
+    run().catch((error: unknown) => {
+      if (error instanceof SocialError && (error.reason === "LEDGER_CURRENCY_MISMATCH" || error.reason === "LEDGER_CURRENCY_LOCKED")) fixedLedger.delete(key(s));
+      throw error;
+    });
+  /** One record id per client operation, so a retry of the same intent replays the same body (same Idempotency-Key and fingerprint). */
+  const opIds = new Map<string, string>();
+  const idFor = (op: string) => {
+    const id = opIds.get(op) ?? uuid();
+    opIds.set(op, id);
+    return id;
+  };
   const listExpenses = (s: ExpenseScope) =>
     call(() =>
       all((after) =>
@@ -116,6 +165,14 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
         ).then((r) => r.data),
       ),
     );
+
+  /** A rejected or cancelled proposal carries neither `effective` nor `pending`: its last revision comes from the history, so it still lists and opens. */
+  const hydrate = async (s: ExpenseScope, e: ApiExpense): Promise<ApiExpense> => {
+    if (e.effective || e.pending) return e;
+    const rows = await history(s, e.id).catch(() => []);
+    const last = [...rows].sort((a, b) => a.number - b.number).pop();
+    return last ? ({ ...e, pending: last } as unknown as ApiExpense) : e;
+  };
 
   const remember = (s: ExpenseScope, e: ApiExpense) => {
     scopeOf.set(e.id, s);
@@ -171,7 +228,7 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
     };
   }
 
-  function body(scope: ExpenseScope, input: Pick<NewExpenseInput, "title" | "amount" | "payerId" | "day" | "split">, note: string | null) {
+  function body(scope: ExpenseScope, currency: SocialCurrency, input: Pick<NewExpenseInput, "title" | "amount" | "payerId" | "day" | "split">, note: string | null) {
     const method = input.split.method;
     const shares = input.split.participants.map((pid) => {
       const value = input.split.values?.[pid];
@@ -180,7 +237,7 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
     return {
       title: input.title.trim(),
       note,
-      currency: currencyToApi(LEDGER_CURRENCY),
+      currency: currencyToApi(currency),
       amountMinor: minorToApi(input.amount),
       ...(() => {
         const payer = ref(scope, input.payerId);
@@ -206,12 +263,14 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
   };
   const revise = async (expenseId: string, patch: Pick<NewExpenseInput, "title" | "amount" | "payerId" | "day" | "split">, note: string | null) => {
     const { s, e } = await record(expenseId);
-    const payload = body(s, patch, note);
-    const out = await intents.run(`expense-revision:${expenseId}:${e.revision}:${JSON.stringify(payload)}`, (key) =>
-      call(() =>
-        g(s)
-          ? api.request("post", "/api/v1/social-groups/{id}/expenses/{expenseId}/revisions", { path: { id: s.id, expenseId }, header: { "If-Match": tag(e.revision), "Idempotency-Key": key }, body: payload })
-          : api.request("post", "/api/v1/social-activities/{id}/expenses/{expenseId}/revisions", { path: { id: s.id, expenseId }, header: { "If-Match": tag(e.revision), "Idempotency-Key": key }, body: payload }),
+    const payload = body(s, await sendCurrency(s, undefined), patch, note);
+    const out = await forgetLedgerOn(s, () =>
+      intents.run(`expense-revision:${expenseId}:${e.revision}:${JSON.stringify(payload)}`, (key) =>
+        call(() =>
+          g(s)
+            ? api.request("post", "/api/v1/social-groups/{id}/expenses/{expenseId}/revisions", { path: { id: s.id, expenseId }, header: { "If-Match": tag(e.revision), "Idempotency-Key": key }, body: payload })
+            : api.request("post", "/api/v1/social-activities/{id}/expenses/{expenseId}/revisions", { path: { id: s.id, expenseId }, header: { "If-Match": tag(e.revision), "Idempotency-Key": key }, body: payload }),
+        ),
       ),
     );
     remember(s, out.data);
@@ -224,7 +283,7 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
     },
     async list(scope) {
       const rows = await listExpenses(scope);
-      return rows.map((e) => toExpense(scope, remember(scope, e))).sort((x, y) => y.current.day.localeCompare(x.current.day));
+      return (await Promise.all(rows.map(async (e) => toExpense(scope, await hydrate(scope, remember(scope, e)))))).sort((x, y) => y.current.day.localeCompare(x.current.day));
     },
     async get(expenseId, scope) {
       // SO-02: the route scope wins (a wrong one is a 404 from the scoped read); the session map serves in-app callers.
@@ -239,7 +298,7 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
         amount: minorFromApi(r.amountMinor),
         note: r.decisionNote ?? r.note ?? "",
       }));
-      return toExpense(s, e, revisions);
+      return toExpense(s, await hydrate(s, e), revisions);
     },
     async participants(scope) {
       let ids: string[];
@@ -254,16 +313,21 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
       return [...new Set(ids)].map((id) => people.person(id));
     },
     async propose(input) {
-      const id = uuid();
-      const payload = { ...body(input.scope, input, null), id };
       const s = input.scope;
-      const out = await intents.run(`expense:${input.clientOpId}`, (k) =>
-        call(() =>
-          g(s)
-            ? api.request("post", "/api/v1/social-groups/{id}/expenses", { path: { id: s.id }, header: { "Idempotency-Key": k }, body: payload })
-            : api.request("post", "/api/v1/social-activities/{id}/expenses", { path: { id: s.id }, header: { "Idempotency-Key": k }, body: payload }),
+      const currency = await sendCurrency(s, input.ledgerCurrency);
+      // The record id and idempotency key follow the currency, so a retry in another currency is a new record, never a conflicting replay.
+      const op = `expense:${input.clientOpId}:${currency}`;
+      const payload = { ...body(s, currency, input, null), id: idFor(op) };
+      const out = await forgetLedgerOn(s, () =>
+        intents.run(op, (k) =>
+          call(() =>
+            g(s)
+              ? api.request("post", "/api/v1/social-groups/{id}/expenses", { path: { id: s.id }, header: { "Idempotency-Key": k }, body: payload })
+              : api.request("post", "/api/v1/social-activities/{id}/expenses", { path: { id: s.id }, header: { "Idempotency-Key": k }, body: payload }),
+          ),
         ),
       );
+      opIds.delete(op);
       remember(s, out.data);
       return out.data.id;
     },
@@ -273,6 +337,8 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
       await decide(id, "approve", null);
     },
     reject: (id, reason) => decide(id, "reject", reason.trim() || null),
+    /** Proposer only (server: EXPENSE_PERMISSION_REQUIRED otherwise); a pending edit of an approved expense is withdrawn, the approved version stays. */
+    withdraw: (id) => decide(id, "withdraw", null),
     revise: (id, patch, note) => revise(id, patch, note.trim() || null),
     decideEdit: (id, approve) => decide(id, approve ? "approve" : "reject", null),
     claimFinancePosting: refuse("live posting to Personal Finance is an explicit preview + confirm per expense (finance.preview / finance.post)"),
@@ -294,7 +360,7 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
       }
     const currencies = new Set(rows.map((r) => r.currency));
     if (currencies.size > 1) fail("this ledger holds several currencies; the balance screen shows one currency per scope");
-    const currency = rows[0] ? currencyFromApi(rows[0].currency) : LEDGER_CURRENCY;
+    const currency = rows[0] ? currencyFromApi(rows[0].currency) : (await ledgerOf(scope).catch(() => null)) ?? LEDGER_CURRENCY; // display only; never sent
     for (const r of rows) people.learn(r.userId, r.displayName);
     const toBalance = (r: ApiBalanceRow) => {
       const paid = minorFromApi(r.paidMinor);
@@ -347,12 +413,50 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
       return out;
     },
     between: refuse("the contract has no balance between two people across scopes"),
+    async ledger(scope) {
+      const code = await ledgerCode(scope);
+      let currency: SocialCurrency | null = null;
+      if (code) {
+        try {
+          currency = currencyFromApi(code);
+        } catch {
+          currency = null;
+        }
+      }
+      return { code, currency };
+    },
+    /**
+     * BE-02 (GD-20): my own open balances in ledgers I can no longer enter. Amounts only: no names, no
+     * counterparties, no content, so nothing here restores access to the group or activity.
+     */
+    async former(): Promise<FormerLedger[]> {
+      const rows = await call(() => all((after) => api.request("get", "/api/v1/social-former-ledgers", { query: pageQuery(after) }).then((r) => r.data)));
+      return rows.map((r): FormerLedger => {
+        const scope: ExpenseScope = { kind: r.ledgerKind === "GROUP" ? "group" : "activity", id: r.ledgerId };
+        // Group ledgers pay a member actor, activity ledgers a user (actor refs are unsupported there); exactly one id, never a guess.
+        const counterparties: FormerCounterparty[] = [];
+        const seenIds = new Set<string>();
+        for (const c of r.eligibleCounterparties ?? []) {
+          const id = scope.kind === "group" ? c.payeeActorId : c.payeeUserId;
+          if (!id || seenIds.has(id)) continue;
+          seenIds.add(id);
+          counterparties.push({ id, name: c.displayName?.trim() || null });
+        }
+        try {
+          return { scope, groupId: r.groupId, currency: currencyFromApi(r.currency), currencyCode: r.currency, net: minorFromApi(r.netMinor), owed: minorFromApi(r.owedMinor), receivable: minorFromApi(r.receivableMinor), counterparties };
+        } catch {
+          // A currency or amount the screens cannot show exactly: that row only is unsupported, never rounded.
+          return { scope, groupId: r.groupId, currency: null, currencyCode: r.currency, net: null, owed: null, receivable: null, counterparties };
+        }
+      });
+    },
   };
 
   const toSettlement = async (scope: ExpenseScope, r: ApiSettlement): Promise<Settlement> => ({
     id: r.id,
     scope,
-    scopeName: await deps.scopeName(scope),
+    // A former party reads this scope's settlements only; its name may not be readable any more.
+    scopeName: await deps.scopeName(scope).catch(() => ""),
     currency: currencyFromApi(r.currency, r.scale),
     from: who(r.payerUserId, r.payerActorId),
     to: who(r.payeeUserId, r.payeeActorId),
@@ -401,14 +505,19 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
       if (people.apiId(input.fromId) !== people.myId) fail("only the payer records a settlement; the payee confirms it");
       const s = input.scope;
       const payee = ref(s, input.toId);
-      const payload = { id: uuid(), ...("actorId" in payee ? { payeeActorId: payee.actorId } : { payeeUserId: payee.userId }), currency: currencyToApi(LEDGER_CURRENCY), amountMinor: minorToApi(input.amount), note: input.note.trim() || null };
-      const out = await intents.run(`settlement:${input.clientOpId}`, (k) =>
-        call(() =>
-          g(s)
-            ? api.request("post", "/api/v1/social-groups/{id}/settlements", { path: { id: s.id }, header: { "Idempotency-Key": k }, body: payload })
-            : api.request("post", "/api/v1/social-activities/{id}/settlements", { path: { id: s.id }, header: { "Idempotency-Key": k }, body: payload }),
+      const currency = await sendCurrency(s, input.ledgerCurrency);
+      const op = `settlement:${input.clientOpId}:${currency}`;
+      const payload = { id: idFor(op), ...("actorId" in payee ? { payeeActorId: payee.actorId } : { payeeUserId: payee.userId }), currency: currencyToApi(currency), amountMinor: minorToApi(input.amount), note: input.note.trim() || null };
+      const out = await forgetLedgerOn(s, () =>
+        intents.run(op, (k) =>
+          call(() =>
+            g(s)
+              ? api.request("post", "/api/v1/social-groups/{id}/settlements", { path: { id: s.id }, header: { "Idempotency-Key": k }, body: payload })
+              : api.request("post", "/api/v1/social-activities/{id}/settlements", { path: { id: s.id }, header: { "Idempotency-Key": k }, body: payload }),
+          ),
         ),
       );
+      opIds.delete(op);
       settlementsById.set(out.data.id, { scope: s, row: out.data });
       return out.data.id;
     },

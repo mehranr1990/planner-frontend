@@ -1,7 +1,7 @@
 import type { ResponseDataIn } from "@/api/client";
 import type { paths } from "@/api/generated/openapi-p6-social";
 import { getPlannerTimeZone } from "@/lib/dates/zone";
-import type { ClaimAction, EvidenceKind, EvidenceNote, Loan, LoanAction, LostFoundClaim, LostFoundPost, RecordHistoryRow, Thing } from "../social-domain";
+import type { ClaimAction, EvidenceKind, EvidenceNote, Loan, LoanAction, LostFoundClaim, LostFoundPost, RecordHistoryRow, Thing, ThingAudience } from "../social-domain";
 import { SocialError, type LendingRepo, type LendingServerRepo, type LostFoundRepo } from "../social-repositories";
 import { all, call, pageQuery, tag, uuid, wallClock, zonedInstant, type SocialCtx } from "./api-social-shared";
 
@@ -38,11 +38,21 @@ export function createLendingModules(ctx: SocialCtx): { lending: LendingRepo; lo
     assets.set(a.id, a);
     const group = a.groupId ? { id: a.groupId, name: await ctx.groupName(a.groupId) } : null;
     const owner = people.person(a.ownerUserId);
-    return { id: a.id, name: a.title, category: "other", condition: "", notes: a.description ?? "", owner, group: null, keeper: owner, sharedWith: a.audience === "GROUP" && group ? [group] : [], activeLoanId: a.available ? null : "", mine: a.isOwner };
+    return { id: a.id, name: a.title, category: "other", condition: "", notes: a.description ?? "", owner, group: null, keeper: owner, sharedWith: a.audience === "GROUP" && group ? [group] : [], activeLoanId: a.available ? null : "", mine: a.isOwner, audience: a.audience.toLowerCase() as ThingAudience };
   }
+  // An archived asset never appears in a list (the owner archived it; it is not offered to anyone).
   const listAssets = async (query: { view: "MINE" | "CONNECTIONS" | "GROUP"; groupId?: string }) =>
-    Promise.all((await call(() => all((after) => api.request("get", "/api/v1/social-assets", { query: { ...pageQuery(after), ...query } }).then((r) => r.data)))).map(thing));
-  const asset = async (id: string) => assets.get(id) ?? (await call(() => api.request("get", "/api/v1/social-assets/{id}", { path: { id } }))).data;
+    Promise.all((await call(() => all((after) => api.request("get", "/api/v1/social-assets", { query: { ...pageQuery(after), ...query } }).then((r) => r.data)))).filter((a) => a.state !== "ARCHIVED").map(thing));
+  // If-Match must carry the CURRENT revision: read it again right before a write, never a cached one.
+  const freshAsset = async (id: string) => {
+    const { data } = await call(() => api.request("get", "/api/v1/social-assets/{id}", { path: { id } }));
+    assets.set(id, data);
+    return data;
+  };
+  const audienceBody = (audience: ThingAudience, groupId: string | null) => {
+    if (audience === "group" && !groupId) throw new SocialError("invalid", "a group is required", "GROUP_REQUIRED");
+    return { audience: audience.toUpperCase() as "PRIVATE" | "CONNECTIONS" | "GROUP", groupId: audience === "group" ? groupId : null };
+  };
 
   async function loan(l: ApiLoan): Promise<Loan> {
     loans.set(l.id, l);
@@ -92,9 +102,9 @@ export function createLendingModules(ctx: SocialCtx): { lending: LendingRepo; lo
     loans.set(loanId, data);
   };
 
-  const patchAsset = async (id: string, body: { audience: "PRIVATE" | "CONNECTIONS" | "GROUP"; groupId: string | null }) => {
-    const a = await asset(id);
-    const { data } = await intents.run(`asset:${id}:${a.revision}:${body.audience}:${body.groupId}`, (key) =>
+  const patchAsset = async (id: string, body: { title?: string; description?: string | null; audience?: "PRIVATE" | "CONNECTIONS" | "GROUP"; groupId?: string | null }) => {
+    const a = await freshAsset(id);
+    const { data } = await intents.run(`asset:${id}:${a.revision}:${JSON.stringify(body)}`, (key) =>
       call(() => api.request("patch", "/api/v1/social-assets/{id}", { path: { id }, header: { "If-Match": tag(a.revision), "Idempotency-Key": key }, body })),
     );
     assets.set(id, data);
@@ -176,7 +186,6 @@ export function createLendingModules(ctx: SocialCtx): { lending: LendingRepo; lo
     const id = uuid();
     await intents.run(`post:${id}`, (key) => call(() => api.request("post", "/api/v1/social-lost-found", { header: { "Idempotency-Key": key }, body: { id, ...body } })));
   };
-  const postRecord = async (id: string) => posts.get(id) ?? (await call(() => api.request("get", "/api/v1/social-lost-found/{id}", { path: { id } }))).data;
   const loadClaims = async (postId: string) => {
     const rows = await call(() => all((after) => api.request("get", "/api/v1/social-lost-found/{id}/claims", { path: { id: postId }, query: pageQuery(after) }).then((r) => r.data)));
     for (const c of rows) claims.set(c.id, c);
@@ -249,8 +258,8 @@ export function createLendingModules(ctx: SocialCtx): { lending: LendingRepo; lo
     },
     loanHistory: async (loanId) => historyRows((await call(() => api.request("get", "/api/v1/social-loans/{id}/history", { path: { id: loanId } }))).data.items),
     async archiveThing(thingId) {
-      const a = await asset(thingId);
-      const { data } = await intents.run(`asset-archive:${thingId}`, (key) =>
+      const a = await freshAsset(thingId);
+      const { data } = await intents.run(`asset-archive:${thingId}:${a.revision}`, (key) =>
         call(() => api.request("post", "/api/v1/social-assets/{id}/actions/{action}", { path: { id: thingId, action: "archive" }, header: { "If-Match": tag(a.revision), "Idempotency-Key": key }, body: {} })),
       );
       assets.set(thingId, data);
@@ -263,7 +272,7 @@ export function createLendingModules(ctx: SocialCtx): { lending: LendingRepo; lo
     },
     claimAct,
     async postAct(postId, action) {
-      const p = await postRecord(postId);
+      const p = (await call(() => api.request("get", "/api/v1/social-lost-found/{id}", { path: { id: postId } }))).data;
       await intents.run(`post-action:${postId}:${action}:${p.revision}`, (key) =>
         call(() => api.request("post", "/api/v1/social-lost-found/{id}/actions/{action}", { path: { id: postId, action }, header: { "If-Match": tag(p.revision), "Idempotency-Key": key }, body: {} })),
       );
@@ -287,6 +296,25 @@ export function createLendingModules(ctx: SocialCtx): { lending: LendingRepo; lo
       );
     },
     postHistory: async (postId) => historyRows((await call(() => api.request("get", "/api/v1/social-lost-found/{id}/history", { path: { id: postId } }))).data.items),
+    async createThing(input) {
+      const id = uuid();
+      const { data } = await intents.run(`asset-create:${id}`, (key) =>
+        call(() =>
+          api.request("post", "/api/v1/social-assets", {
+            header: { "Idempotency-Key": key },
+            body: { id, ...audienceBody(input.audience, input.groupId), title: input.name.trim(), description: input.description.trim() || null },
+          }),
+        ),
+      );
+      assets.set(data.id, data);
+      return data.id;
+    },
+    async editThing(thingId, input) {
+      if (!input.name.trim()) throw new SocialError("invalid", "a title is required");
+      await patchAsset(thingId, { title: input.name.trim(), description: input.description.trim() || null });
+    },
+    setThingAudience: (thingId, audience, groupId) => patchAsset(thingId, audienceBody(audience, groupId)),
+    connectionThings: () => listAssets({ view: "CONNECTIONS" }),
     postConnections: (kind, title, note) => createPost({ kind: kind === "missing" ? "LOST" : "FOUND", audience: "CONNECTIONS", groupId: null, title: title.trim(), description: note.trim() || null }),
   };
 

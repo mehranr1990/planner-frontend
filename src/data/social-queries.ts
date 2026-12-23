@@ -90,8 +90,12 @@ export const useSharedExpenses = (scope: ExpenseScope) => useRead(["expenses", s
 export const useSharedExpense = (id: string, scope?: ExpenseScope) => useRead(["expense", id, scopeKey(scope)], (r) => r.expenses.get(id, scope));
 export const useScopeParticipants = (scope: ExpenseScope | null) => useRead(["participants", scopeKey(scope)], (r) => r.expenses.participants(scope!), scope !== null);
 export const useScopeBalance = (scope: ExpenseScope | null) => useRead(["balance", scopeKey(scope)], (r) => r.balances.forScope(scope!), scope !== null);
+/** Live: the ledger currency as the server holds it (`code: null` = unset); null in Mock Mode, which has no unset ledgers. */
+export const useLedgerCurrency = (scope: ExpenseScope | null, enabled = true) => useRead(["ledger-currency", scopeKey(scope)], async (r) => (r.balances.ledger ? r.balances.ledger(scope!) : null), scope !== null && enabled);
 export const useMyBalances = () => useRead(["balances-all"], (r) => r.balances.mineAll());
 export const useSettlements = (scope: ExpenseScope | null) => useRead(["settlements", scopeKey(scope)], (r) => r.settlements.list(scope));
+/** BE-02: own open balances in ledgers I can no longer enter; null when the repository does not serve them (mock). */
+export const useFormerLedgers = () => useRead(["former-ledgers"], async (r) => (r.balances.former ? r.balances.former() : null));
 
 export const useGroupThings = (groupId: string) => useRead(["things", groupId], (r) => r.lending.groupThings(groupId));
 export const useMyThings = () => useRead(["things-mine"], (r) => r.lending.mine());

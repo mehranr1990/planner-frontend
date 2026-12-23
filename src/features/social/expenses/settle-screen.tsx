@@ -4,6 +4,7 @@ import { CircleCheck, HandCoins } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
+import { isLiveApi } from "@/api/runtime";
 import { AccessLoading, AccessState } from "@/components/feedback/access-state";
 import { InlineAlert } from "@/components/feedback/inline-alert";
 import { ErrorState } from "@/components/feedback/state-views";
@@ -29,6 +30,9 @@ import { isUnsupported, PersonAvatar, SocialPageHeader, SocialUnsupported } from
 import { newClientOpId, useSocialErrorText } from "../use-social";
 import { SettlementCancel } from "../live/activity-live";
 import { usePostToPersonalFinance } from "./expense-form";
+import { RecordInPersonalFinance } from "./record-in-personal-finance";
+import { LedgerChoiceField, LedgerConfirmDialog, useLedgerGate } from "./ledger-gate";
+import { useLedgerErrorText } from "./use-ledger-error";
 
 /*
  * SO-09 · Settle up (…/expenses/settle). The app never moves money: a
@@ -55,7 +59,7 @@ export function ActivitySettleScreen() {
   return <SettleView scope={{ kind: "activity", id: a.id }} currency={a.currency} group={a.group && !a.isGuest ? a.group : null} activityCrumb={{ id: a.id, title: a.title }} />;
 }
 
-function SettleView({ scope, currency, group, activityCrumb }: { scope: ExpenseScope; currency: SocialCurrency; group: { id: string; name: string } | null; activityCrumb?: { id: string; title: string } }) {
+function SettleView({ scope, group, activityCrumb }: { scope: ExpenseScope; currency: SocialCurrency; group: { id: string; name: string } | null; activityCrumb?: { id: string; title: string } }) {
   const t = useTranslations("Social");
   const format = useSocialFormat();
   const balance = useScopeBalance(scope);
@@ -136,17 +140,23 @@ function SettleView({ scope, currency, group, activityCrumb }: { scope: ExpenseS
           </ProductCard>
         </div>
         <div ref={formRef}>
-          <RecordCard key={prefill ? `${prefill.fromId}-${prefill.toId}-${prefill.amount}` : "blank"} scope={scope} balance={b} currency={currency} prefill={prefill} />
+          <RecordCard key={prefill ? `${prefill.fromId}-${prefill.toId}-${prefill.amount}` : "blank"} scope={scope} balance={b} prefill={prefill} />
         </div>
       </div>
     </>
   );
 }
 
-function RecordCard({ scope, balance: b, currency, prefill }: { scope: ExpenseScope; balance: ScopeBalance; currency: SocialCurrency; prefill: { fromId: string; toId: string; amount: number } | null }) {
+function RecordCard({ scope, balance: b, prefill }: { scope: ExpenseScope; balance: ScopeBalance; prefill: { fromId: string; toId: string; amount: number } | null }) {
   const t = useTranslations("Social");
-  const errorText = useSocialErrorText();
+  const tLedger = useTranslations("SocialFinanceFlow.ledger");
+  const errorText = useLedgerErrorText();
   const format = useSocialFormat();
+  // The ledger answers with its own currency; a payment is always in it (one currency per scope, read-only here).
+  // While the ledger is still unset (live) the person chooses and then confirms it for this first payment.
+  const gate = useLedgerGate(scope, b.currency);
+  const currency = gate.currency;
+  const [confirming, setConfirming] = useState(false);
   const firstOther = b.members.find((m) => m.id !== "me")?.id ?? "";
   const [fromId, setFromId] = useState(prefill?.fromId ?? "me");
   const [toId, setToId] = useState(prefill?.toId ?? firstOther);
@@ -157,12 +167,20 @@ function RecordCard({ scope, balance: b, currency, prefill }: { scope: ExpenseSc
   const amount = parseMinor(amountText, currency);
   const amountOk = amount !== null && amount > 0;
   const partiesOk = fromId !== toId && (fromId === "me" || toId === "me");
-  const record = useSocialMutation((repo) => repo.settlements.record({ scope, fromId, toId, amount: amount!, note, clientOpId: opId.current }));
+  const record = useSocialMutation((repo) => repo.settlements.record({ scope, fromId, toId, amount: amount!, note, clientOpId: opId.current, ...(gate.confirmedCode ? { ledgerCurrency: gate.confirmedCode } : {}) }));
   const other = fromId === "me" ? toId : fromId;
   const submit = () => {
     setTouched(true);
     if (!amountOk || !partiesOk) return;
+    if (gate.unset) {
+      setConfirming(true);
+      return;
+    }
+    send();
+  };
+  const send = () =>
     record.mutate(undefined, {
+      onSettled: () => setConfirming(false),
       onSuccess: () => {
         toast({ title: t("settle.recorded", { name: b.members.find((m) => m.id === other)?.name ?? "" }), tone: "success" });
         opId.current = newClientOpId("settlement");
@@ -171,7 +189,6 @@ function RecordCard({ scope, balance: b, currency, prefill }: { scope: ExpenseSc
         setTouched(false);
       },
     });
-  };
   const person = (id: string) => (id === "me" ? t("common.you") : (b.members.find((m) => m.id === id)?.name ?? id));
   return (
     <SignatureCard as="section" aria-labelledby="record-title" contentClassName="flex flex-col gap-3" action={<SignatureCardAction label={t("settle.record")} icon={HandCoins} disabled={record.isPending} onClick={submit} />}>
@@ -203,6 +220,8 @@ function RecordCard({ scope, balance: b, currency, prefill }: { scope: ExpenseSc
             {touched && !partiesOk ? <FieldError>{t("settle.partiesInvalid")}</FieldError> : null}
           </Field>
         </div>
+        <LedgerChoiceField gate={gate} />
+        {gate.unset ? null : <p className="text-xs text-fg-secondary">{tLedger("fixed", { currency: format.unit(currency) })}</p>}
         <Field invalid={touched && !amountOk}>
           <FieldLabel>{t("settle.amount", { unit: format.unit(currency) })}</FieldLabel>
           <Input dir="ltr" inputMode="decimal" className="tabular" value={amountText} onChange={(event) => setAmountText(event.target.value)} />
@@ -213,8 +232,10 @@ function RecordCard({ scope, balance: b, currency, prefill }: { scope: ExpenseSc
           <Input dir="auto" value={note} onChange={(event) => setNote(event.target.value)} />
         </Field>
         {record.isError ? <InlineAlert tone="danger" title={errorText(record.error)} /> : null}
-        <Button type="submit" disabled={record.isPending}>{t("settle.record")}</Button>
+        <p className="text-xs text-fg-muted">{tLedger("hint")}</p>
+        <Button type="submit" disabled={record.isPending || gate.loading}>{t("settle.record")}</Button>
       </form>
+      <LedgerConfirmDialog open={confirming} code={gate.chosen} kind="settlement" pending={record.isPending} onConfirm={send} onBack={() => setConfirming(false)} />
     </SignatureCard>
   );
 }
@@ -250,13 +271,16 @@ export function SettlementRow({ settlement: s }: { settlement: Settlement }) {
           <Button size="sm" disabled={confirm.isPending} onClick={() => confirm.mutate(undefined, { onSuccess: () => toast({ title: t("settle.confirmed"), tone: "success" }), onError: (e) => toast({ title: errorText(e), tone: "danger" }) })}>
             {t("settle.confirm")}
           </Button>
-          <Button size="sm" variant="secondary" aria-haspopup="dialog" onClick={() => setDisputing(true)}>
-            {t("settle.notReceived")}
-          </Button>
+          {s.status === "recorded" ? (
+            <Button size="sm" variant="secondary" aria-haspopup="dialog" onClick={() => setDisputing(true)}>
+              {t("settle.notReceived")}
+            </Button>
+          ) : null}
         </div>
       ) : null}
       <SettlementCancel settlement={s} />
-      {s.status === "confirmed" && s.currency === "toman" ? (
+      {isLiveApi() ? <RecordInPersonalFinance settlement={s} /> : null}
+      {!isLiveApi() && s.status === "confirmed" && s.currency === "toman" ? (
         s.postedToFinance || post.data === true ? (
           <span className="flex items-center gap-1 text-xs font-bold text-success-text">
             <Icon icon={CircleCheck} size={14} />

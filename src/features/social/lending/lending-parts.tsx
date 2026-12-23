@@ -21,6 +21,7 @@ import { useSocialFormat } from "../format";
 import { ClaimPanel, LoanLiveActions } from "../live/activity-live";
 import { GlyphTile } from "../social-ui";
 import { useSocialErrorText } from "../use-social";
+import { LoanHistory, PostMatches, PostModeration } from "./lending-extras";
 
 /*
  * Lending pieces shared by SO-10 (group) and SO-18 (my things): loan state,
@@ -52,7 +53,7 @@ export function LoanRow({ loan, selected, onSelect }: { loan: Loan; selected?: b
       <span className="flex min-w-0 flex-1 basis-40 flex-col">
         <bdi className="truncate text-sm font-bold text-fg">{loan.thing.name}</bdi>
         <span className="truncate text-xs text-fg-secondary">
-          <bdi>{loan.lender.id === "me" ? t("common.you") : loan.lender.name}</bdi> → <bdi>{loan.borrower.id === "me" ? t("common.you") : loan.borrower.name}</bdi> · {t("lending.dueOn", { date: format.day(loan.due) })}
+          <bdi>{loan.lender.id === "me" ? t("common.you") : loan.lender.name}</bdi> → <bdi>{loan.borrower.id === "me" ? t("common.you") : loan.borrower.name}</bdi> {loan.due ? <> · {t("lending.dueOn", { date: format.day(loan.due) })}</> : null}
         </span>
       </span>
       {loan.myStep ? <span className="size-2 shrink-0 rounded-full bg-scope-deep" aria-hidden="true" /> : null}
@@ -158,6 +159,7 @@ export function LoanCard({ loan }: { loan: Loan }) {
         </ul>
       ) : null}
       {loan.allowedActions ? <LoanLiveActions loan={loan} /> : null}
+      {loan.allowedActions ? <LoanHistory loanId={loan.id} /> : null}
       {!loan.allowedActions && (loan.status === "out" || loan.status === "accepted") ? (
         <Button size="sm" variant="ghost" className="self-start" aria-haspopup="dialog" onClick={() => setReporting(true)}>
           {t("issue")}
@@ -263,9 +265,11 @@ export function LostFoundList({ posts, showGroup = false, moderator = false }: {
   const claim = useSocialMutation((repo, id: string) => repo.lostFound.claim(id));
   const confirm = useSocialMutation((repo, id: string) => repo.lostFound.confirm(id));
   if (posts.length === 0) return <p className="p-2 text-sm text-fg-secondary">{t("lending.lostFound.noPosts")}</p>;
+  // A moderator hide removes the post for everyone else (the server stops serving it; this guards a cached row).
+  const visible = posts.filter((p) => p.serverState !== "hidden" || moderator || p.mine);
   return (
     <ul className="flex flex-col gap-2">
-      {posts.map((p) => {
+      {visible.map((p) => {
         const claimText = p.kind === "missing" ? t("lending.lostFound.haveIt") : t("lending.lostFound.mine");
         const iClaimed = p.claim?.by.id === "me";
         const myConfirmPending = (p.mine && p.claim && !p.confirmedByPoster) || (iClaimed && !p.confirmedByClaimer);
@@ -286,6 +290,8 @@ export function LostFoundList({ posts, showGroup = false, moderator = false }: {
             {p.note ? <bdi className="text-xs text-fg-secondary">{p.note}</bdi> : null}
             {p.claim ? <p className="text-xs font-semibold text-fg">{t("lending.lostFound.claimedBy", { name: p.claim.by.name, claim: claimText })}</p> : null}
             {p.serverState ? <ClaimPanel post={p} moderator={moderator} /> : null}
+            {p.serverState ? <PostMatches post={p} /> : null}
+            {p.serverState && moderator ? <PostModeration post={p} /> : null}
             {!p.resolved && !p.serverState ? (
               <div className="flex flex-wrap items-center gap-2">
                 {!p.mine && !p.claim ? (

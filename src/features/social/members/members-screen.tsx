@@ -3,6 +3,7 @@
 import { CircleDot, MessageCircle, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { isLiveApi } from "@/api/runtime";
 import { PeopleWorkload, type PeopleWorkloadPerson } from "@/components/context/people-workload";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
@@ -16,6 +17,7 @@ import { getPlannerNow } from "@/data/clock";
 import type { GroupDetail, GroupMember, GroupStatus } from "@/data/social-domain";
 import { useGroupInvites, useSocialMutation } from "@/data/social-queries";
 import { FolderTabsCard } from "@/design-system/surfaces/folder-tabs-card";
+import { ProductCard } from "@/design-system/surfaces/product-card";
 import { SignatureCard, SignatureCardAction } from "@/design-system/surfaces/signature-card";
 import { useSocialFormat } from "../format";
 import { useOpenDirectMessage } from "../group/group-chat";
@@ -40,6 +42,8 @@ export function MembersScreen() {
   const group = useSocialGroup();
   const format = useSocialFormat();
   const [selectedId, setSelectedId] = useState<string>(group.members.find((m) => m.isSelf)?.person.id ?? group.members[0]!.person.id);
+  // BL-13: a member status has no endpoint; live shows no status control and no placeholder status.
+  const live = isLiveApi();
   const [settingStatus, setSettingStatus] = useState(false);
   const [inviting, setInviting] = useState(false);
   const message = useOpenDirectMessage();
@@ -75,7 +79,7 @@ export function MembersScreen() {
           statusOnly
           action={(person) =>
             person.isSelf ? (
-              <Button size="sm" variant="secondary" aria-haspopup="dialog" onClick={() => setSettingStatus(true)}>{t("members.setStatus")}</Button>
+              live ? null : <Button size="sm" variant="secondary" aria-haspopup="dialog" onClick={() => setSettingStatus(true)}>{t("members.setStatus")}</Button>
             ) : (
               <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => void message(person.id)}><Icon icon={MessageCircle} size={14} />{t("common.message")}</Button>
             )
@@ -101,7 +105,7 @@ export function MembersScreen() {
                           <PersonAvatar person={m.person} status={m.status} />
                           <span className="flex min-w-0 flex-1 flex-col">
                             <bdi className="truncate text-sm font-semibold text-fg">{m.isSelf ? t("members.you") : m.person.name}</bdi>
-                            <span className="truncate text-xs text-fg-secondary">{t(`roles.${m.role ?? "unknown"}`)} · {t(`status.${m.status?.status ?? "none"}`)}</span>
+                            <span className="truncate text-xs text-fg-secondary">{t(`roles.${m.role ?? "unknown"}`)}{live ? "" : ` · ${t(`status.${m.status?.status ?? "none"}`)}`}</span>
                           </span>
                         </button>
                       </li>
@@ -115,15 +119,15 @@ export function MembersScreen() {
             { value: "invited", label: t("members.tabs.invited"), content: <Invites group={group} /> },
           ]}
         />
-        <MemberCard group={group} member={selected} onMessage={() => void message(selected.person.id)} onSetStatus={() => setSettingStatus(true)} />
+        <MemberCard group={group} member={selected} live={live} onMessage={() => void message(selected.person.id)} onSetStatus={() => setSettingStatus(true)} />
       </div>
-      {settingStatus ? <StatusDialog group={group} current={group.members.find((m) => m.isSelf)?.status ?? null} onClose={() => setSettingStatus(false)} /> : null}
+      {settingStatus && !live ? <StatusDialog group={group} current={group.members.find((m) => m.isSelf)?.status ?? null} onClose={() => setSettingStatus(false)} /> : null}
       {inviting ? <InviteDialog group={group} onClose={() => setInviting(false)} /> : null}
     </>
   );
 }
 
-function MemberCard({ group, member: m, onMessage, onSetStatus }: { group: GroupDetail; member: GroupMember; onMessage: () => void; onSetStatus: () => void }) {
+function MemberCard({ group, member: m, live, onMessage, onSetStatus }: { group: GroupDetail; member: GroupMember; live: boolean; onMessage: () => void; onSetStatus: () => void }) {
   const t = useTranslations("Social");
   const format = useSocialFormat();
   const errorText = useSocialErrorText();
@@ -137,9 +141,9 @@ function MemberCard({ group, member: m, onMessage, onSetStatus }: { group: Group
         <PersonAvatar person={m.person} size={48} status={m.status} />
         <h2 id="member-name" className="type-h2 text-fg"><bdi>{m.isSelf ? t("members.you") : m.person.name}</bdi></h2>
       </div>
-      <p className="text-sm text-fg-secondary">
+      {live ? null : <p className="text-sm text-fg-secondary">
         {m.status ? (m.status.note ? t("members.statusLine", { status: t(`status.${m.status.status}`), note: m.status.note }) : t(`status.${m.status.status}`)) : t("status.none")}
-      </p>
+      </p>}
       {m.joinedAt ? <p className="text-xs text-fg-muted">{t("members.joined", { date: format.day(m.joinedAt.slice(0, 10), "full") })}</p> : null}
       {!m.isSelf && m.role !== "owner" && (group.capabilities.changeRoles || group.capabilities.removeMembers) ? (
         <div className="flex flex-wrap gap-2 border-t border-line pt-3">
@@ -166,6 +170,14 @@ function MemberCard({ group, member: m, onMessage, onSetStatus }: { group: Group
       />
     </>
   );
+  // BL-13: no member status in live, so the own card has no notch action (it would be "Set status").
+  if (live && m.isSelf) {
+    return (
+      <ProductCard as="section" aria-labelledby="member-name" className="gap-3">
+        {body}
+      </ProductCard>
+    );
+  }
   return (
     <SignatureCard
       as="section"

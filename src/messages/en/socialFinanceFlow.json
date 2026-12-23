@@ -1,0 +1,58 @@
+{
+  "ledger": {
+    "notChosen": "Currency not chosen yet. You will confirm it with the first expense or payment.",
+    "fixed": "Ledger currency: {currency}",
+    "hint": "Every expense and payment here uses this one currency. The first one fixes it, and it cannot be changed afterwards. Nothing is converted.",
+    "mismatch": "This currency does not match the ledger. An earlier expense or payment already fixed a different currency for it. Reload to see the ledger currency, then record in that currency. Nothing is converted.",
+    "locked": "The ledger currency can no longer be changed. An expense or payment has already been recorded, and the currency became permanent with the first record.",
+    "required": "Choose the ledger currency before recording the first expense or payment.",
+    "choose": "Ledger currency",
+    "chooseHint": "This ledger has no currency yet. The first expense or payment fixes it permanently. Nothing is converted.",
+    "confirmTitle": "Confirm the ledger currency",
+    "confirmBodyExpense": "This expense will be recorded in {currency}. Once it is recorded, the ledger currency is permanent: every later expense and payment uses {currency} and it cannot be changed.",
+    "confirmBodySettlement": "This payment will be recorded in {currency}. Once it is recorded, the ledger currency is permanent: every later expense and payment uses {currency} and it cannot be changed.",
+    "confirmAction": "Record in {currency}",
+    "confirmBack": "Change currency"
+  },
+  "withdraw": {
+    "action": "Withdraw proposal",
+    "title": "Withdraw this proposal?",
+    "body": "The proposal is closed and nothing is counted. For a pending edit, the approved version stays as it is.",
+    "confirm": "Withdraw",
+    "cancel": "Keep it",
+    "done": "Proposal withdrawn"
+  },
+  "finance": {
+    "record": "Record in Personal Finance",
+    "note": "Opens the Personal expense form with this payment filled in. Nothing is saved until you confirm there.",
+    "inexact": "This amount cannot be entered exactly in Personal Finance, so it is not offered.",
+    "unsupportedCurrency": "Personal Finance records Rial and Toman only, so this payment is not offered.",
+    "receivedNote": "Received payments are not recorded from here."
+  },
+  "former": {
+    "title": "Former groups and activities",
+    "intro": "You no longer belong to these, but your own balance is still payable. Only your own amounts and payments are shown here; no group or activity content is available.",
+    "group": "Former group",
+    "activity": "Former activity",
+    "owe": "You owe",
+    "owed": "You are owed",
+    "even": "Settled",
+    "unsupported": "This balance is in a currency this screen cannot show exactly.",
+    "loadError": "Could not load your former balances.",
+    "retry": "Try again",
+    "payments": "Your payments",
+    "noPayments": "No payments recorded yet.",
+    "record": "Record payment",
+    "noCounterparty": "There is no known counterparty to pay yet. Payments you already recorded appear above.",
+    "recordTitle": "Record a payment",
+    "counterparty": "Paid to",
+    "amount": "Amount ({unit})",
+    "note": "Note (optional)",
+    "amountInvalid": "Enter an amount greater than zero.",
+    "amountTooLarge": "The amount cannot be more than what you owe ({max}).",
+    "unnamedParty": "Person in the former group or activity",
+    "submit": "Record payment",
+    "recorded": "Payment recorded. The other person will confirm it.",
+    "cancel": "Cancel"
+  }
+}

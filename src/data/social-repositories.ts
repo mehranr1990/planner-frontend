@@ -40,6 +40,7 @@ import type {
   SocialRole,
   SplitSpec,
   Thing,
+  ThingAudience,
   ThingCategory,
   Vote,
   BlockedEntry,
@@ -123,6 +124,8 @@ export interface NewGroupInput {
   publicSummary: string;
   topic: GroupTopic;
   currency: SocialCurrency;
+  /** Live (BE-18): ISO ledger currency chosen at create; omitted/"" = not chosen yet. */
+  ledgerCurrency?: string;
   visibility: "private" | "discoverable";
   inviteIds: string[];
   clientOpId: string;
@@ -147,7 +150,7 @@ export interface SocialGroupRepo {
   removeMember(groupId: string, personId: string): Promise<void>;
   /** Successor must accept (S10); the mock accepts for them. */
   transferOwnership(groupId: string, personId: string): Promise<void>;
-  updateSettings(groupId: string, patch: Partial<GroupSettings> & { name?: string; description?: string; publicSummary?: string; rules?: string; currency?: SocialCurrency }): Promise<void>;
+  updateSettings(groupId: string, patch: Partial<GroupSettings> & { name?: string; description?: string; publicSummary?: string; rules?: string; currency?: SocialCurrency; ledgerCurrency?: string | null }): Promise<void>;
   setMyStatus(groupId: string, status: GroupStatus | null): Promise<void>;
   leaveChecklist(groupId: string): Promise<LeaveChecklist>;
   leave(groupId: string, removeMyPhotos: boolean): Promise<void>;
@@ -174,6 +177,10 @@ export interface NewActivityInput {
   recurringWeekly: boolean;
   /** Independent activities only (groups have one currency). */
   currency: SocialCurrency;
+  /** Live (BE-18): ISO ledger currency for an independent activity; omitted/"" = not chosen yet. */
+  ledgerCurrency?: string;
+  /** Live: optional description, sent only when typed. */
+  description?: string;
   guestIds: string[];
   withPoll: boolean;
   clientOpId: string;
@@ -237,6 +244,8 @@ export interface NewExpenseInput {
   split: SplitSpec;
   receipt: { name: string; bytes: number } | null;
   clientOpId: string;
+  /** Live: the ISO ledger currency the person explicitly confirmed. Required (else LEDGER_CURRENCY_REQUIRED) while the ledger is still unset; ignored once it is fixed. */
+  ledgerCurrency?: string;
 }
 
 export interface SharedExpenseRepo {
@@ -250,6 +259,8 @@ export interface SharedExpenseRepo {
   /** Edit & approve keeps a revision. */
   editAndApprove(expenseId: string, patch: Pick<NewExpenseInput, "title" | "amount" | "payerId" | "day" | "split">): Promise<void>;
   reject(expenseId: string, reason: string): Promise<void>;
+  /** Live only (SOC-2): the proposer withdraws a still-pending proposal or pending edit. Absent in the mock. */
+  withdraw?(expenseId: string): Promise<void>;
   /** Editing an approved item creates "Edit pending"; the approved version keeps counting. */
   revise(expenseId: string, patch: Pick<NewExpenseInput, "title" | "amount" | "payerId" | "day" | "split">, note: string): Promise<void>;
   decideEdit(expenseId: string, approve: boolean): Promise<void>;
@@ -263,12 +274,41 @@ export interface BalanceRepo {
   mine(groupId: string): Promise<ScopeBalance>;
   mineAll(): Promise<ScopeBalance[]>;
   between(personId: string): Promise<BalanceBetween[]>;
+  /** Live only (BE-02, GD-20): own open balance in each ledger I can no longer enter. Amounts only, never names or content. */
+  former?(): Promise<FormerLedger[]>;
+  /** Live only: the scope's ledger currency as the server holds it (`code: null` = still unset, so the first record needs an explicit, confirmed choice). */
+  ledger?(scope: ExpenseScope): Promise<LedgerCurrencyState>;
+}
+
+/** `code` is the server's ISO code, `currency` the screen currency (null when unset or not shown exactly); `locked` once any financial record exists is not known here (settings carries it). */
+export interface LedgerCurrencyState {
+  code: string | null;
+  currency: SocialCurrency | null;
+}
+
+/** One ledger the viewer left (or was removed from) with an open balance; `currency: null` = not shown exactly by the screens. */
+export interface FormerLedger {
+  scope: ExpenseScope;
+  groupId: string | null;
+  currency: SocialCurrency | null;
+  currencyCode: string;
+  net: number | null;
+  owed: number | null;
+  receivable: number | null;
+  /** Parties I may pay in this ledger (server-listed, max 100); `id` is the payee ref the settlement takes: the actor id (group) or the user id (activity). `name` is null when not known. */
+  counterparties: FormerCounterparty[];
+}
+
+export interface FormerCounterparty {
+  id: string;
+  name: string | null;
 }
 
 export interface SettlementRepo {
   list(scope: ExpenseScope | null): Promise<Settlement[]>;
   /** An acknowledgement record only — the app never moves money. */
-  record(input: { scope: ExpenseScope; fromId: string; toId: string; amount: number; note: string; clientOpId: string }): Promise<string>;
+  /** `ledgerCurrency`: live, the explicitly confirmed ISO code; required while the ledger is unset (LEDGER_CURRENCY_REQUIRED otherwise), ignored once fixed. */
+  record(input: { scope: ExpenseScope; fromId: string; toId: string; amount: number; note: string; clientOpId: string; ledgerCurrency?: string }): Promise<string>;
   confirm(settlementId: string): Promise<void>;
   dispute(settlementId: string, note: string): Promise<void>;
   /** Payer only, before confirmation. */
@@ -368,6 +408,10 @@ export interface ActivityAdminRepo {
   respondSuccession(activityId: string, action: "accept" | "decline" | "cancel"): Promise<void>;
   setReminder(activityId: string, minutesBefore: number | null): Promise<void>;
   deleteItem(activityId: string, itemId: string): Promise<void>;
+  /** Live API only: Undo of an item deleted in this session (POST …/items/{itemId}/restore, 30-day window). */
+  restoreItem?(activityId: string, itemId: string): Promise<void>;
+  /** Live API only: edits an itinerary or checklist item (title, place, note, and for itinerary day/time). */
+  editItem?(activityId: string, itemId: string, patch: { title?: string; place?: string; note?: string; day?: string; time?: string }): Promise<void>;
   createPoll(activityId: string, input: NewPollInput): Promise<string>;
   /** Organiser: creates the activity's private conversation (needs the CONVERSATION retention policy). */
   openConversation(activityId: string): Promise<void>;
@@ -406,6 +450,14 @@ export interface LendingServerRepo {
   postHistory(postId: string): Promise<RecordHistoryRow[]>;
   matches(postId: string): Promise<LostFoundPost[]>;
   postConnections(kind: "missing" | "found", title: string, note: string): Promise<void>;
+  /** SOC-3 (live only): create a thing with an explicit audience (Private / Connections / Group). */
+  createThing(input: { name: string; description: string; audience: ThingAudience; groupId: string | null }): Promise<string>;
+  /** SOC-3 (live only): edit title / description (If-Match from the current revision). */
+  editThing(thingId: string, input: { name: string; description: string }): Promise<void>;
+  /** SOC-3 (live only): owner changes the audience of a thing. */
+  setThingAudience(thingId: string, audience: ThingAudience, groupId: string | null): Promise<void>;
+  /** SOC-3 (live only): things my connections share with me (view=CONNECTIONS). */
+  connectionThings(): Promise<Thing[]>;
 }
 
 export interface GoalRepo {

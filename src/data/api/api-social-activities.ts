@@ -16,6 +16,7 @@ import type {
   SocialPerson,
   WaitlistEntry,
 } from "../social-domain";
+import { socialCurrencyOfCode } from "../social-currencies";
 import { SocialError, type ActivityAdminRepo, type ActivityChecklistRepo, type ActivityRepo, type FreeBusyRepo, type PollRepo } from "../social-repositories";
 import { all, call, fail, pageQuery, refuse, retentionVersion, tag, uuid, wallClock, zonedInstant, type SocialCtx } from "./api-social-shared";
 
@@ -71,6 +72,13 @@ export function createActivityModules(ctx: SocialCtx, invitable: () => Promise<S
   const load = async (id: string) => remember((await call(() => api.request("get", "/api/v1/social-activities/{id}", { path: { id } }))).data);
   const current = async (id: string) => cache.get(id) ?? (await load(id));
   const ifMatch = async (id: string) => tag(revisions.get(`activity:${id}`) ?? (await load(id)).revision);
+
+  const staleActivity = (id: string) => {
+    cache.delete(id);
+    revisions.drop(`activity:${id}`);
+  };
+  /** Deleted items' revisions from the DELETE answer: Undo (restore) needs exactly that revision. */
+  const deletedItems = new Map<string, number>();
 
   const loadParticipants = async (id: string) => {
     const rows = await call(() => all((after) => api.request("get", "/api/v1/social-activities/{id}/participants", { path: { id }, query: pageQuery(after) }).then((r) => r.data)));
@@ -134,7 +142,7 @@ export function createActivityModules(ctx: SocialCtx, invitable: () => Promise<S
       myRsvp: me && me.state !== "INVITED" ? (RSVP_FROM[me.rsvp] ?? "pending") : "pending",
       myWaitlist,
       status: a.state === "CANCELED" ? "cancelled" : "planned",
-      currency: "irr",
+      currency: "irr", // the list row carries no ledger currency; the detail read sets the real one
       isGuest: me?.guest ?? false,
       organisedByMe: me?.role === "ORGANIZER",
       hasOpenPoll: false,
@@ -146,7 +154,7 @@ export function createActivityModules(ctx: SocialCtx, invitable: () => Promise<S
   async function detail(id: string): Promise<ActivityDetail> {
     const a = await load(id);
     const [rows, list, pollRows] = await Promise.all([loadParticipants(id).catch(() => [] as ApiParticipant[]), loadItems(id), loadPolls(id).catch(() => [] as ApiPoll[])]);
-    const base = await summary(a);
+    const base = { ...(await summary(a)), currency: (socialCurrencyOfCode(a.ledgerCurrency) ?? "irr") as ActivitySummary["currency"] };
     const byParticipant = new Map(rows.map((p) => [p.id, p]));
     const personOf = (participantId: string | null) => {
       const p = participantId ? byParticipant.get(participantId) : undefined;
@@ -170,7 +178,11 @@ export function createActivityModules(ctx: SocialCtx, invitable: () => Promise<S
     const checklist: ChecklistItem[] = list
       .filter((i) => i.kind === "CHECKLIST")
       .sort((x, y) => x.position - y.position)
-      .map((i) => ({ id: i.id, title: i.title, done: i.done, assignee: personOf(i.assigneeParticipantId), taskId: null }));
+      .map((i) => {
+        // Backend rule (activity-planning.service changeItem / restoreItem): a manager edits and removes any item; the ACTIVE author of a checklist item edits and removes their own. Only booleans leave the adapter, never who authored it.
+        const author = a.me?.state === "ACTIVE" && i.createdByParticipantId === a.me.participantId;
+        return { id: i.id, title: i.title, done: i.done, assignee: personOf(i.assigneeParticipantId), taskId: null, canEdit: a.manage || author, canDelete: a.manage || author };
+      });
     const schedulePoll = pollRows.find((p) => p.kind === "SCHEDULE");
     const me = a.me;
     const planned = a.state === "PLANNED";
@@ -217,20 +229,30 @@ export function createActivityModules(ctx: SocialCtx, invitable: () => Promise<S
   };
   const lifecycleCall = async (id: string, run: (match: string, key: string) => Promise<{ data: ApiActivity }>, intent: string) => {
     const match = await ifMatch(id);
-    const { data } = await intents.run(`${intent}:${id}`, (key) => call(() => run(match, key)));
-    remember(data);
+    try {
+      const { data } = await intents.run(`${intent}:${id}`, (key) => call(() => run(match, key)));
+      remember(data);
+    } catch (error) {
+      // A stale revision must not be replayed: the next attempt reads the current one.
+      if (error instanceof SocialError && error.code === "conflict") staleActivity(id);
+      throw error;
+    }
   };
   const createItem = async (activityId: string, body: { kind: "ITINERARY" | "AGENDA" | "CHECKLIST"; title: string; notes?: string | null; location?: string | null; startsAt?: string | null }) => {
     const id = uuid();
     await intents.run(`item:${id}`, (key) => call(() => api.request("post", "/api/v1/social-activities/{id}/items", { path: { id: activityId }, header: { "Idempotency-Key": key }, body: { id, ...body } })));
     items.delete(activityId);
   };
-  const patchItem = async (activityId: string, itemId: string, body: { done?: boolean; assigneeParticipantId?: string | null }) => {
+  const patchItem = async (activityId: string, itemId: string, body: { done?: boolean; assigneeParticipantId?: string | null; title?: string; notes?: string | null; location?: string | null; startsAt?: string | null }) => {
     const item = await itemOf(activityId, itemId);
-    await intents.run(`item-patch:${itemId}:${JSON.stringify(body)}`, (key) =>
-      call(() => api.request("patch", "/api/v1/social-activities/{id}/items/{itemId}", { path: { id: activityId, itemId }, header: { "If-Match": tag(item.revision), "Idempotency-Key": key }, body })),
-    );
-    items.delete(activityId);
+    try {
+      await intents.run(`item-patch:${itemId}:${item.revision}:${JSON.stringify(body)}`, (key) =>
+        call(() => api.request("patch", "/api/v1/social-activities/{id}/items/{itemId}", { path: { id: activityId, itemId }, header: { "If-Match": tag(item.revision), "Idempotency-Key": key }, body })),
+      );
+    } finally {
+      // Success or a stale revision: the next change reads the current list.
+      items.delete(activityId);
+    }
   };
 
   const activities: ActivityRepo = {
@@ -258,7 +280,7 @@ export function createActivityModules(ctx: SocialCtx, invitable: () => Promise<S
         call(() =>
           api.request("post", "/api/v1/social-activities", {
             header: { "Idempotency-Key": key },
-            body: { id, groupId: input.groupId, template: TEMPLATE_TO[input.template], title: input.title.trim(), location: input.place.trim() || null, timezone: timeZone, startsAt, endsAt, capacity: input.capacity },
+            body: { id, groupId: input.groupId, template: TEMPLATE_TO[input.template], title: input.title.trim(), location: input.place.trim() || null, timezone: timeZone, startsAt, endsAt, capacity: input.capacity, ...(input.description?.trim() ? { description: input.description.trim() } : {}), ...(input.ledgerCurrency && input.groupId === null ? { ledgerCurrency: input.ledgerCurrency as NonNullable<ApiActivity["ledgerCurrency"]> } : {}) },
           }),
         ),
       );
@@ -457,18 +479,24 @@ export function createActivityModules(ctx: SocialCtx, invitable: () => Promise<S
     },
     async removeParticipant(id, personId) {
       const p = await participantOf(id, personId);
-      await intents.run(`remove:${p.id}`, (key) =>
-        call(() => api.request("post", "/api/v1/social-activities/{id}/participants/{participantId}/remove", { path: { id, participantId: p.id }, header: { "If-Match": tag(p.revision), "Idempotency-Key": key }, body: {} })),
-      );
-      participants.delete(id);
+      try {
+        await intents.run(`remove:${p.id}:${p.revision}`, (key) =>
+          call(() => api.request("post", "/api/v1/social-activities/{id}/participants/{participantId}/remove", { path: { id, participantId: p.id }, header: { "If-Match": tag(p.revision), "Idempotency-Key": key }, body: {} })),
+        );
+      } finally {
+        participants.delete(id);
+      }
     },
     async setOrganiser(id, personId, organiser) {
       const p = await participantOf(id, personId);
       const role = organiser ? "ORGANIZER" : "PARTICIPANT";
-      await intents.run(`role:${p.id}:${role}`, (key) =>
-        call(() => api.request("put", "/api/v1/social-activities/{id}/participants/{participantId}/role", { path: { id, participantId: p.id }, header: { "If-Match": tag(p.revision), "Idempotency-Key": key }, body: { role } })),
-      );
-      participants.delete(id);
+      try {
+        await intents.run(`role:${p.id}:${p.revision}:${role}`, (key) =>
+          call(() => api.request("put", "/api/v1/social-activities/{id}/participants/{participantId}/role", { path: { id, participantId: p.id }, header: { "If-Match": tag(p.revision), "Idempotency-Key": key }, body: { role } })),
+        );
+      } finally {
+        participants.delete(id);
+      }
     },
     async nominate(id, personId) {
       const p = await participantOf(id, personId);
@@ -483,10 +511,43 @@ export function createActivityModules(ctx: SocialCtx, invitable: () => Promise<S
     },
     async deleteItem(activityId, itemId) {
       const item = await itemOf(activityId, itemId);
-      await intents.run(`item-delete:${itemId}`, (key) =>
-        call(() => api.request("delete", "/api/v1/social-activities/{id}/items/{itemId}", { path: { id: activityId, itemId }, header: { "If-Match": tag(item.revision), "Idempotency-Key": key }, body: {} })),
-      );
-      items.delete(activityId);
+      try {
+        const { data } = await intents.run(`item-delete:${itemId}:${item.revision}`, (key) =>
+          call(() => api.request("delete", "/api/v1/social-activities/{id}/items/{itemId}", { path: { id: activityId, itemId }, header: { "If-Match": tag(item.revision), "Idempotency-Key": key }, body: {} })),
+        );
+        deletedItems.set(itemId, data.revision);
+      } finally {
+        items.delete(activityId);
+      }
+    },
+    async restoreItem(activityId, itemId) {
+      // Undo: only an item deleted in this session is known by its deleted revision (the list serves live items only).
+      const revision = deletedItems.get(itemId);
+      if (revision === undefined) throw new SocialError("not-found");
+      try {
+        await intents.run(`item-restore:${itemId}:${revision}`, (key) =>
+          call(() => api.request("post", "/api/v1/social-activities/{id}/items/{itemId}/restore", { path: { id: activityId, itemId }, header: { "If-Match": tag(revision), "Idempotency-Key": key }, body: {} })),
+        );
+        deletedItems.delete(itemId);
+      } finally {
+        items.delete(activityId);
+      }
+    },
+    async editItem(activityId, itemId, patch) {
+      const a = await current(activityId);
+      const item = await itemOf(activityId, itemId);
+      const body: { title?: string; notes?: string | null; location?: string | null; startsAt?: string | null } = {};
+      if (patch.title !== undefined) body.title = patch.title.trim();
+      if (patch.note !== undefined) body.notes = patch.note.trim() || null;
+      if (patch.place !== undefined) body.location = patch.place.trim() || null;
+      if ((patch.day !== undefined || patch.time !== undefined) && item.kind === "ITINERARY") {
+        const was = item.startsAt ? wallClock(item.startsAt, a.timezone) : null;
+        const day = patch.day ?? was?.day;
+        const time = patch.time ?? was?.time;
+        if (!day || !time) throw new SocialError("invalid", "ITINERARY_TIME_REQUIRED", "ITINERARY_TIME_REQUIRED");
+        body.startsAt = zonedInstant(day, time, a.timezone);
+      }
+      await patchItem(activityId, itemId, body);
     },
     async createPoll(activityId, input) {
       const a = await current(activityId);

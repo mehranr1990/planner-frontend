@@ -1,0 +1,20 @@
+{
+  "ledger": {
+    "label": "Ledger currency",
+    "unset": "Choose later",
+    "hintGroup": "One currency for every expense and settlement in this group. You can change it until the first expense or settlement is recorded; after that it is fixed.",
+    "hintActivity": "One currency for every expense and settlement in this activity. You can change it until the first expense or settlement is recorded; after that it is fixed.",
+    "unsetNote": "Not chosen yet. Before the first expense or payment you will confirm a currency (Rial is suggested), and it becomes permanent after that first record.",
+    "locked": "Locked: an expense or settlement is already recorded, so the currency can no longer change.",
+    "lockedError": "The ledger currency is locked because an expense or settlement is already recorded.",
+    "changeFailed": "The ledger currency could not be changed."
+  },
+  "groupNew": {
+    "descriptionHint": "Private. Only members see the description.",
+    "publishNote": "Turning on Discoverable publishes only the name and the public summary below."
+  },
+  "activityNew": {
+    "description": "Description",
+    "descriptionHint": "Optional. Shown to people in this activity."
+  }
+}

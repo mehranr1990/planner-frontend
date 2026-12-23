@@ -8,12 +8,13 @@ import { useState, type ReactNode } from "react";
 import { AccessLoading, AccessState } from "@/components/feedback/access-state";
 import { InlineAlert } from "@/components/feedback/inline-alert";
 import { EmptyState, ErrorState } from "@/components/feedback/state-views";
+import { isLiveApi } from "@/api/runtime";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { PillGroup } from "@/components/ui/pills";
 import { Segmented } from "@/components/ui/segmented";
 import type { ExpenseScope, ExpenseStatus, ScopeBalance, SharedExpense, SocialCurrency } from "@/data/social-domain";
-import { useActivity, useExpenseScopes, useScopeBalance, useSharedExpenses } from "@/data/social-queries";
+import { useActivity, useExpenseScopes, useLedgerCurrency, useScopeBalance, useSharedExpenses } from "@/data/social-queries";
 import { SocialError } from "@/data/social-repositories";
 import { ProductCard } from "@/design-system/surfaces/product-card";
 import { SignatureCard, SignatureCardAction } from "@/design-system/surfaces/signature-card";
@@ -124,6 +125,9 @@ function ExpensesView({
   const [filter, setFilter] = useState<Filter>("all");
   // A group activity's expenses are proposed to the group (one currency per group) and tagged with the activity.
   const sheetScope = proposeScope ?? (scope.kind === "activity" && group ? { kind: "group" as const, id: group.id } : scope);
+  const tLedger = useTranslations("SocialFinanceFlow.ledger");
+  // BE-18: until the first record fixes it an unset ledger has no currency; never present Rial as if it were fixed.
+  const ledgerUnset = useLedgerCurrency(sheetScope, isLiveApi()).data?.code === null;
   const trail = activityCrumb ? [{ label: activityCrumb.title, href: socialHref.activity(activityCrumb.id) }, { label: t("expenses.title") }] : [{ label: t("expenses.title") }];
 
   const header = (
@@ -131,7 +135,7 @@ function ExpensesView({
       group={group}
       trail={trail}
       title={t("expenses.title")}
-      titleAddon={<span className="text-sm font-semibold text-fg-secondary">{t("expenses.currencyNote", { currency: t(`currencyName.${currency}`), kind: routeScope.kind })}</span>}
+      titleAddon={<span className="text-sm font-semibold text-fg-secondary">{ledgerUnset ? tLedger("notChosen") : t("expenses.currencyNote", { currency: t(`currencyName.${currency}`), kind: routeScope.kind })}</span>}
       actions={
         <>
           {switcher}

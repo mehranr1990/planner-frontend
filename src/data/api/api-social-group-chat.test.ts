@@ -66,7 +66,7 @@ describe("Social Group chat (ADR 0067)", () => {
     const people = await repo.expenses.participants({ kind: "group", id: "g1" });
     expect(people.map((p) => p.id)).toEqual(["me", ACT_ANA]);
     await expect(
-      repo.expenses.propose({ scope: { kind: "group", id: "g1" }, activityId: null, title: "Fuel", amount: 1001, payerId: ACT_ANA, day: "2026-11-20", split: { method: "equal", participants: ["me", ACT_ANA] }, receipt: null, clientOpId: "op" }),
+      repo.expenses.propose({ scope: { kind: "group", id: "g1" }, activityId: null, title: "Fuel", amount: 1001, payerId: ACT_ANA, day: "2026-11-20", split: { method: "equal", participants: ["me", ACT_ANA] }, receipt: null, clientOpId: "op", ledgerCurrency: "IRR" }),
     ).rejects.toMatchObject({ code: "invalid" });
     expect(calls.at(-1)!.body).toMatchObject({ amountMinor: "1001", payerActorId: ACT_ANA, shares: [{ userId: ME }, { actorId: ACT_ANA }] });
     expect(calls.at(-1)!.body).not.toHaveProperty("payerUserId");

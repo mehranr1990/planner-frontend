@@ -8,11 +8,12 @@ import type { ReactNode } from "react";
 import { AccessLoading } from "@/components/feedback/access-state";
 import { EmptyState, ErrorState } from "@/components/feedback/state-views";
 import { totalsByCurrency } from "@/data/social-money";
-import { useMyBalances, useSettlements } from "@/data/social-queries";
+import { useFormerLedgers, useMyBalances, useSettlements } from "@/data/social-queries";
 import { ProductCard } from "@/design-system/surfaces/product-card";
 import { SignatureCard, SignatureCardAction } from "@/design-system/surfaces/signature-card";
 import { cn } from "@/lib/cn";
 import { SettlementRow } from "../expenses/settle-screen";
+import { FormerLedgersCard } from "./former-ledgers-card";
 import { useSocialFormat } from "../format";
 import { socialHref } from "../paths";
 import { isUnsupported, SocialPageHeader, SocialUnsupported } from "../social-ui";
@@ -31,11 +32,16 @@ export function MyBalancesScreen() {
   const router = useRouter();
   const balances = useMyBalances();
   const settlements = useSettlements(null);
+  // BE-02: ledgers I left with an open balance (null = not served, e.g. the mock).
+  const former = useFormerLedgers();
   const header = <SocialPageHeader trail={[{ label: t("balances.title") }]} title={t("balances.title")} subtitle={t("balances.noConversion")} />;
   if (balances.isError) return <>{header}{isUnsupported(balances.error) ? <SocialUnsupported /> : <ErrorState onRetry={() => void balances.refetch()} />}</>;
   if (!balances.data || !settlements.data) return <>{header}<AccessLoading /></>;
   const rows = balances.data;
-  if (rows.length === 0) return <>{header}<EmptyState title={t("balances.empty")} /></>;
+  if (rows.length === 0) {
+    if (former.data === undefined && !former.isError) return <>{header}<AccessLoading /></>;
+    return <>{header}{former.isError || (former.data?.length ?? 0) > 0 ? <FormerLedgersCard /> : <EmptyState title={t("balances.empty")} />}</>;
+  }
   const totals = totalsByCurrency(rows.map((b) => ({ currency: b.currency, net: b.mine.net })));
   const open = (b: (typeof rows)[number]) => b.transfers.filter((x) => x.fromId === "me" || x.toId === "me").length;
   const busiest = [...rows].filter((b) => !b.left).sort((a, b) => open(b) - open(a))[0] ?? rows[0]!;
@@ -68,6 +74,7 @@ export function MyBalancesScreen() {
               })}
             </ul>
           </ProductCard>
+          <FormerLedgersCard />
           {settled.length > 0 ? (
             <ProductCard as="section" aria-labelledby="settled-payments" className="flex flex-col gap-3">
               <h2 id="settled-payments" className="type-title text-fg">{t("balances.settled")}</h2>

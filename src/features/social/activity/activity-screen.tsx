@@ -34,7 +34,9 @@ import { ActivityChatButton, ActivityLivePanel } from "../live/activity-live";
 import { socialHref } from "../paths";
 import { isUnsupported, PersonAvatar, RsvpTag, SocialPageHeader, SocialUnsupported } from "../social-ui";
 import { useSocialErrorText } from "../use-social";
+import { EditActivity, ItemControls, ParticipantControls } from "./activity-flow";
 import { JoinActivityButton, RsvpButtons, useActivityText } from "./activity-parts";
+import { useFlowErrorText } from "./flow-errors";
 
 /*
  * SO-05 · Activity (/social/activities/[id]). Independent or group-owned;
@@ -121,6 +123,7 @@ export function ActivityScreen() {
               <Link href={`${socialHref.activity(a.id)}/goals`}>{t("live.goal.screenTitle")}</Link>
             </Button>
           ) : null}
+          {a.server && a.capabilities.edit ? <EditActivity activity={a} /> : null}
           {a.capabilities.cancel ? <CancelActivity activity={a} /> : null}
         </div>
       </div>
@@ -212,7 +215,7 @@ function RsvpCard({ activity: a }: { activity: ActivityDetail }) {
           <p className="text-xs text-fg-muted">{t("activity.waitlistNote")}</p>
         </div>
       ) : null}
-      {a.myRsvp === "going" || a.myRsvp === "maybe" ? (
+      {!a.server && (a.myRsvp === "going" || a.myRsvp === "maybe") ? (
         <div className="flex flex-col gap-1 border-t border-line pt-3">
           <Switch checked={a.calendarBlock} disabled={!a.capabilities.rsvp} onCheckedChange={(on) => block.mutate(on)} label={t("activity.privateBlock")} />
           <p className="text-xs text-fg-muted">{t("activity.calendarHint")}</p>
@@ -237,12 +240,7 @@ function ActivityTabs({ activity: a, readOnly }: { activity: ActivityDetail; rea
         { value: "itinerary", label: t("activity.tabs.itinerary"), count: text.span(a), content: <Itinerary activity={a} readOnly={readOnly} /> },
         { value: "checklist", label: t("activity.tabs.checklist"), count: `${format.number(done)}/${format.number(a.checklist.length)}`, content: <Checklist activity={a} readOnly={readOnly} /> },
         { value: "people", label: t("activity.tabs.people"), count: format.number(goingPeople), content: <People activity={a} /> },
-        {
-          value: "files",
-          label: t("activity.tabs.files"),
-          count: format.number(a.files.length),
-          content: <ActivityFiles activity={a} />,
-        },
+        ...(a.server ? [] : [{ value: "files", label: t("activity.tabs.files"), count: format.number(a.files.length), content: <ActivityFiles activity={a} /> }]),
       ]}
     />
   );
@@ -298,6 +296,7 @@ function Itinerary({ activity: a, readOnly }: { activity: ActivityDetail; readOn
                   <bdi className="text-sm font-bold text-fg">{item.title}</bdi>
                   {item.place || item.note ? <bdi className="text-xs text-fg-secondary">{[item.place, item.note].filter(Boolean).join(" · ")}</bdi> : null}
                 </span>
+                {!readOnly ? <ItemControls activity={a} itemId={item.id} title={item.title} itinerary={{ day: day.day, time: item.time, place: item.place, note: item.note }} /> : null}
               </li>
             ))}
           </ol>
@@ -434,6 +433,7 @@ function Checklist({ activity: a, readOnly }: { activity: ActivityDetail; readOn
                 {item.assignee ? t("activity.unclaim") : t("activity.claim")}
               </Button>
             ) : null}
+            {canWrite ? <ItemControls activity={a} itemId={item.id} title={item.title} canEdit={item.canEdit} canDelete={item.canDelete} /> : null}
             {item.taskId ? (
               <span className="inline-flex items-center gap-1 text-xs font-bold text-success-text">
                 <Icon icon={CircleCheck} size={14} />
@@ -480,6 +480,7 @@ function People({ activity: a }: { activity: ActivityDetail }) {
             <span className="text-xs text-fg-muted">{[x.organiser ? t("activity.organiserTag") : null, x.guest ? t("common.guest") : null].filter(Boolean).join(" · ")}</span>
           </span>
           <RsvpTag rsvp={x.rsvp} />
+          <ParticipantControls activity={a} person={x.person} organiser={x.organiser} />
         </li>
       ))}
     </ul>
@@ -488,9 +489,12 @@ function People({ activity: a }: { activity: ActivityDetail }) {
 
 function CancelActivity({ activity: a }: { activity: ActivityDetail }) {
   const t = useTranslations("Social");
-  const errorText = useSocialErrorText();
+  const errorText = useFlowErrorText();
+  const tFlow = useTranslations("SocialActivityFlow.cancel");
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
+  // Live: the contract carries no cancellation reason, so none is asked for and none is sent.
+  const withReason = !a.server;
   const cancel = useSocialMutation((repo) => repo.activities.cancel(a.id, reason));
   return (
     <>
@@ -498,12 +502,12 @@ function CancelActivity({ activity: a }: { activity: ActivityDetail }) {
         {t("activity.cancel")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent title={t("activity.cancelTitle", { title: a.title })} description={t("activity.cancelledNote")}>
+        <DialogContent title={t("activity.cancelTitle", { title: a.title })} description={withReason ? t("activity.cancelledNote") : tFlow("body")}>
           <form method="post"
             className="flex flex-col gap-3"
             onSubmit={(event) => {
               event.preventDefault();
-              if (!reason.trim()) return;
+              if (withReason && !reason.trim()) return;
               cancel.mutate(undefined, {
                 onSuccess: () => {
                   toast({ title: t("activity.cancelled") });
@@ -512,17 +516,19 @@ function CancelActivity({ activity: a }: { activity: ActivityDetail }) {
               });
             }}
           >
-            <Field>
-              <FieldLabel>{t("activity.cancelReason")}</FieldLabel>
-              <Textarea dir="auto" value={reason} onChange={(event) => setReason(event.target.value)} />
-            </Field>
+            {withReason ? (
+              <Field>
+                <FieldLabel>{t("activity.cancelReason")}</FieldLabel>
+                <Textarea dir="auto" value={reason} onChange={(event) => setReason(event.target.value)} />
+              </Field>
+            ) : null}
             {cancel.isError ? <p className="text-sm font-semibold text-danger-text">{errorText(cancel.error)}</p> : null}
             <DialogFooter className="sheet-actions">
               <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                 {t("common.cancel")}
               </Button>
-              <Button type="submit" variant="destructive" disabled={!reason.trim() || cancel.isPending}>
-                {t("activity.cancelConfirm")}
+              <Button type="submit" variant="destructive" disabled={(withReason && !reason.trim()) || cancel.isPending}>
+                {withReason ? t("activity.cancelConfirm") : tFlow("confirm")}
               </Button>
             </DialogFooter>
           </form>

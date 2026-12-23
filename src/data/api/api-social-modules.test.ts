@@ -264,7 +264,7 @@ describe("api-social modules — ledger", () => {
       { personId: "me", amount: 50001, extra: 1 },
       { personId: ANA, amount: 50000, extra: 0 },
     ]);
-    await repo.expenses.propose({ scope: { kind: "activity", id: "a1" }, activityId: "a1", title: "Food", amount: 300000, payerId: "me", day: "2026-11-20", split: { method: "percent", participants: ["me", ANA], values: { me: 2500, [ANA]: 7500 } }, receipt: null, clientOpId: "op" });
+    await repo.expenses.propose({ scope: { kind: "activity", id: "a1" }, activityId: "a1", title: "Food", amount: 300000, payerId: "me", day: "2026-11-20", split: { method: "percent", participants: ["me", ANA], values: { me: 2500, [ANA]: 7500 } }, receipt: null, clientOpId: "op", ledgerCurrency: "IRR" });
     expect(calls.at(-1)!.body).toMatchObject({ currency: "IRR", amountMinor: "300000", method: "PERCENT", payerUserId: ME, shares: [{ userId: ME, value: "2500" }, { userId: ANA, value: "7500" }] });
     await repo.expenses.approve("e1");
     expect(calls.at(-1)).toMatchObject({ path: "/social-activities/a1/expenses/e1/decisions/approve", ifMatch: '"4"', key: expect.any(String) });

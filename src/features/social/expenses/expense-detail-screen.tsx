@@ -28,6 +28,7 @@ import { ExpenseStatusTag, isUnsupported, PersonAvatar, SocialPageHeader, Social
 import { useSocialErrorText } from "../use-social";
 import { FinancePosting } from "../live/activity-live";
 import { ExpenseForm, usePostToPersonalFinance } from "./expense-form";
+import { WithdrawProposal } from "./withdraw-proposal";
 
 /*
  * SO-08 · Expense detail & split (…/expenses/[eid]). Amount, payer, date,
@@ -73,6 +74,7 @@ export function ExpenseDetailScreen() {
         <div className="flex min-w-0 flex-col gap-4">
           {e.canApprove && e.status === "proposed" ? <ApprovalCard expense={e} currency={currency} /> : null}
           <MyShareCard expense={e} currency={currency} />
+          <WithdrawProposal expense={e} />
         </div>
       </div>
     </>

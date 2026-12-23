@@ -1,0 +1,80 @@
+{
+  "edit": {
+    "button": "Edit details",
+    "title": "Edit activity",
+    "titleField": "Title",
+    "place": "Place",
+    "capacity": "Capacity",
+    "capacityHint": "Leave empty for no limit. It cannot go below the places already taken.",
+    "startDay": "Start date",
+    "startTime": "Start time",
+    "endDay": "End date",
+    "endBeforeStart": "The end date cannot be before the start date.",
+    "capacityInvalid": "Capacity must be a whole number of at least 1.",
+    "save": "Save changes",
+    "saved": "Activity updated"
+  },
+  "item": {
+    "edit": "Edit {title}",
+    "editTitle": "Edit item",
+    "titleField": "Title",
+    "time": "Time",
+    "place": "Place",
+    "note": "Note",
+    "save": "Save",
+    "remove": "Remove {title}",
+    "removed": "Item removed",
+    "undo": "Undo",
+    "undoAlt": "Undo removing this item",
+    "restored": "Item restored",
+    "saved": "Item updated"
+  },
+  "people": {
+    "remove": "Remove {name}",
+    "removeTitle": "Remove {name} from this activity?",
+    "removeBody": "They lose access to the activity and its chat. This can be undone only by inviting them again.",
+    "removeConfirm": "Remove",
+    "removed": "Person removed",
+    "makeOrganiser": "Make organiser",
+    "removeOrganiser": "Remove organiser role",
+    "roleSaved": "Role updated"
+  },
+  "leave": {
+    "button": "Leave activity",
+    "title": "Leave this activity?",
+    "body": "You stop taking part and lose access to its chat. If you are the only organiser, name another organiser first.",
+    "confirm": "Leave"
+  },
+  "cancel": {
+    "body": "Everyone taking part is told that this activity is cancelled. No reason is sent.",
+    "confirm": "Cancel activity"
+  },
+  "freeBusy": {
+    "shareMine": "Share my free/busy for this activity",
+    "shareNote": "Only busy or free blocks from your own calendar are shared with people in this activity, never titles or details. You can stop at any time.",
+    "stop": "Stop sharing",
+    "sharedDone": "Your free/busy is shared for this activity",
+    "stoppedDone": "You stopped sharing your free/busy"
+  },
+  "circles": {
+    "delete": "Delete circle {name}",
+    "confirmTitle": "Delete the circle “{name}”?",
+    "confirmBody": "Only the label is deleted. Your connections stay connected.",
+    "confirm": "Delete circle",
+    "deleted": "Circle deleted"
+  },
+  "errors": {
+    "LAST_ORGANIZER": "You are the only organiser. Make someone else an organiser before leaving or changing this role.",
+    "PARTICIPANT_NOT_CURRENT": "This person is no longer taking part in the activity.",
+    "ACTIVITY_PERMISSION_REQUIRED": "Only an organiser can do this.",
+    "CAPACITY_BELOW_HELD": "Capacity cannot be lower than the places already taken.",
+    "SCHEDULE_EXCLUDES_ITEMS": "Some itinerary items would fall outside the new dates. Move or remove them first.",
+    "OUTSIDE_ACTIVITY_SCHEDULE": "That time is outside the activity’s dates.",
+    "ACTIVITY_CHANGED_RETRY": "The activity changed while you were saving. Refresh and try again.",
+    "ACTIVITY_NOT_OPEN": "This activity is no longer open for changes.",
+    "ITINERARY_TIME_REQUIRED": "An itinerary item needs a time.",
+    "ASSIGNEE_INVALID": "That person cannot be assigned to this item.",
+    "BLOCK_REVISION_CONFLICT": "This block record changed in the meantime. Refresh and try again.",
+    "conflict": "This changed in the meantime. The latest version has been loaded; review it and try again."
+  }
+}

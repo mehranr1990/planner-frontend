@@ -4,6 +4,7 @@ import type { paths } from "@/api/generated/openapi-p6-social";
 import { RepositoryError } from "../repositories";
 import { catalogVersion, type RetentionContext } from "./api-retention";
 import { toZonedTime } from "@/lib/dates/zone";
+import { socialCurrencyOfCode } from "../social-currencies";
 import { CURRENCY_DECIMALS, type SocialCurrency, type SocialPerson } from "../social-domain";
 import { SocialError } from "../social-repositories";
 
@@ -138,21 +139,17 @@ export class Intents {
 
 // ── Money ────────────────────────────────────────────────────────────────
 
-const API_TO_CURRENCY: Record<string, SocialCurrency> = { IRR: "irr", TRY: "try", EUR: "eur" };
-const CURRENCY_TO_API: Partial<Record<SocialCurrency, string>> = { irr: "IRR", try: "TRY", eur: "EUR" };
-
-/** ISO code + server scale → the screen currency; anything the screens cannot show exactly is refused. */
+/** ISO code + server scale → the screen currency (the Backend scale table, src/data/social-currencies.ts); anything the screens cannot show exactly is refused. */
 export function currencyFromApi(code: string, scale?: number): SocialCurrency {
-  const currency = API_TO_CURRENCY[code];
+  const currency = socialCurrencyOfCode(code);
   if (!currency) fail(`currency ${code} is not shown by the Social screens yet`);
   if (scale !== undefined && scale !== CURRENCY_DECIMALS[currency!]) fail(`currency ${code} uses ${scale} decimals; the screens expect ${CURRENCY_DECIMALS[currency!]}`);
   return currency!;
 }
 
 export function currencyToApi(currency: SocialCurrency): string {
-  const code = CURRENCY_TO_API[currency];
-  if (!code) fail("Toman is a display unit; live Social ledgers record Rial (IRR) exactly");
-  return code!;
+  if (currency === "toman") fail("Toman is a display unit; live Social ledgers record Rial (IRR) exactly");
+  return currency.toUpperCase();
 }
 
 /** "-1999" → -1999, exact; values outside the safe integer range are refused, never rounded. */

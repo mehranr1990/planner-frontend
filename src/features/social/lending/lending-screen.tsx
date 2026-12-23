@@ -4,19 +4,16 @@ import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
-import { Field, FieldLabel } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
-import { Input } from "@/components/ui/input";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Textarea } from "@/components/ui/textarea";
+import { isLiveApi } from "@/api/runtime";
 import type { Thing } from "@/data/social-domain";
-import { useGroupThings, useLoans, useLostFound, useSocialMutation } from "@/data/social-queries";
+import { useGroupThings, useLoans, useLostFound } from "@/data/social-queries";
 import { FolderTabsCard } from "@/design-system/surfaces/folder-tabs-card";
 import { useSocialFormat } from "../format";
 import { useOpenSocialSheet } from "../sheets/social-sheet-params";
 import { useSocialGroup } from "../social-gate";
 import { queryGate, SocialPageHeader } from "../social-ui";
+import { PostDialog, ThingCreateDialog, ThingMenu } from "./lending-extras";
 import { LoanCard, LoanRow, LostFoundList, RequestDialog, ThingRow } from "./lending-parts";
 
 /*
@@ -36,6 +33,7 @@ export function LendingScreen() {
   const posts = useLostFound(group.id);
   const [requesting, setRequesting] = useState<Thing | null>(null);
   const [posting, setPosting] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [selectedId, setSelectedId] = useState<string | undefined>();
   const gate = queryGate([things, loans, posts]);
   if (gate) return gate;
@@ -49,7 +47,7 @@ export function LendingScreen() {
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
-          <Button className="gap-2" aria-haspopup="dialog" onClick={() => openSheet("thing-new", { group: group.id })}>
+          <Button className="gap-2" aria-haspopup="dialog" onClick={() => (isLiveApi() ? setAdding(true) : openSheet("thing-new", { group: group.id }))}>
             <Icon icon={Plus} size={16} />
             {t("addThing")}
           </Button>
@@ -73,9 +71,14 @@ export function LendingScreen() {
                       <ThingRow
                         key={thing.id}
                         thing={thing}
-                        action={!thing.activeLoanId && thing.keeper.id !== "me" ? (
-                          <Button size="sm" variant="secondary" aria-haspopup="dialog" onClick={() => setRequesting(thing)}>{t("request")}</Button>
-                        ) : null}
+                        action={
+                          <span className="flex gap-1.5">
+                            {!thing.activeLoanId && thing.keeper.id !== "me" ? (
+                              <Button size="sm" variant="secondary" aria-haspopup="dialog" onClick={() => setRequesting(thing)}>{t("request")}</Button>
+                            ) : null}
+                            <ThingMenu thing={thing} />
+                          </span>
+                        }
                       />
                     ))}
                   </ul>
@@ -113,45 +116,7 @@ export function LendingScreen() {
       </div>
       {requesting ? <RequestDialog thing={requesting} onClose={() => setRequesting(null)} /> : null}
       {posting ? <PostDialog groupId={group.id} onClose={() => setPosting(false)} /> : null}
+      {adding ? <ThingCreateDialog groupId={group.id} onClose={() => setAdding(false)} /> : null}
     </>
-  );
-}
-
-function PostDialog({ groupId, onClose }: { groupId: string; onClose: () => void }) {
-  const t = useTranslations("Social");
-  const [kind, setKind] = useState<"missing" | "found">("missing");
-  const [title, setTitle] = useState("");
-  const [note, setNote] = useState("");
-  const post = useSocialMutation((repo) => repo.lostFound.post(groupId, kind, title, note));
-  return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent title={t("lending.lostFound.postTitle")} description={t("lending.placeHint")}>
-        <form method="post"
-          className="flex flex-col gap-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!title.trim()) return;
-            post.mutate(undefined, { onSuccess: onClose });
-          }}
-        >
-          <RadioGroup value={kind} onValueChange={(value) => setKind(value as "missing" | "found")} aria-label={t("lending.lostFound.kind")}>
-            <RadioGroupItem value="missing" label={t("lending.lostFound.missing")} />
-            <RadioGroupItem value="found" label={t("lending.lostFound.found")} />
-          </RadioGroup>
-          <Field>
-            <FieldLabel>{t("lending.lostFound.what")}</FieldLabel>
-            <Input dir="auto" value={title} onChange={(event) => setTitle(event.target.value)} />
-          </Field>
-          <Field>
-            <FieldLabel>{t("lending.lostFound.note")}</FieldLabel>
-            <Textarea dir="auto" value={note} onChange={(event) => setNote(event.target.value)} />
-          </Field>
-          <DialogFooter className="sheet-actions">
-            <Button type="button" variant="secondary" onClick={onClose}>{t("common.cancel")}</Button>
-            <Button type="submit" disabled={!title.trim() || post.isPending}>{t("lending.lostFound.post")}</Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
   );
 }
