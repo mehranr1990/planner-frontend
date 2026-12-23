@@ -46,6 +46,7 @@ import { CompanyPageHeader } from "../company-page-header";
 import { useCompanyFormat } from "../format";
 import { useCompanyLabels } from "../labels";
 import { useOpenCompanySheet } from "../sheets/company-sheet-params";
+import { StaffPrivacySection } from "./staff-privacy";
 
 /*
  * CO-03 · People (/companies/[id]/people). Department pills (All · each
@@ -592,6 +593,7 @@ function WorkProfileCard({ person }: { person: WorkProfile }) {
       )}
       {person.limited ? null : <RoleRow person={person} own={own} />}
       {person.limited ? null : <DepartmentSeatRow person={person} own={own} />}
+      <StaffPrivacySection person={person} own={own} />
       <SealedFileRow person={person} own={own} />
       {editing ? <EditProfileDialog person={person} onClose={() => setEditing(false)} /> : null}
       <span className="sr-only">{tPeople("profileNote")}</span>

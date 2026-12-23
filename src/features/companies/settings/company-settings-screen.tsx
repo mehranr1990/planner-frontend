@@ -25,6 +25,8 @@ import { RepositoryError } from "@/data/repositories";
 import { FolderTabsCard } from "@/design-system/surfaces/folder-tabs-card";
 import { cn } from "@/lib/cn";
 import { useCompany, useCompanyWritable } from "../company-gate";
+import { AccessPanel } from "./access-panel";
+import { VisibilityPanel } from "./visibility-panel";
 import { ChainsPanel } from "../finance/chains-panel";
 import { FinanceSetup } from "../finance/finance-setup";
 import { CompanyPageHeader } from "../company-page-header";
@@ -36,20 +38,24 @@ import { useCompanyLabels } from "../labels";
  * chains · roles · lifecycle), FolderTabs. General: name, legal name,
  * currency (locked after the first approved expense), fiscal year start.
  * Policies: Mandatory / Default / Optional per policy (mandatory security
- * can never be relaxed). Approval chains: sequential steps per subject with
+ * can never be relaxed). Visibility (P06-D): the context read policy the server stores
+ * (structure / directory read rules per role) and the caller's own read access.
+ * Access (P06-D): access inventory, access reviews and the security audit.
+ * Approval chains: sequential steps per subject with
  * amount conditions and escalation, draft → publish (new requests only).
  * Roles & access: roles + special grants (Finance / HR / Security reviewer —
  * explicit, time-limited, not roles). Lifecycle (Owner): archive, delete
  * with retention holds (no ownership transfer, GD-03). Policies and the chain editor are read-only on phones.
  */
 
-type Tab = "general" | "policies" | "finance" | "chains" | "roles" | "lifecycle";
-const TABS: readonly Tab[] = ["general", "policies", "finance", "chains", "roles", "lifecycle"];
+type Tab = "general" | "policies" | "visibility" | "finance" | "chains" | "roles" | "access" | "lifecycle";
+const TABS: readonly Tab[] = ["general", "policies", "visibility", "finance", "chains", "roles", "access", "lifecycle"];
 const CURRENCIES: readonly CompanyCurrency[] = ["toman", "rial", "usd", "eur"];
 const GRANTS: readonly CompanyGrantKind[] = ["finance", "hr", "security"];
 
 export function CompanySettingsScreen() {
   const t = useTranslations("Company.settings");
+  const tGovernance = useTranslations("CompanyGovernance.tabs");
   const { company, capabilities } = useCompany();
   const settings = useCompanySettings(company.id, capabilities.openSettings);
   /** Dept Managers: only the departmental finance and approval-chain tabs (no general Company Settings). */
@@ -132,9 +138,11 @@ export function CompanySettingsScreen() {
         tabs={[
           { value: "general", label: t("tabs.general"), content: <General key={data.name} settings={data} /> },
           { value: "policies", label: t("tabs.policies"), count: data.policies.length, content: <Policies settings={data} /> },
+          { value: "visibility", label: tGovernance("visibility"), content: <VisibilityPanel /> },
           { value: "finance", label: t("tabs.finance"), content: <FinanceSetup /> },
           { value: "chains", label: t("tabs.chains"), content: <ChainsPanel /> },
           { value: "roles", label: t("tabs.roles"), content: <Roles settings={data} /> },
+          { value: "access", label: tGovernance("access"), content: <AccessPanel /> },
           { value: "lifecycle", label: t("tabs.lifecycle"), content: <Lifecycle settings={data} /> },
         ]}
       />

@@ -27,6 +27,8 @@ import { useCompany, useCompanyWritable } from "../company-gate";
 import { CompanyPageHeader } from "../company-page-header";
 import { useCompanyFormat } from "../format";
 import { ReasonDialog } from "../resources/resources-screen";
+import { EraseCaseControl } from "./employee-case-erase";
+import { EmployeeDocumentActions } from "./employee-document-actions";
 
 /*
  * CO-12 · Employee file (sealed) (/companies/[id]/people/[personId]/file).
@@ -220,7 +222,7 @@ function FileCard({ access, position, startedOn }: { access: Extract<EmployeeFil
       ) : (
         <ul className="flex flex-col gap-1.5">
           {access.documents.map((doc) => (
-            <li key={doc.id} className="flex items-center gap-3 rounded-row bg-subtle px-3 py-2.5">
+            <li key={doc.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-row bg-subtle px-3 py-2.5">
               <Icon icon={FileText} size={15} className="shrink-0 text-fg-secondary" />
               <div className="flex min-w-0 flex-1 flex-col">
                 <bdi className="truncate text-sm font-bold text-fg">{doc.name}</bdi>
@@ -229,6 +231,7 @@ function FileCard({ access, position, startedOn }: { access: Extract<EmployeeFil
               <span className="shrink-0 rounded-pill bg-surface px-2.5 py-1 text-xs font-bold text-fg inset-ring inset-ring-outline">
                 {doc.grantedTo.length ? t("hrPlus", { who: doc.grantedTo.join(", ") }) : t("hrOnly")}
               </span>
+              <EmployeeDocumentActions personId={access.person.id} document={doc} canRemove={!access.own && access.grant.kind === "hr"} canWrite={writable && desktop} />
             </li>
           ))}
         </ul>
@@ -306,6 +309,7 @@ function CorrectiveItem({ access, action, canWrite }: { access: Extract<Employee
         </p>
       ) : null}
       {action.outcome ? <p className="text-xs font-semibold text-fg">{t("outcome", { outcome: action.outcome })}</p> : null}
+      <EraseCaseControl caseId={action.id} erased={action.reason === ""} subject={access.own} canErase={canWrite} />
       {canWrite && action.status !== "closed" ? (
         <div className="flex flex-wrap gap-2">
           {access.own && action.status === "open" ? (

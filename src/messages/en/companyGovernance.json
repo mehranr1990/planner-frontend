@@ -1,0 +1,229 @@
+{
+  "tabs": {
+    "visibility": "Visibility",
+    "access": "Access"
+  },
+  "demo": {
+    "title": "Not available in this mode",
+    "body": "This needs the live company service. Nothing is shown here instead of made-up data."
+  },
+  "context": {
+    "none": "No context to show",
+    "kind": {
+      "department": "Department",
+      "unit": "Unit"
+    }
+  },
+  "errors": {
+    "stale": "Someone changed this since you opened it. Reload to see the current version.",
+    "rejected": "The server refused these rules. Check them and try again.",
+    "override-required": "This default replaces one set higher up. Tick “Replace the inherited default” to say so.",
+    "too-many": "There are too many items to show here.",
+    "member-changed": "This person’s access changed since the list was read. The list is being read again; choose them once more.",
+    "self-review": "You cannot review your own access. Another reviewer is required.",
+    "review-conflict": "This review could not be recorded because something changed. Reload and try again.",
+    "reason-required": "Add a reason.",
+    "reason-too-long": "The reason is too long.",
+    "duplicate-key": "Each rule can be set only once.",
+    "duplicate-role": "A role is listed twice.",
+    "override-mode": "Only a Default rule can replace an inherited default.",
+    "forbidden": "You don’t have permission to see this.",
+    "invalid": "The server did not accept this.",
+    "unsupported": "This isn’t available for this company yet.",
+    "notFound": "This no longer exists.",
+    "busy": "Too many requests. Wait a moment and try again.",
+    "failed": "Something went wrong. Try again."
+  },
+  "chart": {
+    "label": "Organisation chart",
+    "note": "As the company service reports it. Contexts you can’t read are shown as restricted.",
+    "managers": "{n} managers",
+    "noManagers": "No manager",
+    "people": "{n} people",
+    "restricted": "Restricted"
+  },
+  "transfers": {
+    "title": "Transfer history",
+    "hint": "Moves between departments. A seat is moved from the person’s file.",
+    "demo": {
+      "title": "History isn’t available in this mode",
+      "body": "It needs the live company service."
+    },
+    "empty": {
+      "title": "No transfers yet",
+      "body": "Moves between departments will be listed here."
+    },
+    "unnamed": "Name not available",
+    "unknownContext": "Unknown context",
+    "more": "Show more"
+  },
+  "visibility": {
+    "intro": "Who may read what, in each context. A rule is either the default for the roles below it, or a limit that applies here and in every department under it.",
+    "context": "Context",
+    "title": "Read rules for {context}",
+    "version": "Version {n}",
+    "inherited": "Set higher up (read only)",
+    "own": "Set here",
+    "unnamedContext": "Higher context",
+    "noRules": "No rules.",
+    "noRoles": "no one",
+    "overrides": "replaces the inherited default",
+    "key": {
+      "structure": {
+        "read": "See the organisation structure"
+      },
+      "directory": {
+        "read": "See the member directory"
+      }
+    },
+    "keyHint": {
+      "structure": {
+        "read": "Departments, units and who manages them."
+      },
+      "directory": {
+        "read": "The people in a context."
+      }
+    },
+    "mode": "Kind of rule",
+    "modeFor": "Kind of rule for {rule}",
+    "rolesFor": "Roles for {rule}",
+    "modes": {
+      "MANDATORY": "Mandatory",
+      "DEFAULT": "Default",
+      "OPTIONAL": "Optional"
+    },
+    "modesNote": "Default: the roles that may read unless a limit narrows it; a department can replace an inherited default only by saying so. Mandatory and Optional: limits. Only the listed roles may read here and below, and the server applies both in the same way.",
+    "ceilingHint": "Anyone not listed can’t read here or in the contexts under it.",
+    "roles": {
+      "OWNER": "Owner",
+      "ORG_ADMIN": "Org Admin",
+      "DEPT_MANAGER": "Department manager",
+      "TEAM_LEAD": "Team lead",
+      "MEMBER": "Member",
+      "VIEWER": "Viewer"
+    },
+    "override": "Replace the inherited default",
+    "overrideHint": "A default is already set higher up. Tick this to replace it here.",
+    "publish": "Publish rules",
+    "discard": "Discard changes",
+    "saved": "Rules published",
+    "failed": "Rules were not published",
+    "reload": "Reload",
+    "readOnly": "These rules can’t be changed right now.",
+    "readOnlyPhone": "Rules can be edited on a larger screen.",
+    "policyErrors": {
+      "refused": "You can’t read the rules of this context.",
+      "failed": "The rules could not be loaded."
+    },
+    "access": {
+      "title": "Your read access in {context}",
+      "structure": "See the organisation structure",
+      "directory": "See the member directory",
+      "yes": "Yes",
+      "no": "No",
+      "note": "This is your own access, as the server works it out from the rules above.",
+      "errors": {
+        "refused": "You can’t see your access in this context.",
+        "failed": "Your access could not be loaded."
+      }
+    }
+  },
+  "access": {
+    "intro": "Who holds extra access, the reviews of it and the security audit trail. Owner and Org Admin only.",
+    "sections": "Access sections",
+    "context": "Context",
+    "unnamed": "Person ····{suffix}",
+    "inventory": {
+      "tab": "Inventory",
+      "needsSeat": {
+        "title": "You need a seat here",
+        "body": "Staff access of {context} can only be read by someone who holds a seat in it."
+      },
+      "audited": "Opening the inventory is recorded in the security audit, so it is read only when you ask.",
+      "show": "Show inventory",
+      "recorded": "This read was recorded in the security audit.",
+      "refresh": "Read again",
+      "none": "Nothing here.",
+      "members": "Members",
+      "roles": "Custom roles",
+      "assignments": "Role assignments",
+      "temporary": "Temporary access",
+      "delegations": "Approval delegations",
+      "review": "Review access",
+      "ownSeat": "Another reviewer is required",
+      "noCapabilities": "No capabilities",
+      "archived": "Archived",
+      "unknownRole": "Unknown role",
+      "revoked": "Revoked",
+      "active": "Active",
+      "expired": "Expired",
+      "window": "{from} to {to}",
+      "delegatesTo": "delegates to"
+    },
+    "reviews": {
+      "tab": "Reviews",
+      "note": "A review keeps (retain) or removes (revoke) one person’s extra access in this context. The list shows who, what was decided and when.",
+      "new": "New review",
+      "list": "Access reviews",
+      "empty": {
+        "title": "No reviews yet",
+        "body": "Reviews you record for this context will be listed here."
+      },
+      "decision": {
+        "RETAIN": "Retained",
+        "REVOKE": "Revoked"
+      },
+      "more": "Show more"
+    },
+    "review": {
+      "title": "Review access in {context}",
+      "description": "Choose a person, decide, and say why. The reason is kept with the review.",
+      "cancel": "Cancel",
+      "member": "Person",
+      "memberPlaceholder": "Choose a person",
+      "memberRequired": "Choose a person.",
+      "anotherReviewer": "Another reviewer is required",
+      "anotherReviewerBody": "You cannot review your own access, so you are not listed. Ask another authorised reviewer.",
+      "decision": "Decision",
+      "retain": "Retain",
+      "revoke": "Revoke",
+      "retainEffect": "Their access stays as it is. The review is recorded.",
+      "revokeEffect": "Revoking removes their custom-role assignments, their temporary access and approval delegations to them in this context. Their membership stays.",
+      "reason": "Reason",
+      "reasonRequired": "Add a reason.",
+      "failed": "The review was not recorded",
+      "submitRetain": "Record review",
+      "submitRevoke": "Revoke access…",
+      "retained": "Review recorded: access retained",
+      "revoked": "Access revoked",
+      "confirm": {
+        "title": "Revoke access for {member}?",
+        "body": "This removes their custom-role assignments, temporary access and approval delegations to them in {context}. Their membership stays. It can’t be undone from here.",
+        "action": "Revoke access"
+      }
+    },
+    "audit": {
+      "tab": "Security audit",
+      "note": "Sensitive actions across the company: roles, access, approvals, finance, recovery, invitations, handovers, custody and membership. Rows name the action and an actor id; the server sends no names.",
+      "refresh": "Read again",
+      "list": "Security audit",
+      "empty": {
+        "title": "Nothing recorded yet",
+        "body": "Sensitive actions will be listed here."
+      },
+      "more": "Show more",
+      "actor": "Actor ····{id}",
+      "category": {
+        "role": "Roles",
+        "access": "Access",
+        "approval": "Approvals",
+        "finance": "Finance",
+        "recovery": "Recovery",
+        "invitation": "Invitations",
+        "handover": "Handover",
+        "custody": "Custody",
+        "membership": "Membership"
+      }
+    }
+  }
+}

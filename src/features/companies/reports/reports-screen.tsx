@@ -14,12 +14,14 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import type { AuditRow, CompanyExport, CompanyReport, CompanyReportId } from "@/data/company-domain";
 import { useAuditLog, useCompanyExports, useCompanyMutation, useCompanyReports } from "@/data/company-queries";
+import { useReportingFlowAvailable } from "@/data/company-reporting-queries";
 import { StatusChip } from "@/design-system/feedback/status-chip";
 import { ProductCard } from "@/design-system/surfaces/product-card";
 import { cn } from "@/lib/cn";
 import { useCompany } from "../company-gate";
 import { CompanyPageHeader } from "../company-page-header";
 import { useCompanyFormat } from "../format";
+import { LiveReportsScreen } from "./live-reports-screen";
 
 /*
  * CO-13 · Reports, exports, audit (/companies/[id]/reports?tab=reports ·
@@ -57,7 +59,12 @@ const REPORT_ICON: Record<Exclude<CompanyReportId, "audit">, LucideIcon> = {
   headcount: Gauge,
 };
 
+/** Live mode serves the full reporting flow (P06-D); the demo store keeps this screen. */
 export function ReportsScreen() {
+  return useReportingFlowAvailable() ? <LiveReportsScreen /> : <DemoReportsScreen />;
+}
+
+function DemoReportsScreen() {
   const t = useTranslations("Company.reports");
   const { capabilities } = useCompany();
   const router = useRouter();

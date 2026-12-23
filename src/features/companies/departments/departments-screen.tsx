@@ -29,6 +29,7 @@ import {
   useMovePreview,
   useStaff,
 } from "@/data/company-queries";
+import { useGovernanceAvailable } from "@/data/company-governance-queries";
 import { Progress } from "@/design-system/feedback/progress";
 import { MetricTile } from "@/design-system/surfaces/metric-tile";
 import { ProductCard } from "@/design-system/surfaces/product-card";
@@ -39,6 +40,8 @@ import { useCompany, useCompanyWritable } from "../company-gate";
 import { CompanyPageHeader } from "../company-page-header";
 import { useCompanyFormat } from "../format";
 import { useOpenCompanySheet } from "../sheets/company-sheet-params";
+import { LiveOrgChart } from "./live-org-chart";
+import { TransferHistoryPanel } from "./transfer-history-panel";
 
 /*
  * CO-02 · Departments (/companies/[id]/departments). Company → Departments →
@@ -49,7 +52,9 @@ import { useOpenCompanySheet } from "../sheets/company-sheet-params";
  * departments show names only for dept-scoped roles. Policies here: the
  * inherited list with Mandatory (locked) · Default (override with reason,
  * audited) · Optional. Departments are not data spaces. Tree editing is
- * read-only on phones.
+ * read-only on phones. P06-D: live, the Chart is the server's organisation chart
+ * (restricted contexts shown as such) and Owner / Org Admin also see the recorded
+ * department transfer history.
  */
 
 type View = "tree" | "chart";
@@ -61,6 +66,7 @@ export function DepartmentsScreen() {
   const departments = useDepartments(company.id);
   const teams = useCompanyTeams(company.id);
   const openSheet = useOpenCompanySheet();
+  const governance = useGovernanceAvailable();
   const [view, setView] = useState<View>("tree");
   const [selectedId, setSelectedId] = useState<string | undefined>();
 
@@ -114,7 +120,11 @@ export function DepartmentsScreen() {
     <>
       {header}
       {view === "chart" ? (
-        <OrgChart departments={list} />
+        governance ? (
+          <LiveOrgChart departments={list} />
+        ) : (
+          <OrgChart departments={list} />
+        )
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_minmax(0,20rem)]">
           <OrgTree departments={list} teams={teams.data ?? []} selectedId={selected?.id} onSelect={setSelectedId} />
@@ -122,6 +132,7 @@ export function DepartmentsScreen() {
           {selected ? <PoliciesHere department={selected} /> : null}
         </div>
       )}
+      {capabilities.allDepartments ? <TransferHistoryPanel /> : null}
     </>
   );
 }

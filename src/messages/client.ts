@@ -53,7 +53,10 @@ import enCompanyFinance from "./en/companyFinance.json";
 import enCompanyReimbursementFlow from "./en/companyReimbursementFlow.json";
 import enCompanyBudgetFlow from "./en/companyBudgetFlow.json";
 import enCompanyResourceFlow from "./en/companyResourceFlow.json";
+import enCompanyGovernance from "./en/companyGovernance.json";
 import enCompanyKnowledgeFlow from "./en/companyKnowledgeFlow.json";
+import enCompanyReporting from "./en/companyReporting.json";
+import enCompanyStaffPrivacy from "./en/companyStaffPrivacy.json";
 import enPeopleWorkload from "./en/peopleWorkload.json";
 import enCaseFlow from "./en/caseFlow.json";
 import enTeam from "./en/team.json";
@@ -130,7 +133,10 @@ import faCompanyFinance from "./fa/companyFinance.json";
 import faCompanyReimbursementFlow from "./fa/companyReimbursementFlow.json";
 import faCompanyBudgetFlow from "./fa/companyBudgetFlow.json";
 import faCompanyResourceFlow from "./fa/companyResourceFlow.json";
+import faCompanyGovernance from "./fa/companyGovernance.json";
 import faCompanyKnowledgeFlow from "./fa/companyKnowledgeFlow.json";
+import faCompanyReporting from "./fa/companyReporting.json";
+import faCompanyStaffPrivacy from "./fa/companyStaffPrivacy.json";
 import faPeopleWorkload from "./fa/peopleWorkload.json";
 import faCaseFlow from "./fa/caseFlow.json";
 import faTeam from "./fa/team.json";
@@ -218,7 +224,10 @@ const en = {
   CompanyReimbursementFlow: enCompanyReimbursementFlow,
   CompanyBudgetFlow: enCompanyBudgetFlow,
   CompanyResourceFlow: enCompanyResourceFlow,
+  CompanyGovernance: enCompanyGovernance,
   CompanyKnowledgeFlow: enCompanyKnowledgeFlow,
+  CompanyReporting: enCompanyReporting,
+  CompanyStaffPrivacy: enCompanyStaffPrivacy,
   PeopleWorkload: enPeopleWorkload,
   CaseFlow: enCaseFlow,
   Team: enTeam,
@@ -300,7 +309,10 @@ const fa: ClientMessages = {
   CompanyReimbursementFlow: faCompanyReimbursementFlow,
   CompanyBudgetFlow: faCompanyBudgetFlow,
   CompanyResourceFlow: faCompanyResourceFlow,
+  CompanyGovernance: faCompanyGovernance,
   CompanyKnowledgeFlow: faCompanyKnowledgeFlow,
+  CompanyReporting: faCompanyReporting,
+  CompanyStaffPrivacy: faCompanyStaffPrivacy,
   PeopleWorkload: faPeopleWorkload,
   CaseFlow: faCaseFlow,
   Team: faTeam,
