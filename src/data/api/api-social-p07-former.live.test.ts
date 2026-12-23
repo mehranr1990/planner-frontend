@@ -5,6 +5,7 @@ import { ApiHttpError } from "@/api/errors";
 import { addDaysToDay } from "@/lib/dates/clock-time";
 import type { ExpenseScope } from "../social-domain";
 import { SocialError, type FormerLedger, type SocialRepository } from "../social-repositories";
+import { ledgerErrorKey } from "@/features/social/expenses/ledger-currency";
 import { createApiSocial } from "./api-social-repository";
 import { liveSession } from "./live-support";
 
@@ -243,6 +244,7 @@ describe.skipIf(!live)("P07 former member first settlement live journey (owner d
         await must(`${L}: org (the payer) approves`, () => O.expenses.list(S).then(() => O.expenses.approve(e)));
         const orgIdForPart = await idOf(S, "part", "org");
         const connIdForPart = await idOf(S, "part", "conn");
+        const partIdBefore = await idOf(S, "conn", "part").catch(() => null);
         if (!(await leave(L, S, "part"))) return;
         const fresh = createApiSocial(cl.part, U.part);
         const row = await rowOf("part", S);
@@ -259,13 +261,27 @@ describe.skipIf(!live)("P07 former member first settlement live journey (owner d
           () => fresh.settlements.record({ scope: S, fromId: "me", toId: kind === "group" ? crypto.randomUUID() : U.outsider.id, amount: 100, note: "", clientOpId: `r-${suffix}-u-${kind}` }),
           ["invalid", "conflict", "forbidden", "not-found"],
         );
-        // a co-debtor (same side) is not offered by the list; whether the server also refuses it is recorded, not assumed
+        // a co-debtor (same side): the Backend now refuses NEW settlements between same-side parties (422, reason not on the wire)
         try {
           const id = await fresh.settlements.record({ scope: S, fromId: "me", toId: connIdForPart, amount: 100, note: "", clientOpId: `r-${suffix}-c-${kind}` });
-          info(`${L}: server accepted a payment to a co-debtor (not in the eligible list; Backend does not restrict by side)`, id);
-          await fresh.settlements.cancel(id).then(() => info(`${L}: that co-debtor settlement cancelled by the payer`, "ok"), (error: unknown) => info(`${L}: cancel of co-debtor settlement`, detail(error)));
+          fail(`${L}: former part pays a co-debtor`, `allowed (settlement ${id}); expected HTTP 422`);
         } catch (error) {
-          log.push({ step: `${L}: former part pays a co-debtor (not eligible)`, result: `EXPECTED REFUSAL ${detail(error)}` });
+          const mapped = error instanceof SocialError ? error : null;
+          check(`${L}: payment to a co-debtor is refused; adapter error is code 'invalid' with no ledger key`, !!mapped && mapped.code === "invalid" && ledgerErrorKey(mapped) === null, detail(error));
+        }
+        const rawBody = { id: crypto.randomUUID(), ...(kind === "group" ? { payeeActorId: connIdForPart } : { payeeUserId: connIdForPart }), currency: "EUR", amountMinor: "100", note: null };
+        const cs = await status(cl.part, "post", `${rawScope(S)}/settlements`, { header: { "Idempotency-Key": crypto.randomUUID() }, body: rawBody });
+        check(`${L}: raw POST of a co-debtor settlement is exactly HTTP 422`, cs === 422, `HTTP ${cs}`);
+        // zero/other-side: the creditor (org) cannot be the payer
+        const orgCan = createApiSocial(cl.org, U.org);
+        const connIdForOrgX = await idOf(S, "org", "conn").catch(() => null);
+        if (connIdForOrgX) {
+          try {
+            await orgCan.settlements.record({ scope: S, fromId: "me", toId: connIdForOrgX, amount: 100, note: "", clientOpId: `r-${suffix}-cr-${kind}` });
+            fail(`${L}: creditor org pays a debtor (creditor as payer)`, "allowed; expected 422");
+          } catch (error) {
+            check(`${L}: creditor as payer is refused (adapter code 'invalid', no ledger key)`, error instanceof SocialError && error.code === "invalid" && ledgerErrorKey(error) === null, detail(error));
+          }
         }
         await noAccess(L, S, "part");
         // paying the real counterparty still works afterwards
@@ -276,6 +292,17 @@ describe.skipIf(!live)("P07 former member first settlement live journey (owner d
         }
         const after = await rowOf("part", S);
         check(`${L}: former net zero after payment (row gone or 0)`, !after || after.net === 0, JSON.stringify(after));
+        // zero-balance payee: part now has net 0, conn still owes 300 and tries to pay part
+        const connCan = createApiSocial(cl.conn, U.conn);
+        const partIdForConn = partIdBefore;
+        if (partIdForConn) {
+          try {
+            await connCan.settlements.record({ scope: S, fromId: "me", toId: partIdForConn, amount: 100, note: "", clientOpId: `r-${suffix}-z-${kind}` });
+            fail(`${L}: conn pays a zero-balance payee (part)`, "allowed; expected 422");
+          } catch (error) {
+            check(`${L}: zero-balance payee is refused (adapter code 'invalid', no ledger key)`, error instanceof SocialError && error.code === "invalid" && ledgerErrorKey(error) === null, detail(error));
+          }
+        }
       });
     }
 

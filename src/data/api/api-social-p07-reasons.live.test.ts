@@ -280,6 +280,94 @@ describe.skipIf(!live)("P07 ledger-currency reasons live probe", () => {
       }
     });
 
+    // 7: group-linked activity ledger decision (RAW probe; the adapter sends ledgerCurrency only for independent activities)
+    {
+      log.push({ step: "==== (7) group-linked activity ledger currency (raw)", result: "START" });
+      const g = await makeScope("group", "linked", "EUR");
+      if (g) {
+        const day = addDaysToDay(today, 3);
+        const tz = (await get(cl.org, "/api/v1/me/settings")).timezone as string;
+        const why = (error: unknown) => `${detail(error)} ${error instanceof ApiHttpError ? JSON.stringify(error.details) : ""}`;
+        const createLinked = async (label: string, ledgerCurrency?: string) => {
+          const id = crypto.randomUUID();
+          const body = { id, groupId: g.id, template: "GENERAL", title: `P07R ${label} ${suffix}`, location: null, timezone: tz, startsAt: `${day}T10:00:00.000Z`, endsAt: `${day}T18:00:00.000Z`, capacity: null, ...(ledgerCurrency ? { ledgerCurrency } : {}) };
+          try {
+            await raw(cl.org).request("post", "/api/v1/social-activities", { header: { "Idempotency-Key": key() }, body });
+            return { kind: "activity", id } as ExpenseScope;
+          } catch (error) {
+            fail(`(7) raw create ${label}`, why(error));
+            return undefined;
+          }
+        };
+        const aUsd = await createLinked("linked-usd", "USD");
+        const aInh = await createLinked("linked-inherit");
+        if (aUsd) {
+          const l = await readLedger(aUsd);
+          check("(7) explicit ledgerCurrency USD on a group-linked activity is accepted and stored", l.ledgerCurrency === "USD" && l.ledgerLocked === false, `${l.ledgerCurrency} locked=${l.ledgerLocked}`);
+        }
+        if (aInh) {
+          const l = await readLedger(aInh);
+          check("(7) omitted ledgerCurrency inherits the group's EUR (copy, unlocked)", l.ledgerCurrency === "EUR" && l.ledgerLocked === false, `${l.ledgerCurrency} locked=${l.ledgerLocked}`);
+        }
+        await must("(7) group currency changed EUR -> TRY (no records yet)", async () => {
+          await O.groups.access(g.id);
+          await O.groups.updateSettings(g.id, { ledgerCurrency: "TRY" });
+        });
+        check("(7) group is TRY", (await readLedger(g)).ledgerCurrency === "TRY");
+        if (aInh) check("(7) inherited activity stays EUR after the group changed", (await readLedger(aInh)).ledgerCurrency === "EUR");
+        if (aUsd) check("(7) explicit USD activity stays USD after the group changed", (await readLedger(aUsd)).ledgerCurrency === "USD");
+        await must("(7) group currency set back to EUR", async () => {
+          await O.groups.access(g.id);
+          await O.groups.updateSettings(g.id, { ledgerCurrency: "EUR" });
+        });
+        if (aUsd) {
+          const expBody = (currency: string, amount: string) => ({ id: crypto.randomUUID(), title: "Probe", note: null, currency, amountMinor: amount, payerUserId: U.org.id, method: "EQUAL", incurredOn: today, shares: [{ userId: U.org.id }] });
+          const actPath = "/api/v1/social-activities/{id}/expenses";
+          let first: { id: string; revision: number } | undefined;
+          try {
+            const r = await raw(cl.org).request("post", actPath, { path: { id: aUsd.id }, header: { "Idempotency-Key": key() }, body: expBody("USD", "100") });
+            first = { id: r.data.id, revision: r.data.revision };
+            log.push({ step: "(7) USD expense on the USD activity is accepted", result: "PASS" });
+          } catch (error) {
+            fail("(7) USD expense on the USD activity", why(error));
+          }
+          if (first) {
+            try {
+              await raw(cl.org).request("post", "/api/v1/social-activities/{id}/expenses/{expenseId}/decisions/{action}", { path: { id: aUsd.id, expenseId: first.id, action: "approve" }, header: { "If-Match": `"${first.revision}"`, "Idempotency-Key": key() }, body: { note: null } });
+              log.push({ step: "(7) org approves the activity's first expense", result: "PASS" });
+            } catch (error) {
+              fail("(7) approve the first expense", why(error));
+            }
+          }
+          const lk = await readLedger(aUsd);
+          check("(7) after its own first approved expense the activity ledger is USD and locked", lk.ledgerCurrency === "USD" && lk.ledgerLocked === true, `${lk.ledgerCurrency} locked=${lk.ledgerLocked}`);
+          try {
+            await raw(cl.org).request("patch", "/api/v1/social-activities/{id}", { path: { id: aUsd.id }, header: { "If-Match": `"${lk.revision}"`, "Idempotency-Key": key() }, body: { ledgerCurrency: "EUR" } });
+            fail("(7) PATCH the locked activity's ledgerCurrency", "allowed");
+          } catch (error) {
+            check("(7) PATCH after the first record is 409 with LEDGER_CURRENCY_LOCKED on the wire", error instanceof ApiHttpError && error.status === 409 && onWire(error, "LEDGER_CURRENCY_LOCKED"), why(error));
+            check("(7) the Client maps it to ledger key 'locked'", ledgerErrorKey(toSocialError(error)) === "locked");
+          }
+          try {
+            await raw(cl.org).request("post", actPath, { path: { id: aUsd.id }, header: { "Idempotency-Key": key() }, body: expBody("EUR", "100") });
+            fail("(7) EUR expense on the USD activity", "accepted");
+          } catch (error) {
+            check("(7) EUR expense on the USD activity is 422 LEDGER_CURRENCY_MISMATCH (reason in details)", error instanceof ApiHttpError && error.status === 422 && onWire(error, "LEDGER_CURRENCY_MISMATCH"), why(error));
+            check("(7) the Client maps it to ledger key 'mismatch'", ledgerErrorKey(toSocialError(error)) === "mismatch");
+          }
+          const gl = await readLedger(g);
+          check("(7) the group stays EUR and unlocked (activity records never touch it)", gl.ledgerCurrency === "EUR" && gl.ledgerLocked === false, `${gl.ledgerCurrency} locked=${gl.ledgerLocked}`);
+          try {
+            await raw(cl.org).request("post", "/api/v1/social-groups/{id}/expenses", { path: { id: g.id }, header: { "Idempotency-Key": key() }, body: expBody("USD", "100") });
+            fail("(7) USD expense on the EUR group", "accepted");
+          } catch (error) {
+            check("(7) USD expense on the EUR group is 422 LEDGER_CURRENCY_MISMATCH (reason in details)", error instanceof ApiHttpError && error.status === 422 && onWire(error, "LEDGER_CURRENCY_MISMATCH"), why(error));
+            check("(7) the Client maps it to ledger key 'mismatch'", ledgerErrorKey(toSocialError(error)) === "mismatch");
+          }
+        }
+      }
+    }
+
     // 6: messages
     for (const locale of ["en", "fa"] as const) {
       const flow = messages[locale].SocialFinanceFlow as unknown as Record<string, unknown>;

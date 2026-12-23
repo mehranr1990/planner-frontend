@@ -1,4 +1,7 @@
 {
+  "settle": {
+    "directionRefused": "This payment cannot be recorded: it must go from someone who owes money in this ledger to someone who is owed. Pick a person you owe, or ask the person who owes you to record it."
+  },
   "ledger": {
     "notChosen": "Currency not chosen yet. You will confirm it with the first expense or payment.",
     "fixed": "Ledger currency: {currency}",

@@ -165998,7 +165998,6 @@ export interface operations {
                     "application/json": {
                         id: string | null;
                         conversationId: string | null;
-                        targetUserId: string | null;
                         active: boolean;
                         revision: number;
                     };
@@ -166126,7 +166125,6 @@ export interface operations {
                         items: {
                             id: string | null;
                             conversationId: string | null;
-                            targetUserId: string | null;
                             active: boolean;
                             revision: number;
                         }[];
@@ -166271,7 +166269,6 @@ export interface operations {
                     "application/json": {
                         id: string | null;
                         conversationId: string | null;
-                        targetUserId: string | null;
                         active: boolean;
                         revision: number;
                     };

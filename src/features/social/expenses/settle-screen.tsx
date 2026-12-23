@@ -32,6 +32,7 @@ import { SettlementCancel } from "../live/activity-live";
 import { usePostToPersonalFinance } from "./expense-form";
 import { RecordInPersonalFinance } from "./record-in-personal-finance";
 import { LedgerChoiceField, LedgerConfirmDialog, useLedgerGate } from "./ledger-gate";
+import { ledgerErrorKey } from "./ledger-currency";
 import { useLedgerErrorText } from "./use-ledger-error";
 
 /*
@@ -151,6 +152,9 @@ function RecordCard({ scope, balance: b, prefill }: { scope: ExpenseScope; balan
   const t = useTranslations("Social");
   const tLedger = useTranslations("SocialFinanceFlow.ledger");
   const errorText = useLedgerErrorText();
+  const tFlow = useTranslations("SocialFinanceFlow");
+  // The Backend only records a payment from someone who owes to someone who is owed (422, reason not published): a plain validation refusal here means the pair is not debtor to creditor.
+  const directionRefused = (error: unknown) => error instanceof SocialError && error.code === "invalid" && ledgerErrorKey(error) === null;
   const format = useSocialFormat();
   // The ledger answers with its own currency; a payment is always in it (one currency per scope, read-only here).
   // While the ledger is still unset (live) the person chooses and then confirms it for this first payment.
@@ -231,7 +235,7 @@ function RecordCard({ scope, balance: b, prefill }: { scope: ExpenseScope; balan
           <FieldLabel>{t("settle.note")}</FieldLabel>
           <Input dir="auto" value={note} onChange={(event) => setNote(event.target.value)} />
         </Field>
-        {record.isError ? <InlineAlert tone="danger" title={errorText(record.error)} /> : null}
+        {record.isError ? <InlineAlert tone="danger" title={directionRefused(record.error) ? tFlow("settle.directionRefused") : errorText(record.error)} /> : null}
         <p className="text-xs text-fg-muted">{tLedger("hint")}</p>
         <Button type="submit" disabled={record.isPending || gate.loading}>{t("settle.record")}</Button>
       </form>
