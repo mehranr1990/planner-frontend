@@ -1,6 +1,6 @@
 import { render, type RenderOptions } from "@testing-library/react";
 import type { ReactElement } from "react";
-import { Providers } from "@/app/providers";
+import { Providers } from "@/app/(online)/providers";
 import { DEFAULT_PLANNER_SETTINGS, type PlannerSettings } from "@/features/planner-settings/planner-settings";
 import { preferencesForLocale, type Preferences } from "@/features/preferences/preferences-store";
 

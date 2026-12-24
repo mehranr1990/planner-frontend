@@ -141,7 +141,7 @@ describe("AuthGate — live mode", () => {
     await waitFor(() => expect(hardNavigate).toHaveBeenCalledWith("/sign-in?reason=revoked&next=%2Fpersonal%2Ftasks"));
   });
 
-  it("signs out with an empty JSON body, then clears caches and app storage before leaving", async () => {
+  it("signs out with an empty JSON body, then clears caches and account-bound UI storage but never Focus work", async () => {
     window.localStorage.setItem("mp-focus-session", "{}");
     window.localStorage.setItem("mp-overview-slot-dismissals", "{}");
     window.sessionStorage.setItem("mp-sheet-opened", "/personal?sheet=note");
@@ -158,7 +158,8 @@ describe("AuthGate — live mode", () => {
     expect(call!.body).toEqual({});
     expect(call!.init.credentials).toBe("include");
     expect(call!.headers.has("Origin")).toBe(false);
-    expect(window.localStorage.getItem("mp-focus-session")).toBeNull();
+    // S6: sign-out never deletes unsent work; Focus storage is scoped per account instead (focus-scope.test.ts).
+    expect(window.localStorage.getItem("mp-focus-session")).toBe("{}");
     expect(window.localStorage.getItem("mp-overview-slot-dismissals")).toBeNull();
     expect(window.sessionStorage.getItem("mp-sheet-opened")).toBeNull();
     expect(window.localStorage.getItem("mp-calendar-hidden-layers")).toBe("[]");

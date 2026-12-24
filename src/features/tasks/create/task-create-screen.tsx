@@ -36,6 +36,7 @@ import { useScheduleOptionsFor } from "../list/use-task-actions";
 import { useTasksFormat } from "../ui/use-tasks-format";
 import { draftFromParams, safeReturnPath, splitLabels, suggestedStarts, type TaskDraft } from "./create-draft";
 import { usePrivateDraft } from "@/features/personal-runtime/private-drafts";
+import { useTaskDraftPersistence } from "./draft-persistence";
 import { dayLabel, ParsedChips } from "./parsed-chips";
 
 /*
@@ -106,6 +107,27 @@ export function TaskCreateScreen() {
   const [created, setCreated] = useState<Task | null>(null);
   const [another, setAnother] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
+
+  // Local-first tree only: restore the unsaved draft once, then mirror every change (no provider = no-op).
+  const persistence = useTaskDraftPersistence();
+  const started = useRef(false);
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    if (!persistence || started.current) return;
+    started.current = true;
+    void persistence.load().then((saved) => {
+      if (saved) {
+        setDraft((current) => (current.title.trim() === "" ? { ...current, ...saved } : current));
+        setScheduled(saved.date !== null || saved.time !== null);
+      }
+      setRestored(true); // only now may the empty initial form overwrite (clear) the stored draft
+    });
+  }, [persistence]);
+  useEffect(() => {
+    if (!persistence || !restored) return;
+    if (created !== null) persistence.clear();
+    else persistence.update(draft.title.trim() === "" ? null : draft);
+  }, [persistence, restored, draft, created]);
 
   const reset = () => {
     setDraft({ ...initial, title: "", time: null });

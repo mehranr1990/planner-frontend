@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Providers } from "@/app/providers";
+import { Providers } from "@/app/(online)/providers";
 import { DEFAULT_PLANNER_SETTINGS } from "@/features/planner-settings/planner-settings";
 import { testPreferences } from "@/test/render";
 import { setMockPathname, setMockSearch } from "@/test/setup";

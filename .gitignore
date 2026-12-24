@@ -53,3 +53,8 @@ next-env.d.ts
 # local backend handoff packages (never commit)
 /docs/Backend-Handoff/*.zip
 /chatgpt-context.zip
+
+# P13 generated local precache manifest
+/public/local-precache.js
+/public/local-precache.json
+/.next-*/

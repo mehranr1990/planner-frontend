@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { createContext, use, useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
+import { setFocusScope } from "@/features/focus/focus-scope";
 import { setPlannerTimeZone } from "@/lib/dates/zone";
 import { ApiHttpError } from "@/api/errors";
 import { getApiClient } from "@/api/runtime";
@@ -51,6 +52,8 @@ export function useAccount(): AccountContextValue | null {
 export function AccountProvider({ session, children }: { session: SessionState; children: ReactNode }) {
   const t = useTranslations("Auth.account");
   const userId = session.user.id;
+  // Focus' browser storage is per account (set before any Focus reader below mounts; idempotent).
+  setFocusScope(userId);
   const client = getApiClient();
   const queryClient = useQueryClient();
 

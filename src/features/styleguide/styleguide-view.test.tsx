@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { Providers } from "@/app/providers";
+import { Providers } from "@/app/(online)/providers";
 import type { Preferences } from "@/features/preferences/preferences-store";
 import { testPreferences } from "@/test/render";
 import { routerRefresh } from "@/test/setup";

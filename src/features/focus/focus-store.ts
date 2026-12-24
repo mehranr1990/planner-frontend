@@ -1,5 +1,6 @@
 "use client";
 
+import { onFocusScopeChange, scopedFocusKey } from "./focus-scope";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { z } from "zod";
 import { advance, type FocusSession } from "./domain/timer";
@@ -57,7 +58,7 @@ function load(): FocusSession | null {
   if (!loaded && typeof window !== "undefined") {
     loaded = true;
     try {
-      current = parseFocusSession(window.localStorage.getItem(FOCUS_STORAGE_KEY));
+      current = parseFocusSession(window.localStorage.getItem(scopedFocusKey(FOCUS_STORAGE_KEY)));
     } catch {
       current = null;
     }
@@ -67,8 +68,8 @@ function load(): FocusSession | null {
 
 function persist(session: FocusSession | null) {
   try {
-    if (session) window.localStorage.setItem(FOCUS_STORAGE_KEY, JSON.stringify(session));
-    else window.localStorage.removeItem(FOCUS_STORAGE_KEY);
+    if (session) window.localStorage.setItem(scopedFocusKey(FOCUS_STORAGE_KEY), JSON.stringify(session));
+    else window.localStorage.removeItem(scopedFocusKey(FOCUS_STORAGE_KEY));
   } catch {
     // Private mode or blocked storage: the session still lives for this tab.
   }
@@ -79,7 +80,7 @@ function emit() {
 }
 
 function onStorage(event: StorageEvent) {
-  if (event.key !== FOCUS_STORAGE_KEY) return;
+  if (event.key !== scopedFocusKey(FOCUS_STORAGE_KEY)) return;
   current = parseFocusSession(event.newValue);
   emit();
 }
@@ -163,7 +164,7 @@ function loadPending(): readonly PendingFocusEntry[] {
   if (!pendingLoaded && typeof window !== "undefined") {
     pendingLoaded = true;
     try {
-      pending = parsePendingEntries(window.localStorage.getItem(FOCUS_PENDING_KEY));
+      pending = parsePendingEntries(window.localStorage.getItem(scopedFocusKey(FOCUS_PENDING_KEY)));
     } catch {
       pending = NO_PENDING;
     }
@@ -174,8 +175,8 @@ function loadPending(): readonly PendingFocusEntry[] {
 function setPending(next: readonly PendingFocusEntry[]) {
   pending = next.length ? next : NO_PENDING;
   try {
-    if (next.length) window.localStorage.setItem(FOCUS_PENDING_KEY, JSON.stringify(next));
-    else window.localStorage.removeItem(FOCUS_PENDING_KEY);
+    if (next.length) window.localStorage.setItem(scopedFocusKey(FOCUS_PENDING_KEY), JSON.stringify(next));
+    else window.localStorage.removeItem(scopedFocusKey(FOCUS_PENDING_KEY));
   } catch {
     // Private mode or blocked storage: the queue still lives for this tab.
   }
@@ -183,7 +184,7 @@ function setPending(next: readonly PendingFocusEntry[]) {
 }
 
 function onPendingStorage(event: StorageEvent) {
-  if (event.key !== FOCUS_PENDING_KEY) return;
+  if (event.key !== scopedFocusKey(FOCUS_PENDING_KEY)) return;
   pending = parsePendingEntries(event.newValue);
   for (const listener of pendingListeners) listener();
 }
@@ -266,3 +267,12 @@ export function useFocusTimer(clock: FocusClock = systemClock): { session: Focus
 
   return { session, now: running ? Math.max(now, session.runningSince ?? now) : now };
 }
+
+// A new account scope must never see the previous scope's cached session or queue. Silent on purpose: the scope
+// only changes while AccountProvider renders for another user (its subtree is keyed by user id and remounts), so
+// notifying subscribers here would update components during another component's render.
+onFocusScopeChange(() => {
+  loaded = false;
+  current = null;
+  pendingStore.reset();
+});

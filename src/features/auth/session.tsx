@@ -5,7 +5,6 @@ import { useCallback } from "react";
 import { ApiHttpError, ApiNetworkError } from "@/api/errors";
 import { getApiClient } from "@/api/runtime";
 import { probeSession, type SessionState } from "@/api/session";
-import { FOCUS_STORAGE_KEY } from "@/features/focus/focus-store";
 import { SLOT_DISMISSALS_KEY } from "@/features/overview/domain/slot-dismissals";
 import { OPENED_KEY } from "@/features/sheets/sheet-params";
 import { clearPrivateDrafts } from "@/features/personal-runtime/private-drafts";
@@ -64,12 +63,14 @@ export function useSession(options: { enabled?: boolean } = {}): SessionStatus {
 }
 
 /**
- * Browser-stored keys that hold account data: the running Focus session,
- * Overview slot dismissals and the last opened sheet URL. Device UI state
+ * Browser-stored keys cleared on sign-out: Overview slot dismissals and the last opened sheet URL.
+ * The Focus session, its unsent queue and server mirror are NOT here: they are stored per account
+ * (features/focus/focus-scope.ts) and logout must never delete unsent work (S6). Device UI state
  * (calendar layer visibility, Task-create "more" toggle) and the display
  * preference cookies are not account data and stay.
  */
-export const ACCOUNT_STORAGE_KEYS: readonly string[] = [FOCUS_STORAGE_KEY, SLOT_DISMISSALS_KEY, OPENED_KEY];
+// "mp-msg-search-history" = HISTORY_KEY of features/messages/search/search-screen.tsx (kept as a literal: that module is a screen).
+export const ACCOUNT_STORAGE_KEYS: readonly string[] = [SLOT_DISMISSALS_KEY, OPENED_KEY, "mp-msg-search-history"];
 
 function clearPrivateStorage() {
   clearPrivateDrafts();

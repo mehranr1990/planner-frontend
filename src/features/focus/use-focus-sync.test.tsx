@@ -2,7 +2,7 @@ import { act, render, renderHook, screen, waitFor, within } from "@testing-libra
 import userEvent from "@testing-library/user-event";
 import { type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Providers } from "@/app/providers";
+import { Providers } from "@/app/(online)/providers";
 import { createMockRepositories } from "@/data/mock";
 import { DataProvider } from "@/data/provider";
 import { DEFAULT_PLANNER_SETTINGS } from "@/features/planner-settings/planner-settings";

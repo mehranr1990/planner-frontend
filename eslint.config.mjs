@@ -9,6 +9,7 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".next-*/**", // P13 acceptance builds (A/B) live beside .next
     "out/**",
     "build/**",
     "next-env.d.ts",

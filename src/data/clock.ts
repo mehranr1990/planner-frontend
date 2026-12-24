@@ -10,14 +10,24 @@ import { dayOfInstant } from "@/lib/dates/clock-time";
  * the client behind the auth gate, so there is no server/client day mismatch.
  */
 
+/*
+ * The local-first tree (src/local/**) has no API but must still show the real day: it switches the
+ * clock to real time at boot. Mock mode (fixtures) is unchanged for every other tree.
+ */
+let realClock = false;
+export function enableRealPlannerClock(): void {
+  realClock = true;
+}
+const realTime = () => realClock || isLiveApi();
+
 /** Today as a local calendar day, "YYYY-MM-DD". */
 export function getPlannerToday(): string {
-  return isLiveApi() ? dayOfInstant(new Date().toISOString()) : SAMPLE_DAY;
+  return realTime() ? dayOfInstant(new Date().toISOString()) : SAMPLE_DAY;
 }
 
 /** The current instant (ISO string with offset). */
 export function getPlannerNow(): string {
-  return isLiveApi() ? new Date().toISOString() : SAMPLE_NOW;
+  return realTime() ? new Date().toISOString() : SAMPLE_NOW;
 }
 
 /** Local midnight of a "YYYY-MM-DD" day. */

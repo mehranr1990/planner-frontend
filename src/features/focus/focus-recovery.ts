@@ -1,5 +1,6 @@
 "use client";
 
+import { scopedFocusKey } from "./focus-scope";
 import { useEffect } from "react";
 import { newIdempotencyKey } from "@/api/client";
 import { useRepositories } from "@/data/provider";
@@ -48,7 +49,7 @@ const terminal = (session: ServerFocusSession) => session.state === "FINISHED" |
 
 function load(): Mirror | null {
   try {
-    const raw = window.localStorage.getItem(MIRROR_KEY);
+    const raw = window.localStorage.getItem(scopedFocusKey(MIRROR_KEY));
     return raw ? (JSON.parse(raw) as Mirror) : null;
   } catch {
     return null;
@@ -57,8 +58,8 @@ function load(): Mirror | null {
 
 function save(mirror: Mirror | null) {
   try {
-    if (mirror) window.localStorage.setItem(MIRROR_KEY, JSON.stringify(mirror));
-    else window.localStorage.removeItem(MIRROR_KEY);
+    if (mirror) window.localStorage.setItem(scopedFocusKey(MIRROR_KEY), JSON.stringify(mirror));
+    else window.localStorage.removeItem(scopedFocusKey(MIRROR_KEY));
   } catch {
     // Storage blocked: the mirror still works for this page.
   }

@@ -1,0 +1,5 @@
+{
+  "shellUrls": [{ "prefix": "/local", "shell": "/local-entry" }],
+  "routeGroups": ["(local)"],
+  "extraAssets": ["/icons/apple-touch-icon.png"]
+}
