@@ -173,8 +173,13 @@ describe("live Companies repository — stabilization", () => {
     if (access.status !== "ok") throw new Error(access.status);
     expect(access.myDepartmentIds).toEqual(["d1"]);
     const orgAdmin = companyCapabilitiesOf({ accessId: "m9", actorId: "a-m9", role: "ORG_ADMIN", generation: 1, capabilities: ["settings.manage", "directory.read"] }, []);
-    expect(orgAdmin).toMatchObject({ openSettings: true, lifecycle: false });
+    expect(orgAdmin).toMatchObject({ openSettings: true, lifecycle: false, dissolve: false });
     expect(orgAdmin.modules.settings).toBe(true);
+    // BE-11: an Org Admin is served custody.archive (archive/restore) but never custody.dissolve (permanent delete is Owner-only, GD-26).
+    const orgAdminArchive = companyCapabilitiesOf({ accessId: "m9", actorId: "a-m9", role: "ORG_ADMIN", generation: 1, capabilities: ["settings.manage", "custody.archive"] }, []);
+    expect(orgAdminArchive).toMatchObject({ lifecycle: true, dissolve: false });
+    const owner = companyCapabilitiesOf({ accessId: "m9", actorId: "a-m9", role: "OWNER", generation: 1, capabilities: ["custody.archive", "custody.dissolve"] }, []);
+    expect(owner).toMatchObject({ lifecycle: true, dissolve: true });
     const member = companyCapabilitiesOf({ accessId: "m9", actorId: "a-m9", role: "MEMBER", generation: 1, capabilities: ["directory.read"] }, []);
     expect(member).toMatchObject({ openSettings: false, lifecycle: false, manageFinanceSettings: false });
     // A Dept Manager reaches the departmental finance / approval-chain tabs only: never the general Company Settings.

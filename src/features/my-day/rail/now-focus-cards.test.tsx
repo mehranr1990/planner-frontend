@@ -168,7 +168,7 @@ describe("FocusCard", () => {
     renderRail(<FocusCard />, { preferences: { locale: "fa", direction: "rtl", digits: "fa", calendar: "jalali" } });
     const card = screen.getByRole("region", { name: "تمرکز" });
     expect(within(card).getByText("۲۵:۰۰").closest("[dir=ltr]")).not.toBeNull();
-    expect(await within(card).findByText("۲۵ / ۵ · دور ۱ از ۴ · ۲ جلسه‌ی انجام‌شده امروز")).toBeInTheDocument();
+    expect(await within(card).findByText("۲۵ / ۵ · دور ۱ از ۴ · ۲ جلسهٔ انجام‌شده امروز")).toBeInTheDocument();
     expect(within(card).getByRole("button", { name: "شروع تمرکز" })).toBeInTheDocument();
   });
 });

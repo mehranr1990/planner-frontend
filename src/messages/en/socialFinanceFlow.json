@@ -1,5 +1,6 @@
 {
   "settle": {
+    "exceedsBalance": "This payment is more than is still owed. Payments you already recorded and the other person has not confirmed yet are counted. Lower the amount or wait for a confirmation.",
     "directionRefused": "This payment cannot be recorded: it must go from someone who owes money in this ledger to someone who is owed. Pick a person you owe, or ask the person who owes you to record it."
   },
   "ledger": {

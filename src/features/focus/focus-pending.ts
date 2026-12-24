@@ -9,13 +9,28 @@ import { pendingStore, usePendingFocusEntries, type PendingFocusEntry } from "./
  * request. An entry leaves the queue only when its write is confirmed. Every
  * attempt for an entry carries the same operation id (its Idempotency-Key), so
  * a retry after an uncertain result (network error, timeout, lost response)
- * replays instead of creating a second time entry.
+ * replays instead of creating a second time entry. The Backend keeps keys for
+ * 24 h only, so an entry already attempted (or whose first attempt is old) is
+ * first looked up on the server by its exact start/end (see api-focus
+ * holdsEntry); a match counts as confirmed and nothing is posted again. A
+ * failed lookup fails the entry (kept in the queue), never drops it.
  */
 
 /** Entries with a request in flight (this tab): a second reader never sends the same entry twice. */
 const inflight = new Set<string>();
 
-export type SendFocusEntry = (entry: PendingFocusEntry) => Promise<unknown>;
+export type SendFocusEntry = (entry: PendingFocusEntry, options?: { reconcile: boolean }) => Promise<unknown>;
+
+/** The Backend forgets an Idempotency-Key after 24 h; look the entry up on the server well before that. */
+export const KEY_SAFE_MS = 20 * 60 * 60 * 1000;
+
+/**
+ * Must the server be asked whether it already holds this entry before it is written again? Yes once an attempt was made (it may have
+ * succeeded with a lost response) and the key is old; an entry with no recorded first attempt is aged by the cycle itself.
+ */
+export function needsReconcile(entry: PendingFocusEntry, now: number): boolean {
+  return entry.attempts > 0 || now - (entry.firstAttemptAt ?? entry.endAt) > KEY_SAFE_MS;
+}
 
 /**
  * Sends queued entries sequentially. `force` also sends entries that already
@@ -29,7 +44,10 @@ export async function flushPending(send: SendFocusEntry, { force = false }: { fo
     if (inflight.has(entry.opId) || (!force && entry.attempts > 0)) continue;
     inflight.add(entry.opId);
     try {
-      await send(entry);
+      const now = Date.now();
+      const reconcile = needsReconcile(entry, now);
+      pendingStore.markAttempt(entry.opId, now);
+      await send(entry, { reconcile });
       pendingStore.remove(entry.opId);
       sent += 1;
     } catch {
@@ -50,12 +68,12 @@ export function useSendFocusEntry(): SendFocusEntry {
     ref.current = mutateAsync;
   });
   return useCallback(
-    (entry) =>
+    (entry, options) =>
       ref.current({
         day: entry.day,
         count: 1,
         cycle: entry.cycle,
-        spans: [{ endAt: entry.endAt, ms: entry.ms, opId: entry.opId, timezone: entry.timezone }],
+        spans: [{ endAt: entry.endAt, ms: entry.ms, opId: entry.opId, timezone: entry.timezone, ...(entry.durable ? { durable: true } : {}), ...(options?.reconcile ? { reconcile: true } : {}) }],
       }),
     [],
   );

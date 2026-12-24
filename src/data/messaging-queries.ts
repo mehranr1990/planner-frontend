@@ -89,9 +89,10 @@ export const useMessagingSettings = () => useMessagingRead(["settings"], (r) => 
 export const useBlockedPeople = () => useMessagingRead(["blocked"], (r) => r.settings.blocked());
 export const useMeetings = (tab: MeetingTab) => useMessagingRead(["meetings", tab], (r) => r.meetings.list(tab));
 export const useMeetingInvitations = (enabled = true) => useMessagingRead(["meeting-invitations"], (r) => r.meetings.invitations(), enabled);
+export const useRestorableAdmissions = (enabled = true) => useMessagingRead(["meetings-restorable"], (r) => r.meetings.restorableAdmissions(), enabled, true, true);
 export const useMeeting = (id: string | undefined) => useMessagingRead(["meeting", id], (r) => r.meetings.get(id!), id !== undefined);
-export const useMeetingsForCalendar = (source: MsgSource | undefined, from: string, to: string) =>
-  useMessagingRead(["meetings-cal", source?.kind, source?.workspaceId, from, to], (r) => r.meetings.forCalendar(source!, from, to), source !== undefined);
+export const useMeetingsForCalendar = (source: MsgSource | undefined, from: string, to: string, withBusy = true) =>
+  useMessagingRead(["meetings-cal", source?.kind, source?.workspaceId, from, to, withBusy], (r) => r.meetings.forCalendar(source!, from, to, withBusy), source !== undefined);
 // SH-C1: a failed source list is retried only by the user (each attempt reads every workspace's access/me).
 export const useMeetingSources = (enabled = true) => useMessagingRead(["meeting-sources"], (r) => r.meetings.sources(), enabled, true, true);
 export const useInvitable = (source: MsgSource | undefined) =>

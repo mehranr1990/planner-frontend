@@ -35,6 +35,7 @@
     "read": "Read by {count, plural, one {# person} other {# people}}",
     "note": "Only people who also share read receipts are counted. Nobody is named.",
     "noCounts": "The server returned no counts for this message.",
+    "blockedNote": "This contact is blocked. Counts include only activity from before the block; later reads are not shown.",
     "forbidden": "Only the sender can see receipt details of a message.",
     "close": "Close"
   },

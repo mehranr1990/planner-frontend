@@ -455,6 +455,7 @@ function Lifecycle({ settings }: { settings: CompanySettings }) {
           {t("archiveSubmit")}
         </Button>
       </section>
+      {capabilities.dissolve ? (
       <section aria-labelledby="delete-title" className={cn("flex flex-col gap-3 rounded-row px-4 py-3 inset-ring inset-ring-danger/40")}>
         <h3 id="delete-title" className="text-sm font-bold text-danger-text">
           {t("delete")}
@@ -464,6 +465,7 @@ function Lifecycle({ settings }: { settings: CompanySettings }) {
           {t("deleteSubmit")}
         </Button>
       </section>
+      ) : null}
       {archiving ? (
         <ConfirmDialog
           open

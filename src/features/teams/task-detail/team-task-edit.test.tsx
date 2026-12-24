@@ -144,7 +144,7 @@ describe("P05 · Team task editing in the drawer", () => {
     expect(screen.getByRole("button", { name: "تغییر تاریخ‌ها" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "پیش‌نیازها" })).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: /چک‌لیست/ }));
-    expect(await screen.findByRole("textbox", { name: "مورد تازه‌ی چک‌لیست" })).toBeInTheDocument();
+    expect(await screen.findByRole("textbox", { name: "مورد تازهٔ چک‌لیست" })).toBeInTheDocument();
     expect(document.querySelector('[dir="rtl"]')).not.toBeNull();
   });
 });

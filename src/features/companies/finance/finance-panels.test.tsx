@@ -157,7 +157,7 @@ describe("P06-A · Dept Manager: departmental finance and chains only", () => {
       access: async (...args: Parameters<typeof repository.access>) => {
         const result = await access(...args);
         if (result.status !== "ok") return result;
-        return { ...result, capabilities: { ...result.capabilities, openSettings: false, manageFinanceSettings: true, allDepartments: false, managedDepartmentIds: [own.id], lifecycle: false } };
+        return { ...result, capabilities: { ...result.capabilities, openSettings: false, manageFinanceSettings: true, allDepartments: false, managedDepartmentIds: [own.id], lifecycle: false, dissolve: false } };
       },
     } as unknown as ReturnType<typeof createMockCompanies>;
     return { repository: scoped, own, calls, departments };

@@ -21,13 +21,13 @@ import { Sh4aBusyBlocks } from "../shared/sh4a/busy-blocks";
  * and offer "New meeting" (?sheet=meeting-new with this source and day).
  * People who aren't invited see "Busy" only when the source allows it.
  */
-export function CalendarMeetings({ source, days, className }: { source: MsgSource; days: readonly string[]; className?: string }) {
+export function CalendarMeetings({ source, days, className, readOnly = false }: { source: MsgSource; days: readonly string[]; className?: string; readOnly?: boolean }) {
   const t = useTranslations("Msg.meetings");
   const available = useMessagingAvailable();
   const openSheet = useOpenMessagingSheet();
   const from = days[0] ?? getPlannerToday();
   const last = days.at(-1) ?? from;
-  const rows = useMeetingsForCalendar(available ? source : undefined, instantAt(from, 0), instantAt(last, 24 * 60));
+  const rows = useMeetingsForCalendar(available ? source : undefined, instantAt(from, 0), instantAt(last, 24 * 60), !readOnly);
   if (!available) return null;
   const today = getPlannerToday();
   const day = days.includes(today) ? today : from;
@@ -38,10 +38,12 @@ export function CalendarMeetings({ source, days, className }: { source: MsgSourc
         <h2 id="cal-meetings" className="flex-1 text-sm font-bold">
           {t("inCalendar")}
         </h2>
-        <Button size="sm" variant="secondary" aria-haspopup="dialog" onClick={() => openSheet("meeting-new", { source: sourceParam(source.kind, source.workspaceId), day })}>
-          <Icon icon={Plus} size={16} />
-          {t("new")}
-        </Button>
+        {readOnly ? null : (
+          <Button size="sm" variant="secondary" aria-haspopup="dialog" onClick={() => openSheet("meeting-new", { source: sourceParam(source.kind, source.workspaceId), day })}>
+            <Icon icon={Plus} size={16} />
+            {t("new")}
+          </Button>
+        )}
       </div>
       {rows.isPending ? <LoadingState /> : rows.isError ? <RuntimeError error={rows.error} retry={() => void rows.refetch()} /> : rows.data?.length ? (
         <ul className="flex flex-col gap-2">
@@ -54,7 +56,8 @@ export function CalendarMeetings({ source, days, className }: { source: MsgSourc
       ) : (
         <p className="rounded-2xl bg-surface p-3 text-sm text-fg-secondary">{t("noneInRange")}</p>
       )}
-      <Sh4aBusyBlocks source={source} from={instantAt(from, 0)} to={instantAt(last, 24 * 60)} />
+      {/* Busy blocks only help to schedule a NEW meeting; a read-only (archived) source offers none and the Backend answers 404 for it. */}
+      {readOnly ? null : <Sh4aBusyBlocks source={source} from={instantAt(from, 0)} to={instantAt(last, 24 * 60)} />}
     </section>
   );
 }

@@ -186,9 +186,9 @@
   },
   "privacy": {
     "journalLock": "Journal lock",
-    "journalLockHint": "PIN / biometric · unlocking arrives with accounts",
+    "journalLockHint": "PIN or biometrics · not available yet",
     "financeLock": "Finance lock",
-    "financeLockHint": "PIN · unlocking arrives with accounts"
+    "financeLockHint": "PIN · not available yet"
   },
   "data": {
     "account": "Account",

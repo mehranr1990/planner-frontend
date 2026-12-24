@@ -424,6 +424,7 @@
     "chatNotOpenBody": "An owner or admin starts the group chat. You can join once it is open.",
     "unsupportedTitle": "Not available yet",
     "unsupportedBody": "The server doesn’t offer this part of Social yet. Nothing is shown in its place.",
+    "participantIneligible": "That person can’t be used here. Everyone must be a participant of this ledger, and a payment must go from someone who owes money to someone who is owed.",
     "notEnabled": "Not enabled yet — the operator hasn’t switched this on for this server.",
     "recoveryExpired": "The recovery period has ended; this can no longer be restored."
   },
@@ -993,7 +994,9 @@
     "financeDone": "In Personal Finance",
     "line": "{from} → {to}",
     "amountInvalid": "Enter an amount above zero",
-    "partiesInvalid": "Pick two different people, one of them you"
+    "partiesInvalid": "Pick two different people, one of them you",
+    "nothingToPay": "You don’t owe anyone here right now.",
+    "payeeOption": "{name} · owed {amount}"
   },
   "lending": {
     "title": "Lending & found",

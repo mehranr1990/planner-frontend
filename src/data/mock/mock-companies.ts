@@ -198,6 +198,7 @@ export function companyCapabilities(
     openSettings: admin,
     manageFinanceSettings: admin,
     lifecycle: role === "owner",
+    dissolve: role === "owner",
     grants,
   };
 }

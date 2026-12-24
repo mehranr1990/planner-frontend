@@ -615,7 +615,7 @@ describe("mobile chrome", () => {
     setMockPathname("/companies/euroly");
     const { mobileHeader, mobileNav } = renderFrame({ preferences: { locale: "fa", direction: "rtl", digits: "fa" } });
     await waitFor(() => expect(mobileHeader().querySelector("[data-slot=\"mobile-context\"]")).toHaveTextContent("شرکت‌هاEuroly"));
-    expect(within(mobileNav()).getByRole("button", { name: "هزینه‌ی جدید" })).toBeInTheDocument();
+    expect(within(mobileNav()).getByRole("button", { name: "هزینهٔ جدید" })).toBeInTheDocument();
     expect(within(mobileNav()).getByRole("link", { name: "کار" })).toHaveAttribute("href", "/companies/euroly/work");
   });
 });

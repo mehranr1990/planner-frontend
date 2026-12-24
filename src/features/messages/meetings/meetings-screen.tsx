@@ -13,6 +13,7 @@ import { toast } from "@/components/ui/toast";
 import { errorText } from "../message-dialogs";
 import { useOpenMessagingSheet } from "../sheets/messaging-sheet-params";
 import { MeetingRow, useMeetingTime } from "./meeting-parts";
+import { RestorableAdmissions } from "./restorable-admissions";
 
 /*
  * MT-01 · /messages/meetings: every meeting you're invited to, from all
@@ -71,6 +72,7 @@ export function MeetingsScreen() {
           </ul>
         </section>
       ) : null}
+      <RestorableAdmissions />
       {list.isPending ? (
         <AccessLoading />
       ) : list.isError ? (

@@ -167,6 +167,6 @@ describe("ContextSwitcherPanel", () => {
     expect(screen.getByRole("group", { name: "تغییر حوزه" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^تیم‌ها/ })).toHaveTextContent("۲ فضای کاری");
     expect(screen.getByRole("button", { name: /^شرکت‌ها/ })).not.toHaveAttribute("aria-disabled");
-    expect(screen.getByRole("button", { name: "پروژه‌ی جدید" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "پروژهٔ جدید" })).toHaveAttribute("aria-disabled", "true");
   });
 });

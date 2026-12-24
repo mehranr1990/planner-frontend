@@ -6,6 +6,7 @@ import { useState } from "react";
 import { AccessLoading } from "@/components/feedback/access-state";
 import { ErrorState } from "@/components/feedback/state-views";
 import { InlineAlert, InlineAlertAction } from "@/components/feedback/inline-alert";
+import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Icon } from "@/components/ui/icon";
@@ -29,7 +30,7 @@ import { cn } from "@/lib/cn";
 import { useCompany, useCompanyWritable } from "../company-gate";
 import { useCompanyFormat } from "../format";
 import { GovernanceContext } from "./governance-context";
-import { governanceErrorKey, isGovernanceRefusal } from "./governance-support";
+import { governanceErrorKey, isGovernanceRefusal, lockoutRemoval, policyRemovals } from "./governance-support";
 
 /*
  * P06-D · Settings › Visibility. A context policy is exactly what the server stores: at most two capability rules
@@ -138,6 +139,7 @@ function PolicyView({ node, nodes, policy, reload }: { node: OrgChartNode; nodes
     return start;
   });
   const [touched, setTouched] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const save = useSetContextPolicy(company.id);
   const title = (scopeId: string) => nodes.find((item) => item.scopeId === scopeId)?.title ?? "";
 
@@ -149,6 +151,21 @@ function PolicyView({ node, nodes, policy, reload }: { node: OrgChartNode; nodes
   }));
   const dirty = normalized(rules) !== normalized(own.rules);
   const needsOverride = missingOverride(ancestors, rules);
+  const removals = policyRemovals(own.rules, rules);
+  const lockout = lockoutRemoval(removals);
+  const roleList = (roles: readonly GovernanceRole[]) => roles.map((role) => t(`roles.${role}`)).join(", ");
+  /** One whole-set publish against the loaded version. A stale version reloads the current rules and says so; nothing is re-sent. */
+  const publish = () =>
+    save
+      .mutateAsync({ scopeId: node.scopeId, expectedVersion: policy.version, rules })
+      .then(() => toast({ title: t("saved") }))
+      .catch((error: unknown) => {
+        if (governanceErrorKey(error) === "stale") {
+          toast({ title: t("staleReloaded"), tone: "danger" });
+          reload();
+        }
+        setConfirming(false);
+      });
   const patch = (key: PolicyKey, change: Partial<Draft>) => setDraft((current) => ({ ...current, [key]: { ...current[key], ...change } }));
 
   const errorKey = save.isError ? governanceErrorKey(save.error) : null;
@@ -188,10 +205,8 @@ function PolicyView({ node, nodes, policy, reload }: { node: OrgChartNode; nodes
               event.preventDefault();
               setTouched(true);
               if (!dirty || needsOverride) return;
-              save.mutate(
-                { scopeId: node.scopeId, expectedVersion: policy.version, rules },
-                { onSuccess: () => toast({ title: t("saved") }) },
-              );
+              if (removals.length > 0) setConfirming(true);
+              else void publish();
             }}
           >
             {POLICY_KEYS.map((key) => (
@@ -249,6 +264,27 @@ function PolicyView({ node, nodes, policy, reload }: { node: OrgChartNode; nodes
                 action={errorKey === "stale" ? <InlineAlertAction onClick={() => { save.reset(); reload(); }}>{t("reload")}</InlineAlertAction> : undefined}
               />
             ) : null}
+            <ConfirmDialog
+              open={confirming}
+              onOpenChange={setConfirming}
+              tone="destructive"
+              title={t("confirmTitle")}
+              confirmLabel={t("confirmPublish")}
+              cancelLabel={t("keepEditing")}
+              description={
+                <span className="flex flex-col gap-2">
+                  <span>{t("confirmIntro")}</span>
+                  {removals.map((removal) => (
+                    <span key={removal.key} data-testid="policy-removal">
+                      {t(`loses.${removal.key}`, { roles: roleList(removal.roles) })}
+                      {removal.ruleRemoved ? ` ${t("ruleRemoved")}` : ""}
+                    </span>
+                  ))}
+                  {lockout ? <strong className="text-danger-text">{t("lockout")}</strong> : null}
+                </span>
+              }
+              onConfirm={publish}
+            />
             <div className="flex flex-wrap gap-2">
               <Button type="submit" disabled={!dirty || save.isPending}>
                 {t("publish")}

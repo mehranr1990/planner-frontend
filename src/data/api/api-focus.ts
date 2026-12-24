@@ -79,6 +79,35 @@ export function createApiFocusRecovery(client: ApiClient): FocusRecoveryReposito
   };
 }
 
+/** Lookup bounds: 100 entries per page; a longer history than this is "not confirmable", never "absent". */
+const LOOKUP_PAGE_SIZE = "100";
+const LOOKUP_MAX_PAGES = 100;
+
+/**
+ * Does the server already hold this cycle? The Backend lists a user's entries oldest first with no time filter and does not record the
+ * Idempotency-Key or any client identity, so the only identity a cycle has there is its exact instants: a RECORDED, current, manual,
+ * taskless entry whose start and end are exactly the ones this adapter sends. Pages to the end; a failure (or a history too long to scan)
+ * throws, so the caller keeps the entry and never guesses "absent".
+ */
+async function holdsEntry(client: ApiClient, startAt: string, endAt: string): Promise<boolean> {
+  const start = Date.parse(startAt);
+  const end = Date.parse(endAt);
+  let cursor: string | undefined;
+  for (let page = 0; page < LOOKUP_MAX_PAGES; page += 1) {
+    const { data } = await mapErrors(() => client.request("get", "/api/v1/time-entries", { query: { limit: LOOKUP_PAGE_SIZE, ...(cursor ? { cursor } : {}) } }));
+    const found = (data.items ?? []).some(
+      (item) => item.kind === "MANUAL" && item.state === "RECORDED" && item.current !== false && item.taskId === null && item.sessionId === null && Date.parse(item.startAt) === start && Date.parse(item.endAt) === end,
+    );
+    if (found) return true;
+    if (!data.nextCursor) return false;
+    cursor = data.nextCursor;
+  }
+  throw new RepositoryError("partial", "Could not confirm whether the focus entry already exists");
+}
+
+/** The Backend's accepted shape of a time entry clientOperationId. */
+const CLIENT_OPERATION_ID = /^[A-Za-z0-9._:-]{8,128}$/;
+
 /** The API rejects zero-length entries; a cycle skipped at once is not work. */
 const MIN_ENTRY_MS = 1000;
 
@@ -108,11 +137,20 @@ export function createApiFocus(client: ApiClient): Pick<PlanRepository, "focusTo
         if (recovery.claimed(span.endAt)) continue;
         if (ms < MIN_ENTRY_MS) continue;
         try {
+          const startAt = new Date(span.endAt - ms).toISOString();
+          const endAt = new Date(span.endAt).toISOString();
+          // Durable cycle: the persisted opId is also the Backend's clientOperationId, so this POST is safe to repeat at any time (lost
+          // response, expired key, reload, concurrent tabs). A repeat is answered with the stored entry; a VOID one was intentionally deleted
+          // and is confirmed as is - it is never recreated and no lookup by timestamps is needed.
+          const durable = span.durable === true && span.opId !== undefined && CLIENT_OPERATION_ID.test(span.opId);
+          // Legacy cycle (queued by an older build, no durable identity): only exact start/end can identify it, and only while its
+          // Idempotency-Key may have expired. Its body stays byte-identical to the earlier attempts (a key replay with another body is a 409).
+          if (!durable && span.reconcile && (await holdsEntry(client, startAt, endAt))) continue;
           await mapErrors(() =>
             client.request("post", "/api/v1/time-entries", {
               // The cycle's stable operation id: a retry after an uncertain result replays, never duplicates (Backend keeps keys 24 h).
               header: { "Idempotency-Key": span.opId ?? newIdempotencyKey() },
-              body: { startAt: new Date(span.endAt - ms).toISOString(), endAt: new Date(span.endAt).toISOString(), timezone: span.timezone ?? timezone },
+              body: { startAt, endAt, timezone: span.timezone ?? timezone, ...(durable ? { clientOperationId: span.opId } : {}) },
             }),
           );
         } catch (error) {

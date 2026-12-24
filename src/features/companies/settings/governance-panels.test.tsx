@@ -90,6 +90,61 @@ describe("P06-D · Settings › Visibility", () => {
     restore();
   });
 
+  it("round-trips the unedited rules: only the touched rule changes in the whole-set PUT body", async () => {
+    const restore = asDesktop();
+    const user = userEvent.setup();
+    const own = [rule({ key: "structure.read", mode: "MANDATORY", roles: ["OWNER", "ORG_ADMIN"] }), rule({ key: "directory.read", mode: "OPTIONAL", roles: ["OWNER", "MEMBER"] })];
+    const { repository, calls } = governanceRepository({ policy: (scope) => policyOf(scope, 5, own) });
+    open("visibility", repository);
+    // Adding a role removes nothing: no confirmation, the untouched structure rule is sent unchanged.
+    const group = await screen.findByRole("group", { name: "Roles for See the member directory" });
+    await user.click(within(group).getByRole("checkbox", { name: "Viewer" }));
+    await user.click(screen.getByRole("button", { name: "Publish rules" }));
+    await waitFor(() =>
+      expect(calls.setPolicy).toHaveBeenCalledWith(ROOT, 5, [
+        { key: "structure.read", mode: "MANDATORY", roles: ["OWNER", "ORG_ADMIN"], overrideDefault: false },
+        { key: "directory.read", mode: "OPTIONAL", roles: ["OWNER", "MEMBER", "VIEWER"], overrideDefault: false },
+      ]),
+    );
+    restore();
+  });
+
+  it("an access-removing change shows its effect and needs confirmation; cancel sends nothing", async () => {
+    const restore = asDesktop();
+    const user = userEvent.setup();
+    const own = [rule({ key: "structure.read", mode: "MANDATORY", roles: ["OWNER", "ORG_ADMIN"] }), rule({ key: "directory.read", mode: "OPTIONAL", roles: ["OWNER", "MEMBER"] })];
+    const { repository, calls } = governanceRepository({ policy: (scope) => policyOf(scope, 5, own) });
+    open("visibility", repository);
+    await user.click(await screen.findByRole("checkbox", { name: /See the organisation structure/ }));
+    await user.click(screen.getByRole("button", { name: "Publish rules" }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(within(dialog).getByText(/Owner, Org Admin: can no longer see the organisation structure\. The whole rule is removed\./)).toBeInTheDocument();
+    expect(within(dialog).getByText(/locked out of reports and the audit log/)).toBeInTheDocument();
+    expect(calls.setPolicy).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole("button", { name: "Keep editing" }));
+    expect(calls.setPolicy).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Publish rules" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Publish and remove access" }));
+    await waitFor(() => expect(calls.setPolicy).toHaveBeenCalledWith(ROOT, 5, [{ key: "directory.read", mode: "OPTIONAL", roles: ["OWNER", "MEMBER"], overrideDefault: false }]));
+    restore();
+  });
+
+  it("a stale version on an access-removing publish reloads the current rules and tells the user", async () => {
+    const restore = asDesktop();
+    const user = userEvent.setup();
+    const own = [rule({ key: "directory.read", mode: "OPTIONAL", roles: ["OWNER", "MEMBER"] })];
+    const { repository, calls } = governanceRepository({ policy: (scope) => policyOf(scope, 5, own), failures: { setContextPolicy: new RepositoryError("conflict", "stale") } });
+    const read = vi.spyOn(repository, "contextPolicy");
+    open("visibility", repository);
+    await user.click(await screen.findByRole("checkbox", { name: /See the member directory/ }));
+    await user.click(screen.getByRole("button", { name: "Publish rules" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Publish and remove access" }));
+    expect(await screen.findByText(/Someone else changed these rules first/)).toBeInTheDocument();
+    expect(calls.setPolicy).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(1));
+    restore();
+  });
+
   it("on a phone the rules are read-only", async () => {
     const { repository } = governanceRepository({ policy: (scope) => policyOf(scope, 5, [rule()]) });
     open("visibility", repository);

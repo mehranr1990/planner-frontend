@@ -59,7 +59,7 @@ describe("ShutdownScreen (P10)", () => {
 
   it("speaks Persian", async () => {
     renderShutdown({ preferences: { locale: "fa", direction: "rtl", digits: "fa" } });
-    expect(screen.getByRole("heading", { level: 1, name: "روزت را ببند" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "روز شما را ببندید" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: /^ناتمام · [۰-۹]+$/ })).toBeInTheDocument();
   });
 });

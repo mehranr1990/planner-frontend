@@ -92,6 +92,12 @@ export function useConversationFeed(conversationId: string, ready: boolean) {
       const instance = createPoller<FeedMessage>({
         source: sh1.source(conversationId),
         visibility: browserVisibility,
+        // A direct conversation that cannot be written to (the pair is blocked, either direction) has static history:
+        // an empty read backs off toward the ceiling instead of polling every few seconds. Group access never takes this path.
+        staticHistory: () => {
+          const detail = client.getQueryData<ConversationDetail | { access: string }>(k.conversation);
+          return !!detail && "kind" in detail && detail.kind === "direct" && detail.canPost === false;
+        },
         onUpdate: (update) => {
           chain = chain
             .then(() => apply(update))

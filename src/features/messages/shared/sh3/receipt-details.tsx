@@ -2,12 +2,14 @@
 
 import { Info } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
 import { toast } from "@/components/ui/toast";
 import { MessagingError } from "@/data/messaging-repositories";
+import { messagingKeys } from "@/data/messaging-queries";
 import { useReceiptDetail, useSetReceiptSharing, useSh3Available } from "@/data/shared/sh3-queries";
 import { sh3ErrorKey } from "./sh3-errors";
 
@@ -36,6 +38,10 @@ function ReceiptDialog({ conversationId, messageId, onClose }: { conversationId:
   const detail = useReceiptDetail(conversationId, messageId, true);
   const share = useSetReceiptSharing(conversationId);
   const refused = detail.error instanceof MessagingError && detail.error.code === "forbidden";
+  // A direct conversation that cannot be written to (blocked either way): the server keeps counts recorded before the block and
+  // never exposes later activity, so the counts shown are true but partial; say so instead of implying they are live.
+  const cached = useQueryClient().getQueryData<{ kind?: string; canPost?: boolean }>([...messagingKeys.all, "conversation", conversationId]);
+  const blockedDirect = cached?.kind === "direct" && cached.canPost === false;
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent title={t("receipts.detailTitle")} description={t("receipts.detailDescription")}>
@@ -77,6 +83,7 @@ function ReceiptDialog({ conversationId, messageId, onClose }: { conversationId:
             {detail.data.deliveredCount !== null ? <p>{t("receipts.delivered", { count: detail.data.deliveredCount })}</p> : null}
             {detail.data.readCount !== null ? <p>{t("receipts.read", { count: detail.data.readCount })}</p> : null}
             <p className="text-xs text-fg-secondary">{t("receipts.note")}</p>
+            {blockedDirect ? <p className="text-xs text-fg-secondary">{t("receipts.blockedNote")}</p> : null}
           </div>
         )}
         <DialogFooter className="sheet-actions">

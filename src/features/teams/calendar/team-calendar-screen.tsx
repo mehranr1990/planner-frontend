@@ -280,7 +280,7 @@ function TeamCalendarLayout() {
         open={dialog.open}
         onOpenChange={(open) => setDialog((current) => ({ ...current, open }))}
       />
-      <CalendarMeetings source={{ kind: "team", workspaceId: team.id, name: team.name }} days={days} />
+      <CalendarMeetings source={{ kind: "team", workspaceId: team.id, name: team.name }} days={days} readOnly={team.lifecycle === "archived"} />
     </>
   );
 }

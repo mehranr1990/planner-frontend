@@ -29,7 +29,7 @@ import { SourceChip } from "../source-chip";
 import { useTeamTaskEditing } from "@/data/team-work-queries";
 import { DatesEditor, EstimateEditor, NeedsSection, PriorityControl, RenameTask, TeamChecklistPanel } from "./team-task-edit";
 import { teamDemoAccessOptions } from "../demo-state";
-import { useTeam } from "../team-gate";
+import { useTeam, useTeamWritable } from "../team-gate";
 import { TeamStatusChip, TeamStatusControl } from "../work/team-task-row";
 
 /*
@@ -57,6 +57,7 @@ export function TeamTaskDetailView({
   const plan = useTeamWeekPlan(team.id);
   // P05: the server's edit state (dates, points, checklist, needs). Absent in demo mode and for a task that is not readable.
   const editing = useTeamTaskEditing(team.id, taskId);
+  const writable = useTeamWritable();
 
   if (detail.isError) {
     return (
@@ -81,12 +82,12 @@ export function TeamTaskDetailView({
   const weekNumber = plan.data && plan.data.week === data.task.planWeek ? plan.data.weekNumber : null;
   return (
     <article className="flex flex-col gap-3" data-scope="team">
-      <DetailHead data={data} weekNumber={weekNumber} closeControl={closeControl} headingLevel={variant === "page" ? "h1" : "h2"} canRename={editing.data?.can.edit === true} />
+      <DetailHead data={data} weekNumber={weekNumber} closeControl={closeControl} headingLevel={variant === "page" ? "h1" : "h2"} canRename={writable && editing.data?.can.edit === true} />
       {team.role === "viewer" ? <InlineAlert tone="info" title={t("viewer")} /> : null}
       <Assignment data={data} />
-      <Properties data={data} weekNumber={weekNumber} editing={editing.data ?? null} />
-      {editing.data ? <NeedsSection task={data.task} editing={editing.data} /> : null}
-      <DetailTabs data={data} editing={editing.data ?? null} />
+      <Properties data={data} weekNumber={weekNumber} editing={writable ? (editing.data ?? null) : null} />
+      {writable && editing.data ? <NeedsSection task={data.task} editing={editing.data} /> : null}
+      <DetailTabs data={data} editing={writable ? (editing.data ?? null) : null} />
     </article>
   );
 }
@@ -108,6 +109,7 @@ function DetailHead({
   const tNav = useTranslations("Navigation");
   const format = useProjectFormat();
   const { team } = useTeam();
+  const writable = useTeamWritable();
   const actions = useTeamTaskActions(team.id);
   const task = data.task;
   const isDone = task.status === "done";
@@ -118,7 +120,7 @@ function DetailHead({
       { onSuccess: (saved) => after?.(saved.revision) },
     );
 
-  const action = task.can.status ? (
+  const action = writable && task.can.status ? (
     <SignatureCardAction
       icon={Check}
       label={isDone ? t("reopen") : t("markDone")}

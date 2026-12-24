@@ -97,6 +97,16 @@ describe("company closure batch", () => {
     expect(api.calls.find((call) => call.path.endsWith("/allocations"))!.body).toMatchObject({ member: { accessId: "m1", generation: 1 } });
   });
 
+  it("settings list employee grants only for the Owner (an Org Admin never triggers the 403)", async () => {
+    const handle = (_call: unknown, parts: string[]) => (parts[2] === "settings" ? json({ companyId: C, currency: "IRR", scale: 2, currencyLocked: true, legalName: null, fiscalStartMonth: 1, revision: 5 }) : null);
+    const admin = companyApi((call, parts) => (parts[4] === "access" ? json({ ...ME, role: "ORG_ADMIN" }) : handle(call, parts)));
+    await createApiCompanyRepository(admin.client).settings(C);
+    expect(admin.calls.some((call) => call.path.includes("employee-grants"))).toBe(false);
+    const owner = companyApi(handle);
+    await createApiCompanyRepository(owner.client).settings(C);
+    expect(owner.calls.some((call) => call.path.endsWith("/employee-grants"))).toBe(true);
+  });
+
   it("settings read the fixed currency, legal name and fiscal month; no invented retention years", async () => {
     const api = companyApi((_call, parts) => (parts[2] === "settings" ? json({ companyId: C, currency: "IRR", scale: 2, currencyLocked: true, legalName: "Acme LLC", fiscalStartMonth: 1, revision: 5 }) : null));
     const settings = await createApiCompanyRepository(api.client).settings(C);

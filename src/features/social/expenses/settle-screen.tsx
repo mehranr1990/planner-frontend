@@ -32,7 +32,7 @@ import { SettlementCancel } from "../live/activity-live";
 import { usePostToPersonalFinance } from "./expense-form";
 import { RecordInPersonalFinance } from "./record-in-personal-finance";
 import { LedgerChoiceField, LedgerConfirmDialog, useLedgerGate } from "./ledger-gate";
-import { ledgerErrorKey } from "./ledger-currency";
+import { ledgerErrorKey, participantIneligible, settlementExceedsBalance } from "./ledger-currency";
 import { useLedgerErrorText } from "./use-ledger-error";
 
 /*
@@ -72,7 +72,9 @@ function SettleView({ scope, group, activityCrumb }: { scope: ExpenseScope; curr
     { label: t("settle.title") },
   ];
   const header = <SocialPageHeader group={group} trail={trail} title={t("settle.title")} subtitle={t("settle.noMoney")} />;
-  if (balance.isError) return <>{header}{isUnsupported(balance.error) ? <SocialUnsupported /> : <AccessState kind="social-not-available" />}</>;
+  // Only a refusal (403/404) means the group is not available; a transient server failure (5xx, network) offers a retry.
+  if (balance.isError) return <>{header}{isUnsupported(balance.error) ? <SocialUnsupported /> : balance.error instanceof SocialError ? <AccessState kind="social-not-available" /> : <ErrorState onRetry={() => void balance.refetch()} />}</>;
+  if (settlements.isError) return <>{header}{isUnsupported(settlements.error) ? <SocialUnsupported /> : settlements.error instanceof SocialError ? <AccessState kind="social-not-available" /> : <ErrorState onRetry={() => void settlements.refetch()} />}</>;
   if (!balance.data || !settlements.data) return <>{header}<AccessLoading /></>;
   const b = balance.data;
   const name = (id: string) => (id === "me" ? t("common.you") : (b.members.find((m) => m.id === id)?.name ?? id));
@@ -101,7 +103,7 @@ function SettleView({ scope, group, activityCrumb }: { scope: ExpenseScope; curr
             {mine.length === 0 ? (
               <p className="flex items-center gap-2 rounded-row bg-subtle p-4 text-sm font-semibold text-success-text">
                 <Icon icon={CircleCheck} size={16} />
-                {b.transfers.length === 0 ? t("settle.allSettled") : t("settle.mineSettled")}
+                {b.transfers.length === 0 && b.everyone ? t("settle.allSettled") : b.everyone ? t("settle.mineSettled") : t("settle.nothingToPay")}
               </p>
             ) : (
               <ul className="flex flex-col gap-2">
@@ -153,23 +155,28 @@ function RecordCard({ scope, balance: b, prefill }: { scope: ExpenseScope; balan
   const errorText = useLedgerErrorText();
   const tFlow = useTranslations("SocialFinanceFlow");
   // The Backend only records a payment from someone who owes to someone who is owed (422, reason not published): a plain validation refusal here means the pair is not debtor to creditor.
-  const directionRefused = (error: unknown) => error instanceof SocialError && error.code === "invalid" && ledgerErrorKey(error) === null;
+  const directionRefused = (error: unknown) => error instanceof SocialError && error.code === "invalid" && ledgerErrorKey(error) === null && !settlementExceedsBalance(error);
   const format = useSocialFormat();
   // The ledger answers with its own currency; a payment is always in it (one currency per scope, read-only here).
   // While the ledger is still unset (live) the person chooses and then confirms it for this first payment.
   const gate = useLedgerGate(scope, b.currency);
   const currency = gate.currency;
   const [confirming, setConfirming] = useState(false);
-  const firstOther = b.members.find((m) => m.id !== "me")?.id ?? "";
+  // P11B: a member without the aggregate permission only ever pays, to the people the server says they owe.
+  const memberOnly = b.everyone === null && !!b.payees;
+  const payeeAmount = (id: string) => b.payees?.find((p) => p.person.id === id)?.amount ?? null;
+  const toChoices = memberOnly ? b.members.filter((m) => payeeAmount(m.id) !== null) : b.members;
+  const fromChoices = memberOnly ? b.members.filter((m) => m.id === "me") : b.members;
+  const firstOther = (memberOnly ? toChoices[0]?.id : b.members.find((m) => m.id !== "me")?.id) ?? "";
   const [fromId, setFromId] = useState(prefill?.fromId ?? "me");
   const [toId, setToId] = useState(prefill?.toId ?? firstOther);
-  const [amountText, setAmountText] = useState(prefill ? minorToInput(prefill.amount, currency) : "");
+  const [amountText, setAmountText] = useState(prefill ? minorToInput(prefill.amount, currency) : memberOnly && payeeAmount(firstOther) ? minorToInput(payeeAmount(firstOther)!, currency) : "");
   const [note, setNote] = useState("");
   const [touched, setTouched] = useState(false);
   const opId = useRef(newClientOpId("settlement"));
   const amount = parseMinor(amountText, currency);
   const amountOk = amount !== null && amount > 0;
-  const partiesOk = fromId !== toId && (fromId === "me" || toId === "me");
+  const partiesOk = fromId !== toId && (fromId === "me" || toId === "me") && (!memberOnly || (fromId === "me" && payeeAmount(toId) !== null));
   const record = useSocialMutation((repo) => repo.settlements.record({ scope, fromId, toId, amount: amount!, note, clientOpId: opId.current, ...(gate.confirmedCode ? { ledgerCurrency: gate.confirmedCode } : {}) }));
   const other = fromId === "me" ? toId : fromId;
   const submit = () => {
@@ -208,18 +215,26 @@ function RecordCard({ scope, balance: b, prefill }: { scope: ExpenseScope; balan
           <Field invalid={touched && !partiesOk}>
             <FieldLabel>{t("settle.from")}</FieldLabel>
             <Select value={fromId} onValueChange={setFromId}>
-              {b.members.map((m) => (
+              {fromChoices.map((m) => (
                 <SelectItem key={m.id} value={m.id}>{person(m.id)}</SelectItem>
               ))}
             </Select>
           </Field>
           <Field invalid={touched && !partiesOk}>
             <FieldLabel>{t("settle.to")}</FieldLabel>
-            <Select value={toId} onValueChange={setToId}>
-              {b.members.map((m) => (
-                <SelectItem key={m.id} value={m.id}>{person(m.id)}</SelectItem>
+            <Select
+              value={toId}
+              onValueChange={(next) => {
+                setToId(next);
+                const owed = memberOnly ? payeeAmount(next) : null;
+                if (owed) setAmountText(minorToInput(owed, currency));
+              }}
+            >
+              {toChoices.map((m) => (
+                <SelectItem key={m.id} value={m.id}>{memberOnly && payeeAmount(m.id) !== null ? t("settle.payeeOption", { name: person(m.id), amount: format.money(payeeAmount(m.id)!, b.currency) }) : person(m.id)}</SelectItem>
               ))}
             </Select>
+            {memberOnly && toChoices.length === 0 ? <p className="text-xs text-fg-secondary">{t("settle.nothingToPay")}</p> : null}
             {touched && !partiesOk ? <FieldError>{t("settle.partiesInvalid")}</FieldError> : null}
           </Field>
         </div>
@@ -234,7 +249,7 @@ function RecordCard({ scope, balance: b, prefill }: { scope: ExpenseScope; balan
           <FieldLabel>{t("settle.note")}</FieldLabel>
           <Input dir="auto" value={note} onChange={(event) => setNote(event.target.value)} />
         </Field>
-        {record.isError ? <InlineAlert tone="danger" title={directionRefused(record.error) ? tFlow("settle.directionRefused") : errorText(record.error)} /> : null}
+        {record.isError ? <InlineAlert tone="danger" title={settlementExceedsBalance(record.error) ? tFlow("settle.exceedsBalance") : participantIneligible(record.error) || directionRefused(record.error) ? tFlow("settle.directionRefused") : errorText(record.error)} /> : null}
         <p className="text-xs text-fg-muted">{tLedger("hint")}</p>
         <Button type="submit" disabled={record.isPending || gate.loading}>{t("settle.record")}</Button>
       </form>

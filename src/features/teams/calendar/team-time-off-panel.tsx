@@ -15,6 +15,7 @@ import type { StatusTone } from "@/design-system/tokens/colors";
 import { RepositoryError } from "@/data/repositories";
 import type { TeamTimeOffRequest, TeamTimeOffState } from "@/data/team-domain";
 import { useTeamTimeOff, useTeamTimeOffActions, useTeamTimeOffHistory } from "@/data/team-queries";
+import { useTeamWritable } from "../team-gate";
 import { useProjectFormat } from "@/features/projects/format";
 import { isLiveApi } from "@/api/runtime";
 import { TimeOffEditButton } from "./time-off-edit";
@@ -91,7 +92,8 @@ export function TeamTimeOffPanel({ teamId }: { teamId: string }) {
   const items = [...(requests.data ?? [])].sort(
     (a, b) => Number(b.state === "pending") - Number(a.state === "pending") || b.createdAt.localeCompare(a.createdAt),
   );
-  const waiting = items.filter((request) => request.can.decide).length;
+  const writable = useTeamWritable();
+  const waiting = writable ? items.filter((request) => request.can.decide).length : 0;
 
   return (
     <section aria-labelledby="team-time-off-title" className="flex flex-col gap-3 rounded-[28px] bg-surface p-5">
@@ -120,6 +122,7 @@ export function TeamTimeOffPanel({ teamId }: { teamId: string }) {
               teamId={teamId}
               request={request}
               busy={decide.isPending || cancel.isPending}
+              writable={writable}
               historyOpen={history === request.id}
               onHistory={() => setHistory(history === request.id ? null : request.id)}
               onApprove={() => approve(request)}
@@ -173,6 +176,7 @@ function TimeOffRow({
   teamId,
   request,
   busy,
+  writable,
   historyOpen,
   onHistory,
   onApprove,
@@ -182,6 +186,7 @@ function TimeOffRow({
   teamId: string;
   request: TeamTimeOffRequest;
   busy: boolean;
+  writable: boolean;
   historyOpen: boolean;
   onHistory: () => void;
   onApprove: () => void;
@@ -217,7 +222,7 @@ function TimeOffRow({
         </p>
       ) : null}
       <div className="flex flex-wrap gap-1.5">
-        {request.can.decide ? (
+        {writable && request.can.decide ? (
           <>
             <Button size="sm" disabled={busy} onClick={onApprove}>
               {t("approve")}
@@ -227,8 +232,8 @@ function TimeOffRow({
             </Button>
           </>
         ) : null}
-        {request.mine && request.state === "pending" && isLiveApi() ? <TimeOffEditButton teamId={teamId} request={request} disabled={busy} /> : null}
-        {request.can.cancel ? (
+        {writable && request.mine && request.state === "pending" && isLiveApi() ? <TimeOffEditButton teamId={teamId} request={request} disabled={busy} /> : null}
+        {writable && request.can.cancel ? (
           <Button size="sm" variant="secondary" disabled={busy} onClick={onCancel}>
             {t("cancelRequest")}
           </Button>

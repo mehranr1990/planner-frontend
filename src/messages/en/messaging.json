@@ -466,6 +466,20 @@
     "retry": "Try again"
   },
   "meetings": {
+    "restore": {
+      "title": "Meetings that need your access restored",
+      "description": "The source of these meetings was archived and then restored. Your access isn’t restored automatically — restore it yourself to see them in your lists again.",
+      "untitled": "A meeting in {source, select, project {a project} team {a team} company {a company} other {your own calendar}}",
+      "action": "Restore access",
+      "actionFor": "Restore access to {title}",
+      "restoring": "Restoring…",
+      "done": "Access restored: {title} is back in your meetings.",
+      "alreadyRestored": "Already restored — the list is refreshed.",
+      "changed": "This changed in the meantime — the list is refreshed. Try again.",
+      "unavailable": "This meeting is no longer available — the list is refreshed.",
+      "loadFailed": "Couldn’t check for meetings that need restoring.",
+      "retry": "Try again"
+    },
     "title": "Meetings",
     "tabsLabel": "Show meetings",
     "tabs": {

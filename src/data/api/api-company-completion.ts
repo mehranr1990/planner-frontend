@@ -73,7 +73,10 @@ export function createCompanyCompletion(api: Client, deps: CompletionDeps): Part
     );
 
   async function settings(id: string): Promise<CompanySettings> {
-    const [{ company }, row, grants, handover] = await Promise.all([deps.read(id), readSettings(id), grantsOf(id), pendingHandover(id)]);
+    const [{ company }, row] = await Promise.all([deps.read(id), readSettings(id)]);
+    // Only the Company Owner may list grants (anyone else gets a 403 and a console error): ask only when the Owner role allows it.
+    const mine = await deps.me(id, company.scopeId);
+    const [grants, handover] = await Promise.all([mine.role === "OWNER" ? grantsOf(id) : Promise.resolve([]), pendingHandover(id)]);
     const members = await deps.members(id, company.scopeId);
     return {
       name: company.title,

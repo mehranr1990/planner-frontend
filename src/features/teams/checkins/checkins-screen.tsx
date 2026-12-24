@@ -23,7 +23,7 @@ import { convertDigits } from "@/lib/locale/digits";
 import { cn } from "@/lib/cn";
 import { teamDemoAccessOptions } from "../demo-state";
 import { teamTaskHref } from "../source-chip";
-import { useTeam } from "../team-gate";
+import { useTeam, useTeamWritable } from "../team-gate";
 import { TeamPageHeader } from "../team-page-header";
 
 /*
@@ -129,12 +129,13 @@ function YourCheckin({ data, onCurrent }: { data: CheckinWeek; onCurrent: () => 
   const t = useTranslations("Checkins");
   const format = useProjectFormat();
   const { team, capabilities } = useTeam();
+  const writable = useTeamWritable();
   const actions = useCheckinActions(team.id);
   const closing = useClosing(data);
   const sentReply = data.mine.reply;
   const [editing, setEditing] = useState(data.mine.state === "missing");
   const [draft, setDraft] = useState<CheckinAnswers>(sentReply?.answers ?? EMPTY);
-  const suggestions = useDoneByMe(team.id, data.week, data.can.reply && editing);
+  const suggestions = useDoneByMe(team.id, data.week, writable && data.can.reply && editing);
   const titleId = "your-checkin-title";
 
   if (!capabilities.createTask && data.mine.state === "missing") {
@@ -167,10 +168,10 @@ function YourCheckin({ data, onCurrent }: { data: CheckinWeek; onCurrent: () => 
     );
   };
 
-  const showForm = editing && data.can.reply;
+  const showForm = editing && writable && data.can.reply;
   const action = showForm ? (
     <SignatureCardAction icon={Send} mirror label={t("send")} disabled={actions.reply.isPending} onClick={() => send(draft)} />
-  ) : data.can.reply ? (
+  ) : writable && data.can.reply ? (
     <SignatureCardAction
       icon={Pencil}
       label={t("edit")}
@@ -346,6 +347,7 @@ function CommentThread({ reply, data }: { reply: CheckinReply; data: CheckinWeek
   const format = useProjectFormat();
   const router = useRouter();
   const { team } = useTeam();
+  const writable = useTeamWritable();
   const actions = useCheckinActions(team.id);
   const taskActions = useTeamTaskActions(team.id);
   const [open, setOpen] = useState(false);
@@ -387,13 +389,13 @@ function CommentThread({ reply, data }: { reply: CheckinReply; data: CheckinWeek
         </ul>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        {data.can.comment ? (
+        {writable && data.can.comment ? (
           <Button type="button" variant="secondary" size="sm" className="gap-1.5" aria-expanded={open} onClick={() => setOpen(!open)}>
             <Icon icon={MessageSquare} size={14} />
             {reply.comments.length ? t("comments", { count: reply.comments.length }) : t("comment")}
           </Button>
         ) : null}
-        {blocker && data.can.makeTask && reply.person.id !== "me" ? (
+        {blocker && writable && data.can.makeTask && reply.person.id !== "me" ? (
           <Button type="button" variant="secondary" size="sm" disabled={madeTask || taskActions.create.isPending} onClick={makeTask}>
             {madeTask ? t("taskCreated") : t("makeTask")}
           </Button>
@@ -452,6 +454,7 @@ function WhoReplied({ data }: { data: CheckinWeek }) {
   const t = useTranslations("Checkins");
   const format = useProjectFormat();
   const { team } = useTeam();
+  const writable = useTeamWritable();
   const actions = useCheckinActions(team.id);
   const total = data.replied.length + data.notYet.length;
   const off = data.notYet.filter((entry) => entry.off);
@@ -479,7 +482,7 @@ function WhoReplied({ data }: { data: CheckinWeek }) {
           {[t("notYet"), ...off.map((entry) => t("isOff", { name: entry.person.name }))].join(" · ")}
         </p>
       ) : null}
-      {data.can.remind && data.remindable > 0 ? (
+      {writable && data.can.remind && data.remindable > 0 ? (
         <Button
           type="button"
           variant="ghost"

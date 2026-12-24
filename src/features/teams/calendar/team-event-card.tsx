@@ -11,6 +11,7 @@ import { toast } from "@/components/ui/toast";
 import { SignatureCard, SignatureCardAction } from "@/design-system/surfaces/signature-card";
 import { teamRsvps, type TeamEventDetail, type TeamRsvp } from "@/data/team-domain";
 import { useTeamEventActions } from "@/data/team-queries";
+import { useTeamWritable } from "../team-gate";
 import { useProjectFormat } from "@/features/projects/format";
 import { convertDigits } from "@/lib/locale/digits";
 import { cn } from "@/lib/cn";
@@ -38,6 +39,7 @@ export function TeamEventCard({
   const t = useTranslations("TeamCal");
   const format = useProjectFormat();
   const { rsvp, cancel } = useTeamEventActions(teamId);
+  const writable = useTeamWritable();
   const [cancelError, setCancelError] = useState<string | null>(null);
   const counts = rsvpCounts(event);
   const time = event.time
@@ -56,7 +58,7 @@ export function TeamEventCard({
       label={t("openLink")}
       onClick={() => window.open(event.url!, "_blank", "noopener,noreferrer")}
     />
-  ) : event.can.edit ? (
+  ) : writable && event.can.edit ? (
     <SignatureCardAction icon={Pencil} label={t("editEvent")} onClick={onEdit} />
   ) : (
     <SignatureCardAction icon={Link2} label={t("copyLink")} onClick={copyLink} />
@@ -101,7 +103,7 @@ export function TeamEventCard({
 
       {event.kind === "meeting" ? (
         <>
-          {event.can.rsvp ? (
+          {writable && event.can.rsvp ? (
             <div role="group" aria-label={t("rsvp.label")} className="flex flex-wrap gap-1.5">
               {teamRsvps.map((value) => (
                 <button
@@ -179,7 +181,7 @@ export function TeamEventCard({
             </a>
           ) : null}
           <CancelFutureButton teamId={teamId} event={event} />
-          {event.can.cancel ? (
+          {writable && event.can.cancel ? (
             <ConfirmDialog
               tone="destructive"
               title={t("cancelEvent.title")}

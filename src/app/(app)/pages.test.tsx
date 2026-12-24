@@ -31,7 +31,7 @@ describe("context collection routes", () => {
 
   it("translates the metadata title in Persian", async () => {
     locale.current = "fa";
-    expect(await companiesMetadata()).toEqual({ title: "همه‌ی شرکت‌ها" });
+    expect(await companiesMetadata()).toEqual({ title: "همهٔ شرکت‌ها" });
     locale.current = "en";
   });
 });

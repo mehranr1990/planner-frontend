@@ -26,6 +26,7 @@ export function useSocialErrorText() {
       if (error instanceof SocialError) {
         if (error.code === "forbidden" || error.code === "not-found") return t("forbidden");
         if (error.code === "conflict") return t("conflict");
+        if (error.code === "invalid" && error.reason === "PARTICIPANT_INELIGIBLE") return t("participantIneligible");
         if (error.code === "unsupported") return `${t("unsupportedTitle")} · ${t("unsupportedBody")}`;
       }
       return t("failed");

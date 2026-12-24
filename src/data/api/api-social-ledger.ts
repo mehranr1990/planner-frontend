@@ -144,18 +144,21 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
         ? api.request("get", "/api/v1/social-groups/{id}/expenses/{expenseId}/history", { path: { id: s.id, expenseId } })
         : api.request("get", "/api/v1/social-activities/{id}/expenses/{expenseId}/history", { path: { id: s.id, expenseId } }),
     ).then((r) => r.data.items);
-  const balanceRows = async (s: ExpenseScope, everyone: boolean): Promise<ApiBalanceRow[]> =>
-    (
-      await call(() =>
-        everyone
-          ? g(s)
-            ? api.request("get", "/api/v1/social-groups/{id}/balances", { path: { id: s.id } })
-            : api.request("get", "/api/v1/social-activities/{id}/balances", { path: { id: s.id } })
-          : g(s)
-            ? api.request("get", "/api/v1/social-groups/{id}/balances/me", { path: { id: s.id } })
-            : api.request("get", "/api/v1/social-activities/{id}/balances/me", { path: { id: s.id } }),
-      )
-    ).data.items;
+  /** P11B: only the own-balance read carries `payees` (whom the caller owes); an additive field the generated types do not list yet. */
+  type ApiPayee = { payeeActorId: string | null; payeeUserId: string | null; displayName: string | null; currency: string; amountMinor: string };
+  const balanceRead = async (s: ExpenseScope, everyone: boolean): Promise<{ rows: ApiBalanceRow[]; payees: ApiPayee[] }> => {
+    const { data } = await call(() =>
+      everyone
+        ? g(s)
+          ? api.request("get", "/api/v1/social-groups/{id}/balances", { path: { id: s.id } })
+          : api.request("get", "/api/v1/social-activities/{id}/balances", { path: { id: s.id } })
+        : g(s)
+          ? api.request("get", "/api/v1/social-groups/{id}/balances/me", { path: { id: s.id } })
+          : api.request("get", "/api/v1/social-activities/{id}/balances/me", { path: { id: s.id } }),
+    );
+    return { rows: data.items, payees: everyone ? [] : ((data as { payees?: ApiPayee[] }).payees ?? []) };
+  };
+  const balanceRows = async (s: ExpenseScope, everyone: boolean): Promise<ApiBalanceRow[]> => (await balanceRead(s, everyone)).rows;
   const listSettlements = (s: ExpenseScope) =>
     call(() =>
       all((after) =>
@@ -347,16 +350,17 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
 
   async function scopeBalance(scope: ExpenseScope, ownOnly: boolean): Promise<ScopeBalance | null> {
     let rows: ApiBalanceRow[];
+    let payees: ApiPayee[] = [];
     // SO-04: members read only their own row; the all-balances read is asked only when the caller may approve.
     let everyone = !ownOnly && (await deps.seesAllBalances(scope).catch(() => null)) !== false;
-    if (!everyone) rows = await balanceRows(scope, false);
+    if (!everyone) ({ rows, payees } = await balanceRead(scope, false));
     else
       try {
-        rows = await balanceRows(scope, true);
+        rows = (await balanceRead(scope, true)).rows;
       } catch (error) {
         if (!(error instanceof SocialError && error.code === "forbidden")) throw error;
         everyone = false;
-        rows = await balanceRows(scope, false);
+        ({ rows, payees } = await balanceRead(scope, false));
       }
     const currencies = new Set(rows.map((r) => r.currency));
     if (currencies.size > 1) fail("this ledger holds several currencies; the balance screen shows one currency per scope");
@@ -384,14 +388,43 @@ export function createLedgerModules(ctx: SocialCtx, deps: LedgerDeps): LedgerMod
         } else if (e.state === "PENDING") proposedCount++;
       }
     const order = balances.map((b) => b.personId);
+    // P11B: without the aggregate permission the server names only whom the caller still owes (amount after pending payments).
+    // Exactly one id per payee (actor in Groups, user in Activities); an amount the screens cannot show exactly is left out, never rounded.
+    const payeePeople: { person: SocialPerson; amount: number }[] = [];
+    if (!everyone && !ownOnly) {
+      const seenPayees = new Set<string>();
+      for (const p of payees) {
+        try {
+          if (currencyFromApi(p.currency) !== currency) continue;
+          const amount = minorFromApi(p.amountMinor);
+          if (amount <= 0) continue;
+          let person: SocialPerson;
+          if (scope.kind === "group") {
+            if (!p.payeeActorId) continue;
+            if (p.displayName?.trim()) actorNames.set(p.payeeActorId, p.displayName.trim());
+            person = who(null, p.payeeActorId);
+          } else {
+            if (!p.payeeUserId) continue;
+            people.learn(p.payeeUserId, p.displayName?.trim());
+            person = people.person(p.payeeUserId);
+          }
+          if (person.id === "me" || seenPayees.has(person.id)) continue;
+          seenPayees.add(person.id);
+          payeePeople.push({ person, amount });
+        } catch {
+          continue;
+        }
+      }
+    }
     return {
       scope,
       name: await deps.scopeName(scope),
       currency,
       left: ownOnly,
-      members: rows.map((r) => who(r.userId, r.actorId)),
+      members: [...rows.map((r) => who(r.userId, r.actorId)), ...payeePeople.map((p) => p.person)],
       mine: { paid: mine.paid, share: mine.share, settled: mine.settled, net: mine.net },
-      transfers: everyone ? simplifyTransfers(balances, order) : [],
+      transfers: everyone ? simplifyTransfers(balances, order) : payeePeople.map((p) => ({ fromId: "me", toId: p.person.id, amount: p.amount })),
+      payees: everyone ? null : payeePeople,
       everyone: everyone ? balances.map((b, i) => ({ person: who(rows[i]!.userId, rows[i]!.actorId), net: b.net })) : null,
       counted,
       proposedCount,

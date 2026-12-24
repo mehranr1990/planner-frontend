@@ -8,7 +8,7 @@ import { AccessBanner, AccessBannerAction, pickAccessBanner } from "@/components
 import { AccessLoading, AccessState } from "@/components/feedback/access-state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import type { TeamCapabilities, TeamSummary } from "@/data/team-domain";
+import { archivedCapabilities, type TeamCapabilities, type TeamSummary } from "@/data/team-domain";
 import {
   useAcceptTeamInvitation,
   useClearTeamScope,
@@ -46,10 +46,28 @@ interface TeamContextValue {
 
 const TeamContext = createContext<TeamContextValue | null>(null);
 
+const archivedViews = new WeakMap<TeamCapabilities, TeamCapabilities>();
+
 export function useTeam(): TeamContextValue {
   const value = use(TeamContext);
   if (!value) throw new Error("useTeam must be used inside <TeamGate>");
-  return value;
+  // P11: an archived Team is read-only whatever the provider said (a screen never offers a write there).
+  if (value.team.lifecycle !== "archived") return value;
+  let capabilities = archivedViews.get(value.capabilities);
+  if (!capabilities) {
+    capabilities = archivedCapabilities(value.capabilities);
+    archivedViews.set(value.capabilities, capabilities);
+  }
+  return { ...value, capabilities };
+}
+
+/**
+ * P11: false for an archived Team. Capabilities already drop team-wide writes then, but per-item grants
+ * (my RSVP, my assignment, a time-off request I filed) are not capabilities, so a screen ANDs this in
+ * before it offers any write: an archived Team is read-only, whatever the row says.
+ */
+export function useTeamWritable(): boolean {
+  return use(TeamContext)?.team.lifecycle !== "archived";
 }
 
 /** Tests and previews: provide a team without the gate. */

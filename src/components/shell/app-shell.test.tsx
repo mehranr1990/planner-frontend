@@ -79,7 +79,7 @@ describe("AppShell", () => {
       preferences: { locale: "fa", direction: "rtl", digits: "fa" },
     });
     expect(screen.getByRole("link", { name: "رفتن به محتوا" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "صفحه‌ی اصلی برنامه‌ریز" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "صفحهٔ اصلی برنامه‌ریز" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("button", { name: "دستیار" }).className).toContain("end-6");
     // No physical left/right utilities anywhere in the frame.
     expect(container.innerHTML).not.toMatch(/\b(?:ml|mr|pl|pr|left|right)-\d/);

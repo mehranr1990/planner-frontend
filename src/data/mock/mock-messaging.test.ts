@@ -307,3 +307,11 @@ describe("meetings, minutes and announcements", () => {
     expect(await code(env.me.announcements.publish({ workspace: { kind: "company", workspaceId: "euroly", name: "" }, title: "x", body: "y", audience: { kind: "workspace", label: "", memberIds: [] }, pinDays: null, requireAck: false, scheduleAt: null, clientOpId: op() }))).toBe("forbidden");
   });
 });
+
+describe("restore admission (mock)", () => {
+  it("has no lifecycle to restore: empty list, restore is not-found", async () => {
+    const repo = createMessagingServer({ simulate: false, uploadStepMs: 0 }).as("me");
+    expect(await repo.meetings.restorableAdmissions()).toEqual([]);
+    await expect(repo.meetings.restoreAdmission("m-x", 1)).rejects.toMatchObject({ code: "not-found" });
+  });
+});

@@ -9,7 +9,7 @@ import { DEFAULT_PLANNER_SETTINGS } from "@/features/planner-settings/planner-se
 import { testPreferences } from "@/test/render";
 import { advance, startSession, type FocusConfig, type FocusSession } from "./domain/timer";
 import { FocusPendingBanner } from "./focus-pending-banner";
-import { useFocusPending } from "./focus-pending";
+import { flushPending, useFocusPending } from "./focus-pending";
 import { FOCUS_PENDING_KEY, focusStore, pendingStore } from "./focus-store";
 import { useFocusSync } from "./use-focus-sync";
 
@@ -51,6 +51,93 @@ const queued = () => pendingStore.get();
 const opIdOf = (call: unknown[]) => (call[1] as { spans: { opId: string }[] }).spans[0].opId;
 const entry = (opId: string, attempts: number, endAt = T0) => ({ opId, day: "2026-11-17", endAt, ms: 60_000, timezone: "UTC", cycle: 1, attempts });
 
+describe("duplicate protection beyond the 24 h key window", () => {
+  const HOUR = 3_600_000;
+  const reconcileOf = (call: unknown[]) => (call[1] as { spans: { reconcile?: boolean }[] }).spans[0].reconcile;
+
+  it("legacy persisted entries (no firstAttemptAt) still load", () => {
+    window.localStorage.setItem(FOCUS_PENDING_KEY, JSON.stringify([entry("legacy-op", 1)]));
+    pendingStore.reset();
+    expect(queued()).toHaveLength(1);
+    expect(queued()[0]).toMatchObject({ opId: "legacy-op", attempts: 1 });
+    expect(queued()[0].firstAttemptAt).toBeUndefined();
+  });
+
+  it("records the first attempt time once, before the request, and keeps it across failures", async () => {
+    const record = vi.fn().mockRejectedValue(new Error("down"));
+    const now = Date.now();
+    pendingStore.add([entry("op-a", 0, now - 60_000)]);
+    const view = renderHook(() => useFocusSync(null), { wrapper: setup(record) });
+    await waitFor(() => expect(queued()[0]?.attempts).toBe(1));
+    const first = queued()[0].firstAttemptAt!;
+    expect(first).toBeGreaterThanOrEqual(now);
+    view.unmount();
+    await act(async () => {
+      await flushPending(async () => Promise.reject(new Error("still down")), { force: true });
+    });
+    expect(queued()[0]).toMatchObject({ attempts: 2, firstAttemptAt: first });
+    expect(JSON.parse(window.localStorage.getItem(FOCUS_PENDING_KEY)!)[0].firstAttemptAt).toBe(first);
+  });
+
+  it("asks the server first for an attempted or old entry, and never for a fresh one", async () => {
+    const seen: Record<string, boolean | undefined> = {};
+    const send = vi.fn(async (e: { opId: string }, options?: { reconcile: boolean }) => void (seen[e.opId] = options?.reconcile));
+    const now = Date.now();
+    pendingStore.add([
+      entry("fresh", 0, now - HOUR),
+      { ...entry("old-cycle-legacy", 0, now - 30 * HOUR) },
+      { ...entry("old-first-attempt", 0, now - HOUR), firstAttemptAt: now - 21 * HOUR },
+      { ...entry("young-first-attempt", 0, now - HOUR), firstAttemptAt: now - 5 * HOUR },
+      entry("failed", 1, now - HOUR),
+    ]);
+    await flushPending(send, { force: true });
+    expect(seen).toEqual({ fresh: false, "old-cycle-legacy": true, "old-first-attempt": true, "young-first-attempt": false, failed: true });
+    expect(queued()).toHaveLength(0);
+  });
+
+  it("a retry more than 24 h later carries reconcile through the hook to the repository", async () => {
+    const record = vi.fn().mockResolvedValue({ sessionsCompleted: 1, cycle: 2 });
+    const now = Date.now();
+    pendingStore.add([{ ...entry("op-late", 1, now - 30 * HOUR), firstAttemptAt: now - 26 * HOUR }]);
+    const { result } = renderHook(() => useFocusPending(), { wrapper: setup(record) });
+    await act(async () => {
+      await result.current.retry();
+    });
+    expect(record).toHaveBeenCalledTimes(1);
+    expect(reconcileOf(record.mock.calls[0])).toBe(true);
+    expect(queued()).toHaveLength(0);
+  });
+});
+
+describe("durable client operation identity in the queue", () => {
+  const durableOf = (call: unknown[]) => (call[1] as { spans: { durable?: boolean }[] }).spans[0].durable;
+
+  it("a new finished cycle is queued as durable, persisted, and survives a reload", async () => {
+    const record = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+    const finished = finishedSession();
+    focusStore.update(() => finished);
+    renderHook(() => useFocusSync(finished), { wrapper: setup(record) });
+    await waitFor(() => expect(record).toHaveBeenCalledTimes(1));
+    expect(durableOf(record.mock.calls[0])).toBe(true);
+    const opId = queued()[0].opId;
+    // App reload: the in-memory cache is gone, the persisted queue keeps the same identity and marker.
+    pendingStore.reset();
+    expect(queued()[0]).toMatchObject({ opId, durable: true });
+  });
+
+  it("legacy persisted entries (no durable marker) stay legacy through the queue", async () => {
+    const record = vi.fn().mockResolvedValue({ sessionsCompleted: 1, cycle: 2 });
+    window.localStorage.setItem(FOCUS_PENDING_KEY, JSON.stringify([entry("legacy-op-1", 1)]));
+    pendingStore.reset();
+    const { result } = renderHook(() => useFocusPending(), { wrapper: setup(record) });
+    await act(async () => {
+      await result.current.retry();
+    });
+    expect(durableOf(record.mock.calls[0])).toBeUndefined();
+    expect(queued()).toHaveLength(0);
+  });
+});
+
 describe("useFocusSync failure handling", () => {
   it("keeps the entry (persisted) when the write fails and says so", async () => {
     const record = vi.fn().mockRejectedValue(new Error("rejected by the API"));
@@ -85,7 +172,9 @@ describe("useFocusSync failure handling", () => {
     await waitFor(() => expect(queued()).toHaveLength(0));
     expect(record).toHaveBeenCalledTimes(2);
     expect(opIdOf(record.mock.calls[1])).toBe(opIdOf(record.mock.calls[0]));
-    expect(record.mock.calls[1][1]).toEqual(record.mock.calls[0][1]);
+    // Same cycle and key; the retry also asks the server first (reconcile), because the first attempt may have succeeded.
+    const spanOf = (call: unknown[]) => (call[1] as { spans: object[] }).spans[0];
+    expect(spanOf(record.mock.calls[1])).toMatchObject({ ...spanOf(record.mock.calls[0]), reconcile: true });
     expect(window.localStorage.getItem(FOCUS_PENDING_KEY)).toBeNull();
     await waitFor(() => expect(screen.queryByText("Focus time not saved yet")).not.toBeInTheDocument());
   });

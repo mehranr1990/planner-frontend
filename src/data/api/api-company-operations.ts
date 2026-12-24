@@ -115,8 +115,10 @@ export function createCompanyOperations(api: Client, deps: OperationsDeps): Part
   // ── Overview ──
   const kpisOf = (id: string, scopeId: string, query: ReturnType<typeof quarterWindow>["query"]) =>
     orNull(api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/reports/kpis`, { path: { id, scopeId }, query }).then((response) => response.data));
+  // Associations attach to departments only: the Company root scope answers 404 for this read (the Backend rejects it the same way
+  // for association-candidates), which used to surface as a console error on every overview load. Nothing is lost by not asking.
   const summariesOf = (id: string, scopeId: string) =>
-    orNull(pageAll<ApiSummary>(async (after) => (await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/association-summaries`, { path: { id, scopeId }, query: { limit: PAGE, after } })).data)).then(
+    scopeId === id ? Promise.resolve([] as ApiSummary[]) : orNull(pageAll<ApiSummary>(async (after) => (await api.request("get", `/api/v1/companies/{id}/contexts/{scopeId}/association-summaries`, { path: { id, scopeId }, query: { limit: PAGE, after } })).data)).then(
       (rows) => rows ?? [],
     );
 

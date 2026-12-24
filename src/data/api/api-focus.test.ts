@@ -121,3 +121,133 @@ describe("recoverable focus sessions", () => {
     await expect(recovery.command(running, "EXTEND", "k")).rejects.toMatchObject({ code: "invalid" });
   });
 });
+
+describe("duplicate protection beyond the 24 h idempotency window", () => {
+  const MS = 25 * 60_000;
+  const START = new Date(END - MS).toISOString();
+  const row = (patch: Record<string, unknown> = {}) => ({ id: "t1", kind: "MANUAL", state: "RECORDED", current: true, sessionId: null, taskId: null, startAt: START, endAt: new Date(END).toISOString(), ...patch });
+  const span = (extra: Record<string, unknown> = {}) => ({ count: 1, cycle: 2, spans: [{ endAt: END, ms: MS, opId: "op-old", timezone: "Asia/Tehran", ...extra }] });
+  const entriesApi = (pages: Record<string, unknown>[][], fail?: number) => {
+    let post = 0;
+    const api = fakeApi((call, parts) => {
+      if (parts[0] === "productivity") return json({ days: [{ localDate: DAY, entryCount: 1 }] });
+      if (call.method === "GET") {
+        const index = Number(call.query.cursor ?? 0);
+        if (fail === index) return err(500);
+        return json({ items: pages[index], nextCursor: index + 1 < pages.length ? String(index + 1) : null });
+      }
+      post += 1;
+      return json({ id: `new${post}` }, 201);
+    });
+    return { ...api, posts: () => api.calls.filter((call) => call.method === "POST") };
+  };
+
+  it("does not post when the server already holds the entry (key expired, response had been lost)", async () => {
+    const t = entriesApi([[row({ id: "other", startAt: "2026-11-01T00:00:00.000Z", endAt: "2026-11-01T00:10:00.000Z" })], [row()]]);
+    await createApiFocus(t.client).recordFocusSessions!(DAY, span({ reconcile: true }));
+    expect(t.posts()).toHaveLength(0);
+    expect(t.calls.filter((call) => call.method === "GET" && call.path === "/time-entries").map((call) => call.query.limit)).toEqual(["100", "100"]);
+  });
+
+  it("posts with the same key when the entry never reached the server", async () => {
+    const t = entriesApi([[row({ id: "other", startAt: "2026-11-01T00:00:00.000Z", endAt: "2026-11-01T00:10:00.000Z" })]]);
+    await createApiFocus(t.client).recordFocusSessions!(DAY, span({ reconcile: true }));
+    expect(t.posts().map((call) => call.key)).toEqual(["op-old"]);
+    expect(t.posts()[0].body).toMatchObject({ startAt: START, endAt: new Date(END).toISOString(), timezone: "Asia/Tehran" });
+  });
+
+  it("is strict: near-misses, task-bound, tracked and void entries are not this cycle", async () => {
+    const t = entriesApi([
+      [
+        row({ endAt: new Date(END + 1).toISOString() }),
+        row({ startAt: new Date(END - MS - 1).toISOString() }),
+        row({ taskId: "00000000-0000-4000-8000-000000000009" }),
+        row({ kind: "TRACKED", sessionId: "00000000-0000-4000-8000-000000000008" }),
+        row({ state: "VOID" }),
+      ],
+    ]);
+    await createApiFocus(t.client).recordFocusSessions!(DAY, span({ reconcile: true }));
+    expect(t.posts()).toHaveLength(1);
+  });
+
+  it("a failed lookup (any page) keeps the entry: it throws and nothing is posted", async () => {
+    const first = entriesApi([[row({ id: "o" })], [row()]], 0);
+    await expect(createApiFocus(first.client).recordFocusSessions!(DAY, span({ reconcile: true }))).rejects.toBeTruthy();
+    expect(first.posts()).toHaveLength(0);
+    const later = entriesApi([[row({ id: "o", endAt: "2026-11-01T00:10:00.000Z" })], [row()]], 1);
+    await expect(createApiFocus(later.client).recordFocusSessions!(DAY, span({ reconcile: true }))).rejects.toBeTruthy();
+    expect(later.posts()).toHaveLength(0);
+  });
+
+  it("does not look anything up for a fresh cycle", async () => {
+    const t = entriesApi([[row()]]);
+    await createApiFocus(t.client).recordFocusSessions!(DAY, span());
+    expect(t.calls.some((call) => call.path === "/time-entries" && call.method === "GET")).toBe(false);
+    expect(t.posts()).toHaveLength(1);
+  });
+});
+
+describe("durable clientOperationId (Backend-enforced duplicate protection)", () => {
+  const MS = 25 * 60_000;
+  const OP = "0b8e2c1e-5f0a-4a43-9d57-3c1f2f9e7a11";
+  const input = (extra: Record<string, unknown> = {}) => ({ count: 1, cycle: 2, spans: [{ endAt: END, ms: MS, opId: OP, timezone: "Asia/Tehran", durable: true, ...extra }] });
+  const api = (respond: (n: number) => ReturnType<typeof json> | never) => {
+    let post = 0;
+    const fake = fakeApi((call, parts) => {
+      if (parts[0] === "productivity") return json({ days: [{ localDate: DAY, entryCount: 1 }] });
+      if (call.method === "GET") throw new Error("a durable cycle must never be looked up by timestamps");
+      post += 1;
+      return respond(post);
+    });
+    return { ...fake, posts: () => fake.calls.filter((call) => call.method === "POST") };
+  };
+
+  it("sends the persisted opId as clientOperationId and as the Idempotency-Key, without any lookup, even when asked to reconcile", async () => {
+    const t = api(() => json({ id: "e1", state: "RECORDED" }, 201));
+    await createApiFocus(t.client).recordFocusSessions!(DAY, input({ reconcile: true }));
+    expect(t.posts()).toHaveLength(1);
+    expect(t.posts()[0].key).toBe(OP);
+    expect(t.posts()[0].body).toMatchObject({ clientOperationId: OP, timezone: "Asia/Tehran" });
+  });
+
+  it("a lost response is retried with the identical request (same key, same id)", async () => {
+    const t = api((n) => {
+      if (n === 1) throw new TypeError("Failed to fetch");
+      return json({ id: "e1", state: "RECORDED" }, 201);
+    });
+    const focus = createApiFocus(t.client);
+    await expect(focus.recordFocusSessions!(DAY, input())).rejects.toMatchObject({ name: "ApiNetworkError" });
+    await focus.recordFocusSessions!(DAY, input({ reconcile: true }));
+    const [first, second] = t.posts();
+    expect(second.key).toBe(first.key);
+    expect(second.body).toEqual(first.body);
+  });
+
+  it("a VOID answer (intentionally deleted entry) counts as confirmed: it resolves, nothing is recreated or looked up", async () => {
+    const t = api(() => json({ id: "e1", state: "VOID" }, 201));
+    await expect(createApiFocus(t.client).recordFocusSessions!(DAY, input())).resolves.toBeTruthy();
+    expect(t.posts()).toHaveLength(1);
+  });
+
+  it("legacy cycles (no durable marker) keep the old body and the old lookup", async () => {
+    const t = fakeApi((call, parts) => {
+      if (parts[0] === "productivity") return json({ days: [{ localDate: DAY, entryCount: 1 }] });
+      if (call.method === "GET") return json({ items: [], nextCursor: null });
+      return json({ id: "n1" }, 201);
+    });
+    await createApiFocus(t.client).recordFocusSessions!(DAY, input({ durable: undefined, reconcile: true }));
+    expect(t.calls.some((call) => call.method === "GET" && call.path === "/time-entries")).toBe(true);
+    const post = t.calls.find((call) => call.method === "POST")!;
+    expect(post.body).not.toHaveProperty("clientOperationId");
+    expect(post.key).toBe(OP);
+  });
+
+  it("a durable flag with an opId outside the Backend's id format falls back to the legacy path", async () => {
+    const t = fakeApi((call, parts) => {
+      if (parts[0] === "productivity") return json({ days: [{ localDate: DAY, entryCount: 1 }] });
+      return json({ id: "n1" }, 201);
+    });
+    await createApiFocus(t.client).recordFocusSessions!(DAY, input({ opId: "short" }));
+    expect(t.calls.find((call) => call.method === "POST")!.body).not.toHaveProperty("clientOperationId");
+  });
+});

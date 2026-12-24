@@ -100,6 +100,25 @@ describe("useConversationFeed", () => {
     expect(client.getQueryData(["messaging", "conversation", CID])).toEqual({ access: "not-found" });
   });
 
+  it('a non-writable direct conversation (blocked pair) polls far less than a writable one; the group cadence is unchanged', async () => {
+    const reads = async (detail: object) => {
+      const { client, wrapper, changeSpy } = setup(async (cursor) => ({ items: [], nextCursor: cursor, hasMore: false }));
+      client.setQueryData(['messaging', 'conversation', CID], detail);
+      const view = renderHook(() => useConversationFeed(CID, true), { wrapper });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(300_000);
+      });
+      view.unmount();
+      return changeSpy.mock.calls.length;
+    };
+    const blocked = await reads({ access: 'member', id: CID, kind: 'direct', canPost: false });
+    const writable = await reads({ access: 'member', id: CID, kind: 'direct', canPost: true });
+    const group = await reads({ access: 'member', id: CID, kind: 'private-group', canPost: false });
+    expect(blocked).toBeLessThan(writable);
+    expect(blocked).toBeLessThanOrEqual(10);
+    expect(group).toBe(writable);
+  });
+
   it("does nothing until the history read is on screen", async () => {
     const { wrapper, changeSpy, recover } = setup(async (cursor) => ({ items: [], nextCursor: cursor, hasMore: false }));
     renderHook(() => useConversationFeed(CID, false), { wrapper });

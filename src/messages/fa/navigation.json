@@ -8,7 +8,7 @@
     "project": {
       "label": "پروژه‌ها",
       "description": "بوردها، نقاط عطف، جریان‌ها و خروجی‌ها",
-      "add": "پروژه‌ی جدید"
+      "add": "پروژهٔ جدید"
     },
     "team": {
       "label": "تیم‌ها",
@@ -55,12 +55,12 @@
     "approvals": "تأییدها",
     "reports": "گزارش‌ها",
     "today": "امروز",
-    "allProjects": "همه‌ی پروژه‌ها",
+    "allProjects": "همهٔ پروژه‌ها",
     "milestones": "نقاط عطف",
     "risks": "ریسک‌ها",
     "workload": "بار کاری",
     "members": "اعضا",
-    "allTeams": "همه‌ی تیم‌ها",
+    "allTeams": "همهٔ تیم‌ها",
     "planning": "برنامه‌ریزی",
     "recognition": "قدردانی",
     "resources": "منابع",
@@ -68,7 +68,7 @@
     "budgets": "بودجه‌ها",
     "knowledge": "پایگاه دانش",
     "companyWork": "پروژه‌ها و تیم‌ها",
-    "allCompanies": "همه‌ی شرکت‌ها",
+    "allCompanies": "همهٔ شرکت‌ها",
     "companyWorkTab": "کار",
     "channels": "کانال‌ها",
     "connections": "ارتباط‌ها",
@@ -96,7 +96,7 @@
     "risks": "ریسک بالای باز: {count}",
     "checkins": "پاسخ چک‌این شما مانده است",
     "approvals": "{count} منتظر شما",
-    "channels": "{count} اشاره‌ی خوانده‌نشده"
+    "channels": "{count} اشارهٔ خوانده‌نشده"
   },
   "switcher": {
     "title": "حوزه",
@@ -108,5 +108,5 @@
   "breadcrumbs": "مسیر صفحه",
   "chips": "حوزه‌ها",
   "bottomNav": "اصلی",
-  "moreLabel": "همه‌ی صفحه‌های {context}"
+  "moreLabel": "همهٔ صفحه‌های {context}"
 }

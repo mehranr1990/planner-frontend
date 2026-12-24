@@ -32,7 +32,7 @@ const sessionSchema = z.object({
   completedCycles: z.number().int().nonnegative(),
   focusedMs: z.number().nonnegative(),
   unrecorded: z.number().int().nonnegative(),
-  spans: z.array(z.object({ endAt: z.number(), ms: z.number(), opId: z.string().optional(), timezone: z.string().optional() })).optional(),
+  spans: z.array(z.object({ endAt: z.number(), ms: z.number(), opId: z.string().optional(), timezone: z.string().optional(), durable: z.boolean().optional() })).optional(),
   parked: z.array(z.string()),
   parkedCount: z.number().int().nonnegative(),
   startedAt: z.number(),
@@ -136,6 +136,10 @@ const pendingEntrySchema = z.object({
   cycle: z.number().int().positive(),
   /** Failed attempts so far; 0 = never failed (safe to send automatically). */
   attempts: z.number().int().nonnegative(),
+  /** When the first request for this entry was started (epoch ms): the age of its Idempotency-Key. Absent on entries stored before it existed. */
+  firstAttemptAt: z.number().optional(),
+  /** opId is the Backend's durable clientOperationId (see FocusSpan.durable). Absent on entries queued by older builds (legacy lookup). */
+  durable: z.boolean().optional(),
 });
 
 export type PendingFocusEntry = z.infer<typeof pendingEntrySchema>;
@@ -205,6 +209,12 @@ export const pendingStore = {
   remove(opId: string) {
     const next = loadPending().filter((entry) => entry.opId !== opId);
     if (next.length !== loadPending().length) setPending(next);
+  },
+  /** Persisted just before a request goes out (so an interrupted one is remembered); keeps the first time. */
+  markAttempt(opId: string, at: number) {
+    const known = loadPending().find((entry) => entry.opId === opId);
+    if (!known || known.firstAttemptAt !== undefined) return;
+    setPending(loadPending().map((entry) => (entry.opId === opId ? { ...entry, firstAttemptAt: at } : entry)));
   },
   markFailed(opId: string) {
     if (!loadPending().some((entry) => entry.opId === opId)) return;

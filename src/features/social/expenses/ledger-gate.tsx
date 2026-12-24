@@ -50,11 +50,16 @@ export function useLedgerGate(scope: ExpenseScope, fixed: SocialCurrency | null,
 /** Inline currency choice shown only while the ledger is unset. */
 export function LedgerChoiceField({ gate, onChange }: { gate: LedgerGate; onChange?: (code: string) => void }) {
   const t = useTranslations("SocialFinanceFlow.ledger");
+  const tCurrency = useTranslations("Social.currency");
   const locale = useLocale();
   if (!gate.unset) return null;
   return (
     <Field>
       <FieldLabel>{t("choose")}</FieldLabel>
+      {/* P11: the ledger itself has no currency; the preselected option below is only a suggestion. */}
+      <p className="text-xs font-medium text-fg-secondary" data-testid="ledger-currency-not-chosen">
+        {tCurrency("notChosen")}
+      </p>
       <Select
         value={gate.chosen}
         onValueChange={(code) => {

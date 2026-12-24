@@ -36,7 +36,7 @@ import { useProjectFormat } from "@/features/projects/format";
 import { cn } from "@/lib/cn";
 import { teamDemoAccessOptions } from "../demo-state";
 import { listNames } from "../overview/updates-tabs";
-import { useTeam } from "../team-gate";
+import { useTeam, useTeamWritable } from "../team-gate";
 import { TeamPageHeader } from "../team-page-header";
 import { FeedbackDialogs, FeedbackTab, type FeedbackDialog } from "./feedback";
 
@@ -347,6 +347,7 @@ function ThanksCard({ thanks }: { thanks: TeamThanks }) {
   const t = useTranslations("Recognition");
   const format = useProjectFormat();
   const { team } = useTeam();
+  const writable = useTeamWritable();
   const actions = useRecognitionActions(team.id);
   const [confirm, setConfirm] = useState(false);
   const bold = (chunks: React.ReactNode) => <strong className="font-bold text-fg">{chunks}</strong>;
@@ -358,7 +359,7 @@ function ThanksCard({ thanks }: { thanks: TeamThanks }) {
       : toMe
         ? t("visibility.onlyYou")
         : t("visibility.private", { name: listNames(thanks.to, format.locale) });
-  const can = thanks.can ?? { delete: false, hide: false, remove: false };
+  const can = writable ? (thanks.can ?? { delete: false, hide: false, remove: false }) : { delete: false, hide: false, remove: false };
   const done = (title: string) => () => toast({ title });
   const failed = () => toast({ title: t("toast.failed"), tone: "danger" });
 

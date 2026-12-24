@@ -86,6 +86,13 @@ export interface PollerOptions<T extends FeedItem> {
   intervalMs?: number;
   /** The interval grows up to this while nothing changes. */
   maxIntervalMs?: number;
+  /**
+   * True while nothing can change on its own (e.g. a direct conversation whose pair is blocked: sending is refused and
+   * history is static). The idle interval then keeps doubling (from the second empty read) up to staticMaxIntervalMs.
+   * Any change, user action (reseed / poke) or returning to the tab resets it to the base interval.
+   */
+  staticHistory?: () => boolean;
+  staticMaxIntervalMs?: number;
   backoffBaseMs?: number;
   backoffMaxMs?: number;
   /** No successful read for this long (hidden tab, sleep, offline) → recovery instead of the cursor. */
@@ -128,6 +135,7 @@ export function createPoller<T extends FeedItem>(options: PollerOptions<T>): Pol
   const random = options.random ?? Math.random;
   const intervalMs = options.intervalMs ?? 5_000;
   const maxIntervalMs = options.maxIntervalMs ?? 30_000;
+  const staticMaxIntervalMs = options.staticMaxIntervalMs ?? 120_000;
   const backoffBaseMs = options.backoffBaseMs ?? 2_000;
   const backoffMaxMs = options.backoffMaxMs ?? 60_000;
   const gapMs = options.gapMs ?? 300_000;
@@ -162,7 +170,11 @@ export function createPoller<T extends FeedItem>(options: PollerOptions<T>): Pol
       void tick();
     }, ms);
   };
-  const activeInterval = () => (idle < 3 ? intervalMs : Math.min(maxIntervalMs, intervalMs * 2 ** (Math.floor((idle - 3) / 3) + 1)));
+  const activeInterval = () => {
+    if (idle >= 2 && options.staticHistory?.()) return Math.min(staticMaxIntervalMs, intervalMs * 2 ** (idle - 1));
+    return regularInterval();
+  };
+  const regularInterval = () => (idle < 3 ? intervalMs : Math.min(maxIntervalMs, intervalMs * 2 ** (Math.floor((idle - 3) / 3) + 1)));
   const backoff = (retryAfter?: number) => {
     const exponential = Math.min(backoffMaxMs, backoffBaseMs * 2 ** Math.max(0, failures - 1));
     const jittered = exponential * (1 + 0.2 * random());
@@ -299,6 +311,7 @@ export function createPoller<T extends FeedItem>(options: PollerOptions<T>): Pol
     if (stopped || !started) return;
     if (!options.visibility.visible()) return clear();
     // Resume with an immediate catch-up read (a long gap makes tick() choose recovery).
+    idle = 0;
     if (!inFlight) {
       clear();
       void tick();
@@ -322,10 +335,12 @@ export function createPoller<T extends FeedItem>(options: PollerOptions<T>): Pol
       cursor = changeCursor;
       needRecovery = changeCursor === undefined;
       restarts = 0;
+      idle = 0; // a screen-side reload is a user action (send, mark read, refresh): resume the base cadence
       if (started && options.visibility.visible()) schedule(activeInterval());
     },
     poke() {
       if (stopped || !started || inFlight || !options.visibility.visible()) return;
+      idle = 0;
       clear();
       void tick();
     },

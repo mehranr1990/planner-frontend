@@ -65,7 +65,7 @@ describe("ScheduleIsland", () => {
     renderWithProviders(<ScheduleIsland date={sampleScheduleDate} now={sampleNow} blocks={sampleScheduleBlocks} />, {
       preferences: { locale: "fa", direction: "rtl", digits: "fa", calendar: "jalali" },
     });
-    const island = screen.getByRole("region", { name: "برنامه‌ی امروز" });
+    const island = screen.getByRole("region", { name: "برنامهٔ امروز" });
     expect(island).toHaveTextContent("امروز");
     expect(island).toHaveTextContent("۲۱ مهر");
     expect(island).toHaveTextContent("الان ۱۴:۳۵");

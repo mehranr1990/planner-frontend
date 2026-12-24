@@ -7,7 +7,7 @@
     "title": "وضعیت پروژه",
     "note": "یادداشت وضعیت",
     "notePlaceholder": "تیم چه باید بداند؟ (۲۸۰ نویسه)",
-    "save": "ذخیره‌ی وضعیت",
+    "save": "ذخیرهٔ وضعیت",
     "saved": "وضعیت به‌روز شد",
     "readOnly": "توسط مدیر تعیین می‌شود",
     "manual": {
@@ -38,7 +38,7 @@
     "label": "ارقام وضعیت پروژه",
     "milestones": "نقاط عطف",
     "milestonesHint": "بعدی {title} · {date}",
-    "milestonesNone": "نقطه‌ی عطفی در پیش نیست",
+    "milestonesNone": "نقطهٔ عطفی در پیش نیست",
     "overdue": "کارهای عقب‌افتاده",
     "overdueHint": "قدیمی‌ترین {days} روز",
     "overdueNone": "هیچ",
@@ -71,7 +71,7 @@
     "reasonLabel": "دلیل",
     "reason": {
       "capacity": "ظرفیت ندارم",
-      "notMyArea": "حوزه‌ی من نیست",
+      "notMyArea": "حوزهٔ من نیست",
       "missingInfo": "اطلاعات ناقص",
       "other": "دیگر"
     },
@@ -95,7 +95,7 @@
     "tasksLeft": "{n} کار مانده · {phase}",
     "blocked": "مسدود به‌خاطر {what}",
     "phase": "فاز {phase}",
-    "empty": "نقطه‌ی عطفی در پیش نیست"
+    "empty": "نقطهٔ عطفی در پیش نیست"
   },
   "tabs": {
     "label": "بخش‌های پروژه",
@@ -109,7 +109,7 @@
     "status": "{actor} وضعیت را {status} کرد · «{note}»",
     "moved": "{actor} {task} را به {status} برد",
     "completed": "{actor} {task} را انجام داد",
-    "milestone": "{actor} نقطه‌ی عطف {title} را افزود · {date}",
+    "milestone": "{actor} نقطهٔ عطف {title} را افزود · {date}",
     "you": "شما",
     "empty": "هنوز فعالیتی نیست",
     "manualStatus": "{actor} وضعیت پروژه را {status} کرد"

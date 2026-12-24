@@ -79,7 +79,7 @@
   },
   "locked": {
     "title": "Journal is locked",
-    "body": "Enter PIN or use biometrics (Settings › Privacy). Entries stay hidden until you unlock.",
+    "body": "Entries stay hidden until you unlock. Locking with a PIN or biometrics is not available yet.",
     "pin": "PIN",
     "unlock": "Unlock"
   },

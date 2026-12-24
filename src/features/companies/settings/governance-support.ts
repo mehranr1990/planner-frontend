@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { ApiHttpError } from "@/api/errors";
-import type { AccessMember } from "@/data/company-governance-repo";
+import type { AccessMember, GovernanceRole, PolicyKey, PolicyRule } from "@/data/company-governance-repo";
 import { RepositoryError } from "@/data/repositories";
 
 /*
@@ -60,3 +60,26 @@ export function useActionId(fingerprint: string): () => string {
 export function memberLabel(member: Pick<AccessMember, "name" | "accessId">, unnamed: (suffix: string) => string): string {
   return member.name || unnamed(member.accessId.slice(-4));
 }
+
+export interface PolicyRemoval {
+  key: PolicyKey;
+  /** Roles that can read under the published rule but not under the draft. */
+  roles: GovernanceRole[];
+  /** The whole rule is gone from the draft. */
+  ruleRemoved: boolean;
+}
+
+/** What a replace-all publish takes away compared with the published rules: roles dropped from a rule, or a rule dropped entirely. */
+export function policyRemovals(published: readonly PolicyRule[], draft: readonly PolicyRule[]): PolicyRemoval[] {
+  const out: PolicyRemoval[] = [];
+  for (const before of published) {
+    const after = draft.find((rule) => rule.key === before.key);
+    const roles = before.roles.filter((role) => !after?.roles.includes(role));
+    if (roles.length > 0) out.push({ key: before.key, roles, ruleRemoved: !after });
+  }
+  return out;
+}
+
+/** Removing the structure read from Owner / Org Admin makes reports and the audit log answer "not found" until it is published again. */
+export const lockoutRemoval = (removals: readonly PolicyRemoval[]): boolean =>
+  removals.some((removal) => removal.key === "structure.read" && removal.roles.some((role) => role === "OWNER" || role === "ORG_ADMIN"));

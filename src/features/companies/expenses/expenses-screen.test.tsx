@@ -54,6 +54,6 @@ describe("CO-08 · Persian (COM02)", () => {
     });
     const table = await screen.findByRole("table", { name: "هزینه‌ها" });
     expect(table).toHaveTextContent("۱۸۰٬۰۰۰٬۰۰۰");
-    expect(within(table).getAllByText("در انتظار · مرحله‌ی ۲").length).toBeGreaterThan(0);
+    expect(within(table).getAllByText("در انتظار · مرحلهٔ ۲").length).toBeGreaterThan(0);
   });
 });

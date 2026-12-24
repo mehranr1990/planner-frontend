@@ -19,6 +19,7 @@ import type {
   MeetingDetail,
   MeetingSummary,
   MeetingInvitation,
+  RestorableAdmission,
   MeetingTab,
   Message,
   MessagePage,
@@ -165,10 +166,14 @@ export interface MessagingSettingsRepository {
 export interface MeetingRepository {
   list(tab: MeetingTab): Promise<MeetingSummary[]>;
   /** Meetings shown in a source calendar between two instants (busy-only for non-invitees when allowed). */
-  forCalendar(source: MsgSource, from: string, to: string): Promise<(MeetingSummary & { busyOnly: boolean })[]>;
+  forCalendar(source: MsgSource, from: string, to: string, withBusy?: boolean): Promise<(MeetingSummary & { busyOnly: boolean })[]>;
   get(id: string): Promise<MeetingDetail | null>;
   /** OD-15: pending invitations not yet in `list` (live; the mock lists invited meetings directly → none). */
   invitations(): Promise<MeetingInvitation[]>;
+  /** Meetings of mine whose admission must be restored (after their source was archived + restored). Never restored automatically. */
+  restorableAdmissions(): Promise<RestorableAdmission[]>;
+  /** Restores my admission with the `memberRevision` read from `restorableAdmissions` (409 → MessagingError("invalid","Changed elsewhere"), 404 → "not-found"). */
+  restoreAdmission(meetingId: string, memberRevision: number): Promise<void>;
   /** Organisers: offer the meeting to an exact email (same answer for every address). */
   inviteByEmail(meetingId: string, email: string): Promise<EmailOffer>;
   revokeEmailOffer(meetingId: string, offer: EmailOffer): Promise<EmailOffer>;

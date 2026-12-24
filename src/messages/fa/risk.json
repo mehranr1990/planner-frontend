@@ -16,9 +16,9 @@
   "cancel": "انصراف",
   "closed": "ریسک بسته شد",
   "convert": "تبدیل به مسئله",
-  "convertBody": "مسئله‌ی {code} «{title}» با شدت {severity} ساخته می‌شود، به {risk} پیوند می‌خورد و {risk} با دلیل «به مسئله تبدیل شد» بسته می‌شود.",
+  "convertBody": "مسئلهٔ {code} «{title}» با شدت {severity} ساخته می‌شود، به {risk} پیوند می‌خورد و {risk} با دلیل «به مسئله تبدیل شد» بسته می‌شود.",
   "convertAction": "تبدیل",
-  "converted": "مسئله‌ی {code} ساخته شد",
+  "converted": "مسئلهٔ {code} ساخته شد",
   "edit": "ویرایش",
   "save": "ذخیره",
   "titleField": "عنوان",
@@ -32,7 +32,7 @@
   "copied": "پیوند کپی شد",
   "probability": "احتمال · {level}",
   "closedAs": "بسته · {reason}",
-  "becameIssue": "به مسئله‌ی {code} تبدیل شد",
+  "becameIssue": "به مسئلهٔ {code} تبدیل شد",
   "fromRisk": "از ریسک {code}",
   "props": {
     "label": "ویژگی‌های ریسک",
@@ -49,8 +49,8 @@
     "history": "تاریخچه",
     "comments": "نظرها"
   },
-  "plan": "برنامه‌ی کاهش",
-  "noPlan": "هنوز برنامه‌ی کاهشی نیست",
+  "plan": "برنامهٔ کاهش",
+  "noPlan": "هنوز برنامهٔ کاهشی نیست",
   "checklist": "گام‌های کاهش",
   "doneBy": "{name} · {date}",
   "dueBy": "{name} · موعد {date}",
@@ -63,16 +63,16 @@
     "probability": "{actor} احتمال را از {from} به {to} تغییر داد",
     "status": "{actor} وضعیت را از {from} به {to} تغییر داد",
     "owner": "{actor} مسئول را از {from} به {to} تغییر داد",
-    "converted": "{actor} {from} را به مسئله‌ی {to} تبدیل کرد",
+    "converted": "{actor} {from} را به مسئلهٔ {to} تبدیل کرد",
     "closed": "{actor} آن را بست · {to}",
     "empty": "هنوز تغییری نیست"
   },
   "comments": {
     "empty": "هنوز نظری نیست",
-    "placeholder": "نظری بنویس",
+    "placeholder": "نظری بنویسید",
     "send": "ارسال نظر"
   },
-  "you": "تو",
-  "error": "ذخیره نشد. دوباره امتحان کن.",
+  "you": "شما",
+  "error": "ذخیره نشد. دوباره امتحان کنید.",
   "viewer": "فقط مشاهده"
 }

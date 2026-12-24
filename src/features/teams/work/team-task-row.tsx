@@ -19,6 +19,7 @@ import { TaskCheck } from "@/features/tasks/list/task-parts";
 import { priorityStyle } from "@/features/tasks/ui/priority-style";
 import { cn } from "@/lib/cn";
 import { SourceChip, teamTaskHref } from "../source-chip";
+import { useTeamWritable } from "../team-gate";
 
 /*
  * TM-02 row (never notched): Personal's check circle (Mark done for team
@@ -65,7 +66,8 @@ export function TeamStatusControl({
   onStatus: (status: TeamTaskStatus) => void;
 }) {
   const t = useTranslations("TeamWork");
-  if (!task.can.status) return <TeamStatusChip status={task.status} />;
+  const writable = useTeamWritable();
+  if (!writable || !task.can.status) return <TeamStatusChip status={task.status} />;
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
@@ -116,6 +118,7 @@ export function TeamTaskRow({
   const t = useTranslations("TeamWork");
   const format = useProjectFormat();
   const assignment = useAssignmentLine()(task);
+  const writable = useTeamWritable();
   const done = task.status === "done";
   const overdue = !done && task.due !== null && task.due < getPlannerToday();
   const priority = priorityStyle(task.priority);
@@ -128,7 +131,7 @@ export function TeamTaskRow({
           TEAM_ROW_GRID,
         )}
       >
-        {task.can.status ? (
+        {writable && task.can.status ? (
           <TaskCheck
             className="max-lg:row-span-2"
             look={done ? "done" : "open"}

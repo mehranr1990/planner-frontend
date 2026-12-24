@@ -33,7 +33,7 @@ import { useProjectFormat } from "@/features/projects/format";
 import { cn } from "@/lib/cn";
 import { teamDemoAccessOptions } from "../demo-state";
 import { SourceChip, teamTaskHref } from "../source-chip";
-import { useTeam } from "../team-gate";
+import { useTeam, useTeamWritable } from "../team-gate";
 import { TeamPageHeader } from "../team-page-header";
 import { TeamTaskAdd } from "./team-task-add";
 import { TEAM_ROW_GRID, TeamStatusControl, TeamTaskRow, useAssignmentLine } from "./team-task-row";
@@ -68,6 +68,7 @@ export function TeamWorkScreen() {
   const search = useSearchParams();
   const format = useProjectFormat();
   const { team, capabilities, demo } = useTeam();
+  const writable = useTeamWritable();
   const view: WorkView = search.get("view") === "board" ? "board" : search.get("view") === "flow" ? "flow" : "list";
   // ?filter=mine etc. (TM-04 "Open my tasks") sets the initial quick filter.
   const [filter, setFilter] = useState<TeamWorkFilter>(() => {
@@ -324,7 +325,7 @@ export function TeamWorkScreen() {
                     </div>
                     {task.source.kind === "project" ? (
                       <span className="text-xs text-fg-muted">{t("board.readOnly")}</span>
-                    ) : task.can.status ? (
+                    ) : writable && task.can.status ? (
                       <TeamStatusControl task={task} onStatus={(next) => move(task, next)} />
                     ) : null}
                   </li>

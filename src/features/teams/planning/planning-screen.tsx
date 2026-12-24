@@ -115,7 +115,8 @@ export function PlanningScreen() {
     );
   }
 
-  const lastWeek = addWeeks(current.data.week, -1);
+  // The week before the one on screen (not before the current week): the label and the review both follow the shown week.
+  const lastWeek = addWeeks(shownWeek, -1);
   return (
     <>
       {header}

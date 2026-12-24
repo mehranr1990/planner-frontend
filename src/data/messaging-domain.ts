@@ -395,6 +395,18 @@ export interface Minutes {
 }
 
 /** OD-15: a pending invitation shown as a reduced row (no source, by policy); answered with `meetings.rsvp`. */
+/** A meeting of mine whose admission must be restored after its source was archived and restored (never restored automatically). */
+export interface RestorableAdmission {
+  meetingId: string;
+  /** Null when the server withholds the title. */
+  title: string | null;
+  sourceKind: "project" | "team" | "company" | "independent";
+  /** Null for an independent (personal) meeting. */
+  sourceId: string | null;
+  /** The member-row revision read with the list; the only value sent as If-Match. */
+  memberRevision: number;
+}
+
 export interface MeetingInvitation {
   meetingId: string;
   title: string;

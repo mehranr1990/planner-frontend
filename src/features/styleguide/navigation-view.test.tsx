@@ -118,6 +118,6 @@ describe("NavigationView", { timeout: 30_000 }, () => {
       preferences: { locale: "fa", direction: "rtl", digits: "fa", currency: "toman", calendar: "jalali" },
     });
     expect(screen.getByRole("heading", { level: 1, name: "ناوبری و پوسته" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "باز کردن پوسته‌ی زنده‌ی برنامه" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "باز کردن پوستهٔ زندهٔ برنامه" })).toBeInTheDocument();
   });
 });

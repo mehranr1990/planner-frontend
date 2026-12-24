@@ -4293,7 +4293,7 @@ export interface paths {
         /** @description Verified personal owner; strict inputs, scoped resources and source IDs; safe 404 for foreign resources. Current logical entry revisions with safe Task/session filters and scope-bound cursor. */
         get: operations["focus_get_time_entries"];
         put?: never;
-        /** @description Verified personal owner; strict inputs, scoped resources and source IDs; safe 404 for foreign resources. Explicit MANUAL UTC interval with derived positive integer-millisecond duration, <=7 days, not future. Optional Task link needs revision. Saved timezone defaults from account. Overlaps are retained and explained by summary union/overlap totals. */
+        /** @description Verified personal owner; strict inputs, scoped resources and source IDs; safe 404 for foreign resources. Explicit MANUAL UTC interval with derived positive integer-millisecond duration, <=7 days, not future. Optional Task link needs revision. Saved timezone defaults from account. Optional clientOperationId (8-128 of A-Za-z0-9._:-) is a durable per-owner identity persisted on the entry and surviving edits, void and the 24 h Idempotency-Key window: a repeat returns the CURRENT stored entry (state VOID when intentionally deleted, never recreated) and never re-applies the posted values; concurrent identical submissions create exactly one entry. Overlaps are retained and explained by summary union/overlap totals. */
         post: operations["focus_post_time_entries"];
         delete?: never;
         options?: never;
@@ -12966,6 +12966,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["messagingpostconversationsidrestoreadmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meetings/restorable-admissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["meetingsgetmeetingsrestorableadmissions"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -63255,6 +63271,7 @@ export interface operations {
                     /** @default null */
                     note?: string | null;
                     timezone?: string;
+                    clientOperationId?: string;
                     taskId?: string | null;
                     taskRevision?: number;
                 };
@@ -155701,6 +155718,13 @@ export interface operations {
                             owedMinor: string;
                             receivableMinor: string;
                         }[];
+                        payees?: {
+                            payeeActorId: string | null;
+                            payeeUserId: string | null;
+                            displayName: string | null;
+                            currency: string;
+                            amountMinor: string;
+                        }[];
                     };
                 };
             };
@@ -155828,6 +155852,13 @@ export interface operations {
                             netMinor: string;
                             owedMinor: string;
                             receivableMinor: string;
+                        }[];
+                        payees?: {
+                            payeeActorId: string | null;
+                            payeeUserId: string | null;
+                            displayName: string | null;
+                            currency: string;
+                            amountMinor: string;
                         }[];
                     };
                 };
@@ -157861,6 +157892,13 @@ export interface operations {
                             owedMinor: string;
                             receivableMinor: string;
                         }[];
+                        payees?: {
+                            payeeActorId: string | null;
+                            payeeUserId: string | null;
+                            displayName: string | null;
+                            currency: string;
+                            amountMinor: string;
+                        }[];
                     };
                 };
             };
@@ -157988,6 +158026,13 @@ export interface operations {
                             netMinor: string;
                             owedMinor: string;
                             receivableMinor: string;
+                        }[];
+                        payees?: {
+                            payeeActorId: string | null;
+                            payeeUserId: string | null;
+                            displayName: string | null;
+                            currency: string;
+                            amountMinor: string;
                         }[];
                     };
                 };
@@ -165897,6 +165942,127 @@ export interface operations {
                     "RateLimit-Reset"?: string;
                     /** @example 20;w=60 */
                     "RateLimit-Policy"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    meetingsgetmeetingsrestorableadmissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current authorized meeting or announcement result */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            meetingId: string;
+                            title: string | null;
+                            /** @enum {string} */
+                            sourceKind: "PROJECT" | "TEAM" | "COMPANY" | "INDEPENDENT";
+                            sourceId: string | null;
+                            memberRevision: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Safe error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            429: {
+                headers: {
                     [name: string]: unknown;
                 };
                 content: {

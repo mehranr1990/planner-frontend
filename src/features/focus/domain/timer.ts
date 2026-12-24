@@ -154,7 +154,7 @@ function closePhase(session: FocusSession, endedAt: number, run: boolean): Focus
       ...session,
       completedCycles: session.completedCycles + 1,
       unrecorded: session.unrecorded + 1,
-      spans: [...(session.spans ?? []), { endAt: endedAt, ms: elapsedMs(session, endedAt), opId: newOpId() }],
+      spans: [...(session.spans ?? []), { endAt: endedAt, ms: elapsedMs(session, endedAt), opId: newOpId(), durable: true }],
       focusedMs: session.focusedMs + elapsedMs(session, endedAt),
     };
   }

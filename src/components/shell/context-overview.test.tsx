@@ -40,7 +40,7 @@ describe("ContextPlaceholder", () => {
     const region = screen.getByRole("region", { name: "جای‌نگه‌دار چیدمان نمای کلی" });
     expect(within(region).getByRole("heading", { level: 2, name: hero })).toBeInTheDocument();
     expect(within(region).getByRole("heading", { level: 3, name: product })).toBeInTheDocument();
-    expect(within(region).getAllByText("جای‌نگه‌دار · مرحله‌ی ۳")).toHaveLength(5);
+    expect(within(region).getAllByText("جای‌نگه‌دار · مرحلهٔ ۳")).toHaveLength(5);
   });
 });
 

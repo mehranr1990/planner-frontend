@@ -43,7 +43,7 @@ import { convertDigits } from "@/lib/locale/digits";
 import { cn } from "@/lib/cn";
 import { teamDemoAccessOptions } from "../demo-state";
 import { SourceChip, teamTaskHref } from "../source-chip";
-import { useTeam } from "../team-gate";
+import { useTeam, useTeamWritable } from "../team-gate";
 import { canPlanTask, holderOf, planColumns, planSummary, planTargets, type PlanColumn } from "./planning-model";
 
 /*
@@ -73,6 +73,7 @@ export function PlanBoard({
   const t = useTranslations("Planning");
   const format = useProjectFormat();
   const { team, capabilities, demo } = useTeam();
+  const writable = useTeamWritable();
   const preview = teamDemoAccessOptions(demo);
   const tasks = useTeamTasks(team.id, {}, preview);
   const unplanned = useTeamUnplanned(team.id, preview);
@@ -116,7 +117,7 @@ export function PlanBoard({
   const nameOf = (id: string) => members.data.find((member) => member.person.id === id)?.person.name ?? id;
 
   const move = (task: TeamTask, target: string) => {
-    if (!planTargets(task, capabilities, memberIds).includes(target)) return;
+    if (!writable || !planTargets(task, capabilities, memberIds).includes(target)) return;
     const toPlan = target === TOPLAN;
     actions.plan.mutate(
       {
@@ -216,11 +217,24 @@ export function PlanBoard({
             <EmptyState
               icon={ListTodo}
               title={t("empty.title")}
-              description={t("empty.body")}
+              description={writable ? t("empty.body") : t("empty.archivedBody")}
               primaryAction={
-                <Button variant="secondary" onClick={onStartFromLastWeek}>
-                  {t("empty.action", { n: format.number(lastWeekNumber) })}
-                </Button>
+                // An archived Team's plan is read-only: starting from last week leads to carry-over decisions (writes).
+                <>
+                  <Button
+                    variant="secondary"
+                    disabled={!writable}
+                    aria-describedby={writable ? undefined : "plan-archived-hint"}
+                    onClick={onStartFromLastWeek}
+                  >
+                    {t("empty.action", { n: format.number(lastWeekNumber) })}
+                  </Button>
+                  {writable ? null : (
+                    <span id="plan-archived-hint" className="sr-only">
+                      {t("empty.archivedHint")}
+                    </span>
+                  )}
+                </>
               }
             />
           ) : null}

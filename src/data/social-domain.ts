@@ -435,6 +435,11 @@ export interface ScopeBalance {
   transfers: Transfer[];
   /** Everyone's balances: only with the narrow aggregate permission (S5). */
   everyone: { person: SocialPerson; net: number }[] | null;
+  /**
+   * P11B: without the aggregate permission, only the people the viewer still owes and the most they can
+   * record to each (server-authorised; never anyone else's balance). Absent/null when not read.
+   */
+  payees?: { person: SocialPerson; amount: number }[] | null;
   counted: number;
   proposedCount: number;
   pendingEditCount: number;

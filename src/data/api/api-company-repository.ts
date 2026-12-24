@@ -166,6 +166,7 @@ export function companyCapabilitiesOf(me: ApiMe, managedDepartmentIds: string[])
     // A Dept Manager reaches only the finance and approval-chain tabs, scoped to their own departments (the server checks every write).
     manageFinanceSettings: lifecycle || has("settings.manage") || managedDepartmentIds.length > 0,
     lifecycle,
+    dissolve: has("custody.dissolve") || me.role === "OWNER",
     grants: [],
   };
 }

@@ -203,7 +203,7 @@ describe("MT-01 – MT-04", () => {
 describe("MS · Persian RTL", () => {
   it("uses Persian labels and digits; my bubbles sit at the inline end (left in RTL)", async () => {
     renderMessaging(<ConversationView conversationId="c-nazanin" />, { path: "/messages/c-nazanin", preferences: { ...preferencesForLocale("fa"), currency: "toman" } });
-    const log = await screen.findByRole("log", { name: "تاریخچه‌ی پیام‌ها" });
+    const log = await screen.findByRole("log", { name: "تاریخچهٔ پیام‌ها" });
     expect(await within(log).findByText("۱۰:۴۲")).toBeInTheDocument();
     expect(within(log).getAllByText("دیده شد").length).toBeGreaterThan(0);
     expect(within(log).getAllByText("ویرایش‌شده").length).toBeGreaterThan(0);

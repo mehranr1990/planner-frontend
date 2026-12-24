@@ -124,6 +124,38 @@ export interface TeamCapabilities {
   ownTeam: boolean;
 }
 
+/**
+ * P11: an ARCHIVED Team is read-only for everyone. Every capability that opens a write is off; what stays is
+ * reading (modules, booking visibility) and restoring (Owner/Admin), because restore (and delete) are the lifecycle
+ * commands the Backend still accepts on an archived Team. Idempotent, and the identity for an active Team.
+ */
+export function archivedCapabilities(capabilities: TeamCapabilities): TeamCapabilities {
+  return {
+    modules: capabilities.modules,
+    setOwnStatus: false,
+    editWeekFocus: false,
+    invite: false,
+    inviteAdmin: false,
+    inviteLead: false,
+    createTask: false,
+    editAnyTask: false,
+    assignOthers: false,
+    deleteTask: false,
+    seeBooking: capabilities.seeBooking,
+    archive: false,
+    restore: capabilities.restore,
+    linkProjects: false,
+    createProject: false,
+    uploadFile: false,
+    manageFiles: false,
+    exportAnalytics: false,
+    editGeneral: false,
+    editPlanning: false,
+    // Delete is a lifecycle command like restore: the Backend accepts it on an archived Team (allowArchived), so it stays.
+    ownTeam: capabilities.ownTeam,
+  };
+}
+
 export type TeamAccess =
   | { status: "ok"; team: TeamSummary; capabilities: TeamCapabilities }
   | { status: "not-available" }

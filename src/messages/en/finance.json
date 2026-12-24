@@ -140,7 +140,7 @@
   },
   "locked": {
     "title": "Finance is locked",
-    "body": "PIN / biometric (Settings › Privacy). Amounts stay hidden until you unlock.",
+    "body": "Amounts stay hidden until you unlock. Locking with a PIN or biometrics is not available yet.",
     "unlock": "Unlock"
   },
   "sheet": {

@@ -1219,6 +1219,9 @@ export function createMessagingServer({ now: clock, simulate = true, uploadStepM
         },
         // Invited meetings are listed directly in the mock (OD-15 rows are a live-only case).
         invitations: () => done([]),
+        // The mock has no archive/restore lifecycle, so no admission ever needs restoring (nothing fabricated).
+        restorableAdmissions: () => done([]),
+        restoreAdmission: () => Promise.reject(new MessagingError("not-found")),
         async create(input) {
           const existing = [...meetings.values()].find((mt) => mt.clientOpId === input.clientOpId);
           if (existing) return existing.id;

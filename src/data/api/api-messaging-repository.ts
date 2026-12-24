@@ -1,3 +1,4 @@
+import { boundedMap } from "./bounded-map";
 import { toEmailOffer } from "./api-email-offers";
 import { IMAGE_MIME_TYPES, UPLOAD_MIME_TYPES, VOICE_MIME_TYPE, checkUpload, checkVoiceUpload } from "../file-limits";
 import { newIdempotencyKey, typedAs, type ApiClient, type ApiClientFor, type RequestBodyIn, type ResponseDataIn } from "@/api/client";
@@ -103,6 +104,8 @@ export interface MessagingUser {
 const PAGE = 100;
 /** How many of my latest messages per page get a receipt read (one request each). */
 const RECEIPTS = 20;
+/** Receipt reads in flight at once for one conversation page. */
+const RECEIPT_CONCURRENCY = 4;
 const AUTHOR_WINDOW_MS = 48 * 3_600_000;
 
 
@@ -388,8 +391,11 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
    */
   const receiptsOf = async (conversationId: string, ordered: readonly Item[], context: Awaited<ReturnType<typeof contextOf>>) => {
     const mine = ordered.filter((item) => item.state === "VISIBLE" && item.memberId === context.me.accessId).slice(-RECEIPTS);
-    const rows = await Promise.all(
-      mine.map(async (item) => {
+    // At most RECEIPT_CONCURRENCY requests at once: one open conversation must not take the server pool for itself (P11 capacity finding).
+    const rows = await boundedMap(
+      mine,
+      RECEIPT_CONCURRENCY,
+      async (item) => {
         try {
           const { data } = await api.request("get", "/api/v1/conversations/{id}/messages/{messageId}/receipts", { path: { id: conversationId, messageId: item.id } });
           if (!data.sharing || data.deliveredCount === null || data.readCount === null) return null;
@@ -399,7 +405,7 @@ export function createApiMessaging(client: ApiClient, user: MessagingUser): Mess
           if (error instanceof ApiHttpError && (error.status === 403 || error.status === 404)) return null;
           throw error;
         }
-      }),
+      },
     );
     return new Map(rows.filter((row) => row !== null));
   };

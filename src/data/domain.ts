@@ -197,6 +197,17 @@ export interface FocusSpan {
   opId?: string;
   /** Planner zone captured with the cycle, so a retry sends the identical body (a replay with another body is a 409). */
   timezone?: string;
+  /**
+   * The cycle may already be on the server (an earlier attempt, or a key older than the Backend's 24 h idempotency window): look for an
+   * entry with exactly this start and end before writing, and treat a match as already confirmed.
+   */
+  reconcile?: boolean;
+  /**
+   * The opId was minted by a build that sends it to the Backend as the durable `clientOperationId`. Such a cycle needs no lookup at all:
+   * the Backend answers a repeat with the stored entry (also after the key expired, an edit, or an intentional deletion) and never
+   * recreates it. Absent on cycles queued by older builds: those keep the old exact start/end lookup and a body without the field.
+   */
+  durable?: boolean;
 }
 
 export type InboxSource = "quick-add" | "voice" | "share" | "note" | "brain-dump";

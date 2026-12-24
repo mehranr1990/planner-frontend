@@ -131,7 +131,10 @@ export interface CompanyCapabilities {
   openSettings: boolean;
   /** Departmental finance and approval-chain settings only (a Dept Manager, in the departments they manage); never the general Company Settings. */
   manageFinanceSettings: boolean;
+  /** Archive / restore (Owner and Org Admin, `custody.archive`). */
   lifecycle: boolean;
+  /** Permanent delete (dissolve): Owner only (GD-26, `custody.dissolve`). */
+  dissolve: boolean;
   grants: CompanyGrantKind[];
 }
 

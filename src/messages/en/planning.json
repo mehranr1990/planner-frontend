@@ -48,7 +48,9 @@
   "empty": {
     "title": "Nothing planned yet",
     "body": "Drag tasks from “To plan” onto a person, or start from last week’s carry-overs.",
-    "action": "Start from W{n}"
+    "action": "Start from W{n}",
+    "archivedBody": "This Team is archived, so its plan is read-only. Nothing can be planned or carried over until an Owner or Admin restores it.",
+    "archivedHint": "Unavailable: this Team is archived."
   },
   "review": {
     "planned": "W{n} planned done",

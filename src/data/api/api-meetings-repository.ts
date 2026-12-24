@@ -36,6 +36,8 @@ type ApiMeetingMe = Data<"/api/v1/meetings/{id}/access/me", "get">;
 type ApiMeetingMember = Data<"/api/v1/meetings/{id}/members", "get">["items"][number];
 type ApiVersion = Data<"/api/v1/meetings/{id}/versions/{versionId}", "get">;
 type ApiInvitation = Data<"/api/v1/meetings/invitations", "get">["items"][number];
+type ApiRestorable = Data<"/api/v1/meetings/restorable-admissions", "get">["items"][number];
+const RESTORABLE_KIND = { PROJECT: "project", TEAM: "team", COMPANY: "company", INDEPENDENT: "independent" } as const;
 type ApiAgendaEntry = Data<"/api/v1/meetings/{id}/agenda", "get">["items"][number];
 type ApiAgendaDetail = Data<"/api/v1/meetings/{id}/agenda/{entryId}/details", "get">;
 type ApiMeetingFile = Data<"/api/v1/meetings/{id}/attachments", "get">["items"][number];
@@ -242,10 +244,10 @@ export function createApiMeetings(api: MeetClient, { me: ME, mapped, allPages, w
       }),
 
     // Admitted meetings in full; OD-12: other meetings of the source the organizer opted in appear as anonymous busy blocks.
-    forCalendar: (source, from, to) =>
+    forCalendar: (source, from, to, withBusy = true) =>
       mapped(async () => {
         const admitted = (await summaries((row) => sameSource(row, source))).filter((meeting) => meeting.start < to && meeting.end > from).map((meeting) => ({ ...meeting, busyOnly: false }));
-        if (source.kind === "personal" || !source.workspaceId) return admitted;
+        if (!withBusy || source.kind === "personal" || !source.workspaceId) return admitted;
         const { data } = await api
           .request("get", "/api/v1/meeting-busy", { query: { sourceKind: WORK_KIND[source.kind], sourceId: source.workspaceId } })
           // 403 / 404: this person may not read the source's free/busy → none. Any other failure is reported, never swallowed (P08 SH-4a).
@@ -402,6 +404,21 @@ export function createApiMeetings(api: MeetClient, { me: ME, mapped, allPages, w
           const times = timesOf(invitation.schedule);
           return { meetingId: invitation.meetingId, title: invitation.title, start: times?.start ?? null, end: times?.end ?? null };
         }),
+    // Restore after archive+restore of the source: the list is the only source of `memberRevision` (If-Match); a user clicks, never automatic.
+    restorableAdmissions: () =>
+      mapped(async () => {
+        // No query parameters (strict) and no cursor: at most 100 items in one answer.
+        const { data } = await api.request("get", "/api/v1/meetings/restorable-admissions", {});
+        return data.items.map((row: ApiRestorable) => ({ meetingId: row.meetingId, title: row.title ?? null, sourceKind: RESTORABLE_KIND[row.sourceKind], sourceId: row.sourceId, memberRevision: row.memberRevision }));
+      }),
+    restoreAdmission: (meetingId, memberRevision) =>
+      mapped(async () => {
+        await api.request("post", "/api/v1/meetings/{id}/restore-admission", {
+          path: { id: meetingId },
+          header: { "If-Match": revisionTag(memberRevision), "Idempotency-Key": newIdempotencyKey() },
+        });
+      }),
+
     // Organiser: create the stable entry, accept it, then set its planned minutes (each step If-Match = the entry's latest revision).
     // `operationId` names ONE user operation: the entry id and every Idempotency-Key derive from it, so a retry replays instead of duplicating.
     // Planned minutes are refused by the server once any minutes version is in review / approved / final (AGENDA_LOCKED): the independent

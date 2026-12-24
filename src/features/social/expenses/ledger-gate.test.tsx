@@ -8,7 +8,7 @@ import { SocialDataProvider } from "@/data/social-provider";
 import type { SocialRepository } from "@/data/social-repositories";
 import { preferencesForLocale } from "@/features/preferences/preferences-store";
 import { renderWithProviders } from "@/test/render";
-import { LedgerConfirmDialog } from "./ledger-gate";
+import { LedgerChoiceField, LedgerConfirmDialog } from "./ledger-gate";
 import { ledgerErrorKey } from "./ledger-currency";
 import { useLedgerErrorText } from "./use-ledger-error";
 
@@ -58,5 +58,23 @@ describe("first-record confirmation dialog", () => {
     expect(onBack).toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: /Record in/ }));
     await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe("unset ledger picker (P11)", () => {
+  const gate = (unset: boolean) =>
+    ({ unset, loading: false, currency: { code: "irr" } as never, fixed: null, confirmedCode: "IRR", chosen: "IRR", setChosen: () => undefined }) as never;
+
+  it("shows 'Currency not chosen' next to the suggested picker while the ledger is unset (en and fa)", () => {
+    const { unmount } = renderWithProviders(<LedgerChoiceField gate={gate(true)} />);
+    expect(screen.getByTestId("ledger-currency-not-chosen")).toHaveTextContent("Currency not chosen");
+    unmount();
+    renderWithProviders(<LedgerChoiceField gate={gate(true)} />, { preferences: preferencesForLocale("fa") });
+    expect(screen.getByTestId("ledger-currency-not-chosen")).toHaveTextContent("ارز انتخاب نشده");
+  });
+
+  it("renders nothing when the ledger already has a currency", () => {
+    renderWithProviders(<LedgerChoiceField gate={gate(false)} />);
+    expect(screen.queryByTestId("ledger-currency-not-chosen")).toBeNull();
   });
 });

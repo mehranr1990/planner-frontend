@@ -45,7 +45,7 @@ import { useTeamLabels } from "../labels";
 import { TeamPeopleCard } from "../overview/team-people-card";
 import { useOpenTeamSheet } from "../sheets/team-sheet-params";
 import { SourceChip, teamTaskHref } from "../source-chip";
-import { useTeam } from "../team-gate";
+import { useTeam, useTeamWritable } from "../team-gate";
 import { TeamPageHeader } from "../team-page-header";
 import { CapacityDialog, LeaveTeamDialog, MoveMemberDialog, RemoveMemberDialog, useWeekdayName, WEEK_ORDER } from "./member-dialogs";
 import { InvitationsList } from "./invitations-list";
@@ -223,6 +223,7 @@ function MemberTable({
   const labels = useTeamLabels();
   const format = useProjectFormat();
   const { team, capabilities } = useTeam();
+  const writable = useTeamWritable();
   const actions = useTeamMemberActions(team.id);
   const [dialog, setDialog] = useState<{ kind: "capacity" | "move" | "remove" | "leave"; row: TeamMemberRow } | null>(null);
   const roleOptions: Exclude<TeamRole, "owner">[] = capabilities.inviteAdmin
@@ -287,7 +288,7 @@ function MemberTable({
                 ) : null}
               </span>
               <span>
-                {view.row.can.changeRole ? (
+                {writable && view.row.can.changeRole ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button
@@ -357,7 +358,7 @@ function MemberTable({
                 )}
               </span>
               <span className="justify-self-end">
-                {view.row.can.editCapacity || view.row.can.move || view.row.can.remove || view.row.can.leave ? (
+                {writable && (view.row.can.editCapacity || view.row.can.move || view.row.can.remove || view.row.can.leave) ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <IconButton

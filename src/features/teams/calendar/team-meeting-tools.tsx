@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import type { TeamEventDetail } from "@/data/team-domain";
 import { useRsvpSummary, useTeamMeetingTools } from "@/data/team-work-queries";
+import { useTeamWritable } from "../team-gate";
 import { RepositoryError } from "@/data/repositories";
 import { useProjectFormat } from "@/features/projects/format";
 
@@ -44,6 +45,7 @@ export function InvitationList({ teamId, event }: { teamId: string; event: TeamE
   const t = useTranslations("TeamCal.meeting");
   const tRsvp = useTranslations("TeamCal.rsvp");
   const tools = useTeamMeetingTools(teamId);
+  const writable = useTeamWritable();
   const [error, setError] = useState<string | null>(null);
   const invitees = event.invitees.filter((invitee) => invitee.invitationId);
   // Individual answers belong to the organizer and work managers (the server also returns only your own to anyone else).
@@ -57,7 +59,7 @@ export function InvitationList({ teamId, event }: { teamId: string; event: TeamE
           <li key={invitee.invitationId} className="flex min-h-11 items-center gap-2 text-sm text-fg">
             <bdi className="min-w-0 flex-1 truncate font-semibold">{invitee.person.name}</bdi>
             <span className="shrink-0 text-xs text-fg-secondary">{invitee.rsvp ? tRsvp(invitee.rsvp) : t("waiting")}</span>
-            {event.can.edit ? (
+            {writable && event.can.edit ? (
               <ConfirmDialog
                 tone="destructive"
                 title={t("revoke.title")}
@@ -94,8 +96,9 @@ export function InvitationList({ teamId, event }: { teamId: string; event: TeamE
 export function CancelFutureButton({ teamId, event }: { teamId: string; event: TeamEventDetail }) {
   const t = useTranslations("TeamCal.meeting.future");
   const tools = useTeamMeetingTools(teamId);
+  const writable = useTeamWritable();
   const [error, setError] = useState<string | null>(null);
-  if (!event.can.cancelFuture || !event.meeting?.recurrenceKey) return null;
+  if (!writable || !event.can.cancelFuture || !event.meeting?.recurrenceKey) return null;
   const { eventId, recurrenceKey } = event.meeting;
   return (
     <ConfirmDialog

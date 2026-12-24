@@ -106,6 +106,21 @@
     "overrideHint": "A default is already set higher up. Tick this to replace it here.",
     "publish": "Publish rules",
     "discard": "Discard changes",
+    "confirmTitle": "Remove access?",
+    "confirmIntro": "Publishing replaces the whole rule set. This change takes access away:",
+    "loses": {
+      "structure": {
+        "read": "{roles}: can no longer see the organisation structure."
+      },
+      "directory": {
+        "read": "{roles}: can no longer see the member directory."
+      }
+    },
+    "ruleRemoved": "The whole rule is removed.",
+    "lockout": "Owner / Org Admin without “See the organisation structure” are locked out of reports and the audit log until a rule is published again.",
+    "confirmPublish": "Publish and remove access",
+    "keepEditing": "Keep editing",
+    "staleReloaded": "Someone else changed these rules first. The current version was loaded and nothing of yours was published. Review it and try again.",
     "saved": "Rules published",
     "failed": "Rules were not published",
     "reload": "Reload",

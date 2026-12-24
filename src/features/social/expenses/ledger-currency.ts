@@ -31,6 +31,18 @@ export function ledgerCurrencyLabel(code: string, locale: string): string {
   }
 }
 
+/** P11: 422 SETTLEMENT_EXCEEDS_BALANCE (a new payment above what is still owed, pending payments included). */
+export function settlementExceedsBalance(error: unknown): boolean {
+  const e = error as { reason?: unknown; code?: unknown; message?: unknown; details?: { code?: unknown }[] } | null | undefined;
+  return [e?.reason, e?.code, e?.message, ...(Array.isArray(e?.details) ? e.details.map((d) => d?.code) : [])].includes("SETTLEMENT_EXCEEDS_BALANCE");
+}
+
+/** P11B: 422 PARTICIPANT_INELIGIBLE (a payee or person outside the ledger, or a payment not running debtor to creditor). */
+export function participantIneligible(error: unknown): boolean {
+  const e = error as { reason?: unknown; code?: unknown; message?: unknown; details?: { code?: unknown }[] } | null | undefined;
+  return [e?.reason, e?.code, e?.message, ...(Array.isArray(e?.details) ? e.details.map((d) => d?.code) : [])].includes("PARTICIPANT_INELIGIBLE");
+}
+
 /** Server reasons (error code or first detail code) for the two ledger refusals. */
 export function ledgerErrorKey(error: unknown): "mismatch" | "locked" | "required" | null {
   const e = error as { reason?: unknown; code?: unknown; message?: unknown; details?: { code?: unknown }[] } | null | undefined;

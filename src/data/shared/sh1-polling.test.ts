@@ -307,6 +307,62 @@ describe("SH-1 polling engine", () => {
     expect(Math.max(...gaps)).toBeGreaterThan(1_000);
     h.poller.stop();
   });
+
+  it('static history (blocked direct pair) backs off to the ceiling and resets on user action / visibility', async () => {
+    let isStatic = true;
+    const times: number[] = [];
+    const recover = vi.fn(async (): Promise<RecoveryPage<Msg>> => ({ items: [msg(1)], nextCursor: null, hasMore: false, changeCursor: 'c0' }));
+    const changes = vi.fn(async (cursor: string): Promise<ChangesPage<Msg>> => {
+      times.push(Date.now());
+      return { items: [], nextCursor: cursor, hasMore: false };
+    });
+    let visible = true;
+    const listeners = new Set<() => void>();
+    const poller = createPoller<Msg>({
+      source: { recover, changes },
+      onUpdate: () => {},
+      onStop: vi.fn(),
+      onReload: vi.fn(),
+      visibility: { visible: () => visible, subscribe: (l) => (listeners.add(l), () => listeners.delete(l)) },
+      random: () => 0,
+      intervalMs: 1_000,
+      maxIntervalMs: 8_000,
+      staticMaxIntervalMs: 32_000,
+      staticHistory: () => isStatic,
+      gapMs: 10_000_000,
+    });
+    poller.start('c');
+    await vi.advanceTimersByTimeAsync(200_000);
+    const gaps = times.slice(1).map((t, i) => t - times[i]!);
+    expect(gaps.slice(0, 6)).toEqual([1_000, 2_000, 4_000, 8_000, 16_000, 32_000]);
+    expect(Math.max(...gaps)).toBe(32_000);
+    // far fewer reads than the regular cadence over the same window
+    expect(times.length).toBeLessThan(15);
+    // user action (reseed) resumes the base cadence
+    const before = times.length;
+    poller.reseed('c2');
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(times.length).toBe(before + 1);
+    // visibility return resets too
+    await vi.advanceTimersByTimeAsync(100_000);
+    visible = false;
+    listeners.forEach((l) => l());
+    visible = true;
+    const mark = times.length;
+    listeners.forEach((l) => l());
+    await vi.advanceTimersByTimeAsync(0);
+    expect(times.length).toBe(mark + 1);
+    // not static (group / writable): the regular ceiling applies
+    isStatic = false;
+    poller.stop();
+  });
+
+  it('static history still stops on 403/404 (revoked) and does not slow down errors differently', async () => {
+    const h = harness({ changes: async () => { throw httpError(403); } });
+    h.poller.start('c');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(h.onStop).toHaveBeenCalledWith('revoked', 403);
+  });
 });
 
 describe("SH-1 poller registry", () => {

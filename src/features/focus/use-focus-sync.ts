@@ -42,7 +42,7 @@ export function useFocusSync(session: FocusSession | null) {
   });
 
   const flush = useRef((force: boolean) => {
-    void flushPending((entry) => sendRef.current(entry), { force }).then(({ failed }) => {
+    void flushPending((entry, options) => sendRef.current(entry, options), { force }).then(({ failed }) => {
       if (failed === 0) return;
       toast({
         id: TOAST_ID,
@@ -71,7 +71,7 @@ export function useFocusSync(session: FocusSession | null) {
       const cycle = summaryCycle(latest);
       // Queued (and persisted) before the session forgets them: no window in which a cycle is only in memory.
       pendingStore.add(
-        taken.spans.slice(0, taken.cycles).map<PendingFocusEntry>((span) => ({ opId: span.opId ?? newOpId(), day, endAt: span.endAt, ms: span.ms, timezone: span.timezone ?? timezone, cycle, attempts: 0 })),
+        taken.spans.slice(0, taken.cycles).map<PendingFocusEntry>((span) => ({ opId: span.opId ?? newOpId(), day, endAt: span.endAt, ms: span.ms, timezone: span.timezone ?? timezone, cycle, attempts: 0, ...(span.opId ? (span.durable ? { durable: true } : {}) : { durable: true }) })),
       );
       return taken.session;
     });
