@@ -4,7 +4,7 @@ import fs from "node:fs";
 import zlib from "node:zlib";
 import path from "node:path";
 import {
-  BASE, launch, startServer, stopServer, freshProfileRoot, readDb, pollDb, waitShell, controlled, step, finish, sleep, bodyText, waitText, realErrors, hydration, leaks,
+  BASE, dbNames, launch, startServer, stopServer, freshProfileRoot, readDb, pollDb, waitShell, controlled, step, finish, sleep, bodyText, waitText, realErrors, hydration, leaks,
 } from "../p14p15-e2e/lib.mjs";
 
 const engine = process.argv[2] || "chromium";
@@ -167,6 +167,28 @@ await step("R3", "restore into an empty profile: rows, outbox (opIds, baseRev), 
 await step("R4", "restore uploaded nothing and enabled no sync (no API/off-origin request in profile B)", async () => {
   const l = leaks(b.logs);
   return [l.apiish.length === 0 && l.offOrigin.length === 0, l];
+});
+await step("R5", "Remove this device's data: shows the unsynced count, needs the typed word + checkbox, then the profile DB is gone (logout never does this)", async () => {
+  await pageB.goto(L("/personal/settings"));
+  await waitShell(pageB);
+  await sleep(1500);
+  const before = await dbNames(pageB);
+  await pageB.getByRole("button", { name: /^Remove this device/ }).click();
+  await waitText(pageB, /change(s)? exist(s)? only on this device|no unsynced/i, 10000);
+  const countShown = /d+ changes? exists? only on this device|There are no unsynced changes/i.test(await bodyText(pageB)) || /only on this device/i.test(await bodyText(pageB));
+  const btn = pageB.getByRole("button", { name: "Delete data on this device" });
+  const disabledFirst = await btn.isDisabled();
+  await pageB.getByLabel("Type the word to confirm").fill("DELETE");
+  await pageB.getByRole("checkbox").check();
+  const enabled = await btn.isEnabled();
+  await btn.click();
+  await sleep(2500);
+  await waitShell(pageB);
+  await sleep(1500);
+  // the app reloads into a FRESH profile with the same name: the data (not the name) must be gone
+  const fresh = await readDb(pageB, DB);
+  const gone = fresh.projects.length === 0 && fresh.outbox.length === 0 && fresh.localFileBlobs.length === 0 && fresh.tasks.length === 0 && fresh.financeTransactions.length === 0;
+  return [countShown && disabledFirst && enabled && gone && before.includes(DB), { countShown, disabledFirst, enabled, gone }];
 });
 await b.ctx.close();
 
