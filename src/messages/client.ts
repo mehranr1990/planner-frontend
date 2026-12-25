@@ -40,6 +40,7 @@ import enWorkload from "./en/workload.json";
 import enAnalytics from "./en/analytics.json";
 import enProjectSettings from "./en/projectSettings.json";
 import enSettings from "./en/settings.json";
+import enLocalDevice from "./en/localDevice.json";
 import enInvitations from "./en/invitations.json";
 import enServices from "./en/services.json";
 import enShell from "./en/shell.json";
@@ -131,6 +132,7 @@ import faWorkload from "./fa/workload.json";
 import faAnalytics from "./fa/analytics.json";
 import faProjectSettings from "./fa/projectSettings.json";
 import faSettings from "./fa/settings.json";
+import faLocalDevice from "./fa/localDevice.json";
 import faInvitations from "./fa/invitations.json";
 import faServices from "./fa/services.json";
 import faShell from "./fa/shell.json";
@@ -208,6 +210,7 @@ const en = {
   Invitations: enInvitations,
   Services: enServices,
   Settings: enSettings,
+  LocalDevice: enLocalDevice,
   Focus: enFocus,
   Shutdown: enShutdown,
   Goals: enGoals,
@@ -304,6 +307,7 @@ const fa: ClientMessages = {
   Invitations: faInvitations,
   Services: faServices,
   Settings: faSettings,
+  LocalDevice: faLocalDevice,
   Focus: faFocus,
   Shutdown: faShutdown,
   Goals: faGoals,

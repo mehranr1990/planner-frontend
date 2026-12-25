@@ -4,6 +4,7 @@
 // fixtures, its profile menu signs out, and its schedule island branches on the live API: all fabricated or
 // server-bound in a local-only tree. This one shows only what is true on this device.
 import Link from "next/link";
+import { DeviceNotices } from "../routes/screens/device-section";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { usePreferenceActions } from "@/features/preferences/use-preferences";
@@ -136,6 +137,7 @@ export function LocalFrame({ children }: { children: ReactNode }) {
         <UpdateBanner locale={lang} />
       </div>
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1200px] flex-1 p-3 outline-none">
+        <DeviceNotices />
         {children}
       </main>
       <footer className="flex flex-col gap-3 border-t border-line bg-surface px-4 py-3 text-sm">

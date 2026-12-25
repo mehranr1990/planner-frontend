@@ -21,7 +21,7 @@ export type ScreenId =
   | "settings"
   | "notifications"
   | "notAvailable"
-  | "redirect" | "calendar" | "planning";
+  | "redirect" | "calendar" | "planning" | "projects";
 
 /** `Personal.pages.<key>.title` in the message catalogue. */
 export type TitleKey =
@@ -94,10 +94,11 @@ export const ROUTE_TABLE: readonly RouteRow[] = [
   { pattern: "/personal/notifications", screen: "notifications", implemented: true, titleKey: null },
   { pattern: "/personal/planning", screen: "planning", implemented: true, titleKey: "planning", draftRisk: true },
   todo("/personal/*", null), // work, support, anything else under Personal
-  // S7 adaptation: the risk drawer cannot be real without project repositories, so Projects is refused as a whole.
-  todo("/projects", null),
-  todo("/projects", null),
-  todo("/projects/*", null),
+  // P16: individual Projects run on local repositories (one screen renders the module by segment).
+  { pattern: "/projects", screen: "projects", implemented: true, titleKey: null },
+  { pattern: "/projects/:id", screen: "projects", implemented: true, titleKey: null },
+  { pattern: "/projects/:id/:module", screen: "projects", implemented: true, titleKey: null, draftRisk: true },
+  { pattern: "/projects/:id/:module/:sub", screen: "projects", implemented: true, titleKey: null, draftRisk: true },
 ];
 
 export interface RouteMatch {

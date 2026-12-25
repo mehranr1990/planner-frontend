@@ -72,10 +72,14 @@ describe("route table", () => {
       expect(matchRoute(path), path).toMatchObject({ row: { screen, implemented: true }, params });
     }
   });
-  it("refuses rows without a local screen yet, projects, and unknown personal paths explicitly", () => {
-    for (const p of ["/personal/work", "/personal/whatever", "/projects", "/projects/p1/risks/r1"]) {
+  it("refuses rows without a local screen yet and unknown personal paths explicitly", () => {
+    for (const p of ["/personal/work", "/personal/whatever"]) {
       expect(matchRoute(p)?.row, p).toMatchObject({ screen: "notAvailable", implemented: false });
     }
+  });
+  it("routes Projects (P16) to the projects screen with id/module/sub params", () => {
+    expect(matchRoute("/projects")).toMatchObject({ row: { screen: "projects", implemented: true } });
+    expect(matchRoute("/projects/p1/risks/r1")).toMatchObject({ row: { screen: "projects" }, params: { id: "p1", module: "risks", sub: "r1" } });
   });
   it("has no match for foreign paths; every implemented row has a loader and a resolvable title", () => {
     expect(matchRoute("/zzz")).toBeNull();

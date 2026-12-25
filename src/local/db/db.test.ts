@@ -58,7 +58,7 @@ afterEach(async () => {
 
 describe("schema + CRUD", () => {
   it("declares the latest SCHEMA_VERSION and opens with all tables", async () => {
-    expect(SCHEMA_VERSION).toBe(10);
+    expect(SCHEMA_VERSION).toBe(14);
     const db = await openLocalDb(newProfile());
     // Later lanes append tables; the P13 core must always be there.
     expect(db.tables.map((t) => t.name)).toEqual(expect.arrayContaining(["drafts", "meta", "outbox", "schemaLog", "tasks", "tombstones"]));

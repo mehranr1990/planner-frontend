@@ -50,6 +50,8 @@ import faSettings from "@/messages/fa/settings.json";
 import faShell from "@/messages/fa/shell.json";
 import faTasks from "@/messages/fa/tasks.json";
 import faUi from "@/messages/fa/ui.json";
+import enLocalDevice from "@/messages/en/localDevice.json";
+import faLocalDevice from "@/messages/fa/localDevice.json";
 
 export const localMessages = {
   en: {
@@ -77,6 +79,7 @@ export const localMessages = {
     Finance: enFinance,
     Insights: enInsights,
     Review: enReview,
+    LocalDevice: enLocalDevice,
   },
   fa: {
     Common: faCommon,
@@ -103,6 +106,7 @@ export const localMessages = {
     Finance: faFinance,
     Insights: faInsights,
     Review: faReview,
+    LocalDevice: faLocalDevice,
   },
 } satisfies Record<Locale, Record<string, unknown>>;
 

@@ -476,6 +476,8 @@ export function createLocalTaskRecurrences(db: LocalDb, options: LocalTaskRecurr
       return writeOrRefuse(db, transactionTables(kit), async (_tx, emit) => {
         const task = await taskTable(db).get(input.taskId);
         if (!task) throw new RepositoryError("not-found", `No task "${input.taskId}"`);
+        // P16: a Project task projection is owned by its ProjectTask and never becomes a recurrence master.
+        if (task.scope !== undefined && task.scope !== "personal") throw new RepositoryError("invalid", "Only a Personal task can repeat");
         // Backend requireMasterCandidate: open, not already an occurrence or a master (retired or not).
         if (task.recurrenceOccurrenceId) throw new RepositoryError("conflict", "The task is already part of a series");
         if (task.recurrenceSeriesId) throw new RepositoryError("conflict", "The task already repeats");

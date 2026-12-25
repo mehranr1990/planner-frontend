@@ -10,9 +10,11 @@ import { NOTES_SLOTS } from "./notes";
 import { INSIGHTS_SLOTS } from "./insights";
 import { SETTINGS_SLOTS } from "./settings";
 import { PLAN_SLOTS } from "./plan";
+import { PROJECT_SLOTS } from "./projects";
+import { FILE_SLOTS } from "./files-slots";
 
 // Slots a P14/P15 lane implemented: they are real now, exercised by their own lane tests. Everything else still refuses.
-const IMPLEMENTED = new Set<string>(["tasks", ...PLAN_SLOTS, ...CAPTURE_SLOTS, ...FINANCE_SLOTS, ...HABITS_SLOTS, ...NOTES_SLOTS, ...INSIGHTS_SLOTS, ...SETTINGS_SLOTS]);
+const IMPLEMENTED = new Set<string>(["tasks", ...PLAN_SLOTS, ...CAPTURE_SLOTS, ...FINANCE_SLOTS, ...HABITS_SLOTS, ...NOTES_SLOTS, ...INSIGHTS_SLOTS, ...SETTINGS_SLOTS, ...PROJECT_SLOTS, ...FILE_SLOTS]);
 
 let db: LocalDb;
 beforeEach(async () => {
@@ -52,7 +54,7 @@ describe("createLocalRepositories", () => {
 
   it("never returns mock fixtures: a refused read does not resolve", async () => {
     const repos = createLocalRepositories(db) as unknown as Record<string, Record<string, () => Promise<unknown>>>;
-    for (const [slot, method] of [["projects", "list"], ["teams", "list"], ["teamWork", "list"]] as const) {
+    for (const [slot, method] of [["invitations", "listMine"], ["teams", "list"], ["teamWork", "list"]] as const) {
       await expect(repos[slot]![method]!()).rejects.toBeInstanceOf(LocalUnavailableError);
     }
   });

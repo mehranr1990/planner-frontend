@@ -13,6 +13,8 @@ import { createRecurrenceCoupling } from "./tasks/recurrence-repo";
 import { createFocusPlanPart } from "./focus";
 import { createInsightsSlots, INSIGHTS_SLOTS } from "./insights";
 import { createSettingsSlots, SETTINGS_SLOTS } from "./settings";
+import { createProjectComposition, PROJECT_SLOTS } from "./projects";
+import { createFileSlots, FILE_SLOTS } from "./files-slots";
 
 /*
  * Every Repositories slot is exactly one of: tasks (lane A), a lane slot list (each lane factory refuses the slots
@@ -20,19 +22,16 @@ import { createSettingsSlots, SETTINGS_SLOTS } from "./settings";
  * phases or online-only). A slot added to Repositories fails type-checking here until it is implemented or listed.
  */
 const REFUSED_SLOTS = [
-  // ProjectRepositories (P16)
-  "projects", "invitations", "milestones", "workflows", "activity", "risks", "files", "members", "grants",
-  "reports", "workflowDrafts", "fields", "imports", "settings", "workload", "capacity", "assignments",
-  "projectTasks", "taskDetails", "comments", "dependencies", "projectCreate", "memberInvites", "reassign",
-  "schedule", "calendar",
+  // Project slots implemented in P16 are composed from ./projects; these remain online-only:
+  "invitations", "grants", "memberInvites", "reassign",
   // TeamRepositories (online only)
   "teamWork", "teams", "teamInvitations", "presence", "teamPlans", "teamCapacity", "teamCalendar",
   "teamEvents", "teamActivity", "teamCheckins", "teamRecognition", "teamFeedback", "teamFiles",
   "teamReports", "teamSettings", "teamTasks", "teamSprints", "projectAssociations", "teamGoals",
   "teamMembers", "teamBacklog",
   // PersonalServiceRepositories not owned by a lane
-  "projectWork", "projectGoals", "figures", "guestAccess", "teamNotices", "recovery",
-  "invitationFeed", "taskFiles",
+  "figures", "guestAccess", "teamNotices", "recovery",
+  "invitationFeed",
 ] as const satisfies readonly (keyof Repositories)[];
 
 type RefusedSlot = (typeof REFUSED_SLOTS)[number];
@@ -44,6 +43,8 @@ type LaneSlot = (
   | typeof NOTES_SLOTS
   | typeof INSIGHTS_SLOTS
   | typeof SETTINGS_SLOTS
+  | typeof PROJECT_SLOTS
+  | typeof FILE_SLOTS
 )[number];
 type Missing = Exclude<keyof Repositories, RefusedSlot | LaneSlot | "tasks" | "invalidatePlanning" | "personalGap">;
 // Compile-time exhaustiveness: errors if a slot of Repositories is neither real nor listed.
@@ -60,7 +61,9 @@ export function createLocalRepositories(db: LocalDb, options?: LocalTasksOptions
   const goalsPart = createGoalsCoupling(ctx);
   // The recurrence part acts on occurrence tasks inside its own transactions, so it needs the block/goal parts too.
   const recurrencePart = createRecurrenceCoupling(db, { ...ctx, coupling: composeTaskCoupling(blocksPart, goalsPart) });
-  const coupling = composeTaskCoupling(blocksPart, goalsPart, recurrencePart);
+  const baseCoupling = composeTaskCoupling(blocksPart, goalsPart, recurrencePart);
+  const projects = createProjectComposition(db, ctx, baseCoupling);
+  const coupling = composeTaskCoupling(blocksPart, goalsPart, recurrencePart, projects.taskCoupling);
   const tasks = createLocalTasksRepository(db, { ...options, coupling });
   const capture = createCaptureSlots(db, ctx);
   const plan = createPlanSlots(db, ctx, { focus: createFocusPlanPart(db, ctx) });
@@ -78,5 +81,5 @@ export function createLocalRepositories(db: LocalDb, options?: LocalTasksOptions
     plan: plan.plan,
   });
   // The single cast: the generic stubs stand in for every refused slot.
-  return { ...(refused as object), ...plan, ...capture, ...finance, ...habits, ...notes, ...insights, ...settings, tasks } as Repositories;
+  return { ...(refused as object), ...plan, ...capture, ...finance, ...habits, ...notes, ...insights, ...settings, ...projects.slots, ...createFileSlots(db, ctx), tasks } as Repositories;
 }

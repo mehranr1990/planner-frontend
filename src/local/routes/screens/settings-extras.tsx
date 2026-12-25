@@ -15,6 +15,7 @@ import { createTestNotification } from "../../repos/settings/notifications-gate"
 import { settingsMessages as m } from "../../repos/settings/messages";
 import { makeRepoContext } from "../../repos/shared/context";
 import { createLocalCalendarPersonalGap } from "./calendar-personal-gap";
+import { DeviceSettingsSection } from "./device-section";
 
 /** The real working-intervals editor (planning.getWorkingHours / setWorkingHours served by the plan lane). Nothing else reads this gap. */
 function LocalWorkingIntervals() {
@@ -72,6 +73,7 @@ export function SettingsExtras() {
     <UtilityCard as="section" aria-label={bt(m.extrasTitle, lang)} data-local-settings="extras" className="flex flex-col gap-2">
       <h2 className="type-title">{bt(m.extrasTitle, lang)}</h2>
       <LocalWorkingIntervals />
+      <DeviceSettingsSection />
       <LocalTestNotification />
       <Note id="channels" title={bt({ fa: "ایمیل و اعلان فشاری", en: "Email and push" }, lang)} body={bt(m.channelsNote, lang)} />
       <Note id="communications" title={bt(m.communicationsTitle, lang)} body={bt(m.communicationsNote, lang)} />
