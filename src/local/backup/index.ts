@@ -15,6 +15,10 @@ export { executeRestore, getRestoreState, recoverInterruptedRestore, RestoreFail
 export type { ExecuteOptions, FaultInjection, RecoveryResult, RestoreJournalRow, RestoreJournalState, RestoreResult, RestoreState } from "./execute";
 export { listSnapshots, getSnapshot, discardSnapshot, deleteSnapshots, snapshotDbName } from "./snapshot-store";
 export { BackupError } from "./codec";
+export { listDirtyCarry, clearDirtyCarry } from "./dirty-carry";
+export type { DirtyCarryRow } from "./dirty-carry";
+export { estimateBackup, BACKUP_WARN_BYTES, BACKUP_MAX_BYTES } from "./estimate";
+export type { BackupEstimate, EstimateOptions } from "./estimate";
 export { BACKUP_EXTENSION, FORMAT_VERSION, manifestSchema } from "./manifest";
 export type { BackupManifest } from "./manifest";
 export { TABLE_POLICY, META_KEY_WHITELIST, findSecretField } from "./policy";

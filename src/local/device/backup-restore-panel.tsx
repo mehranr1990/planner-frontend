@@ -7,6 +7,7 @@ import {
   LARGE_BACKUP_BYTES,
   type BackupApi,
   type BackupCreated,
+  type BackupEstimateView,
   type InspectionView,
   type PlanView,
   type RestoreMode,
@@ -39,6 +40,7 @@ export function BackupRestorePanel({ api }: { api: BackupApi }) {
   const bytes = useFormatBytes();
   const [create, setCreate] = useState<Create>({ s: "idle" });
   const [restore, setRestore] = useState<Restore>({ s: "idle" });
+  const [estimate, setEstimate] = useState<{ s: "loading" } | { s: "ready"; view: BackupEstimateView } | { s: "none" } | { s: "error" }>({ s: "loading" });
   const [interrupted, setInterrupted] = useState(false);
   const [recovery, setRecovery] = useState<"idle" | "busy" | "ok" | "failed">("idle");
   const fileInput = useRef<HTMLInputElement>(null);
@@ -54,6 +56,24 @@ export function BackupRestorePanel({ api }: { api: BackupApi }) {
       alive = false;
     };
   }, [api]);
+
+  // What the backup will contain / leave out, and whether it is too big, BEFORE anything is built.
+  useEffect(() => {
+    let alive = true;
+    if (!api.estimate) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset the preview state when the api changes
+      setEstimate({ s: "none" });
+      return;
+    }
+    setEstimate({ s: "loading" });
+    api
+      .estimate({ includeSyncedFiles: true })
+      .then((view) => alive && setEstimate({ s: "ready", view }))
+      .catch(() => alive && setEstimate({ s: "error" }));
+    return () => {
+      alive = false;
+    };
+  }, [api, create.s === "done"]);
 
   const busyRestore = restore.s === "restoring" || restore.s === "inspecting" || recovery === "busy";
 
@@ -138,8 +158,11 @@ export function BackupRestorePanel({ api }: { api: BackupApi }) {
 
       {/* ---- create ---- */}
       <div className="flex flex-col gap-2">
+        {estimate.s === "loading" ? <p role="status">{t("estimateLoading")}</p> : null}
+        {estimate.s === "error" ? <p>{t("estimateFailed")}</p> : null}
+        {estimate.s === "ready" ? <EstimatePreview view={estimate.view} /> : null}
         <div>
-          <Button size="sm" onClick={() => void makeBackup()} disabled={create.s === "busy"}>
+          <Button size="sm" onClick={() => void makeBackup()} disabled={create.s === "busy" || (estimate.s === "ready" && estimate.view.level === "blocked")}>
             {create.s === "busy" ? t("creating") : t("create")}
           </Button>
         </div>
@@ -341,6 +364,35 @@ function RestoreResult({ result, onDone }: { result: RestoreResultView; onDone: 
           {t("startOver")}
         </Button>
       </div>
+    </div>
+  );
+}
+
+function EstimatePreview({ view }: { view: BackupEstimateView }) {
+  const t = useTranslations("LocalDevice.backup");
+  const format = useFormatter();
+  const bytes = useFormatBytes();
+  return (
+    <div className="flex flex-col gap-2" data-testid="backup-estimate">
+      <p className="font-semibold">{t("estimateTitle")}</p>
+      <p className="font-semibold">{t("estimateIncluded")}</p>
+      <ul className="list-disc ps-5">
+        {view.counts.map((c) => (
+          <li key={c.label}>{t("includeRow", { label: c.label, count: format.number(c.count) })}</li>
+        ))}
+        {view.fileCount > 0 ? <li>{t("includeFiles", { count: format.number(view.fileCount), size: bytes(view.fileBytes) })}</li> : null}
+      </ul>
+      <p>{t("estimateSize", { size: bytes(view.estimatedBytes) })}</p>
+      {view.level === "warn" ? <p role="alert">{t("estimateWarn", { size: bytes(view.estimatedBytes), memory: bytes(view.estimatedBytes * 3) })}</p> : null}
+      {view.level === "blocked" ? <p role="alert">{t("estimateBlocked", { size: bytes(view.estimatedBytes), max: bytes(view.maxBytes) })}</p> : null}
+      <p className="font-semibold">{t("estimateExcludedTitle")}</p>
+      <ul className="list-disc ps-5">
+        {view.excluded.map((x) => (
+          <li key={x.kind}>
+            {x.kind === "device-local" ? t("excludedDeviceLocal") : x.kind === "drafts" ? t("excludedDrafts") : x.kind === "secrets" ? t("excludedSecrets") : t("excludedSyncedFiles", { count: format.number(x.count ?? 0), size: bytes(x.bytes ?? 0) })}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { isSharedNotEnabled } from "@/api/errors";
 import { CalendarDays, Flag, UserRound, UsersRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useState, use } from "react";
 import { InlineAlert } from "@/components/feedback/inline-alert";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -24,6 +24,7 @@ import { ProjectCreatePartialError } from "@/data/project-repositories";
 import { RepositoryError } from "@/data/repositories";
 import { projectHref } from "@/features/navigation/contexts";
 import { useProjectDraft } from "../draft-persistence";
+import { ProjectsLocalModeContext } from "../project-gate";
 import { addDaysToDay } from "@/lib/dates/clock-time";
 import { dayToDate, useProjectFormat } from "../format";
 import { projectSheetHref } from "./project-sheet-params";
@@ -53,6 +54,7 @@ export interface NewProjectOwnerTeam {
 
 export function NewProjectSheet({ onDone, ownerTeam }: { onDone: () => void; ownerTeam?: NewProjectOwnerTeam }) {
   const t = useTranslations("Projects.sheets");
+  const local = use(ProjectsLocalModeContext);
   const router = useRouter();
   const format = useProjectFormat();
   const { create, discard } = useCreateProject();
@@ -159,7 +161,9 @@ export function NewProjectSheet({ onDone, ownerTeam }: { onDone: () => void; own
           });
           // Replace (not close + push): closing goes Back, which would win the race and land on the opener.
           setLeaving(true);
-          router.replace(projectSheetHref(projectHref(project.id), "", "project-invite"));
+          // On-device Projects have exactly one member: there is nothing to invite, so open the Project itself.
+          if (local) router.replace(projectHref(project.id));
+          else router.replace(projectSheetHref(projectHref(project.id), "", "project-invite"));
         },
       },
     );
@@ -240,9 +244,9 @@ export function NewProjectSheet({ onDone, ownerTeam }: { onDone: () => void; own
       <Field>
         <FieldLabel>{t("new.visibility")}</FieldLabel>
         <RadioGroup value="private">
-          <RadioGroupItem value="private" label={t("new.private")} description={t("new.privateDescription")} />
+          <RadioGroupItem value="private" label={t("new.private")} description={local ? t("new.privateDescriptionLocal") : t("new.privateDescription")} />
         </RadioGroup>
-        <FieldDescription>{t("new.visibilityHint")}</FieldDescription>
+        <FieldDescription>{local ? t("new.visibilityHintLocal") : t("new.visibilityHint")}</FieldDescription>
       </Field>
       <p className="flex min-h-11 items-center gap-2 rounded-row bg-subtle px-3 text-sm font-semibold text-fg">
         <Icon icon={UserRound} size={16} className="text-fg-secondary" />
@@ -284,7 +288,7 @@ export function NewProjectSheet({ onDone, ownerTeam }: { onDone: () => void; own
           {t("cancel")}
         </Button>
         <Button type="submit" loading={create.isPending || leaving} disabled={teamOwnerOff}>
-          {t("new.submit")}
+          {local ? t("new.submitLocal") : t("new.submit")}
         </Button>
       </div>
     </form>

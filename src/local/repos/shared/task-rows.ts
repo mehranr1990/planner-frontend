@@ -33,6 +33,10 @@ export function toTask(row: TaskRow): Task {
 }
 
 export const tasksTable = (db: LocalDb): Table<TaskRow, string> => db.table("tasks");
+export const taskTombstonesTable = (db: LocalDb): Table<TombstoneRow, string> => db.table("tombstones");
+
+/** A deleted task stays recoverable (Undo / "Recently deleted") for 7 days; after that its attachments are released (files sweep). */
+export const TASK_RECOVERY_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
  * Inside a writeAtomic transaction: stores `next` (rev + 1, updatedAt, done mirror) over `before` and emits
@@ -56,7 +60,35 @@ export async function putTaskCreate(db: LocalDb, task: Task, now: number, emit: 
   return row;
 }
 
-/** Thrown by putTaskUpdate when the stored rev moved: replan from a fresh read (max 4 attempts, then RepositoryError "conflict"). */
+/**
+ * Inside a transaction listing `tasks` + `tombstones`: deletes the task row, writes its tombstone (`rev` = the row's rev, so a restore
+ * continues from it) and emits one `delete` op with baseRev = the row's rev. Throws StaleTaskRow when the row moved or vanished since
+ * `before` was read (the caller replans). The single implementation behind repos/tasks `remove` and the Project projection delete.
+ */
+export async function putTaskDelete(db: LocalDb, before: TaskRow, now: number, emit: EmitOp): Promise<void> {
+  const current = await tasksTable(db).get(before.id);
+  if (!current || current.rev !== before.rev) throw new StaleTaskRow(before.id);
+  await tasksTable(db).delete(current.id);
+  await taskTombstonesTable(db).put({ id: current.id, entityType: "task", deletedAt: now, updatedAt: now, rev: current.rev });
+  emit({ entityType: "task", entityId: current.id, op: "delete", baseRev: current.rev, payload: { id: current.id } } satisfies OutboxOp);
+}
+
+/**
+ * Inside the same kind of transaction: brings a deleted task back with its old id. The rev continues from the tombstone read HERE
+ * (history stays monotonic even when another connection deleted/restored in between), the tombstone is cleared and one `create` op
+ * is emitted. Throws StaleTaskRow when a row with this id exists again (the caller skips or replans). Returns the stored row.
+ */
+export async function putTaskRestore(db: LocalDb, task: Task, now: number, emit: EmitOp): Promise<TaskRow> {
+  if (await tasksTable(db).get(task.id)) throw new StaleTaskRow(task.id);
+  const tombstone = await taskTombstonesTable(db).get(task.id);
+  const row: TaskRow = { ...structuredClone(task), rev: (tombstone?.rev ?? 0) + 1, updatedAt: now, done: task.status === "done" ? 1 : 0 };
+  await tasksTable(db).add(row);
+  if (tombstone) await taskTombstonesTable(db).delete(task.id);
+  emit({ entityType: "task", entityId: row.id, op: "create", payload: toTask(row) } satisfies OutboxOp);
+  return row;
+}
+
+/** Thrown by putTaskUpdate / putTaskDelete / putTaskRestore when the stored row moved: replan from a fresh read (max 4 attempts, then RepositoryError "conflict"). */
 export class StaleTaskRow extends Error {
   constructor(readonly taskId: string) {
     super(`Task ${taskId} changed concurrently`);

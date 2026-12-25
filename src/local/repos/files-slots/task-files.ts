@@ -49,5 +49,8 @@ export function createLocalTaskFilesRepository(db: LocalDb, ctx: LocalRepoContex
       if (!row || row.ownerType !== "task" || row.ownerId !== taskId) throw new RepositoryError("not-found", `No file ${fileId}`);
       await store.remove(await taskScope(db, taskId), fileId);
     },
+    async undoRemove(taskId, fileId) {
+      await store.undoRemove(await taskScope(db, taskId), fileId);
+    },
   };
 }

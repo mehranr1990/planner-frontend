@@ -25,6 +25,7 @@ import { SettingRow, useSettingsError } from "./settings-shared";
 
 export function LifecycleTab() {
   const t = useTranslations("ProjectSettings");
+  const local = use(ProjectsLocalModeContext);
   const announce = useAnnounceDeletion();
   const router = useRouter();
   const { guestAccess } = useRepositories();
@@ -84,7 +85,7 @@ export function LifecycleTab() {
         </SettingRow>
       ) : null}
       {capabilities.ownProject ? (
-        <SettingRow danger title={t("lifecycle.delete")} hint={t("lifecycle.deleteHint")}>
+        <SettingRow danger title={t("lifecycle.delete")} hint={local ? t("lifecycle.deleteHintLocal") : t("lifecycle.deleteHint")}>
           <Button variant="destructive" onClick={() => setDeleting(true)}>
             {t("lifecycle.deleteAction")}
           </Button>

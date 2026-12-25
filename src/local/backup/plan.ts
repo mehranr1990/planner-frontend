@@ -40,7 +40,7 @@ export interface FinancialCheck {
 }
 
 export type PlanAction =
-  | { kind: "put"; key: string | number; row: Row; expect: number | null; blobId?: string; carried?: boolean; chain?: string }
+  | { kind: "put"; key: string | number; row: Row; expect: number | null; blobId?: string; carried?: boolean; chain?: string; originalId?: string; carry?: Row }
   | { kind: "delete"; key: string | number; expect: number | null; chain?: string }
   | { kind: "clear" }
   | { kind: "addOutbox"; row: Row };
@@ -267,6 +267,33 @@ export async function planRestore(db: LocalDb, inspection: BackupInspection, mod
     await planImportAsNew();
   }
 
+  // ---- durable dirty-carry rows: one per restored entity that had unconfirmed work in the backup's outbox -------------
+  base.dirtyCarry = [];
+  if ((mode === "merge" || mode === "import-as-new") && live.has("backupDirtyCarry")) {
+    for (const [t, list] of Object.entries(actions)) {
+      for (const a of list) {
+        if (a.kind !== "put" || !a.carried || t === "backupDirtyCarry") continue;
+        const original = a.originalId ?? String(a.key);
+        const ops = outboxRows
+          .filter((o) => String(o.entityId) === original && OPEN.has(String(o.status)))
+          .map((o) => ({ opId: o.opId, entityType: o.entityType, op: o.op, status: o.status, ...(o.baseRev !== undefined ? { baseRev: o.baseRev } : {}) }));
+        a.carry = {
+          id: `${t}:${String(a.key)}`,
+          table: t,
+          entityId: String(a.key),
+          originalId: original,
+          backupId: manifest.backupId,
+          restoreId: null,
+          mode,
+          backupRev: typeof a.row.rev === "number" ? a.row.rev : null,
+          outboxOpIds: ops,
+          at: null,
+        };
+        base.dirtyCarry.push({ table: t, id: String(a.key) });
+      }
+    }
+  }
+
   // ---- financial double-effect check on the resulting state --------------------------------------------------------
   base.financial = financialCheck();
   if (!base.financial.ok) blockers.push({ code: "financial-double-effect", message: `The restore would count a financial effect twice: ${base.financial.introduced.join(", ")}.` });
@@ -311,7 +338,6 @@ export async function planRestore(db: LocalDb, inspection: BackupInspection, mod
         }
         const mine = loc.get(key);
         const carried = backupOpen.has(key);
-        if (carried) base.dirtyCarry.push({ table: t, id: key });
         const put = (kindCount: "insert" | "update") => {
           push(t, { kind: "put", key, row, expect: mine ? fingerprint(mine) : null, ...(blobId ? { blobId } : {}), ...(carried ? { carried } : {}), ...(chain ? { chain } : {}) });
           counts(t)[kindCount]++;
@@ -535,9 +561,8 @@ export async function planRestore(db: LocalDb, inspection: BackupInspection, mod
         const key = String(next[p.pk]);
         const mine = loc.get(key);
         const blobId = blobIdOf(t, row);
-        if (backupOpen.has(oldKey)) base.dirtyCarry.push({ table: t, id: key });
         if (!mine) {
-          push(t, { kind: "put", key, row: next, expect: null, ...(blobId ? { blobId } : {}), ...(backupOpen.has(oldKey) ? { carried: true } : {}) });
+          push(t, { kind: "put", key, row: next, expect: null, originalId: oldKey, ...(blobId ? { blobId } : {}), ...(backupOpen.has(oldKey) ? { carried: true } : {}) });
           counts(t).insert++;
         } else if (rowsEqual(next, mine)) counts(t).noop++;
         else if (p.idKind === "natural" || !isUuid(oldKey)) counts(t).skipped++; // natural/constant keys are never duplicated

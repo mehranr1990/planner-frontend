@@ -217,7 +217,11 @@ function FilesBody() {
   }, [removedKey]);
   // A refused or rejected upload never fails silently (live: no folders / versions, type / size checks).
   const onUploadError = (cause: unknown) =>
-    toast({ title: t(cause instanceof RepositoryError && cause.code === "unsupported" ? "uploadUnavailable" : "uploadFailed") });
+    toast({
+      title: t(cause instanceof RepositoryError && cause.code === "unsupported" ? "uploadUnavailable" : "uploadFailed"),
+      // On-device storage failures (quota, interrupted write) say WHICH file and why; nothing was stored.
+      ...(cause instanceof Error && "fileName" in cause && "kind" in cause ? { description: cause.message, tone: "danger" as const } : {}),
+    });
 
   const setParam = (key: string, value: string | null) => {
     const next = new URLSearchParams(params.toString());

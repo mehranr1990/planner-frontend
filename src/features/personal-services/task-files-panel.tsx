@@ -10,7 +10,8 @@ import { Button, IconButton } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { ATTACHMENT_MAX_BYTES, ATTACHMENT_TYPES, type TaskAttachment } from "@/data/personal-services";
-import { saveBlob, useAttachmentWrite, useTaskAttachments } from "@/data/personal-services-queries";
+import { saveBlob, serviceKeys, useAttachmentWrite, useTaskAttachments } from "@/data/personal-services-queries";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRepositories } from "@/data/provider";
 import { useServiceError } from "./service-error";
 import { useServiceFormat } from "./use-service-format";
@@ -82,6 +83,7 @@ function FileRow({ taskId, file }: { taskId: string; file: TaskAttachment }) {
   const format = useServiceFormat();
   const { taskFiles } = useRepositories();
   const write = useAttachmentWrite(taskId);
+  const client = useQueryClient();
   const message = useServiceError();
   const [confirm, setConfirm] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -100,7 +102,24 @@ function FileRow({ taskId, file }: { taskId: string; file: TaskAttachment }) {
   const run = (kind: "detach" | "remove") =>
     write.mutate(
       { kind, fileId: file.fileId },
-      { onSuccess: () => toast({ tone: "neutral", title: kind === "remove" ? t("deleted") : t("detached") }), onError: (error) => toast({ tone: "danger", title: message(error) }) },
+      {
+        onSuccess: () =>
+          toast({
+            tone: "neutral",
+            title: kind === "remove" ? t("deleted") : t("detached"),
+            // On-device files: the approved short Undo window (then the bytes are deleted for good).
+            ...(kind === "remove" && taskFiles.undoRemove
+              ? {
+                  action: {
+                    label: t("undo"),
+                    altText: t("undo"),
+                    onClick: () => void taskFiles.undoRemove!(taskId, file.fileId).then(() => client.invalidateQueries({ queryKey: serviceKeys.attachments(taskId) }), (error) => toast({ tone: "danger", title: message(error) })),
+                  },
+                }
+              : {}),
+          }),
+        onError: (error) => toast({ tone: "danger", title: message(error) }),
+      },
     );
 
   return (
@@ -123,7 +142,7 @@ function FileRow({ taskId, file }: { taskId: string; file: TaskAttachment }) {
         onOpenChange={setConfirm}
         tone="destructive"
         title={t("deleteTitle")}
-        description={t("deleteBody", { name: file.name })}
+        description={t(taskFiles.undoRemove ? "deleteBodyUndo" : "deleteBody", { name: file.name })}
         confirmLabel={t("deleteConfirm")}
         onConfirm={() => run("remove")}
       />

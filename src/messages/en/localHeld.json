@@ -1,0 +1,17 @@
+{
+  "title": "This Project became shared, so it is on hold here",
+  "body": "Edits to it on this device are on hold and read-only. Nothing was deleted and nothing was sent.",
+  "pending": "{count, plural, =0 {You have no unsent edits.} one {You have # unsent edit. It stays on this device.} other {You have # unsent edits. They stay on this device.}}",
+  "export": "Export my local work",
+  "exporting": "Preparing the file…",
+  "exported": "Exported. The file was saved to your device.",
+  "exportFailed": "The export could not be made. Nothing was changed.",
+  "keep": "Keep as read-only local copy",
+  "kept": "Kept as a read-only local copy on this device.",
+  "keepFailed": "Your choice could not be saved. Nothing was changed.",
+  "discardLater": "Discarding your unsent edits is not available yet. You will be asked to choose in a later update. Until then nothing is discarded or sent.",
+  "heldSince": "On hold since {date}.",
+  "file": {
+    "name": "planexa-project-{key}-local-work.json"
+  }
+}

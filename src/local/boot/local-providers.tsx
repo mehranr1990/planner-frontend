@@ -18,6 +18,8 @@ import { HabitsReminderWatcher } from "../routes/screens/habits-reminder-watcher
 import { TaskRecurrenceMaterialiser } from "../routes/screens/tasks-recurrence-mount";
 import { PaletteSearchContext } from "@/components/shell/palette-search-seam";
 import type { Repositories } from "@/data/repositories";
+import { LocalAccountProvider } from "../account";
+import { createDefaultLocalSessionSource } from "../account/default-source";
 import { subscribeLocalChanges } from "../db";
 import { makeRepoContext } from "../repos/shared/context";
 import { createLocalSearchGap } from "../routes/screens/search-personal-gap";
@@ -160,13 +162,19 @@ function installPrefetchRejectionGuard() {
 installPrefetchRejectionGuard();
 installTestHooks();
 
+// One session source per page load: the boot probe, the explicit-switch request and the sign-out all go through it.
+// Offline / signed out / expired / server down => getSession rejects => the last active profile opens (see account/DESIGN.md).
+const accountSource = createDefaultLocalSessionSource();
+
 export function LocalProviders({ children }: { children: ReactNode }) {
   const location = useLocalLocation();
   return (
     <LocalNavigationScope location={location}>
       <LocalLocaleRoot>
-        <LocalProfileProvider>
-          <ProfileGate>{children}</ProfileGate>
+        <LocalProfileProvider getSession={accountSource.getSession}>
+          <LocalAccountProvider source={accountSource}>
+            <ProfileGate>{children}</ProfileGate>
+          </LocalAccountProvider>
         </LocalProfileProvider>
       </LocalLocaleRoot>
     </LocalNavigationScope>

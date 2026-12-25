@@ -7,6 +7,7 @@ import { locallyKnownIndividual, type ProjectMembershipFacts } from "./individua
 import { listRecoverableProjects, restoreProject } from "./lifecycle";
 import { createLocalMemberRepository } from "./members-repo";
 import { createLocalProjectCreateRepository, createLocalProjectRepository } from "./project-repo";
+import { listProjectPurgeRecords, purgeExpiredProjects } from "./purge";
 import { projectsTable } from "./rows";
 import { createLocalSettingsRepository } from "./settings-repo";
 import { createLocalWorkflowDraftRepository, createLocalWorkflowRepository, setWorkflowLimits, type WorkflowLimits } from "./workflow-repo";
@@ -38,6 +39,9 @@ export function createProjectCoreServices(db: LocalDb, ctx: LocalRepoContext) {
       return row && row.deletedAt === undefined ? locallyKnownIndividual(row) : null;
     },
     listRecoverableProjects: () => listRecoverableProjects(db, ctx),
+    /** Physically removes Projects deleted more than 7 days ago (see purge.ts). */
+    purgeExpiredProjects: (options?: { batchSize?: number; maxBatches?: number }) => purgeExpiredProjects(db, ctx, options),
+    listProjectPurgeRecords: () => listProjectPurgeRecords(db),
     /** Restore a project by id: archived -> active, or deleted within 7 days. (`projects.restore` does the same.) */
     restoreProject: (projectId: string) => restoreProject(db, ctx, projectId),
     setWorkflowLimits: (projectId: string, limits: WorkflowLimits) => setWorkflowLimits(db, ctx, projectId, limits),
@@ -63,3 +67,4 @@ export {
 } from "./hold";
 export { archiveProject, deleteProject, listRecoverableProjects, restoreProject, taskTxTables, type RecoverableProject } from "./lifecycle";
 export { localCapabilities } from "./summary";
+export { listProjectPurgeRecords, PROJECT_PURGE_BATCH, PROJECT_PURGE_RECORD_PREFIX, purgeExpiredProjects, type ProjectPurgeRecord, type ProjectPurgeResult } from "./purge";

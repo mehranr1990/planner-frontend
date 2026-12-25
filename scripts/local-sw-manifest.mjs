@@ -25,6 +25,15 @@ try {
 } catch {}
 
 const routes = JSON.parse(readFileSync(join(root, "scripts", "local-shell-routes.json"), "utf8"));
+// P16 takeover (NEXT_PUBLIC_LOCAL_TAKEOVER=1 at BUILD time, same switch as next.config.ts rewrites): the real /personal/** and
+// /projects/** URLs are answered by the local entry, so the service worker must serve that shell for them offline too.
+// Team/Company/Social/Shared/Messages/... routes are deliberately NOT mapped: they stay online-only. Default (off) adds nothing.
+if (process.env.NEXT_PUBLIC_LOCAL_TAKEOVER === "1") {
+  const shell = routes.shellUrls[0]?.shell ?? "/local-entry";
+  for (const prefix of ["/personal", "/projects"]) {
+    if (!routes.shellUrls.some((s) => s.prefix === prefix)) routes.shellUrls.push({ prefix, shell });
+  }
+}
 const m = buildManifest({ distDir, publicDir, version, deploymentId, routes });
 
 const sw = { version: m.version, contentHash: m.contentHash, cacheId: m.cacheId, deploymentId: m.deploymentId, shellUrls: m.shellUrls, assets: m.assets };

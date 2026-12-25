@@ -231,7 +231,8 @@ async function applyBatch(
         if (op) ops.push(op);
       }
 
-  const tables = [table, db.table("backupJournal")];
+  const hasCarry = step.actions.some((a) => a.kind === "put" && a.carry);
+  const tables = [table, db.table("backupJournal"), ...(hasCarry ? [db.table("backupDirtyCarry")] : [])];
   await writeAtomic(
     db,
     tables,
@@ -240,7 +241,7 @@ async function applyBatch(
       if (!j) throw new BackupError("journal-missing", "The restore journal row disappeared.");
       if (j.state !== "applying") throw new RestoreTakenOverError(); // recovery flipped the state: write nothing more
       // Same transaction as the batch: `touched` is exactly the set of tables that may differ from the snapshot.
-      await journalOf(db).update(restoreId, { touched: [...new Set([...j.touched, step.table])], batchesDone: index + 1, updatedAt: now() });
+      await journalOf(db).update(restoreId, { touched: [...new Set([...j.touched, step.table, ...(hasCarry ? ["backupDirtyCarry"] : [])])], batchesDone: index + 1, updatedAt: now() });
       for (const a of step.actions) {
         if (a.kind === "clear") {
           await table.clear();
@@ -283,6 +284,11 @@ async function applyBatch(
           await table.put(rows.get(a.key)!);
           if (current) counts.update++;
           else counts.insert++;
+          if (a.carry && !(await db.table("backupDirtyCarry").get(a.carry.id as string))) {
+            // Same transaction as the entity: the mark exists exactly when the restored row does.
+            await db.table("backupDirtyCarry").add({ ...a.carry, restoreId, at: now() });
+            (applied.backupDirtyCarry ??= emptyCounts()).insert++;
+          }
         }
       }
       options.faultInjection?.afterBatchWrites?.(index, step);

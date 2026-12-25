@@ -30,6 +30,11 @@ export function buildEnv(version) {
     NEXT_PUBLIC_API_ORIGIN: "http://127.0.0.1:9",
   };
   if (version === "A") env.NEXT_PUBLIC_LOCAL_SCHEMA_CAP = "2";
+  // P16: a variant whose name ends in "T" is the takeover build (the manifest step must see the same switch as the build).
+  if (/T$/.test(version)) env.NEXT_PUBLIC_LOCAL_TAKEOVER = "1";
+  if (/^p16/.test(version)) env.NEXT_PUBLIC_API_MODE = "live";
+  // p16A: the real client sign-in path against the SYNTHETIC account stub (scripts/p16-e2e/account-stub), same host as the app so the cookie is same-site.
+  if (version === "p16A") env.NEXT_PUBLIC_API_ORIGIN = "http://127.0.0.1:4010";
   return env;
 }
 

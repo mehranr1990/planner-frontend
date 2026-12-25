@@ -18,7 +18,7 @@ import type { TaskChange, TaskCouplingPart } from "./shared/coupling";
 import { newlyDoneSubtasks, pushActivity } from "./tasks/activity";
 import { isHiddenRecurrenceMaster } from "./tasks/recurrence-markers";
 import { overlapsDay, type BlockRow } from "./plan/rows";
-import { toTask, type TaskRow, type TombstoneRow } from "./shared/task-rows";
+import { putTaskDelete, putTaskRestore, StaleTaskRow, toTask, type TaskRow, type TombstoneRow } from "./shared/task-rows";
 
 /*
  * The local Tasks repository: Dexie rows, one outbox op per changed task, every
@@ -94,12 +94,10 @@ function validateFields(fields: Pick<NewTaskInput, "date" | "time" | "durationMi
 interface Plan<R> {
   /** Rows to write (already bumped). */
   puts: TaskRow[];
-  /** Rows to delete, with their tombstones. */
-  deletes: { id: string; tombstone: TombstoneRow }[];
-  /** Tombstones to drop (restore). */
-  clearTombstones: string[];
-  /** Restored rows: their rev is taken from the tombstone INSIDE the transaction (history stays monotonic across tabs). */
-  restoreIds?: Set<string>;
+  /** Rows to delete (putTaskDelete: tombstone + delete op with baseRev, re-checked inside the transaction). */
+  deletes: TaskRow[];
+  /** Tasks to bring back (putTaskRestore: rev continues from the tombstone read INSIDE the transaction, so history stays monotonic across tabs). */
+  restores: Task[];
   ops: OutboxOp[];
   /** Task ids and the rev they had when planned (undefined = absent). */
   expect: Map<string, number | undefined>;
@@ -143,7 +141,7 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
       const rows = await allRows();
       const before = new Map(rows.map((row) => [row.id, row]));
       const planned = await plan(rows, before);
-      if (planned.puts.length === 0 && planned.deletes.length === 0 && planned.clearTombstones.length === 0) return planned.result;
+      if (planned.puts.length === 0 && planned.deletes.length === 0 && planned.restores.length === 0) return planned.result;
       await options.beforeCommit?.();
       let stale = false;
       // writeAtomic classifies everything it catches; domain refusals must reach the caller as they are.
@@ -174,27 +172,21 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
                 const op = planned.ops.find((item) => item.entityId === link.id)!;
                 op.payload = toTask(row);
               }
-              if (planned.restoreIds?.size) {
-                // Read inside the same transaction that writes: a delete/restore from another connection cannot slip in between.
-                for (const row of planned.puts) {
-                  if (planned.restoreIds.has(row.id)) row.rev = ((await tombstones().get(row.id))?.rev ?? 0) + 1;
-                }
-              }
               if (planned.puts.length) await tasksTable().bulkPut(planned.puts);
-              if (planned.deletes.length) {
-                await tasksTable().bulkDelete(planned.deletes.map((item) => item.id));
-                await tombstones().bulkPut(planned.deletes.map((item) => item.tombstone));
-              }
-              if (planned.clearTombstones.length) await tombstones().bulkDelete(planned.clearTombstones);
+              const restored: TaskRow[] = [];
+              for (const item of planned.deletes) await putTaskDelete(db, item, clock(), emit);
+              for (const item of planned.restores) restored.push(await putTaskRestore(db, item, clock(), emit));
               if (coupling?.afterTaskWrite) {
                 const changes: TaskChange[] = [
                   ...planned.puts.map((after) => ({ before: before.get(after.id) ?? null, after })),
+                  ...restored.map((after) => ({ before: null, after })),
                   ...planned.deletes.map((item) => ({ before: before.get(item.id) ?? null, after: null })),
                 ];
                 // Same transaction: a throw here rolls back the task write and the outbox rows too.
                 await coupling.afterTaskWrite({ db, changes, now: clock(), emit, ...(planned.snapshot ? { snapshot: planned.snapshot } : {}) });
               }
             } catch (error) {
+              if (error instanceof StaleTaskRow) stale = true; // a shared helper saw the row move: replan
               if (error instanceof RepositoryError || error instanceof LocalUnavailableError) refusal = error;
               throw error;
             }
@@ -334,7 +326,7 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
       ops.push(updateOp(target, copy));
       expect.set(target.id, target.rev);
     }
-    return { puts, deletes: [], clearTombstones: [], ops, expect, goalLinks, result: puts };
+    return { puts, deletes: [], restores: [], ops, expect, goalLinks, result: puts };
   }
 
   return {
@@ -422,7 +414,7 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
         return {
           puts: [row],
           deletes: [],
-          clearTombstones: [],
+          restores: [],
           ops: [{ entityType: "task", entityId: id, op: "create", payload: toTask(row) }],
           expect: new Map([[id, undefined]]),
           ...(input.goalId ? { goalLinks: [{ id, goalId: input.goalId }] } : {}),
@@ -450,7 +442,7 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
         const target = rowOrThrow(byId, id);
         if (target.rev !== revision) throw new RepositoryError("conflict", "Task changed after rollover confirmation");
         const unchanged = (patch.date === undefined || patch.date === target.date) && (patch.time === undefined || patch.time === target.time);
-        if (unchanged) return { puts: [], deletes: [], clearTombstones: [], ops: [], expect: new Map(), result: toTask(target) };
+        if (unchanged) return { puts: [], deletes: [], restores: [], ops: [], expect: new Map(), result: toTask(target) };
         const plan = changePlan([target], (copy, links) => applyPatch(rows, copy, { ...(patch.date !== undefined ? { date: patch.date } : {}), ...(patch.time !== undefined ? { time: patch.time } : {}) }, links));
         return lazyResult(plan, () => toTask(plan.puts[0]!));
       });
@@ -501,21 +493,11 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
           blocks,
           positions,
         };
-        const at = clock();
         return {
           puts: [],
-          deletes: doomed.map((row) => ({
-            id: row.id,
-            tombstone: { id: row.id, entityType: "task" as const, deletedAt: at, updatedAt: at, rev: row.rev },
-          })),
-          clearTombstones: [],
-          ops: doomed.map((row) => ({
-            entityType: "task",
-            entityId: row.id,
-            op: "delete" as const,
-            baseRev: row.rev,
-            payload: { id: row.id },
-          })),
+          deletes: doomed,
+          restores: [],
+          ops: [],
           expect: new Map(doomed.map((row) => [row.id, row.rev])),
           result: { restore: snapshot },
         };
@@ -524,19 +506,10 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
 
     async restore(snapshot) {
       await commit((_rows, byId) => {
-        const puts: TaskRow[] = [];
-        const ops: OutboxOp[] = [];
-        const expect = new Map<string, number | undefined>();
-        for (const item of snapshot.tasks) {
-          if (byId.has(item.id)) continue; // exists again: skipped
-          // rev is a placeholder here: commit() sets it from the tombstone inside the transaction (restoreIds).
-          const row: TaskRow = { ...structuredClone(item), rev: 1, updatedAt: clock(), done: item.status === "done" ? 1 : 0 };
-          puts.push(row);
-          // The task reappears: a create (the server's earlier delete is superseded by baseRev history).
-          ops.push({ entityType: "task", entityId: item.id, op: "create", payload: toTask(row) });
-          expect.set(item.id, undefined);
-        }
-        return { puts, deletes: [], clearTombstones: puts.map((row) => row.id), restoreIds: new Set(puts.map((row) => row.id)), ops, expect, snapshot, result: undefined };
+        // A task that exists again is skipped; putTaskRestore re-checks it (and reads the tombstone) inside the transaction.
+        const restores = snapshot.tasks.filter((item) => !byId.has(item.id)).map((item) => structuredClone(item));
+        const expect = new Map<string, number | undefined>(restores.map((item) => [item.id, undefined]));
+        return { puts: [], deletes: [], restores, ops: [], expect, snapshot, result: undefined };
       });
     },
 

@@ -3,7 +3,10 @@
 import type { BackupApi, BackupIssueKind, InspectionView, PlanView, RestoreMode as UiMode, RestoreResultView } from "../device";
 import {
   BackupError,
+  BACKUP_MAX_BYTES,
+  BACKUP_WARN_BYTES,
   createBackup,
+  estimateBackup,
   executeRestore,
   getRestoreState,
   inspectBackup,
@@ -34,6 +37,24 @@ const sum = (tables: Record<string, TableCounts>, key: keyof TableCounts): numbe
 export function createBackupApi(db: LocalDb, profileId: string, mode: ProfileMode): BackupApi {
   return {
     supportedModes: ["empty", "merge", "import-new", "replace"],
+    async estimate(options) {
+      const e = await estimateBackup(db, { includeSyncedFiles: options?.includeSyncedFiles ?? true });
+      const kinds = new Set(e.excluded.filter((x) => x.kind === "table").map((x) => (x.table === "drafts" ? "drafts" : "device-local")));
+      return {
+        counts: Object.entries(e.counts).map(([label, count]) => ({ label, count })),
+        fileCount: e.blobCount,
+        fileBytes: e.blobBytes,
+        estimatedBytes: e.estimatedBytes,
+        level: e.level,
+        warnBytes: BACKUP_WARN_BYTES,
+        maxBytes: BACKUP_MAX_BYTES,
+        excluded: [
+          ...[...kinds].map((kind) => ({ kind }) as { kind: "drafts" | "device-local" }),
+          { kind: "secrets" as const },
+          ...(e.blobsOmitted ? [{ kind: "synced-files" as const, count: e.blobsOmitted, bytes: e.blobBytesOmitted }] : []),
+        ],
+      };
+    },
     async createBackup(options) {
       const created = await createBackup(db, { id: profileId, mode }, { includeSyncedFiles: options?.includeSyncedFiles ?? true });
       const { report, manifest } = created;

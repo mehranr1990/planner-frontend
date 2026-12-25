@@ -1,6 +1,8 @@
 export * from "./types";
 export { createFileStore, sweepExpiredFileRemovals, purgeFileInTx, purgeProjectFilesInTx, purgeTables, estimateRoom, T as FILE_TABLES } from "./file-store";
 export type { FileStore, OwnerScope, PutInput, SweepResult } from "./file-store";
+export { releaseTaskAttachmentsInTx, sweepExpiredTaskFiles, taskLifeState, taskSweepTables } from "./task-sweep";
+export type { ReleasedAttachments, TaskFileSweepResult, TaskLifeState } from "./task-sweep";
 export { listFileTablesForBackup } from "./backup-description";
 export type { FileTableForBackup } from "./backup-description";
 export { sha256Hex } from "./bytes";

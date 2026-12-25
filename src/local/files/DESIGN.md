@@ -52,3 +52,6 @@ uploaded to), `"voice"` (`ownerId` = voice capture id).
 ## Gates
 Project-owned writes call `assertProjectWritable(db, projectId)` inside the transaction. Task attachments resolve the task in `tasks`
 (Personal) or `projectTasks` (individual Project, gate applies) inside the transaction; an unknown task is `not-found`.
+
+## Files of a deleted task (P16 follow-up)
+A task soft delete never touches links or bytes (restore within 7 days finds them). `sweepExpiredTaskFiles(db, ctx)` (task-sweep.ts, wired hourly next to `sweepExpiredFileRemovals`) releases the attachments of tasks whose tombstone is older than `TASK_RECOVERY_MS`: link removed (link tombstone + `task-file-link` delete op), and the file purged (bytes, versions, tombstone, `file` delete op) only when no link remains, it is not a Project library / voice file, and its owner task is expired too. Unknown tasks (no row, no tombstone) are never touched. A direct file delete keeps its Undo toast window (unchanged). Project purge (repos/projects/core/purge.ts) uses `releaseTaskAttachmentsInTx` for the Project's tasks.

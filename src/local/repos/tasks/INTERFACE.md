@@ -27,3 +27,8 @@ Everything goes through `repos.tasks` (TasksRepository) or `shared/task-rows.ts`
 
 ## Not provided locally (online-only, API surface)
 Nothing for recurrence any more: see RECURRENCE_CONTRACT.md (occurrence tasks, hidden master). Still not local: server label entities (`labelDetails`; labels are plain strings), `updateScheduleAtRevision` (Task exposes no revision locally), task `links`/files/child tasks.
+
+## Delete / restore inside YOUR transaction (P16 follow-up)
+- `putTaskDelete(db, before, now, emit)`: row deleted, `tombstones` row `{entityType:"task", rev: row.rev, deletedAt}`, one `delete` op with baseRev. Throws `StaleTaskRow` when the row moved.
+- `putTaskRestore(db, task, now, emit)`: rev continues from the tombstone read in the same transaction, tombstone cleared, one `create` op; throws `StaleTaskRow` when the id exists again.
+- These are the ONE implementation used by `repos/tasks` remove / restore and the Project projection (`projects/tasks/projection.ts`). `TASK_RECOVERY_MS` (7 days) is the recovery window; attachments of a deleted task are kept until it ends (files/task-sweep.ts).

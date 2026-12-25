@@ -7,6 +7,7 @@ import type { FileTableForBackup } from "../files/backup-description";
 import { blobFile, dataFile, FORMAT_VERSION, MANIFEST_FILE, profileIdentity, type BackupManifest } from "./manifest";
 import { excludedTables, findSecretField, includedTables, TABLE_POLICY } from "./policy";
 import { buildZip, type ZipInput } from "./zip";
+import { estimateBackup } from "./estimate";
 
 export interface BackupProfileInfo {
   id: string;
@@ -30,6 +31,8 @@ export interface CreateBackupOptions {
   /** Overrides lane D's description of the bytes tables. */
   fileTables?: readonly FileTableForBackup[];
   isSyncedFile?: SyncedPredicate;
+  /** Refuse above this estimated size (default BACKUP_MAX_BYTES). */
+  maxBytes?: number;
 }
 
 export interface BackupReport {
@@ -70,6 +73,9 @@ export async function createBackup(db: LocalDb, profile: BackupProfileInfo, opti
   const now = options.now ?? Date.now;
   const progress = options.onProgress ?? (() => {});
   assertAllTablesClassified(db);
+  // Refuse a file the browser could not build in memory, with a precise message, before reading everything.
+  const estimate = await estimateBackup(db, { includeSyncedFiles: options.includeSyncedFiles, fileTables: options.fileTables, isSyncedFile: options.isSyncedFile, maxBytes: options.maxBytes });
+  if (estimate.level === "blocked") throw new BackupError("too-large", estimate.message ?? "The backup is too large to build.");
 
   const live = new Set(db.tables.map((t) => t.name));
   const tables = includedTables().filter((t) => live.has(t)).sort();

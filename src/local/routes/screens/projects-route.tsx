@@ -16,7 +16,7 @@ import { ProjectFlowScreen } from "@/features/projects/flow/project-flow-screen"
 import { GanttScreen } from "@/features/projects/gantt/gantt-screen";
 import { MembersScreen } from "@/features/projects/members/members-screen";
 import { MilestonesScreen } from "@/features/projects/milestones/milestones-screen";
-import { ProjectGate, ProjectsLocalModeContext } from "@/features/projects/project-gate";
+import { HeldProjectBannerContext, ProjectGate, ProjectsLocalModeContext } from "@/features/projects/project-gate";
 import { RiskDetailView } from "@/features/projects/risks/risk-detail-view";
 import { RisksScreen } from "@/features/projects/risks/risks-screen";
 import { ProjectSheetHost } from "@/features/projects/sheets/project-sheet-host";
@@ -26,6 +26,7 @@ import { ProjectTasksScreen } from "@/features/projects/tasks/project-tasks-scre
 import { TimelineScreen } from "@/features/projects/timeline/timeline-screen";
 import { WorkloadScreen } from "@/features/projects/workload/workload-screen";
 import { NotAvailableNotice } from "./not-available";
+import { HeldProjectBanner } from "./held-project-banner";
 import { LocalProjectDraftProvider } from "./project-draft-persistence";
 import { ProjectOverviewScreen } from "@/features/projects/overview/overview-screen";
 
@@ -67,10 +68,14 @@ function Module({ module, sub }: { module: string | undefined; sub: string | und
   }
 }
 
+// Passed as a render function (not a component type) so the shared gate never creates a component during render.
+const renderHeldBanner = (props: { projectId: string; className?: string }) => <HeldProjectBanner {...props} />;
+
 export default function ProjectsRoute({ params }: { params: Record<string, string> }) {
   const { id, module, sub } = params;
   return (
     <ProjectsLocalModeContext.Provider value>
+    <HeldProjectBannerContext.Provider value={renderHeldBanner}>
     <LocalProjectDraftProvider>
     <Suspense fallback={<AccessLoading />}>
       {id ? (
@@ -83,6 +88,7 @@ export default function ProjectsRoute({ params }: { params: Record<string, strin
       <ProjectSheetHost />
     </Suspense>
     </LocalProjectDraftProvider>
+    </HeldProjectBannerContext.Provider>
     </ProjectsLocalModeContext.Provider>
   );
 }

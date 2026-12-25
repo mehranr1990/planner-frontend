@@ -1,5 +1,5 @@
 import Dexie from "dexie";
-import { readBlob } from "./codec";
+import { BackupError, readBlob } from "./codec";
 
 /*
  * Pre-restore safety snapshots live in their own IndexedDB database (`planexa-backup-snapshot-<profile>`), so a restore
@@ -18,14 +18,18 @@ export interface SnapshotRecord {
 }
 export const snapshotDbName = (profile: string) => `${SNAPSHOT_DB_PREFIX}${profile}`;
 
+const openHandles = new Set<Dexie>();
+
 async function withDb<T>(profile: string, fn: (db: Dexie) => Promise<T>): Promise<T> {
   const db = new Dexie(snapshotDbName(profile));
   db.version(1).stores({ snapshots: "id, createdAt" });
+  openHandles.add(db);
   try {
     await db.open();
     return await fn(db);
   } finally {
     db.close();
+    openHandles.delete(db);
   }
 }
 
@@ -58,5 +62,20 @@ export async function discardSnapshot(profile: string, id: string): Promise<void
 
 /** For "remove this device's data": the snapshots are full private copies of the profile and must go with it. */
 export async function deleteSnapshots(profile: string): Promise<void> {
-  await Dexie.delete(snapshotDbName(profile));
+  const name = snapshotDbName(profile);
+  // Short-lived handles of this module are always closed in withDb; close any we still know about, then delete.
+  for (const db of [...openHandles]) if (db.name === name) db.close();
+  await new Promise<void>((resolve, reject) => {
+    let blocked = false;
+    const req = indexedDB.deleteDatabase(name);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(new BackupError("snapshot-delete-failed", `The restore snapshots could not be deleted: ${String(req.error)}`));
+    req.onblocked = () => {
+      // Another tab still has the database open. The delete stays queued, but we must not claim success.
+      blocked = true;
+      setTimeout(() => blocked && reject(new BackupError("snapshot-delete-blocked", "The restore snapshots are in use by another tab. Close other Planexa tabs and try again.")), 1500);
+    };
+    req.addEventListener("success", () => (blocked = false));
+  });
+  if (await Dexie.exists(name)) throw new BackupError("snapshot-delete-failed", "The restore snapshots are still present after deletion.");
 }

@@ -84,3 +84,19 @@ resume of an interrupted restore, per-row outbox synthesis for merge/import-as-n
   immutable history rows are `appendOnly`, and ids that are not uuids/compositions of uuids need `idKind: "natural"`.
 - `merge`/`import-as-new` do not create outbox ops (payload shapes belong to the lanes/sync phase): `plan.dirtyCarry` lists the entities that had unconfirmed work in the backup and `executeRestore(..., {emitOutbox})` lets P18 create the ops in the same transaction.
 - Restore does not touch the profile registry, mode or link state, and never enables sync.
+
+## 8. Durable dirty-carry (`backupDirtyCarry`, device-local table, in stores.ts / v14)
+merge and import-as-new do not restore outbox rows, so every restored entity whose BACKUP outbox still had unconfirmed work (pending, sending, failed) gets one durable row, written in the SAME transaction as the batch that restores the entity
+(rolled back with it): `{id: "<table>:<entityId>", table, entityId (the id in this profile: the new id after import-as-new), originalId, backupId, restoreId, mode, backupRev, outboxOpIds: [{opId, entityType, op, status, baseRev?}], at}`.
+Ids, revisions and op identities only, no payload text. Idempotent: an existing mark is never duplicated or overwritten, and a row that is not restored (local newer, conflict, noop) gets none. Confirmed work gets none.
+`listDirtyCarry(db)` returns them; the sync phase (P18) finds unsent work there, creates the ops (it may use `emitOutbox` or its own payload builders) and then calls `clearDirtyCarry(db, ids)`.
+The table is included in backups (policy `backupDirtyCarry`) so a later backup keeps the information; restoring it with empty-profile/replace (which also restores the outbox) brings both back together; in merge/import it is treated as ordinary rows.
+
+## 9. Estimate and size ceiling (`estimateBackup(db, options)`, no writes)
+Row counts per table and family, bytes (rows sampled, blob bytes summed through the files adapter, honouring `includeSyncedFiles`), the exclusion list (device-local tables, drafts, secrets, synced file bytes when the toggle is off) and a memory note.
+The archive is built in memory (rows read + encoded + copied into the Blob: peak about 3x the file). Level `warn` above `BACKUP_WARN_BYTES` (100 MiB). Level `blocked` above `BACKUP_MAX_BYTES` (500 MiB): `createBackup` then throws
+`BackupError("too-large")` with a precise message instead of risking a crashed tab (500 MiB x 3 stays inside the 1-2 GiB tab memory of mobile browsers; override with `maxBytes`). The pre-restore snapshot uses the same check, so a restore of a profile that
+large fails safely at the snapshot step with nothing changed. The Create-backup UI shows the estimate before creating.
+
+## 10. Snapshots and "remove this device's data"
+`deleteSnapshots(profile)` closes known handles, deletes `planexa-backup-snapshot-<profile>` and resolves only after verifying it is gone; if another tab keeps it open it throws `BackupError("snapshot-delete-blocked")`.

@@ -48,7 +48,7 @@ export async function restoreRemovedProjectTasks(db: LocalDb, ctx: LocalRepoCont
 export { createProjectTaskCoupling } from "./coupling";
 export { PROJECT_TASK_TX_TABLES } from "./kit";
 export type { ProjectTaskExtras } from "./kit";
-export { deleteProjectTasksInTx, purgeProjectTasksInTx, remapProjectTaskStatusesInTx, restoreProjectTasksInTx } from "./project-cleanup";
+export { deleteProjectTasksInTx, isPurgedTombstone, purgeProjectTasksInTx, slimProjectTaskTombstonesInTx, remapProjectTaskStatusesInTx, restoreProjectTasksInTx } from "./project-cleanup";
 export { renameProjectProjectionsInTx } from "./projection";
 export type { ProjectTaskRow } from "./rows";
 

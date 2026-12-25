@@ -257,6 +257,8 @@ export interface TaskFilesRepository {
   detach(taskId: string, fileId: string): Promise<void>;
   /** Unlinks and deletes the file's bytes. */
   remove(taskId: string, fileId: string): Promise<void>;
+  /** On-device adapter only: takes back a `remove` inside its short Undo window (rejects "conflict" once it ended). */
+  undoRemove?(taskId: string, fileId: string): Promise<void>;
 }
 
 // ── Bills ─────────────────────────────────────────────────────────────────

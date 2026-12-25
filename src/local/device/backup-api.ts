@@ -17,6 +17,19 @@ export interface BackupSummary {
   missing: string[];
 }
 
+/** What a backup would contain, shown BEFORE it is created (no writes happen to get it). */
+export interface BackupEstimateView {
+  counts: { label: string; count: number }[];
+  fileCount: number;
+  fileBytes: number;
+  estimatedBytes: number;
+  /** ok | warn (large, built in memory) | blocked (above the ceiling: creating would be refused). */
+  level: "ok" | "warn" | "blocked";
+  warnBytes: number;
+  maxBytes: number;
+  excluded: { kind: "device-local" | "drafts" | "secrets" | "synced-files"; count?: number; bytes?: number }[];
+}
+
 export interface BackupCreated {
   blob: Blob;
   filename: string;
@@ -72,6 +85,8 @@ export interface RestoreStateView {
 export interface BackupApi {
   /** The destructive mode exists only when the library exposes it. */
   supportedModes: readonly RestoreMode[];
+  /** Optional so older fakes keep working; the real binding provides it. */
+  estimate?(options?: { includeSyncedFiles?: boolean }): Promise<BackupEstimateView>;
   createBackup(options?: { includeSyncedFiles?: boolean }): Promise<BackupCreated>;
   inspect(file: File): Promise<InspectionView>;
   plan(inspection: Extract<InspectionView, { ok: true }>, mode: RestoreMode): Promise<PlanView>;

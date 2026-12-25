@@ -162,6 +162,7 @@ export const TABLE_POLICY: Readonly<Record<string, TablePolicy>> = {
   localVoiceCaptures: inc("files"),
 
   // v14
+  backupDirtyCarry: der("internal"),
   backupJournal: excl("internal", "id", "Restore journal of this device (never in a backup).", "device-local"),
 };
 

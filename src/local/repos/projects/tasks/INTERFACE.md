@@ -81,3 +81,5 @@ workflow binding, approvals) are lane C's slot, not this lane's.
 - DEVIATION: `projection.ts` deletes/puts `tasks` rows and writes global `tombstones` directly (mirrors repos/tasks remove/restore); promote to `putTaskDelete`/`putTaskRestore` in shared/task-rows.ts.
 - SYNC WARNING (P17/P18): projection `task` ops carry `projectTaskId`; do not replay them as Personal task creates/deletes. Key off `projectTaskId`.
 - GAP: `createLocalTaskRecurrences.create` does not refuse non-personal tasks, so a projection can be made a recurrence master via the series API (test `it.fails`). Coordinator: refuse `scope !== "personal"` there.
+
+- `deleteProjection` / `restoreProjection` are now the shared `putTaskDelete` / `putTaskRestore` (shared/task-rows.ts). `purgeProjectTasksInTx` keeps (slims) `projectTaskTombstones` instead of dropping them; `isPurgedTombstone` marks them and `restoreProjectTasksInTx` skips them.

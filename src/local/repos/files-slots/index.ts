@@ -14,3 +14,5 @@ export function createFileSlots(db: LocalDb, ctx: LocalRepoContext): FileSlots {
 
 export { createFileStore, sweepExpiredFileRemovals, purgeProjectFilesInTx, purgeTables, estimateRoom, T as FILE_TABLES } from "../../files/file-store";
 export { projectScope, taskScope } from "./scopes";
+export { releaseTaskAttachmentsInTx, sweepExpiredTaskFiles, taskLifeState, taskSweepTables } from "../../files/task-sweep";
+export type { ReleasedAttachments, TaskFileSweepResult, TaskLifeState } from "../../files/task-sweep";

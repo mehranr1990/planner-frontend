@@ -2,19 +2,18 @@ import type { Table } from "dexie";
 import type { Task, TimeBlock } from "@/data/domain";
 import type { TaskSnapshot } from "@/data/repositories";
 import type { ProjectWorkflow } from "@/data/project-domain";
-import type { EmitOp, LocalDb, OutboxOp } from "../../../db";
+import type { EmitOp, LocalDb } from "../../../db";
 import type { LocalRepoContext } from "../../shared/context";
 import type { TaskChange } from "../../shared/coupling";
-import { putTaskCreate, putTaskUpdate, tasksTable, toTask, type TaskRow, type TombstoneRow } from "../../shared/task-rows";
+import { putTaskCreate, putTaskDelete, putTaskRestore, putTaskUpdate, tasksTable, toTask, type TaskRow } from "../../shared/task-rows";
 import { isDoneStatus, type Kit } from "./kit";
 import { taskPayload, taskRows, taskTombstones, type ProjectTaskRow, type ProjectTaskTombstone } from "./rows";
 
 /*
  * The Personal projection of a ProjectTask: one `tasks` row with the SAME id (see INTERFACE.md). Everything that writes
  * both sides goes through this file, inside the caller's transaction, so the pair always commits together.
- * The `tasks` table is written ONLY by putTaskCreate / putTaskUpdate plus the delete / restore pair below, which mirror
- * repos/tasks remove / restore exactly (tombstone, rev continues from the tombstone) so `tasks.restore(snapshot)` and a
- * project-side restore work on the same tombstone. Request to the coordinator: promote them to shared/task-rows.ts.
+ * The `tasks` table is written ONLY by the shared putTaskCreate / putTaskUpdate / putTaskDelete / putTaskRestore (shared/task-rows.ts),
+ * the same implementation repos/tasks remove / restore use, so `tasks.restore(snapshot)` and a project-side restore work on one tombstone.
  */
 
 /** The link fields on the projection row (extra properties of the stored TaskRow; documented in INTERFACE.md). */
@@ -28,7 +27,6 @@ export const isProjection = (task: Task | TaskRow | null | undefined): boolean =
 
 const minutes = (hours: number | null): number | null => (hours !== null && hours > 0 ? Math.round(hours * 60) : null);
 const tasksOf = (db: LocalDb): Table<TaskRow, string> => tasksTable(db);
-const tombstonesOf = (db: LocalDb): Table<TombstoneRow, string> => db.table("tombstones");
 
 /** The projection of a ProjectTask: a Personal Task of scope "project". */
 export function buildProjection(row: ProjectTaskRow, projectName: string, workflow: ProjectWorkflow): Task {
@@ -105,26 +103,11 @@ export async function followOtherParts(kit: Kit, writes: ProjectionWrites, now: 
   await kit.coupling.afterTaskWrite({ db: kit.db, changes: writes.changes, now, emit, ...(snapshot ? { snapshot } : {}) });
 }
 
-/** Deletes a projection row like repos/tasks remove: row gone, tombstone `{entityType:"task", rev}`, delete op with baseRev. */
-export async function deleteProjection(db: LocalDb, personal: TaskRow, now: number, emit: EmitOp): Promise<void> {
-  await tasksOf(db).delete(personal.id);
-  await tombstonesOf(db).put({ id: personal.id, entityType: "task", deletedAt: now, updatedAt: now, rev: personal.rev });
-  emit({ entityType: "task", entityId: personal.id, op: "delete", baseRev: personal.rev, payload: { id: personal.id } } satisfies OutboxOp);
-}
+/** Deletes a projection row (shared putTaskDelete: row gone, tombstone `{entityType:"task", rev}`, delete op with baseRev). */
+export const deleteProjection = putTaskDelete;
 
-/**
- * Brings a projection back with its old id; the rev continues from the tombstone (history stays monotonic). putTaskCreate
- * stores rev 1 and emits the create op; the stored rev is then lifted past the tombstone's, as repos/tasks restore does.
- */
-export async function restoreProjection(db: LocalDb, task: Task, now: number, emit: EmitOp): Promise<TaskRow> {
-  const tombstone = await tombstonesOf(db).get(task.id);
-  const created = await putTaskCreate(db, task, now, emit);
-  if (!tombstone) return created;
-  const lifted: TaskRow = { ...created, rev: tombstone.rev + 1 };
-  await tasksOf(db).put(lifted);
-  await tombstonesOf(db).delete(task.id);
-  return lifted;
-}
+/** Brings a projection back with its old id (shared putTaskRestore: rev continues from the tombstone, create op). */
+export const restoreProjection = putTaskRestore;
 
 // ── project row delete / restore (shared by remove, import undo, Project delete, Personal-side delete) ──
 

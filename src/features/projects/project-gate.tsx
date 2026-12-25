@@ -68,6 +68,12 @@ function subscribeOnline(listener: () => void) {
  */
 export const ProjectsLocalModeContext = createContext(false);
 
+/**
+ * P16: the banner of a HELD Project (it became shared; read-only, export / keep actions). The local route provides the
+ * component; online code never does, so the online banner is unchanged.
+ */
+export const HeldProjectBannerContext = createContext<((props: { projectId: string; className?: string }) => ReactNode) | null>(null);
+
 export function useOnline(): boolean {
   const local = use(ProjectsLocalModeContext);
   const live = useSyncExternalStore(
@@ -219,6 +225,10 @@ export function ProjectBanner({ className }: { className?: string }) {
   const format = useProjectFormat();
   const t = useTranslations("Access.banners");
   const restore = useRestoreProject(project.id);
+  const local = use(ProjectsLocalModeContext);
+  const renderHeldBanner = use(HeldProjectBannerContext);
+  // Local access answers: `ownProject` is false only for a held Project (localCapabilities); a viewer role never occurs locally.
+  if (local && renderHeldBanner && !capabilities.ownProject) return <>{renderHeldBanner({ projectId: project.id, className })}</>;
   const kind = pickAccessBanner({
     offline: demo === "offline" || !online,
     archived: project.lifecycle === "archived",

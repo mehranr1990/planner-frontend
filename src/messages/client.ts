@@ -43,6 +43,7 @@ import enSettings from "./en/settings.json";
 import enLocalDevice from "./en/localDevice.json";
 import enLocalDiagnostics from "./en/localDiagnostics.json";
 import enLocalVoice from "./en/localVoice.json";
+import enLocalHeld from "./en/localHeld.json";
 import enInvitations from "./en/invitations.json";
 import enServices from "./en/services.json";
 import enShell from "./en/shell.json";
@@ -137,6 +138,7 @@ import faSettings from "./fa/settings.json";
 import faLocalDevice from "./fa/localDevice.json";
 import faLocalDiagnostics from "./fa/localDiagnostics.json";
 import faLocalVoice from "./fa/localVoice.json";
+import faLocalHeld from "./fa/localHeld.json";
 import faInvitations from "./fa/invitations.json";
 import faServices from "./fa/services.json";
 import faShell from "./fa/shell.json";
@@ -217,6 +219,7 @@ const en = {
   LocalDevice: enLocalDevice,
   LocalDiagnostics: enLocalDiagnostics,
   LocalVoice: enLocalVoice,
+  LocalHeld: enLocalHeld,
   Focus: enFocus,
   Shutdown: enShutdown,
   Goals: enGoals,
@@ -316,6 +319,7 @@ const fa: ClientMessages = {
   LocalDevice: faLocalDevice,
   LocalDiagnostics: faLocalDiagnostics,
   LocalVoice: faLocalVoice,
+  LocalHeld: faLocalHeld,
   Focus: faFocus,
   Shutdown: faShutdown,
   Goals: faGoals,

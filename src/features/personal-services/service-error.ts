@@ -14,6 +14,8 @@ export function useServiceError() {
   const t = useTranslations("Services.errors");
   return useCallback(
     (error: unknown): string => {
+      // On-device storage failures (quota, interrupted write) already name the file and the reason; nothing was stored.
+      if (error instanceof Error && "fileName" in error && "kind" in error) return error.message;
       if (error instanceof RepositoryError) {
         if (error.code === "forbidden") return t("forbidden");
         if (error.code === "not-found") return t("notFound");

@@ -156,7 +156,9 @@
     "delete": "Delete {name}",
     "deleteTitle": "Delete this file?",
     "deleteBody": "“{name}” is removed from the task and its contents are deleted. This can’t be undone.",
-    "deleteConfirm": "Delete file"
+    "deleteConfirm": "Delete file",
+    "undo": "Undo",
+    "deleteBodyUndo": "“{name}” is removed from the task. You can undo this for a few seconds; after that its contents are deleted from this device for good."
   },
   "routines": {
     "title": "Routines",
