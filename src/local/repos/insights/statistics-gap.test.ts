@@ -90,7 +90,7 @@ describe("tasks + planning family", () => {
       task("t2", { deadline: "2026-10-03", status: "done" }),
       task("t3", { deadline: "2026-10-05" }),
       task("t4", { deadline: "2026-10-08", status: "done" }), // half-open: 8 is outside
-      task("t5", { deadline: "2026-10-04", status: "done", recurring: true }), // recurring master
+      task("t5", { deadline: "2026-10-04", recurrenceSeriesId: "s1" }), // hidden recurring-series master (open, series id, no occurrence id)
       task("t6", { deadline: "2026-10-04", status: "done", scope: "team" }),
     );
   });
@@ -245,7 +245,7 @@ describe("time family and productivity summary", () => {
   });
 
   it("productivity summary also reports the open-task facts it can compute and says nothing it cannot", async () => {
-    await putTasks(task("o1", { durationMinutes: 30 }), task("o2"), task("d1", { status: "done", durationMinutes: 5 }), task("m", { recurring: true }));
+    await putTasks(task("o1", { durationMinutes: 30 }), task("o2"), task("d1", { status: "done", durationMinutes: 5 }), task("m", { recurrenceSeriesId: "s1" }));
     const res = await stats().getProductivitySummary({ query: { from: "2026-10-01", to: "2026-10-08", timezone: "Asia/Tehran" } });
     expect(res.tasks).toEqual({ scope: "CURRENT_ACTIONABLE", count: 2, estimatedMinutes: 30, unknownEstimates: 1, quadrants: { DO: 0, SCHEDULE: 0, DELEGATE: 0, ELIMINATE: 0, UNCLASSIFIED: 2 } });
     expect(res).toMatchObject({ recordedMs: 0, entryCount: 0, uncommittedWorkMs: 0, definition: "CURRENT_NONVOID_ENTRIES_CLIPPED_TO_RANGE;DISTINCT_IS_INTERVAL_UNION;LIVE_EXCLUDED" });

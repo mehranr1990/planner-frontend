@@ -232,17 +232,17 @@ await step("N1", "note create (title + New note): notesNotes row + [note:create]
 
 // ---------------------------------------------------------------- FINANCE (budget in the empty state, expense add/edit/delete/undo)
 let txId = null;
-await step("F1", "finance: set budget (empty state) -> financeBudgets row + [finance-budget:create]", async () => {
+await step("F1", "finance: set budget (empty state) -> budget definition + period rows + [finance-budget:create, finance-budget-period:create] (round 2 mirrors the month budget as a budget period, one transaction)", async () => {
   await open(page, "/finance");
   await page.getByRole("button", { name: "Set budget" }).click();
   await page.getByLabel(/Monthly budget/).fill("5000000");
   await page.getByRole("button", { name: "Save budget" }).click();
-  const db = await pollDb(page, (d) => d.financeBudgets.length === 1);
+  const db = await pollDb(page, (d) => d.financeBudgetDefs.length === 1 && d.financeBudgetPeriods.length === 1);
   const o = outboxSince(db, seq);
   seq = maxSeq(db);
-  return [db.financeBudgets.length === 1 && db.financeBudgets[0].budgetRial === "50000000.00" && o.length === 1 && o[0][0] === "finance-budget" && o[0][1] === "create", { row: db.financeBudgets[0], outbox: o }];
+  return [db.financeBudgetDefs.length === 1 && db.financeBudgetPeriods.length === 1 && JSON.stringify(db.financeBudgetPeriods[0]).includes("50000000") && o.length === 2 && o.map((x) => `${x[0]}:${x[1]}`).sort().join() === "finance-budget-period:create,finance-budget:create", { def: db.financeBudgetDefs[0], period: db.financeBudgetPeriods[0], outbox: o }];
 });
-await step("F2", "expense add 12000 Toman / Food: row amountRial 120000.00 + [finance-transaction:create]", async () => {
+await step("F2", "expense add 12000 Toman / Food: row amountRial 120000.00 + accountId of the new Personal IRR ledger account + [finance-account:create, finance-transaction:create]", async () => {
   await open(page, "/finance");
   await page.getByRole("button", { name: "Add expense" }).first().click();
   await page.getByLabel(/^Amount \(/).fill("12000"); // "Amount (Toman)"; the keypad group is "Amount keypad"
@@ -253,21 +253,26 @@ await step("F2", "expense add 12000 Toman / Food: row amountRial 120000.00 + [fi
   seq = maxSeq(db);
   txId = db.financeTransactions[0]?.id;
   const r = db.financeTransactions[0];
-  return [r?.amountRial === "120000.00" && r.amountToman === 12000 && r.rev === 1 && o.length === 1 && o[0][0] === "finance-transaction" && o[0][1] === "create", { row: r, outbox: o }];
+  // The first add attaches the oldest live IRR ledger account (online accountId()), creating "Personal" in the same transaction.
+  const acct = db.financeAccounts?.[0];
+  return [r?.amountRial === "120000.00" && r.amountToman === 12000 && r.rev === 1 && db.financeAccounts?.length === 1 && acct?.name === "Personal" && acct.currency === "IRR" && r.accountId === acct.id && o.length === 2 && o[0][0] === "finance-account" && o[0][1] === "create" && o[1][0] === "finance-transaction" && o[1][1] === "create", { row: r, account: acct, outbox: o }];
 });
-await step("F3", "expense edit (25000): rev 2, amountRial 250000.00, [finance-transaction:update@1]", async () => {
+await step("F3", "expense edit (25000) = reverse + correct: [finance-transaction:update@1 (original -> REVERSED), create (reversal), create (replacement, new id, rev 1, amountRial 250000.00)]", async () => {
   await page.getByRole("tab", { name: "Transactions" }).click();
   await page.getByRole("button", { name: /^Edit Food/ }).first().click();
   const amount = page.getByLabel(/^Amount \(/);
   await amount.fill("25000");
   await page.getByRole("button", { name: "Save changes" }).click();
-  const db = await pollDb(page, (d) => d.financeTransactions[0]?.rev === 2);
+  const db = await pollDb(page, (d) => d.financeTransactions[0]?.amountRial === "250000.00");
   const o = outboxSince(db, seq);
   seq = maxSeq(db);
   const r = db.financeTransactions[0];
-  return [r?.amountRial === "250000.00" && o.length === 1 && o[0][1] === "update" && o[0][3] === 1, { row: r, outbox: o }];
+  const hist = db.financeTxHistory ?? [];
+  const orig = hist.find((x) => x.id === txId);
+  txId = r?.id; // the replacement has a NEW id (as online /correct)
+  return [db.financeTransactions.length === 1 && r?.rev === 1 && r.replacesId === orig?.id && orig?.state === "REVERSED" && orig.rev === 2 && hist.length === 2 && o.length === 3 && o[0][1] === "update" && o[0][3] === 1 && o[1][1] === "create" && o[2][1] === "create", { row: r, history: hist.map((x) => ({ id: x.id, effect: x.effect, state: x.state })), outbox: o }];
 });
-await step("F4", "expense delete + Undo: tombstone + delete@2, then Undo re-adds (create)", async () => {
+await step("F4", "expense delete + Undo: delete = [update@1 (REVERSED), create (reversal)], nothing erased, no tombstone; Undo = ONE create of a new posting (new id, restoredFromId)", async () => {
   await page.getByRole("button", { name: /^Delete Food/ }).first().click();
   const confirm = page.getByRole("alertdialog");
   if (await confirm.count()) await confirm.getByRole("button", { name: /Delete/ }).click();
@@ -279,7 +284,8 @@ await step("F4", "expense delete + Undo: tombstone + delete@2, then Undo re-adds
   const back = await pollDb(page, (d) => d.financeTransactions.length === 1);
   const o = outboxSince(back, seq);
   seq = maxSeq(back);
-  return [del.length === 1 && del[0][1] === "delete" && del[0][3] === 2 && tomb.length === 1 && back.financeTransactions.length === 1 && o.length === 2 && o[1][1] === "create" && !back.tombstones.some((x) => x.id === txId), { deleteOps: del, tomb, afterUndo: opsOf(o), restored: back.financeTransactions[0] && { rev: back.financeTransactions[0].rev, amountRial: back.financeTransactions[0].amountRial } }];
+  const restored = back.financeTransactions[0];
+  return [del.length === 2 && del[0][1] === "update" && del[0][3] === 1 && del[1][1] === "create" && tomb.length === 0 && (gone.financeTxHistory ?? []).length >= 2 && o.length === 3 && o[2][1] === "create" && restored?.restoredFromId === txId && restored.id !== txId && restored.rev === 1, { deleteOps: del, tomb, afterUndo: opsOf(o), restored: restored && { id: restored.id, rev: restored.rev, amountRial: restored.amountRial } }];
 });
 
 // ---------------------------------------------------------------- WEEKLY REVIEW

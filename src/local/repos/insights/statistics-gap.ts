@@ -1,3 +1,4 @@
+import { isHiddenRecurrenceMaster } from "../tasks/recurrence-markers";
 import type { RequestInitFor, ResponseData } from "@/api/client";
 import { ApiHttpError } from "@/api/errors";
 import type { PersonalGapServices } from "@/data/api/api-personal-gap-services";
@@ -99,7 +100,8 @@ function checkRange(from: unknown, to: unknown): { from: string; to: string } {
 
 // ── Task / planning ──────────────────────────────────────────────────────────
 
-const isMaster = (task: TaskRow) => task.recurring === true;
+// The hidden series master is not a task of its own (as on the Backend); occurrence tasks are real tasks and count.
+const isMaster = (task: TaskRow) => isHiddenRecurrenceMaster(task);
 const personal = (task: TaskRow) => (task.scope ?? "personal") === "personal";
 
 async function tasksModel(db: LocalDb, r: Range): Promise<Model> {

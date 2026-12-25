@@ -13,6 +13,10 @@ import { RepositoryError } from "@/data/repositories";
 import { PanelServicesProvider, type PanelServices } from "@/features/personal-runtime/panel-services";
 import { useLocalProfile } from "../../repos/provider";
 import type { LocalDb } from "../../db";
+import { createBlocksCoupling } from "../../repos/plan";
+import { createGoalsCoupling } from "../../repos/capture";
+import { composeTaskCoupling } from "../../repos/shared/coupling";
+import { makeRepoContext } from "../../repos/shared/context";
 import { createLocalTaskLabels, type LocalLabel, type LocalTaskLabels } from "../../repos/tasks/labels-repo";
 import {
   createLocalTaskRecurrences,
@@ -61,8 +65,20 @@ function wireSeries(series: LocalSeries) {
   };
 }
 
+// taskId is the occurrence's own task (independent, stable id): the panel's "Open task" opens it, and completing /
+// skipping / cancelling here acts on that task (recurrence-repo.ts act).
 function wireOccurrence(item: LocalOccurrence) {
   return { ...item, createdAt: iso(0), updatedAt: iso(0) };
+}
+
+/**
+ * The recurrence repository of a profile database. Its coupling is the blocks + goals part of the task coupling (NOT the
+ * recurrence part): removing or completing an occurrence task moves its plan block in the same transaction.
+ */
+export function createProfileRecurrences(db: LocalDb): LocalTaskRecurrences {
+  const ctx = makeRepoContext();
+  const coupling = composeTaskCoupling(createBlocksCoupling(ctx), createGoalsCoupling(ctx));
+  return createLocalTaskRecurrences(db, { ...ctx, coupling });
 }
 
 function wireLabel(label: LocalLabel) {
@@ -70,7 +86,7 @@ function wireLabel(label: LocalLabel) {
 }
 
 /** Exported for tests: the subset of PersonalGapServices the two panels use, over local repositories. */
-export function createPanelServices(parts: { labels: LocalTaskLabels; recurrences: LocalTaskRecurrences; taskExists: (id: string) => Promise<boolean> }) {
+export function createPanelServices(parts: { labels: LocalTaskLabels; recurrences: LocalTaskRecurrences; taskExists: (id: string) => Promise<boolean>; taskRevision?: (id: string) => Promise<number | undefined> }) {
   const { labels, recurrences } = parts;
   return {
     labels: {
@@ -124,12 +140,14 @@ export function createPanelServices(parts: { labels: LocalTaskLabels; recurrence
       createByIdSkip: async (init: Init) => wireOccurrence(await recurrences.act(init.path!.id, "skip", ifMatch(init))),
       createByIdCancel: async (init: Init) => wireOccurrence(await recurrences.act(init.path!.id, "cancel", ifMatch(init))),
     },
-    // The panel reads the master task's revision before an occurrence action. Tasks have no revision locally
-    // (INTERFACE.md); the value is an opaque token the local occurrence actions ignore.
+    // The panel reads the occurrence task's revision before an action: the real stored rev when known (the occurrence
+    // actions guard on the occurrence's own revision, which the panel also sends).
     taskRecords: {
       getById: async (init: Init) => {
-        if (!(await parts.taskExists(init.path!.id))) throw new RepositoryError("not-found", "No such task");
-        return { id: init.path!.id, revision: 1 };
+        const id = init.path!.id;
+        const revision = parts.taskRevision ? await parts.taskRevision(id) : (await parts.taskExists(id)) ? 1 : undefined;
+        if (revision === undefined) throw new RepositoryError("not-found", "No such task");
+        return { id, revision };
       },
     },
   };
@@ -140,8 +158,9 @@ function useLocalServices(db: LocalDb) {
     () =>
       createPanelServices({
         labels: createLocalTaskLabels(db),
-        recurrences: createLocalTaskRecurrences(db),
+        recurrences: createProfileRecurrences(db),
         taskExists: async (id) => (await db.table("tasks").get(id)) !== undefined,
+        taskRevision: async (id) => (await db.table("tasks").get(id))?.rev,
       }),
     [db],
   );

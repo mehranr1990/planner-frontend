@@ -10,7 +10,7 @@ import { allBillRows, billOccurrences, readBillParts } from "./bills-core";
 import { periodDates } from "./dates";
 import { readSnapshot, type FinanceSnapshot } from "./ledger-core";
 import { fromUnits, IRR_SCALE, toUnits, tomanToUnits, unitsToToman } from "./money";
-import { extrasOf, TABLES, toTransaction, type BillRow, type BudgetDefRow, type BudgetPeriodRow, type FinanceTombstone, type TransactionExtras, type TransactionRow } from "./rows";
+import { extrasOf, TABLES, toTransaction, type AccountRow, type BillRow, type BudgetDefRow, type BudgetPeriodRow, type FinanceTombstone, type TransactionExtras, type TransactionRow, type TxHistoryRow } from "./rows";
 
 /*
  * Local Finance (mirrors src/data/mock/mock-finance.ts; the API adapter's extra rules where the mock has none).
@@ -153,13 +153,51 @@ export function createLocalFinanceRepository(db: LocalDb, ctx: LocalRepoContext)
     return due.sort((a, b) => a.dueDay.localeCompare(b.dueDay) || a.title.localeCompare(b.title, "en"));
   }
 
-  const txOp = (op: OutboxOp["op"], row: TransactionRow, baseRev?: number): OutboxOp => ({
+  const accounts = () => db.table<AccountRow, string>(TABLES.accounts);
+  const history = () => db.table<TxHistoryRow, string>(TABLES.history);
+
+  /** `extra` carries the chain fields; a plain add/legacy restore passes none (its payload is unchanged). */
+  const txOp = (op: OutboxOp["op"], row: TransactionRow, baseRev?: number, extra: Record<string, unknown> = {}): OutboxOp => ({
     entityType: "finance-transaction",
     entityId: row.id,
     op,
     ...(baseRev !== undefined ? { baseRev } : {}),
-    payload: { ...toTransaction(row), currency: "IRR", amountRial: row.amountRial },
+    payload: { ...toTransaction(row), currency: "IRR", amountRial: row.amountRial, ...extra },
   });
+
+  /** Oldest active IRR finance ledger account (createdAt, id); creates "Personal" (+ its create op) when there is none. */
+  async function walletAccount(now: number, emit: (op: OutboxOp) => void): Promise<string> {
+    const live = (await accounts().toArray()).filter((a) => a.currency === "IRR" && !a.archived).sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
+    if (live[0]) return live[0].id;
+    const row: AccountRow = { id: ctx.newId(), name: "Personal", currency: "IRR", scale: IRR_SCALE, archived: false, createdAt: now, rev: 1, updatedAt: now };
+    await accounts().add(row);
+    emit({ entityType: "finance-account", entityId: row.id, op: "create", payload: { ...row } });
+    return row.id;
+  }
+
+  /** The live (effective) row, else the refusal the Backend gives: an entry already reversed is a 409, an unknown id a 404. */
+  async function liveRow(id: string): Promise<TransactionRow> {
+    const row = await transactions().get(id);
+    if (row) return row;
+    if (await history().get(id)) throw new RepositoryError("conflict", `"${id}" was already reversed or corrected`);
+    throw new RepositoryError("not-found", `No transaction "${id}"`);
+  }
+
+  /**
+   * Moves a live row into the chain: the original becomes REVERSED (rev + 1, kept whole) and a REVERSAL entry (the
+   * Backend's markReversed + post) is added; ops: update(original, baseRev) then create(reversal). `replacementId`
+   * is set when the caller adds the replacement of a correction.
+   */
+  async function supersede(before: TransactionRow, root: string, now: number, reversalId: string, replacementId: string | undefined, emit: (op: OutboxOp) => void, action: "correct" | "reverse"): Promise<void> {
+    const original: TxHistoryRow = { ...before, rev: before.rev + 1, updatedAt: now, effect: "POSTED", state: "REVERSED", rootId: root, reversalId, ...(replacementId ? { replacementId } : {}) };
+    // A reversal is the original's amount with the sign flipped (read from `effect`); it carries no capture link or note.
+    const { idem: _idem, sourceCaptureId: _capture, replacesId: _replaces, restoredFromId: _restored, note: _note, ...rest } = before;
+    const reversal: TxHistoryRow = { ...rest, id: reversalId, rev: 1, createdAt: now, updatedAt: now, effect: "REVERSAL", state: "POSTED", rootId: root, originalId: before.id };
+    await transactions().delete(before.id);
+    await history().bulkAdd([original, reversal]);
+    emit(txOp("update", original, before.rev, { action, effect: "POSTED", state: "REVERSED", rootId: root, reversalId, replacementId: replacementId ?? null }));
+    emit(txOp("create", reversal, undefined, { effect: "REVERSAL", state: "POSTED", originalId: before.id, rootId: root }));
+  }
 
   return {
     async monthSummary(day) {
@@ -202,7 +240,11 @@ export function createLocalFinanceRepository(db: LocalDb, ctx: LocalRepoContext)
       checkCategory(input);
       return commitFinance(db, async (emit) => {
         const now = ctx.clock();
-        const row = withAmount({ ...input, id: ctx.newId() }, 1, now, { createdAt: now });
+        const id = ctx.newId();
+        // Like the online adapter's accountId(): the oldest live IRR FINANCE LEDGER account (not the login account),
+        // made as "Personal" when there is none, in this same transaction (two concurrent first adds make one).
+        const account = await walletAccount(now, emit);
+        const row = withAmount({ ...input, id }, 1, now, { createdAt: now, accountId: account });
         await transactions().add(row);
         emit(txOp("create", row));
         return toTransaction(row);
@@ -211,34 +253,40 @@ export function createLocalFinanceRepository(db: LocalDb, ctx: LocalRepoContext)
 
     async updateTransaction(id, patch) {
       return commitFinance(db, async (emit) => {
-        const before = await transactions().get(id);
-        if (!before) throw new RepositoryError("not-found", `No transaction "${id}"`);
+        const before = await liveRow(id);
         check(patch);
         const defined = Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined));
         const merged = { ...toTransaction(before), ...defined, id } as Transaction;
         checkCategory(merged);
-        // An unchanged amount keeps its exact stored value (no re-rounding).
-        const next =
+        // The Backend's /correct: reverse the old values, post the new ones as a replacement with a NEW id.
+        const now = ctx.clock();
+        const reversalId = ctx.newId();
+        const replacementId = ctx.newId();
+        const root = before.rootId ?? before.id;
+        const replacement = { ...merged, id: replacementId };
+        // An unchanged amount keeps its exact stored value (no re-rounding). The replacement is one tick after the reversal.
+        const next: TransactionRow =
           patch.amountToman === undefined
-            ? clean({ ...before, ...merged, amountRial: before.amountRial, rev: before.rev + 1, updatedAt: ctx.clock() })
-            : withAmount(merged, before.rev + 1, ctx.clock(), extrasOf(before));
+            ? clean({ ...before, ...replacement, amountRial: before.amountRial, rev: 1, updatedAt: now, createdAt: now + 1 })
+            : withAmount(replacement, 1, now, { ...extrasOf(before), createdAt: now + 1 });
+        delete next.idem;
+        delete next.restoredFromId;
         // A category picked in the Transactions panel replaces the catalog category a capture expense was made with.
         if (patch.category !== undefined) delete next.categoryId;
-        await transactions().put(next);
-        emit(txOp("update", next, before.rev));
+        next.replacesId = id;
+        next.rootId = root;
+        await supersede(before, root, now, reversalId, replacementId, emit, "correct");
+        await transactions().add(next);
+        emit(txOp("create", next, undefined, { effect: "POSTED", state: "POSTED", replacesId: id, rootId: root }));
         return toTransaction(next);
       });
     },
 
     async removeTransaction(id) {
       return commitFinance(db, async (emit) => {
-        const row = await transactions().get(id);
-        if (!row) throw new RepositoryError("not-found", `No transaction "${id}"`);
-        const now = ctx.clock();
-        await transactions().delete(id);
-        // The tombstone keeps the rev so a restore (Undo) continues from it.
-        await tombstones().put({ id, entityType: "finance-transaction", deletedAt: now, updatedAt: now, rev: row.rev, extras: extrasOf(row) });
-        emit({ entityType: "finance-transaction", entityId: id, op: "delete", baseRev: row.rev, payload: { id } });
+        const row = await liveRow(id);
+        // The Backend's /reverse: the original becomes REVERSED and a REVERSAL entry cancels it; nothing is erased.
+        await supersede(row, row.rootId ?? row.id, ctx.clock(), ctx.newId(), undefined, emit, "reverse");
         return toTransaction(row);
       });
     },
@@ -250,6 +298,25 @@ export function createLocalFinanceRepository(db: LocalDb, ctx: LocalRepoContext)
         if (await transactions().get(tx.id)) throw new RepositoryError("invalid", `"${tx.id}" exists`);
         // Read where it is written: a delete/restore from another connection cannot slip in between.
         const tombstone = await tombstones().get(tx.id);
+        if (!tombstone) {
+          const reversed = await history().get(tx.id);
+          if (reversed) {
+            // Undo of a reverse = a NEW posting (the Backend's add), never an un-reverse: history keeps both entries.
+            if (reversed.effect !== "POSTED" || reversed.state !== "REVERSED") invalid("Only a reversed transaction can be restored");
+            if (reversed.replacementId) throw new RepositoryError("conflict", "The transaction was corrected, not deleted");
+            const prior = (await transactions().toArray()).find((row) => row.restoredFromId === tx.id);
+            // A second Undo (double click, another tab) never posts the amount twice.
+            if (prior) return toTransaction(prior);
+            if ((await history().toArray()).some((row) => row.restoredFromId === tx.id)) throw new RepositoryError("conflict", "Already restored");
+            const now = ctx.clock();
+            const row = withAmount({ ...structuredClone(tx), id: ctx.newId() }, 1, now, { ...extrasOf(reversed), createdAt: now });
+            row.restoredFromId = tx.id;
+            await transactions().add(row);
+            emit(txOp("create", row, undefined, { effect: "POSTED", state: "POSTED", restoredFromId: tx.id }));
+            return toTransaction(row);
+          }
+        }
+        // A row deleted before the chain existed (tombstone): restored as before, same id, rev continues.
         const row = withAmount(structuredClone(tx), (tombstone?.rev ?? 0) + 1, ctx.clock(), tombstone?.extras ?? { createdAt: ctx.clock() });
         await transactions().add(row);
         if (tombstone) await tombstones().delete(tx.id);

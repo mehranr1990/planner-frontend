@@ -3,11 +3,10 @@ import Dexie from "dexie";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RepositoryError } from "@/data/repositories";
 import { applyMigrations, dbNameFor, listOutbox, openLocalDb, type LocalDb } from "../../db";
-import type { RecurrenceDefinition } from "../../rules/recurrence";
 import { createPanelServices } from "../../routes/screens/tasks-panels-seam";
 import { createLocalTasksRepository } from "../tasks-repo";
 import { createLocalTaskLabels } from "./labels-repo";
-import { createLocalTaskRecurrences, createRecurrenceCoupling, occurrenceId } from "./recurrence-repo";
+import { createLocalTaskRecurrences, createRecurrenceCoupling } from "./recurrence-repo";
 
 const TODAY = "2026-10-13";
 const NOW = "2026-10-13T14:35:00+03:30";
@@ -21,8 +20,6 @@ const opts = () => ({ today: () => TODAY, now: () => NOW, clock: () => 1_000 + i
 const tasksRepo = () => createLocalTasksRepository(db, { ...opts(), coupling: createRecurrenceCoupling(db) });
 const labelsRepo = (d: LocalDb = db) => createLocalTaskLabels(d, opts());
 const seriesRepo = (d: LocalDb = db, today = TODAY) => createLocalTaskRecurrences(d, { ...opts(), today: () => today });
-
-const daily: RecurrenceDefinition = { version: 1, startDate: "2026-10-01", endDate: null, localTime: "09:00", timezone: "Asia/Tehran", rule: { kind: "DAILY", interval: 1 }, exclusionDates: [] };
 
 beforeEach(async () => {
   counter += 1;
@@ -64,9 +61,10 @@ async function failNextOutbox<T>(run: () => Promise<T>): Promise<unknown> {
   return error;
 }
 
+// The recurrence series / occurrence tests live in recurrence-occurrences.test.ts.
 describe("v3 tables", () => {
   it("declares the recurrence and label tables", () => {
-    expect(db.tables.map((t) => t.name)).toEqual(expect.arrayContaining(["taskRecurrences", "taskLabels", "taskLabelTombstones"]));
+    expect(db.tables.map((t) => t.name)).toEqual(expect.arrayContaining(["taskRecurrences", "taskRecurrenceOccurrences", "taskLabels", "taskLabelTombstones"]));
   });
 });
 
@@ -181,163 +179,9 @@ describe("labels", () => {
   });
 });
 
-describe("recurrence series", () => {
-  it("creates a series, flags the master task and writes exactly a series create op and a task update op", async () => {
-    const tasks = tasksRepo();
-    const task = await tasks.create({ title: "water plants" });
-    const before = (await listOutbox(db)).length;
-    const series = await seriesRepo().create({ taskId: task.id, definition: daily });
-    expect(series).toMatchObject({ masterTaskId: task.id, revision: 1, retiredAt: null });
-    expect(await tasks.get(task.id)).toMatchObject({ recurring: true, recurrenceSeriesId: series.id });
-    const ops = (await listOutbox(db)).slice(before);
-    expect(ops.map((o) => `${o.entityType}:${o.op}`)).toEqual(["taskRecurrence:create", "task:update"]);
-    expect(ops[0]!.payload).toMatchObject({ id: series.id, taskId: task.id, rule: daily, exceptions: {} });
-    expect(((await rejection(seriesRepo().create({ taskId: task.id, definition: daily }))) as RepositoryError).code).toBe("conflict");
-  });
-
-  it("validates the definition and the task before writing", async () => {
-    const task = await tasksRepo().create({ title: "t" });
-    const outbox = (await listOutbox(db)).length;
-    const bad = [
-      { ...daily, localTime: "24:00" },
-      { ...daily, timezone: "Not/AZone" },
-      { ...daily, endDate: "2026-09-01" },
-      { ...daily, rule: { kind: "WEEKDAYS", interval: 1, weekdays: [] } },
-      { ...daily, rule: { kind: "YEARLY", interval: 1, month: 2, day: 30 } },
-      { ...daily, extra: 1 },
-    ];
-    for (const definition of bad) expect(((await rejection(seriesRepo().create({ taskId: task.id, definition: definition as never }))) as RepositoryError).code).toBe("invalid");
-    expect(((await rejection(seriesRepo().create({ taskId: "missing", definition: daily }))) as RepositoryError).code).toBe("not-found");
-    expect((await listOutbox(db)).length).toBe(outbox);
-  });
-
-  it("lists occurrences from the rule, in a window around today, with paging", async () => {
-    const task = await tasksRepo().create({ title: "t" });
-    const series = await seriesRepo().create({ taskId: task.id, definition: daily });
-    const first = await seriesRepo().listOccurrences(series.id, { limit: 5 });
-    expect(first.items.map((o) => o.localDate)).toEqual(["2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04", "2026-10-05"]);
-    expect(first.items[0]).toMatchObject({ id: occurrenceId(series.id, "2026-10-01"), taskId: task.id, state: "PENDING", localTime: "09:00", scheduledAt: "2026-10-01T05:30:00.000Z" });
-    expect(first.nextCursor).toBe("2026-10-06");
-    const next = await seriesRepo().listOccurrences(series.id, { limit: 2, cursor: first.nextCursor! });
-    expect(next.items.map((o) => o.localDate)).toEqual(["2026-10-06", "2026-10-07"]);
-  });
-
-  it("a DST-gap wall time is a skipped occurrence with reason DST_GAP and cannot be acted on", async () => {
-    const task = await tasksRepo().create({ title: "t" });
-    const def: RecurrenceDefinition = { ...daily, startDate: "2024-03-09", endDate: "2024-03-11", localTime: "02:30", timezone: "America/New_York" };
-    const series = await seriesRepo().create({ taskId: task.id, definition: def });
-    const items = (await seriesRepo(db, "2024-03-10").listOccurrences(series.id)).items;
-    expect(items.map((o) => [o.localDate, o.state, o.reason])).toEqual([
-      ["2024-03-09", "PENDING", null],
-      ["2024-03-10", "SKIPPED", "DST_GAP"],
-      ["2024-03-11", "PENDING", null],
-    ]);
-    expect(items[1]!.scheduledAt).toBeNull();
-    // As the Backend stores it: no task is made for a time that does not exist, so no task id (the panel hides "Open task").
-    expect(items.map((o) => o.taskId)).toEqual([task.id, null, task.id]);
-    expect(((await rejection(seriesRepo().act(items[1]!.id, "skip"))) as RepositoryError).code).toBe("conflict");
-  });
-
-  it("complete / skip / cancel store an exception, bump revisions and write one series op each", async () => {
-    const task = await tasksRepo().create({ title: "t" });
-    const repo = seriesRepo();
-    const series = await repo.create({ taskId: task.id, definition: daily });
-    const id = occurrenceId(series.id, "2026-10-12");
-    const before = (await listOutbox(db)).length;
-    const done = await repo.act(id, "complete", 1);
-    expect(done).toMatchObject({ state: "DONE", exception: true, revision: 2 });
-    expect((await repo.act(occurrenceId(series.id, "2026-10-13"), "skip")).reason).toBe("USER_SKIP");
-    expect((await repo.act(occurrenceId(series.id, "2026-10-14"), "cancel")).state).toBe("CANCELED");
-    const ops = (await listOutbox(db)).slice(before);
-    expect(ops.map((o) => [o.entityType, o.op, o.baseRev])).toEqual([["taskRecurrence", "update", 1], ["taskRecurrence", "update", 2], ["taskRecurrence", "update", 3]]);
-    expect(((await rejection(repo.act(id, "skip"))) as RepositoryError).code).toBe("conflict");
-    expect(((await rejection(repo.act(occurrenceId(series.id, "2026-10-15"), "skip", 9))) as RepositoryError).code).toBe("conflict");
-    expect(((await rejection(repo.act(occurrenceId(series.id, "2025-01-01"), "skip"))) as RepositoryError).code).toBe("not-found");
-    expect((await repo.get(series.id)).revision).toBe(4);
-  });
-
-  it("updateDefinition replaces the rule (rev + 1); a stale revision conflicts", async () => {
-    const task = await tasksRepo().create({ title: "t" });
-    const repo = seriesRepo();
-    const series = await repo.create({ taskId: task.id, definition: daily });
-    const updated = await repo.updateDefinition(series.id, { ...daily, endDate: "2026-12-31" }, 1);
-    expect(updated).toMatchObject({ revision: 2, definition: { endDate: "2026-12-31" } });
-    expect(((await rejection(repo.updateDefinition(series.id, daily, 1))) as RepositoryError).code).toBe("conflict");
-  });
-
-  it("cancel retires the series and clears the task flags in one transaction; its occurrences read CANCELED", async () => {
-    const tasks = tasksRepo();
-    const task = await tasks.create({ title: "t" });
-    const repo = seriesRepo();
-    const series = await repo.create({ taskId: task.id, definition: daily });
-    const before = (await listOutbox(db)).length;
-    await repo.cancel(series.id, 1);
-    const task2 = (await tasks.get(task.id))!;
-    expect(task2.recurring).toBeUndefined();
-    expect(task2.recurrenceSeriesId).toBeUndefined();
-    expect((await listOutbox(db)).slice(before).map((o) => `${o.entityType}:${o.op}`)).toEqual(["taskRecurrence:update", "task:update"]);
-    expect((await repo.get(series.id)).retiredAt).toBe(NOW);
-    expect((await repo.listOccurrences(series.id, { limit: 1 })).items[0]).toMatchObject({ state: "CANCELED", reason: "SERIES_CANCELED" });
-    expect(((await rejection(repo.cancel(series.id))) as RepositoryError).code).toBe("conflict");
-    // The task can start a new series afterwards.
-    expect((await repo.create({ taskId: task.id, definition: daily })).revision).toBe(1);
-  });
-
-  it("a failing outbox write rolls back series, exceptions and the task flags", async () => {
-    const task = await tasksRepo().create({ title: "t" });
-    expect(await failNextOutbox(() => seriesRepo().create({ taskId: task.id, definition: daily }))).toBeDefined();
-    expect(await db.table("taskRecurrences").count()).toBe(0);
-    const series = await seriesRepo().create({ taskId: task.id, definition: daily });
-    await failNextOutbox(() => seriesRepo().act(occurrenceId(series.id, "2026-10-12"), "skip"));
-    await failNextOutbox(() => seriesRepo().cancel(series.id));
-    expect((await seriesRepo().get(series.id)).retiredAt).toBeNull();
-  });
-
-  it("deleting the master task retires its series in the same transaction; restore revives it", async () => {
-    const tasks = tasksRepo();
-    const task = await tasks.create({ title: "t" });
-    const repo = seriesRepo();
-    const series = await repo.create({ taskId: task.id, definition: daily });
-    const before = (await listOutbox(db)).length;
-    const { restore } = await tasks.remove([task.id]);
-    expect((await listOutbox(db)).slice(before).map((o) => `${o.entityType}:${o.op}`).sort()).toEqual(["task:delete", "taskRecurrence:update"]);
-    expect(await repo.get(series.id)).toMatchObject({ retiredAt: expect.any(String), revision: 2 });
-    expect((await repo.listOccurrences(series.id, { limit: 1 })).items[0]).toMatchObject({ state: "CANCELED", reason: "TASK_DELETED" });
-    await tasks.restore(restore);
-    expect(await repo.get(series.id)).toMatchObject({ retiredAt: null, revision: 3 });
-    expect(await tasks.get(task.id)).toMatchObject({ recurring: true, recurrenceSeriesId: series.id });
-  });
-
-  it("a delete that cannot write its outbox leaves the series live", async () => {
-    const tasks = tasksRepo();
-    const task = await tasks.create({ title: "t" });
-    const series = await seriesRepo().create({ taskId: task.id, definition: daily });
-    await failNextOutbox(() => tasks.remove([task.id]));
-    expect((await seriesRepo().get(series.id)).retiredAt).toBeNull();
-    expect(await tasks.get(task.id)).toBeDefined();
-  });
-
-  it("two connections cancelling with the same revision: one wins, the other conflicts, one cancel op", async () => {
-    const task = await tasksRepo().create({ title: "t" });
-    const series = await seriesRepo().create({ taskId: task.id, definition: daily });
-    const db2 = new Dexie(dbNameFor(`acct-recur-${counter}`));
-    applyMigrations(db2);
-    await db2.open();
-    await seriesRepo(db2 as unknown as LocalDb).cancel(series.id, 1);
-    expect(((await rejection(seriesRepo().cancel(series.id, 1))) as RepositoryError).code).toBe("conflict");
-    const cancels = (await listOutbox(db)).filter((o) => o.entityType === "taskRecurrence" && o.op === "update");
-    expect(cancels).toHaveLength(1);
-    db2.close();
-  });
-});
-
-describe("panel services (what LabelsPanel / RecurrencePanel call)", () => {
-  function services() {
-    return createPanelServices({ labels: labelsRepo(), recurrences: seriesRepo(), taskExists: async (id) => (await db.table("tasks").get(id)) !== undefined });
-  }
-
-  it("labels: filter by archived, If-Match revision, remove", async () => {
-    const api = services();
+describe("panel services: labels (what LabelsPanel calls)", () => {
+  it("filter by archived, If-Match revision, remove", async () => {
+    const api = createPanelServices({ labels: labelsRepo(), recurrences: seriesRepo(), taskExists: async (id) => (await db.table("tasks").get(id)) !== undefined });
     const created = await api.labels.create({ body: { name: "A", color: "#000000" } });
     await api.labels.updateById({ path: { id: created.id }, header: { "If-Match": `"1"` }, body: { archived: true } });
     expect((await api.labels.getAll({ query: { archived: "false", limit: "100" } })).items).toEqual([]);
@@ -347,25 +191,5 @@ describe("panel services (what LabelsPanel / RecurrencePanel call)", () => {
     expect(await rejection(api.labels.updateById({ path: { id: created.id }, header: { "If-Match": `"1"` }, body: { name: "B" } }))).toMatchObject({ code: "conflict" });
     await api.labels.removeById({ path: { id: created.id }, header: { "If-Match": `"2"` }, body: {} });
     expect((await api.labels.getAll({ query: {} })).items).toEqual([]);
-  });
-
-  it("recurrence: list, detail, occurrences, occurrence action, entire-series edit, cancel", async () => {
-    const task = await tasksRepo().create({ title: "t" });
-    const created = await seriesRepo().create({ taskId: task.id, definition: daily });
-    const api = services();
-    const list = await api.recurrence.getAll({ query: { limit: "100" } });
-    expect(list.items).toHaveLength(1);
-    const detail = await api.recurrence.getById({ path: { id: created.id } });
-    expect(detail).toMatchObject({ masterTaskId: task.id, revision: 1, retiredAt: null, definition: { localTime: "09:00", timezone: "Asia/Tehran" } });
-    const occurrences = await api.recurrence.getByIdOccurrences({ path: { id: created.id }, query: { limit: "3" } });
-    expect(occurrences.items).toHaveLength(3);
-    expect(await api.taskRecords.getById({ path: { id: task.id } })).toMatchObject({ revision: 1 });
-    const occurrence = await api.occurrences.getById({ path: { id: occurrences.items[0]!.id } });
-    const skipped = await api.occurrences.createByIdSkip({ path: { id: occurrence.id }, header: { "If-Match": `"${occurrence.revision}"` }, body: { taskRevision: 1 } });
-    expect(skipped.state).toBe("SKIPPED");
-    await api.recurrence.updateById({ path: { id: created.id }, header: { "If-Match": `"2"` }, body: { scope: "ENTIRE_SERIES", definition: { ...daily, endDate: "2026-11-30" } } });
-    expect(await rejection(api.recurrence.updateById({ path: { id: created.id }, header: {}, body: { scope: "THIS_OCCURRENCE" } }))).toMatchObject({ code: "unsupported" });
-    await api.recurrence.removeById({ path: { id: created.id }, header: { "If-Match": `"3"` } });
-    expect((await api.recurrence.getById({ path: { id: created.id } })).retiredAt).not.toBeNull();
   });
 });

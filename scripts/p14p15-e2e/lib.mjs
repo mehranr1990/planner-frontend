@@ -128,6 +128,7 @@ export async function step(id, name, fn) {
     record(id, name, pass, detail);
   } catch (e) {
     record(id, name, false, `THREW ${String(e).split("\n")[0]}`);
+    if (process.env.P14_DEBUG) console.log("DEBUG", id, String(e));
   }
 }
 export function save(name) {

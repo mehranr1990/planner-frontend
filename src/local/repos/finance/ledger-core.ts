@@ -5,7 +5,7 @@ import { instantAtTime } from "@/lib/dates/clock-time";
 import { getPlannerTimeZone } from "@/lib/dates/zone";
 import type { LocalDb } from "../../db";
 import { currencyScale, fromUnits, IRR_SCALE, toUnits } from "./money";
-import { TABLES, type AccountRow, type BudgetDefRow, type BudgetPeriodRow, type CategoryRow, type LedgerRow, type PostingRole, type PostingRow, type SavingsRow, type TransactionRow } from "./rows";
+import { TABLES, type AccountRow, type BudgetDefRow, type BudgetPeriodRow, type CategoryRow, type LedgerRow, type PostingRole, type PostingRow, type SavingsRow, type TransactionRow, type TxHistoryRow } from "./rows";
 import { midnightOf } from "./dates";
 
 /*
@@ -81,6 +81,8 @@ export interface FinanceSnapshot {
   savings: SavingsRow[];
   simple: TransactionRow[];
   ledger: LedgerRow[];
+  /** Reversed originals and reversals of the reverse/correct chain. NEVER feeds `postings` (only effective postings do). */
+  history: TxHistoryRow[];
   /** lower-case name of the seven UI categories -> the live EXPENSE catalog category with that name (first by position). */
   expenseIds: Map<string, string>;
   postings: PostingView[];
@@ -90,7 +92,7 @@ const byCreated = <T extends { createdAt: number; id: string }>(a: T, b: T) => a
 
 /** Every table the read side needs, read in one pass (callers inside a transaction get one consistent view). */
 export async function readSnapshot(db: LocalDb): Promise<FinanceSnapshot> {
-  const [accounts, categories, defs, periods, savings, simple, ledger] = await Promise.all([
+  const [accounts, categories, defs, periods, savings, simple, ledger, history] = await Promise.all([
     db.table<AccountRow, string>(TABLES.accounts).toArray(),
     db.table<CategoryRow, string>(TABLES.categories).toArray(),
     db.table<BudgetDefRow, string>(TABLES.budgetDefs).toArray(),
@@ -98,6 +100,7 @@ export async function readSnapshot(db: LocalDb): Promise<FinanceSnapshot> {
     db.table<SavingsRow, string>(TABLES.savings).toArray(),
     db.table<TransactionRow, string>(TABLES.transactions).toArray(),
     db.table<LedgerRow, string>(TABLES.ledger).toArray(),
+    db.table<TxHistoryRow, string>(TABLES.history).toArray(),
   ]);
   accounts.sort(byCreated);
   defs.sort(byCreated);
@@ -123,7 +126,7 @@ export async function readSnapshot(db: LocalDb): Promise<FinanceSnapshot> {
       postings.push({ txId: row.id, accountId: posting.accountId, currency: posting.currency, scale: posting.scale, units: toUnits(posting.amount, posting.scale), role: posting.role, categoryId: posting.categoryId, localDate: row.localDate });
     }
   }
-  return { accounts, categories, defs, periods, savings, simple, ledger, expenseIds, postings };
+  return { accounts, categories, defs, periods, savings, simple, ledger, history, expenseIds, postings };
 }
 
 /** The Backend adapter's rule: the seven UI categories are EXPENSE categories matched by name, first one wins. */
@@ -234,11 +237,16 @@ export function savingsDto(version: Omit<SavingsRow, "id" | "idem"> & { goalId: 
   };
 }
 
-/** A plain income/expense as the Ledger shows it: one posting on no account. */
-export function simpleDto(row: TransactionRow, snapshot: FinanceSnapshot): TransactionDto {
+/**
+ * A plain income/expense as the Ledger shows it: one posting on no account. A live row is an effective POSTED entry;
+ * `history` supplies the chain fields of a REVERSED original / a REVERSAL (see TxHistoryRow).
+ */
+export function simpleDto(row: TransactionRow, snapshot: FinanceSnapshot, history?: TxHistoryRow): TransactionDto {
+  const reversal = history?.effect === "REVERSAL";
   const units = toUnits(row.amountRial, IRR_SCALE);
+  const signedUnits = (row.kind === "income" ? units : -units) * (reversal ? -1n : 1n);
   const role = row.kind === "income" ? "INCOME" : "EXPENSE";
-  const note = row.note ? `${row.title}\n${row.note}` : row.title;
+  const note = reversal ? null : row.note ? `${row.title}\n${row.note}` : row.title;
   const created = row.createdAt ?? row.updatedAt;
   return {
     id: row.id,
@@ -248,16 +256,16 @@ export function simpleDto(row: TransactionRow, snapshot: FinanceSnapshot): Trans
     createdAt: iso(created),
     updatedAt: iso(row.updatedAt),
     type: role,
-    effect: "POSTED",
-    state: "POSTED",
+    effect: history?.effect ?? "POSTED",
+    state: history?.state ?? "POSTED",
     occurredAt: new Date(instantAtTime(row.day, row.time ?? "00:00")).toISOString(),
     localDate: row.day,
     timezone: getPlannerTimeZone(),
     note,
-    originalId: null,
-    replacesId: null,
-    reversalId: null,
-    replacementId: null,
+    originalId: history?.originalId ?? null,
+    replacesId: row.replacesId ?? null,
+    reversalId: history?.reversalId ?? null,
+    replacementId: history?.replacementId ?? null,
     sourceCaptureId: row.sourceCaptureId ?? null,
     billId: null,
     occurrenceKey: null,
@@ -267,7 +275,7 @@ export function simpleDto(row: TransactionRow, snapshot: FinanceSnapshot): Trans
         accountId: row.accountId ?? UNASSIGNED_ACCOUNT,
         currency: "IRR",
         scale: IRR_SCALE,
-        amount: fromUnits(row.kind === "income" ? units : -units, IRR_SCALE),
+        amount: fromUnits(signedUnits, IRR_SCALE),
         role,
         categoryId: row.kind === "income" ? null : (row.categoryId ?? (row.category ? (snapshot.expenseIds.get(row.category) ?? null) : null)),
       },
@@ -308,6 +316,40 @@ export function ledgerEntries(snapshot: FinanceSnapshot): { createdAt: number; i
   const out = [
     ...snapshot.simple.map((row) => ({ createdAt: row.createdAt ?? row.updatedAt, id: row.id, dto: simpleDto(row, snapshot) })),
     ...snapshot.ledger.map((row) => ({ createdAt: row.createdAt, id: row.id, dto: ledgerDto(row) })),
+    ...snapshot.history.map((row) => ({ createdAt: row.createdAt ?? row.updatedAt, id: row.id, dto: simpleDto(row, snapshot, row) })),
   ];
   return out.sort(byCreated);
+}
+
+/**
+ * The Backend's `history()`: walk up from `id` through originalId / replacesId to the chain's root, then breadth-first
+ * down through reversalId / replacementId, sorted by (createdAt, id). Undefined when `id` is unknown.
+ */
+export function chainOf(snapshot: FinanceSnapshot, id: string): TransactionDto[] | undefined {
+  const entries = ledgerEntries(snapshot);
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  let root = byId.get(id);
+  if (!root) return undefined;
+  const seen = new Set<string>();
+  while (root.dto.originalId || root.dto.replacesId) {
+    if (seen.has(root.id)) break;
+    seen.add(root.id);
+    const parent = byId.get((root.dto.originalId ?? root.dto.replacesId)!);
+    if (!parent) break;
+    root = parent;
+  }
+  const out: typeof entries = [];
+  const queue = [root];
+  const visited = new Set<string>();
+  while (queue.length) {
+    const item = queue.shift()!;
+    if (visited.has(item.id)) continue;
+    visited.add(item.id);
+    out.push(item);
+    for (const next of [item.dto.reversalId, item.dto.replacementId]) {
+      const entry = next ? byId.get(next) : undefined;
+      if (entry) queue.push(entry);
+    }
+  }
+  return out.sort(byCreated).map((entry) => entry.dto);
 }

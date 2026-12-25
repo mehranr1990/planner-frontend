@@ -33,6 +33,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** An existing live IRR ledger account, so an add does not create "Personal" (keeps ids/op counts of the chain tests). */
+const seedAccount = () => db.table("financeAccounts").put({ id: "acc-seed", name: "Wallet", currency: "IRR", scale: 2, archived: false, createdAt: 1, rev: 1, updatedAt: 1 });
+
 const expense = (over: Partial<{ amountToman: number; day: string; title: string; time: string | null; category: "food" | "work" | null }> = {}) => ({
   kind: "expense" as const,
   amountToman: 250_000,
@@ -61,16 +64,51 @@ async function counts(): Promise<Record<string, number>> {
 }
 
 describe("transactions (ported from mock-finance.test.ts)", () => {
-  it("adds one row and exactly one create op", async () => {
+  it("the first add creates the \"Personal\" IRR ledger account in the same transaction: ops [finance-account:create, finance-transaction:create]", async () => {
     const { finance } = slots();
     const added = await finance.addTransaction({ ...expense(), title: " Lunch ", note: "  " });
     expect(added).toEqual({ id: "id-1", kind: "expense", amountToman: 250_000, category: "food", title: "Lunch", day: TODAY, time: null });
     expect(added).not.toHaveProperty("rev");
-    expect(await db.table("financeTransactions").get("id-1")).toMatchObject({ rev: 1, amountRial: "2500000.00", updatedAt: 1_000 });
+    expect(await db.table("financeTransactions").get("id-1")).toMatchObject({ rev: 1, amountRial: "2500000.00", updatedAt: 1_000, accountId: "id-2" });
+    expect(await db.table("financeAccounts").toArray()).toEqual([{ id: "id-2", name: "Personal", currency: "IRR", scale: 2, archived: false, createdAt: 1_000, rev: 1, updatedAt: 1_000 }]);
     const outbox = await listOutbox(db);
-    expect(outbox).toHaveLength(1);
-    expect(outbox[0]).toMatchObject({ entityType: "finance-transaction", entityId: "id-1", op: "create", status: "pending", payload: { ...added, currency: "IRR", amountRial: "2500000.00" } });
-    expect(outbox[0]!.baseRev).toBeUndefined();
+    expect(outbox.map((o) => [o.entityType, o.op, o.entityId])).toEqual([["finance-account", "create", "id-2"], ["finance-transaction", "create", "id-1"]]);
+    expect(outbox[1]).toMatchObject({ status: "pending", payload: { ...added, currency: "IRR", amountRial: "2500000.00" } });
+    // The second add reuses it: one op.
+    await finance.addTransaction(expense());
+    expect(await db.table("financeAccounts").count()).toBe(1);
+    expect(await db.outbox.count()).toBe(3);
+    expect(await db.table("financeTransactions").get("id-3")).toMatchObject({ accountId: "id-2" });
+  });
+
+  it("attaches the OLDEST active IRR account; an archived or non-IRR one is skipped (a new Personal when none is usable); legacy rows stay account-less", async () => {
+    const acct = (id: string, createdAt: number, over: object = {}) => ({ id, name: id, currency: "IRR", scale: 2, archived: false, createdAt, rev: 1, updatedAt: 1, ...over });
+    await db.table("financeAccounts").bulkPut([acct("z-old", 5, { archived: true }), acct("usd", 1, { currency: "USD" }), acct("b", 9), acct("a", 9)]);
+    await db.table("financeTransactions").put({ id: "legacy", kind: "expense", amountToman: 1, amountRial: "10.00", category: "food", title: "l", day: TODAY, time: null, rev: 1, updatedAt: 1 });
+    const { finance } = slots();
+    await finance.addTransaction(expense());
+    expect(await db.table("financeTransactions").get("id-1")).toMatchObject({ accountId: "a" });
+    expect(await db.table("financeTransactions").get("legacy")).not.toHaveProperty("accountId");
+    await db.table("financeAccounts").bulkPut([acct("a", 9, { archived: true }), acct("b", 9, { archived: true })]);
+    await finance.addTransaction(expense());
+    expect((await db.table("financeAccounts").toArray()).filter((a) => a.name === "Personal")).toHaveLength(1);
+    // Edit of a legacy account-less row keeps it account-less.
+    const edited = await finance.updateTransaction("legacy", { title: "l2" });
+    expect(await db.table("financeTransactions").get(edited.id)).not.toHaveProperty("accountId");
+  });
+
+  it("two concurrent first expenses from two connections create exactly ONE Personal account", async () => {
+    const db2 = new Dexie(dbNameFor(`acct-finance-${counter}`));
+    applyMigrations(db2);
+    await db2.open();
+    const a = slots();
+    const b = slots(db2 as unknown as LocalDb);
+    await Promise.all([a.finance.addTransaction(expense()), b.finance.addTransaction(expense({ title: "other" }))]);
+    const accounts = await db.table("financeAccounts").toArray();
+    expect(accounts).toHaveLength(1);
+    expect((await db.table("financeTransactions").toArray()).map((t) => t.accountId)).toEqual([accounts[0]!.id, accounts[0]!.id]);
+    expect((await listOutbox(db)).filter((o) => o.entityType === "finance-account")).toHaveLength(1);
+    db2.close();
   });
 
   it("derives the month, categories, summary and balance from the transactions", async () => {
@@ -86,28 +124,33 @@ describe("transactions (ported from mock-finance.test.ts)", () => {
     expect(month.categories.map((item) => item.category)).toHaveLength(7);
   });
 
-  it("removes, restores with its id and keeps the rev monotonic (tombstone)", async () => {
+  it("removes = reverse, restores = a new posting (chain, see chain.test.ts); a live id refuses a restore", async () => {
+    await seedAccount();
     const { finance } = slots();
     const added = await finance.addTransaction(expense());
-    await finance.updateTransaction(added.id, { title: "Dinner" }); // rev 2
-    const removed = await finance.removeTransaction(added.id);
-    expect(removed).toMatchObject({ id: added.id, title: "Dinner" });
+    const edited = await finance.updateTransaction(added.id, { title: "Dinner" }); // correct: new id
+    expect(edited).toMatchObject({ title: "Dinner" });
+    expect(edited.id).not.toBe(added.id);
+    const removed = await finance.removeTransaction(edited.id);
+    expect(removed).toEqual(edited);
     expect(await db.table("financeTransactions").count()).toBe(0);
-    expect(await db.table("tombstones").get(added.id)).toMatchObject({ entityType: "finance-transaction", rev: 2, deletedAt: 1_000 });
-    await rejection(finance.transaction(added.id)).then((error) => expect(error).toMatchObject({ code: "not-found" }));
+    expect(await db.table("tombstones").count()).toBe(0); // nothing is erased: the entry stays in history
+    await rejection(finance.transaction(edited.id)).then((error) => expect(error).toMatchObject({ code: "not-found" }));
     const back = await finance.restoreTransaction(removed);
-    expect(back).toEqual(removed);
-    expect(await db.table("financeTransactions").get(added.id)).toMatchObject({ rev: 3 });
-    expect(await db.table("tombstones").count()).toBe(0);
+    expect(back).toMatchObject({ title: "Dinner", amountToman: 250_000 });
+    expect(back.id).not.toBe(removed.id);
     expect((await listOutbox(db)).map((o) => [o.op, o.baseRev])).toEqual([
       ["create", undefined],
       ["update", 1],
-      ["delete", 2],
+      ["create", undefined],
+      ["create", undefined],
+      ["update", 1],
+      ["create", undefined],
       ["create", undefined],
     ]);
     // Restoring a live transaction refuses and writes nothing.
     const before = await counts();
-    await rejection(finance.restoreTransaction(removed)).then((error) => expect(error).toMatchObject({ code: "invalid" }));
+    await rejection(finance.restoreTransaction(back)).then((error) => expect(error).toMatchObject({ code: "invalid" }));
     expect(await counts()).toEqual(before);
   });
 
@@ -139,11 +182,13 @@ describe("transactions (ported from mock-finance.test.ts)", () => {
     expect(await finance.transactions("2026-09-25", "2026-09-24")).toEqual([]);
   });
 
-  it("bumps the rev and emits one update op with baseRev; an untouched amount is not re-rounded", async () => {
+  it("an edit reverses the original (update with baseRev, rev + 1) and posts a replacement; an untouched amount is not re-rounded", async () => {
+    await seedAccount();
     const { finance } = slots();
     const added = await finance.addTransaction(expense({ amountToman: 12.345 })); // 123.45 Rial: exact
-    await finance.updateTransaction(added.id, { title: "renamed" });
-    expect(await db.table("financeTransactions").get(added.id)).toMatchObject({ rev: 2, amountRial: "123.45", title: "renamed" });
+    const edited = await finance.updateTransaction(added.id, { title: "renamed" });
+    expect(await db.table("financeTransactions").get(edited.id)).toMatchObject({ rev: 1, amountRial: "123.45", title: "renamed", replacesId: added.id });
+    expect(await db.table("financeTxHistory").get(added.id)).toMatchObject({ rev: 2, state: "REVERSED" });
     const ops = await listOutbox(db);
     expect(ops[1]).toMatchObject({ op: "update", baseRev: 1, entityId: added.id });
   });
@@ -240,17 +285,20 @@ describe("rollback", () => {
   });
 
   it("an outbox failure rolls the entity write back", async () => {
+    await seedAccount();
     const { finance } = slots();
     const spy = vi.spyOn(db.outbox, "add").mockRejectedValue(new Error("outbox write failed"));
     await rejection(finance.addTransaction(expense()));
     await rejection(finance.setBudget(TODAY, 5));
     spy.mockRestore();
+    expect(await db.table("financeAccounts").count()).toBe(1); // only the seeded one
     expect(await counts()).toEqual(expect.objectContaining({ outbox: 0, financeTransactions: 0, financeBudgetDefs: 0, financeBudgetPeriods: 0 }));
     const added = await finance.addTransaction(expense());
     const spyDel = vi.spyOn(db.outbox, "add").mockRejectedValue(new Error("outbox write failed"));
     await rejection(finance.removeTransaction(added.id));
     spyDel.mockRestore();
     expect(await db.table("financeTransactions").count()).toBe(1);
+    expect(await db.table("financeTxHistory").count()).toBe(0);
     expect(await db.table("tombstones").count()).toBe(0);
     expect(await db.outbox.count()).toBe(1);
   });
@@ -264,31 +312,31 @@ describe("two connections", () => {
     return db2 as unknown as LocalDb;
   }
 
-  it("a restore racing a concurrent restore writes the row once", async () => {
+  it("an Undo racing a concurrent Undo posts once (the second returns the same row, no second op)", async () => {
+    await seedAccount();
     const db2 = await second();
     const a = slots();
     const b = slots(db2);
     const added = await a.finance.addTransaction(expense());
     const removed = await a.finance.removeTransaction(added.id);
     const results = await Promise.allSettled([a.finance.restoreTransaction(removed), b.finance.restoreTransaction(removed)]);
-    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
-    const failure = results.find((r) => r.status === "rejected") as PromiseRejectedResult;
-    expect(failure.reason).toBeInstanceOf(RepositoryError);
+    expect(results.every((r) => r.status === "fulfilled")).toBe(true);
+    expect((results[0] as PromiseFulfilledResult<{ id: string }>).value.id).toBe((results[1] as PromiseFulfilledResult<{ id: string }>).value.id);
     expect(await db.table("financeTransactions").count()).toBe(1);
-    expect((await listOutbox(db)).map((o) => o.op)).toEqual(["create", "delete", "create"]);
+    expect((await listOutbox(db)).map((o) => o.op)).toEqual(["create", "update", "create", "create"]);
     db2.close();
   });
 
-  it("a delete+restore on another connection never reuses a rev", async () => {
+  it("a tombstoned legacy row restored from two connections writes the row once and continues the rev", async () => {
     const db2 = await second();
+    await db.table("tombstones").put({ id: "old", entityType: "finance-transaction", deletedAt: 1, updatedAt: 1, rev: 2 });
     const a = slots();
     const b = slots(db2);
-    const added = await a.finance.addTransaction(expense());
-    const removed = await a.finance.removeTransaction(added.id); // tombstone rev 1
-    await b.finance.restoreTransaction(removed); // rev 2
-    await b.finance.removeTransaction(added.id); // tombstone rev 2
-    await a.finance.restoreTransaction(removed); // must continue from the tombstone it reads in its own transaction
-    expect(await db.table("financeTransactions").get(added.id)).toMatchObject({ rev: 3 });
+    const legacy = { id: "old", ...expense() };
+    const results = await Promise.allSettled([a.finance.restoreTransaction(legacy), b.finance.restoreTransaction(legacy)]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(((results.find((r) => r.status === "rejected") as PromiseRejectedResult).reason as RepositoryError).code).toBe("invalid");
+    expect(await db.table("financeTransactions").get("old")).toMatchObject({ rev: 3 });
     db2.close();
   });
 
@@ -445,5 +493,19 @@ describe("reports and export", () => {
 describe("slots", () => {
   it("implements exactly finance, bills and financeReports", () => {
     expect(Object.keys(slots()).sort()).toEqual(["bills", "finance", "financeReports"]);
+  });
+});
+
+describe("Personal account creation rolls back with the add", () => {
+  it("an outbox failure on the transaction op leaves no Personal account, row or op", async () => {
+    const { finance } = slots();
+    let calls = 0;
+    const real = db.outbox.add.bind(db.outbox);
+    const spy = vi.spyOn(db.outbox, "add").mockImplementation(((...args: Parameters<typeof real>) => (++calls === 2 ? Promise.reject(new Error("outbox failed")) : real(...args))) as typeof db.outbox.add);
+    await rejection(finance.addTransaction(expense()));
+    spy.mockRestore();
+    expect(await db.table("financeAccounts").count()).toBe(0);
+    expect(await db.table("financeTransactions").count()).toBe(0);
+    expect(await db.outbox.count()).toBe(0);
   });
 });

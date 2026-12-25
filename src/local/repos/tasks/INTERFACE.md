@@ -26,4 +26,4 @@ Everything goes through `repos.tasks` (TasksRepository) or `shared/task-rows.ts`
 - Heuristic: `resolveGoal` returning null with an EMPTY `coupling.tableNames` is treated as "no goals stored" (LocalUnavailableError); a goals part must list its table(s) in `tableNames`.
 
 ## Not provided locally (online-only, API surface)
-Recurrence series/occurrences (the `recurring` flag is stored, no engine; `RecurrencePanel` needs the API), server label entities (`labelDetails`; labels are plain strings), `updateScheduleAtRevision` (Task exposes no revision locally), task `links`/files/child tasks.
+Nothing for recurrence any more: see RECURRENCE_CONTRACT.md (occurrence tasks, hidden master). Still not local: server label entities (`labelDetails`; labels are plain strings), `updateScheduleAtRevision` (Task exposes no revision locally), task `links`/files/child tasks.

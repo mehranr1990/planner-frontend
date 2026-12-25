@@ -22,5 +22,8 @@ export const v6: Migration = {
     financeSavings: "id, createdAt",
     financeSavingsVersions: "id, goalId",
     financeLedger: "id, localDate",
+    // The reverse/correct chain (Decision 2): every REVERSED original and every REVERSAL entry. A live (effective)
+    // posting stays in financeTransactions, so every total reads effective postings only.
+    financeTxHistory: "id, rootId, day",
   },
 };

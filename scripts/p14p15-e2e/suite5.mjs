@@ -59,24 +59,30 @@ async function addExpense(p, digits, category = "Food") {
 const SHAHRIVAR = "2026-09-22T12:00:00+03:30"; // Shahrivar 31, 1405 (last day of the month)
 let p = await finPage(SHAHRIVAR);
 await step("FM0", "Jalali month starts computed from Intl: 2026-09-22 -> 2026-08-23 (Shahrivar 1), 2026-09-23 -> 2026-09-23 (Mehr 1)", async () => [jalaliStart("2026-09-22") === "2026-08-23" && jalaliStart("2026-09-23") === "2026-09-23", { a: jalaliStart("2026-09-22"), b: jalaliStart("2026-09-23") }]);
-await step("FB1", "budget set on the last day of Shahrivar: row id = Shahrivar 1 (2026-08-23), budgetRial exact", async () => {
+await step("FB1", "budget set on the last day of Shahrivar: ONE monthly budget definition + its period starting Shahrivar 1 (2026-08-23, ending Mehr 1), limit exact (the budget model mirrors online: financeBudgetDefs + financeBudgetPeriods)", async () => {
   await p.getByRole("button", { name: "Set budget" }).click();
   await p.getByLabel(/Monthly budget/).fill("1000000");
   await p.getByRole("button", { name: "Save budget" }).click();
-  const db = await pollDb(p, (d) => d.financeBudgets.length === 1);
-  const b = db.financeBudgets[0];
-  return [b.id === jalaliStart("2026-09-22") && b.budgetRial === "10000000.00" && b.budgetToman === 1000000 && b.rev === 1, { row: b }];
+  const db = await pollDb(p, (d) => d.financeBudgetPeriods.length === 1);
+  const b = db.financeBudgetPeriods[0];
+  const def = db.financeBudgetDefs[0];
+  return [db.financeBudgetDefs.length === 1 && b.budgetId === def.id && b.startDate === jalaliStart("2026-09-22") && b.endDate === jalaliStart("2026-09-23") && b.limit === "10000000.00" && b.rev === 1 && def.period === "MONTHLY" && def.calendar === "JALALI", { period: b, def }];
 });
 // Toman cases: expected amountRial = digits * 10 (Rial per Toman) at scale 2
 const TOMAN_OK = ["1", "12345", "999999", "9007199254740"];
 for (const digits of TOMAN_OK) {
   await step(`FT-${digits}`, `Toman ${digits}: stored amountRial = ${fromUnits2(BigInt(digits) * 1000n)} (exact), amountToman ${digits}, day 2026-09-22, outbox create`, async () => {
     await open(p, "/finance");
-    const seq = maxSeq(await readDb(p));
+    const pre = await readDb(p);
+    const seq = maxSeq(pre);
     const r = await addExpense(p, digits);
     const o = r.db ? outboxSince(r.db, seq) : [];
     const row = r.last;
-    return [r.added === 1 && !r.error && row.amountRial === fromUnits2(BigInt(digits) * 1000n) && row.amountToman === Number(digits) && row.day === "2026-09-22" && row.rev === 1 && o.length === 1 && o[0][0] === "finance-transaction" && o[0][1] === "create", { row: row && { amountRial: row.amountRial, amountToman: row.amountToman, day: row.day }, outbox: o }];
+    // Add-expense attaches the oldest live IRR ledger account, creating "Personal" in the same transaction when there is none (online parity):
+    // the very first add emits [finance-account:create, finance-transaction:create], every later one only [finance-transaction:create].
+    const wantOps = (pre.financeAccounts.length === 0 ? ["finance-account:create"] : []).concat("finance-transaction:create");
+    const acct = r.db?.financeAccounts.find((a) => a.id === row?.accountId);
+    return [r.added === 1 && !r.error && row.amountRial === fromUnits2(BigInt(digits) * 1000n) && row.amountToman === Number(digits) && row.day === "2026-09-22" && row.rev === 1 && o.map((x) => x[0] + ":" + x[1]).join() === wantOps.join() && !!acct && acct.currency === "IRR" && r.db.financeAccounts.length === 1, { row: row && { amountRial: row.amountRial, amountToman: row.amountToman, day: row.day, accountId: row.accountId }, accounts: r.db?.financeAccounts.length, outbox: o }];
   });
 }
 // 13 digits: 9007199254741 Toman -> 9007199254741000 units > MAX_SAFE_INTEGER (9007199254740991): refused with an honest error, nothing written
@@ -136,16 +142,17 @@ const edge = async (isoNow, expectDay, tag) => {
 };
 await step("FM1", "23:59:30 on 2026-09-22 (Tehran): expense day 2026-09-22 (still Shahrivar)", () => edge("2026-09-22T23:59:30+03:30", "2026-09-22", "before"));
 await step("FM2", "00:00:30 on 2026-09-23 (Tehran): expense day 2026-09-23 (Mehr 1)", () => edge("2026-09-23T00:00:30+03:30", "2026-09-23", "after"));
-await step("FM3", "budget in Aban (a month with no expenses): its own row, id = Aban 1 (2026-10-23, from Intl); Shahrivar's row unchanged", async () => {
+await step("FM3", "budget in Aban (a month with no expenses): its own period starting Aban 1 (2026-10-23, from Intl) under the SAME definition (display currency is Rial since FR0, so 2000000 typed = 2000000.00 Rial); Shahrivar's period unchanged", async () => {
   const q = await finPage("2026-11-05T12:00:00+03:30"); // Aban: no expenses there (Mehr has the FM2 expense, so its empty state is gone)
   await q.getByRole("button", { name: "Set budget" }).click();
   await q.getByLabel(/Monthly budget/).fill("2000000");
   await q.getByRole("button", { name: "Save budget" }).click();
-  const db = await pollDb(q, (d) => d.financeBudgets.length === 2);
+  const db = await pollDb(q, (d) => d.financeBudgetPeriods.length === 2);
   await q.close();
-  const ids = db.financeBudgets.map((b) => b.id).sort();
-  const sh = db.financeBudgets.find((b) => b.id === "2026-08-23");
-  return [ids.join() === ["2026-08-23", jalaliStart("2026-11-05")].join() && jalaliStart("2026-11-05") === "2026-10-23" && sh.rev === 1 && sh.budgetRial === "10000000.00", { ids, shahrivar: sh }];
+  const starts = db.financeBudgetPeriods.map((b) => b.startDate).sort();
+  const sh = db.financeBudgetPeriods.find((b) => b.startDate === "2026-08-23");
+  const ab = db.financeBudgetPeriods.find((b) => b.startDate === "2026-10-23");
+  return [starts.join() === ["2026-08-23", jalaliStart("2026-11-05")].join() && jalaliStart("2026-11-05") === "2026-10-23" && db.financeBudgetDefs.length === 1 && sh.budgetId === ab.budgetId && sh.rev === 1 && sh.limit === "10000000.00" && ab.limit === "2000000.00" && ab.endDate === "2026-11-22", { starts, shahrivar: sh, aban: ab }];
 });
 
 // ================================================================ FOCUS
@@ -233,6 +240,7 @@ await step("FS1", "legacy Adopt then reload (flush on mount): exactly the valid 
   await q.getByText("Earlier Focus data found on this device").waitFor({ timeout: 10000 });
   const unassigned = (await readDb(q)).timeEntry.length === before.timeEntry.length; // nothing attributed before the explicit click
   await q.getByRole("button", { name: "Adopt into this profile" }).click();
+  await q.getByRole("alertdialog").getByRole("button", { name: "Confirm" }).click(); // adoption is confirm-gated (round 2: every legacy-Focus action asks first)
   await q.getByText("Earlier Focus data found on this device").waitFor({ state: "detached", timeout: 10000 });
   await q.reload();
   await waitShell(q);

@@ -14,6 +14,7 @@ import { useLocalLocation } from "../routes/route-view";
 import { LocalNavigationScope } from "../routes/router-context";
 import { LocalFocusProvider } from "../routes/screens/focus-local-provider";
 import { HabitsReminderWatcher } from "../routes/screens/habits-reminder-watcher";
+import { TaskRecurrenceMaterialiser } from "../routes/screens/tasks-recurrence-mount";
 import { PaletteSearchContext } from "@/components/shell/palette-search-seam";
 import type { Repositories } from "@/data/repositories";
 import { subscribeLocalChanges } from "../db";
@@ -27,6 +28,14 @@ import { useBootLang } from "./use-lang";
 
 // The local tree has no API: it must show the real day, not the fixture day (module-level, before any screen reads the clock).
 enableRealPlannerClock();
+
+/**
+ * Which cached queries a committed local write refreshes: all of them, except a review SNAPSHOT. The rollover preview
+ * (Shutdown dialog) is what the person confirmed: a refetch after the confirmed MOVE no longer lists the moved items,
+ * so the exact task revisions the dialog hands on to the finishing writes would be lost ("Couldn't close the day").
+ * The dialog refreshes its own preview explicitly when it wants to.
+ */
+export const refreshesOnLocalWrite = (queryKey: readonly unknown[]): boolean => queryKey[0] !== "rollover-preview";
 
 export function createLocalQueryClient(): QueryClient {
   // networkMode "always": the data is on this device, and navigator.onLine is not a usable signal (spike R5).
@@ -50,6 +59,7 @@ function ProfileMounts({ children, db, repositories }: { children: ReactNode; db
       <LocalFocusProvider>
         {children}
         <HabitsReminderWatcher locale={lang} />
+        <TaskRecurrenceMaterialiser />
       </LocalFocusProvider>
     </PaletteSearchContext.Provider>
   );
@@ -64,7 +74,7 @@ function ProfileScope({ db, children }: { db: LocalDb; children: ReactNode }) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const stop = subscribeLocalChanges(db.name, () => {
       clearTimeout(timer);
-      timer = setTimeout(() => void queryClient.invalidateQueries(), 30);
+      timer = setTimeout(() => void queryClient.invalidateQueries({ predicate: (query) => refreshesOnLocalWrite(query.queryKey) }), 30);
     });
     return () => {
       clearTimeout(timer);

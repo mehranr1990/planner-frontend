@@ -11,7 +11,7 @@ import type { LocalRepoContext } from "../shared/context";
 import { commitFinance } from "./atomic";
 import { isValidZone, localDateIn, validRange } from "./dates";
 import { converted } from "./fx";
-import { amountUnits, ledgerDto, ledgerEntries, readSnapshot, type FinanceSnapshot } from "./ledger-core";
+import { amountUnits, chainOf, ledgerDto, ledgerEntries, readSnapshot, type FinanceSnapshot } from "./ledger-core";
 import { guarded, idemKey, missing, page, refuse } from "./gap-util";
 import { fromUnits, unitsToToman } from "./money";
 import { TABLES, type AccountRow, type CategoryRow, type LedgerRow, type PostingRow, type TransactionRow } from "./rows";
@@ -111,12 +111,12 @@ export function createLedgerGap(db: LocalDb, ctx: LocalRepoContext) {
         }),
       ),
 
-      // A plain transaction is edited / removed in place (its Undo restores the same id), so its history is itself.
+      // The reverse/correct chain the Backend's history() walks (an untouched or legacy row is a chain of one).
       getTransactionsByIdHistory: guarded(async (init: RequestInitFor<"/api/v1/finance/transactions/{id}/history", "get">) =>
         inTransaction((snapshot) => {
-          const found = ledgerEntries(snapshot).find((entry) => entry.id === init.path.id);
-          if (!found) throw missing();
-          return page([found.dto], init.query);
+          const chain = chainOf(snapshot, init.path.id);
+          if (!chain) throw missing();
+          return page(chain, init.query);
         }),
       ),
 
@@ -192,7 +192,7 @@ export function createLedgerGap(db: LocalDb, ctx: LocalRepoContext) {
           async (emit) => {
             const [{ stored, view }] = await loadInbox(db, ctx, [body.captureId]);
             if (key) {
-              const replay = [...(await simple().toArray()), ...(await ledger().toArray())].find((row) => row.idem === key);
+              const replay = [...(await simple().toArray()), ...(await ledger().toArray()), ...(await db.table<TransactionRow, string>(TABLES.history).toArray())].find((row) => row.idem === key);
               if (replay) {
                 const snapshot = await readSnapshot(db);
                 const found = ledgerEntries(snapshot).find((entry) => entry.id === replay.id)!;

@@ -18,6 +18,7 @@ export function createHabitsSlots(db: LocalDb, ctx: LocalRepoContext): HabitsSlo
 }
 
 // In-app reminder delivery (not a repository slot): the coordinator mounts `useDueReminders` / `HabitsReminderWatcher`.
+export { createReminderInTx } from "./reminders-repo";
 export { createReminderDelivery } from "./reminder-delivery";
 export type { ReminderDelivery } from "./reminder-delivery";
 export { dueReminders, nextOccurrence, latestOccurrence } from "./reminder-schedule";

@@ -19,6 +19,7 @@ export type ScreenId =
   | "insights"
   | "review"
   | "settings"
+  | "notifications"
   | "notAvailable"
   | "redirect" | "calendar" | "planning";
 
@@ -89,6 +90,8 @@ export const ROUTE_TABLE: readonly RouteRow[] = [
   { pattern: "/personal/review", screen: "review", implemented: true, titleKey: "review" },
   { pattern: "/personal/review/:week", screen: "review", implemented: true, titleKey: "review", draftRisk: true },
   { pattern: "/personal/settings", screen: "settings", implemented: true, titleKey: "settings", draftRisk: true },
+  // The notification center on this device: reminder deliveries only (the server-side sources do not exist offline).
+  { pattern: "/personal/notifications", screen: "notifications", implemented: true, titleKey: null },
   { pattern: "/personal/planning", screen: "planning", implemented: true, titleKey: "planning", draftRisk: true },
   todo("/personal/*", null), // work, support, anything else under Personal
   // S7 adaptation: the risk drawer cannot be real without project repositories, so Projects is refused as a whole.

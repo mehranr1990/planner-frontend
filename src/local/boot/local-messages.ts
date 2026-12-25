@@ -29,6 +29,8 @@ import enNavigation from "@/messages/en/navigation.json";
 import enPersonal from "@/messages/en/personal.json";
 import enServices from "@/messages/en/services.json";
 import enSettings from "@/messages/en/settings.json";
+import enNotificationCenter from "@/messages/en/notificationCenter.json";
+import faNotificationCenter from "@/messages/fa/notificationCenter.json";
 import enShell from "@/messages/en/shell.json";
 import enTasks from "@/messages/en/tasks.json";
 import enUi from "@/messages/en/ui.json";
@@ -62,6 +64,7 @@ export const localMessages = {
     Inbox: enInbox,
     Calendar: enCalendar,
     Shell: enShell,
+    NotificationCenter: enNotificationCenter,
     Services: enServices,
     Settings: enSettings,
     Focus: enFocus,
@@ -87,6 +90,7 @@ export const localMessages = {
     Inbox: faInbox,
     Calendar: faCalendar,
     Shell: faShell,
+    NotificationCenter: faNotificationCenter,
     Services: faServices,
     Settings: faSettings,
     Focus: faFocus,

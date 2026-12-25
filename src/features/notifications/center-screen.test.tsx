@@ -55,6 +55,13 @@ describe("FND-2 · Notification center", () => {
     expect(state.mark).toHaveBeenCalledWith(expect.objectContaining({ id: "n1" }), expect.any(Object));
   });
 
+  it("an empty center reads 'Nothing unread' (the unread count goes to the plural as a number: never NaN, whatever the digit style)", async () => {
+    state.pages = [page([], { unreadCount: 0 })];
+    renderWithProviders(<NotificationCenterScreen />);
+    expect(await screen.findByText("Nothing unread")).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/NaN/);
+  });
+
   it("never presents a truncated count as a global total", async () => {
     state.pages = [page([item()], { unreadCount: 100, truncated: true })];
     renderWithProviders(<NotificationCenterScreen />);

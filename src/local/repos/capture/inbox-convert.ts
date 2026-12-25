@@ -1,13 +1,14 @@
 import type { RequestBody } from "@/api/client";
 import type { InboxItem } from "@/data/domain";
+import type { ReminderInput, ReminderSchedule } from "@/data/personal-services";
 import { RepositoryError } from "@/data/repositories";
-import { diffDays, parseClockTime, parseDay } from "@/lib/dates/clock-time";
+import { diffDays, parseDay } from "@/lib/dates/clock-time";
 import type { EmitOp, LocalDb } from "../../db";
 import { LocalUnavailableError } from "../errors";
 import { journalTable, journalWriteTables, notesTable } from "../notes/rows";
 import { appendJournalLineInTx, unwrapRepositoryError, validateJournalAppend } from "../notes";
-import { nextOccurrence } from "../habits/reminder-schedule";
-import { remindersTable, type ReminderRow } from "../habits/rows";
+import { createReminderInTx } from "../habits/reminders-repo";
+import { remindersTable } from "../habits/rows";
 import { insertBlock } from "../plan/block-store";
 import { scheduleInstants } from "../plan/calendar-expansion";
 import { blockTombstones, blocksTable, type CalendarScheduleValue } from "../plan/rows";
@@ -29,7 +30,6 @@ type Action<A extends TriageBody["action"]> = Extract<TriageBody, { action: A }>
 
 const TITLE_MAX = 300;
 const EVENT_DESCRIPTION_MAX = 20000;
-const REMINDER_BODY_MAX = 2000;
 const MAX_SPAN_DAYS = 366;
 const LOCAL_TIME = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/;
 
@@ -77,40 +77,19 @@ function eventSchedule(input: Action<"CREATE_EVENT">["event"]["schedule"]): Cale
   return schedule;
 }
 
-function reminderRow(ctx: LocalRepoContext, input: Action<"CREATE_REMINDER">["reminder"]): ReminderRow {
-  const text = (input.title ?? "").trim();
-  if (!text || text.length > TITLE_MAX) throw new RepositoryError("invalid", "A reminder needs a title (≤ 300)");
-  if (input.body && input.body.length > REMINDER_BODY_MAX) throw new RepositoryError("invalid", "Note is too long");
+/** Maps the capture API's reminder shape onto the habits lane's ReminderInput; every rule is validated by createReminderInTx. */
+function reminderInput(input: Action<"CREATE_REMINDER">["reminder"]): ReminderInput {
   const channels = input.channels ?? ["IN_APP"];
   // Honest locally: nothing can send email or push without a server.
   if (channels.length === 0 || channels.some((channel) => channel !== "IN_APP")) throw new RepositoryError("invalid", "Only in-app reminders work offline");
   const rule = input.rule;
-  let schedule: ReminderRow["schedule"];
+  let schedule: ReminderSchedule;
   if (rule.kind === "LOCAL") {
     if (rule.recurrence) throw new LocalUnavailableError("repeating reminders from a capture");
-    if (parseDay(rule.startDate) === null || parseClockTime(rule.time) === null) throw new RepositoryError("invalid", "Bad reminder day or time");
     schedule = { kind: "local", day: rule.startDate, time: rule.time, repeat: null };
-  } else if (rule.kind === "ABSOLUTE") {
-    if (Number.isNaN(Date.parse(rule.at))) throw new RepositoryError("invalid", "Bad reminder time");
-    schedule = { kind: "at", at: rule.at };
-  } else throw new LocalUnavailableError("task-relative reminders from a capture");
-  const clock = ctx.clock();
-  const row: ReminderRow = {
-    id: ctx.newId(),
-    rev: 1,
-    updatedAt: clock,
-    armedAt: clock,
-    title: text,
-    body: input.body?.trim() || null,
-    taskId: null,
-    schedule,
-    channels: ["inApp"],
-    urgent: input.urgent ?? false,
-    state: "active",
-    nextAt: null,
-  };
-  row.nextAt = nextOccurrence({ schedule: row.schedule, task: null }, Date.parse(ctx.now()));
-  return row;
+  } else if (rule.kind === "ABSOLUTE") schedule = { kind: "at", at: rule.at };
+  else throw new LocalUnavailableError("task-relative reminders from a capture");
+  return { title: input.title ?? "", body: input.body ?? null, taskId: null, schedule, channels: ["inApp"], urgent: input.urgent ?? false };
 }
 
 /** Everything except CREATE_TASK / CREATE_NOTE (the repository handles those through its own atomic paths). */
@@ -219,11 +198,7 @@ export async function convertInboxElsewhere(db: LocalDb, ctx: LocalRepoContext, 
       }
       case "CREATE_REMINDER": {
         if (open(view, sourceText, "reminder").done) return toInboxItem(view);
-        const row = reminderRow(ctx, body.reminder);
-        await remindersTable(db).add(row);
-        // Same payload the reminders repository emits (bookkeeping stripped).
-        const { rev: _rev, updatedAt: _updatedAt, armedAt: _armedAt, ...payload } = row;
-        emit({ entityType: "reminder", entityId: row.id, op: "create", payload });
+        const row = await createReminderInTx(db, ctx, reminderInput(body.reminder), null, emit);
         return finish("reminder", { id: row.id });
       }
       default:

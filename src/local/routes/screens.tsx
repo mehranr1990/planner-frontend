@@ -31,6 +31,7 @@ export const SCREENS: Record<ScreenId, ComponentType<ScreenProps>> = {
   insights: lazy(() => import("./screens/insights-route")),
   review: lazy(() => import("./screens/review-route")),
   settings: lazy(() => import("./screens/settings-route")),
+  notifications: lazy(() => import("./screens/notifications-route")),
   calendar: lazy(() => import("./screens/calendar-route")),
   planning: lazy(() => import("./screens/planning-route")),
   notAvailable: lazy(() => import("./screens/not-available")),

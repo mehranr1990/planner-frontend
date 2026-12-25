@@ -16,6 +16,7 @@ import { writeAtomic, type LocalDb, type OutboxOp } from "../db";
 import { LocalUnavailableError } from "./errors";
 import type { TaskChange, TaskCouplingPart } from "./shared/coupling";
 import { newlyDoneSubtasks, pushActivity } from "./tasks/activity";
+import { isHiddenRecurrenceMaster } from "./tasks/recurrence-markers";
 import { overlapsDay, type BlockRow } from "./plan/rows";
 import { toTask, type TaskRow, type TombstoneRow } from "./shared/task-rows";
 
@@ -129,6 +130,11 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
 
   async function allRows(): Promise<TaskRow[]> {
     return (await tasksTable().toArray()).sort(byCreation);
+  }
+
+  /** What the lists show: the hidden master of a recurring series is not a task the user works on (get() still returns it). */
+  async function visibleRows(): Promise<TaskRow[]> {
+    return (await allRows()).filter((row) => !isHiddenRecurrenceMaster(row));
   }
 
   /** Plans from a fresh read, then commits atomically; replans if a row changed in between. */
@@ -333,7 +339,7 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
 
   return {
     async list(query = {}) {
-      const rows = (await allRows()).map(toTask);
+      const rows = (await visibleRows()).map(toTask);
       const day = query.day ?? today();
       const view = query.view ?? (query.day ? undefined : "all");
       const matches = filterTasks(rows, query, { today: today() });
@@ -368,14 +374,14 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
       for (const row of await db.table<BlockRow, string>("planBlocks").toArray()) {
         if (row.taskId && overlapsDay(row, day)) scheduledToday.add(row.taskId);
       }
-      return (await allRows())
+      return (await visibleRows())
         .map(toTask)
         .filter((task) => task.status === "open" && task.time === null && task.date !== null && !scheduledToday.has(task.id) && inRange(task.date))
         .sort(compareUnscheduled);
     },
 
     async counts(query = {}) {
-      return countTasks((await allRows()).map(toTask), query, { today: today() });
+      return countTasks((await visibleRows()).map(toTask), query, { today: today() });
     },
 
     async listAreas() {

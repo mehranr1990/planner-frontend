@@ -200,7 +200,7 @@ function PushDevices({ prefs, onChannel }: { prefs: NotificationPreferences; onC
         <Skeleton className="h-10 rounded-row" />
       ) : query.isError ? (
         <ErrorState variant="bare" title={t("devicesError")} onRetry={() => void query.refetch()} />
-      ) : query.data.length === 0 ? (
+      ) : query.data.length === 0 && !prefs.available.includes("webPush") ? null /* push not offered here (e.g. local mode): the control above states why; no empty device list */ : query.data.length === 0 ? (
         <p className="text-sm font-normal text-fg-secondary">{t("noDevices")}</p>
       ) : (
         <ul className="flex flex-col gap-1">

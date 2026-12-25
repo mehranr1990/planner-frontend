@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openLocalDb, type LocalDb } from "../../db";
 import { createLocalRepositories } from "../create";
-import { createLocalNotesRepository } from "../notes";
+import { createLocalJournalRecords, createLocalNotesRepository } from "../notes";
 import { makeRepoContext } from "../shared/context";
 import { createLocalPersonalSearch, type PersonalSearchInit } from "./index";
 
@@ -48,6 +48,18 @@ afterEach(() => {
 });
 
 describe("local personal search (shape of GET /search/personal)", () => {
+  it("journal FREEFORM records are found only with the journal opt-in; removed ones are not", async () => {
+    const records = createLocalJournalRecords(db, ctx());
+    const content = (text: string) => ({ format: "MARKDOWN" as const, version: 1 as const, content: text });
+    const kept = await records.journal.create({ body: { title: "Cardamom trip", content: content("notes about CARDAMOM tea"), localDate: "2026-10-12" } });
+    const gone = await records.journal.create({ body: { title: "Cardamom draft", content: content("x"), localDate: "2026-10-12" } });
+    await records.journal.removeById({ path: { id: gone.id }, header: { "If-Match": `"${gone.revision}"` } });
+    expect((await search().personal(q({ q: "cardamom" }))).items).toEqual([]);
+    const page = await search().personal(q({ q: "cardamom", includeJournal: "true" }));
+    expect(page.sources).toContain("JOURNAL");
+    expect(page.items).toEqual([expect.objectContaining({ kind: "JOURNAL", id: kept.id, title: "Cardamom trip", localDate: "2026-10-12" })]);
+  });
+
   it("default kinds are Notes, Tasks, Goals and Capture; journal and mood stay out", async () => {
     await seed();
     const page = await search().personal(q({ q: "saffron" }));

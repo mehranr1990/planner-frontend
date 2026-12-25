@@ -55,6 +55,43 @@ function checkInput(input: Partial<ReminderInput>): void {
   }
 }
 
+/**
+ * The one place a reminder row is validated, built and written. The repository's create and the capture lane's inbox
+ * conversion (inside its own transaction, with `remindersTable` in its table list) both call it, so the rules cannot diverge.
+ * `task` is the already-read linked task (null for a free reminder); reading it is the caller's job.
+ */
+export async function createReminderInTx(
+  db: LocalDb,
+  ctx: LocalRepoContext,
+  input: ReminderInput,
+  task: ReminderTask | null,
+  emit: EmitOp,
+): Promise<ReminderRow> {
+  checkInput(input);
+  if (!input.title.trim() || input.channels.length === 0) invalid("A reminder needs a title and a channel");
+  checkSchedule(input.schedule, input.taskId);
+  const clock = ctx.clock();
+  const row: ReminderRow = {
+    id: ctx.newId(),
+    rev: 1,
+    updatedAt: clock,
+    armedAt: clock,
+    title: input.title.trim(),
+    body: input.body?.trim() || null,
+    taskId: input.taskId,
+    schedule: structuredClone(input.schedule),
+    channels: [...input.channels],
+    urgent: input.urgent,
+    state: "active",
+    nextAt: null,
+  };
+  row.nextAt = nextOccurrence({ schedule: row.schedule, task }, Date.parse(ctx.now()));
+  await remindersTable(db).put(row);
+  const { rev: _rev, updatedAt: _updatedAt, armedAt: _armedAt, ...payload } = row;
+  emit({ entityType: "reminder", entityId: row.id, op: "create", payload });
+  return row;
+}
+
 export function createLocalRemindersRepository(db: LocalDb, ctx: LocalRepoContext): RemindersRepository {
   const tasks = (): Table<TaskRow, string> => db.table("tasks");
 
@@ -124,28 +161,12 @@ export function createLocalRemindersRepository(db: LocalDb, ctx: LocalRepoContex
       return out;
     },
     async create(input) {
+      // Validate before reading the task so a bad input never touches storage; the same checks run again in the helper.
       checkInput(input);
-      if (!input.title.trim() || input.channels.length === 0) invalid("A reminder needs a title and a channel");
       checkSchedule(input.schedule, input.taskId);
       const task = await requireTask(input.taskId);
-      const clock = ctx.clock();
-      const row: ReminderRow = {
-        id: ctx.newId(),
-        rev: 1,
-        updatedAt: clock,
-        armedAt: clock,
-        title: input.title.trim(),
-        body: input.body?.trim() || null,
-        taskId: input.taskId,
-        schedule: structuredClone(input.schedule),
-        channels: [...input.channels],
-        urgent: input.urgent,
-        state: "active",
-        nextAt: null,
-      };
-      row.nextAt = nextAtOf(row, task, Date.parse(ctx.now()));
       return writeDomain(db, [remindersTable(db)], async (_tx, emit) => {
-        await put(row, undefined, emit);
+        const row = await createReminderInTx(db, ctx, input, task, emit);
         return toReminder(row, task, Date.parse(ctx.now()));
       });
     },

@@ -169,7 +169,7 @@
     "rootFolder": "No parent folder",
     "archiveFolder": "Archive folder",
     "archiveFolderHelp": "Archive this folder? Existing notes are preserved. The server may refuse a folder with active children.",
-    "archiveNoteHelp": "Archive this note? It remains available in archived notes.",
+    "archiveNoteHelp": "Archive this note? It leaves the active notes list.",
     "back": "Back",
     "title": "Title",
     "content": "Markdown content",

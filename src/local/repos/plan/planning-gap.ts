@@ -1,3 +1,4 @@
+import { isHiddenRecurrenceMaster } from "../tasks/recurrence-markers";
 import type { Table } from "dexie";
 import type { RequestInitFor, ResponseData } from "@/api/client";
 import type { PersonalGapServices } from "@/data/api/api-personal-gap-services";
@@ -433,6 +434,7 @@ export function createLocalPlanningGap(db: LocalDb, ctx: LocalRepoContext) {
       const wanted = (row: TaskRow) =>
         (!query?.status || (query.status === "DONE" && row.status === "done") || (query.status === "OPEN" && row.status === "open")) &&
         (!query?.parentTaskId || row.parentTaskId === query.parentTaskId) &&
+        !isHiddenRecurrenceMaster(row) &&
         (query?.rootOnly !== "true" || !row.parentTaskId) &&
         (!query?.scheduledDate || row.date === query.scheduledDate);
       const rows = (await tasksTable(db).toArray()).filter(wanted).sort((a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? "") || a.updatedAt - b.updatedAt || (a.id < b.id ? -1 : 1));

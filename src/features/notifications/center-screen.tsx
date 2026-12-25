@@ -48,7 +48,7 @@ export function NotificationCenterScreen() {
         </h1>
         {first ? (
           <p className="text-sm text-fg-secondary" aria-live="polite">
-            {first.truncated ? t("unreadAtLeast", { n: format.number(first.unreadCount) }) : t("unread", { n: format.number(first.unreadCount) })}
+            {first.truncated ? t("unreadAtLeast", { n: format.number(first.unreadCount) }) : t("unread", { n: first.unreadCount })}
           </p>
         ) : null}
       </div>

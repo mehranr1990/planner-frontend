@@ -56,7 +56,11 @@ export function createLocalRepositories(db: LocalDb, options?: LocalTasksOptions
   const refused: Record<string, unknown> = {};
   for (const slot of REFUSED_SLOTS) refused[slot] = unavailableRepository<object>(slot);
   const ctx = makeRepoContext(options);
-  const coupling = composeTaskCoupling(createBlocksCoupling(ctx), createGoalsCoupling(ctx), createRecurrenceCoupling(db));
+  const blocksPart = createBlocksCoupling(ctx);
+  const goalsPart = createGoalsCoupling(ctx);
+  // The recurrence part acts on occurrence tasks inside its own transactions, so it needs the block/goal parts too.
+  const recurrencePart = createRecurrenceCoupling(db, { ...ctx, coupling: composeTaskCoupling(blocksPart, goalsPart) });
+  const coupling = composeTaskCoupling(blocksPart, goalsPart, recurrencePart);
   const tasks = createLocalTasksRepository(db, { ...options, coupling });
   const capture = createCaptureSlots(db, ctx);
   const plan = createPlanSlots(db, ctx, { focus: createFocusPlanPart(db, ctx) });

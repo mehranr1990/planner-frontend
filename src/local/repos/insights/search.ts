@@ -1,10 +1,11 @@
+import { isHiddenRecurrenceMaster } from "../tasks/recurrence-markers";
 import { ApiHttpError } from "@/api/errors";
 import type { Goal, Task } from "@/data/domain";
 import type { Repositories } from "@/data/repositories";
 import type { LocalDb } from "../../db";
 import { LocalUnavailableError } from "../errors";
 import type { GoalRow, InboxRow } from "../capture/rows";
-import type { JournalRow, NoteRow } from "../notes/rows";
+import type { JournalRecordRow, JournalRow, NoteRow } from "../notes/rows";
 import type { LocalRepoContext } from "../shared/context";
 import { toTask, type TaskRow } from "../shared/task-rows";
 
@@ -93,6 +94,7 @@ export function createLocalPersonalSearch(
     switch (kind) {
       case "TASK": {
         for (const row of await db.table<TaskRow, string>("tasks").toArray()) {
+          if (isHiddenRecurrenceMaster(row)) continue; // the series master is not a task of its own
           const task: Task = toTask(row);
           const snippet = firstMatch([task.title, task.description, ...(task.labels ?? [])], needle);
           if (snippet) hits.push({ kind, id: task.id, revision: row.rev, title: task.title, snippet, createdAt: task.createdAt ?? EPOCH });
@@ -129,6 +131,12 @@ export function createLocalPersonalSearch(
           const e = row.entry;
           const snippet = firstMatch([e.text, e.wentWell, ...e.tags.map((tag) => `#${tag}`), ...e.prompts.map((p) => p.answer)], needle);
           if (snippet) hits.push({ kind, id: row.id, revision: row.rev, title: null, snippet, createdAt: e.updatedAt, localDate: e.day });
+        }
+        // FREEFORM records (several per day, title + Markdown) share the JOURNAL opt-in; a removed record is not found.
+        for (const row of await db.table<JournalRecordRow, string>("notesJournalRecords").toArray()) {
+          if (row.deleted) continue;
+          const snippet = firstMatch([row.title, row.content], needle);
+          if (snippet) hits.push({ kind, id: row.id, revision: row.rev, title: row.title, snippet, createdAt: row.createdAt, localDate: row.day });
         }
         break;
       }

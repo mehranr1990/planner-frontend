@@ -15,8 +15,30 @@ export interface TransactionRow extends Transaction {
   sourceCaptureId?: string;
   /** Idempotency-Key of the capture expense that wrote this row (a double submit returns the same row). */
   idem?: string;
+  /** Reverse/correct chain (Decision 2). Absent on every row written before the chain: such a row is a chain's first entry. */
+  /** A correction's replacement: the id of the entry it replaces (the Backend's replacesId). */
+  replacesId?: string;
+  /** The chain's first entry (a row that replaces nothing is its own root: absent). */
+  rootId?: string;
+  /** Bookkeeping of an Undo-after-delete: the reversed entry this posting was restored from (never shown; makes a second Undo a no-op). */
+  restoredFromId?: string;
   rev: number;
   updatedAt: number;
+}
+
+/**
+ * A superseded entry kept for history: a REVERSED original (effect POSTED, state REVERSED) or a REVERSAL (effect
+ * REVERSAL, state POSTED; amountRial/kind are the ORIGINAL's, its postings are the negation). Never counted in any total.
+ */
+export interface TxHistoryRow extends TransactionRow {
+  effect: "POSTED" | "REVERSAL";
+  state: "POSTED" | "REVERSED";
+  rootId: string;
+  /** REVERSAL: the entry it reverses. */
+  originalId?: string;
+  /** REVERSED original: its reversal and (after an edit) its replacement. */
+  reversalId?: string;
+  replacementId?: string;
 }
 
 /* Catalog rows (the Finance management panel). Money is a decimal string at the currency's scale. */
@@ -196,6 +218,7 @@ export const TABLES = {
   savings: "financeSavings",
   savingsVersions: "financeSavingsVersions",
   ledger: "financeLedger",
+  history: "financeTxHistory",
   tombstones: "tombstones",
 } as const;
 
@@ -210,7 +233,7 @@ export function extrasOf(row: TransactionRow): TransactionExtras {
 }
 
 export function toTransaction(row: TransactionRow): Transaction {
-  const { rev: _rev, updatedAt: _updatedAt, amountRial: _amountRial, createdAt: _createdAt, accountId: _accountId, categoryId: _categoryId, sourceCaptureId: _sourceCaptureId, idem: _idem, ...tx } = structuredClone(row);
+  const { rev: _rev, updatedAt: _updatedAt, amountRial: _amountRial, createdAt: _createdAt, accountId: _accountId, categoryId: _categoryId, sourceCaptureId: _sourceCaptureId, idem: _idem, replacesId: _replacesId, rootId: _rootId, restoredFromId: _restoredFromId, ...tx } = structuredClone(row);
   return tx;
 }
 

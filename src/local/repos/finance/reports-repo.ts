@@ -82,7 +82,7 @@ export function createLocalFinanceReportsRepository(db: LocalDb): FinanceReports
       const ledger = (await readSnapshot(db)).ledger.filter((row) => row.localDate >= from && row.localDate <= to).sort((a, b) => a.localDate.localeCompare(b.localDate) || a.id.localeCompare(b.id));
       if (format === "json") {
         const transactions = [
-          ...list.map(({ rev: _rev, updatedAt: _updatedAt, amountRial: _amountRial, idem: _idem, ...tx }) => tx),
+          ...list.map(({ rev: _rev, updatedAt: _updatedAt, amountRial: _amountRial, idem: _idem, rootId: _rootId, restoredFromId: _restoredFromId, ...tx }) => tx),
           ...ledger.map(({ rev: _rev, updatedAt: _updatedAt, idem: _idem, ...entry }) => entry),
         ];
         return { blob: new Blob([JSON.stringify({ version: 1, from, to, transactions }, null, 2)], { type: "application/json" }), filename: "personal-finance.json" };
