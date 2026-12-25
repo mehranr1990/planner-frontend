@@ -1,16 +1,22 @@
 import type { Table, Transaction } from "dexie";
+import { announceLocalChange } from "./change-bus";
 import { classifyStorageError, LocalStorageError } from "./errors";
 import { isConnectionClosed } from "./local-db";
 import type { LocalDb, OutboxOp, OutboxRecord, OutboxStatus } from "./types";
 
+/** Queues one more outbox op from inside `work` (ops that depend on what the transaction read). */
+export type EmitOp = (op: OutboxOp) => void;
+
 /**
  * Entity writes (`work`) and outbox rows commit in ONE rw transaction. Any throw (work, outbox add,
  * abort, quota) rolls back both. Don't await non-Dexie promises inside `work`.
+ * `ops` are known up front; `work` may add more through `emit` (same transaction, same rollback).
+ * After the commit the written tables are announced on the change bus (cross-tab refresh).
  */
 export async function writeAtomic<T>(
   db: LocalDb,
   tables: Table[],
-  work: (tx: Transaction) => Promise<T>,
+  work: (tx: Transaction, emit: EmitOp) => Promise<T>,
   ops: OutboxOp[] = [],
 ): Promise<T> {
   if (isConnectionClosed(db)) {
@@ -18,7 +24,7 @@ export async function writeAtomic<T>(
   }
   // Generate ids/timestamps outside the transaction so nothing async happens inside it.
   const createdAt = Date.now();
-  const rows: OutboxRecord[] = ops.map((o) => {
+  const toRow = (o: OutboxOp): OutboxRecord => {
     const row: OutboxRecord = {
       opId: o.opId ?? crypto.randomUUID(),
       entityType: o.entityType,
@@ -31,17 +37,22 @@ export async function writeAtomic<T>(
     };
     if (o.baseRev !== undefined) row.baseRev = o.baseRev;
     return row;
-  });
+  };
   const all = [...new Set<Table>([...tables, db.outbox])];
+  let result: T;
   try {
-    return await db.transaction("rw", all, async (tx) => {
-      const result = await work(tx);
-      for (const row of rows) await db.outbox.add(row);
-      return result;
+    result = await db.transaction("rw", all, async (tx) => {
+      const late: OutboxOp[] = [];
+      const value = await work(tx, (op) => late.push(op));
+      for (const op of [...ops, ...late]) await db.outbox.add(toRow(op));
+      return value;
     });
   } catch (e) {
     throw classifyStorageError(e);
   }
+  // Committed. Tell this tab's and other tabs' caches which tables changed (names only).
+  announceLocalChange(db.name, all.map((t) => t.name));
+  return result;
 }
 
 export async function listOutbox(

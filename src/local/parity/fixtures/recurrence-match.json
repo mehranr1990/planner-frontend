@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "name": "recurrence-match",
+    "backendCommit": "39fe947",
+    "backendSource": "apps/api/src/modules/tasks/domain/recurrence.spec.ts (matchesDate, recurrenceBatch)",
+    "note": "Weekday numbers are ISO (Monday=1). The Client has NO recurrence engine (FINDINGS F1); these vectors are for the future local engine and are not run against a Client rule today."
+  },
+  "defaults": { "version": 1, "startDate": "2024-01-01", "endDate": null, "localTime": "09:00", "timezone": "UTC", "exclusionDates": [] },
+  "patterns": [
+    { "rule": { "kind": "DAILY", "interval": 2 }, "yes": ["2024-01-01", "2024-01-03"], "no": ["2024-01-02"] },
+    { "rule": { "kind": "WEEKLY", "interval": 2 }, "yes": ["2024-01-01", "2024-01-15"], "no": ["2024-01-08", "2024-01-02"] },
+    { "rule": { "kind": "WEEKDAYS", "interval": 2, "weekdays": [1, 5] }, "yes": ["2024-01-01", "2024-01-05", "2024-01-15"], "no": ["2024-01-08", "2024-01-02"] },
+    { "rule": { "kind": "MONTHLY_DATE", "interval": 1, "day": 31 }, "yes": ["2024-01-31", "2024-03-31"], "no": ["2024-02-29", "2024-04-30"] },
+    { "rule": { "kind": "MONTHLY_NTH", "interval": 1, "weekday": 1, "nth": 5 }, "yes": ["2024-01-29", "2024-04-29"], "no": ["2024-02-26"] },
+    { "rule": { "kind": "MONTHLY_NTH", "interval": 1, "weekday": 5, "nth": -1 }, "yes": ["2024-01-26", "2024-02-23"], "no": ["2024-01-19"] },
+    { "rule": { "kind": "YEARLY", "interval": 1, "month": 2, "day": 29 }, "yes": ["2024-02-29", "2028-02-29"], "no": ["2025-02-28", "2100-02-28"] },
+    { "rule": { "kind": "INTERVAL", "interval": 2, "unit": "MONTH" }, "yes": ["2024-01-01", "2024-03-01"], "no": ["2024-02-01"] },
+    { "rule": { "kind": "INTERVAL", "interval": 3, "unit": "DAY" }, "yes": ["2024-01-01", "2024-01-04"], "no": ["2024-01-03"] },
+    { "rule": { "kind": "INTERVAL", "interval": 3, "unit": "WEEK" }, "yes": ["2024-01-01", "2024-01-22"], "no": ["2024-01-08"] },
+    { "rule": { "kind": "INTERVAL", "interval": 2, "unit": "YEAR" }, "yes": ["2024-01-01", "2026-01-01"], "no": ["2025-01-01"] }
+  ],
+  "anchors": [
+    { "rule": { "kind": "INTERVAL", "interval": 1, "unit": "MONTH" }, "startDate": "2024-01-31", "day": "2024-02-29", "matches": false },
+    { "rule": { "kind": "INTERVAL", "interval": 1, "unit": "YEAR" }, "startDate": "2024-02-29", "day": "2025-02-28", "matches": false }
+  ],
+  "dstBatch": {
+    "definition": { "rule": { "kind": "DAILY", "interval": 1 }, "startDate": "2024-03-08", "endDate": "2024-03-11", "localTime": "02:30", "timezone": "America/New_York", "exclusionDates": ["2024-03-09"] },
+    "expectedLocalDates": ["2024-03-08", "2024-03-10", "2024-03-11"],
+    "gapDate": "2024-03-10"
+  }
+}

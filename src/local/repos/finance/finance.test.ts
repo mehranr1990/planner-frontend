@@ -1,0 +1,449 @@
+import "fake-indexeddb/auto";
+import Dexie from "dexie";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Bill, RepeatRule } from "@/data/personal-services";
+import { RepositoryError } from "@/data/repositories";
+import { applyMigrations, dbNameFor, listOutbox, openLocalDb, type LocalDb } from "../../db";
+import { makeRepoContext } from "../shared/context";
+import { csvText } from "./reports-repo";
+import { createFinanceSlots } from "./index";
+
+const TODAY = "2026-09-25"; // inside Mehr 1405 (starts 2026-09-23)
+const MEHR = "2026-09-23";
+
+let counter = 0;
+let ids = 0;
+let db: LocalDb;
+let fetchSpy: ReturnType<typeof vi.spyOn>;
+
+function slots(connection: LocalDb = db, extra: { clock?: () => number } = {}) {
+  return createFinanceSlots(connection, makeRepoContext({ today: () => TODAY, newId: () => `id-${++ids}`, clock: extra.clock ?? (() => 1_000), now: () => `${TODAY}T10:00:00+03:30` }));
+}
+
+beforeEach(async () => {
+  counter += 1;
+  ids = 0;
+  db = await openLocalDb(`acct-finance-${counter}`);
+  fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("network is off limits"));
+});
+
+afterEach(() => {
+  expect(fetchSpy).not.toHaveBeenCalled();
+  fetchSpy.mockRestore();
+  vi.restoreAllMocks();
+});
+
+const expense = (over: Partial<{ amountToman: number; day: string; title: string; time: string | null; category: "food" | "work" | null }> = {}) => ({
+  kind: "expense" as const,
+  amountToman: 250_000,
+  category: "food" as const,
+  title: "Lunch",
+  day: TODAY,
+  time: null,
+  ...over,
+});
+const income = (amountToman: number, day = TODAY) => ({ kind: "income" as const, amountToman, category: null, title: "Salary", day, time: null });
+
+async function rejection(promise: Promise<unknown>): Promise<unknown> {
+  try {
+    await promise;
+  } catch (error) {
+    return error;
+  }
+  throw new Error("expected a rejection");
+}
+
+async function counts(): Promise<Record<string, number>> {
+  const names = ["financeTransactions", "financeBudgetDefs", "financeBudgetPeriods", "financeBills", "financeBillVersions", "financeBillPayments", "tombstones"];
+  const out: Record<string, number> = { outbox: await db.outbox.count() };
+  for (const name of names) out[name] = await db.table(name).count();
+  return out;
+}
+
+describe("transactions (ported from mock-finance.test.ts)", () => {
+  it("adds one row and exactly one create op", async () => {
+    const { finance } = slots();
+    const added = await finance.addTransaction({ ...expense(), title: " Lunch ", note: "  " });
+    expect(added).toEqual({ id: "id-1", kind: "expense", amountToman: 250_000, category: "food", title: "Lunch", day: TODAY, time: null });
+    expect(added).not.toHaveProperty("rev");
+    expect(await db.table("financeTransactions").get("id-1")).toMatchObject({ rev: 1, amountRial: "2500000.00", updatedAt: 1_000 });
+    const outbox = await listOutbox(db);
+    expect(outbox).toHaveLength(1);
+    expect(outbox[0]).toMatchObject({ entityType: "finance-transaction", entityId: "id-1", op: "create", status: "pending", payload: { ...added, currency: "IRR", amountRial: "2500000.00" } });
+    expect(outbox[0]!.baseRev).toBeUndefined();
+  });
+
+  it("derives the month, categories, summary and balance from the transactions", async () => {
+    const { finance } = slots();
+    await finance.addTransaction(income(48_000_000, MEHR));
+    const added = await finance.addTransaction(expense());
+    await finance.setBudget(TODAY, 40_000_000);
+    expect((await finance.monthSummary(TODAY))!).toMatchObject({ monthStart: MEHR, spentToman: 250_000, budgetToman: 40_000_000, dayOfMonth: 3, daysInMonth: 30, nextBill: null });
+    await finance.updateTransaction(added.id, { amountToman: 300_000, category: "work" });
+    const month = await finance.month(MEHR);
+    expect(month).toMatchObject({ start: MEHR, daysInMonth: 30, budgetToman: 40_000_000, incomeToman: 48_000_000, spentToman: 300_000, balanceToman: 47_700_000, transactionCount: 2, savedToman: 0, savingsGoalToman: null });
+    expect(month.categories.find((item) => item.category === "work")!.spentToman).toBe(300_000);
+    expect(month.categories.map((item) => item.category)).toHaveLength(7);
+  });
+
+  it("removes, restores with its id and keeps the rev monotonic (tombstone)", async () => {
+    const { finance } = slots();
+    const added = await finance.addTransaction(expense());
+    await finance.updateTransaction(added.id, { title: "Dinner" }); // rev 2
+    const removed = await finance.removeTransaction(added.id);
+    expect(removed).toMatchObject({ id: added.id, title: "Dinner" });
+    expect(await db.table("financeTransactions").count()).toBe(0);
+    expect(await db.table("tombstones").get(added.id)).toMatchObject({ entityType: "finance-transaction", rev: 2, deletedAt: 1_000 });
+    await rejection(finance.transaction(added.id)).then((error) => expect(error).toMatchObject({ code: "not-found" }));
+    const back = await finance.restoreTransaction(removed);
+    expect(back).toEqual(removed);
+    expect(await db.table("financeTransactions").get(added.id)).toMatchObject({ rev: 3 });
+    expect(await db.table("tombstones").count()).toBe(0);
+    expect((await listOutbox(db)).map((o) => [o.op, o.baseRev])).toEqual([
+      ["create", undefined],
+      ["update", 1],
+      ["delete", 2],
+      ["create", undefined],
+    ]);
+    // Restoring a live transaction refuses and writes nothing.
+    const before = await counts();
+    await rejection(finance.restoreTransaction(removed)).then((error) => expect(error).toMatchObject({ code: "invalid" }));
+    expect(await counts()).toEqual(before);
+  });
+
+  it("validates like the mock and writes nothing", async () => {
+    const { finance } = slots();
+    for (const bad of [expense({ amountToman: 0 }), expense({ amountToman: -5 }), expense({ amountToman: Number.NaN }), expense({ category: null }), expense({ title: "  " }), expense({ day: "2026-13-40" }), expense({ time: "25:00" }), expense({ amountToman: 0.00004 })]) {
+      expect(await rejection(finance.addTransaction(bad))).toMatchObject({ code: "invalid" });
+    }
+    expect(await rejection(finance.addTransaction({ ...income(5), category: "food" }))).toMatchObject({ code: "invalid" });
+    expect(await rejection(finance.removeTransaction("nope"))).toMatchObject({ code: "not-found" });
+    expect(await rejection(finance.updateTransaction("nope", { title: "x" }))).toMatchObject({ code: "not-found" });
+    expect(await rejection(finance.setBudget(TODAY, 0))).toMatchObject({ code: "invalid" });
+    expect(await rejection(finance.month("nope"))).toMatchObject({ code: "invalid" });
+    const added = await finance.addTransaction(expense());
+    const before = await counts();
+    expect(await rejection(finance.updateTransaction(added.id, { amountToman: 0 }))).toMatchObject({ code: "invalid" });
+    expect(await rejection(finance.updateTransaction(added.id, { category: null }))).toMatchObject({ code: "invalid" });
+    expect(await counts()).toEqual(before);
+    expect(await finance.monthSummary("2026-12-01")).toBeNull();
+  });
+
+  it("serves an empty month honestly and lists newest first", async () => {
+    const { finance } = slots();
+    expect(await finance.month(TODAY)).toMatchObject({ budgetToman: null, spentToman: 0, transactionCount: 0, balanceToman: 0 });
+    const a = await finance.addTransaction(expense({ day: "2026-09-24", time: "09:00", title: "a" }));
+    const b = await finance.addTransaction(expense({ day: "2026-09-25", time: null, title: "b" }));
+    const c = await finance.addTransaction(expense({ day: "2026-09-25", time: "12:30", title: "c" }));
+    expect((await finance.transactions("2026-09-24", "2026-09-25")).map((tx) => tx.id)).toEqual([c.id, b.id, a.id]);
+    expect(await finance.transactions("2026-09-25", "2026-09-24")).toEqual([]);
+  });
+
+  it("bumps the rev and emits one update op with baseRev; an untouched amount is not re-rounded", async () => {
+    const { finance } = slots();
+    const added = await finance.addTransaction(expense({ amountToman: 12.345 })); // 123.45 Rial: exact
+    await finance.updateTransaction(added.id, { title: "renamed" });
+    expect(await db.table("financeTransactions").get(added.id)).toMatchObject({ rev: 2, amountRial: "123.45", title: "renamed" });
+    const ops = await listOutbox(db);
+    expect(ops[1]).toMatchObject({ op: "update", baseRev: 1, entityId: added.id });
+  });
+});
+
+describe("money boundaries", () => {
+  it("rounds Toman -> Rial half up at the scale-2 boundary, and sums exactly", async () => {
+    const { finance } = slots();
+    const a = await finance.addTransaction(expense({ amountToman: 0.0005 })); // 0.005 Rial -> 0.01
+    expect(await db.table("financeTransactions").get(a.id)).toMatchObject({ amountRial: "0.01" });
+    expect(a.amountToman).toBe(0.001);
+    await rejection(finance.addTransaction(expense({ amountToman: 0.00049 }))).then((error) => expect(error).toMatchObject({ code: "invalid" }));
+    // 0.1 + 0.2 never drifts: the month is the exact sum of exact units.
+    await finance.addTransaction(expense({ amountToman: 0.1 }));
+    await finance.addTransaction(expense({ amountToman: 0.2 }));
+    expect((await finance.month(TODAY)).spentToman).toBe(0.301);
+  });
+
+  it("keeps large values exact and refuses ones a number cannot hold", async () => {
+    const { finance } = slots();
+    const big = await finance.addTransaction(income(9_000_000_000_000));
+    expect(big.amountToman).toBe(9_000_000_000_000);
+    expect((await finance.month(TODAY)).balanceToman).toBe(9_000_000_000_000);
+    expect(await rejection(finance.addTransaction(income(9_100_000_000_000)))).toMatchObject({ code: "invalid" });
+    expect(await rejection(finance.addTransaction(income(1e22)))).toMatchObject({ code: "invalid" });
+    const { financeReports } = slots();
+    await finance.addTransaction(income(9_000_000_000_000));
+    // Past the safe range of a JS number the report string is still exact.
+    expect((await financeReports.report(TODAY, TODAY)).currencies[0]).toMatchObject({ income: "180000000000000", net: "180000000000000" });
+  });
+
+  it("a negative net (more spent than earned) stays exact", async () => {
+    const { finance, financeReports } = slots();
+    await finance.addTransaction(income(100));
+    await finance.addTransaction(expense({ amountToman: 100.005 })); // 1000.05 Rial
+    expect((await financeReports.report(TODAY, TODAY)).currencies[0]).toMatchObject({ income: "1000", expense: "1000.05", net: "-0.05" });
+    expect((await finance.month(TODAY)).balanceToman).toBe(-0.005);
+  });
+
+  it("assigns a transaction on the first/last day of a Jalali month to the right month", async () => {
+    const { finance } = slots();
+    // Esfand 1404 (29 days) starts 2026-02-20 and ends 2026-03-20; Farvardin 1405 starts 2026-03-21.
+    const last = await finance.addTransaction(expense({ day: "2026-03-20", title: "last" }));
+    const first = await finance.addTransaction(expense({ day: "2026-03-21", title: "first" }));
+    const esfand = await finance.month("2026-03-20");
+    const farvardin = await finance.month("2026-03-21");
+    expect(esfand).toMatchObject({ start: "2026-02-20", daysInMonth: 29, transactionCount: 1 });
+    expect(farvardin).toMatchObject({ start: "2026-03-21", daysInMonth: 31, transactionCount: 1 });
+    expect((await finance.transactions("2026-03-21", "2026-03-21")).map((tx) => tx.id)).toEqual([first.id]);
+    expect((await finance.transactions("2026-02-20", "2026-03-20")).map((tx) => tx.id)).toEqual([last.id]);
+    // A budget set mid-month lands on the month's first day.
+    await finance.setBudget("2026-04-10", 1_000_000);
+    expect(await finance.monthSummary("2026-04-20")).toMatchObject({ monthStart: "2026-03-21", budgetToman: 1_000_000, spentToman: 250_000 });
+    expect(await finance.monthSummary("2026-03-20")).toBeNull();
+  });
+
+  it("the last day of a 31-day month is day 31; the next day starts the next month", async () => {
+    const { finance } = slots();
+    await finance.setBudget("2026-03-21", 5);
+    expect(await finance.monthSummary("2026-04-20")).toMatchObject({ monthStart: "2026-03-21", dayOfMonth: 31, daysInMonth: 31 });
+    expect(await finance.monthSummary("2026-04-21")).toBeNull();
+  });
+});
+
+describe("budget", () => {
+  it("creates the month budget once, then a period per Jalali month, each row with one op", async () => {
+    const { finance } = slots();
+    const month = await finance.setBudget("2026-10-23", 40_000_000);
+    expect(month).toMatchObject({ start: "2026-10-23", budgetToman: 40_000_000, spentToman: 0, transactionCount: 0 });
+    await finance.setBudget("2026-10-30", 45_000_000.5);
+    expect(await db.table("financeBudgetDefs").count()).toBe(1);
+    expect(await db.table("financeBudgetPeriods").count()).toBe(1);
+    expect((await db.table("financeBudgetPeriods").toArray())[0]).toMatchObject({ startDate: "2026-10-23", endDate: "2026-11-22", rev: 2, limit: "450000005.00" });
+    const ops = await listOutbox(db);
+    expect(ops.map((o) => [o.entityType, o.op, o.baseRev])).toEqual([
+      ["finance-budget", "create", undefined],
+      ["finance-budget-period", "create", undefined],
+      ["finance-budget-period", "update", 1],
+    ]);
+  });
+});
+
+describe("rollback", () => {
+  it("a throw after the first write leaves rows and outbox unchanged", async () => {
+    const { bills } = slots();
+    const bill = await bills.create({ name: "Rent", kind: "expense", amountRial: "1000", dueDay: TODAY, repeat: null });
+    const before = await counts();
+    // The bill row is written first; the version row throws.
+    const spy = vi.spyOn(db.table("financeBillVersions"), "put").mockRejectedValue(new Error("boom"));
+    await rejection(bills.update(bill, { name: "Rent 2" }, TODAY));
+    spy.mockRestore();
+    expect(await counts()).toEqual(before);
+    expect((await bills.list(false))[0]).toMatchObject({ name: "Rent", revision: 1 });
+  });
+
+  it("an outbox failure rolls the entity write back", async () => {
+    const { finance } = slots();
+    const spy = vi.spyOn(db.outbox, "add").mockRejectedValue(new Error("outbox write failed"));
+    await rejection(finance.addTransaction(expense()));
+    await rejection(finance.setBudget(TODAY, 5));
+    spy.mockRestore();
+    expect(await counts()).toEqual(expect.objectContaining({ outbox: 0, financeTransactions: 0, financeBudgetDefs: 0, financeBudgetPeriods: 0 }));
+    const added = await finance.addTransaction(expense());
+    const spyDel = vi.spyOn(db.outbox, "add").mockRejectedValue(new Error("outbox write failed"));
+    await rejection(finance.removeTransaction(added.id));
+    spyDel.mockRestore();
+    expect(await db.table("financeTransactions").count()).toBe(1);
+    expect(await db.table("tombstones").count()).toBe(0);
+    expect(await db.outbox.count()).toBe(1);
+  });
+});
+
+describe("two connections", () => {
+  async function second(): Promise<LocalDb> {
+    const db2 = new Dexie(dbNameFor(`acct-finance-${counter}`));
+    applyMigrations(db2);
+    await db2.open();
+    return db2 as unknown as LocalDb;
+  }
+
+  it("a restore racing a concurrent restore writes the row once", async () => {
+    const db2 = await second();
+    const a = slots();
+    const b = slots(db2);
+    const added = await a.finance.addTransaction(expense());
+    const removed = await a.finance.removeTransaction(added.id);
+    const results = await Promise.allSettled([a.finance.restoreTransaction(removed), b.finance.restoreTransaction(removed)]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const failure = results.find((r) => r.status === "rejected") as PromiseRejectedResult;
+    expect(failure.reason).toBeInstanceOf(RepositoryError);
+    expect(await db.table("financeTransactions").count()).toBe(1);
+    expect((await listOutbox(db)).map((o) => o.op)).toEqual(["create", "delete", "create"]);
+    db2.close();
+  });
+
+  it("a delete+restore on another connection never reuses a rev", async () => {
+    const db2 = await second();
+    const a = slots();
+    const b = slots(db2);
+    const added = await a.finance.addTransaction(expense());
+    const removed = await a.finance.removeTransaction(added.id); // tombstone rev 1
+    await b.finance.restoreTransaction(removed); // rev 2
+    await b.finance.removeTransaction(added.id); // tombstone rev 2
+    await a.finance.restoreTransaction(removed); // must continue from the tombstone it reads in its own transaction
+    expect(await db.table("financeTransactions").get(added.id)).toMatchObject({ rev: 3 });
+    db2.close();
+  });
+
+  it("two updates of one bill from two connections each become a version (no lost revision)", async () => {
+    const db2 = await second();
+    const a = slots();
+    const b = slots(db2);
+    const bill = await a.bills.create({ name: "Rent", kind: "expense", amountRial: "1000", dueDay: TODAY, repeat: null });
+    await Promise.all([a.bills.update(bill, { name: "A" }, TODAY), b.bills.update(bill, { amountRial: "2000" }, TODAY)]);
+    const [stored] = await a.bills.list(false);
+    expect(stored!.revision).toBe(3);
+    expect((await a.bills.history(bill.id)).length).toBe(3);
+    db2.close();
+  });
+});
+
+const monthly: RepeatRule = { frequency: "monthly", interval: 1, weekdays: [], until: null, count: null };
+
+describe("bills", () => {
+  async function rent(): Promise<Bill> {
+    return slots().bills.create({ name: " Rent ", kind: "expense", amountRial: "12000000", dueDay: "2026-09-27", repeat: monthly });
+  }
+
+  it("creates a bill and one version with one create op", async () => {
+    const bill = await rent();
+    expect(bill).toEqual({ id: "id-1", revision: 1, name: "Rent", kind: "expense", amount: "12000000", currency: "IRR", dueDay: "2026-09-27", repeat: monthly, archived: false, effectiveFrom: "2026-09-27" });
+    expect(await db.table("financeBillVersions").count()).toBe(1);
+    expect((await listOutbox(db)).map((o) => [o.entityType, o.op, o.entityId, o.payload])).toEqual([["finance-bill", "create", "id-1", bill]]);
+  });
+
+  it("validates amounts by the currency scale (exact, never rounded)", async () => {
+    const { bills } = slots();
+    const base = { name: "x", kind: "expense" as const, dueDay: TODAY, repeat: null };
+    for (const amountRial of ["0", "0.00", "-1", "1.234", "01", "abc", "1.00001"]) {
+      expect(await rejection(bills.create({ ...base, amountRial }))).toMatchObject({ code: "invalid" });
+    }
+    expect(await rejection(bills.create({ ...base, name: "  ", amountRial: "1" }))).toMatchObject({ code: "invalid" });
+    expect(await rejection(bills.create({ ...base, dueDay: "x", amountRial: "1" }))).toMatchObject({ code: "invalid" });
+    expect(await db.table("financeBills").count()).toBe(0);
+    expect((await bills.create({ ...base, amountRial: "1.25" })).amount).toBe("1.25");
+  });
+
+  it("an edit or archive is a new version from effectiveFrom; history lists them", async () => {
+    const { bills } = slots();
+    const bill = await rent();
+    const edited = await bills.update(bill, { amountRial: "15000000" }, "2026-10-27");
+    expect(edited).toMatchObject({ revision: 2, amount: "15000000", effectiveFrom: "2026-10-27" });
+    expect(await rejection(bills.update(edited, { kind: "income" }, "2026-10-27"))).toMatchObject({ code: "invalid" });
+    const archived = await bills.setArchived(edited, true, "2026-11-27");
+    expect(archived).toMatchObject({ revision: 3, archived: true });
+    expect((await bills.list(false)).length).toBe(0);
+    expect((await bills.list(true)).map((b) => b.id)).toEqual([bill.id]);
+    const history = await bills.history(bill.id);
+    expect(history.map((v) => [v.effectiveFrom, v.amount, v.archived, v.current])).toEqual([
+      ["2026-11-27", "15000000", true, true],
+      ["2026-10-27", "15000000", false, false],
+      ["2026-09-27", "12000000", false, false],
+    ]);
+    expect((await listOutbox(db)).map((o) => [o.op, o.baseRev])).toEqual([["create", undefined], ["update", 1], ["update", 2]]);
+  });
+
+  it("previews occurrences per version: the old amount before the edit, none after archiving", async () => {
+    const { bills } = slots();
+    const bill = await rent();
+    const edited = await bills.update(bill, { amountRial: "15000000" }, "2026-10-27");
+    await bills.setArchived(edited, true, "2026-12-27");
+    const preview = await bills.preview(bill.id, "2026-09-01", "2027-02-28");
+    expect(preview.map((o) => [o.key, o.amount, o.state])).toEqual([
+      ["2026-09-27", "12000000", "unpaid"],
+      ["2026-10-27", "15000000", "unpaid"],
+      ["2026-11-27", "15000000", "unpaid"],
+    ]);
+    expect(await rejection(bills.preview(bill.id, "2026-09-01", "2028-09-01"))).toMatchObject({ code: "invalid" });
+    expect(await rejection(bills.preview("nope", "2026-09-01", "2026-09-30"))).toMatchObject({ code: "not-found" });
+  });
+
+  it("records a payment once, creates no transaction, and the upcoming list drops it", async () => {
+    const { bills, finance } = slots();
+    const bill = await rent();
+    expect((await finance.upcomingBills(TODAY)).map((b) => [b.title, b.amountToman, b.dueDay]).slice(0, 2)).toEqual([
+      ["Rent", 1_200_000, "2026-09-27"],
+      ["Rent", 1_200_000, "2026-10-27"],
+    ]);
+    await bills.recordPayment(bill, "2026-09-27");
+    expect((await bills.preview(bill.id, "2026-09-27", "2026-10-27")).map((o) => o.state)).toEqual(["paid", "unpaid"]);
+    expect((await finance.upcomingBills(TODAY))[0]!.dueDay).toBe("2026-10-27");
+    expect(await rejection(bills.recordPayment(bill, "2026-09-27"))).toMatchObject({ code: "conflict" });
+    expect(await rejection(bills.recordPayment(bill, "2026-09-28"))).toMatchObject({ code: "invalid" });
+    expect(await db.table("financeTransactions").count()).toBe(0);
+    const ops = await listOutbox(db);
+    expect(ops.at(-1)).toMatchObject({ entityType: "finance-bill-payment", entityId: `${bill.id}:2026-09-27`, op: "create" });
+    expect(ops).toHaveLength(2);
+    // monthSummary shows the next unpaid bill once a budget exists.
+    await finance.setBudget(TODAY, 1_000_000);
+    expect((await finance.monthSummary(TODAY))!.nextBill).toMatchObject({ title: "Rent", dueDay: "2026-10-27" });
+  });
+
+  it("upcoming bills are unpaid, live, expense bills in the next 90 days", async () => {
+    const { bills, finance } = slots();
+    await bills.create({ name: "Pay", kind: "income", amountRial: "5", dueDay: TODAY, repeat: null });
+    const old = await bills.create({ name: "Old", kind: "expense", amountRial: "5", dueDay: "2026-09-26", repeat: null });
+    await bills.setArchived(old, true, "2026-09-26");
+    await bills.create({ name: "Far", kind: "expense", amountRial: "5", dueDay: "2027-02-01", repeat: null });
+    await bills.create({ name: "Soon", kind: "expense", amountRial: "50", dueDay: "2026-10-01", repeat: null });
+    expect((await finance.upcomingBills(TODAY)).map((b) => b.title)).toEqual(["Soon"]);
+  });
+});
+
+describe("reports and export", () => {
+  it("totals in exact IRR text, one currency row, empty range has none", async () => {
+    const { finance, financeReports } = slots();
+    expect(await financeReports.report("2026-09-01", "2026-09-30")).toEqual({ from: "2026-09-01", to: "2026-09-30", postingCount: 0, currencies: [] });
+    await finance.addTransaction(income(48_000_000));
+    await finance.addTransaction(expense({ amountToman: 31_200_000.5 }));
+    expect(await financeReports.report(TODAY, TODAY)).toEqual({
+      from: TODAY,
+      to: TODAY,
+      postingCount: 2,
+      currencies: [{ currency: "IRR", income: "480000000", expense: "312000005", fees: "0", transferIn: "0", transferOut: "0", adjustments: "0", net: "167999995" }],
+    });
+    expect(await rejection(financeReports.report("2026-01-01", "2027-12-31"))).toMatchObject({ code: "invalid" });
+    expect(await rejection(financeReports.report("2026-09-30", "2026-09-01"))).toMatchObject({ code: "invalid" });
+  });
+
+  it("CSV export guards spreadsheet formulas and quotes every cell", async () => {
+    const { finance, financeReports } = slots();
+    await finance.addTransaction(expense({ title: "=HYPERLINK(\"x\")" }));
+    await finance.addTransaction({ ...expense({ title: "plain" }), note: "-2+3, \"quoted\"\nline" });
+    await finance.addTransaction(expense({ title: "  @SUM(A1)" }));
+    const { blob, filename } = await financeReports.exportFile(TODAY, TODAY, "csv");
+    expect(filename).toBe("personal-finance.csv");
+    const text = await blob.text();
+    const lines = text.split("\r\n");
+    expect(lines[0]).toBe("transactionId,type,effect,occurredAt,localDate,timezone,accountId,currency,amount,role,note");
+    expect(text).toContain('"\'=HYPERLINK(""x"")"');
+    expect(text).toContain('"\'@SUM(A1)"'); // the title is trimmed on save, so the guard sees "@SUM(A1)"
+    // The note starts with the title ("plain"), so it is not a formula; embedded quotes and newlines stay inside the quotes.
+    expect(text).toContain('"plain\n-2+3, ""quoted""\nline"');
+    expect(text).toContain('"2500000.00"');
+    expect(text.endsWith("\r\n")).toBe(true);
+    const json = JSON.parse(await (await financeReports.exportFile(TODAY, TODAY, "json")).blob.text());
+    expect(json).toMatchObject({ version: 1, from: TODAY, to: TODAY });
+    expect(json.transactions).toHaveLength(3);
+    expect(json.transactions[0]).not.toHaveProperty("rev");
+  });
+
+  it("csvText prefixes = + - @ tab CR (after whitespace) only", () => {
+    for (const lead of ["=", "+", "-", "@", "\t", "\r", "  ="]) expect(csvText(`${lead}x`)).toBe(`"'${lead}x"`);
+    expect(csvText("safe")).toBe('"safe"');
+    expect(csvText("a=b")).toBe('"a=b"');
+  });
+});
+
+describe("slots", () => {
+  it("implements exactly finance, bills and financeReports", () => {
+    expect(Object.keys(slots()).sort()).toEqual(["bills", "finance", "financeReports"]);
+  });
+});

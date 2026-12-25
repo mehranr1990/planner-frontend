@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "name": "date-boundaries",
+    "backendCommit": "39fe947",
+    "backendSource": "apps/api/src/modules/tasks/domain/recurrence.spec.ts (Gregorian leap and month ends, Asia/Tehran); no Backend Jalali vector exists",
+    "note": "The Backend stores only canonical Gregorian YYYY-MM-DD / HH:mm / ISO instants (Jalali is presentation). The jalali and iran blocks are Client-authored from the Solar Hijri leap rule (1399, 1403 leap; 1404, 1405 common) so the local layer is checked at month and year edges."
+  },
+  "gregorian": {
+    "valid": ["2024-02-29", "2000-02-29", "2024-12-31", "2026-01-01"],
+    "invalid": ["2025-02-29", "2100-02-29", "2026-13-40", "2026-04-31", "2026-00-10", "2026-1-1"],
+    "addDays": [
+      { "from": "2024-02-28", "days": 1, "to": "2024-02-29" },
+      { "from": "2024-02-29", "days": 1, "to": "2024-03-01" },
+      { "from": "2025-02-28", "days": 1, "to": "2025-03-01" },
+      { "from": "2024-12-31", "days": 1, "to": "2025-01-01" },
+      { "from": "2024-03-01", "days": -1, "to": "2024-02-29" }
+    ],
+    "weekday": [
+      { "day": "2024-01-01", "dow": 1 },
+      { "day": "2024-02-29", "dow": 4 },
+      { "day": "2024-03-10", "dow": 0 }
+    ]
+  },
+  "jalali": {
+    "leapYears": [1399, 1403],
+    "commonYears": [1404, 1405],
+    "edges": [
+      { "gregorian": "2021-03-20", "jalali": [1399, 12, 30] },
+      { "gregorian": "2021-03-21", "jalali": [1400, 1, 1] },
+      { "gregorian": "2025-03-20", "jalali": [1403, 12, 30] },
+      { "gregorian": "2025-03-21", "jalali": [1404, 1, 1] },
+      { "gregorian": "2026-03-20", "jalali": [1404, 12, 29] },
+      { "gregorian": "2026-03-21", "jalali": [1405, 1, 1] },
+      { "gregorian": "2026-09-22", "jalali": [1405, 6, 31] },
+      { "gregorian": "2026-09-23", "jalali": [1405, 7, 1] },
+      { "gregorian": "2026-10-22", "jalali": [1405, 7, 30] },
+      { "gregorian": "2026-10-23", "jalali": [1405, 8, 1] }
+    ],
+    "monthLengths": {
+      "1405": [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29],
+      "1403": [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 30]
+    }
+  },
+  "iran": {
+    "zone": "Asia/Tehran",
+    "note": "Iran abolished DST in 2022: +03:30 all year from 2023; +04:30 existed in summer 2022.",
+    "offsets": [
+      { "utc": "2024-01-01T20:30:00.000Z", "wall": "2024-01-02T00:00" },
+      { "utc": "2024-07-01T20:30:00.000Z", "wall": "2024-07-02T00:00" },
+      { "utc": "2024-03-20T20:30:00.000Z", "wall": "2024-03-21T00:00" },
+      { "utc": "2022-07-01T19:30:00.000Z", "wall": "2022-07-02T00:00" }
+    ]
+  }
+}

@@ -13,6 +13,21 @@ const ENTRIES = [
   "features/tasks/create/task-create-screen.tsx",
   "features/personal/task-detail.tsx",
   "features/planner-settings/module-hidden-state.tsx",
+  "features/overview/overview-screen.tsx",
+  "features/my-day/my-day-screen.tsx",
+  "features/inbox/inbox-screen.tsx",
+  "features/brain-dump/brain-dump-screen.tsx",
+  "features/shutdown/shutdown-screen.tsx",
+  "features/goals/goals-screen.tsx",
+  "features/habits/habits-screen.tsx",
+  "features/journal/journal-screen.tsx",
+  "features/notes/notes-screen.tsx",
+  "features/finance/finance-screen.tsx",
+  "features/focus/focus-screen.tsx",
+  "features/sheets/sheet-host.tsx",
+  "features/insights/insights-screen.tsx",
+  "features/review/review-screen.tsx",
+  "features/settings/settings-screen.tsx",
 ];
 
 function resolveImport(spec: string, from: string): string | null {

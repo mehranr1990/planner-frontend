@@ -25,6 +25,7 @@ export const bootMessages = {
   somethingWrong: { fa: "این صفحه نمایش داده نشد.", en: "This screen could not be shown." },
   navLabel: { fa: "ناوبری محلی", en: "Local navigation" },
   navTasks: { fa: "وظایف", en: "Tasks" },
+  search: { fa: "جستجو", en: "Search" },
   navMore: { fa: "بخش‌های دیگر (به‌زودی)", en: "Other sections (soon)" },
   theme: { fa: "پوسته", en: "Theme" },
   themeSystem: { fa: "سیستم", en: "System" },

@@ -34,17 +34,23 @@ export function TransactionsPanel({ monthRef, today }: { monthRef: BudgetMonthRe
   const earlier = list.filter((tx) => tx.day !== today);
 
   const failed = () => toast({ tone: "danger", title: t("transactions.failed") });
-  const onDelete = (tx: Transaction) =>
-    remove.mutate(tx.id, {
-      onError: failed,
-      onSuccess: (removed) =>
-        toast({
-          id: `tx-${tx.id}`,
-          tone: "neutral",
-          title: t("transactions.deleted", { title: tx.title }),
-          action: { label: t("transactions.undo"), altText: t("transactions.undoAlt"), onClick: () => restore.mutate(removed, { onError: failed }) },
-        }),
+  // mutateAsync, not mutate(.., {onSuccess}): deleting the month's last transaction swaps this panel for the empty state, and
+  // TanStack drops per-call callbacks of an unmounted observer, which would silently lose the Undo toast.
+  const onDelete = async (tx: Transaction) => {
+    let removed: Transaction;
+    try {
+      removed = await remove.mutateAsync(tx.id);
+    } catch {
+      failed();
+      return;
+    }
+    toast({
+      id: `tx-${tx.id}`,
+      tone: "neutral",
+      title: t("transactions.deleted", { title: tx.title }),
+      action: { label: t("transactions.undo"), altText: t("transactions.undoAlt"), onClick: () => void restore.mutateAsync(removed).catch(failed) },
     });
+  };
   const onEdit = (tx: Transaction) => openSheet("expense", { [EXPENSE_SHEET_TX_PARAM]: tx.id });
 
   const group = (title: string, items: Transaction[]) =>

@@ -87,7 +87,7 @@ export function GoalsScreen({ goalId }: { goalId: string | null }) {
         }
       />
 
-      <Button asChild variant="secondary" className="self-start"><Link href="/personal/work?resourceKind=GOAL">{ti("externalGoals")}</Link></Button>
+      <Button asChild variant="secondary" className="h-auto min-h-touch max-w-full self-start whitespace-normal py-2 text-start"><Link href="/personal/work?resourceKind=GOAL">{ti("externalGoals")}</Link></Button>
       <LifeAreasPanel />
       {error ? (
         <UtilityCard role="alert" className="flex flex-col items-start gap-3">

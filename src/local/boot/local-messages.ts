@@ -2,6 +2,20 @@
 // bundle in the entry chunks). local-messages.test.ts scans the mounted screens' import graph and fails when
 // a namespace they read is missing here. Add a namespace here when a new screen is mounted.
 import type { Locale } from "@/lib/locale/config";
+import enInsights from "@/messages/en/insights.json";
+import faInsights from "@/messages/fa/insights.json";
+import enReview from "@/messages/en/review.json";
+import faReview from "@/messages/fa/review.json";
+import enOverview from "@/messages/en/overview.json";
+import faOverview from "@/messages/fa/overview.json";
+import enBrainDump from "@/messages/en/brainDump.json";
+import faBrainDump from "@/messages/fa/brainDump.json";
+import enShutdown from "@/messages/en/shutdown.json";
+import faShutdown from "@/messages/fa/shutdown.json";
+import enJournal from "@/messages/en/journal.json";
+import faJournal from "@/messages/fa/journal.json";
+import enFinance from "@/messages/en/finance.json";
+import faFinance from "@/messages/fa/finance.json";
 import enAuth from "@/messages/en/auth.json";
 import enCalendar from "@/messages/en/calendar.json";
 import enCommon from "@/messages/en/common.json";
@@ -53,6 +67,13 @@ export const localMessages = {
     Focus: enFocus,
     Goals: enGoals,
     Habits: enHabits,
+    Overview: enOverview,
+    BrainDump: enBrainDump,
+    Shutdown: enShutdown,
+    Journal: enJournal,
+    Finance: enFinance,
+    Insights: enInsights,
+    Review: enReview,
   },
   fa: {
     Common: faCommon,
@@ -71,6 +92,13 @@ export const localMessages = {
     Focus: faFocus,
     Goals: faGoals,
     Habits: faHabits,
+    Overview: faOverview,
+    BrainDump: faBrainDump,
+    Shutdown: faShutdown,
+    Journal: faJournal,
+    Finance: faFinance,
+    Insights: faInsights,
+    Review: faReview,
   },
 } satisfies Record<Locale, Record<string, unknown>>;
 

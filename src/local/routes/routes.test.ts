@@ -1,4 +1,8 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import enPersonal from "@/messages/en/personal.json";
+import faPersonal from "@/messages/fa/personal.json";
 import { decideClick, type AnchorLike, type ClickLike } from "./click";
 import { drawerFor, makeState, readMarker, wantsDrawer } from "./drawer";
 import { localPathFor, logicalHrefFor, logicalPathFor, resolveLocalHref } from "./path";
@@ -39,20 +43,55 @@ describe("route table", () => {
     expect(matchPattern("/personal/goals/*", "/personal/goals")).toEqual({});
     expect(matchPattern("/personal/goals/*", "/personal/goals/a/b")).toEqual({});
   });
-  it("serves real screens only for tasks, create and detail; create is not an id", () => {
+  it("serves real screens for tasks and the wired personal pages; create is not an id", () => {
     expect(matchRoute("/personal/tasks")?.row).toMatchObject({ screen: "tasks", implemented: true });
     expect(matchRoute("/personal/tasks/create")?.row.screen).toBe("taskCreate");
     expect(matchRoute("/personal/tasks/42")).toMatchObject({ row: { screen: "taskDetail" }, params: { id: "42" } });
     expect(matchRoute("/")?.row).toMatchObject({ screen: "redirect", to: "/personal/tasks" });
+    const real: Record<string, [string, Record<string, string>]> = {
+      "/personal": ["overview", {}],
+      "/personal/my-day": ["myDay", {}],
+      "/personal/inbox": ["inbox", {}],
+      "/personal/brain-dump": ["brainDump", {}],
+      "/personal/shutdown": ["shutdown", {}],
+      "/personal/goals": ["goals", {}],
+      "/personal/goals/g%201": ["goals", { id: "g 1" }],
+      "/personal/habits/h1": ["habits", { id: "h1" }],
+      "/personal/journal": ["journal", {}],
+      "/personal/journal/2026-05-01": ["journal", { date: "2026-05-01" }],
+      "/personal/notes": ["notes", {}],
+      "/personal/notes/n1": ["notes", { id: "n1" }],
+      "/personal/finance": ["finance", {}],
+      "/personal/focus": ["focus", {}],
+      "/personal/insights": ["insights", {}],
+      "/personal/review": ["review", {}],
+      "/personal/review/1405-07-18": ["review", { week: "1405-07-18" }],
+      "/personal/settings": ["settings", {}],
+    };
+    for (const [path, [screen, params]] of Object.entries(real)) {
+      expect(matchRoute(path), path).toMatchObject({ row: { screen, implemented: true }, params });
+    }
   });
-  it("refuses every other personal and project path explicitly", () => {
-    for (const p of ["/personal", "/personal/my-day", "/personal/goals/g1", "/personal/notes/n1", "/personal/whatever", "/projects", "/projects/p1/risks/r1"]) {
+  it("refuses rows without a local screen yet, projects, and unknown personal paths explicitly", () => {
+    for (const p of ["/personal/work", "/personal/whatever", "/projects", "/projects/p1/risks/r1"]) {
       expect(matchRoute(p)?.row, p).toMatchObject({ screen: "notAvailable", implemented: false });
     }
   });
-  it("has no match for foreign paths and only implemented rows load real screens", () => {
+  it("has no match for foreign paths; every implemented row has a loader and a resolvable title", () => {
     expect(matchRoute("/zzz")).toBeNull();
-    for (const row of ROUTE_TABLE) expect(row.implemented).toBe(row.screen !== "notAvailable");
+    const en = enPersonal.pages as Record<string, { title: string }>;
+    const fa = faPersonal.pages as Record<string, { title: string }>;
+    for (const row of ROUTE_TABLE) {
+      expect(row.implemented, row.pattern).toBe(row.screen !== "notAvailable");
+      expect(row.implemented || row.screen === "notAvailable", row.pattern).toBe(true);
+      if (row.titleKey) {
+        expect(en[row.titleKey]?.title, row.pattern).toBeTruthy();
+        expect(fa[row.titleKey]?.title, row.pattern).toBeTruthy();
+      }
+    }
+    // Every screen id used by the table has a lazy loader in screens.tsx (source check: the module itself is client-only).
+    const loaders = fs.readFileSync(path.resolve(__dirname, "screens.tsx"), "utf8");
+    for (const row of ROUTE_TABLE) expect(loaders.includes(`  ${row.screen}: lazy(`), row.screen).toBe(true);
   });
 });
 
@@ -61,7 +100,7 @@ describe("drawer state keyed to the document boot id", () => {
     expect(wantsDrawer("/personal/tasks", "/personal/tasks/1")).toBe(true);
     expect(wantsDrawer("/personal/tasks/1", "/personal/tasks/2")).toBe(false);
     expect(wantsDrawer("/personal/tasks", "/personal/tasks/create")).toBe(false);
-    expect(wantsDrawer("/personal/my-day", "/personal/tasks/1")).toBe(false); // background not implemented
+    expect(wantsDrawer("/personal/work", "/personal/tasks/1")).toBe(false); // background not implemented
   });
   it("ignores a marker written by an earlier document (refresh = page form)", () => {
     const state = makeState("boot-A", { drawer: true, from: "/personal/tasks?view=board" });

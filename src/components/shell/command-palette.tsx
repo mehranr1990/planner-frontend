@@ -20,6 +20,7 @@ import { usePreferences } from "@/features/preferences/use-preferences";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/locale/digits";
 import { useShellScope } from "./use-shell-ui";
+import { usePaletteSearchGap } from "./palette-search-seam";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useRepositories } from "@/data/provider";
 import { Switch } from "@/components/ui/switch";
@@ -98,7 +99,8 @@ function PaletteBody({ onNavigate }: { onNavigate: () => void }) {
   const { digits } = usePreferences();
   const router = useRouter();
   const settings = usePlannerSettings();
-  const { personalGap } = useRepositories();
+  const repoGap = useRepositories().personalGap;
+  const personalGap = usePaletteSearchGap() ?? repoGap;
   const openSheet = useOpenSheet();
   // The sheet host lives in the Personal layout: offer Quick add there only.
   const inPersonal = useShellScope() === "personal";

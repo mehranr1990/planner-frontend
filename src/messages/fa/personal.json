@@ -51,6 +51,12 @@
     },
     "settings": {
       "title": "تنظیمات"
+    },
+    "notes": {
+      "title": "یادداشت‌ها"
+    },
+    "planning": {
+      "title": "برنامه‌ریزی"
     }
   },
   "today": {

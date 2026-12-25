@@ -1,9 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useMemo } from "react";
+import { createContext, useCallback, useContext, useMemo } from "react";
 import { toast } from "@/components/ui/toast";
-import type { BrainDumpLine, BrainDumpPage, JournalEntry } from "@/data/domain";
+import type { BrainDumpLine, BrainDumpPage, JournalEntry, Task } from "@/data/domain";
 import {
   useAppendJournal,
   useClearBrainDump,
@@ -29,6 +29,13 @@ import type { BrainDumpDraft } from "./use-brain-dump-draft";
  * its destination and the toast says so. Inbox: each line becomes an Inbox item.
  */
 
+/**
+ * Optional seam of the on-device tree: creates the task AND tags the line in ONE transaction (the default path below is
+ * two calls). Absent (null) online and in demo mode, where the two-step flow is unchanged.
+ */
+export type BrainDumpAtomicConvert = (day: string, lineId: string, task: Omit<NewTaskInput, "source">) => Promise<{ task: Task; page: BrainDumpPage }>;
+export const BrainDumpAtomicConvertContext = createContext<BrainDumpAtomicConvert | null>(null);
+
 export type SortTarget = "note" | "journal" | "event";
 
 export interface BrainDumpActions {
@@ -53,6 +60,7 @@ export function useBrainDumpActions({ day, today, draft }: { day: string; today:
   const restorePage = useRestoreBrainDump();
   const appendJournal = useAppendJournal();
   const revertJournal = useRevertJournal();
+  const atomicConvert = useContext(BrainDumpAtomicConvertContext);
   const { flush, applyTags, replace } = draft;
 
   const failed = useCallback(() => toast({ tone: "danger", title: t("toast.failed") }), [t]);
@@ -81,8 +89,15 @@ export function useBrainDumpActions({ day, today, draft }: { day: string; today:
       async convert(line, input) {
         try {
           await flush();
-          const task = await createTask.mutateAsync({ ...input, source: "manual" });
-          applyTags(await sortLines.mutateAsync({ day, ids: [line.id], outcome: { to: "task", day: task.date, taskId: task.id } }));
+          let task: Task;
+          if (atomicConvert) {
+            const converted = await atomicConvert(day, line.id, input);
+            task = converted.task;
+            applyTags(converted.page);
+          } else {
+            task = await createTask.mutateAsync({ ...input, source: "manual" });
+            applyTags(await sortLines.mutateAsync({ day, ids: [line.id], outcome: { to: "task", day: task.date, taskId: task.id } }));
+          }
           toast({
             tone: "neutral",
             title: t("toast.converted"),
@@ -161,6 +176,6 @@ export function useBrainDumpActions({ day, today, draft }: { day: string; today:
         }
       },
     }),
-    [day, today, flush, applyTags, replace, createTask, removeTasks, sortLines, appendJournal, revertJournal, strikeLines, sendLines, clearPage, restorePage, t, format, count, undo, unsort, failed],
+    [day, today, atomicConvert, flush, applyTags, replace, createTask, removeTasks, sortLines, appendJournal, revertJournal, strikeLines, sendLines, clearPage, restorePage, t, format, count, undo, unsort, failed],
   );
 }

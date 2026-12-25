@@ -21,6 +21,7 @@ import {
 import { bootMessages as m, bt, type BootLang } from "./messages";
 import type { ThemeChoice } from "./prefs";
 import { useLocalTheme } from "./theme";
+import { LocalSearchPalette } from "./local-palette";
 import { useBootLang } from "./use-lang";
 
 const NAV = [{ href: "/personal/tasks", label: m.navTasks }] as const;
@@ -100,6 +101,7 @@ export function LocalFrame({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <span className="flex-1" />
+        <LocalSearchPalette />
         <VersionBadge locale={lang} />
         <label className="flex items-center gap-1 text-sm">
           {bt(m.language, lang)}

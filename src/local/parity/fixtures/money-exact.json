@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "name": "money-exact",
+    "backendCommit": "39fe947",
+    "backendSource": "apps/api/src/modules/finance/domain/money.spec.ts (units, amount, converted, rateRatio, ratioPercent); docs/adr/0017-iso-currency-minor-unit-authority.md",
+    "note": "Backend amounts are decimal strings with scale 0..4 and BigInt arithmetic; FX conversion rounds HALF_UP once. The Client stores integer minor units (Number) per currency scale and has no FX / HALF_UP engine (FINDINGS F3)."
+  },
+  "roundTrip": [
+    { "code": "jpy", "scale": 0, "text": "12", "minor": 12 },
+    { "code": "kwd", "scale": 3, "text": "0.000", "minor": 0 },
+    { "code": "clf", "scale": 4, "text": "12.3456", "minor": 123456 },
+    { "code": "usd", "scale": 2, "text": "12.50", "minor": 1250 }
+  ],
+  "rejectText": [
+    { "code": "usd", "text": "1e3", "why": "exponent" },
+    { "code": "usd", "text": "+1", "why": "sign" },
+    { "code": "usd", "text": "NaN", "why": "nan" },
+    { "code": "usd", "text": "1.001", "why": "extra precision" },
+    { "code": "jpy", "text": "1.5", "why": "no minor units" },
+    { "code": "clf", "text": "1.00001", "why": "extra precision at scale 4" }
+  ],
+  "clientLenient": [
+    { "code": "usd", "text": "01.00", "backend": "INVALID_AMOUNT", "clientMinor": 100 }
+  ],
+  "beyondSafeInteger": { "code": "usd", "text": "999999999999999999.99", "backendPlusOneMinor": "1000000000000000000.00" },
+  "halfUp": [
+    { "source": 1, "sourceScale": 2, "destScale": 2, "rate": "0.5", "result": 1 },
+    { "source": 1, "sourceScale": 2, "destScale": 2, "rate": "0.499999999999", "result": 0 },
+    { "source": 12345, "sourceScale": 2, "destScale": 0, "rate": "150.123456789012", "result": 18533 }
+  ],
+  "ratioPercent": [
+    { "progress": 1, "target": 3, "percent": "33.33" },
+    { "progress": 120, "target": 100, "percent": "120.00" },
+    { "progress": -1, "target": 2, "percent": "-50.00" }
+  ]
+}

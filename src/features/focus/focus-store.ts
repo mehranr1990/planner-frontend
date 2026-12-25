@@ -1,6 +1,7 @@
 "use client";
 
 import { onFocusScopeChange, scopedFocusKey } from "./focus-scope";
+import type { FocusSnapshot, FocusStorageSeam } from "./focus-storage";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { z } from "zod";
 import { advance, type FocusSession } from "./domain/timer";
@@ -54,7 +55,36 @@ const listeners = new Set<Listener>();
 let loaded = false;
 let current: FocusSession | null = null;
 
+/** The local tree's storage (profile DB). Null online: localStorage as always. */
+let seam: FocusStorageSeam | null = null;
+/** Pending opIds as last loaded from / written to the seam (so a save only removes what this tab removed). */
+let persistedOpIds = new Set<string>();
+let saveChain: Promise<void> = Promise.resolve();
+let saveError: unknown = null;
+/** Counts local changes, so a refresh can tell its read went stale. */
+let mutations = 0;
+
+function queueSave() {
+  const target = seam;
+  if (!target) return;
+  mutations += 1;
+  const snapshot = { session: current, pending: loadPending() };
+  const removedOpIds = [...persistedOpIds].filter((opId) => !snapshot.pending.some((entry) => entry.opId === opId));
+  persistedOpIds = new Set(snapshot.pending.map((entry) => entry.opId));
+  saveChain = saveChain
+    .then(async () => {
+      await target.save({ ...snapshot, removedOpIds });
+      saveError = null;
+    })
+    .catch((error) => {
+      // Memory keeps the state; the next change saves the full snapshot again, and flushFocusStorage reports it.
+      saveError = error;
+      for (const opId of removedOpIds) persistedOpIds.add(opId);
+    });
+}
+
 function load(): FocusSession | null {
+  if (seam) return current;
   if (!loaded && typeof window !== "undefined") {
     loaded = true;
     try {
@@ -67,6 +97,10 @@ function load(): FocusSession | null {
 }
 
 function persist(session: FocusSession | null) {
+  if (seam) {
+    queueSave();
+    return;
+  }
   try {
     if (session) window.localStorage.setItem(scopedFocusKey(FOCUS_STORAGE_KEY), JSON.stringify(session));
     else window.localStorage.removeItem(scopedFocusKey(FOCUS_STORAGE_KEY));
@@ -80,6 +114,7 @@ function emit() {
 }
 
 function onStorage(event: StorageEvent) {
+  if (seam) return;
   if (event.key !== scopedFocusKey(FOCUS_STORAGE_KEY)) return;
   current = parseFocusSession(event.newValue);
   emit();
@@ -112,11 +147,77 @@ export const focusStore = {
   },
   /** Test seam: forget the cached session so the next read comes from storage. */
   reset() {
+    if (seam) return;
     loaded = false;
     current = null;
     pendingStore.reset();
   },
 };
+
+function applySnapshot(snapshot: FocusSnapshot) {
+  current = snapshot.session;
+  pending = snapshot.pending.length ? snapshot.pending : NO_PENDING;
+  persistedOpIds = new Set(snapshot.pending.map((entry) => entry.opId));
+  for (const listener of listeners) listener();
+  for (const listener of pendingListeners) listener();
+}
+
+/** True while the local tree's storage is installed (the sync layer then adds the task link to queued cycles). */
+export const isFocusStorageAttached = (): boolean => seam !== null;
+
+/**
+ * Local tree: moves the session and queue into `storage` (the profile DB). Resolves once its state is loaded; nothing
+ * is imported from localStorage (legacy keys stay unassigned, see src/local/repos/focus/legacy.ts). The returned function
+ * detaches (after flushing) so another profile can attach.
+ */
+export async function attachFocusStorage(storage: FocusStorageSeam): Promise<() => Promise<void>> {
+  seam = storage;
+  saveChain = Promise.resolve();
+  const snapshot = await storage.load();
+  applySnapshot(snapshot);
+  // An external write (another tab): merge, never overwrite this tab's unsaved changes.
+  const unsubscribe = storage.subscribe?.(() => void refreshFocusStorage().catch(() => undefined));
+  return async () => {
+    unsubscribe?.();
+    if (seam === storage) {
+      await flushFocusStorage().catch(() => undefined);
+      seam = null;
+      current = null;
+      pending = NO_PENDING;
+      persistedOpIds = new Set();
+      loaded = false;
+      pendingLoaded = false;
+      for (const listener of listeners) listener();
+      for (const listener of pendingListeners) listener();
+    }
+  };
+}
+
+/** Re-reads the storage (another tab wrote, or adopt/import changed it) and merges it into memory. */
+export async function refreshFocusStorage(): Promise<void> {
+  const storage = seam;
+  if (!storage) return;
+  await saveChain;
+  const version = mutations;
+  const fresh = await storage.load();
+  // This tab changed meanwhile: its own (newer) save will land; applying an older read would only flicker.
+  if (seam !== storage || version !== mutations) return;
+  const known = new Set(fresh.pending.map((entry) => entry.opId));
+  const unsaved = pending.filter((entry) => !persistedOpIds.has(entry.opId) && !known.has(entry.opId));
+  applySnapshot({ session: fresh.session, pending: [...fresh.pending, ...unsaved] });
+}
+
+/** Resolves when every queued write reached the storage; rejects when the last write failed (the state is still in memory). */
+export async function flushFocusStorage(): Promise<void> {
+  if (!seam) return;
+  await saveChain;
+  if (saveError !== null) {
+    // Retry once with the full current state before reporting.
+    queueSave();
+    await saveChain;
+    if (saveError !== null) throw saveError;
+  }
+}
 
 /*
  * Finished focus cycles that are not yet confirmed written. A cycle leaves the
@@ -141,6 +242,8 @@ const pendingEntrySchema = z.object({
   firstAttemptAt: z.number().optional(),
   /** opId is the Backend's durable clientOperationId (see FocusSpan.durable). Absent on entries queued by older builds (legacy lookup). */
   durable: z.boolean().optional(),
+  /** Local tree only: the task the session ran on (the time entry links to it when it still exists). Never queued online. */
+  taskId: z.string().nullable().optional(),
 });
 
 export type PendingFocusEntry = z.infer<typeof pendingEntrySchema>;
@@ -161,6 +264,7 @@ let pendingLoaded = false;
 let pending: readonly PendingFocusEntry[] = NO_PENDING;
 
 function loadPending(): readonly PendingFocusEntry[] {
+  if (seam) return pending;
   if (!pendingLoaded && typeof window !== "undefined") {
     pendingLoaded = true;
     try {
@@ -174,6 +278,11 @@ function loadPending(): readonly PendingFocusEntry[] {
 
 function setPending(next: readonly PendingFocusEntry[]) {
   pending = next.length ? next : NO_PENDING;
+  if (seam) {
+    queueSave();
+    for (const listener of pendingListeners) listener();
+    return;
+  }
   try {
     if (next.length) window.localStorage.setItem(scopedFocusKey(FOCUS_PENDING_KEY), JSON.stringify(next));
     else window.localStorage.removeItem(scopedFocusKey(FOCUS_PENDING_KEY));
@@ -184,6 +293,7 @@ function setPending(next: readonly PendingFocusEntry[]) {
 }
 
 function onPendingStorage(event: StorageEvent) {
+  if (seam) return;
   if (event.key !== scopedFocusKey(FOCUS_PENDING_KEY)) return;
   pending = parsePendingEntries(event.newValue);
   for (const listener of pendingListeners) listener();
@@ -223,6 +333,7 @@ export const pendingStore = {
   },
   /** Test seam: forget the cached queue so the next read comes from storage. */
   reset() {
+    if (seam) return;
     pendingLoaded = false;
     pending = NO_PENDING;
   },
@@ -272,6 +383,8 @@ export function useFocusTimer(clock: FocusClock = systemClock): { session: Focus
 // only changes while AccountProvider renders for another user (its subtree is keyed by user id and remounts), so
 // notifying subscribers here would update components during another component's render.
 onFocusScopeChange(() => {
+  // The local tree's DB is per profile already; the scope only names localStorage keys.
+  if (seam) return;
   loaded = false;
   current = null;
   pendingStore.reset();

@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "name": "currency-scales",
+    "backendCommit": "39fe947",
+    "backendSource": "packages/api-contracts/src/finance-currencies.ts financeCurrencyScales (ISO 4217 SIX List One 2026-09-17); docs/adr/0017-iso-currency-minor-unit-authority.md",
+    "note": "Spot vectors per scale 0..4. The full 165-code table is the verbatim copy src/data/finance-currency-scales.fixture.json (already checked against the Backend file by src/data/social-currencies.test.ts); it is read, not duplicated. Node Intl reports IRR/AFN/COP/IDR as 0 decimals; ISO says 2."
+  },
+  "spot": [
+    { "code": "JPY", "scale": 0 }, { "code": "KRW", "scale": 0 }, { "code": "CLP", "scale": 0 },
+    { "code": "USD", "scale": 2 }, { "code": "EUR", "scale": 2 }, { "code": "IRR", "scale": 2 },
+    { "code": "AFN", "scale": 2 }, { "code": "COP", "scale": 2 }, { "code": "IDR", "scale": 2 },
+    { "code": "KWD", "scale": 3 }, { "code": "BHD", "scale": 3 },
+    { "code": "CLF", "scale": 4 }
+  ],
+  "count": 165,
+  "scaleRange": [0, 4]
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { BrainDumpLine, BrainDumpPage } from "@/data/domain";
 import { useSaveBrainDump } from "@/data/queries";
 import { AUTOSAVE_MS, mergeTags } from "./domain/brain-dump";
@@ -38,9 +38,17 @@ function subscribeOnline(onChange: () => void) {
   };
 }
 
+/**
+ * The local (on-device) tree saves to this device and has no server to wait for, so "offline" is not a save state there:
+ * it provides true and the screen shows the real "Saved" status instead of "Offline · will sync".
+ */
+export const BrainDumpAlwaysOnlineContext = createContext(false);
+
 /** navigator.onLine, SSR-safe (online on the server). */
 export function useOnline(): boolean {
-  return useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
+  const forced = useContext(BrainDumpAlwaysOnlineContext);
+  const real = useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
+  return forced || real;
 }
 
 export interface BrainDumpDraft {

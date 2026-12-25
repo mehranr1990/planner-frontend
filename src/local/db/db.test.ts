@@ -57,12 +57,11 @@ afterEach(async () => {
 });
 
 describe("schema + CRUD", () => {
-  it("declares SCHEMA_VERSION 2 and opens with all tables", async () => {
-    expect(SCHEMA_VERSION).toBe(2);
+  it("declares the latest SCHEMA_VERSION and opens with all tables", async () => {
+    expect(SCHEMA_VERSION).toBe(10);
     const db = await openLocalDb(newProfile());
-    expect(db.tables.map((t) => t.name).sort()).toEqual(
-      ["drafts", "meta", "outbox", "schemaLog", "tasks", "tombstones"],
-    );
+    // Later lanes append tables; the P13 core must always be there.
+    expect(db.tables.map((t) => t.name)).toEqual(expect.arrayContaining(["drafts", "meta", "outbox", "schemaLog", "tasks", "tombstones"]));
     expect(await db.schemaLog.toArray()).toEqual([]); // fresh DB: no upgrade ran
   });
 
@@ -267,7 +266,7 @@ describe("migrations", () => {
     v1.close();
 
     const db = await openLocalDb(p);
-    expect(db.verno).toBe(2);
+    expect(db.verno).toBe(SCHEMA_VERSION);
     expect(await db.tasks.toArray()).toEqual(rawBefore.tasks);
     expect(await db.outbox.toArray()).toEqual(rawBefore.outbox);
     expect(rawBefore.outbox.map((r) => r.seq)).toEqual([1, 2]);

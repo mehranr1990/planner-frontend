@@ -2,6 +2,14 @@ import type Dexie from "dexie";
 import type { Transaction } from "dexie";
 import { v1 } from "./migrations/v1";
 import { v2 } from "./migrations/v2";
+import { v3 } from "./migrations/v3";
+import { v4 } from "./migrations/v4";
+import { v5 } from "./migrations/v5";
+import { v6 } from "./migrations/v6";
+import { v7 } from "./migrations/v7";
+import { v8 } from "./migrations/v8";
+import { v9 } from "./migrations/v9";
+import { v10 } from "./migrations/v10";
 
 export interface Migration {
   version: number;
@@ -12,7 +20,7 @@ export interface Migration {
 // Append only; never edit a shipped migration.
 // NEXT_PUBLIC_LOCAL_SCHEMA_CAP is a release-skew TEST hook only (builds an older "version A" that knows fewer migrations).
 const CAP = Number(process.env.NEXT_PUBLIC_LOCAL_SCHEMA_CAP) || Number.POSITIVE_INFINITY;
-export const MIGRATIONS: readonly Migration[] = [v1, v2].filter((m) => m.version <= CAP);
+export const MIGRATIONS: readonly Migration[] = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10].filter((m) => m.version <= CAP);
 
 export const SCHEMA_VERSION: number = Math.max(...MIGRATIONS.map((m) => m.version));
 

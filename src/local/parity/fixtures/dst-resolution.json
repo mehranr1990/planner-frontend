@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "name": "dst-resolution",
+    "backendCommit": "39fe947",
+    "backendSource": "apps/api/src/modules/tasks/domain/recurrence.spec.ts (resolveRecurrenceInstant, localDateAt, nextDate)",
+    "note": "utc is the resolved instant, or null for a nonexistent (DST gap) wall time. Fold times resolve to the FIRST (earlier) occurrence."
+  },
+  "resolve": [
+    { "local": "2024-03-10T02:30:00", "zone": "America/New_York", "utc": null, "kind": "gap" },
+    { "local": "2024-11-03T01:30:00", "zone": "America/New_York", "utc": "2024-11-03T05:30:00.000Z", "kind": "fold" },
+    { "local": "2024-10-06T02:15:00", "zone": "Australia/Lord_Howe", "utc": null, "kind": "gap-30min" },
+    { "local": "2024-04-07T01:45:00", "zone": "Australia/Lord_Howe", "utc": "2024-04-06T14:45:00.000Z", "kind": "fold-30min" },
+    { "local": "2011-12-30T12:00:00", "zone": "Pacific/Apia", "utc": null, "kind": "skipped-day" },
+    { "local": "2024-01-01T00:00:00", "zone": "Asia/Tehran", "utc": "2023-12-31T20:30:00.000Z", "kind": "iran" },
+    { "local": "2024-01-01T00:00:00", "zone": "Pacific/Kiritimati", "utc": "2023-12-31T10:00:00.000Z", "kind": "plus14" }
+  ],
+  "localDateAt": [
+    { "instant": "2024-01-01T00:30:00Z", "zone": "America/New_York", "date": "2023-12-31" },
+    { "instant": "2024-01-01T00:30:00Z", "zone": "Asia/Tehran", "date": "2024-01-01" }
+  ],
+  "nextDate": [{ "from": "2024-02-28", "days": 1, "to": "2024-02-29" }]
+}

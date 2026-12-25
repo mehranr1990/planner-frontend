@@ -14,33 +14,22 @@ import { dayToLocalDate, localDateToDay, MINUTES_PER_DAY, parseClockTime, parseD
 import { getWeekDates, IRAN_WEEK } from "@/lib/dates/week";
 import { writeAtomic, type LocalDb, type OutboxOp } from "../db";
 import { LocalUnavailableError } from "./errors";
+import type { TaskChange, TaskCouplingPart } from "./shared/coupling";
+import { newlyDoneSubtasks, pushActivity } from "./tasks/activity";
+import { overlapsDay, type BlockRow } from "./plan/rows";
+import { toTask, type TaskRow, type TombstoneRow } from "./shared/task-rows";
 
 /*
  * The local Tasks repository: Dexie rows, one outbox op per changed task, every
  * write inside writeAtomic (rows, tombstones and outbox rows commit or roll back
  * together). Semantics mirror the mock repository (src/data/mock). Differences:
- * there are no local timeline blocks (snapshots carry blocks: []), goals are not
- * available locally (linking one refuses), and ids are random UUIDs.
+ * timeline blocks and goals belong to other lanes and are reached only through
+ * options.coupling (inside the task transaction; without a goals part, linking a
+ * goal refuses), activity lines are also written for schedule/priority/subtask/
+ * completion changes (like the live API), and ids are random UUIDs.
  */
 
-/** A stored task: the domain Task plus the sync bookkeeping the UI never sees. */
-export interface TaskRow extends Task {
-  rev: number;
-  /** Epoch ms of the last local write. */
-  updatedAt: number;
-  /** Indexed mirror of status === "done" (booleans are not valid IndexedDB keys). */
-  done: 0 | 1;
-}
-
-export interface TombstoneRow {
-  id: string;
-  entityType: "task";
-  deletedAt: number;
-  /** Same instant (the db layer requires updatedAt on tombstones). */
-  updatedAt: number;
-  /** The row's rev when it was deleted; a restore continues from here. */
-  rev: number;
-}
+export type { TaskRow, TombstoneRow };
 
 export interface LocalTasksOptions {
   /** Planner today ("YYYY-MM-DD"). Default: src/data/clock.ts. */
@@ -50,17 +39,13 @@ export interface LocalTasksOptions {
   /** Epoch ms for updatedAt / deletedAt. Default Date.now. */
   clock?: () => number;
   newId?: () => string;
+  /** Block-follow and goal-link parts (composed by create.ts); absent = tasks alone (goal links then refuse). */
+  coupling?: TaskCouplingPart;
   /** Test seam: runs between planning and the commit transaction (to interleave a second connection). */
   beforeCommit?: () => Promise<void>;
 }
 
 const MAX_ATTEMPTS = 4;
-
-function toTask(row: TaskRow): Task {
-  // Strip bookkeeping; the clone also keeps callers from touching stored objects.
-  const { rev: _rev, updatedAt: _updatedAt, done: _done, ...task } = structuredClone(row);
-  return task;
-}
 
 function compareNullable(a: string | null, b: string | null): number {
   if (a === b) return 0;
@@ -117,8 +102,19 @@ interface Plan<R> {
   ops: OutboxOp[];
   /** Task ids and the rev they had when planned (undefined = absent). */
   expect: Map<string, number | undefined>;
+  /** Goal links resolved INSIDE the transaction (the goal row is read where it is written). */
+  goalLinks?: { id: string; goalId: string }[];
+  /** Passed to the coupling on restore so blocks come back with their tasks. */
+  snapshot?: TaskSnapshot;
   result: R;
 }
+
+/** A plan whose result is read after the commit (the goal title is copied inside the transaction). */
+function lazyResult<R, P>(plan: Plan<P>, read: () => R): Plan<R> {
+  return { ...plan, get result() { return read(); } } as Plan<R>;
+}
+
+type GoalLinks = { id: string; goalId: string }[];
 
 class StaleSnapshot extends Error {}
 
@@ -129,49 +125,80 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
   const newId = options.newId ?? (() => crypto.randomUUID());
   const tasksTable = (): Table<TaskRow, string> => db.table("tasks");
   const tombstones = (): Table<TombstoneRow, string> => db.table("tombstones");
+  const coupling = options.coupling;
 
   async function allRows(): Promise<TaskRow[]> {
     return (await tasksTable().toArray()).sort(byCreation);
   }
 
   /** Plans from a fresh read, then commits atomically; replans if a row changed in between. */
-  async function commit<R>(plan: (rows: TaskRow[], byId: Map<string, TaskRow>) => Plan<R>): Promise<R> {
+  async function commit<R>(plan: (rows: TaskRow[], byId: Map<string, TaskRow>) => Plan<R> | Promise<Plan<R>>): Promise<R> {
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
       const rows = await allRows();
-      const planned = plan(rows, new Map(rows.map((row) => [row.id, row])));
+      const before = new Map(rows.map((row) => [row.id, row]));
+      const planned = await plan(rows, before);
       if (planned.puts.length === 0 && planned.deletes.length === 0 && planned.clearTombstones.length === 0) return planned.result;
       await options.beforeCommit?.();
       let stale = false;
+      // writeAtomic classifies everything it catches; domain refusals must reach the caller as they are.
+      let refusal: RepositoryError | LocalUnavailableError | undefined;
       try {
         await writeAtomic(
           db,
-          [tasksTable(), tombstones()],
-          async () => {
-            for (const [id, rev] of planned.expect) {
-              const current = await tasksTable().get(id);
-              if (current?.rev !== rev) {
-                stale = true;
-                throw new StaleSnapshot();
+          [tasksTable(), tombstones(), ...(coupling?.tableNames ?? []).map((name) => db.table(name))],
+          async (_tx, emit) => {
+            try {
+              for (const [id, rev] of planned.expect) {
+                const current = await tasksTable().get(id);
+                if (current?.rev !== rev) {
+                  stale = true;
+                  throw new StaleSnapshot();
+                }
               }
-            }
-            if (planned.restoreIds?.size) {
-              // Read inside the same transaction that writes: a delete/restore from another connection cannot slip in between.
-              for (const row of planned.puts) {
-                if (planned.restoreIds.has(row.id)) row.rev = ((await tombstones().get(row.id))?.rev ?? 0) + 1;
+              for (const link of planned.goalLinks ?? []) {
+                const goal = await coupling?.resolveGoal?.(db, link.goalId);
+                // No goal part (or no goal tables) = goals are not stored locally: refuse, never invent a title.
+                if (!goal) {
+                  if (!coupling?.tableNames.length) throw new LocalUnavailableError("goals");
+                  throw new RepositoryError("not-found", `No goal "${link.goalId}"`);
+                }
+                const row = planned.puts.find((item) => item.id === link.id)!;
+                row.goalId = link.goalId;
+                row.goalTitle = goal.title;
+                const op = planned.ops.find((item) => item.entityId === link.id)!;
+                op.payload = toTask(row);
               }
+              if (planned.restoreIds?.size) {
+                // Read inside the same transaction that writes: a delete/restore from another connection cannot slip in between.
+                for (const row of planned.puts) {
+                  if (planned.restoreIds.has(row.id)) row.rev = ((await tombstones().get(row.id))?.rev ?? 0) + 1;
+                }
+              }
+              if (planned.puts.length) await tasksTable().bulkPut(planned.puts);
+              if (planned.deletes.length) {
+                await tasksTable().bulkDelete(planned.deletes.map((item) => item.id));
+                await tombstones().bulkPut(planned.deletes.map((item) => item.tombstone));
+              }
+              if (planned.clearTombstones.length) await tombstones().bulkDelete(planned.clearTombstones);
+              if (coupling?.afterTaskWrite) {
+                const changes: TaskChange[] = [
+                  ...planned.puts.map((after) => ({ before: before.get(after.id) ?? null, after })),
+                  ...planned.deletes.map((item) => ({ before: before.get(item.id) ?? null, after: null })),
+                ];
+                // Same transaction: a throw here rolls back the task write and the outbox rows too.
+                await coupling.afterTaskWrite({ db, changes, now: clock(), emit, ...(planned.snapshot ? { snapshot: planned.snapshot } : {}) });
+              }
+            } catch (error) {
+              if (error instanceof RepositoryError || error instanceof LocalUnavailableError) refusal = error;
+              throw error;
             }
-            if (planned.puts.length) await tasksTable().bulkPut(planned.puts);
-            if (planned.deletes.length) {
-              await tasksTable().bulkDelete(planned.deletes.map((item) => item.id));
-              await tombstones().bulkPut(planned.deletes.map((item) => item.tombstone));
-            }
-            if (planned.clearTombstones.length) await tombstones().bulkDelete(planned.clearTombstones);
           },
           planned.ops,
         );
         return planned.result;
       } catch (error) {
         if (stale) continue;
+        if (refusal) throw refusal;
         throw error;
       }
     }
@@ -202,7 +229,7 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
   }
 
   /** Mutates `task` (a working copy). Throws RepositoryError before anything is written. */
-  function applyPatch(rows: readonly TaskRow[], task: TaskRow, patch: TaskPatch): void {
+  function applyPatch(rows: readonly TaskRow[], task: TaskRow, patch: TaskPatch, links: GoalLinks): void {
     validateFields(patch);
     const date = patch.date !== undefined ? patch.date : task.date;
     let time = patch.time !== undefined ? patch.time : task.time;
@@ -211,6 +238,11 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
       time = null;
     }
     const durationMinutes = patch.durationMinutes !== undefined ? patch.durationMinutes : task.durationMinutes;
+    const note = (entry: Parameters<typeof pushActivity>[1]): void => pushActivity(task, entry, nowInstant(), newId());
+    if (time !== null && time !== task.time) note({ kind: "scheduled", time });
+    if (patch.priority && patch.priority !== task.priority) note({ kind: "priority", priority: patch.priority });
+    const metadata = (["energy", "context"] as const).filter((field) => patch[field] !== undefined && patch[field] !== task[field]);
+    if (metadata.length > 0) note({ kind: "metadata", fields: metadata });
     if (patch.title !== undefined) task.title = patch.title.trim();
     task.date = date;
     task.time = time;
@@ -241,10 +273,14 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
       else delete task.labels;
     }
     if (patch.goalId !== undefined) {
-      // Goals are not stored locally yet: linking would invent a title.
-      if (patch.goalId) throw new LocalUnavailableError("goals");
-      delete task.goalId;
-      delete task.goalTitle;
+      if (patch.goalId) {
+        if (!coupling?.resolveGoal) throw new LocalUnavailableError("goals");
+        // Resolved in the commit transaction; the title is copied there.
+        links.push({ id: task.id, goalId: patch.goalId });
+      } else {
+        delete task.goalId;
+        delete task.goalTitle;
+      }
     }
     if (patch.description !== undefined) {
       const text = patch.description.trim();
@@ -256,6 +292,7 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
         if (item.title.trim() === "") throw new RepositoryError("invalid", "A subtask needs a title");
         return { id: item.id ?? newId(), title: item.title.trim(), done: item.done };
       });
+      for (const title of newlyDoneSubtasks(task.checklist, items)) note({ kind: "subtaskDone", title });
       if (items.length > 0) {
         task.checklist = items;
         task.subtasks = { done: items.filter((item) => item.done).length, total: items.length };
@@ -278,19 +315,20 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
   }
 
   /** Plan that changes some rows in place (copies), one update op each. Throws before anything is written. */
-  function changePlan(targets: TaskRow[], apply: (copy: TaskRow) => void): Plan<TaskRow[]> {
+  function changePlan(targets: TaskRow[], apply: (copy: TaskRow, links: GoalLinks) => void): Plan<TaskRow[]> {
     const puts: TaskRow[] = [];
+    const goalLinks: GoalLinks = [];
     const ops: OutboxOp[] = [];
     const expect = new Map<string, number | undefined>();
     for (const target of targets) {
       const copy = structuredClone(target);
-      apply(copy);
+      apply(copy, goalLinks);
       bump(copy);
       puts.push(copy);
       ops.push(updateOp(target, copy));
       expect.set(target.id, target.rev);
     }
-    return { puts, deletes: [], clearTombstones: [], ops, expect, result: puts };
+    return { puts, deletes: [], clearTombstones: [], ops, expect, goalLinks, result: puts };
   }
 
   return {
@@ -325,10 +363,14 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
             return date > day && date <= weekEnd;
         }
       };
-      // No local blocks exist, so nothing is "already scheduled today".
+      // Like the mock: a task with a block on `day` is already scheduled today (planBlocks is lane B's table).
+      const scheduledToday = new Set<string>();
+      for (const row of await db.table<BlockRow, string>("planBlocks").toArray()) {
+        if (row.taskId && overlapsDay(row, day)) scheduledToday.add(row.taskId);
+      }
       return (await allRows())
         .map(toTask)
-        .filter((task) => task.status === "open" && task.time === null && task.date !== null && inRange(task.date))
+        .filter((task) => task.status === "open" && task.time === null && task.date !== null && !scheduledToday.has(task.id) && inRange(task.date))
         .sort(compareUnscheduled);
     },
 
@@ -343,7 +385,7 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
     async create(input) {
       validateFields(input);
       if (input.time && !input.date) throw new RepositoryError("invalid", "A time needs a date");
-      if (input.goalId) throw new LocalUnavailableError("goals");
+      if (input.goalId && !coupling?.resolveGoal) throw new LocalUnavailableError("goals");
       return commit((rows) => {
         const orders = rows.flatMap((item) => (item.order === undefined ? [] : [item.order]));
         const id = newId();
@@ -377,26 +419,46 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
           clearTombstones: [],
           ops: [{ entityType: "task", entityId: id, op: "create", payload: toTask(row) }],
           expect: new Map([[id, undefined]]),
-          result: toTask(row),
+          ...(input.goalId ? { goalLinks: [{ id, goalId: input.goalId }] } : {}),
+          get result() {
+            return toTask(row);
+          },
         };
       });
     },
 
     async update(id, patch) {
       return commit((rows, byId) => {
-        const plan = changePlan([rowOrThrow(byId, id)], (copy) => applyPatch(rows, copy, patch));
-        return { ...plan, result: toTask(plan.puts[0]!) };
+        const plan = changePlan([rowOrThrow(byId, id)], (copy, links) => applyPatch(rows, copy, patch, links));
+        return lazyResult(plan, () => toTask(plan.puts[0]!));
+      });
+    },
+
+    /**
+     * Confirmed rollover: moves the task to `patch.date`/`patch.time` only if its rev is still `revision` (the
+     * token the user confirmed). A rev that moved is a conflict, never a replan with the newer row: commit() calls
+     * this plan again after a stale read and the check refuses there too. Block follow runs in the same transaction.
+     */
+    async updateScheduleAtRevision(id, patch, revision) {
+      return commit((rows, byId) => {
+        const target = rowOrThrow(byId, id);
+        if (target.rev !== revision) throw new RepositoryError("conflict", "Task changed after rollover confirmation");
+        const unchanged = (patch.date === undefined || patch.date === target.date) && (patch.time === undefined || patch.time === target.time);
+        if (unchanged) return { puts: [], deletes: [], clearTombstones: [], ops: [], expect: new Map(), result: toTask(target) };
+        const plan = changePlan([target], (copy, links) => applyPatch(rows, copy, { ...(patch.date !== undefined ? { date: patch.date } : {}), ...(patch.time !== undefined ? { time: patch.time } : {}) }, links));
+        return lazyResult(plan, () => toTask(plan.puts[0]!));
       });
     },
 
     async setDone(id, done) {
       return commit((_rows, byId) => {
         const plan = changePlan([rowOrThrow(byId, id)], (copy) => {
+          if ((copy.status === "done") !== done) pushActivity(copy, { kind: done ? "completed" : "reopened" }, nowInstant(), newId());
           copy.status = done ? "done" : "open";
           if (done) copy.completedAt = nowInstant();
           else delete copy.completedAt;
         });
-        return { ...plan, result: toTask(plan.puts[0]!) };
+        return lazyResult(plan, () => toTask(plan.puts[0]!));
       });
     },
 
@@ -423,12 +485,14 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
     },
 
     async remove(ids) {
-      return commit((rows, byId) => {
+      return commit(async (rows, byId) => {
         const doomed = uniqueRows(byId, ids);
+        // Read before the transaction (the blocks part owns those rows); the snapshot is what restore puts back.
+        const blocks = (await coupling?.blocksOfTasks?.(db, ids)) ?? [];
         const positions = doomed.map((item) => rows.indexOf(item)).sort((a, b) => a - b);
         const snapshot: TaskSnapshot = {
           tasks: positions.map((position) => toTask(rows[position]!)),
-          blocks: [],
+          blocks,
           positions,
         };
         const at = clock();
@@ -466,7 +530,7 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
           ops.push({ entityType: "task", entityId: item.id, op: "create", payload: toTask(row) });
           expect.set(item.id, undefined);
         }
-        return { puts, deletes: [], clearTombstones: puts.map((row) => row.id), restoreIds: new Set(puts.map((row) => row.id)), ops, expect, result: undefined };
+        return { puts, deletes: [], clearTombstones: puts.map((row) => row.id), restoreIds: new Set(puts.map((row) => row.id)), ops, expect, snapshot, result: undefined };
       });
     },
 
@@ -474,9 +538,9 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
       return commit((rows, byId) => {
         const targets = uniqueRows(byId, ids);
         // Every patch is applied to copies first: one failure writes nothing.
-        const plan = changePlan(targets, (copy) => applyPatch(rows, copy, patch));
+        const plan = changePlan(targets, (copy, links) => applyPatch(rows, copy, patch, links));
         const byTask = new Map(plan.puts.map((row) => [row.id, row]));
-        return { ...plan, result: ids.map((id) => toTask(byTask.get(id)!)) };
+        return lazyResult(plan, () => ids.map((id) => toTask(byTask.get(id)!)));
       });
     },
 
@@ -487,7 +551,7 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
         const plan = changePlan([rowOrThrow(byId, id)], (copy) => {
           copy.notes = [...(copy.notes ?? []), { id: newId(), body: text, createdAt: nowInstant() }];
         });
-        return { ...plan, result: toTask(plan.puts[0]!) };
+        return lazyResult(plan, () => toTask(plan.puts[0]!));
       });
     },
   };

@@ -19,23 +19,23 @@ const LIFECYCLES: readonly GoalLifecycle[] = ["active", "completed", "archived"]
 
 export const lifecycleOf = (goal: Goal): GoalLifecycle => goal.lifecycle ?? "active";
 
-function checkDay(day: string | null | undefined): void {
+export function checkDay(day: string | null | undefined): void {
   if (day && parseDay(day) === null) throw new RepositoryError("invalid", `Bad day "${day}"`);
 }
 
-function checkMeasure(measure: GoalMeasure | null | undefined): void {
+export function checkMeasure(measure: GoalMeasure | null | undefined): void {
   if (!measure) return;
   if (!(measure.target > 0) || !(measure.current >= 0)) throw new RepositoryError("invalid", "A measure needs a positive target");
 }
 
 /** Share of milestones reached, 0–1 (0 without milestones). */
-function milestoneShare(goal: Goal): number {
+export function milestoneShare(goal: Goal): number {
   const list = goal.milestones ?? [];
   return list.length ? list.filter((item) => item.doneDay).length / list.length : 0;
 }
 
 /** Recomputes the Overview summary fields (progress, next step) from the goal's own data. */
-function refresh(goal: Goal): void {
+export function refresh(goal: Goal): void {
   if (goal.measure) goal.progress = Math.min(1, goal.measure.current / goal.measure.target);
   // "Next" is the milestone after the one in progress (P11: Development in progress → "Next · Beta").
   const open = (goal.milestones ?? []).filter((item) => !item.doneDay);

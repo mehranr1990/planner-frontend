@@ -15,11 +15,27 @@ const lazy = (loader: () => Promise<{ default: ComponentType<never> }>) => dynam
 
 export const SCREENS: Record<ScreenId, ComponentType<ScreenProps>> = {
   tasks: lazy(() => import("./screens/tasks-route")),
-  taskCreate: lazy(() => import("./screens/task-create-route")),
-  taskDetail: lazy(() => import("./screens/task-detail-route")),
+  taskCreate: lazy(() => import("./screens/task-create-panels-route")),
+  taskDetail: lazy(() => import("./screens/task-detail-panels-route")),
+  overview: lazy(() => import("./screens/overview-route")),
+  myDay: lazy(() => import("./screens/my-day-route")),
+  inbox: lazy(() => import("./screens/inbox-route")),
+  brainDump: lazy(() => import("./screens/brain-dump-route")),
+  shutdown: lazy(() => import("./screens/shutdown-route")),
+  goals: lazy(() => import("./screens/goals-route")),
+  habits: lazy(() => import("./screens/habits-route")),
+  journal: lazy(() => import("./screens/journal-route")),
+  notes: lazy(() => import("./screens/notes-route")),
+  finance: lazy(() => import("./screens/finance-route")),
+  focus: lazy(() => import("./screens/focus-route")),
+  insights: lazy(() => import("./screens/insights-route")),
+  review: lazy(() => import("./screens/review-route")),
+  settings: lazy(() => import("./screens/settings-route")),
+  calendar: lazy(() => import("./screens/calendar-route")),
+  planning: lazy(() => import("./screens/planning-route")),
   notAvailable: lazy(() => import("./screens/not-available")),
   redirect: lazy(() => import("./screens/redirect")),
 };
 
-export const TaskDetailDrawerScreen = dynamic(() => import("./screens/task-detail-drawer"), { ssr: false, loading: () => null });
+export const TaskDetailDrawerScreen = dynamic(() => import("./screens/task-detail-panels-drawer"), { ssr: false, loading: () => null });
 export const NotFoundScreen = dynamic(() => import("./screens/not-found"), { ssr: false, loading: () => null });

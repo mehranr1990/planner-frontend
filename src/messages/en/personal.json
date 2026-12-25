@@ -51,6 +51,12 @@
     },
     "settings": {
       "title": "Settings"
+    },
+    "notes": {
+      "title": "Notes"
+    },
+    "planning": {
+      "title": "Planning"
     }
   },
   "today": {

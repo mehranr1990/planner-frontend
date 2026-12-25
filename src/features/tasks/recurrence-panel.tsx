@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useRepositories } from "@/data/provider";
+import { usePanelServices } from "@/features/personal-runtime/panel-services";
 import { ProductCard } from "@/design-system/surfaces/product-card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectItem } from "@/components/ui/select";
@@ -20,7 +20,7 @@ import type { ResponseData } from "@/api/client";
 
 export function RecurrencePanel({initialSeriesId,initialOccurrenceId}:{initialSeriesId?:string;initialOccurrenceId?:string}={}) {
   const t = useTranslations("Personal.runtime");
-  const { personalGap: api } = useRepositories();
+  const api = usePanelServices();
   const client = useQueryClient();const config=useEffectiveConfiguration();
   const format = useTasksFormat();
   const [open, setOpen] = useState(false);
@@ -56,7 +56,7 @@ export function RecurrencePanel({initialSeriesId,initialOccurrenceId}:{initialSe
 }
 
 function SeriesWindow({series}:{series:ResponseData<"/api/v1/task-recurrences/{id}","get">}){
- const t=useTranslations("Personal.runtime");const {personalGap:api}=useRepositories();const client=useQueryClient();const config=useEffectiveConfiguration();const[bounded,setBounded]=useState(!!series.definition.endDate);const[day,setDay]=useState(series.definition.endDate??getPlannerToday());
+ const t=useTranslations("Personal.runtime");const api=usePanelServices();const client=useQueryClient();const config=useEffectiveConfiguration();const[bounded,setBounded]=useState(!!series.definition.endDate);const[day,setDay]=useState(series.definition.endDate??getPlannerToday());
  const save=useMutation({mutationFn:()=>{if(!config.tasksEnabled)throw new Error("FEATURE_DISABLED");return api!.recurrence.updateById({path:{id:series.id},header:{"If-Match":`"${series.revision}"`},body:{scope:"ENTIRE_SERIES",definition:{...series.definition,endDate:bounded?day:null}}});},onSuccess:()=>Promise.all([["recurrence-management"],["tasks"],["blocks"]].map(queryKey=>client.invalidateQueries({queryKey}))),retry:false});
  return <section className="flex flex-col gap-2"><Switch label={t("seriesEndDate")} checked={bounded} onCheckedChange={setBounded}/>{bounded?<DatePicker value={dayToLocalDate(day)} onValueChange={d=>setDay(localDateToDay(d))}/>:null}<Button variant="secondary" disabled={!config.tasksEnabled||save.isPending||(bounded&&day<series.definition.startDate)} onClick={()=>{if(window.confirm(t("editTaskSeriesHelp")))save.mutate();}}>{t("saveEntireSeries")}</Button>{save.error?<RuntimeError error={save.error} retry={()=>void client.invalidateQueries({queryKey:["recurrence-management",series.id]})}/>:null}{save.isSuccess?<p role="status">{t("saved")}</p>:null}</section>;
 }

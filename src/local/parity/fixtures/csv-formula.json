@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "name": "csv-formula",
+    "backendCommit": "39fe947",
+    "backendSource": "apps/api/src/modules/projects/domain/csv-import.spec.ts (formulaCell)",
+    "note": "Backend rule on IMPORT: a cell matching /^[\\s\\uFEFF]*[=+\\-@]/u is formula-shaped and rejected. The Client has no equivalent on import and its export toCsv() quotes but never neutralises formula cells (FINDINGS F5)."
+  },
+  "formula": ["=CMD()", " \t+SUM(1)", "@bad", "-formula"],
+  "plain": ["Write \"a,b\""]
+}

@@ -3,6 +3,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockRepositories } from "@/data/mock";
 import { openLocalDb, type LocalDb } from "../db";
 import { createLocalRepositories, LocalUnavailableError, unavailableRepository } from "./index";
+import { CAPTURE_SLOTS } from "./capture";
+import { FINANCE_SLOTS } from "./finance";
+import { HABITS_SLOTS } from "./habits";
+import { NOTES_SLOTS } from "./notes";
+import { INSIGHTS_SLOTS } from "./insights";
+import { SETTINGS_SLOTS } from "./settings";
+import { PLAN_SLOTS } from "./plan";
+
+// Slots a P14/P15 lane implemented: they are real now, exercised by their own lane tests. Everything else still refuses.
+const IMPLEMENTED = new Set<string>(["tasks", ...PLAN_SLOTS, ...CAPTURE_SLOTS, ...FINANCE_SLOTS, ...HABITS_SLOTS, ...NOTES_SLOTS, ...INSIGHTS_SLOTS, ...SETTINGS_SLOTS]);
 
 let db: LocalDb;
 beforeEach(async () => {
@@ -10,7 +20,7 @@ beforeEach(async () => {
 });
 
 describe("createLocalRepositories", () => {
-  it("every Repositories slot is the real tasks repo or refuses (keys derived from the mock)", async () => {
+  it("every Repositories slot is a lane implementation or refuses (keys derived from the mock)", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("no network"));
     const repos = createLocalRepositories(db) as unknown as Record<string, Record<string, unknown>>;
     const mock = createMockRepositories() as unknown as Record<string, unknown>;
@@ -18,7 +28,7 @@ describe("createLocalRepositories", () => {
     expect(keys.length).toBeGreaterThan(50);
     for (const key of keys) {
       expect(key in repos, `slot ${key} is missing`).toBe(true);
-      if (key === "tasks") continue;
+      if (IMPLEMENTED.has(key)) continue;
       const slot = repos[key];
       const mockSlot = mock[key];
       // The optional, function-valued / object hooks are simply absent, never faked.
@@ -42,7 +52,7 @@ describe("createLocalRepositories", () => {
 
   it("never returns mock fixtures: a refused read does not resolve", async () => {
     const repos = createLocalRepositories(db) as unknown as Record<string, Record<string, () => Promise<unknown>>>;
-    for (const [slot, method] of [["plan", "dayView"], ["projects", "list"], ["teams", "list"], ["journal", "entries"]] as const) {
+    for (const [slot, method] of [["projects", "list"], ["teams", "list"], ["teamWork", "list"]] as const) {
       await expect(repos[slot]![method]!()).rejects.toBeInstanceOf(LocalUnavailableError);
     }
   });

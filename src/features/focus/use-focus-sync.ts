@@ -8,7 +8,7 @@ import { useCaptureInbox, useRecordFocusSessions } from "@/data/queries";
 import { getPlannerTimeZone } from "@/lib/dates/zone";
 import { drain, newOpId, summaryCycle, type FocusSession } from "./domain/timer";
 import { flushPending, useSendFocusEntry } from "./focus-pending";
-import { focusStore, pendingStore, type PendingFocusEntry } from "./focus-store";
+import { focusStore, isFocusStorageAttached, pendingStore, type PendingFocusEntry } from "./focus-store";
 import { useFocusRecovery } from "./focus-recovery";
 
 /*
@@ -71,7 +71,7 @@ export function useFocusSync(session: FocusSession | null) {
       const cycle = summaryCycle(latest);
       // Queued (and persisted) before the session forgets them: no window in which a cycle is only in memory.
       pendingStore.add(
-        taken.spans.slice(0, taken.cycles).map<PendingFocusEntry>((span) => ({ opId: span.opId ?? newOpId(), day, endAt: span.endAt, ms: span.ms, timezone: span.timezone ?? timezone, cycle, attempts: 0, ...(span.opId ? (span.durable ? { durable: true } : {}) : { durable: true }) })),
+        taken.spans.slice(0, taken.cycles).map<PendingFocusEntry>((span) => ({ opId: span.opId ?? newOpId(), day, endAt: span.endAt, ms: span.ms, timezone: span.timezone ?? timezone, cycle, attempts: 0, ...(isFocusStorageAttached() && latest.taskId ? { taskId: latest.taskId } : {}), ...(span.opId ? (span.durable ? { durable: true } : {}) : { durable: true }) })),
       );
       return taken.session;
     });

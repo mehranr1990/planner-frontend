@@ -12,6 +12,13 @@ import { DataProvider } from "@/data/provider";
 import { MotionProvider } from "@/design-system/motion/motion-provider";
 import { useLocalLocation } from "../routes/route-view";
 import { LocalNavigationScope } from "../routes/router-context";
+import { LocalFocusProvider } from "../routes/screens/focus-local-provider";
+import { HabitsReminderWatcher } from "../routes/screens/habits-reminder-watcher";
+import { PaletteSearchContext } from "@/components/shell/palette-search-seam";
+import type { Repositories } from "@/data/repositories";
+import { subscribeLocalChanges } from "../db";
+import { makeRepoContext } from "../repos/shared/context";
+import { createLocalSearchGap } from "../routes/screens/search-personal-gap";
 import { createLocalRepositories, LocalProfileProvider, useLocalProfile, type LocalDb } from "./adapters";
 import { LocalLocaleRoot } from "./local-locale-root";
 import { installTestHooks } from "./test-hooks";
@@ -34,15 +41,42 @@ export function createLocalQueryClient(): QueryClient {
   });
 }
 
+/** Profile-scoped singletons, mounted once above every routed screen (Focus storage, in-app habit reminders). */
+function ProfileMounts({ children, db, repositories }: { children: ReactNode; db: LocalDb; repositories: Repositories }) {
+  const lang = useBootLang();
+  const searchGap = useMemo(() => createLocalSearchGap(db, makeRepoContext(), repositories), [db, repositories]);
+  return (
+    <PaletteSearchContext.Provider value={searchGap}>
+      <LocalFocusProvider>
+        {children}
+        <HabitsReminderWatcher locale={lang} />
+      </LocalFocusProvider>
+    </PaletteSearchContext.Provider>
+  );
+}
+
 function ProfileScope({ db, children }: { db: LocalDb; children: ReactNode }) {
   const [queryClient] = useState(createLocalQueryClient);
   const repositories = useMemo(() => createLocalRepositories(db), [db]);
+  // A committed write (this tab or another) refreshes this profile's cached queries. The query client is per
+  // profile scope, so nothing leaks across profiles; the burst of invalidations of one write collapses to one.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stop = subscribeLocalChanges(db.name, () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => void queryClient.invalidateQueries(), 30);
+    });
+    return () => {
+      clearTimeout(timer);
+      stop();
+    };
+  }, [db, queryClient]);
   return (
     <QueryClientProvider client={queryClient}>
       <DataProvider repositories={repositories}>
         <MotionProvider>
           <TooltipProvider delayDuration={300}>
-            {children}
+            <ProfileMounts db={db} repositories={repositories}>{children}</ProfileMounts>
             <Toaster />
           </TooltipProvider>
         </MotionProvider>

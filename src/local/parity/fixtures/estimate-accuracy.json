@@ -1,0 +1,45 @@
+{
+  "meta": {
+    "name": "estimate-accuracy",
+    "backendCommit": "39fe947",
+    "backendSource": "apps/api/src/modules/insights/domain/estimates.spec.ts (estimateAccuracy)",
+    "note": "Samples are [category, estimatedMinutes, actualMinutes]. Measured = category in design|admin|writing|errands, estimate>0, actual>0; ratio = sum actual / sum estimated per category (>=3 tasks), 2dp; <5 measured overall = collecting; buffer = round((ratio-1)*100/5)*5 clamped 5..100 when top ratio >= 1.10. The Client has no estimateAccuracy (FINDINGS F2)."
+  },
+  "cases": [
+    {
+      "name": "collecting under 5 measured",
+      "samples": [["design", 60, 90], ["design", 60, 90], ["design", 60, 90], ["design", 60, 90], [null, 60, 90], ["admin", null, 90], ["admin", 0, 90], ["writing", 60, 0]],
+      "expected": { "status": "collecting", "have": 4, "need": 5 }
+    },
+    {
+      "name": "ratio, ordering and buffer",
+      "samples": [["design", 60, 100], ["design", 60, 90], ["design", 60, 98], ["admin", 30, 24], ["admin", 30, 24], ["admin", 30, 24], ["writing", 60, 60], ["errands", 60, 0], [null, 10, 10]],
+      "expected": {
+        "status": "ready",
+        "pattern": {
+          "id": "estimates",
+          "categories": [
+            { "id": "design", "ratio": 1.6, "tasks": 3, "estimatedMinutes": 180, "actualMinutes": 288 },
+            { "id": "admin", "ratio": 0.8, "tasks": 3, "estimatedMinutes": 90, "actualMinutes": 72 }
+          ],
+          "suggestion": { "category": "design", "bufferPercent": 60 },
+          "excluded": { "uncategorized": 1, "unestimated": 0, "untracked": 1 }
+        }
+      }
+    },
+    {
+      "name": "no suggestion below 10 percent overrun",
+      "samples": [["admin", 60, 63], ["admin", 60, 63], ["admin", 60, 63], ["admin", 60, 63], ["admin", 60, 63]],
+      "expectedSuggestion": null
+    }
+  ],
+  "bufferApplication": {
+    "note": "Client-authored (the Backend only suggests, it has no apply step). planningDurationMinutes = ceil(raw*(1+pct/100)/5)*5, raw when pct is 0.",
+    "cases": [
+      { "raw": 60, "percent": 60, "minutes": 100 },
+      { "raw": 60, "percent": 0, "minutes": 60 },
+      { "raw": 25, "percent": 10, "minutes": 30 },
+      { "raw": 30, "percent": 100, "minutes": 60 }
+    ]
+  }
+}

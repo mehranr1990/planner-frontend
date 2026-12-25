@@ -91,3 +91,7 @@ Second root layout (no request APIs), static entry/entries, `rewrites()` in `nex
 
 ## Parallel phases (P14–P16)
 Final lane contracts, migration numbers (v3–v10 reserved), shared-file list and the main-agent-only registration procedure: `D:\New folder\PLANEXA_CLIENT_AUDIT\P13\P13_PARALLEL_CONTRACTS.md`. Shared files: schema.ts, repos/create.ts, routes/table.ts, routes/screens.tsx, boot/*, update/*, sw/*, public/sw.js, next.config.ts, package files.
+
+## Route wiring (P14/P15)
+Real rows (`implemented: true`) mirror the online page 1:1 (same ModuleGate/Suspense/screen) in `routes/screens/*-route.tsx`: overview, my-day, inbox, brain-dump, shutdown, goals, habits, journal, notes (notes-route, scoped `personalGap`), finance, focus, insights, review (+ index redirect), settings. `[[...id]]`/`[[...date]]` pages are two rows (`/x` and `/x/:param/*`). Still refused: calendar and planning (waiting for lane B2 seams: event dialog/planning screen need `personalGap`), `/personal/*` rest (work, support), `/projects/*`.
+Mounted once in `ProfileScope` (boot/local-providers.tsx): `LocalFocusProvider` (children wait for the profile's Focus state) and `HabitsReminderWatcher`. `PersonalSheets` (SheetHost, `?sheet=`) is mounted by finance, goals and habits only.

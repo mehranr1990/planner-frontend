@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { FocusSpan } from "@/data/domain";
 import { useRecordFocusSessions } from "@/data/queries";
 import { pendingStore, usePendingFocusEntries, type PendingFocusEntry } from "./focus-store";
 
@@ -67,16 +68,11 @@ export function useSendFocusEntry(): SendFocusEntry {
   useEffect(() => {
     ref.current = mutateAsync;
   });
-  return useCallback(
-    (entry, options) =>
-      ref.current({
-        day: entry.day,
-        count: 1,
-        cycle: entry.cycle,
-        spans: [{ endAt: entry.endAt, ms: entry.ms, opId: entry.opId, timezone: entry.timezone, ...(entry.durable ? { durable: true } : {}), ...(options?.reconcile ? { reconcile: true } : {}) }],
-      }),
-    [],
-  );
+  return useCallback((entry, options) => {
+    // `taskId` only exists on entries queued by the local tree; the online adapter builds its body from known fields.
+    const span: FocusSpan & { taskId?: string } = { endAt: entry.endAt, ms: entry.ms, opId: entry.opId, timezone: entry.timezone, ...(entry.taskId ? { taskId: entry.taskId } : {}), ...(entry.durable ? { durable: true } : {}), ...(options?.reconcile ? { reconcile: true } : {}) };
+    return ref.current({ day: entry.day, count: 1, cycle: entry.cycle, spans: [span] });
+  }, []);
 }
 
 /** Queue state and the explicit Retry / Discard controls (the banner). */

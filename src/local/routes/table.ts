@@ -1,7 +1,26 @@
 // The client route table: data only. Later phases add rows (and a screen in screens.tsx); nothing else changes.
 // Pure (no React, no screen imports) so the matcher is unit-testable without loading any screen.
 
-export type ScreenId = "tasks" | "taskCreate" | "taskDetail" | "notAvailable" | "redirect";
+export type ScreenId =
+  | "tasks"
+  | "taskCreate"
+  | "taskDetail"
+  | "overview"
+  | "myDay"
+  | "inbox"
+  | "brainDump"
+  | "shutdown"
+  | "goals"
+  | "habits"
+  | "journal"
+  | "notes"
+  | "finance"
+  | "focus"
+  | "insights"
+  | "review"
+  | "settings"
+  | "notAvailable"
+  | "redirect" | "calendar" | "planning";
 
 /** `Personal.pages.<key>.title` in the message catalogue. */
 export type TitleKey =
@@ -21,7 +40,9 @@ export type TitleKey =
   | "journal"
   | "insights"
   | "review"
-  | "settings";
+  | "settings"
+  | "notes"
+  | "planning";
 
 export interface RouteRow {
   /** Logical pattern: `:name` is one segment, a trailing `/*` is zero or more. */
@@ -46,22 +67,32 @@ export const ROUTE_TABLE: readonly RouteRow[] = [
   { pattern: "/personal/tasks", screen: "tasks", implemented: true, titleKey: "tasks" },
   { pattern: "/personal/tasks/create", screen: "taskCreate", implemented: true, titleKey: "taskNew" },
   { pattern: "/personal/tasks/:id", screen: "taskDetail", implemented: true, titleKey: "taskDetail", drawerCapable: true },
-  todo("/personal", "overview"),
-  todo("/personal/my-day/*", "myday"),
-  todo("/personal/calendar/*", "calendar"),
-  todo("/personal/inbox/*", "inbox"),
-  todo("/personal/brain-dump/*", "braindump"),
-  todo("/personal/focus/*", "focus"),
-  todo("/personal/shutdown/*", "shutdown"),
-  todo("/personal/goals/*", "goals"),
-  todo("/personal/habits/*", "habits"),
-  todo("/personal/finance/*", "finance"),
-  todo("/personal/journal/*", "journal"),
-  todo("/personal/insights/*", "insights"),
-  todo("/personal/review/*", "review"),
-  todo("/personal/settings/*", "settings"),
-  todo("/personal/*", null), // notes, planning, work, support, anything else under Personal
+  { pattern: "/personal", screen: "overview", implemented: true, titleKey: "overview" },
+  { pattern: "/personal/my-day", screen: "myDay", implemented: true, titleKey: "myday" },
+  { pattern: "/personal/calendar", screen: "calendar", implemented: true, titleKey: "calendar", draftRisk: true },
+  { pattern: "/personal/inbox", screen: "inbox", implemented: true, titleKey: "inbox", draftRisk: true },
+  { pattern: "/personal/brain-dump", screen: "brainDump", implemented: true, titleKey: "braindump", draftRisk: true },
+  { pattern: "/personal/focus", screen: "focus", implemented: true, titleKey: "focus" },
+  { pattern: "/personal/shutdown", screen: "shutdown", implemented: true, titleKey: "shutdown", draftRisk: true },
+  // [[...id]] / [[...date]]: the first segment is the param, further segments are ignored.
+  { pattern: "/personal/goals", screen: "goals", implemented: true, titleKey: "goals", draftRisk: true },
+  { pattern: "/personal/goals/:id/*", screen: "goals", implemented: true, titleKey: "goals", draftRisk: true },
+  { pattern: "/personal/habits", screen: "habits", implemented: true, titleKey: "habits", draftRisk: true },
+  { pattern: "/personal/habits/:id/*", screen: "habits", implemented: true, titleKey: "habits", draftRisk: true },
+  { pattern: "/personal/finance", screen: "finance", implemented: true, titleKey: "finance", draftRisk: true },
+  { pattern: "/personal/journal", screen: "journal", implemented: true, titleKey: "journal", draftRisk: true },
+  { pattern: "/personal/journal/:date/*", screen: "journal", implemented: true, titleKey: "journal", draftRisk: true },
+  { pattern: "/personal/notes", screen: "notes", implemented: true, titleKey: "notes", draftRisk: true },
+  { pattern: "/personal/notes/:id", screen: "notes", implemented: true, titleKey: "notes", draftRisk: true },
+  { pattern: "/personal/insights", screen: "insights", implemented: true, titleKey: "insights" },
+  // /personal/review redirects to this week's review; the screen reads params.week.
+  { pattern: "/personal/review", screen: "review", implemented: true, titleKey: "review" },
+  { pattern: "/personal/review/:week", screen: "review", implemented: true, titleKey: "review", draftRisk: true },
+  { pattern: "/personal/settings", screen: "settings", implemented: true, titleKey: "settings", draftRisk: true },
+  { pattern: "/personal/planning", screen: "planning", implemented: true, titleKey: "planning", draftRisk: true },
+  todo("/personal/*", null), // work, support, anything else under Personal
   // S7 adaptation: the risk drawer cannot be real without project repositories, so Projects is refused as a whole.
+  todo("/projects", null),
   todo("/projects", null),
   todo("/projects/*", null),
 ];

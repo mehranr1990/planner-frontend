@@ -69,9 +69,9 @@ describe("create", () => {
     expect(await listOutbox(db)).toHaveLength(0);
   });
 
-  it("refuses linking a goal (goals are not stored locally)", async () => {
+  it("refuses linking a goal that does not exist (goals are real locally since P14-C)", async () => {
     const error = await rejection(repos().create({ title: "x", goalId: "g1" }));
-    expect((error as Error).name).toBe("LocalUnavailableError");
+    expect(error).toMatchObject({ name: "RepositoryError", code: "not-found" });
     expect(await db.tasks.count()).toBe(0);
   });
 
