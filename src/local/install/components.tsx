@@ -72,11 +72,30 @@ export function OfflineReadiness({
       {supported ? (
         <>
           <p role="status">{m.offlineState[state]}</p>
+          {state === "preparing" || state === "ready" || state === "update-waiting" ? <ReadinessBar state={state} cached={cachedAssets} expected={expectedAssets} label={m.offlineTitle} /> : null}
           {state === "preparing" && expectedAssets > 0 ? <p className="text-sm">{m.offlineProgress(Math.min(cachedAssets, expectedAssets), expectedAssets)}</p> : null}
         </>
       ) : (
         <p>{m.offlineUnsupported}</p>
       )}
     </section>
+  );
+}
+
+/** Fills while the app files are being saved for offline use; full once ready; pulses until the total is known. */
+function ReadinessBar({ state, cached, expected, label }: { state: OfflineState; cached: number; expected: number; label: string }) {
+  const known = expected > 0;
+  const percent = state !== "preparing" ? 100 : known ? Math.min(100, Math.floor((Math.min(cached, expected) / expected) * 100)) : null;
+  return (
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      {...(percent !== null ? { "aria-valuenow": percent } : {})}
+      className="my-2 h-2 overflow-hidden rounded-pill bg-subtle"
+    >
+      <div className={percent === null ? "h-full animate-pulse bg-primary" : "h-full bg-primary transition-[width] duration-300"} style={{ width: percent === null ? "40%" : `${percent}%` }} />
+    </div>
   );
 }
