@@ -138,7 +138,7 @@ let backupPath = null;
 await step("B4", "create the backup: the pre-create estimate lists what is in and out, then download", async () => {
   await pageA.goto(L("/personal/settings"));
   await waitShell(pageA);
-  await sleep(1500);
+  await waitText(pageA, /estimated size|Not included|excluded/i, 15000).catch(() => {});
   const text = await bodyText(pageA);
   const estimateShown = /estimated size|Estimated size|Not included|excluded/i.test(text);
   await pageA.getByRole("button", { name: "Create backup" }).click();

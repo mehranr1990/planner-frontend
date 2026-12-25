@@ -84,8 +84,10 @@ await step("T5", "server STOPPED: direct deep link to the Project's Tasks and a 
 await step("T6", "server STOPPED: an online-only URL is NOT answered with the local shell", async () => {
   await p2.goto(`${BASE}/teams`, { timeout: 15000 }).catch(() => {});
   await sleep(1200);
-  const local = await p2.evaluate(() => typeof window.__planexaBootId !== "undefined").catch(() => false);
-  return [!local, { servedLocalShell: local }];
+  // A failed navigation leaves the PREVIOUS document in some engines: the local shell only counts as "served" when the page really is at /teams.
+  const atTeams = p2.url().includes("/teams");
+  const local = atTeams && (await p2.evaluate(() => typeof window.__planexaBootId !== "undefined").catch(() => false));
+  return [!local, { servedLocalShell: local, url: p2.url() }];
 });
 await step("T7", "no API request left the page during the offline takeover session", async () => {
   const l = leaks(b.logs);

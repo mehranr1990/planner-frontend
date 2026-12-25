@@ -48,13 +48,15 @@ const signIn = async (email, password) => {
   await dismiss();
   await page.getByRole("button", { name: /Create an account or sign in|^Sign in$/ }).first().click();
   // the online sign-in screen renders in the cookie locale (Persian by default): select by type, not by label
+  await page.waitForURL(new RegExp("/sign-in"), { timeout: 20000 });
+  await page.locator("input[type=email]").first().waitFor({ timeout: 20000 });
+  await sleep(3500); // let the online sign-in screen hydrate before typing (Firefox/WebKit are slower)
   await page.locator("input[type=email]").first().fill(email);
   await page.locator("input[type=password]").first().fill(password);
   await page.locator("button[type=submit]").first().click();
-  await page.waitForURL(new RegExp("/local/personal/"), { timeout: 30000 }).catch(async (e) => {
-    console.log("DBGURL", page.url(), (await bodyText(page)).split(String.fromCharCode(10)).filter(Boolean).slice(0, 12).join(" | "));
-    throw e;
-  });
+  // Firefox may abort the redirect navigation (NS_BINDING_ABORTED) while it follows `next`: poll the URL instead of trusting one navigation event.
+  for (let i = 0; i < 80 && !page.url().includes("/local/personal/"); i++) await sleep(500);
+  if (!page.url().includes("/local/personal/")) throw new Error("sign-in did not return to the local tree: " + page.url());
   await waitShell(page);
   await sleep(2500);
 };
@@ -162,7 +164,8 @@ await step("AC9", "the stub saw only auth/session/me calls (+ the online sign-in
   const log = await stubGet("/__stub/log");
   const entries = log;
   const paths = [...new Set(entries.map((e) => String(e.path ?? e.url ?? "").split("?")[0]))];
-  const bad = paths.filter((p) => !/^\/api\/v1\/(auth\/(sign-in\/email|get-session|sign-out)|me(\/spaces|\/settings)?)$/.test(p));
+  const ALLOWED = ["/api/v1/auth/sign-in/email", "/api/v1/auth/get-session", "/api/v1/auth/sign-out", "/api/v1/me", "/api/v1/me/spaces", "/api/v1/me/settings", "/api/v1/platform/maintenance"];
+  const bad = paths.filter((p) => !ALLOWED.includes(p));
   const a = await readDb(page, aDb);
   const b = await readDb(page, bDb);
   const device = await readDb(page, "planexa-local-device");

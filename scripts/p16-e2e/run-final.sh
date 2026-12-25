@@ -4,8 +4,8 @@ cd "$(dirname "$0")/../.." || exit 1
 EV="${P16_EVIDENCE:-D:/New folder/PLANEXA_CLIENT_AUDIT/P16/evidence}"
 mkdir -p "$EV/browser" "$EV/final"
 export P14_PORT=3926 P14_EVIDENCE="$EV/browser"
-b() { # name version origin takeover
-  NEXT_PUBLIC_LOCAL_TAKEOVER="$4" NEXT_PUBLIC_API_MODE=live P13_DIST=".next-$1" NEXT_PUBLIC_APP_VERSION="1.0.0-$1" NEXT_DEPLOYMENT_ID="p13-$1" NEXT_PUBLIC_API_ORIGIN="$2" npx next build > "$EV/build-$1.txt" 2>&1
+b() { # name origin takeover
+  NEXT_PUBLIC_LOCAL_TAKEOVER="$3" NEXT_PUBLIC_API_MODE=live P13_DIST=".next-$1" NEXT_PUBLIC_APP_VERSION="1.0.0-$1" NEXT_DEPLOYMENT_ID="p13-$1" NEXT_PUBLIC_API_ORIGIN="$2" npx next build > "$EV/build-$1.txt" 2>&1
   echo "build $1 exit $?" >> "$EV/final/summary.txt"
 }
 : > "$EV/final/summary.txt"
