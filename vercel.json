@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "build": {
+    "env": {
+      "NEXT_PUBLIC_API_MODE": "live",
+      "NEXT_PUBLIC_LOCAL_TAKEOVER": "1"
+    }
+  }
+}
