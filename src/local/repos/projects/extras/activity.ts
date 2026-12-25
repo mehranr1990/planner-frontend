@@ -22,11 +22,11 @@ export async function logProjectActivityInTx(
   ctx: LocalRepoContext,
   projectId: string,
   entry: ActivityEntry,
-  emit?: EmitOp,
+  _emit?: EmitOp,
 ): Promise<ActivityRow> {
+  // P12 matrix A3-022: the server owns the audit trail; local feed rows are device-local (no outbox op, never synced).
   const row = { id: ctx.newId(), projectId, at: ctx.now(), actorId: SELF_ID, rev: 1, updatedAt: ctx.clock(), ...entry } as ActivityRow;
   await activityTable(db).add(row);
-  emit?.({ entityType: "projectActivity", entityId: row.id, op: "create", payload: payloadOf(row, PRIVATE_TEXT) });
   return row;
 }
 

@@ -9,6 +9,7 @@ import { getPlannerToday } from "@/data/clock";
 import type { NewProjectTaskInput } from "@/data/project-repositories";
 import { priorityStyle } from "@/features/tasks/ui/priority-style";
 import { cn } from "@/lib/cn";
+import { useProjectDraft } from "../draft-persistence";
 import { useProjectFormat } from "../format";
 import { projectQuickParse } from "./project-quick-parse";
 
@@ -19,12 +20,15 @@ import { projectQuickParse } from "./project-quick-parse";
  * pending assignment. Enter adds and keeps the field open for the next one.
  */
 export function ProjectTaskAdd({
+  projectId,
   phase,
   members,
   busy,
   onCreate,
   inputRef,
 }: {
+  /** Scopes the local draft (per project and phase); without it no draft is kept. */
+  projectId?: string;
   phase: ProjectPhase;
   members: readonly ProjectPerson[];
   busy: boolean;
@@ -35,6 +39,12 @@ export function ProjectTaskAdd({
   const format = useProjectFormat();
   const [text, setText] = useState("");
   const id = useId();
+  // Local tree only (inert online): the text typed before Enter survives reload / navigation / Update, per project and phase.
+  const draft = useProjectDraft(projectId ? `task-add/${projectId}/${phase.id}` : "", {
+    value: text,
+    empty: !text.trim(),
+    onRestore: setText,
+  });
   const parsed = projectQuickParse(text, getPlannerToday(), members);
   const chips: { key: string; label: string; className?: string }[] = [];
   if (parsed.assignee) chips.push({ key: "who", label: t("add.assignee", { name: parsed.assignee.name }) });
@@ -59,6 +69,7 @@ export function ProjectTaskAdd({
           ...(parsed.estimateHours ? { estimateHours: parsed.estimateHours } : {}),
         });
         setText("");
+        draft.clear();
       }}
     >
       <div className="flex items-center gap-2">

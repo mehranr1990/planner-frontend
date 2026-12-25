@@ -1,0 +1,43 @@
+{
+  "intro": "Record a voice note. It is stored only on this device, as a WAV file, and it is not uploaded. No transcription is made.",
+  "maxDuration": "Up to {seconds} seconds per recording.",
+  "start": "Start recording",
+  "recording": "Recording",
+  "elapsed": "Elapsed time",
+  "remaining": "{seconds} seconds left",
+  "stop": "Stop and save",
+  "cancel": "Cancel",
+  "saving": "Saving the recording on this device…",
+  "saved": "Recording saved on this device ({seconds} s).",
+  "savedLimit": "Recording saved on this device. It stopped by itself at the {seconds} second limit.",
+  "playback": "Your recording",
+  "textLabel": "Note (optional)",
+  "textHint": "Add words to find it later. Leave empty to save it as a voice recording.",
+  "defaultText": "Voice recording",
+  "toInbox": "Save to Inbox",
+  "toInboxBusy": "Saving to Inbox…",
+  "sent": "Saved to Inbox",
+  "sendFailed": "Could not save to Inbox: {reason} The recording is still on this device.",
+  "discard": "Discard recording",
+  "discardConfirm": "Discard this recording and delete its audio from this device?",
+  "discardFailed": "Could not discard the recording: {reason}",
+  "recordAgain": "Record again",
+  "close": "Close",
+  "errorTitle": "Could not record",
+  "error": {
+    "unsupported": "This browser cannot record audio.",
+    "denied": "Microphone access was not allowed. Allow it in your browser settings and try again.",
+    "failed": "Recording could not be started.",
+    "empty": "Nothing was recorded.",
+    "notSaved": "The recording was not saved: {message}",
+    "quota": "The recording was not saved: device storage is full. Free some space and record again.",
+    "integrity": "The stored recording is damaged and cannot be used.",
+    "notReady": "Local storage is not ready yet."
+  },
+  "attachment": {
+    "unavailable": "The recording is no longer on this device.",
+    "playFailed": "The recording cannot be played: {message}",
+    "removeFailed": "The recording could not be removed: {message}",
+    "removed": "Recording removed"
+  }
+}

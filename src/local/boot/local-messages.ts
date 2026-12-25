@@ -110,6 +110,10 @@ import enP16Recovery from "@/messages/en/recovery.json";
 import faP16Recovery from "@/messages/fa/recovery.json";
 import enLocalDevice from "@/messages/en/localDevice.json";
 import faLocalDevice from "@/messages/fa/localDevice.json";
+import enLocalDiagnostics from "@/messages/en/localDiagnostics.json";
+import faLocalDiagnostics from "@/messages/fa/localDiagnostics.json";
+import enLocalVoice from "@/messages/en/localVoice.json";
+import faLocalVoice from "@/messages/fa/localVoice.json";
 
 export const localMessages = {
   en: {
@@ -138,6 +142,8 @@ export const localMessages = {
     Insights: enInsights,
     Review: enReview,
     LocalDevice: enLocalDevice,
+    LocalDiagnostics: enLocalDiagnostics,
+    LocalVoice: enLocalVoice,
     Projects: enP16Projects,
     Access: enP16Access,
     ContextShell: enP16ContextShell,
@@ -194,6 +200,8 @@ export const localMessages = {
     Insights: faInsights,
     Review: faReview,
     LocalDevice: faLocalDevice,
+    LocalDiagnostics: faLocalDiagnostics,
+    LocalVoice: faLocalVoice,
     Projects: faP16Projects,
     Access: faP16Access,
     ContextShell: faP16ContextShell,

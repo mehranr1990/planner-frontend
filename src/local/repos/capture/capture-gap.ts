@@ -14,8 +14,8 @@ import { brainDumpTable, inboxTable, type InboxRow } from "./rows";
  * carrying the fields those screens read. Task records come from planning-gap, events from calendar-gap, notes from
  * the notes seam (merged per namespace in routes/screens/capture-personal-gap.ts).
  *
- * Local differences: spaceId / createdByUserId have no honest value ("local"); a capture never holds a voice file
- * (voice recording = P16), so `voiceFileId` is always null.
+ * Local differences: spaceId / createdByUserId have no honest value ("local"); `voiceFileId` is the local file id of a
+ * recording made on this device (P16, repos/capture/voice-link.ts), null when the capture has none.
  */
 
 const LOCAL = "local";
@@ -37,7 +37,7 @@ export function createLocalCaptureGap(db: LocalDb, ctx: LocalRepoContext) {
       revision: row.rev,
       type: item.source === "voice" ? ("VOICE_MEMO" as const) : ("DRAFT" as const),
       text: row.text,
-      voiceFileId: null,
+      voiceFileId: row.voiceFileId ?? null,
       state: STATE[row.state] as CaptureState,
       origin: row.source,
       snoozedUntil: row.snoozedUntil ?? null,
@@ -64,7 +64,7 @@ export function createLocalCaptureGap(db: LocalDb, ctx: LocalRepoContext) {
         .sort((a, b) => Date.parse(b.capturedAt) - Date.parse(a.capturedAt) || b.seq - a.seq);
       return page(rows.map(captureDto), init.query as ListQuery);
     }),
-    // A capture can never carry a voice file locally (P16), hence no cleanup operations: the same answer the server gives for a non-voice capture.
+    // Local removal purges the recording in the same transaction that detaches it (voice-link.ts): there is never a pending cleanup to show.
     getByIdVoiceCleanup: guarded(async (init: RequestInitFor<"/api/v1/capture/{id}/voice-cleanup", "get">) => {
       if (!(await inboxTable(db).get(init.path.id))) throw missing();
       return { items: [] as never[], truncated: false };

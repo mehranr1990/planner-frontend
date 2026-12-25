@@ -1,13 +1,21 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { getApiClient } from "@/api/runtime";
+import { isLocalTree } from "@/api/local-tree";
 import { Button } from "@/components/ui/button";
 import { RuntimeError } from "@/features/personal-runtime/runtime-ui";
 import { VoiceCleanupStatus } from "./voice-cleanup-status";
 
-export function VoiceAttachmentHost({captureId,fileId}:{captureId:string;fileId?:string}) {
+// P16: on-device recordings live in the local store (play + remove locally, no API, no worker). Loaded only in the local tree.
+const LocalVoiceAttachmentHost = lazy(() => import("@/local/routes/screens/voice-attachment-local"));
+
+export function VoiceAttachmentHost(props:{captureId:string;fileId?:string}) {
+  return isLocalTree() ? <Suspense fallback={null}><LocalVoiceAttachmentHost {...props}/></Suspense> : <OnlineVoiceAttachmentHost {...props}/>;
+}
+
+function OnlineVoiceAttachmentHost({captureId,fileId}:{captureId:string;fileId?:string}) {
   const [retained,setRetained]=useState(fileId??null);const[seen,setSeen]=useState(fileId);
   if(fileId!==seen){setSeen(fileId);if(fileId)setRetained(fileId);}
   return <>{retained?<VoiceAttachment key={retained} captureId={captureId} fileId={retained} onRemoved={()=>setRetained(null)}/>:null}<VoiceCleanupStatus captureId={captureId}/></>;

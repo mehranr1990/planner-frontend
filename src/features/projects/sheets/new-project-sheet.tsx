@@ -23,6 +23,7 @@ import { useCreateProject, useProjectCreateLimits, useProjectDirectory, useProje
 import { ProjectCreatePartialError } from "@/data/project-repositories";
 import { RepositoryError } from "@/data/repositories";
 import { projectHref } from "@/features/navigation/contexts";
+import { useProjectDraft } from "../draft-persistence";
 import { addDaysToDay } from "@/lib/dates/clock-time";
 import { dayToDate, useProjectFormat } from "../format";
 import { projectSheetHref } from "./project-sheet-params";
@@ -84,6 +85,20 @@ export function NewProjectSheet({ onDone, ownerTeam }: { onDone: () => void; own
   const keyTaken = keyValid && (takenKeys.includes(projectKey) || availability.data === false);
   const keyError =
     keyTouched && !keyValid ? t("new.keyInvalid") : keyTaken ? t("new.keyTaken") : null;
+  // Local tree only (inert online): the typed sheet survives reload / navigation / Update; Cancel and Create clear it.
+  const draftValue = useMemo(() => ({ name, description, typedKey, start, end, template }), [name, description, typedKey, start, end, template]);
+  const draft = useProjectDraft("new-project", {
+    value: draftValue,
+    empty: !name.trim() && !description.trim() && typedKey === null && start === today && end === addDaysToDay(today, 60) && template === "blank",
+    onRestore: (saved) => {
+      setName(saved.name);
+      setDescription(saved.description);
+      setTypedKey(saved.typedKey);
+      setStart(saved.start);
+      setEnd(saved.end);
+      setTemplate(saved.template);
+    },
+  });
   const nameId = useId();
   const descriptionId = useId();
   const associationId = useId();
@@ -124,6 +139,7 @@ export function NewProjectSheet({ onDone, ownerTeam }: { onDone: () => void; own
           else setError(t("new.failed"));
         },
         onSuccess: (project) => {
+          draft.clear();
           toast({
             title: t("new.created", { name: project.name }),
             // Live has no Undo (deletion needs the owner's password in Settings): no action that can only fail.
@@ -257,7 +273,14 @@ export function NewProjectSheet({ onDone, ownerTeam }: { onDone: () => void; own
       {teamOwnerOff ? <InlineAlert tone="info" title={t("new.teamOwnerUnavailable")} /> : null}
       {error ? <InlineAlert tone="danger" title={error} /> : null}
       <div className="sheet-actions flex justify-end gap-2">
-        <Button type="button" variant="secondary" onClick={onDone}>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => {
+            draft.clear();
+            onDone();
+          }}
+        >
           {t("cancel")}
         </Button>
         <Button type="submit" loading={create.isPending || leaving} disabled={teamOwnerOff}>

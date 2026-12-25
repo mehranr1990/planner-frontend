@@ -568,7 +568,7 @@ describe("extras wiring (lane C hooks)", () => {
     expect(await rejection(slots.projectTasks.create(PROJECT, { title: "T", phaseId: "nope" }))).toMatchObject({ code: "not-found" });
     await tasks.setDone(task.id, true);
     expect((await rowsOf("projectActivity")).map((row) => row.kind)).toEqual(["completed"]);
-    expect((await ops()).filter((op) => op.startsWith("projectActivity"))).toHaveLength(1);
+    expect((await ops()).filter((op) => op.startsWith("projectActivity"))).toHaveLength(0) // device-local feed row: no outbox op (matrix A3-022);
   });
 });
 

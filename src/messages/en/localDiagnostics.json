@@ -1,0 +1,29 @@
+{
+  "title": "Diagnostics for support",
+  "intro": "If something goes wrong, you can save a small file that describes the state of this app on this device, and attach it to a support request. Nothing is sent anywhere: the file is created here and saved by you.",
+  "included": {
+    "title": "What the file contains",
+    "build": "App version and build",
+    "schema": "Local data version and backup format version",
+    "browser": "Browser name and major version, online or offline",
+    "storage": "Storage used, storage limit, and whether storage is protected",
+    "tables": "How many items each kind of data has (numbers only)",
+    "outbox": "How many changes are waiting, failed or done, by kind, and how old the oldest waiting change is",
+    "restore": "The state of the last restore (for example completed or interrupted)",
+    "worker": "The state of the offline helper (service worker)"
+  },
+  "excluded": {
+    "title": "What the file never contains",
+    "content": "Titles, notes, journal or mood text, or any other content you wrote",
+    "ids": "Item ids, change ids, file names, or names and email addresses",
+    "account": "Account or profile identifiers, tokens, cookies, or links that contain your data",
+    "nothing": "Nothing is uploaded automatically. You choose whether to share the file."
+  },
+  "prepare": "Prepare diagnostics",
+  "preparing": "Preparing...",
+  "previewTitle": "Preview of the file",
+  "previewHint": "This is exactly what will be saved.",
+  "download": "Save diagnostics file",
+  "failed": "The diagnostics could not be prepared.",
+  "ready": "The file is ready. Review it below, then save it."
+}

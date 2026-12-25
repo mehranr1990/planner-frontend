@@ -109,7 +109,7 @@ if (picked.includes("a")) {
     const db = await pollDb(page, (d) => outboxSince(d, seq).length >= 2, 8000, DB);
     const ops = opsOf(outboxSince(db, seq)).map((o) => o.replace(/@[0-9]+/, "")).sort();
     const pt = db.projectTasks.find((t) => t.id === taskId);
-    return [eq(ops.filter((o) => o !== "projectActivity:create"), ["projectTask:update", "task:update"]) && ops.filter((o) => o === "projectActivity:create").length <= 1 && !!pt, { ops, status: pt?.statusId, done: pt?.completedAt ?? pt?.done }];
+    return [eq(ops, ["projectTask:update", "task:update"]) && !!pt, { ops, status: pt?.statusId, done: pt?.completedAt ?? pt?.done }];
   });
   await step("A6", "delete the Project (typed name) and restore it within the window: same ids, projection returns, no duplicate creates", async () => {
     await page.goto(L(`/projects/${projectId}/settings`));

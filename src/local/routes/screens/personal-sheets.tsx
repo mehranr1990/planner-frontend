@@ -3,7 +3,7 @@
 // The online Personal layout mounts the SheetHost for every Personal route (?sheet=<id>). Locally:
 // - expense, goal, habit, mood, reschedule, quick-add run on local repositories unchanged;
 // - note runs with the local notes seam (same scoped personalGap the Notes screen uses);
-// - voice needs the file/voice store of P16 and says so instead of failing on the API.
+// - voice records on this device (P16): SheetHost's VoiceCapture renders the local sheet (voice-sheet.tsx) behind isLocalTree().
 import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo } from "react";
 import { DataProvider, useRepositories } from "@/data/provider";
@@ -11,7 +11,6 @@ import { SheetHost } from "@/features/sheets/sheet-host";
 import { SHEET_PARAM } from "@/features/sheets/sheet-params";
 import { useLocalProfile } from "../../repos";
 import { makeRepoContext } from "../../repos/shared/context";
-import { NotAvailableNotice } from "./not-available";
 import { createLocalPersonalGap } from "./notes-personal-gap";
 
 function Gate() {
@@ -23,7 +22,6 @@ function Gate() {
     () => (db ? { ...repositories, personalGap: createLocalPersonalGap(db, makeRepoContext()) } : null),
     [db, repositories],
   );
-  if (sheet === "voice") return <NotAvailableNotice compact feature="voice" />;
   if (sheet === "note" && withNotes) {
     return (
       <DataProvider repositories={withNotes}>

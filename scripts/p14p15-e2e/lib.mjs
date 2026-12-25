@@ -80,10 +80,10 @@ export function freshProfileRoot(suite, engine) {
  * (a language chosen in the UI then survives reloads), unless `force` (visual suite: every combination overwrites).
  * No isMobile option (Firefox rejects it): the phone case is a 390x844 viewport only.
  */
-export async function launch(engine, root, profile, { prefs = { locale: "en", direction: "ltr" }, theme = null, force = false, guard = false, viewport = { width: 1100, height: 800 }, colorScheme = "light" } = {}) {
+export async function launch(engine, root, profile, { prefs = { locale: "en", direction: "ltr" }, theme = null, force = false, guard = false, viewport = { width: 1100, height: 800 }, colorScheme = "light", extra = {} } = {}) {
   const dir = path.join(root, profile);
   fs.mkdirSync(dir, { recursive: true });
-  const ctx = await ENGINES[engine].launchPersistentContext(dir, { headless: true, viewport, timezoneId: TZ, locale: prefs.locale === "fa" ? "fa-IR" : "en-US", colorScheme });
+  const ctx = await ENGINES[engine].launchPersistentContext(dir, { headless: true, viewport, timezoneId: TZ, locale: prefs.locale === "fa" ? "fa-IR" : "en-US", colorScheme, ...extra });
   const logs = { requests: [], urls: [], failed: [], console: [], errors: [], blocked: [] };
   ctx.on("request", (r) => {
     logs.urls.push(r.url());

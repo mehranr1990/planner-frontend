@@ -98,8 +98,8 @@ export const ROUTE_TABLE: readonly RouteRow[] = [
   // P16: individual Projects run on local repositories (one screen renders the module by segment).
   { pattern: "/projects", screen: "projects", implemented: true, titleKey: null },
   { pattern: "/projects/:id", screen: "projects", implemented: true, titleKey: null },
-  { pattern: "/projects/:id/:module", screen: "projects", implemented: true, titleKey: null, draftRisk: true },
-  { pattern: "/projects/:id/:module/:sub", screen: "projects", implemented: true, titleKey: null, draftRisk: true },
+  { pattern: "/projects/:id/:module", screen: "projects", implemented: true, titleKey: null },
+  { pattern: "/projects/:id/:module/:sub", screen: "projects", implemented: true, titleKey: null },
 ];
 
 export interface RouteMatch {

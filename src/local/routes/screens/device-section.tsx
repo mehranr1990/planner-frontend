@@ -14,6 +14,7 @@ import {
   RemoveDeviceData,
   StoragePanel,
 } from "../../device";
+import { DiagnosticsPanel } from "../../diagnostics";
 import { useLocalProfile } from "../../repos";
 import { sweepExpiredFileRemovals } from "../../repos/files-slots";
 import { makeRepoContext } from "../../repos/shared/context";
@@ -52,13 +53,15 @@ export function DeviceSettingsSection() {
       <ConnectedSyncStatusStrip db={p.db} mode={p.mode} />
       <StoragePanel />
       {backupApi ? <BackupRestorePanel api={backupApi} /> : null}
+      <DiagnosticsPanel db={p.db} mode={p.mode} />
       <AccountSuggestion db={p.db} hidden={p.mode !== "no-account"} onOpenAccount={() => hardNavigate(AUTH_ROUTES.signIn)} />
       <RemoveDeviceData
         db={p.db}
         profileId={p.profile}
         backupApi={backupApi ?? undefined}
-        onRemoved={() => {
-          void deleteSnapshots(p.profile).catch(() => undefined);
+        onRemoved={async () => {
+          // The pre-restore safety snapshot is a full copy of this profile: it goes with the profile, and only then do we reload.
+          await deleteSnapshots(p.profile).catch(() => undefined);
           window.location.assign("/local");
         }}
       />

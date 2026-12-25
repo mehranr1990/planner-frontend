@@ -151,6 +151,8 @@ export const TABLE_POLICY: Readonly<Record<string, TablePolicy>> = {
   projectCapacity: inc("projects"),
   projectAllocations: inc("projects"),
   projectMemberAssignments: inc("projects"),
+  projectDocuments: inc("projects"),
+  projectDocumentVersions: inc("projects", "id", { appendOnly: true }),
 
   // v13 files + voice (bytes are described by src/local/files/backup-description.ts)
   localFiles: inc("files"),
@@ -250,6 +252,8 @@ export const REFS: readonly RefRule[] = [
   { table: "projectMilestones", field: "projectId", target: "projects", severity: "error" },
   { table: "projectRisks", field: "projectId", target: "projects", severity: "error" },
   { table: "projectGoals", field: "projectId", target: "projects", severity: "error" },
+  { table: "projectDocuments", field: "projectId", target: "projects", severity: "error" },
+  { table: "projectDocumentVersions", field: "documentId", target: "projectDocuments", severity: "warning" },
   { table: "projectAllocations", field: "taskId", target: "projectTasks", severity: "warning" },
   // Files
   { table: "localFileBlobs", field: "fileId", target: "localFiles", severity: "warning" },

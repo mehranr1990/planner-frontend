@@ -33,7 +33,8 @@ export function effective(row: InboxRow, nowMs: number): InboxRow {
   return row;
 }
 
-export async function insertInbox(db: LocalDb, ctx: LocalRepoContext, emit: EmitOp, text: string, source: InboxSource): Promise<InboxItem> {
+/** `extra` carries a local voice recording (P16): it is part of the same create row and op. */
+export async function insertInbox(db: LocalDb, ctx: LocalRepoContext, emit: EmitOp, text: string, source: InboxSource, extra?: Pick<InboxRow, "voiceFileId" | "audioSeconds">): Promise<InboxItem> {
   if (text.trim() === "") throw new RepositoryError("invalid", "A capture needs text");
   const last = await inboxTable(db).orderBy("seq").last();
   const row: InboxRow = {
@@ -45,6 +46,7 @@ export async function insertInbox(db: LocalDb, ctx: LocalRepoContext, emit: Emit
     rev: 1,
     updatedAt: ctx.clock(),
     seq: (last?.seq ?? 0) + 1,
+    ...extra,
   };
   await inboxTable(db).add(row);
   const item = toInboxItem(row);

@@ -10,7 +10,15 @@ await waitShell(page).catch(() => {});
 await page.reload();
 await waitShell(page).catch(() => {});
 await controlled(page).catch(() => {});
-await sleep(4000);
+const pre = await (await fetch(`${BASE}/local-precache.json`)).json();
+await page.waitForFunction(
+  async (n) => {
+    const keys = (await caches.keys()).filter((k) => k.startsWith("local-") && k !== "local-meta");
+    return keys.length > 0 && (await (await caches.open(keys[0])).keys()).length >= n;
+  },
+  pre.assets.length,
+  { timeout: 90000 },
+);
 await step("T1", "online: /projects and /personal/tasks are answered by the local entry under takeover", async () => {
   const out = {};
   for (const p of ["/projects", "/personal/tasks", "/personal/settings"]) {

@@ -20,6 +20,7 @@ import { dayToLocalDate, localDateToDay } from "@/lib/dates/clock-time";
 import { formatDate } from "@/lib/dates/format";
 import { cn } from "@/lib/cn";
 import { usePreferences } from "@/features/preferences/use-preferences";
+import { useProjectDraft } from "../draft-persistence";
 import { useProject } from "../project-gate";
 import { ProjectStatusChip } from "../project-visuals";
 import { DirtyBar, useReportDirty, useSettingsError } from "./settings-shared";
@@ -57,10 +58,21 @@ export function GeneralTab() {
   const onError = useSettingsError();
   const [draft, setDraft] = useState<Draft>(() => draftOf(project));
   const [keyTaken, setKeyTaken] = useState(false);
+  const [staleDraft, setStaleDraft] = useState(false);
+  const { locale } = usePreferences();
   const ids = { name: useId(), key: useId(), description: useId() };
   const base = draftOf(project);
   const dirty = (Object.keys(base) as (keyof Draft)[]).some((key) => base[key] !== draft[key]);
   useReportDirty(dirty);
+  // Local tree only (inert online): unsaved edits survive reload / navigation / Update. The draft remembers the saved
+  // values it was edited from; if those changed meanwhile it is dropped with a visible notice (never applied silently).
+  const projectDraft = useProjectDraft(`settings-general/${project.id}`, {
+    value: draft,
+    empty: !dirty,
+    base: JSON.stringify(base),
+    onRestore: (saved) => setDraft(saved),
+    onStale: () => setStaleDraft(true),
+  });
   const keyInvalid = !isValidProjectKey(draft.key);
   const datesInvalid = draft.startDate !== null && draft.endDate !== null && draft.endDate < draft.startDate;
   const canEdit = capabilities.editGeneral;
@@ -68,7 +80,10 @@ export function GeneralTab() {
 
   const save = () =>
     actions.update.mutate(draft, {
-      onSuccess: () => toast({ title: t("saved") }),
+      onSuccess: () => {
+        projectDraft.clear();
+        toast({ title: t("saved") });
+      },
       onError: (error) => {
         if (error instanceof RepositoryError && error.message === "key-taken") setKeyTaken(true);
         else onError(error);
@@ -78,6 +93,16 @@ export function GeneralTab() {
   return (
     <div className="flex flex-col gap-4">
       {!canEdit ? <InlineAlert tone="info" title={t("readOnly")} /> : null}
+      {staleDraft ? (
+        <InlineAlert
+          tone="info"
+          title={
+            locale === "fa"
+              ? "پیش‌نویس ذخیره‌نشده کنار گذاشته شد، چون تنظیمات پروژه در این فاصله تغییر کرده بود."
+              : "An unsaved draft was discarded because the project settings changed in the meantime."
+          }
+        />
+      ) : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field invalid={!draft.name.trim()}>
           <FieldLabel htmlFor={ids.name}>{t("general.name")}</FieldLabel>
@@ -148,6 +173,7 @@ export function GeneralTab() {
           onDiscard={() => {
             setDraft(base);
             setKeyTaken(false);
+            projectDraft.clear();
           }}
           onSave={save}
           saving={actions.update.isPending}

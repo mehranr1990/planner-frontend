@@ -340,6 +340,7 @@ export function ProjectTasksScreen() {
   // The add row is part of the list AND of the empty first-use state (a new local Project has no task to anchor it).
   const addRow = canAdd && currentPhase ? (
     <ProjectTaskAdd
+      projectId={project.id}
       phase={currentPhase}
       members={members.data ?? []}
       busy={actions.create.isPending}

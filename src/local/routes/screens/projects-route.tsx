@@ -2,7 +2,7 @@
 
 // /projects and /projects/:id/:module/:sub — the real online Project screens on the local repositories (P16).
 // The tree mirrors the online layout (ProjectGate around the module page, ProjectSheetHost for ?sheet=project-new).
-// Collaboration-only modules (announcements, channels) and Documents are explicit "not available on this device".
+// Collaboration-only modules (announcements, channels) are explicit "not available on this device".
 // `personalGap` is NOT set here: no Project screen reads it.
 import { Suspense } from "react";
 import { AccessLoading } from "@/components/feedback/access-state";
@@ -10,6 +10,7 @@ import { AllProjectsScreen } from "@/features/projects/all/all-projects-screen";
 import { AnalyticsScreen } from "@/features/projects/analytics/analytics-screen";
 import { ProjectBoardScreen } from "@/features/projects/board/project-board-screen";
 import { ProjectCalendarScreen } from "@/features/projects/calendar/project-calendar-screen";
+import { DocumentsScreen } from "@/features/projects/documents/documents-screen";
 import { FilesScreen } from "@/features/projects/files/files-screen";
 import { ProjectFlowScreen } from "@/features/projects/flow/project-flow-screen";
 import { GanttScreen } from "@/features/projects/gantt/gantt-screen";
@@ -25,6 +26,7 @@ import { ProjectTasksScreen } from "@/features/projects/tasks/project-tasks-scre
 import { TimelineScreen } from "@/features/projects/timeline/timeline-screen";
 import { WorkloadScreen } from "@/features/projects/workload/workload-screen";
 import { NotAvailableNotice } from "./not-available";
+import { LocalProjectDraftProvider } from "./project-draft-persistence";
 import { ProjectOverviewScreen } from "@/features/projects/overview/overview-screen";
 
 function Module({ module, sub }: { module: string | undefined; sub: string | undefined }) {
@@ -53,12 +55,14 @@ function Module({ module, sub }: { module: string | undefined; sub: string | und
       return <MembersScreen />;
     case "files":
       return <FilesScreen />;
+    case "documents":
+      return <DocumentsScreen />;
     case "analytics":
       return <AnalyticsScreen />;
     case "settings":
       return <SettingsScreen />;
     default:
-      // documents, announcements, channels and anything else: refused honestly (never an empty page).
+      // announcements, channels and anything else: refused honestly (never an empty page).
       return <NotAvailableNotice feature={`projects-${module}`} />;
   }
 }
@@ -67,6 +71,7 @@ export default function ProjectsRoute({ params }: { params: Record<string, strin
   const { id, module, sub } = params;
   return (
     <ProjectsLocalModeContext.Provider value>
+    <LocalProjectDraftProvider>
     <Suspense fallback={<AccessLoading />}>
       {id ? (
         <ProjectGate>
@@ -77,6 +82,7 @@ export default function ProjectsRoute({ params }: { params: Record<string, strin
       )}
       <ProjectSheetHost />
     </Suspense>
+    </LocalProjectDraftProvider>
     </ProjectsLocalModeContext.Provider>
   );
 }

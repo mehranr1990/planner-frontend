@@ -151,12 +151,10 @@ describe("milestones and phases", () => {
 
     const done = await milestones.updateMilestone("p1", milestone.id, { done: true }, 1);
     expect(done).toMatchObject({ done: true, revision: 2 });
-    expect((await opsOf()).slice(2)).toEqual(["projectMilestone:update:1", "projectActivity:create:-"]);
+    expect((await opsOf()).slice(2)).toEqual(["projectMilestone:update:1"]);
     const log = await activity.list("p1");
     expect(log).toEqual([{ id: expect.any(String), kind: "milestone", actor: LOCAL_PERSON, at: expect.any(String), title: "Alpha", due: "2026-10-20" }]);
-    const payload = (await listOutbox(db)).at(-1)!.payload as Record<string, unknown>;
-    expect(payload).not.toHaveProperty("title");
-    expect(payload).toMatchObject({ kind: "milestone", due: "2026-10-20", projectId: "p1" });
+    expect((await listOutbox(db)).some((op) => op.entityType === "projectActivity")).toBe(false); // device-local, never an audit op
 
     // Reopening and reaching again is a second real event; a milestone without a day is never logged.
     const undated = await milestones.createMilestone("p1", { title: "Someday", phaseId: null, due: null });
@@ -222,7 +220,7 @@ describe("milestones and phases", () => {
     let calls = 0;
     vi.spyOn(db.outbox, "add").mockImplementation(((row: never) => {
       calls += 1;
-      return calls === 2 ? Promise.reject(new Error("disk full")) : real(row);
+      return calls === 1 ? Promise.reject(new Error("disk full")) : real(row);
     }) as never);
     await expect(milestones.updateMilestone("p1", m.id, { done: true }, 1)).rejects.toThrow();
     expect(await snapshot()).toEqual(before);
@@ -353,7 +351,7 @@ describe("activity", () => {
       await logProjectActivityInTx(db, ctx, "p1", { kind: "moved", task: "Write", status: "doing" });
     });
     // The second entry had no emit: a local row only.
-    expect(await opsOf()).toEqual(["projectActivity:create:-"]);
+    expect(await opsOf()).toEqual([]);
     const list = await activity.list("p1");
     expect(list.map((a) => a.kind)).toEqual(["moved", "completed"]);
     expect(await activity.list("p1", { limit: 1 })).toHaveLength(1);

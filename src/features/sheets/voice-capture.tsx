@@ -3,7 +3,7 @@
 import { Mic, Pause, Play, RotateCcw } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
@@ -16,6 +16,7 @@ import { QUICK_ADD_TEXT_PARAM, sheetHref, type SheetId } from "./sheet-params";
 import { stagePrivateDraft } from "@/features/personal-runtime/private-drafts";
 import { useSpeechCapture } from "./use-speech-capture";
 import { isLiveApi } from "@/api/runtime";
+import { isLocalTree } from "@/api/local-tree";
 import { VoiceRecorder } from "./voice-recorder";
 
 /*
@@ -31,7 +32,17 @@ function clock(seconds: number): string {
   return `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+// P16: the on-device tree records and stores audio locally (never the API, never Web Speech). Loaded only there.
+const LocalVoiceSheet = lazy(() => import("@/local/routes/screens/voice-sheet").then((module) => ({ default: module.LocalVoiceSheet })));
+
 export function VoiceCapture({ onClose }: { onClose(): void }) {
+  if (isLocalTree()) {
+    return (
+      <Suspense fallback={null}>
+        <LocalVoiceSheet onClose={onClose} />
+      </Suspense>
+    );
+  }
   return isLiveApi() ? <VoiceRecorder onClose={onClose} /> : <SpeechCapture onClose={onClose} />;
 }
 
