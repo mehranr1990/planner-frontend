@@ -36,7 +36,9 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts",
     ".next-p16B/types/**/*.ts",
-    ".next-p16B/dev/types/**/*.ts"
+    ".next-p16B/dev/types/**/*.ts",
+    ".next-p16T/types/**/*.ts",
+    ".next-p16T/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { isLocalTree } from "@/api/local-tree";
 import { useTranslations } from "next-intl";
 import { createElement } from "react";
 import { toast } from "@/components/ui/toast";
@@ -25,6 +26,7 @@ export function useAnnounceDeletion() {
       description: createElement("span", null, deadline ? t("scheduled", { when: format.dateTime(deadline) }) : t("scheduledUnknown")),
       duration: 10_000,
     });
-    router.push("/recently-deleted");
+    // The local tree serves it under its own mapped root (/personal) so the navigation stays on this device.
+    router.push(isLocalTree() ? "/personal/recently-deleted" : "/recently-deleted");
   };
 }

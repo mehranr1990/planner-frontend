@@ -1,5 +1,6 @@
 "use client";
 
+import { isLocalTree } from "@/api/local-tree";
 import { ArchiveRestore, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -60,7 +61,7 @@ export function RecentlyDeletedScreen() {
         <h1 id="recently-deleted" className="type-title text-fg">
           {t("title")}
         </h1>
-        <p className="text-sm text-fg-secondary">{t("intro")}</p>
+        <p className="text-sm text-fg-secondary">{t(isLocalTree() ? "introLocal" : "intro")}</p>
       </div>
       {items.isPending ? <LoadingState label={t("loading")} /> : null}
       {items.isError ? <ErrorState title={t("loadFailed")} onRetry={() => void items.refetch()} /> : null}
@@ -106,7 +107,8 @@ function RecoverDialog({ item, onClose }: { item: RecoverableItem; onClose: () =
   const recover = useRecoverItem();
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const needsPassword = item.kind !== "SOCIAL_ACTIVITY";
+  // On-device (local tree) recovery has no account password to ask for.
+  const needsPassword = item.kind !== "SOCIAL_ACTIVITY" && !isLocalTree();
   const label = item.title?.trim() || t("untitled");
 
   const submit = (event: FormEvent) => {

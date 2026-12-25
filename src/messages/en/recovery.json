@@ -1,6 +1,7 @@
 {
   "title": "Recently deleted",
   "intro": "Projects, teams, companies, groups, activities, conversations and meetings you deleted can be recovered with your password until the deadline shown. After it they are deleted permanently.",
+  "introLocal": "Projects you deleted on this device can be recovered until the deadline shown. After it they are deleted permanently.",
   "loading": "Loading recently deleted items",
   "loadFailed": "Recently deleted items could not be loaded.",
   "empty": "Nothing to recover",

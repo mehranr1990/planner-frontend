@@ -337,6 +337,30 @@ export function ProjectTasksScreen() {
   const showFiltered =
     demo === "filtered" || (!showEmptyFirstUse && tasks.length === 0);
 
+  // The add row is part of the list AND of the empty first-use state (a new local Project has no task to anchor it).
+  const addRow = canAdd && currentPhase ? (
+    <ProjectTaskAdd
+      phase={currentPhase}
+      members={members.data ?? []}
+      busy={actions.create.isPending}
+      inputRef={addRef}
+      onCreate={(input) =>
+        actions.create.mutate(input, {
+          onSuccess: (task) =>
+            toast({
+              title: t("add.added", { phase: currentPhase.name }),
+              description:
+                task.assignees[0]?.state === "pending"
+                  ? t("add.pendingFor", {
+                      name: task.assignees[0].person.name,
+                    })
+                  : undefined,
+            }),
+        })
+      }
+    />
+  ) : null;
+
   return (
     <>
       {header}
@@ -432,6 +456,7 @@ export function ProjectTasksScreen() {
             title={t("empty.title")}
             description={t("empty.description")}
             titleAs="h2"
+            primaryAction={addRow ?? undefined}
           />
         )
       ) : showFiltered ? (
@@ -591,28 +616,7 @@ export function ProjectTasksScreen() {
               </div>
             );
           })}
-          {canAdd && currentPhase ? (
-            <ProjectTaskAdd
-              phase={currentPhase}
-              members={members.data ?? []}
-              busy={actions.create.isPending}
-              inputRef={addRef}
-              onCreate={(input) =>
-                actions.create.mutate(input, {
-                  onSuccess: (task) =>
-                    toast({
-                      title: t("add.added", { phase: currentPhase.name }),
-                      description:
-                        task.assignees[0]?.state === "pending"
-                          ? t("add.pendingFor", {
-                              name: task.assignees[0].person.name,
-                            })
-                          : undefined,
-                    }),
-                })
-              }
-            />
-          ) : null}
+          {addRow}
         </section>
       )}
 

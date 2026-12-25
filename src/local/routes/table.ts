@@ -21,7 +21,7 @@ export type ScreenId =
   | "settings"
   | "notifications"
   | "notAvailable"
-  | "redirect" | "calendar" | "planning" | "projects";
+  | "redirect" | "calendar" | "planning" | "projects" | "recentlyDeleted";
 
 /** `Personal.pages.<key>.title` in the message catalogue. */
 export type TitleKey =
@@ -93,6 +93,7 @@ export const ROUTE_TABLE: readonly RouteRow[] = [
   // The notification center on this device: reminder deliveries only (the server-side sources do not exist offline).
   { pattern: "/personal/notifications", screen: "notifications", implemented: true, titleKey: null },
   { pattern: "/personal/planning", screen: "planning", implemented: true, titleKey: "planning", draftRisk: true },
+  { pattern: "/personal/recently-deleted", screen: "recentlyDeleted", implemented: true, titleKey: null },
   todo("/personal/*", null), // work, support, anything else under Personal
   // P16: individual Projects run on local repositories (one screen renders the module by segment).
   { pattern: "/projects", screen: "projects", implemented: true, titleKey: null },

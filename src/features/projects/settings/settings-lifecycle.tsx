@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { use, useId, useState } from "react";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
@@ -13,7 +13,7 @@ import { useSettingsActions } from "@/data/project-queries";
 import { useRepositories } from "@/data/provider";
 import { RepositoryError } from "@/data/repositories";
 import { useAnnounceDeletion } from "@/features/recovery/use-announce-deletion";
-import { useProject } from "../project-gate";
+import { ProjectsLocalModeContext, useProject } from "../project-gate";
 import { SettingRow, useSettingsError } from "./settings-shared";
 
 /*
@@ -130,6 +130,8 @@ export function ReauthDialog({
 }) {
   const t = useTranslations("ProjectSettings.lifecycle");
   const onError = useSettingsError();
+  // On-device Projects have no account password to re-enter: the typed name is the confirmation.
+  const local = use(ProjectsLocalModeContext);
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [failed, setFailed] = useState<"reauth" | "name" | null>(null);
@@ -157,16 +159,18 @@ export function ReauthDialog({
               {failed === "name" ? <FieldError>{t("nameMismatch")}</FieldError> : null}
             </Field>
           ) : null}
+          {local ? null : (
           <Field invalid={failed === "reauth"}>
             <FieldLabel htmlFor={ids.password}>{t("password")}</FieldLabel>
             <Input id={ids.password} type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
             {failed === "reauth" ? <FieldError>{t("reauthFailed")}</FieldError> : null}
           </Field>
+          )}
           <DialogFooter className="sheet-actions">
             <Button type="button" variant="secondary" onClick={onClose}>
               {t("cancel")}
             </Button>
-            <Button type="submit" variant={destructive ? "destructive" : "primary"} disabled={!password || !nameOk}>
+            <Button type="submit" variant={destructive ? "destructive" : "primary"} disabled={(!local && !password) || !nameOk}>
               {action}
             </Button>
           </DialogFooter>

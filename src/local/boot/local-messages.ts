@@ -50,6 +50,64 @@ import faSettings from "@/messages/fa/settings.json";
 import faShell from "@/messages/fa/shell.json";
 import faTasks from "@/messages/fa/tasks.json";
 import faUi from "@/messages/fa/ui.json";
+import enP16Projects from "@/messages/en/projects.json";
+import faP16Projects from "@/messages/fa/projects.json";
+import enP16Access from "@/messages/en/access.json";
+import faP16Access from "@/messages/fa/access.json";
+import enP16ContextShell from "@/messages/en/contextShell.json";
+import faP16ContextShell from "@/messages/fa/contextShell.json";
+import enP16Project from "@/messages/en/project.json";
+import faP16Project from "@/messages/fa/project.json";
+import enP16ProjectWork from "@/messages/en/projectWork.json";
+import faP16ProjectWork from "@/messages/fa/projectWork.json";
+import enP16Milestones from "@/messages/en/milestones.json";
+import faP16Milestones from "@/messages/fa/milestones.json";
+import enP16ProjectTasks from "@/messages/en/projectTasks.json";
+import faP16ProjectTasks from "@/messages/fa/projectTasks.json";
+import enP16ProjectBoard from "@/messages/en/projectBoard.json";
+import faP16ProjectBoard from "@/messages/fa/projectBoard.json";
+import enP16CaseFlow from "@/messages/en/caseFlow.json";
+import faP16CaseFlow from "@/messages/fa/caseFlow.json";
+import enP16PeopleWorkload from "@/messages/en/peopleWorkload.json";
+import faP16PeopleWorkload from "@/messages/fa/peopleWorkload.json";
+import enP16Gantt from "@/messages/en/gantt.json";
+import faP16Gantt from "@/messages/fa/gantt.json";
+import enP16Timeline from "@/messages/en/timeline.json";
+import faP16Timeline from "@/messages/fa/timeline.json";
+import enP16ProjectCalendar from "@/messages/en/projectCalendar.json";
+import faP16ProjectCalendar from "@/messages/fa/projectCalendar.json";
+import enP16Messaging from "@/messages/en/messaging.json";
+import faP16Messaging from "@/messages/fa/messaging.json";
+import enP16SharedSh4a from "@/messages/en/sharedSh4a.json";
+import faP16SharedSh4a from "@/messages/fa/sharedSh4a.json";
+import enP16ProjectTask from "@/messages/en/projectTask.json";
+import faP16ProjectTask from "@/messages/fa/projectTask.json";
+import enP16ProjectGoals from "@/messages/en/projectGoals.json";
+import faP16ProjectGoals from "@/messages/fa/projectGoals.json";
+import enP16Risks from "@/messages/en/risks.json";
+import faP16Risks from "@/messages/fa/risks.json";
+import enP16Risk from "@/messages/en/risk.json";
+import faP16Risk from "@/messages/fa/risk.json";
+import enP16Workload from "@/messages/en/workload.json";
+import faP16Workload from "@/messages/fa/workload.json";
+import enP16Members from "@/messages/en/members.json";
+import faP16Members from "@/messages/fa/members.json";
+import enP16People from "@/messages/en/people.json";
+import faP16People from "@/messages/fa/people.json";
+import enP16Teams from "@/messages/en/teams.json";
+import faP16Teams from "@/messages/fa/teams.json";
+import enP16Team from "@/messages/en/team.json";
+import faP16Team from "@/messages/fa/team.json";
+import enP16Files from "@/messages/en/files.json";
+import faP16Files from "@/messages/fa/files.json";
+import enP16Analytics from "@/messages/en/analytics.json";
+import faP16Analytics from "@/messages/fa/analytics.json";
+import enP16ProjectFigures from "@/messages/en/projectFigures.json";
+import faP16ProjectFigures from "@/messages/fa/projectFigures.json";
+import enP16ProjectSettings from "@/messages/en/projectSettings.json";
+import faP16ProjectSettings from "@/messages/fa/projectSettings.json";
+import enP16Recovery from "@/messages/en/recovery.json";
+import faP16Recovery from "@/messages/fa/recovery.json";
 import enLocalDevice from "@/messages/en/localDevice.json";
 import faLocalDevice from "@/messages/fa/localDevice.json";
 
@@ -80,6 +138,35 @@ export const localMessages = {
     Insights: enInsights,
     Review: enReview,
     LocalDevice: enLocalDevice,
+    Projects: enP16Projects,
+    Access: enP16Access,
+    ContextShell: enP16ContextShell,
+    Project: enP16Project,
+    ProjectWork: enP16ProjectWork,
+    Milestones: enP16Milestones,
+    ProjectTasks: enP16ProjectTasks,
+    ProjectBoard: enP16ProjectBoard,
+    CaseFlow: enP16CaseFlow,
+    PeopleWorkload: enP16PeopleWorkload,
+    Gantt: enP16Gantt,
+    Timeline: enP16Timeline,
+    ProjectCalendar: enP16ProjectCalendar,
+    Msg: enP16Messaging,
+    SharedSh4a: enP16SharedSh4a,
+    ProjectTask: enP16ProjectTask,
+    ProjectGoals: enP16ProjectGoals,
+    Risks: enP16Risks,
+    Risk: enP16Risk,
+    Workload: enP16Workload,
+    Members: enP16Members,
+    People: enP16People,
+    Teams: enP16Teams,
+    Team: enP16Team,
+    Files: enP16Files,
+    Analytics: enP16Analytics,
+    ProjectFigures: enP16ProjectFigures,
+    ProjectSettings: enP16ProjectSettings,
+    Recovery: enP16Recovery,
   },
   fa: {
     Common: faCommon,
@@ -107,6 +194,35 @@ export const localMessages = {
     Insights: faInsights,
     Review: faReview,
     LocalDevice: faLocalDevice,
+    Projects: faP16Projects,
+    Access: faP16Access,
+    ContextShell: faP16ContextShell,
+    Project: faP16Project,
+    ProjectWork: faP16ProjectWork,
+    Milestones: faP16Milestones,
+    ProjectTasks: faP16ProjectTasks,
+    ProjectBoard: faP16ProjectBoard,
+    CaseFlow: faP16CaseFlow,
+    PeopleWorkload: faP16PeopleWorkload,
+    Gantt: faP16Gantt,
+    Timeline: faP16Timeline,
+    ProjectCalendar: faP16ProjectCalendar,
+    Msg: faP16Messaging,
+    SharedSh4a: faP16SharedSh4a,
+    ProjectTask: faP16ProjectTask,
+    ProjectGoals: faP16ProjectGoals,
+    Risks: faP16Risks,
+    Risk: faP16Risk,
+    Workload: faP16Workload,
+    Members: faP16Members,
+    People: faP16People,
+    Teams: faP16Teams,
+    Team: faP16Team,
+    Files: faP16Files,
+    Analytics: faP16Analytics,
+    ProjectFigures: faP16ProjectFigures,
+    ProjectSettings: faP16ProjectSettings,
+    Recovery: faP16Recovery,
   },
 } satisfies Record<Locale, Record<string, unknown>>;
 

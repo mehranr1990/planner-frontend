@@ -15,7 +15,7 @@ import { ProjectFlowScreen } from "@/features/projects/flow/project-flow-screen"
 import { GanttScreen } from "@/features/projects/gantt/gantt-screen";
 import { MembersScreen } from "@/features/projects/members/members-screen";
 import { MilestonesScreen } from "@/features/projects/milestones/milestones-screen";
-import { ProjectGate } from "@/features/projects/project-gate";
+import { ProjectGate, ProjectsLocalModeContext } from "@/features/projects/project-gate";
 import { RiskDetailView } from "@/features/projects/risks/risk-detail-view";
 import { RisksScreen } from "@/features/projects/risks/risks-screen";
 import { ProjectSheetHost } from "@/features/projects/sheets/project-sheet-host";
@@ -66,6 +66,7 @@ function Module({ module, sub }: { module: string | undefined; sub: string | und
 export default function ProjectsRoute({ params }: { params: Record<string, string> }) {
   const { id, module, sub } = params;
   return (
+    <ProjectsLocalModeContext.Provider value>
     <Suspense fallback={<AccessLoading />}>
       {id ? (
         <ProjectGate>
@@ -76,5 +77,6 @@ export default function ProjectsRoute({ params }: { params: Record<string, strin
       )}
       <ProjectSheetHost />
     </Suspense>
+    </ProjectsLocalModeContext.Provider>
   );
 }

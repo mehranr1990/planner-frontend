@@ -62,12 +62,20 @@ function subscribeOnline(listener: () => void) {
   };
 }
 
+/**
+ * P16: the local (on-device) tree renders Projects from the profile database, so "offline" is not a stale-cache
+ * state there. The local route provides `true`; online code never does.
+ */
+export const ProjectsLocalModeContext = createContext(false);
+
 export function useOnline(): boolean {
-  return useSyncExternalStore(
+  const local = use(ProjectsLocalModeContext);
+  const live = useSyncExternalStore(
     subscribeOnline,
     () => navigator.onLine,
     () => true,
   );
+  return local || live;
 }
 
 const DEMO_ERROR_REF = "7F3A-21";

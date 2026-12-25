@@ -30,7 +30,7 @@ const REFUSED_SLOTS = [
   "teamReports", "teamSettings", "teamTasks", "teamSprints", "projectAssociations", "teamGoals",
   "teamMembers", "teamBacklog",
   // PersonalServiceRepositories not owned by a lane
-  "figures", "guestAccess", "teamNotices", "recovery",
+  "figures", "guestAccess", "teamNotices",
   "invitationFeed",
 ] as const satisfies readonly (keyof Repositories)[];
 

@@ -1,12 +1,14 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
+import { isLocalTree } from "@/api/local-tree";
 import { getApiClient, isLiveApi } from "@/api/runtime";
 import { useAccount } from "@/features/auth/account-provider";
 import { configurationCapabilities, configurationRefreshMs } from "./effective-configuration";
 
 export function useEffectiveConfiguration() {
   const account = useAccount();
-  const live = isLiveApi();
+  // The local tree never requests the configuration: it behaves like the mock mode (documented local defaults).
+  const live = isLiveApi() && !isLocalTree();
   const actor = account?.session.user.id ?? "session";
   const workspaceId = account?.space?.id;
   const query = useQuery({

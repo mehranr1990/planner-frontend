@@ -11,6 +11,7 @@ import { enableRealPlannerClock } from "@/data/clock";
 import { DataProvider } from "@/data/provider";
 import { MotionProvider } from "@/design-system/motion/motion-provider";
 import { useLocalLocation } from "../routes/route-view";
+import { markLocalTree } from "@/api/local-tree";
 import { LocalNavigationScope } from "../routes/router-context";
 import { LocalFocusProvider } from "../routes/screens/focus-local-provider";
 import { HabitsReminderWatcher } from "../routes/screens/habits-reminder-watcher";
@@ -35,6 +36,8 @@ enableRealPlannerClock();
  * so the exact task revisions the dialog hands on to the finishing writes would be lost ("Couldn't close the day").
  * The dialog refreshes its own preview explicitly when it wants to.
  */
+markLocalTree();
+
 export const refreshesOnLocalWrite = (queryKey: readonly unknown[]): boolean => queryKey[0] !== "rollover-preview";
 
 export function createLocalQueryClient(): QueryClient {

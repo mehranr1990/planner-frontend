@@ -1,0 +1,17 @@
+import { BASE, launch, startServer, stopServer, freshProfileRoot, waitShell, bodyText, sleep, readDb } from "../p14p15-e2e/lib.mjs";
+const root = freshProfileRoot("p16probe2", "chromium");
+await startServer("p16B");
+const { ctx, logs } = await launch("chromium", root, "main", { guard: true });
+const page = await ctx.newPage();
+await page.goto(`${BASE}/local/projects`);
+await waitShell(page);
+await sleep(3000);
+await page.getByRole("button", { name: "Got it" }).click().catch(() => {});
+await page.getByRole("link", { name: /New project/i }).first().click().catch(async () => page.getByRole("button", { name: /New project/i }).first().click());
+await sleep(1500);
+console.log("URL", page.url());
+const dlg = page.getByRole("dialog");
+console.log("DIALOG", (await dlg.innerText().catch(() => "none")).slice(0, 1500));
+console.log("inputs", await page.locator("input, textarea, select, [role=radio], [role=combobox]").evaluateAll((els) => els.map((e) => `${e.tagName}:${e.getAttribute("name") || e.getAttribute("aria-label") || e.id || e.type}`)));
+await page.screenshot({ path: process.env.TEMP + "/p16-probe2.png" });
+await ctx.close(); stopServer();
