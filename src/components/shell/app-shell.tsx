@@ -47,14 +47,14 @@ export function AppShell({ topBar, rail, mobileHeader, mobileNav, floating, chil
         {t("skipToContent")}
       </a>
 
-      <div className="mx-auto flex w-full max-w-360 flex-col gap-5 px-gutter pt-(--safe-top) lg:px-5 lg:pt-4">
+      <div className="mx-auto flex w-full max-w-360 flex-col gap-3 px-gutter pt-(--safe-top) lg:gap-5 lg:px-5 lg:pt-4">
         {topBar ? (
           <header data-slot="top-bar" className="hidden min-w-0 lg:block">
             {topBar}
           </header>
         ) : null}
         {mobileHeader ? (
-          <header data-slot="mobile-header" className="min-w-0 pt-4 lg:hidden">
+          <header data-slot="mobile-header" className="min-w-0 pt-2 lg:hidden">
             {mobileHeader}
           </header>
         ) : null}

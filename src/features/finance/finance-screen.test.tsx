@@ -36,9 +36,9 @@ describe("FinanceScreen (P13)", () => {
     expect(container.querySelector('[data-budget="food"]')).not.toHaveAttribute("data-over");
     expect(screen.getByText("Car insurance")).toBeInTheDocument();
     expect(screen.getByText("Hyperstar groceries")).toBeInTheDocument();
-    // One signature card; its notch opens Add expense.
+    // One signature card; its notch opens Add expense (the page header has no add button: the shell "+" adds an expense here).
     expect(container.querySelectorAll('[data-slot="signature-card"]').length).toBeLessThanOrEqual(1);
-    await user.click(screen.getAllByRole("button", { name: "Add expense" })[1]!);
+    await user.click(screen.getAllByRole("button", { name: "Add expense" })[0]!);
     expect(routerPush).toHaveBeenCalledWith(expect.stringContaining("sheet=expense"), { scroll: false });
   });
 

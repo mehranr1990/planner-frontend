@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Lock, Plus, Wallet } from "lucide-react";
+import { ChevronLeft, ChevronRight, Lock, Wallet } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -90,8 +90,8 @@ export function FinanceScreen() {
   const header = (
     <PageHeader
       title={t("title")}
-      subtitle={t("kicker", { month: format.monthYear(monthRef.start) })}
-      subtitlePlacement="above"
+      // The month line sits beside the title (the shell "+" adds an expense on this page, so there is no add button here).
+      titleAddon={<span className="type-body text-fg-secondary">{t("kicker", { month: format.monthYear(monthRef.start) })}</span>}
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Segmented<Currency>
@@ -118,10 +118,6 @@ export function FinanceScreen() {
               onClick={() => go({ month: shiftMonth(monthRef, 1) })}
             />
           </div>
-          <Button onClick={addExpense}>
-            <Plus aria-hidden="true" size={18} />
-            {t("add")}
-          </Button>
         </div>
       }
     />
