@@ -2,7 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { PillGroup } from "@/components/ui/pills";
+import { ToggleGroup } from "radix-ui";
+import { pillListClass, pillVariants } from "@/components/ui/pills";
+import { cn } from "@/lib/cn";
 import { SearchField } from "@/components/ui/search-field";
 import { Select, SelectItem } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -73,13 +75,13 @@ export function TransactionsPanel({ monthRef, today }: { monthRef: BudgetMonthRe
           placeholder={t("transactions.search")}
           value={filter.query}
           onValueChange={(value) => setFilter((current) => ({ ...current, query: value }))}
-          className="min-w-48 flex-1"
+          className="min-w-48 basis-full flex-1 sm:basis-auto"
         />
         <Select
           aria-label={t("transactions.category")}
           value={filter.category}
           onValueChange={(value) => setFilter((current) => ({ ...current, category: value as FinanceCategory | "all" }))}
-          className="w-auto min-w-40"
+          className="w-auto min-w-0 flex-1 sm:min-w-40 sm:flex-none"
         >
           <SelectItem value="all">{t("transactions.allCategories")}</SelectItem>
           {FINANCE_CATEGORIES.map((id) => (
@@ -91,16 +93,22 @@ export function TransactionsPanel({ monthRef, today }: { monthRef: BudgetMonthRe
             </SelectItem>
           ))}
         </Select>
-        <PillGroup
-          label={t("transactions.kind")}
-          value={filter.kind}
-          onValueChange={(kind) => setFilter((current) => ({ ...current, kind }))}
-          options={[
-            { value: "all", label: t("transactions.kindAll") },
-            { value: "expense", label: t("transactions.kindExpense") },
-            { value: "income", label: t("transactions.kindIncome") },
-          ]}
-        />
+        {/* Expense and Income are both on at first; turning one off shows only the other (the last one cannot be turned off). */}
+        <ToggleGroup.Root
+          type="multiple"
+          aria-label={t("transactions.kind")}
+          value={filter.kind === "all" ? ["expense", "income"] : [filter.kind]}
+          onValueChange={(next) =>
+            setFilter((current) => ({ ...current, kind: next.length === 1 ? (next[0] as "expense" | "income") : "all" }))
+          }
+          className={cn(pillListClass, "shrink-0 flex-nowrap")}
+        >
+          {(["expense", "income"] as const).map((kind) => (
+            <ToggleGroup.Item key={kind} value={kind} className={pillVariants({ variant: "outline" })}>
+              {t(kind === "expense" ? "transactions.kindExpense" : "transactions.kindIncome")}
+            </ToggleGroup.Item>
+          ))}
+        </ToggleGroup.Root>
       </div>
       {query.isPending ? (
         <Skeleton className="h-64 rounded-card" />
