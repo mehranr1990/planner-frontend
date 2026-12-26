@@ -32,6 +32,8 @@ export const bootMessages = {
   loginSignIn: { fa: "ورود یا ساخت حساب", en: "Sign in or create account" },
   loginSkip: { fa: "فعلاً رد می‌کنم", en: "Skip for now" },
   loginOffline: { fa: "ورود به اینترنت نیاز دارد؛ الان آفلاین هستید.", en: "Signing in needs the internet; you are offline." },
+  deviceSpace: { fa: "این دستگاه", en: "This device" },
+  navMessages: { fa: "پیام‌ها", en: "Messages" },
   navTasks: { fa: "وظایف", en: "Tasks" },
   navOverview: { fa: "نمای کلی", en: "Overview" },
   navMyDay: { fa: "روز من", en: "My day" },

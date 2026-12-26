@@ -4,8 +4,7 @@
 // fixtures, its profile menu signs out, and its schedule island branches on the live API: all fabricated or
 // server-bound in a local-only tree. This one shows only what is true on this device.
 import { DeviceNotices } from "../routes/screens/device-section";
-import { Suspense, useEffect, useState, type ReactNode } from "react";
-import { FloatingRail } from "@/components/navigation/floating-rail";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { startLocalSignIn } from "../account";
 import { DEVICE_FLAG_KEYS, useDeviceFlag } from "../device";
@@ -22,8 +21,7 @@ import {
 } from "./adapters";
 import { useLocalProfile } from "./adapters";
 import { bootMessages as m, bt, type BootLang } from "./messages";
-import { LocalNotificationsBell } from "./local-notifications-bell";
-import { LocalSearchPalette } from "./local-palette";
+import { LocalShell } from "./local-shell";
 import { useBootLang } from "./use-lang";
 
 
@@ -126,33 +124,19 @@ export function LocalFrame({ children }: { children: ReactNode }) {
   }
   return (
     <div data-local-frame className="flex min-h-dvh flex-col bg-canvas text-fg">
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface px-4 py-2">
-        <span className="flex-1" />
-        <LocalSearchPalette />
-        <LocalNotificationsBell />
-        <VersionBadge locale={lang} />
-      </header>
-      <div className="flex flex-col gap-2 px-4 pt-2 empty:hidden">
-        <ReloadRequiredNotice locale={lang} />
-        <UpdateBanner locale={lang} />
-      </div>
-      <div className="flex flex-1 items-stretch gap-3 px-3">
-        <div className="shrink-0 self-stretch">
-          <div className="sticky top-4 flex h-[calc(100dvh-2rem)] items-center">
-            <Suspense fallback={null}>
-              <FloatingRail context="personal" />
-            </Suspense>
-          </div>
+      <LocalShell>
+        <div className="flex flex-col gap-2 empty:hidden">
+          <ReloadRequiredNotice locale={lang} />
+          <UpdateBanner locale={lang} />
         </div>
-        <main id="main-content" tabIndex={-1} className="mx-auto min-w-0 w-full max-w-[1200px] flex-1 py-3 outline-none">
-          <DeviceNotices />
-          {children}
-        </main>
-      </div>
-      <footer className="flex flex-col gap-3 border-t border-line bg-surface px-4 py-3 text-sm">
-        <InstallAndReadiness lang={lang} />
-        <StorageLine lang={lang} />
-      </footer>
+        <DeviceNotices />
+        {children}
+        <footer className="flex flex-col gap-3 rounded-card-sm bg-surface px-4 py-3 text-sm">
+          <InstallAndReadiness lang={lang} />
+          <StorageLine lang={lang} />
+          <VersionBadge locale={lang} />
+        </footer>
+      </LocalShell>
     </div>
   );
 }

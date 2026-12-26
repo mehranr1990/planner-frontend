@@ -27,6 +27,9 @@ export interface ContextSwitcherPanelProps extends Omit<ComponentProps<"div">, "
   companies?: ReactNode;
   /** The Social list (SO-01: Social home · Your groups · Pending join requests · Find groups · New group). */
   social?: ReactNode;
+  /** Contexts shown but not openable (e.g. no offline version yet), with the hint shown under each. */
+  unavailable?: readonly ContextId[];
+  unavailableHint?: string;
 }
 
 /** Contexts whose phase has not shipped: visible, disabled, no fake records (SH01). */
@@ -70,6 +73,8 @@ export function ContextSwitcherPanel({
   teams,
   companies,
   social,
+  unavailable,
+  unavailableHint,
   className,
   onKeyDown,
   ...props
@@ -95,6 +100,7 @@ export function ContextSwitcherPanel({
         {t("switcher.title")}
       </p>
       {appContexts.map((context) => {
+        if (unavailable?.includes(context.id)) return <FutureContextRow key={context.id} context={context} hint={unavailableHint} />;
         const future = FUTURE_CONTEXTS[context.id];
         if (future) return <FutureContextRow key={context.id} context={context} phase={future} />;
         return (
@@ -128,7 +134,7 @@ interface ContextRowProps {
 }
 
 /** Teams / Companies until their phase ships: "Phase 3 · not available yet" + Soon. */
-function FutureContextRow({ context, phase }: { context: AppContext; phase: "phase3" | "phase4" }) {
+function FutureContextRow({ context, phase, hint }: { context: AppContext; phase?: "phase3" | "phase4"; hint?: string }) {
   const t = useTranslations("Navigation");
   const tShell = useTranslations("ContextShell.switcher");
   const hintId = useId();
@@ -145,7 +151,7 @@ function FutureContextRow({ context, phase }: { context: AppContext; phase: "pha
         <span className="flex min-w-0 flex-1 flex-col leading-snug">
           <span className="text-sm font-bold text-fg-muted">{t(context.labelKey)}</span>
           <span id={hintId} className="truncate text-xs font-medium text-fg-muted">
-            {tShell(phase)}
+            {hint ?? (phase ? tShell(phase) : "")}
           </span>
         </span>
         <ComingSoonBadge aria-hidden="true">{tShell("soon")}</ComingSoonBadge>
