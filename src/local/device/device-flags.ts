@@ -10,6 +10,7 @@ import type { LocalDb } from "../db/types";
 export const DEVICE_FLAG_KEYS = {
   firstUseNotice: "device.firstUseNoticeDismissedAt",
   accountSuggestion: "device.accountSuggestionDismissedAt",
+  loginGateSkipped: "device.loginGateSkippedAt",
   persistAsked: "device.persistAskedAt",
 } as const;
 

@@ -13,7 +13,6 @@ import {
   AccountSuggestion,
   BackupRestorePanel,
   ConnectedSyncStatusStrip,
-  FirstUseNotice,
   RemoveDeviceData,
   StoragePanel,
 } from "../../device";
@@ -23,9 +22,9 @@ import { sweepExpiredFileRemovals, sweepExpiredTaskFiles } from "../../repos/fil
 import { purgeExpiredProjects } from "../../repos/projects/core";
 import { makeRepoContext } from "../../repos/shared/context";
 
-/** Above the routed screen: first-use notice + dismissible account suggestion; closes a stale interrupted restore. */
+/** Above the routed screen: connected-account notices; closes a stale interrupted restore and runs the retention sweeps. */
 export function DeviceNotices() {
-  const { db, mode } = useLocalProfile();
+  const { db } = useLocalProfile();
   useEffect(() => {
     // Only a restore that is no longer alive (stale heartbeat) is rolled back; a live one in another tab is left alone.
     if (db) void recoverInterruptedRestore(db).catch(() => undefined);
@@ -56,8 +55,6 @@ export function DeviceNotices() {
   return (
     <div className="mb-3 flex flex-col gap-2" data-local-device="notices">
       <ConnectedAccountNotices />
-      <FirstUseNotice db={db} />
-      <AccountSuggestion db={db} hidden={mode !== "no-account"} onOpenAccount={() => void startLocalSignIn()} />
     </div>
   );
 }
