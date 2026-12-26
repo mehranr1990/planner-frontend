@@ -4,7 +4,7 @@ import { Plus, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { IconButton } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { useOpenSheet } from "@/features/sheets/sheet-params";
+import { useContextualAdd } from "@/features/sheets/contextual-add";
 import { cn } from "@/lib/cn";
 import { MessagesButton } from "@/features/messages/messages-button";
 import { NotificationsPopover } from "./notifications-popover";
@@ -51,8 +51,8 @@ export function ShellSearchButton({ className }: { className?: string }) {
 /** Personal "+": opens Universal Quick Add over the current route (?sheet=quick-add, P18 H). */
 function PersonalQuickAddButton() {
   const t = useTranslations("Shell.quickAdd");
-  const openSheet = useOpenSheet();
-  return <IconButton icon={Plus} label={t("title")} aria-haspopup="dialog" onClick={() => openSheet("quick-add")} />;
+  const add = useContextualAdd();
+  return <IconButton icon={Plus} label={t("title")} aria-haspopup="dialog" onClick={add} />;
 }
 
 export function ShellActions({ className }: { className?: string }) {

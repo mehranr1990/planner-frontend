@@ -13,6 +13,7 @@ import { useNavBadge, useNavItemFilter } from "@/features/navigation/use-nav-sta
 import { usePlannerSettings } from "@/features/planner-settings/use-planner-settings";
 import { usePreferences } from "@/features/preferences/use-preferences";
 import { useOpenSheet } from "@/features/sheets/sheet-params";
+import { useContextualAdd } from "@/features/sheets/contextual-add";
 import { formatDateParam } from "@/lib/dates/date-param";
 import { formatDate } from "@/lib/dates/format";
 import { getWeekDates } from "@/lib/dates/week";
@@ -160,6 +161,7 @@ const LONG_PRESS_MS = 500;
 export function usePersonalFab() {
   const t = useTranslations("Shell.more");
   const openSheet = useOpenSheet();
+  const add = useContextualAdd();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressed = useRef(false);
   const hintId = useId();
@@ -191,7 +193,7 @@ export function usePersonalFab() {
         longPressed.current = false;
         return;
       }
-      openSheet("quick-add");
+      add();
     },
     onContextMenu: (event: MouseEvent) => {
       event.preventDefault();

@@ -1,9 +1,12 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render";
 import { setMockPathname } from "@/test/setup";
 import { LocalShell } from "./local-shell";
+
+// The shell only reads the open profile for the saved name; no database is needed to render the chrome.
+vi.mock("./adapters", () => ({ useLocalProfile: () => ({ db: null, mode: "no-account" }) }));
 
 describe("LocalShell", () => {
   it("renders the online shell chrome: top bar, rail and content", async () => {
@@ -25,7 +28,7 @@ describe("LocalShell", () => {
         <p>page body</p>
       </LocalShell>,
     );
-    await userEvent.click(screen.getByRole("button", { name: /Switch context/i }));
+    await userEvent.click(screen.getAllByRole("button", { name: /Switch context/i })[0]!);
     const panel = await screen.findByRole("dialog", { name: /Switch context/i });
     for (const label of ["Teams", "Companies", "Social"]) {
       const row = within(panel).getByText(label).closest("button")!;

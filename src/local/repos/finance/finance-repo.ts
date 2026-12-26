@@ -224,7 +224,9 @@ export function createLocalFinanceRepository(db: LocalDb, ctx: LocalRepoContext)
     },
 
     async transactions(from, to) {
-      return (await inRange(from, to)).map(toTransaction).sort(byNewest);
+      // Same day and time: the one entered last comes first.
+      const created = (row: TransactionRow) => row.createdAt ?? row.updatedAt;
+      return (await inRange(from, to)).sort((a, b) => byNewest(a, b) || created(b) - created(a)).map(toTransaction);
     },
 
     upcomingBills,

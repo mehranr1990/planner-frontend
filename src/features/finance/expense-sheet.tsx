@@ -113,8 +113,8 @@ function ExpenseForm({ onClose, initialText, editing }: { onClose(): void; initi
   };
 
   return (
-    <form method="post" className="flex flex-col gap-4" data-expense-sheet={editing ? "edit" : "new"} onSubmit={(event) => void submit(event)} noValidate>
-      <div className="flex flex-col items-center gap-1 rounded-card bg-subtle px-4 py-5 text-center [@media(max-height:700px)]:py-3">
+    <form method="post" className="flex flex-col gap-4 max-sm:gap-2.5" data-expense-sheet={editing ? "edit" : "new"} onSubmit={(event) => void submit(event)} noValidate>
+      <div className="flex flex-col items-center gap-1 rounded-card bg-subtle px-4 py-5 text-center max-sm:py-2.5 [@media(max-height:700px)]:py-3">
         <label htmlFor={amountId} className="sr-only">
           {t("sheet.amount")} ({format.unit})
         </label>
@@ -133,7 +133,7 @@ function ExpenseForm({ onClose, initialText, editing }: { onClose(): void; initi
             }}
             aria-invalid={error === "needAmount" || undefined}
             aria-describedby={error ? errorId : undefined}
-            className="tabular w-full min-w-0 bg-transparent text-center text-[2.5rem] font-semibold leading-none text-fg outline-none placeholder:text-fg-muted focus-visible:focus-ring"
+            className="tabular w-full min-w-0 bg-transparent text-center text-[2.5rem] font-semibold leading-none max-sm:text-[2rem] text-fg outline-none placeholder:text-fg-muted focus-visible:focus-ring"
           />
         </div>
         <p className="text-xs font-semibold text-fg-muted">
@@ -142,7 +142,7 @@ function ExpenseForm({ onClose, initialText, editing }: { onClose(): void; initi
         </p>
       </div>
 
-      <div role="group" aria-label={t("sheet.keypad")} className="grid grid-cols-3 gap-2 [@media(max-height:700px)]:[&>button]:min-h-11" dir="ltr">
+      <div role="group" aria-label={t("sheet.keypad")} className="grid grid-cols-3 gap-2 max-sm:gap-1.5 max-sm:[&>button]:h-10 max-sm:[&>button]:min-h-0 [@media(max-height:700px)]:[&>button]:min-h-11" dir="ltr">
         {KEYS.map((key) =>
           key === "back" ? (
             <Button key={key} type="button" variant="secondary" aria-label={t("sheet.backspace")} onClick={() => press(key)}>

@@ -59,3 +59,29 @@ export function useDeviceFlag(db: LocalDb | null | undefined, key: DeviceFlagKey
 
   return { loading: state.loading, isSet: state.set, set };
 }
+
+const PROFILE_NAME_KEY = "device.profileName";
+
+/** The name asked for after "skip sign-in" (profile meta, like the flags: local only, best effort). */
+export function useProfileName(db: LocalDb | null | undefined) {
+  const [name, setName] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    if (!db) return;
+    void Promise.resolve(db.meta.get(PROFILE_NAME_KEY))
+      .then((row) => alive && setName(typeof row?.value === "string" ? row.value : ""))
+      .catch(() => alive && setName(""));
+    return () => {
+      alive = false;
+    };
+  }, [db]);
+  const save = useCallback(
+    (next: string) => {
+      const value = next.trim().slice(0, 60);
+      setName(value);
+      if (db) void Promise.resolve(db.meta.put({ key: PROFILE_NAME_KEY, value })).catch(() => undefined);
+    },
+    [db],
+  );
+  return { name, save };
+}

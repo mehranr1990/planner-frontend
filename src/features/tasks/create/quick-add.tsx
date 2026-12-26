@@ -170,7 +170,8 @@ export function QuickAdd({ onClose, initialText = "" }: { onClose(): void; /** P
       return;
     }
     consumeOpenedSheet();
-    router.replace(personalModuleHref(current.id === "event" ? "calendar" : "inbox"));
+    // Event without the live calendar gap (offline): open the calendar's own new-event dialog, not just the page.
+    router.replace(current.id === "event" ? `${personalModuleHref("calendar")}?calendarEvent=new` : personalModuleHref("inbox"));
   };
 
   if(eventForm)return <NewCalendarEventForm initialTitle={value} onClose={onClose}/>;

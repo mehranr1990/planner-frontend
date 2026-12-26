@@ -42,18 +42,18 @@ export function TransactionRow({
   const when = useTransactionWhen(today);
   const key = categoryKey(tx);
   return (
-    <li className="flex min-w-0 flex-wrap items-center gap-3 rounded-field px-2 py-2.5 hover:bg-subtle" data-transaction={tx.id}>
+    <li className="flex min-w-0 items-center gap-2 rounded-field px-2 py-2.5 hover:bg-subtle sm:gap-3" data-transaction={tx.id}>
       <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: categoryColor(key) }} />
-      <div className="flex min-w-0 flex-1 basis-40 flex-col">
+      <div className="flex min-w-0 flex-1 items-baseline gap-1.5">
         <bdi dir="auto" className="truncate text-sm font-bold text-fg">
           {tx.title}
         </bdi>
-        <span className="truncate text-[0.6875rem] font-semibold text-fg-muted">{t(`categories.${key}`)}</span>
+        <span className="max-w-20 shrink-0 truncate text-[0.6875rem] font-semibold text-fg-muted">{t(`categories.${key}`)}</span>
       </div>
       <span dir="ltr" className={cn("tabular shrink-0 text-sm font-bold", tx.kind === "income" ? "text-scope-deep" : "text-fg")}>
         {format.signed(signedAmount(tx))}
       </span>
-      <span className="w-20 shrink-0 text-end text-[0.6875rem] font-semibold text-fg-muted">{when(tx)}</span>
+      <span className="w-14 shrink-0 text-end text-[0.6875rem] font-semibold text-fg-muted sm:w-20">{when(tx)}</span>
       {onEdit || onDelete ? (
         <span className="flex shrink-0 items-center">
           {onEdit && tx.kind === "expense" ? (

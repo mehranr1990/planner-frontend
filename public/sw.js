@@ -59,6 +59,9 @@ function destinationOf(data) {
 /* ---------------- Local shell (P13). Inert when LOCAL is null. ---------------- */
 const CACHE_PREFIX = "local-";
 const META_CACHE = "local-meta";
+// Hashed build files the precache list missed (lazy chunks), kept after the first successful network fetch so a screen
+// opened once online also opens offline. Own name: the generation clean-up never touches it; hashes make stale copies harmless.
+const RUNTIME_CACHE = "runtime-static-v1";
 const cacheName = LOCAL ? CACHE_PREFIX + LOCAL.cacheId : "";
 const NEVER_INTERCEPT = ["/sw.js", "/local-precache.js", "/local-precache.json"];
 const STATIC_RE = /\/_next\/static\/[A-Za-z0-9_~.%/-]+/g;
@@ -214,7 +217,19 @@ if (LOCAL) {
     }
     if (p.startsWith("/_next/static/")) {
       // Hashed, so any generation's copy is correct; ignoreSearch drops ?dpl=<deploymentId>.
-      event.respondWith(matchGenerations(p, { ignoreSearch: true }).then((hit) => hit || fetch(req)));
+      event.respondWith(
+        matchGenerations(p, { ignoreSearch: true })
+          .then(async (hit) => hit || (await caches.open(RUNTIME_CACHE)).match(p, { ignoreSearch: true }))
+          .then(async (hit) => {
+            if (hit) return hit;
+            const res = await fetch(req);
+            if (res && res.ok) {
+              const copy = res.clone();
+              event.waitUntil(caches.open(RUNTIME_CACHE).then((c) => c.put(p, copy)).catch(() => undefined));
+            }
+            return res;
+          }),
+      );
     } else if (publicAssets.has(p)) {
       // Unhashed (manifest, icons): current generation only, never a stale older copy.
       event.respondWith(caches.open(cacheName).then((c) => c.match(p, { ignoreSearch: true })).then((hit) => hit || fetch(req)));

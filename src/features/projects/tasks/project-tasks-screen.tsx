@@ -338,85 +338,96 @@ export function ProjectTasksScreen() {
     demo === "filtered" || (!showEmptyFirstUse && tasks.length === 0);
 
   // The add row is part of the list AND of the empty first-use state (a new local Project has no task to anchor it).
-  const addRow = canAdd && currentPhase ? (
-    <ProjectTaskAdd
-      projectId={project.id}
-      phase={currentPhase}
-      members={members.data ?? []}
-      busy={actions.create.isPending}
-      inputRef={addRef}
-      onCreate={(input) =>
-        actions.create.mutate(input, {
-          onSuccess: (task) =>
-            toast({
-              title: t("add.added", { phase: currentPhase.name }),
-              description:
-                task.assignees[0]?.state === "pending"
-                  ? t("add.pendingFor", {
-                      name: task.assignees[0].person.name,
-                    })
-                  : undefined,
-            }),
-        })
-      }
-    />
-  ) : null;
+  const addRow =
+    canAdd && currentPhase ? (
+      <ProjectTaskAdd
+        projectId={project.id}
+        phase={currentPhase}
+        members={members.data ?? []}
+        busy={actions.create.isPending}
+        inputRef={addRef}
+        onCreate={(input) =>
+          actions.create.mutate(input, {
+            onSuccess: (task) =>
+              toast({
+                title: t("add.added", { phase: currentPhase.name }),
+                description:
+                  task.assignees[0]?.state === "pending"
+                    ? t("add.pendingFor", {
+                        name: task.assignees[0].person.name,
+                      })
+                    : undefined,
+              }),
+          })
+        }
+      />
+    ) : null;
 
   return (
     <>
       {header}
-      <div className="flex flex-wrap items-center gap-2">
-        <PillGroup
-          label={t("tab.label")}
-          value={url.view}
-          onValueChange={(view) =>
-            url.set({ view: view === "all" ? null : view })
-          }
-          options={VIEWS.map((view) => ({
-            value: view,
-            label: t(`tab.${view}`),
-            // Completed carries no count (P03 grammar).
-            ...(view === "completed" ? {} : { count: counts[view] }),
-          }))}
-        />
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        {/* Phones: tabs, filters and grouping share one horizontally scrolling row; the search field sits below. */}
+        <div className="flex min-w-0 items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] sm:contents [&::-webkit-scrollbar]:hidden">
+          <PillGroup
+            className="shrink-0 flex-nowrap sm:order-1"
+            label={t("tab.label")}
+            value={url.view}
+            onValueChange={(view) =>
+              url.set({ view: view === "all" ? null : view })
+            }
+            options={VIEWS.map((view) => ({
+              value: view,
+              label: t(`tab.${view}`),
+              // Completed carries no count (P03 grammar).
+              ...(view === "completed" ? {} : { count: counts[view] }),
+            }))}
+          />
+          <div className="flex shrink-0 items-center gap-2 sm:order-3">
+            <TaskFiltersPopover
+              url={url}
+              workflow={workflow.data}
+              members={members.data ?? []}
+              milestones={milestones.data}
+              guest={guest}
+            />
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="gap-2 bg-surface"
+                >
+                  <Icon icon={ArrowDownUp} size={16} />
+                  {t("group.label", { group: t(`group.${groupBy}`) })}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" data-scope="project">
+                <DropdownMenuRadioGroup
+                  value={groupBy}
+                  onValueChange={(value) =>
+                    url.set({ group: value === "phase" ? null : value })
+                  }
+                >
+                  {GROUP_OPTIONS.filter(
+                    (option) => !(guest && option === "assignee"),
+                  ).map((option) => (
+                    <DropdownMenuRadioItem key={option} value={option}>
+                      {t(`group.${option}`)}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
         <SearchField
           value={searchText}
           onValueChange={setSearchText}
           placeholder={t("search")}
           aria-label={t("search")}
-          className="min-w-44 flex-1 max-sm:order-last max-sm:basis-full"
+          className="min-w-44 sm:order-2 sm:flex-1"
         />
-        <TaskFiltersPopover
-          url={url}
-          workflow={workflow.data}
-          members={members.data ?? []}
-          milestones={milestones.data}
-          guest={guest}
-        />
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild>
-            <Button variant="secondary" size="sm" className="gap-2 bg-surface">
-              <Icon icon={ArrowDownUp} size={16} />
-              {t("group.label", { group: t(`group.${groupBy}`) })}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" data-scope="project">
-            <DropdownMenuRadioGroup
-              value={groupBy}
-              onValueChange={(value) =>
-                url.set({ group: value === "phase" ? null : value })
-              }
-            >
-              {GROUP_OPTIONS.filter(
-                (option) => !(guest && option === "assignee"),
-              ).map((option) => (
-                <DropdownMenuRadioItem key={option} value={option}>
-                  {t(`group.${option}`)}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
       </div>
 
       <ActiveTaskFilters

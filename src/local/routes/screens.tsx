@@ -40,5 +40,37 @@ export const SCREENS: Record<ScreenId, ComponentType<ScreenProps>> = {
   redirect: lazy(() => import("./screens/redirect")),
 };
 
+/** Fetches every screen's code while online so a screen first opened offline is not a blank page (the SW keeps what it sees). */
+export function warmScreens(): void {
+  const loaders = [
+    () => import("./screens/tasks-route"),
+    () => import("./screens/task-create-panels-route"),
+    () => import("./screens/task-detail-panels-route"),
+    () => import("./screens/overview-route"),
+    () => import("./screens/my-day-route"),
+    () => import("./screens/inbox-route"),
+    () => import("./screens/brain-dump-route"),
+    () => import("./screens/shutdown-route"),
+    () => import("./screens/goals-route"),
+    () => import("./screens/habits-route"),
+    () => import("./screens/journal-route"),
+    () => import("./screens/notes-route"),
+    () => import("./screens/finance-route"),
+    () => import("./screens/focus-route"),
+    () => import("./screens/insights-route"),
+    () => import("./screens/review-route"),
+    () => import("./screens/settings-route"),
+    () => import("./screens/notifications-route"),
+    () => import("./screens/calendar-route"),
+    () => import("./screens/planning-route"),
+    () => import("./screens/projects-route"),
+    () => import("./screens/recently-deleted-route"),
+    () => import("./screens/not-available"),
+    () => import("./screens/redirect"),
+  ];
+  for (const load of loaders) void load().catch(() => undefined);
+}
+
+
 export const TaskDetailDrawerScreen = dynamic(() => import("./screens/task-detail-panels-drawer"), { ssr: false, loading: () => null });
 export const NotFoundScreen = dynamic(() => import("./screens/not-found"), { ssr: false, loading: () => null });
