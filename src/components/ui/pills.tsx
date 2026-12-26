@@ -77,6 +77,13 @@ export const pillVariants = cva("", {
 /** Row of pills: no island or track, 6px apart (P00 `.row.g6.wr`). */
 export const pillListClass = "flex max-w-full flex-wrap items-center gap-1.5";
 
+/**
+ * One line that scrolls sideways instead of wrapping onto a second row. The vertical padding (cancelled by the
+ * negative margin) keeps focus rings and the enlarged hit area inside the clipped box.
+ */
+export const pillScrollClass =
+  "min-h-fit min-w-0 flex-nowrap overflow-x-auto overflow-y-hidden py-1 -my-1 px-0.5 -mx-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0";
+
 /** Muted count after a pill or folder-tab label. */
 export const pillCountClass = "font-bold text-fg-muted tabular";
 
@@ -139,7 +146,7 @@ export function PillGroup<T extends string>({
         if (next) onValueChange(next as T);
       }}
       aria-label={label}
-      className={cn(pillListClass, className)}
+      className={cn(pillListClass, pillScrollClass, className)}
     >
       {options.map((option) => (
         <ToggleGroup.Item

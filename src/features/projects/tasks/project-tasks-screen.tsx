@@ -368,7 +368,7 @@ export function ProjectTasksScreen() {
       {header}
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         {/* Phones: tabs, filters and grouping share one horizontally scrolling row; the search field sits below. */}
-        <div className="flex min-w-0 items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] sm:contents [&::-webkit-scrollbar]:hidden">
+        <div className="flex min-h-fit min-w-0 items-center gap-2 overflow-x-auto overflow-y-hidden [scrollbar-width:none] sm:contents [&::-webkit-scrollbar]:hidden">
           <PillGroup
             className="shrink-0 flex-nowrap sm:order-1"
             label={t("tab.label")}

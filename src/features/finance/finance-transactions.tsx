@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ToggleGroup } from "radix-ui";
-import { pillListClass, pillVariants } from "@/components/ui/pills";
+import { pillListClass, pillScrollClass, pillVariants } from "@/components/ui/pills";
 import { cn } from "@/lib/cn";
 import { SearchField } from "@/components/ui/search-field";
 import { Select, SelectItem } from "@/components/ui/select";
@@ -101,7 +101,7 @@ export function TransactionsPanel({ monthRef, today }: { monthRef: BudgetMonthRe
           onValueChange={(next) =>
             setFilter((current) => ({ ...current, kind: next.length === 1 ? (next[0] as "expense" | "income") : "all" }))
           }
-          className={cn(pillListClass, "shrink-0 flex-nowrap")}
+          className={cn(pillListClass, pillScrollClass, "shrink-0")}
         >
           {(["expense", "income"] as const).map((kind) => (
             <ToggleGroup.Item key={kind} value={kind} className={pillVariants({ variant: "outline" })}>

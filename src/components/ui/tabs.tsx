@@ -4,7 +4,7 @@ import { cva } from "class-variance-authority";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import type { ComponentPropsWithoutRef } from "react";
 import { cn } from "@/lib/cn";
-import { pillListClass, pillVariants } from "./pills";
+import { pillListClass, pillScrollClass, pillVariants } from "./pills";
 
 /*
  * In-content tab switching on Radix Tabs: tablist / tab / tabpanel roles,
@@ -43,8 +43,8 @@ const listVariants = cva("", {
   variants: {
     variant: {
       capsule: "inline-flex max-w-full flex-wrap items-center gap-1 rounded-pill bg-raised p-1",
-      pills: pillListClass,
-      filled: pillListClass,
+      pills: cn(pillListClass, pillScrollClass),
+      filled: cn(pillListClass, pillScrollClass),
       unstyled: "",
     },
   },

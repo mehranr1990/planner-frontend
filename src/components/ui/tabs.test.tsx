@@ -97,7 +97,8 @@ describe("Tabs", () => {
       </Tabs>,
     );
     const list = screen.getByRole("tablist", { name: "Due" });
-    expect(list).toHaveClass("flex-wrap", "gap-1.5");
+    // One line that scrolls sideways (no second row).
+    expect(list).toHaveClass("flex-nowrap", "overflow-x-auto", "gap-1.5");
     expect(list).not.toHaveClass("bg-surface");
     const overdue = screen.getByRole("tab", { name: "Overdue 1" });
     // 34px visual capsule, 48px hit area through ::after.
