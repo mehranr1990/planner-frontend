@@ -62,8 +62,16 @@ export function DatePicker({
   const preferences = usePreferences();
   const [uncontrolledCalendar, setUncontrolledCalendar] = useState<CalendarSystem>(preferences.calendar);
   const calendar = calendarProp ?? uncontrolledCalendar;
-  const [uncontrolledValue, setUncontrolledValue] = useState<Date | null>(defaultValue);
-  const selected = value === undefined ? uncontrolledValue : value;
+  // The picked day is always a local draft: callers that commit through `onConfirm` pass `value` without an
+  // `onValueChange`, so a purely controlled `selected` would never change and "Set date" would stay disabled.
+  // `value` still wins whenever it changes (initial day, or a caller that echoes the pick back).
+  const [selected, setSelected] = useState<Date | null>(value === undefined ? defaultValue : value);
+  const valueKey = value === undefined ? undefined : (value?.getTime() ?? null);
+  const [seenKey, setSeenKey] = useState(valueKey);
+  if (seenKey !== valueKey) {
+    setSeenKey(valueKey);
+    if (value !== undefined) setSelected(value);
+  }
 
   const options: DateFormatOptions = { calendar, locale: preferences.locale, digits: preferences.digits };
   const otherOptions: DateFormatOptions = {
@@ -77,7 +85,7 @@ export function DatePicker({
   };
 
   const pick = (date: Date) => {
-    if (value === undefined) setUncontrolledValue(date);
+    setSelected(date);
     onValueChange?.(date);
   };
 

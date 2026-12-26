@@ -15,6 +15,7 @@ import { getLocationSnapshot, subscribeLocation, type LocalLocation } from "./na
 import { LocalNavigationScope } from "./router-context";
 import { NotFoundScreen, SCREENS, TaskDetailDrawerScreen } from "./screens";
 import { NotAvailableNotice } from "./screens/not-available";
+import { PersonalSheets } from "./screens/personal-sheets";
 import { matchRoute, type RouteMatch } from "./table";
 import { splitHref } from "./path";
 import { useScreenInputGuard } from "./drafts";
@@ -40,6 +41,9 @@ export function useDocumentTitle(match: RouteMatch | null) {
   }, [page, app]);
 }
 
+// These screens mount their own PersonalSheets (some inside their own provider); every other Personal screen gets one here.
+const OWN_SHEETS = new Set<string>(["finance", "goals", "habits", "inbox"]);
+
 function ScreenHost({ match, loc }: { match: RouteMatch | null; loc: { pathname: string; search: string } }) {
   const lang = useBootLang();
   if (!match) return <NotFoundScreen />;
@@ -58,6 +62,7 @@ function ScreenHost({ match, loc }: { match: RouteMatch | null; loc: { pathname:
       }
     >
       <Screen params={match.params} to={match.row.to} />
+      {match.row.implemented && loc.pathname.startsWith("/personal") && !OWN_SHEETS.has(match.row.screen) ? <PersonalSheets /> : null}
     </LocalErrorBoundary>
   );
 }

@@ -540,7 +540,7 @@ function DateField({ draft, today, onChange }: { draft: TaskDraft; today: string
             <span className="text-xs font-bold text-scope-deep">{t("pickDate")}</span>
           </button>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-auto p-0">
+        <PopoverContent align="start" className="w-[21rem] p-3">
           <DatePicker
             title={t("date")}
             value={draft.date ? dayToLocalDate(draft.date) : null}

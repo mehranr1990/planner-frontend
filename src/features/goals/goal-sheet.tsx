@@ -240,7 +240,7 @@ export function DayField({
               <span className="truncate">{text}</span>
             </button>
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-auto p-0">
+          <PopoverContent align="start" className="w-[21rem] p-3">
             <DatePicker
               title={label}
               value={value ? dayToLocalDate(value) : null}

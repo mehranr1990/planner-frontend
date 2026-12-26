@@ -26,7 +26,22 @@ import { LocalNotificationsBell } from "./local-notifications-bell";
 import { LocalSearchPalette } from "./local-palette";
 import { useBootLang } from "./use-lang";
 
-const NAV = [{ href: "/personal/tasks", label: m.navTasks }] as const;
+// Every Personal screen that runs on local repositories (route table, implemented rows). Order follows the online rail.
+const NAV = [
+  { href: "/personal", label: m.navOverview, exact: true },
+  { href: "/personal/my-day", label: m.navMyDay },
+  { href: "/personal/tasks", label: m.navTasks },
+  { href: "/personal/calendar", label: m.navCalendar },
+  { href: "/personal/goals", label: m.navGoals },
+  { href: "/personal/habits", label: m.navHabits },
+  { href: "/personal/finance", label: m.navFinance },
+  { href: "/personal/journal", label: m.navJournal },
+  { href: "/personal/inbox", label: m.navInbox },
+  { href: "/personal/brain-dump", label: m.navBrainDump },
+  { href: "/personal/notes", label: m.navNotes },
+  { href: "/personal/insights", label: m.navInsights },
+  { href: "/personal/settings", label: m.navSettings },
+] as const;
 
 function StorageLine({ lang }: { lang: BootLang }) {
   const [status, setStatus] = useState<StorageStatus | null>(null);
@@ -89,14 +104,16 @@ export function LocalFrame({ children }: { children: ReactNode }) {
     <div data-local-frame className="flex min-h-dvh flex-col bg-canvas text-fg">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface px-4 py-2">
         <strong>{bt(m.appName, lang)}</strong>
-        <nav aria-label={bt(m.navLabel, lang)} className="flex gap-3">
+        <nav aria-label={bt(m.navLabel, lang)} className="flex min-w-0 flex-wrap gap-x-3 gap-y-1">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               prefetch={false}
-              aria-current={pathname === item.href || pathname.startsWith(`${item.href}/`) ? "page" : undefined}
-              className="underline-offset-4 aria-[current=page]:font-semibold aria-[current=page]:underline"
+              aria-current={
+                pathname === item.href || (!("exact" in item) && pathname.startsWith(`${item.href}/`)) ? "page" : undefined
+              }
+              className="text-sm underline-offset-4 hover:underline aria-[current=page]:font-semibold aria-[current=page]:underline"
             >
               {bt(item.label, lang)}
             </Link>

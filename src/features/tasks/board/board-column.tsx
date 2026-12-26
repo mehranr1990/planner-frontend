@@ -56,11 +56,11 @@ export function BoardColumnView({ column }: { column: Column }) {
       aria-labelledby={headingId}
       data-board-column={column.id}
       className={cn(
-        "flex w-[86vw] max-w-[340px] shrink-0 snap-center flex-col gap-2.5 self-start rounded-[24px] bg-subtle p-2.5 transition-shadow duration-200 motion-reduce:transition-none sm:w-[300px] lg:w-auto lg:min-w-[220px] lg:max-w-none lg:flex-1",
+        "flex w-[86vw] max-w-[340px] shrink-0 snap-center flex-col gap-2.5 self-start lg:self-stretch rounded-[24px] bg-subtle p-2.5 transition-shadow duration-200 motion-reduce:transition-none sm:w-[300px] lg:w-auto lg:min-w-[220px] lg:max-w-none lg:flex-1",
         isOver && activeId && "ring-2 ring-personal-deep",
       )}
     >
-      <header className="flex flex-col gap-2 px-1.5 pt-1.5">
+      <header className="flex flex-col gap-2 px-1.5 pt-1.5 lg:min-h-16">
         <div className="flex items-baseline justify-between gap-2">
           <h3 id={headingId} className="text-[15px] font-bold text-fg">
             {title}
@@ -111,7 +111,9 @@ export function BoardColumnView({ column }: { column: Column }) {
         </div>
       ) : null}
 
-      <ColumnAdd column={column} title={title} />
+      <div className="mt-auto flex flex-col">
+        <ColumnAdd column={column} title={title} />
+      </div>
     </section>
   );
 }
