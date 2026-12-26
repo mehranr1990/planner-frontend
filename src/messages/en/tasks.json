@@ -422,6 +422,8 @@
       "event": "Event",
       "note": "Note",
       "expense": "Expense",
+      "habit": "Habit",
+      "goal": "Goal",
       "inbox": "Inbox"
     },
     "hint": "Enter saves · Ctrl+Enter adds details",
@@ -432,13 +434,17 @@
       "event": "Events arrive with Calendar in a later step.",
       "inbox": "Inbox capture arrives in a later step.",
       "note": "Continues in Quick note.",
-      "expense": "Continues in Add expense (amount keypad first)."
+      "expense": "Continues in Add expense (amount keypad first).",
+      "habit": "You continue in Add habit.",
+      "goal": "You continue in Add goal."
     },
     "open": {
       "event": "Open Calendar",
       "inbox": "Open Inbox",
       "note": "Open Quick note",
-      "expense": "Open Add expense"
+      "expense": "Open Add expense",
+      "habit": "Open Add habit",
+      "goal": "Open Add goal"
     },
     "created": "Task added · {when}",
     "removed": "Task removed",

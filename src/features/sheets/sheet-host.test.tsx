@@ -236,13 +236,13 @@ describe("SheetHost (P18 container rule)", () => {
     expect(within(dialog).getByRole("alert")).toHaveTextContent("Pick a category.");
   });
 
-  it("Quick Add drops the Expense type while Finance is hidden", async () => {
+  it("Quick Add drops the Expense type while Finance is hidden (Event needs the live calendar, so Inbox takes its slot)", async () => {
     open("sheet=quick-add", {
       plannerSettings: { ...DEFAULT_PLANNER_SETTINGS, modules: { ...DEFAULT_PLANNER_SETTINGS.modules, finance: false } },
     });
     const dialog = await screen.findByRole("dialog", { name: "Universal Quick Add" });
     const types = within(dialog).getByRole("radiogroup", { name: "Type" });
-    expect(within(types).getAllByRole("radio").map((item) => item.textContent)).toEqual(["Task", "Event", "Note", "Inbox"]);
+    expect(within(types).getAllByRole("radio").map((item) => item.textContent)).toEqual(["Task", "Note", "Habit", "Goal", "Inbox"]);
   });
 
   it("gates the sheet of a hidden module with Module hidden · Turn on", async () => {

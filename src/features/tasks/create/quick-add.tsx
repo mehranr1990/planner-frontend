@@ -19,6 +19,7 @@ import { NewCalendarEventForm } from "@/features/calendar/event-dialog";
 import { stagePrivateDraft } from "@/features/personal-runtime/private-drafts";
 import { RepositoryError, type NewTaskInput } from "@/data/repositories";
 import { useTaskFieldSupport } from "@/data/task-capabilities";
+import { isLocalTree } from "@/api/local-tree";
 import { moduleForSheet, personalModuleHref } from "@/features/planner-settings/modules";
 import { isModuleVisible } from "@/features/planner-settings/planner-settings";
 import { usePlannerSettings } from "@/features/planner-settings/use-planner-settings";
@@ -39,13 +40,15 @@ import { useTaskSaveError } from "../use-task-save-error";
  * only while Finance is visible).
  */
 
-type QuickAddType = "task" | "event" | "note" | "expense" | "inbox";
+type QuickAddType = "task" | "event" | "note" | "expense" | "habit" | "goal" | "inbox";
 
 const TYPES: readonly { id: QuickAddType; sheet?: SheetId }[] = [
   { id: "task" },
   { id: "event" },
   { id: "note", sheet: "note" },
   { id: "expense", sheet: "expense" },
+  { id: "habit", sheet: "habit" },
+  { id: "goal", sheet: "goal" },
   { id: "inbox" },
 ];
 
@@ -82,7 +85,12 @@ export function QuickAdd({ onClose, initialText = "" }: { onClose(): void; /** P
     () => { const local=quickParse(value, today, { areas: support.area ? areas : [] }); return acceptedParse?.rawText===value?{...local,title:acceptedParse.title,date:acceptedParse.scheduledDate??undefined}:local; },
     [value, today, areas, support.area, acceptedParse],
   );
-  const types = TYPES.filter(({ sheet }) => {
+  // Six tiles. Event needs the live calendar form to be filled in place, so without it (offline, mock) the Inbox takes its slot
+  // instead of sending the person to another page; Inbox is dropped when Event is there.
+  const eventInPlace = Boolean(personalGap) && !isLocalTree();
+  const types = TYPES.filter(({ id, sheet }) => {
+    if (id === "event" && !eventInPlace) return false;
+    if (id === "inbox" && eventInPlace) return false;
     const owner = sheet ? moduleForSheet(sheet) : null;
     return owner === null || isModuleVisible(settings, owner);
   });
@@ -157,6 +165,18 @@ export function QuickAdd({ onClose, initialText = "" }: { onClose(): void; /** P
     );
   };
 
+  /** A tile switches the view in place: the module's own form opens with the text typed so far. */
+  const choose = (next: QuickAddType) => {
+    setType(next);
+    if (next === "event") return setEventForm(true);
+    const sheet = TYPES.find((option) => option.id === next)?.sheet;
+    if (!sheet) return;
+    const search = new URLSearchParams(window.location.search);
+    stagePrivateDraft(`sheet:${sheet}`, { text: value.trim(), title: value.trim() });
+    search.delete(QUICK_ADD_TEXT_PARAM);
+    router.replace(sheetHref(pathname, search.toString(), sheet), { scroll: false });
+  };
+
   const save = () => {
     if (current.id === "task") return saveTask();
     if (current.id === "event" && personalGap) { setEventForm(true); return; }
@@ -217,10 +237,10 @@ export function QuickAdd({ onClose, initialText = "" }: { onClose(): void; /** P
       <PillGroup
         label={t("typeLabel")}
         value={current.id}
-        onValueChange={setType}
+        onValueChange={choose}
         options={types.map(({ id }) => ({ value: id, label: t(`types.${id}`),disabled:id==="task"&&!config.tasksEnabled }))}
       />
-      {current.id !== "task" && <p className="text-sm text-fg-secondary">{t(`later.${current.id}`)}</p>}
+      {current.id !== "task" && current.id !== "inbox" && <p className="text-sm text-fg-secondary">{t(`later.${current.id}`)}</p>}
 
       <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
         <p id={hintId} className="me-auto flex items-center gap-1.5 text-xs text-fg-muted max-lg:hidden">

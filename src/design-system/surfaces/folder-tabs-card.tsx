@@ -154,7 +154,7 @@ export function FolderTabsCard({
       className={
         bottom
           ? "relative z-1 order-last grid auto-cols-fr grid-flow-col"
-          : cn(pillListClass, "relative z-1 mb-3 lg:-mb-px lg:items-end lg:gap-2.5")
+          : cn(pillListClass, "relative z-1 mb-3 max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:[scrollbar-width:none] max-lg:[&::-webkit-scrollbar]:hidden max-lg:[&>*]:shrink-0 lg:-mb-px lg:items-end lg:gap-2.5")
       }
     >
       {tabs.map((tab, index) => {
