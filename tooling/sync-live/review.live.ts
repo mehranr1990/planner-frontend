@@ -219,3 +219,27 @@ describe("third review round", () => {
     expect((entry.local as { tasks?: { description?: string }[] }).tasks?.map((t) => t.description)).toEqual(["my own notes"]);
   });
 });
+
+describe("keep only on this device", () => {
+  it("never sends a refused new item again until the person shares it", async () => {
+    const { a, b } = await two();
+    await join(a);
+    await join(b);
+    const big = await a.repos.tasks.create({ title: "Too big" });
+    await a.db.table("tasks").update(big.id, { description: "x".repeat(130 * 1024) });
+    await a.run();
+    const [entry] = await a.engine.listRecovery();
+    expect(entry).toMatchObject({ kind: "refused", localId: big.id });
+    await a.engine.resolve(entry!.id, "theirs");
+    await a.db.table("tasks").update(big.id, { description: "short now" });
+    await settle(a, b);
+    expect(await titles(b)).toEqual([]);
+    expect(await titles(a)).toEqual(["Too big"]);
+    const status = await a.engine.status();
+    expect(status.keptLocal).toHaveLength(1);
+    expect(status.refused).toEqual([]);
+    await a.engine.shareAgain(status.keptLocal[0]!);
+    await settle(a, b);
+    expect(await titles(b)).toEqual(["Too big"]);
+  });
+});

@@ -151,6 +151,11 @@ export async function ingest(core: Core, item: ServerItem, scopeId: string, gen:
 export async function evaluate(core: Core, record: RecordRow, createdSeq: number): Promise<OpRow | null> {
   const adapter = core.byType.get(record.type);
   if (!adapter || record.blocked === "conflict") return null;
+  if (record.keptLocal) {
+    record.planned = 0;
+    await recordsTable(core.db).put(record);
+    return null;
+  }
   const local = await adapter.read(core.ctx, record.localId);
   if (local?.waiting || record.waiting) {
     record.waiting = local?.waiting;

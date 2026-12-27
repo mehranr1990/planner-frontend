@@ -83672,6 +83672,9 @@ export interface operations {
                                 sectionId: string | null;
                                 milestoneId: string | null;
                                 position: number;
+                                plannedStartAt: string | null;
+                                dueAt: string | null;
+                                scheduledDate: string | null;
                             } | null;
                             /** @constant */
                             removed?: true;
@@ -87589,6 +87592,9 @@ export interface operations {
                                     sectionId: string | null;
                                     milestoneId: string | null;
                                     position: number;
+                                    plannedStartAt: string | null;
+                                    dueAt: string | null;
+                                    scheduledDate: string | null;
                                 } | null;
                                 /** @constant */
                                 removed?: true;
@@ -90756,6 +90762,9 @@ export interface operations {
                                         sectionId: string | null;
                                         milestoneId: string | null;
                                         position: number;
+                                        plannedStartAt: string | null;
+                                        dueAt: string | null;
+                                        scheduledDate: string | null;
                                     } | null;
                                     /** @constant */
                                     removed?: true;
@@ -93922,6 +93931,9 @@ export interface operations {
                                     sectionId: string | null;
                                     milestoneId: string | null;
                                     position: number;
+                                    plannedStartAt: string | null;
+                                    dueAt: string | null;
+                                    scheduledDate: string | null;
                                 } | null;
                                 /** @constant */
                                 removed?: true;

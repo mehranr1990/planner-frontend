@@ -72,11 +72,8 @@ class AccountChanged extends Error {
   }
 }
 
-/**
- * A request-level 409 on /sync means "resync". The Backend filter strips the RESYNC_REQUIRED code (it arrives as a
- * bare CONFLICT), so the status is what counts; per-operation conflicts come inside a 200 result.
- */
-const isResync = (error: unknown) => error instanceof SyncHttpError && error.status === 409;
+/** Only the server saying so restarts a feed; per-operation conflicts come inside a 200 result. */
+const isResync = (error: unknown) => error instanceof SyncHttpError && error.status === 409 && error.code === "RESYNC_REQUIRED";
 
 const SYNC_TABLES = ["syncState", "syncRecords", "syncOps", "syncIds", "syncRecovery", "outbox"];
 /** Never reported as user data that stays on this device. */
@@ -567,6 +564,11 @@ export function createSyncEngine(options: SyncEngineOptions) {
             const local = await adapter.read(ctx, ref.localId);
             const record = await recordByLocal(core, ref.type, ref.localId);
             const fields = local?.fields ?? null;
+            if (record?.keptLocal) {
+              clean.set(key, false);
+              waiting.add(row.seq!);
+              continue;
+            }
             if (local?.waiting) {
               // Listed in status(), not counted as pending; the row is kept.
               if (record) await recordsTable(db).put({ ...record, waiting: local.waiting, planned: 0 });
@@ -782,6 +784,9 @@ export function createSyncEngine(options: SyncEngineOptions) {
         delete record.lastCommand;
         record.conflicts = 0;
         record.planned = choice === "mine" ? 1 : 0;
+        // Never on the server: "theirs" has nothing to take, so it means the item stays on this device only.
+        if (choice === "theirs" && !record.base) record.keptLocal = true;
+        else delete record.keptLocal;
         const adapter = byType.get(record.type);
         // "theirs": the person gives up their change and takes the cloud's version, when there is one.
         if (choice === "theirs" && adapter && record.base && !record.deleted)
@@ -806,6 +811,17 @@ export function createSyncEngine(options: SyncEngineOptions) {
     });
   }
 
+  /** Undo of "keep only on this device": the item is offered to the server again. */
+  async function shareAgain(recordKey: string): Promise<void> {
+    await write(async () => {
+      const record = await getRecord(core, recordKey);
+      if (!record?.keptLocal) return;
+      delete record.keptLocal;
+      record.planned = 1;
+      await recordsTable(db).put(record);
+    });
+  }
+
   async function status() {
     return read(async () => {
       const link = await readLink(db);
@@ -816,12 +832,13 @@ export function createSyncEngine(options: SyncEngineOptions) {
         conflicts: await recordsTable(db).filter((r) => r.blocked === "conflict").count(),
         /** Local changes sync cannot send (the reason says where to do it instead). */
         waiting: (await recordsTable(db).filter((r) => !!r.waiting).toArray()).map((r) => ({ record: r.key, reason: r.waiting! })),
+        keptLocal: (await recordsTable(db).filter((r) => !!r.keptLocal).toArray()).map((r) => r.key),
         scopes: (await readScopes(db)).map((s) => ({ scopeId: s.scopeId, status: s.status, mode: s.mode, lastPulledAt: s.lastPulledAt })),
       };
     });
   }
 
-  return { runOnce, preview, enable, disable, resolve, listRecovery, status };
+  return { runOnce, preview, enable, disable, resolve, shareAgain, listRecovery, status };
 }
 
 export type SyncEngine = ReturnType<typeof createSyncEngine>;

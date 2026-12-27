@@ -205,6 +205,8 @@ export interface RecordRow {
   /** Part of an upload plan: compare local with server even without an outbox row. */
   planned: 0 | 1;
   waiting?: string;
+  /** The person chose "keep only on this device": never sent until they share it again. */
+  keptLocal?: boolean;
   /** Waiting for a person's decision. */
   blocked?: "conflict" | "refused";
   lastCommand?: string;

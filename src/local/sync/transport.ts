@@ -85,11 +85,12 @@ export function createHttpTransport(options: { baseUrl: string; fetch?: typeof f
       throw new SyncNetworkError();
     }
     if (!response.ok) {
-      const envelope = payload as { error?: { code?: string }; code?: string } | null;
+      const envelope = payload as { error?: { code?: string; details?: { code?: string }[] }; code?: string } | null;
       const retry = Number(response.headers.get("Retry-After") ?? "");
       throw new SyncHttpError(
         response.status,
-        envelope?.error?.code ?? envelope?.code,
+        // The public reason (e.g. RESYNC_REQUIRED) is more precise than the status family code.
+        envelope?.error?.details?.[0]?.code ?? envelope?.error?.code ?? envelope?.code,
         Number.isFinite(retry) && retry > 0 ? retry : response.status === 429 ? 60 : undefined,
       );
     }
