@@ -247,7 +247,7 @@ export async function evaluate(core: Core, record: RecordRow, createdSeq: number
       return null;
     }
   }
-  const signature = canonical([command.operation, command.body, command.parentId ?? null, command.localDate ?? null]);
+  const signature = canonical([command.operation, command.body, command.parentId ?? null, command.localDate ?? null, command.resourceId ?? null]);
   if (record.lastCommand === signature && remote && !remote.deleted) {
     // The server accepted this exact command and still differs: take its form instead of repeating for ever.
     await adapter.write(core.ctx, { localId: record.localId, fields: remote.fields!, data: remote.data, scopeId: record.scope });
