@@ -614,9 +614,9 @@ export function createSyncEngine(options: SyncEngineOptions) {
       const status = await transport.status();
       await write(async () => stateTable(db).put({ ...(await scopeRow("")), epoch: status.epoch }), true);
       await planTypes();
-      for (const adapter of registry.adapters) await adapter.prepare?.();
       const errors = new Set<string>();
       report.applied += await pullAll(errors);
+      for (const adapter of registry.adapters) await adapter.prepare?.(ctx, assertAccount);
       const sentHeld = new Set<string>();
       for (let round = 0; round < 40; round++) {
         const built = await build();

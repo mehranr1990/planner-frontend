@@ -95,8 +95,12 @@ export interface EntityAdapter<F extends Fields = Fields> {
   text: readonly (keyof F & string)[];
   /** Outbox entityType -> local ids of this adapter's records that the row changes. */
   outbox: Readonly<Record<string, (op: OutboxRecord, db: LocalDb) => Promise<string[]> | string[]>>;
-  /** Fetches what `command` needs from outside (it runs inside a transaction). Called before each cycle builds. */
-  prepare?(): Promise<void>;
+  /**
+   * Network work `command` depends on (it runs inside a transaction), e.g. a policy version or file bytes. Called once
+   * per cycle, after the pull and before building. Await `assertAccount()` immediately before every request that
+   * carries user data: cookies are shared by tabs.
+   */
+  prepare?(ctx: AdapterCtx, assertAccount: () => Promise<void>): Promise<void>;
   /** Every live local record (first upload is built from this, never from old outbox rows). */
   listLocal(ctx: AdapterCtx): Promise<string[]>;
   /** null = no such record and no trace of a deletion. */
