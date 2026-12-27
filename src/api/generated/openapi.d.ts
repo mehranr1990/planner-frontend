@@ -5685,6 +5685,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sync/scopes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getsyncscopes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/export": {
         parameters: {
             query?: never;
@@ -10300,6 +10316,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/meetings/restorable-admissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["meetingsgetmeetingsrestorableadmissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/meetings/invitations": {
         parameters: {
             query?: never;
@@ -12966,22 +12998,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["messagingpostconversationsidrestoreadmission"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/meetings/restorable-admissions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["meetingsgetmeetingsrestorableadmissions"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -80691,7 +80707,9 @@ export interface operations {
     getsyncstatus: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Planexa-Sync-Protocol"?: "1" | "2";
+            };
             path?: never;
             cookie?: never;
         };
@@ -80719,6 +80737,28 @@ export interface operations {
                         entities: ("TASK" | "CHECKLIST" | "LABEL" | "DAILY_PLAN" | "HABIT_ENTRY" | "NOTE" | "CAPTURE")[];
                         /** @constant */
                         financePosting: "ONLINE_ONLY";
+                    } | {
+                        /** @constant */
+                        protocol: 2;
+                        protocolMin: number;
+                        protocolMax: number;
+                        /** Format: uuid */
+                        epoch: string;
+                        currentSequence: string;
+                        retainedSequence: string;
+                        /** @constant */
+                        feedRetentionDays: 30;
+                        /** @constant */
+                        receiptBodyRetentionDays: 30;
+                        /** @constant */
+                        maxPushOperations: 50;
+                        /** @constant */
+                        maxPullItems: 100;
+                        maxPullBytes: number;
+                        entities: string[];
+                        operations: string[];
+                        /** @enum {string} */
+                        financePosting: "ONLINE_ONLY" | "APPEND_ONLY";
                     };
                 };
             };
@@ -80786,6 +80826,15 @@ export interface operations {
                 };
             };
             /** @description Safe error */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -80819,8 +80868,11 @@ export interface operations {
             query?: {
                 cursor?: string;
                 limit?: string;
+                scope?: string;
             };
-            header?: never;
+            header?: {
+                "X-Planexa-Sync-Protocol"?: "1" | "2";
+            };
             path?: never;
             cookie?: never;
         };
@@ -81117,6 +81169,3190 @@ export interface operations {
                                 updatedAt: string;
                             } | null;
                         })[];
+                    } | {
+                        /** @constant */
+                        protocol: 2;
+                        scopeId: string | null;
+                        /** @enum {string} */
+                        status: "ACTIVE" | "ARCHIVED" | "SUSPENDED" | "UNAVAILABLE" | "ACCESS_REVOKED" | "DELETED";
+                        /** Format: date-time */
+                        recoverableUntil?: string;
+                        /** @enum {string} */
+                        phase: "BOOTSTRAP" | "INCREMENTAL";
+                        reset: boolean;
+                        /** @enum {string} */
+                        reason?: "VISIBILITY_CHANGED";
+                        epoch: string | null;
+                        cursor: string | null;
+                        hasMore: boolean;
+                        /** @constant */
+                        semantics: "CURRENT_STATE";
+                        /** Format: date-time */
+                        serverTime: string;
+                        items: ({
+                            /** @constant */
+                            entity: "TASK";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                title: string;
+                                description: {
+                                    /** @constant */
+                                    format: "MARKDOWN";
+                                    /** @constant */
+                                    version: 1;
+                                    content: string;
+                                } | null;
+                                /** @enum {string} */
+                                status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                /** @enum {string} */
+                                priority: "NONE" | "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+                                /** @default null */
+                                energy: ("LOW" | "MEDIUM" | "HIGH") | null;
+                                /** @default null */
+                                context: ("DEEP_WORK" | "ADMIN_WORK") | null;
+                                parentTaskId: string | null;
+                                plannedStartAt: string | null;
+                                dueAt: string | null;
+                                scheduledDate: string | null;
+                                completedAt: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                revision: number;
+                                deletedAt: string | null;
+                                restoreUntil: string | null;
+                                labelIds: string[];
+                                estimatedMinutes: number | null;
+                                important: boolean | null;
+                                urgent: boolean | null;
+                                category: ("design" | "admin" | "writing" | "errands") | null;
+                                recurrence: {
+                                    /** Format: uuid */
+                                    seriesId: string;
+                                    /** @enum {string} */
+                                    role: "MASTER" | "OCCURRENCE";
+                                    occurrenceDate: string | null;
+                                } | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "CHECKLIST";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                taskId: string;
+                                title: string;
+                                completed: boolean;
+                                position: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "LABEL";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                color: string | null;
+                                archivedAt: string | null;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "DAILY_PLAN";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                /** Format: date */
+                                localDate: string;
+                                timezone: string;
+                                items: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    taskId: string;
+                                    position: number;
+                                    plannedMinutes: number | null;
+                                    selectedTaskRevision: number;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** @enum {string} */
+                                    disposition: "READY" | "STALE" | "COMPLETED" | "DELETED" | "SKIPPED" | "CANCELED" | "BLOCKED" | "ALREADY_SELECTED";
+                                    task: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        revision: number;
+                                        title: string | null;
+                                        /** @enum {string} */
+                                        status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                        dueAt: string | null;
+                                        scheduledDate: string | null;
+                                        deleted: boolean;
+                                        isMaster: boolean;
+                                        occurrenceState: ("PENDING" | "DONE" | "SKIPPED" | "CANCELED") | null;
+                                    } | null;
+                                }[];
+                                blockedItems: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    taskId: string;
+                                    position: number;
+                                    plannedMinutes: number | null;
+                                    selectedTaskRevision: number;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** @enum {string} */
+                                    disposition: "READY" | "STALE" | "COMPLETED" | "DELETED" | "SKIPPED" | "CANCELED" | "BLOCKED" | "ALREADY_SELECTED";
+                                    task: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        revision: number;
+                                        title: string | null;
+                                        /** @enum {string} */
+                                        status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                        dueAt: string | null;
+                                        scheduledDate: string | null;
+                                        deleted: boolean;
+                                        isMaster: boolean;
+                                        occurrenceState: ("PENDING" | "DONE" | "SKIPPED" | "CANCELED") | null;
+                                    } | null;
+                                }[];
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "HABIT_ENTRY";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                revisionId: string;
+                                /** Format: uuid */
+                                habitId: string;
+                                /** Format: uuid */
+                                scheduleId: string;
+                                revision: number;
+                                previousRevisionId: string | null;
+                                /** @enum {string} */
+                                kind: "CHECKBOX" | "QUANTITY" | "DURATION" | "SKIP" | "REST";
+                                /** @enum {string} */
+                                state: "RECORDED" | "VOID";
+                                /** Format: date */
+                                localDate: string;
+                                value: string | null;
+                                timezone: string;
+                                recordedTimezone: string;
+                                /** Format: date-time */
+                                recordedAt: string;
+                                /** Format: uuid */
+                                actorUserId: string;
+                                current: boolean;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "NOTE";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                revisionId: string;
+                                previousRevisionId: string | null;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                current: boolean;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                recordedAt: string;
+                                title: string;
+                                content: {
+                                    /** @constant */
+                                    format: "MARKDOWN";
+                                    /** @constant */
+                                    version: 1;
+                                    content: string;
+                                };
+                                /** @default null */
+                                folderId: string | null;
+                                /** @default null */
+                                taskId: string | null;
+                                /** @default null */
+                                goalId: string | null;
+                                /** @enum {string} */
+                                state: "ACTIVE" | "ARCHIVED" | "DELETED";
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "CAPTURE";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** @enum {string} */
+                                type: "TASK" | "NOTE" | "EXPENSE" | "HABIT_LOG" | "JOURNAL" | "VOICE_MEMO" | "DRAFT";
+                                text: string;
+                                voiceFileId: string | null;
+                                /** @enum {string} */
+                                state: "INBOX" | "TRIAGED" | "ARCHIVED" | "SNOOZED" | "DROPPED";
+                                origin?: ("quick-add" | "voice" | "share" | "note" | "brain-dump") | null;
+                                snoozedUntil?: string | null;
+                                targetEventId?: string | null;
+                                targetReminderId?: string | null;
+                                targetBrainDumpPageId?: string | null;
+                                targetBrainDumpDay?: string | null;
+                                targetTaskId: string | null;
+                                targetNoteId: string | null;
+                                targetJournalId: string | null;
+                                targetHabitEntryId: string | null;
+                                targetHabitId: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "LIFE_AREA";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                title: string;
+                                position: number;
+                                /** @enum {string} */
+                                status: "ACTIVE" | "ARCHIVED";
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "GOAL";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                title: string;
+                                /** @default null */
+                                description: string | null;
+                                /** @default null */
+                                targetText: string | null;
+                                /** @enum {string} */
+                                horizon: "SHORT_TERM" | "LONG_TERM";
+                                /**
+                                 * @default PLANNED
+                                 * @enum {string}
+                                 */
+                                status: "PLANNED" | "ACTIVE" | "PAUSED" | "COMPLETED" | "ABANDONED";
+                                /** @default null */
+                                lifeAreaId: string | null;
+                                /** @default null */
+                                parentGoalId: string | null;
+                                /** @default null */
+                                startDate: string | null;
+                                /** @default null */
+                                targetDate: string | null;
+                                /**
+                                 * @default MANUAL
+                                 * @enum {string}
+                                 */
+                                progressMode: "MANUAL" | "METRIC" | "WEIGHTED";
+                                /** @default 0 */
+                                manualProgress: string;
+                                /** @default null */
+                                metricId: string | null;
+                                timezone: string;
+                                milestones: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    goalId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    title: string;
+                                    /** @default 0 */
+                                    position: number;
+                                    /** @default null */
+                                    targetDate: string | null;
+                                    /**
+                                     * @default OPEN
+                                     * @enum {string}
+                                     */
+                                    status: "OPEN" | "COMPLETED";
+                                    /** @default false */
+                                    contributes: boolean;
+                                    /** @default 1 */
+                                    weight: string;
+                                    completedAt: string | null;
+                                }[];
+                                metrics: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    goalId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    title: string;
+                                    unit: string;
+                                    baseline: string;
+                                    target: string;
+                                    current: string;
+                                    /** @default false */
+                                    contributes: boolean;
+                                    /** @default 1 */
+                                    weight: string;
+                                }[];
+                                taskLinks: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    goalId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** Format: uuid */
+                                    taskId: string;
+                                    selectedSourceRevision: number;
+                                    contributes: boolean;
+                                    weight: string;
+                                }[];
+                                habitLinks: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    goalId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** Format: uuid */
+                                    habitId: string;
+                                    selectedSourceRevision: number;
+                                    /** Format: date */
+                                    from: string;
+                                    /** Format: date */
+                                    to: string;
+                                    contributes: boolean;
+                                    weight: string;
+                                }[];
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "GOAL_REVIEW";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                goalId: string;
+                                /** @enum {string} */
+                                kind: "SNAPSHOT" | "REVIEW";
+                                reflection: string | null;
+                                snapshot: {
+                                    /** @constant */
+                                    ruleVersion: 1;
+                                    /** Format: uuid */
+                                    goalId: string;
+                                    goalRevision: number;
+                                    /** @enum {string} */
+                                    mode: "MANUAL" | "METRIC" | "WEIGHTED";
+                                    timezone: string;
+                                    /** Format: date-time */
+                                    computedAt: string;
+                                    rawPercentage: string;
+                                    percentage: string;
+                                    weightSum: string;
+                                    /** @enum {string} */
+                                    reason: "CALCULATED" | "NO_SOURCES";
+                                    sources: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        sourceId: string;
+                                        /** @enum {string} */
+                                        kind: "METRIC" | "MILESTONE" | "TASK" | "HABIT";
+                                        weight: string;
+                                        rawPercentage: string;
+                                        metric: {
+                                            baseline: string;
+                                            target: string;
+                                            current: string;
+                                            unit: string;
+                                        } | null;
+                                        numerator: string;
+                                        denominator: string;
+                                        /** @enum {string} */
+                                        disposition: "AVAILABLE" | "DELETED" | "MASTER" | "SKIPPED" | "CANCELED" | "NO_DUE_DAYS";
+                                        revision: number | null;
+                                        timezone: string | null;
+                                        from: string | null;
+                                        to: string | null;
+                                        asOfDate: string | null;
+                                        scheduleIds: string[];
+                                        entries: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            revision: number;
+                                        }[];
+                                    }[];
+                                };
+                                /** Format: date-time */
+                                createdAt: string;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "TASK_TEMPLATE";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                name: string;
+                                values: {
+                                    /** @constant */
+                                    version: 1;
+                                    task: {
+                                        title: string;
+                                        description?: {
+                                            /** @constant */
+                                            format: "MARKDOWN";
+                                            /** @constant */
+                                            version: 1;
+                                            content: string;
+                                        } | null;
+                                        /** @enum {string} */
+                                        priority?: "NONE" | "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+                                        energy?: ("LOW" | "MEDIUM" | "HIGH") | null;
+                                        context?: ("DEEP_WORK" | "ADMIN_WORK") | null;
+                                    };
+                                    checklist: {
+                                        title: string;
+                                    }[];
+                                };
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "RECURRENCE";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                /** Format: uuid */
+                                masterTaskId: string;
+                                previousSeriesId: string | null;
+                                definition: {
+                                    /**
+                                     * @default 1
+                                     * @constant
+                                     */
+                                    version: 1;
+                                    /** Format: date */
+                                    startDate: string;
+                                    endDate: string | null;
+                                    localTime: string;
+                                    timezone: string;
+                                    rule: {
+                                        /** @constant */
+                                        kind: "DAILY";
+                                        interval: number;
+                                    } | {
+                                        /** @constant */
+                                        kind: "WEEKLY";
+                                        interval: number;
+                                    } | {
+                                        /** @constant */
+                                        kind: "WEEKDAYS";
+                                        interval: number;
+                                        weekdays: number[];
+                                    } | {
+                                        /** @constant */
+                                        kind: "MONTHLY_DATE";
+                                        interval: number;
+                                        day: number;
+                                    } | {
+                                        /** @constant */
+                                        kind: "MONTHLY_NTH";
+                                        interval: number;
+                                        weekday: number;
+                                        nth: -1 | number;
+                                    } | {
+                                        /** @constant */
+                                        kind: "YEARLY";
+                                        interval: number;
+                                        month: number;
+                                        day: number;
+                                    } | {
+                                        /** @constant */
+                                        kind: "INTERVAL";
+                                        interval: number;
+                                        /** @enum {string} */
+                                        unit: "DAY" | "WEEK" | "MONTH" | "YEAR";
+                                    };
+                                    exclusionDates: string[];
+                                };
+                                identityTime: string;
+                                splitBefore: string | null;
+                                /** @constant */
+                                gapPolicy: "SKIP_WITH_REASON";
+                                /** @constant */
+                                foldPolicy: "EARLIER";
+                                /** @constant */
+                                shortMonthPolicy: "SKIP";
+                                /** @constant */
+                                leapDayPolicy: "SKIP";
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                scannedThrough: string | null;
+                                retiredAt: string | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "TASK_OCCURRENCE";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                seriesId: string;
+                                taskId: string | null;
+                                recurrenceKey: string;
+                                /** Format: date */
+                                localDate: string;
+                                localTime: string;
+                                timezone: string;
+                                scheduledAt: string | null;
+                                /** @enum {string} */
+                                state: "PENDING" | "DONE" | "SKIPPED" | "CANCELED";
+                                reason: ("DST_GAP" | "USER_SKIP" | "USER_CANCEL" | "SERIES_EDIT" | "SERIES_SPLIT" | "SERIES_CANCELED" | "TASK_DELETED") | null;
+                                exception: boolean;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                /** Format: date */
+                                occurrenceDate: string;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "WEEKLY_PLAN";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                /** Format: date */
+                                weekStartDate: string;
+                                timezone: string;
+                                firstDayOfWeek: number;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PLANNING_REVIEW";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                /** @enum {string} */
+                                kind: "MORNING" | "EVENING" | "WEEKLY";
+                                /** Format: date */
+                                localDate: string;
+                                reflection: string;
+                                timezone: string;
+                                firstDayOfWeek: number;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "DAY_PRIORITIES";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date */
+                                localDate: string;
+                                refs: {
+                                    /** @enum {string} */
+                                    kind: "task" | "block";
+                                    /** Format: uuid */
+                                    id: string;
+                                }[];
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "WORKING_HOURS";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                workingHours: {
+                                    intervalsByWeekday: {
+                                        start: string;
+                                        end: string;
+                                    }[][];
+                                    exceptions: {
+                                        /** Format: date */
+                                        date: string;
+                                        intervals: {
+                                            start: string;
+                                            end: string;
+                                        }[];
+                                    }[];
+                                } | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "CALENDAR_EVENT";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                deletedAt: string | null;
+                                title: string;
+                                /** @enum {string} */
+                                status: "ACTIVE" | "CANCELED";
+                                schedule: {
+                                    /** @constant */
+                                    kind: "ALL_DAY";
+                                    timezone: string;
+                                    /** Format: date */
+                                    startDate: string;
+                                    /** Format: date */
+                                    endDate: string;
+                                    startAt: null;
+                                    endAt: null;
+                                } | {
+                                    /** @constant */
+                                    kind: "TIMED";
+                                    timezone: string;
+                                    localStart: string;
+                                    localEnd: string;
+                                    startAt: string | null;
+                                    endAt: string | null;
+                                };
+                                /** @constant */
+                                foldPolicy: "EARLIER";
+                                /** @constant */
+                                gapPolicy: "REJECT_EXPLICIT_SKIP_RECURRENCE";
+                                description: string | null;
+                                seriesId: string | null;
+                                recurrenceKey: string | null;
+                                previousSeriesId: string | null;
+                                splitBefore: string | null;
+                                recurrence: {
+                                    /**
+                                     * @default 1
+                                     * @constant
+                                     */
+                                    version: 1;
+                                    /** Format: date */
+                                    startDate: string;
+                                    endDate: string | null;
+                                    localTime: string;
+                                    timezone: string;
+                                    rule: {
+                                        /** @constant */
+                                        kind: "DAILY";
+                                        interval: number;
+                                    } | {
+                                        /** @constant */
+                                        kind: "WEEKLY";
+                                        interval: number;
+                                    } | {
+                                        /** @constant */
+                                        kind: "WEEKDAYS";
+                                        interval: number;
+                                        weekdays: number[];
+                                    } | {
+                                        /** @constant */
+                                        kind: "MONTHLY_DATE";
+                                        interval: number;
+                                        day: number;
+                                    } | {
+                                        /** @constant */
+                                        kind: "MONTHLY_NTH";
+                                        interval: number;
+                                        weekday: number;
+                                        nth: -1 | number;
+                                    } | {
+                                        /** @constant */
+                                        kind: "YEARLY";
+                                        interval: number;
+                                        month: number;
+                                        day: number;
+                                    } | {
+                                        /** @constant */
+                                        kind: "INTERVAL";
+                                        interval: number;
+                                        /** @enum {string} */
+                                        unit: "DAY" | "WEEK" | "MONTH" | "YEAR";
+                                    };
+                                    exclusionDates: string[];
+                                } | null;
+                                versions: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    eventId: string;
+                                    revision: number;
+                                    fromKey: string;
+                                    untilKey: string | null;
+                                    identityTime: string;
+                                    definition: {
+                                        /**
+                                         * @default 1
+                                         * @constant
+                                         */
+                                        version: 1;
+                                        /** Format: date */
+                                        startDate: string;
+                                        endDate: string | null;
+                                        localTime: string;
+                                        timezone: string;
+                                        rule: {
+                                            /** @constant */
+                                            kind: "DAILY";
+                                            interval: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "WEEKLY";
+                                            interval: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "WEEKDAYS";
+                                            interval: number;
+                                            weekdays: number[];
+                                        } | {
+                                            /** @constant */
+                                            kind: "MONTHLY_DATE";
+                                            interval: number;
+                                            day: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "MONTHLY_NTH";
+                                            interval: number;
+                                            weekday: number;
+                                            nth: -1 | number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "YEARLY";
+                                            interval: number;
+                                            month: number;
+                                            day: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "INTERVAL";
+                                            interval: number;
+                                            /** @enum {string} */
+                                            unit: "DAY" | "WEEK" | "MONTH" | "YEAR";
+                                        };
+                                        exclusionDates: string[];
+                                    };
+                                    title: string;
+                                    description: string | null;
+                                    /** @enum {string} */
+                                    status: "ACTIVE" | "CANCELED";
+                                    schedule: {
+                                        /** @constant */
+                                        kind: "ALL_DAY";
+                                        timezone: string;
+                                        /** Format: date */
+                                        startDate: string;
+                                        /** Format: date */
+                                        endDate: string;
+                                        startAt: null;
+                                        endAt: null;
+                                    } | {
+                                        /** @constant */
+                                        kind: "TIMED";
+                                        timezone: string;
+                                        localStart: string;
+                                        localEnd: string;
+                                        startAt: string | null;
+                                        endAt: string | null;
+                                    };
+                                }[];
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "TIME_BLOCK";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                deletedAt: string | null;
+                                title: string;
+                                /** @enum {string} */
+                                status: "ACTIVE" | "CANCELED";
+                                schedule: {
+                                    /** @constant */
+                                    kind: "ALL_DAY";
+                                    timezone: string;
+                                    /** Format: date */
+                                    startDate: string;
+                                    /** Format: date */
+                                    endDate: string;
+                                    startAt: null;
+                                    endAt: null;
+                                } | {
+                                    /** @constant */
+                                    kind: "TIMED";
+                                    timezone: string;
+                                    localStart: string;
+                                    localEnd: string;
+                                    startAt: string | null;
+                                    endAt: string | null;
+                                };
+                                /** @constant */
+                                foldPolicy: "EARLIER";
+                                /** @constant */
+                                gapPolicy: "REJECT_EXPLICIT_SKIP_RECURRENCE";
+                                taskId: string | null;
+                                selectedTaskRevision: number | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "HABIT";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                title: string;
+                                /** @enum {string} */
+                                icon?: "DEFAULT" | "WATER" | "BOOK" | "EXERCISE" | "SLEEP" | "FOOD" | "MEDITATION" | "STUDY" | "WORK" | "HEALTH";
+                                reminder?: {
+                                    time: string;
+                                    /** @default true */
+                                    ifNotDone: boolean;
+                                } | null;
+                                category?: string | null;
+                                unitLabel?: string | null;
+                                /** @enum {string} */
+                                timeOfDay?: "ANYTIME" | "MORNING" | "AFTERNOON" | "EVENING";
+                                preferredTime?: string | null;
+                                /** @enum {string} */
+                                type: "CHECKBOX" | "QUANTITY" | "DURATION";
+                                unit: string;
+                                /** @enum {string} */
+                                purpose: "GENERIC" | "WATER";
+                                schedules: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    habitId: string;
+                                    revision: number;
+                                    /** Format: date */
+                                    effectiveFrom: string;
+                                    timezone: string;
+                                    target: string;
+                                    /** @enum {string} */
+                                    status: "ACTIVE" | "PAUSED" | "ARCHIVED";
+                                    schedule: {
+                                        /**
+                                         * @default 1
+                                         * @constant
+                                         */
+                                        version: 1;
+                                        /** Format: date */
+                                        startDate: string;
+                                        rule: {
+                                            /** @constant */
+                                            kind: "DAILY";
+                                        } | {
+                                            /** @constant */
+                                            kind: "WEEKLY";
+                                        } | {
+                                            /** @constant */
+                                            kind: "WEEKDAYS";
+                                            weekdays: number[];
+                                        } | {
+                                            /** @constant */
+                                            kind: "INTERVAL";
+                                            days: number;
+                                        };
+                                    };
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                }[];
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "ROUTINE";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                title: string;
+                                /** @enum {string} */
+                                status: "ACTIVE" | "ARCHIVED";
+                                habitIds: string[];
+                                schedule: {
+                                    /** Format: date */
+                                    startDate: string;
+                                    /** Format: date */
+                                    endDate?: string;
+                                    /** @enum {string} */
+                                    kind: "DAILY" | "WEEKLY" | "WEEKDAYS";
+                                    weekdays?: number[];
+                                    startTime: string;
+                                    expectedMinutes?: number;
+                                    timezone: string;
+                                    reminder?: boolean;
+                                } | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "ROUTINE_RUN";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                routineId: string;
+                                /** Format: date */
+                                localDate: string;
+                                /** Format: date-time */
+                                scheduledAt: string;
+                                timezone: string;
+                                /** @enum {string} */
+                                state: "RUNNING" | "COMPLETED" | "SKIPPED";
+                                revision: number;
+                                startedAt: string | null;
+                                completedAt: string | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "NOTE_FOLDER";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                title: string;
+                                /** @default null */
+                                parentId: string | null;
+                                /** @default 0 */
+                                position: number;
+                                /** @enum {string} */
+                                state: "ACTIVE" | "ARCHIVED";
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "JOURNAL";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                revisionId: string;
+                                previousRevisionId: string | null;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                current: boolean;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                recordedAt: string;
+                                title: string | null;
+                                content: {
+                                    /** @constant */
+                                    format: "MARKDOWN";
+                                    /** @constant */
+                                    version: 1;
+                                    content: string;
+                                };
+                                /** Format: date */
+                                localDate: string;
+                                timezone: string;
+                                /** @enum {string} */
+                                kind: "FREEFORM" | "CHECK_IN";
+                                deleted: boolean;
+                                tags: string[];
+                                prompts: {
+                                    id: string;
+                                    answer: string;
+                                }[];
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "MOOD";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                revisionId: string;
+                                previousRevisionId: string | null;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                current: boolean;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                recordedAt: string;
+                                mood: number;
+                                /** @default null */
+                                energy: number | null;
+                                /** @default null */
+                                note: string | null;
+                                /** Format: date */
+                                localDate: string;
+                                timezone: string;
+                                journalEntryId: string | null;
+                                /** @enum {string} */
+                                state: "RECORDED" | "VOID";
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "BRAIN_DUMP";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date */
+                                day: string;
+                                revision: number;
+                                /** Format: date-time */
+                                savedAt: string;
+                                lines: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    text: string;
+                                    sortedTo: ("TASK" | "NOTE" | "JOURNAL" | "EVENT" | "INBOX") | null;
+                                    sortedDay: string | null;
+                                    targetId: string | null;
+                                    struck: boolean;
+                                }[];
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "REMINDER";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                ownerUserId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                title: string;
+                                body: string | null;
+                                taskId: string | null;
+                                selectedTaskRevision: number | null;
+                                rule: {
+                                    /** @constant */
+                                    version: 1;
+                                    /** @constant */
+                                    kind: "ABSOLUTE";
+                                    /** Format: date-time */
+                                    at: string;
+                                } | {
+                                    /** @constant */
+                                    version: 1;
+                                    /** @constant */
+                                    kind: "LOCAL";
+                                    /** Format: date */
+                                    startDate: string;
+                                    time: string;
+                                    /** @default null */
+                                    recurrence: {
+                                        /** @constant */
+                                        version: 1;
+                                        /** @enum {string} */
+                                        frequency: "DAILY" | "WEEKLY" | "SELECTED_WEEKDAYS" | "MONTHLY" | "YEARLY" | "INTERVAL";
+                                        /** @default 1 */
+                                        interval: number;
+                                        /** @default [] */
+                                        weekdays: number[];
+                                        /** @default null */
+                                        until: string | null;
+                                        /** @default null */
+                                        count: number | null;
+                                        /** @default [] */
+                                        exclusions: string[];
+                                    } | null;
+                                } | {
+                                    /** @constant */
+                                    version: 1;
+                                    /** @constant */
+                                    kind: "TASK";
+                                    /** @enum {string} */
+                                    field: "DUE_AT" | "PLANNED_START_AT" | "SCHEDULED_DATE";
+                                    /** @default 0 */
+                                    offsetMinutes: number;
+                                    localTime?: string;
+                                };
+                                /** @enum {string} */
+                                timezoneMode: "FIXED" | "ACCOUNT";
+                                timezone: string;
+                                channels: ("IN_APP" | "EMAIL" | "WEB_PUSH")[];
+                                urgent: boolean;
+                                /** @enum {string} */
+                                state: "ACTIVE" | "PAUSED" | "CANCELED";
+                                reason: string | null;
+                                ruleVersion: number;
+                                pausedAt: string | null;
+                                canceledAt: string | null;
+                                habitId: string | null;
+                                routineId: string | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "NOTIFICATION_PREFERENCE";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                moduleChannels: {
+                                    [key: string]: {
+                                        IN_APP: boolean;
+                                        WEB_PUSH: boolean;
+                                        EMAIL: boolean;
+                                    };
+                                };
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                ownerUserId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                inApp: boolean;
+                                email: boolean;
+                                webPush: boolean;
+                                reactivateOnReopen: boolean;
+                                quietStart: string | null;
+                                quietEnd: string | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "SETTINGS";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                locale: string;
+                                timezone: string;
+                                /** @enum {string} */
+                                preferredCalendar: "GREGORIAN" | "JALALI";
+                                firstDayOfWeek: number;
+                                revision: number;
+                                localeExplicit: boolean;
+                                planningAvailability: {
+                                    /** @constant */
+                                    version: 1;
+                                    minutesByWeekday: number[];
+                                } | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "FINANCE_ACCOUNT";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                name: string;
+                                /** @enum {string} */
+                                currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                scale: number;
+                                archived: boolean;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "FINANCE_CATEGORY";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                name: string;
+                                /** @enum {string} */
+                                kind: "INCOME" | "EXPENSE";
+                                position: number;
+                                archived: boolean;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "FINANCE_TRANSACTION";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                /** @enum {string} */
+                                type: "INCOME" | "EXPENSE" | "TRANSFER" | "ADJUSTMENT";
+                                /** @enum {string} */
+                                effect: "POSTED" | "REVERSAL";
+                                /** @enum {string} */
+                                state: "POSTED" | "REVERSED";
+                                /** Format: date-time */
+                                occurredAt: string;
+                                /** Format: date */
+                                localDate: string;
+                                timezone: string;
+                                note: string | null;
+                                originalId: string | null;
+                                replacesId: string | null;
+                                reversalId: string | null;
+                                replacementId: string | null;
+                                sourceCaptureId: string | null;
+                                billId: string | null;
+                                occurrenceKey: string | null;
+                                postings: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    accountId: string;
+                                    /** @enum {string} */
+                                    currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                    scale: number;
+                                    amount: string;
+                                    /** @enum {string} */
+                                    role: "INCOME" | "EXPENSE" | "TRANSFER_OUT" | "TRANSFER_IN" | "ADJUSTMENT" | "FEE";
+                                    categoryId: string | null;
+                                }[];
+                                exchangeRate: {
+                                    /** @enum {string} */
+                                    sourceCurrency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                    /** @enum {string} */
+                                    destinationCurrency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                    rate: string;
+                                    /** Format: date */
+                                    conversionDate: string;
+                                    /** @constant */
+                                    rounding: "HALF_UP";
+                                } | null;
+                                rootId: string | null;
+                                restoredFromId: string | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "FINANCE_BUDGET";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                name: string;
+                                /** @enum {string} */
+                                currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                scale: number;
+                                limit: string;
+                                categoryId: string | null;
+                                timezone: string;
+                                /** @enum {string} */
+                                calendar: "GREGORIAN" | "JALALI";
+                                firstDayOfWeek: number;
+                                /** @enum {string} */
+                                period: "WEEKLY" | "MONTHLY" | "CUSTOM";
+                                archived: boolean;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "FINANCE_BUDGET_PERIOD";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                /** @enum {string} */
+                                currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                scale: number;
+                                limit: string;
+                                categoryId: string | null;
+                                timezone: string;
+                                /** @enum {string} */
+                                calendar: "GREGORIAN" | "JALALI";
+                                firstDayOfWeek: number;
+                                /** Format: uuid */
+                                budgetId: string;
+                                /** Format: date */
+                                startDate: string;
+                                /** Format: date */
+                                endDate: string;
+                                /** Format: date-time */
+                                startAt: string;
+                                /** Format: date-time */
+                                endAt: string;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "FINANCE_BILL";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                /** Format: uuid */
+                                revisionId: string;
+                                current: boolean;
+                                /** Format: date */
+                                effectiveFrom: string;
+                                name: string;
+                                /** Format: uuid */
+                                accountId: string;
+                                /** @enum {string} */
+                                type: "INCOME" | "EXPENSE";
+                                amount: string;
+                                /** @enum {string} */
+                                currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                scale: number;
+                                categoryId: string | null;
+                                /** Format: date */
+                                dueDate: string;
+                                timezone: string;
+                                schedule: {
+                                    /** @constant */
+                                    version: 1;
+                                    /** @enum {string} */
+                                    frequency: "DAILY" | "WEEKLY" | "SELECTED_WEEKDAYS" | "MONTHLY" | "YEARLY" | "INTERVAL";
+                                    /** @default 1 */
+                                    interval: number;
+                                    /** @default [] */
+                                    weekdays: number[];
+                                    /** @default null */
+                                    until: string | null;
+                                    /** @default null */
+                                    count: number | null;
+                                    /** @default [] */
+                                    exclusions: string[];
+                                } | null;
+                                archived: boolean;
+                                versions: {
+                                    revision: number;
+                                    /** Format: uuid */
+                                    revisionId: string;
+                                    /** Format: date */
+                                    effectiveFrom: string;
+                                    name: string;
+                                    amount: string;
+                                    categoryId: string | null;
+                                    /** Format: date */
+                                    dueDate: string;
+                                    schedule: {
+                                        /** @constant */
+                                        version: 1;
+                                        /** @enum {string} */
+                                        frequency: "DAILY" | "WEEKLY" | "SELECTED_WEEKDAYS" | "MONTHLY" | "YEARLY" | "INTERVAL";
+                                        /** @default 1 */
+                                        interval: number;
+                                        /** @default [] */
+                                        weekdays: number[];
+                                        /** @default null */
+                                        until: string | null;
+                                        /** @default null */
+                                        count: number | null;
+                                        /** @default [] */
+                                        exclusions: string[];
+                                    } | null;
+                                    archived: boolean;
+                                }[];
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "FINANCE_SAVINGS_GOAL";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                /** Format: uuid */
+                                revisionId: string;
+                                current: boolean;
+                                name: string;
+                                /** @enum {string} */
+                                currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                scale: number;
+                                target: string;
+                                /** @enum {string} */
+                                mode: "ACCOUNT" | "MANUAL";
+                                accountId: string | null;
+                                manualAmount: string | null;
+                                archived: boolean;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "TIME_ENTRY";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                revisionId: string;
+                                previousRevisionId: string | null;
+                                revision: number;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                /** @enum {string} */
+                                kind: "MANUAL" | "TRACKED";
+                                /** @enum {string} */
+                                state: "RECORDED" | "VOID";
+                                sessionId: string | null;
+                                segmentOrdinal: number | null;
+                                taskId: string | null;
+                                selectedTaskRevision: number | null;
+                                /** Format: date-time */
+                                startAt: string;
+                                /** Format: date-time */
+                                endAt: string;
+                                durationMs: number;
+                                note: string | null;
+                                timezone: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                recordedAt: string;
+                                current: boolean;
+                                clientOperationId: string | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "FOCUS_SESSION";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                revisionId: string;
+                                previousRevisionId: string | null;
+                                revision: number;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                title: string;
+                                /** @enum {string} */
+                                mode: "STOPWATCH" | "POMODORO";
+                                timezone: string;
+                                taskId: string | null;
+                                selectedTaskRevision: number | null;
+                                pomodoro: {
+                                    /** @default 25 */
+                                    workMinutes: number;
+                                    /** @default 5 */
+                                    shortBreakMinutes: number;
+                                    /** @default 15 */
+                                    longBreakMinutes: number;
+                                    /** @default 4 */
+                                    longBreakEvery: number;
+                                    /** @default 4 */
+                                    workIntervals: number;
+                                } | null;
+                                /** @enum {string} */
+                                state: "IDLE" | "RUNNING" | "PAUSED" | "FINISHED" | "ABANDONED";
+                                /** @enum {string} */
+                                action: "CREATE" | "EDIT" | "START" | "PAUSE" | "RESUME" | "FINISH" | "STOP";
+                                elapsedMs: number;
+                                runningSince: string | null;
+                                /** Format: date-time */
+                                recordedAt: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                                clockAdjusted: boolean;
+                                current: boolean;
+                                recovery?: {
+                                    /** Format: date-time */
+                                    confirmedAt: string;
+                                    /** Format: date-time */
+                                    receivedAt: string;
+                                    clientEventAt: string | null;
+                                    extensions: {
+                                        phase: number;
+                                        minutes: number;
+                                    }[];
+                                    discarded: boolean;
+                                };
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "FOCUS_SETTINGS";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                focusMinutes: number;
+                                shortBreakMinutes: number;
+                                longBreakMinutes: number;
+                                cyclesBeforeLongBreak: number;
+                                autoStartNext: boolean;
+                                dailyGoalMinutes: number;
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "FILE";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                filename: string;
+                                mimeType: ("text/plain" | "application/pdf" | "image/png" | "image/jpeg") | "audio/wav";
+                                expectedSize: number;
+                                actualSize: number | null;
+                                sha256: string | null;
+                                /** @enum {string} */
+                                status: "INITIATED" | "READY" | "REJECTED";
+                                /** @enum {string} */
+                                scan: "CLEAN" | "PENDING" | "NONE";
+                                versionOf: string | null;
+                                versionNumber: number | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                uploadExpiresAt: string;
+                                completedAt: string | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "FILE_LINK";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                taskId: string;
+                                /** Format: uuid */
+                                fileId: string;
+                                /** Format: date-time */
+                                attachedAt: string;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "VOICE_CAPTURE";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                createdByUserId: string;
+                                revision: number;
+                                /** @enum {string} */
+                                type: "TASK" | "NOTE" | "EXPENSE" | "HABIT_LOG" | "JOURNAL" | "VOICE_MEMO" | "DRAFT";
+                                text: string;
+                                voiceFileId: string | null;
+                                /** @enum {string} */
+                                state: "INBOX" | "TRIAGED" | "ARCHIVED" | "SNOOZED" | "DROPPED";
+                                origin?: ("quick-add" | "voice" | "share" | "note" | "brain-dump") | null;
+                                snoozedUntil?: string | null;
+                                targetEventId?: string | null;
+                                targetReminderId?: string | null;
+                                targetBrainDumpPageId?: string | null;
+                                targetBrainDumpDay?: string | null;
+                                targetTaskId: string | null;
+                                targetNoteId: string | null;
+                                targetJournalId: string | null;
+                                targetHabitEntryId: string | null;
+                                targetHabitId: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_FILE";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                filename: string;
+                                mimeType: ("text/plain" | "application/pdf" | "image/png" | "image/jpeg") | "audio/wav";
+                                expectedSize: number;
+                                actualSize: number | null;
+                                sha256: string | null;
+                                /** @enum {string} */
+                                status: "INITIATED" | "READY" | "REJECTED";
+                                /** @enum {string} */
+                                scan: "CLEAN" | "PENDING" | "NONE";
+                                versionOf: string | null;
+                                versionNumber: number | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                uploadExpiresAt: string;
+                                completedAt: string | null;
+                                /** Format: uuid */
+                                projectId: string;
+                                target: {
+                                    /** @enum {string} */
+                                    kind: "PROJECT" | "TASK" | "GOAL" | "DOCUMENT" | "REGISTER_ITEM";
+                                    /** Format: uuid */
+                                    id: string;
+                                };
+                                folderId: string | null;
+                                /** Format: uuid */
+                                createdByActorId: string;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_FILE_FOLDER";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @default null */
+                                parentId: string | null;
+                                title: string;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                archivedAt: string | null;
+                                /** Format: uuid */
+                                projectId: string;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                                description: string | null;
+                                key: string | null;
+                                color: string | null;
+                                startDate: string | null;
+                                endDate: string | null;
+                                statusNote: string | null;
+                                /** @enum {string} */
+                                manualStatus: "PLANNED" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
+                                /** @enum {string} */
+                                state: "ACTIVE" | "ARCHIVED";
+                                /** Format: uuid */
+                                createdByActorId: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                                ownerMember: {
+                                    /** Format: uuid */
+                                    accessId: string;
+                                    generation: number;
+                                } | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PHASE";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                projectId: string;
+                                /** @enum {string} */
+                                kind: "phases" | "sections" | "milestones";
+                                title: string;
+                                position: number;
+                                revision: number;
+                                phaseId: string | null;
+                                targetDate: string | null;
+                                completed: boolean | null;
+                                startDate?: string | null;
+                                endDate?: string | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "SECTION";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                projectId: string;
+                                /** @enum {string} */
+                                kind: "phases" | "sections" | "milestones";
+                                title: string;
+                                position: number;
+                                revision: number;
+                                phaseId: string | null;
+                                targetDate: string | null;
+                                completed: boolean | null;
+                                startDate?: string | null;
+                                endDate?: string | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "MILESTONE";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                projectId: string;
+                                /** @enum {string} */
+                                kind: "phases" | "sections" | "milestones";
+                                title: string;
+                                position: number;
+                                revision: number;
+                                phaseId: string | null;
+                                targetDate: string | null;
+                                completed: boolean | null;
+                                startDate?: string | null;
+                                endDate?: string | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_TASK";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                estimatedMinutes: number | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                scopeId: string;
+                                /** Format: uuid */
+                                createdByActorId: string;
+                                title: string;
+                                description: string | null;
+                                /** @enum {string} */
+                                status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                /** @enum {string} */
+                                priority: "NONE" | "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+                                revision: number;
+                                deletedAt: string | null;
+                                completedAt: string | null;
+                                /** Format: date-time */
+                                createdAt?: string;
+                                firstStartedAt?: string | null;
+                                parentTaskId?: string | null;
+                                /** Format: uuid */
+                                projectId: string;
+                                sectionId: string | null;
+                                milestoneId: string | null;
+                                position: number;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_CHECKLIST";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                taskId: string;
+                                items: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    title: string;
+                                    completed: boolean;
+                                    position: number;
+                                }[];
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_GOAL";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                scopeId: string;
+                                /** Format: uuid */
+                                createdByActorId: string;
+                                title: string;
+                                /** @enum {string} */
+                                horizon: "SHORT_TERM" | "LONG_TERM";
+                                description: string | null;
+                                /** @enum {string} */
+                                status: "PLANNED" | "ACTIVE" | "PAUSED" | "COMPLETED" | "ABANDONED";
+                                revision: number;
+                                manualProgress: string;
+                                timezone: string;
+                                /** Format: uuid */
+                                projectId: string;
+                                milestoneId: string | null;
+                                taskIds: string[];
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_COMMENT";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                body: string;
+                                /** Format: uuid */
+                                id: string;
+                                target: {
+                                    /** @enum {string} */
+                                    kind: "PROJECT" | "TASK" | "GOAL" | "DOCUMENT" | "REGISTER_ITEM";
+                                    /** Format: uuid */
+                                    id: string;
+                                };
+                                /** Format: uuid */
+                                projectId: string;
+                                revision: number;
+                                /** Format: uuid */
+                                createdByActorId: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                                deletedAt: string | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_DOCUMENT";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                title: string;
+                                body: string;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                projectId: string;
+                                revision: number;
+                                /** Format: uuid */
+                                createdByActorId: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                                retiredAt: string | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_DOCUMENT_VERSION";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                title: string;
+                                body: string;
+                                /** Format: uuid */
+                                documentId: string;
+                                version: number;
+                                /** Format: uuid */
+                                actorId: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: uuid */
+                                id: string;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_RISK";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** @enum {string} */
+                                kind: "RISK" | "ISSUE";
+                                title: string;
+                                description: string;
+                                /** @enum {string} */
+                                severity: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+                                probability: number | null;
+                                owner: {
+                                    /** Format: uuid */
+                                    accessId: string;
+                                    generation: number;
+                                } | null;
+                                mitigation: string;
+                                /** @enum {string} */
+                                status: "OPEN" | "MITIGATING" | "RESOLVED" | "CLOSED";
+                                closeReason?: string;
+                                closeNote?: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                projectId: string;
+                                revision: number;
+                                /** Format: uuid */
+                                createdByActorId: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                                retiredAt: string | null;
+                                code?: string | null;
+                                checklist?: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    title: string;
+                                    completed: boolean;
+                                    position: number;
+                                }[];
+                                closedAt?: string | null;
+                                closedByActorId?: string | null;
+                                convertedIssueId?: string | null;
+                                convertedTaskId?: string | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_RISK_HISTORY";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                itemId: string;
+                                /** Format: uuid */
+                                actorId: string;
+                                revision: number;
+                                before: unknown | null;
+                                after: unknown;
+                                /** Format: date-time */
+                                createdAt: string;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_DEPENDENCY";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                predecessorId: string;
+                                /** Format: uuid */
+                                successorId: string;
+                                /** @enum {string} */
+                                kind: "FS" | "SS" | "FF" | "SF";
+                                lagMinutes: number;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                scopeId: string;
+                                revision: number;
+                                retiredAt: string | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_WORK_LOG";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: date-time */
+                                startedAt: string;
+                                /** Format: date-time */
+                                endedAt: string;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                taskId: string;
+                                /** Format: uuid */
+                                actorId: string;
+                                /** Format: uuid */
+                                accessId: string;
+                                generation: number;
+                                revision: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                voidedAt: string | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_FIELD";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                scopeId: string;
+                                name: string;
+                                /** @enum {string} */
+                                kind: "TEXT" | "NUMBER" | "DATE" | "BOOLEAN" | "SINGLE_SELECT" | "MULTI_SELECT" | "PERSON" | "CURRENCY";
+                                currentVersion: number;
+                                revision: number;
+                                deprecatedAt: string | null;
+                                definition: {
+                                    name: string;
+                                    /** @enum {string} */
+                                    kind: "TEXT" | "NUMBER" | "DATE" | "BOOLEAN" | "SINGLE_SELECT" | "MULTI_SELECT" | "PERSON" | "CURRENCY";
+                                    /** @default {} */
+                                    limits: {
+                                        maxLength?: number;
+                                        minimum?: string;
+                                        maximum?: string;
+                                    };
+                                    options?: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        label: string;
+                                    }[];
+                                    defaultValue?: string | boolean | string[] | {
+                                        /** Format: uuid */
+                                        accessId: string;
+                                        generation: number;
+                                    } | {
+                                        /** @enum {string} */
+                                        currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                        amount: string;
+                                    } | null;
+                                    /** Format: uuid */
+                                    fieldId: string;
+                                    version: number;
+                                    /** Format: uuid */
+                                    publishedByActorId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                };
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_FIELD_VALUE";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                taskId: string;
+                                items: {
+                                    /** Format: uuid */
+                                    fieldId: string;
+                                    version: number;
+                                    /** @enum {string} */
+                                    kind: "TEXT" | "NUMBER" | "DATE" | "BOOLEAN" | "SINGLE_SELECT" | "MULTI_SELECT" | "PERSON" | "CURRENCY";
+                                    value: string | boolean | string[] | {
+                                        /** Format: uuid */
+                                        accessId: string;
+                                        generation: number;
+                                    } | {
+                                        /** @enum {string} */
+                                        currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                        amount: string;
+                                    } | null;
+                                    revision: number;
+                                }[];
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_WORKFLOW";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                spaceId: string;
+                                /** Format: uuid */
+                                scopeId: string;
+                                name: string;
+                                currentVersion: number;
+                                revision: number;
+                                definition: {
+                                    name: string;
+                                    states: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        label: string;
+                                        /** @enum {string} */
+                                        status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                    }[];
+                                    edges: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        fromStateId: string;
+                                        /** Format: uuid */
+                                        toStateId: string;
+                                        requiresApproval: boolean;
+                                        approvers: {
+                                            /** Format: uuid */
+                                            accessId: string;
+                                            generation: number;
+                                        }[];
+                                    }[];
+                                    /** Format: uuid */
+                                    workflowId: string;
+                                    version: number;
+                                    /** Format: uuid */
+                                    publishedByActorId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                };
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_WORKFLOW_DRAFT";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @default null */
+                                workflowId: string | null;
+                                /** @default 0 */
+                                baseRevision: number;
+                                definition: {
+                                    name: string;
+                                    states: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        label: string;
+                                        /** @enum {string} */
+                                        status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                    }[];
+                                    edges: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        fromStateId: string;
+                                        /** Format: uuid */
+                                        toStateId: string;
+                                        requiresApproval: boolean;
+                                        approvers: {
+                                            /** Format: uuid */
+                                            accessId: string;
+                                            generation: number;
+                                        }[];
+                                    }[];
+                                };
+                                /** @enum {string} */
+                                state: "DRAFT" | "PUBLISHED" | "DISCARDED";
+                                revision: number;
+                                publishedVersion: number | null;
+                                /** Format: uuid */
+                                createdByActorId: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_WORKFLOW_BINDING";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                workflowId: string;
+                                version: number;
+                                /** Format: uuid */
+                                stateId: string;
+                                /** Format: uuid */
+                                taskId: string;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_CAPACITY";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                member: {
+                                    /** Format: uuid */
+                                    accessId: string;
+                                    generation: number;
+                                };
+                                /** Format: date */
+                                date: string;
+                                timezone: string;
+                                availableMinutes: number | null;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                projectId: string;
+                                revision: number;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_CAPACITY_TEMPLATE";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                member: {
+                                    /** Format: uuid */
+                                    accessId: string;
+                                    generation: number;
+                                };
+                                template: {
+                                    timezone: string;
+                                    /** Format: date */
+                                    effectiveFrom: string;
+                                    weekdays: (number | null)[];
+                                } | null;
+                                /** Format: uuid */
+                                projectId: string;
+                                revision: number;
+                                /** Format: uuid */
+                                id: string;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_ALLOCATION";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                assignmentId: string;
+                                /** Format: date */
+                                date: string;
+                                timezone: string;
+                                plannedMinutes: number;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                projectId: string;
+                                /** Format: uuid */
+                                taskId: string;
+                                member: {
+                                    /** Format: uuid */
+                                    accessId: string;
+                                    generation: number;
+                                };
+                                revision: number;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        } | {
+                            /** @constant */
+                            entity: "PROJECT_MEMBER_ASSIGNMENT";
+                            /** Format: uuid */
+                            id: string;
+                            revision: number;
+                            deleted: boolean;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                projectId: string;
+                                /** Format: uuid */
+                                accessId: string;
+                                generation: number;
+                                revision: number;
+                                target: {
+                                    /** @enum {string} */
+                                    kind: "PHASE" | "SECTION" | "MILESTONE";
+                                    /** Format: uuid */
+                                    id: string;
+                                };
+                                revokedAt: string | null;
+                            } | null;
+                            /** @constant */
+                            removed?: true;
+                            rank?: string;
+                            author?: {
+                                userId: string | null;
+                                /** @enum {string} */
+                                kind: "USER" | "SYSTEM" | "UNKNOWN";
+                            };
+                        })[];
                     };
                 };
             };
@@ -81184,6 +84420,15 @@ export interface operations {
                 };
             };
             /** @description Safe error */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -81217,6 +84462,7 @@ export interface operations {
             query?: never;
             header: {
                 Origin: string;
+                "X-Planexa-Sync-Protocol"?: "1" | "2";
             };
             path?: never;
             cookie?: never;
@@ -81224,6 +84470,15 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    $defs: {
+                        __schema0: string | number | boolean | null | paths["/api/v1/sync/push"]["post"]["requestBody"]["content"]["application/json"]["schema"]["$defs"]["__schema0"][] | {
+                            [key: string]: paths["/api/v1/sync/push"]["post"]["requestBody"]["content"]["application/json"]["schema"]["$defs"]["__schema0"];
+                        };
+                        __schema1: string | number | boolean | null | paths["/api/v1/sync/push"]["post"]["requestBody"]["content"]["application/json"]["schema"]["$defs"]["__schema1"][] | {
+                            [key: string]: paths["/api/v1/sync/push"]["post"]["requestBody"]["content"]["application/json"]["schema"]["$defs"]["__schema1"];
+                        };
+                    };
+                } | {
                     /** Format: uuid */
                     epoch: string;
                     operations: {
@@ -81241,11 +84496,27 @@ export interface operations {
                         operation: string;
                         body: paths["/api/v1/sync/push"]["post"]["requestBody"]["content"]["application/json"]["schema"]["$defs"]["__schema0"];
                     }[];
-                    $defs: {
-                        __schema0: string | number | boolean | null | paths["/api/v1/sync/push"]["post"]["requestBody"]["content"]["application/json"]["schema"]["$defs"]["__schema0"][] | {
-                            [key: string]: paths["/api/v1/sync/push"]["post"]["requestBody"]["content"]["application/json"]["schema"]["$defs"]["__schema0"];
-                        };
-                    };
+                } | {
+                    /** Format: uuid */
+                    epoch: string;
+                    /** Format: uuid */
+                    scopeId?: string;
+                    operations: {
+                        /** Format: uuid */
+                        clientMutationId: string;
+                        baseRevision: number;
+                        /** Format: uuid */
+                        resourceId?: string;
+                        /** Format: uuid */
+                        parentId?: string;
+                        /** Format: date */
+                        localDate?: string;
+                        /** Format: uuid */
+                        clientEntryId?: string;
+                        rank?: string;
+                        operation: string;
+                        body: paths["/api/v1/sync/push"]["post"]["requestBody"]["content"]["application/json"]["schema"]["$defs"]["__schema1"];
+                    }[];
                 };
             };
         };
@@ -81257,6 +84528,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        $defs: {
+                            __schema0: string | number | boolean | null | paths["/api/v1/sync/push"]["post"]["responses"]["201"]["content"]["application/json"]["schema"]["$defs"]["__schema0"][] | {
+                                [key: string]: paths["/api/v1/sync/push"]["post"]["responses"]["201"]["content"]["application/json"]["schema"]["$defs"]["__schema0"];
+                            };
+                            __schema1: string | number | boolean | null | paths["/api/v1/sync/push"]["post"]["responses"]["201"]["content"]["application/json"]["schema"]["$defs"]["__schema1"][] | {
+                                [key: string]: paths["/api/v1/sync/push"]["post"]["responses"]["201"]["content"]["application/json"]["schema"]["$defs"]["__schema1"];
+                            };
+                        };
+                    } | {
                         results: {
                             /** Format: uuid */
                             clientMutationId: string;
@@ -81819,11 +85099,9522 @@ export interface operations {
                                 client: paths["/api/v1/sync/push"]["post"]["responses"]["201"]["content"]["application/json"]["schema"]["$defs"]["__schema0"] | null;
                             } | null;
                         }[];
-                        $defs: {
-                            __schema0: string | number | boolean | null | paths["/api/v1/sync/push"]["post"]["responses"]["201"]["content"]["application/json"]["schema"]["$defs"]["__schema0"][] | {
-                                [key: string]: paths["/api/v1/sync/push"]["post"]["responses"]["201"]["content"]["application/json"]["schema"]["$defs"]["__schema0"];
+                    } | {
+                        results: {
+                            /** Format: uuid */
+                            clientMutationId: string;
+                            /** @enum {string} */
+                            status: "APPLIED" | "DUPLICATE" | "CONFLICT" | "REJECTED";
+                            originalStatus: ("APPLIED" | "CONFLICT" | "REJECTED") | null;
+                            resource: ({
+                                /** @constant */
+                                entity: "TASK";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    title: string;
+                                    description: {
+                                        /** @constant */
+                                        format: "MARKDOWN";
+                                        /** @constant */
+                                        version: 1;
+                                        content: string;
+                                    } | null;
+                                    /** @enum {string} */
+                                    status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                    /** @enum {string} */
+                                    priority: "NONE" | "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+                                    /** @default null */
+                                    energy: ("LOW" | "MEDIUM" | "HIGH") | null;
+                                    /** @default null */
+                                    context: ("DEEP_WORK" | "ADMIN_WORK") | null;
+                                    parentTaskId: string | null;
+                                    plannedStartAt: string | null;
+                                    dueAt: string | null;
+                                    scheduledDate: string | null;
+                                    completedAt: string | null;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    revision: number;
+                                    deletedAt: string | null;
+                                    restoreUntil: string | null;
+                                    labelIds: string[];
+                                    estimatedMinutes: number | null;
+                                    important: boolean | null;
+                                    urgent: boolean | null;
+                                    category: ("design" | "admin" | "writing" | "errands") | null;
+                                    recurrence: {
+                                        /** Format: uuid */
+                                        seriesId: string;
+                                        /** @enum {string} */
+                                        role: "MASTER" | "OCCURRENCE";
+                                        occurrenceDate: string | null;
+                                    } | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "CHECKLIST";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    taskId: string;
+                                    title: string;
+                                    completed: boolean;
+                                    position: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "LABEL";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    color: string | null;
+                                    archivedAt: string | null;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "DAILY_PLAN";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** Format: date */
+                                    localDate: string;
+                                    timezone: string;
+                                    items: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        taskId: string;
+                                        position: number;
+                                        plannedMinutes: number | null;
+                                        selectedTaskRevision: number;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        /** @enum {string} */
+                                        disposition: "READY" | "STALE" | "COMPLETED" | "DELETED" | "SKIPPED" | "CANCELED" | "BLOCKED" | "ALREADY_SELECTED";
+                                        task: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            revision: number;
+                                            title: string | null;
+                                            /** @enum {string} */
+                                            status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                            dueAt: string | null;
+                                            scheduledDate: string | null;
+                                            deleted: boolean;
+                                            isMaster: boolean;
+                                            occurrenceState: ("PENDING" | "DONE" | "SKIPPED" | "CANCELED") | null;
+                                        } | null;
+                                    }[];
+                                    blockedItems: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        taskId: string;
+                                        position: number;
+                                        plannedMinutes: number | null;
+                                        selectedTaskRevision: number;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        /** @enum {string} */
+                                        disposition: "READY" | "STALE" | "COMPLETED" | "DELETED" | "SKIPPED" | "CANCELED" | "BLOCKED" | "ALREADY_SELECTED";
+                                        task: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            revision: number;
+                                            title: string | null;
+                                            /** @enum {string} */
+                                            status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                            dueAt: string | null;
+                                            scheduledDate: string | null;
+                                            deleted: boolean;
+                                            isMaster: boolean;
+                                            occurrenceState: ("PENDING" | "DONE" | "SKIPPED" | "CANCELED") | null;
+                                        } | null;
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "HABIT_ENTRY";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    revisionId: string;
+                                    /** Format: uuid */
+                                    habitId: string;
+                                    /** Format: uuid */
+                                    scheduleId: string;
+                                    revision: number;
+                                    previousRevisionId: string | null;
+                                    /** @enum {string} */
+                                    kind: "CHECKBOX" | "QUANTITY" | "DURATION" | "SKIP" | "REST";
+                                    /** @enum {string} */
+                                    state: "RECORDED" | "VOID";
+                                    /** Format: date */
+                                    localDate: string;
+                                    value: string | null;
+                                    timezone: string;
+                                    recordedTimezone: string;
+                                    /** Format: date-time */
+                                    recordedAt: string;
+                                    /** Format: uuid */
+                                    actorUserId: string;
+                                    current: boolean;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "NOTE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    revisionId: string;
+                                    previousRevisionId: string | null;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    current: boolean;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    recordedAt: string;
+                                    title: string;
+                                    content: {
+                                        /** @constant */
+                                        format: "MARKDOWN";
+                                        /** @constant */
+                                        version: 1;
+                                        content: string;
+                                    };
+                                    /** @default null */
+                                    folderId: string | null;
+                                    /** @default null */
+                                    taskId: string | null;
+                                    /** @default null */
+                                    goalId: string | null;
+                                    /** @enum {string} */
+                                    state: "ACTIVE" | "ARCHIVED" | "DELETED";
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "CAPTURE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** @enum {string} */
+                                    type: "TASK" | "NOTE" | "EXPENSE" | "HABIT_LOG" | "JOURNAL" | "VOICE_MEMO" | "DRAFT";
+                                    text: string;
+                                    voiceFileId: string | null;
+                                    /** @enum {string} */
+                                    state: "INBOX" | "TRIAGED" | "ARCHIVED" | "SNOOZED" | "DROPPED";
+                                    origin?: ("quick-add" | "voice" | "share" | "note" | "brain-dump") | null;
+                                    snoozedUntil?: string | null;
+                                    targetEventId?: string | null;
+                                    targetReminderId?: string | null;
+                                    targetBrainDumpPageId?: string | null;
+                                    targetBrainDumpDay?: string | null;
+                                    targetTaskId: string | null;
+                                    targetNoteId: string | null;
+                                    targetJournalId: string | null;
+                                    targetHabitEntryId: string | null;
+                                    targetHabitId: string | null;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "LIFE_AREA";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    title: string;
+                                    position: number;
+                                    /** @enum {string} */
+                                    status: "ACTIVE" | "ARCHIVED";
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "GOAL";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    title: string;
+                                    /** @default null */
+                                    description: string | null;
+                                    /** @default null */
+                                    targetText: string | null;
+                                    /** @enum {string} */
+                                    horizon: "SHORT_TERM" | "LONG_TERM";
+                                    /**
+                                     * @default PLANNED
+                                     * @enum {string}
+                                     */
+                                    status: "PLANNED" | "ACTIVE" | "PAUSED" | "COMPLETED" | "ABANDONED";
+                                    /** @default null */
+                                    lifeAreaId: string | null;
+                                    /** @default null */
+                                    parentGoalId: string | null;
+                                    /** @default null */
+                                    startDate: string | null;
+                                    /** @default null */
+                                    targetDate: string | null;
+                                    /**
+                                     * @default MANUAL
+                                     * @enum {string}
+                                     */
+                                    progressMode: "MANUAL" | "METRIC" | "WEIGHTED";
+                                    /** @default 0 */
+                                    manualProgress: string;
+                                    /** @default null */
+                                    metricId: string | null;
+                                    timezone: string;
+                                    milestones: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        goalId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        title: string;
+                                        /** @default 0 */
+                                        position: number;
+                                        /** @default null */
+                                        targetDate: string | null;
+                                        /**
+                                         * @default OPEN
+                                         * @enum {string}
+                                         */
+                                        status: "OPEN" | "COMPLETED";
+                                        /** @default false */
+                                        contributes: boolean;
+                                        /** @default 1 */
+                                        weight: string;
+                                        completedAt: string | null;
+                                    }[];
+                                    metrics: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        goalId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        title: string;
+                                        unit: string;
+                                        baseline: string;
+                                        target: string;
+                                        current: string;
+                                        /** @default false */
+                                        contributes: boolean;
+                                        /** @default 1 */
+                                        weight: string;
+                                    }[];
+                                    taskLinks: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        goalId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        /** Format: uuid */
+                                        taskId: string;
+                                        selectedSourceRevision: number;
+                                        contributes: boolean;
+                                        weight: string;
+                                    }[];
+                                    habitLinks: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        goalId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        /** Format: uuid */
+                                        habitId: string;
+                                        selectedSourceRevision: number;
+                                        /** Format: date */
+                                        from: string;
+                                        /** Format: date */
+                                        to: string;
+                                        contributes: boolean;
+                                        weight: string;
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "GOAL_REVIEW";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    goalId: string;
+                                    /** @enum {string} */
+                                    kind: "SNAPSHOT" | "REVIEW";
+                                    reflection: string | null;
+                                    snapshot: {
+                                        /** @constant */
+                                        ruleVersion: 1;
+                                        /** Format: uuid */
+                                        goalId: string;
+                                        goalRevision: number;
+                                        /** @enum {string} */
+                                        mode: "MANUAL" | "METRIC" | "WEIGHTED";
+                                        timezone: string;
+                                        /** Format: date-time */
+                                        computedAt: string;
+                                        rawPercentage: string;
+                                        percentage: string;
+                                        weightSum: string;
+                                        /** @enum {string} */
+                                        reason: "CALCULATED" | "NO_SOURCES";
+                                        sources: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            /** Format: uuid */
+                                            sourceId: string;
+                                            /** @enum {string} */
+                                            kind: "METRIC" | "MILESTONE" | "TASK" | "HABIT";
+                                            weight: string;
+                                            rawPercentage: string;
+                                            metric: {
+                                                baseline: string;
+                                                target: string;
+                                                current: string;
+                                                unit: string;
+                                            } | null;
+                                            numerator: string;
+                                            denominator: string;
+                                            /** @enum {string} */
+                                            disposition: "AVAILABLE" | "DELETED" | "MASTER" | "SKIPPED" | "CANCELED" | "NO_DUE_DAYS";
+                                            revision: number | null;
+                                            timezone: string | null;
+                                            from: string | null;
+                                            to: string | null;
+                                            asOfDate: string | null;
+                                            scheduleIds: string[];
+                                            entries: {
+                                                /** Format: uuid */
+                                                id: string;
+                                                revision: number;
+                                            }[];
+                                        }[];
+                                    };
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "TASK_TEMPLATE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    name: string;
+                                    values: {
+                                        /** @constant */
+                                        version: 1;
+                                        task: {
+                                            title: string;
+                                            description?: {
+                                                /** @constant */
+                                                format: "MARKDOWN";
+                                                /** @constant */
+                                                version: 1;
+                                                content: string;
+                                            } | null;
+                                            /** @enum {string} */
+                                            priority?: "NONE" | "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+                                            energy?: ("LOW" | "MEDIUM" | "HIGH") | null;
+                                            context?: ("DEEP_WORK" | "ADMIN_WORK") | null;
+                                        };
+                                        checklist: {
+                                            title: string;
+                                        }[];
+                                    };
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "RECURRENCE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    /** Format: uuid */
+                                    masterTaskId: string;
+                                    previousSeriesId: string | null;
+                                    definition: {
+                                        /**
+                                         * @default 1
+                                         * @constant
+                                         */
+                                        version: 1;
+                                        /** Format: date */
+                                        startDate: string;
+                                        endDate: string | null;
+                                        localTime: string;
+                                        timezone: string;
+                                        rule: {
+                                            /** @constant */
+                                            kind: "DAILY";
+                                            interval: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "WEEKLY";
+                                            interval: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "WEEKDAYS";
+                                            interval: number;
+                                            weekdays: number[];
+                                        } | {
+                                            /** @constant */
+                                            kind: "MONTHLY_DATE";
+                                            interval: number;
+                                            day: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "MONTHLY_NTH";
+                                            interval: number;
+                                            weekday: number;
+                                            nth: -1 | number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "YEARLY";
+                                            interval: number;
+                                            month: number;
+                                            day: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "INTERVAL";
+                                            interval: number;
+                                            /** @enum {string} */
+                                            unit: "DAY" | "WEEK" | "MONTH" | "YEAR";
+                                        };
+                                        exclusionDates: string[];
+                                    };
+                                    identityTime: string;
+                                    splitBefore: string | null;
+                                    /** @constant */
+                                    gapPolicy: "SKIP_WITH_REASON";
+                                    /** @constant */
+                                    foldPolicy: "EARLIER";
+                                    /** @constant */
+                                    shortMonthPolicy: "SKIP";
+                                    /** @constant */
+                                    leapDayPolicy: "SKIP";
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    scannedThrough: string | null;
+                                    retiredAt: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "TASK_OCCURRENCE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    seriesId: string;
+                                    taskId: string | null;
+                                    recurrenceKey: string;
+                                    /** Format: date */
+                                    localDate: string;
+                                    localTime: string;
+                                    timezone: string;
+                                    scheduledAt: string | null;
+                                    /** @enum {string} */
+                                    state: "PENDING" | "DONE" | "SKIPPED" | "CANCELED";
+                                    reason: ("DST_GAP" | "USER_SKIP" | "USER_CANCEL" | "SERIES_EDIT" | "SERIES_SPLIT" | "SERIES_CANCELED" | "TASK_DELETED") | null;
+                                    exception: boolean;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** Format: date */
+                                    occurrenceDate: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "WEEKLY_PLAN";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** Format: date */
+                                    weekStartDate: string;
+                                    timezone: string;
+                                    firstDayOfWeek: number;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PLANNING_REVIEW";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** @enum {string} */
+                                    kind: "MORNING" | "EVENING" | "WEEKLY";
+                                    /** Format: date */
+                                    localDate: string;
+                                    reflection: string;
+                                    timezone: string;
+                                    firstDayOfWeek: number;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "DAY_PRIORITIES";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: date */
+                                    localDate: string;
+                                    refs: {
+                                        /** @enum {string} */
+                                        kind: "task" | "block";
+                                        /** Format: uuid */
+                                        id: string;
+                                    }[];
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "WORKING_HOURS";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    workingHours: {
+                                        intervalsByWeekday: {
+                                            start: string;
+                                            end: string;
+                                        }[][];
+                                        exceptions: {
+                                            /** Format: date */
+                                            date: string;
+                                            intervals: {
+                                                start: string;
+                                                end: string;
+                                            }[];
+                                        }[];
+                                    } | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "CALENDAR_EVENT";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    deletedAt: string | null;
+                                    title: string;
+                                    /** @enum {string} */
+                                    status: "ACTIVE" | "CANCELED";
+                                    schedule: {
+                                        /** @constant */
+                                        kind: "ALL_DAY";
+                                        timezone: string;
+                                        /** Format: date */
+                                        startDate: string;
+                                        /** Format: date */
+                                        endDate: string;
+                                        startAt: null;
+                                        endAt: null;
+                                    } | {
+                                        /** @constant */
+                                        kind: "TIMED";
+                                        timezone: string;
+                                        localStart: string;
+                                        localEnd: string;
+                                        startAt: string | null;
+                                        endAt: string | null;
+                                    };
+                                    /** @constant */
+                                    foldPolicy: "EARLIER";
+                                    /** @constant */
+                                    gapPolicy: "REJECT_EXPLICIT_SKIP_RECURRENCE";
+                                    description: string | null;
+                                    seriesId: string | null;
+                                    recurrenceKey: string | null;
+                                    previousSeriesId: string | null;
+                                    splitBefore: string | null;
+                                    recurrence: {
+                                        /**
+                                         * @default 1
+                                         * @constant
+                                         */
+                                        version: 1;
+                                        /** Format: date */
+                                        startDate: string;
+                                        endDate: string | null;
+                                        localTime: string;
+                                        timezone: string;
+                                        rule: {
+                                            /** @constant */
+                                            kind: "DAILY";
+                                            interval: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "WEEKLY";
+                                            interval: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "WEEKDAYS";
+                                            interval: number;
+                                            weekdays: number[];
+                                        } | {
+                                            /** @constant */
+                                            kind: "MONTHLY_DATE";
+                                            interval: number;
+                                            day: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "MONTHLY_NTH";
+                                            interval: number;
+                                            weekday: number;
+                                            nth: -1 | number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "YEARLY";
+                                            interval: number;
+                                            month: number;
+                                            day: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "INTERVAL";
+                                            interval: number;
+                                            /** @enum {string} */
+                                            unit: "DAY" | "WEEK" | "MONTH" | "YEAR";
+                                        };
+                                        exclusionDates: string[];
+                                    } | null;
+                                    versions: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        eventId: string;
+                                        revision: number;
+                                        fromKey: string;
+                                        untilKey: string | null;
+                                        identityTime: string;
+                                        definition: {
+                                            /**
+                                             * @default 1
+                                             * @constant
+                                             */
+                                            version: 1;
+                                            /** Format: date */
+                                            startDate: string;
+                                            endDate: string | null;
+                                            localTime: string;
+                                            timezone: string;
+                                            rule: {
+                                                /** @constant */
+                                                kind: "DAILY";
+                                                interval: number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "WEEKLY";
+                                                interval: number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "WEEKDAYS";
+                                                interval: number;
+                                                weekdays: number[];
+                                            } | {
+                                                /** @constant */
+                                                kind: "MONTHLY_DATE";
+                                                interval: number;
+                                                day: number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "MONTHLY_NTH";
+                                                interval: number;
+                                                weekday: number;
+                                                nth: -1 | number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "YEARLY";
+                                                interval: number;
+                                                month: number;
+                                                day: number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "INTERVAL";
+                                                interval: number;
+                                                /** @enum {string} */
+                                                unit: "DAY" | "WEEK" | "MONTH" | "YEAR";
+                                            };
+                                            exclusionDates: string[];
+                                        };
+                                        title: string;
+                                        description: string | null;
+                                        /** @enum {string} */
+                                        status: "ACTIVE" | "CANCELED";
+                                        schedule: {
+                                            /** @constant */
+                                            kind: "ALL_DAY";
+                                            timezone: string;
+                                            /** Format: date */
+                                            startDate: string;
+                                            /** Format: date */
+                                            endDate: string;
+                                            startAt: null;
+                                            endAt: null;
+                                        } | {
+                                            /** @constant */
+                                            kind: "TIMED";
+                                            timezone: string;
+                                            localStart: string;
+                                            localEnd: string;
+                                            startAt: string | null;
+                                            endAt: string | null;
+                                        };
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "TIME_BLOCK";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    deletedAt: string | null;
+                                    title: string;
+                                    /** @enum {string} */
+                                    status: "ACTIVE" | "CANCELED";
+                                    schedule: {
+                                        /** @constant */
+                                        kind: "ALL_DAY";
+                                        timezone: string;
+                                        /** Format: date */
+                                        startDate: string;
+                                        /** Format: date */
+                                        endDate: string;
+                                        startAt: null;
+                                        endAt: null;
+                                    } | {
+                                        /** @constant */
+                                        kind: "TIMED";
+                                        timezone: string;
+                                        localStart: string;
+                                        localEnd: string;
+                                        startAt: string | null;
+                                        endAt: string | null;
+                                    };
+                                    /** @constant */
+                                    foldPolicy: "EARLIER";
+                                    /** @constant */
+                                    gapPolicy: "REJECT_EXPLICIT_SKIP_RECURRENCE";
+                                    taskId: string | null;
+                                    selectedTaskRevision: number | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "HABIT";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    title: string;
+                                    /** @enum {string} */
+                                    icon?: "DEFAULT" | "WATER" | "BOOK" | "EXERCISE" | "SLEEP" | "FOOD" | "MEDITATION" | "STUDY" | "WORK" | "HEALTH";
+                                    reminder?: {
+                                        time: string;
+                                        /** @default true */
+                                        ifNotDone: boolean;
+                                    } | null;
+                                    category?: string | null;
+                                    unitLabel?: string | null;
+                                    /** @enum {string} */
+                                    timeOfDay?: "ANYTIME" | "MORNING" | "AFTERNOON" | "EVENING";
+                                    preferredTime?: string | null;
+                                    /** @enum {string} */
+                                    type: "CHECKBOX" | "QUANTITY" | "DURATION";
+                                    unit: string;
+                                    /** @enum {string} */
+                                    purpose: "GENERIC" | "WATER";
+                                    schedules: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        habitId: string;
+                                        revision: number;
+                                        /** Format: date */
+                                        effectiveFrom: string;
+                                        timezone: string;
+                                        target: string;
+                                        /** @enum {string} */
+                                        status: "ACTIVE" | "PAUSED" | "ARCHIVED";
+                                        schedule: {
+                                            /**
+                                             * @default 1
+                                             * @constant
+                                             */
+                                            version: 1;
+                                            /** Format: date */
+                                            startDate: string;
+                                            rule: {
+                                                /** @constant */
+                                                kind: "DAILY";
+                                            } | {
+                                                /** @constant */
+                                                kind: "WEEKLY";
+                                            } | {
+                                                /** @constant */
+                                                kind: "WEEKDAYS";
+                                                weekdays: number[];
+                                            } | {
+                                                /** @constant */
+                                                kind: "INTERVAL";
+                                                days: number;
+                                            };
+                                        };
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "ROUTINE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    title: string;
+                                    /** @enum {string} */
+                                    status: "ACTIVE" | "ARCHIVED";
+                                    habitIds: string[];
+                                    schedule: {
+                                        /** Format: date */
+                                        startDate: string;
+                                        /** Format: date */
+                                        endDate?: string;
+                                        /** @enum {string} */
+                                        kind: "DAILY" | "WEEKLY" | "WEEKDAYS";
+                                        weekdays?: number[];
+                                        startTime: string;
+                                        expectedMinutes?: number;
+                                        timezone: string;
+                                        reminder?: boolean;
+                                    } | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "ROUTINE_RUN";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    routineId: string;
+                                    /** Format: date */
+                                    localDate: string;
+                                    /** Format: date-time */
+                                    scheduledAt: string;
+                                    timezone: string;
+                                    /** @enum {string} */
+                                    state: "RUNNING" | "COMPLETED" | "SKIPPED";
+                                    revision: number;
+                                    startedAt: string | null;
+                                    completedAt: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "NOTE_FOLDER";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    title: string;
+                                    /** @default null */
+                                    parentId: string | null;
+                                    /** @default 0 */
+                                    position: number;
+                                    /** @enum {string} */
+                                    state: "ACTIVE" | "ARCHIVED";
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "JOURNAL";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    revisionId: string;
+                                    previousRevisionId: string | null;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    current: boolean;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    recordedAt: string;
+                                    title: string | null;
+                                    content: {
+                                        /** @constant */
+                                        format: "MARKDOWN";
+                                        /** @constant */
+                                        version: 1;
+                                        content: string;
+                                    };
+                                    /** Format: date */
+                                    localDate: string;
+                                    timezone: string;
+                                    /** @enum {string} */
+                                    kind: "FREEFORM" | "CHECK_IN";
+                                    deleted: boolean;
+                                    tags: string[];
+                                    prompts: {
+                                        id: string;
+                                        answer: string;
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "MOOD";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    revisionId: string;
+                                    previousRevisionId: string | null;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    current: boolean;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    recordedAt: string;
+                                    mood: number;
+                                    /** @default null */
+                                    energy: number | null;
+                                    /** @default null */
+                                    note: string | null;
+                                    /** Format: date */
+                                    localDate: string;
+                                    timezone: string;
+                                    journalEntryId: string | null;
+                                    /** @enum {string} */
+                                    state: "RECORDED" | "VOID";
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "BRAIN_DUMP";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: date */
+                                    day: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    savedAt: string;
+                                    lines: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        text: string;
+                                        sortedTo: ("TASK" | "NOTE" | "JOURNAL" | "EVENT" | "INBOX") | null;
+                                        sortedDay: string | null;
+                                        targetId: string | null;
+                                        struck: boolean;
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "REMINDER";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    ownerUserId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    title: string;
+                                    body: string | null;
+                                    taskId: string | null;
+                                    selectedTaskRevision: number | null;
+                                    rule: {
+                                        /** @constant */
+                                        version: 1;
+                                        /** @constant */
+                                        kind: "ABSOLUTE";
+                                        /** Format: date-time */
+                                        at: string;
+                                    } | {
+                                        /** @constant */
+                                        version: 1;
+                                        /** @constant */
+                                        kind: "LOCAL";
+                                        /** Format: date */
+                                        startDate: string;
+                                        time: string;
+                                        /** @default null */
+                                        recurrence: {
+                                            /** @constant */
+                                            version: 1;
+                                            /** @enum {string} */
+                                            frequency: "DAILY" | "WEEKLY" | "SELECTED_WEEKDAYS" | "MONTHLY" | "YEARLY" | "INTERVAL";
+                                            /** @default 1 */
+                                            interval: number;
+                                            /** @default [] */
+                                            weekdays: number[];
+                                            /** @default null */
+                                            until: string | null;
+                                            /** @default null */
+                                            count: number | null;
+                                            /** @default [] */
+                                            exclusions: string[];
+                                        } | null;
+                                    } | {
+                                        /** @constant */
+                                        version: 1;
+                                        /** @constant */
+                                        kind: "TASK";
+                                        /** @enum {string} */
+                                        field: "DUE_AT" | "PLANNED_START_AT" | "SCHEDULED_DATE";
+                                        /** @default 0 */
+                                        offsetMinutes: number;
+                                        localTime?: string;
+                                    };
+                                    /** @enum {string} */
+                                    timezoneMode: "FIXED" | "ACCOUNT";
+                                    timezone: string;
+                                    channels: ("IN_APP" | "EMAIL" | "WEB_PUSH")[];
+                                    urgent: boolean;
+                                    /** @enum {string} */
+                                    state: "ACTIVE" | "PAUSED" | "CANCELED";
+                                    reason: string | null;
+                                    ruleVersion: number;
+                                    pausedAt: string | null;
+                                    canceledAt: string | null;
+                                    habitId: string | null;
+                                    routineId: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "NOTIFICATION_PREFERENCE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    moduleChannels: {
+                                        [key: string]: {
+                                            IN_APP: boolean;
+                                            WEB_PUSH: boolean;
+                                            EMAIL: boolean;
+                                        };
+                                    };
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    ownerUserId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    inApp: boolean;
+                                    email: boolean;
+                                    webPush: boolean;
+                                    reactivateOnReopen: boolean;
+                                    quietStart: string | null;
+                                    quietEnd: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "SETTINGS";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    locale: string;
+                                    timezone: string;
+                                    /** @enum {string} */
+                                    preferredCalendar: "GREGORIAN" | "JALALI";
+                                    firstDayOfWeek: number;
+                                    revision: number;
+                                    localeExplicit: boolean;
+                                    planningAvailability: {
+                                        /** @constant */
+                                        version: 1;
+                                        minutesByWeekday: number[];
+                                    } | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FINANCE_ACCOUNT";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                    scale: number;
+                                    archived: boolean;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FINANCE_CATEGORY";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    kind: "INCOME" | "EXPENSE";
+                                    position: number;
+                                    archived: boolean;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FINANCE_TRANSACTION";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** @enum {string} */
+                                    type: "INCOME" | "EXPENSE" | "TRANSFER" | "ADJUSTMENT";
+                                    /** @enum {string} */
+                                    effect: "POSTED" | "REVERSAL";
+                                    /** @enum {string} */
+                                    state: "POSTED" | "REVERSED";
+                                    /** Format: date-time */
+                                    occurredAt: string;
+                                    /** Format: date */
+                                    localDate: string;
+                                    timezone: string;
+                                    note: string | null;
+                                    originalId: string | null;
+                                    replacesId: string | null;
+                                    reversalId: string | null;
+                                    replacementId: string | null;
+                                    sourceCaptureId: string | null;
+                                    billId: string | null;
+                                    occurrenceKey: string | null;
+                                    postings: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        accountId: string;
+                                        /** @enum {string} */
+                                        currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                        scale: number;
+                                        amount: string;
+                                        /** @enum {string} */
+                                        role: "INCOME" | "EXPENSE" | "TRANSFER_OUT" | "TRANSFER_IN" | "ADJUSTMENT" | "FEE";
+                                        categoryId: string | null;
+                                    }[];
+                                    exchangeRate: {
+                                        /** @enum {string} */
+                                        sourceCurrency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                        /** @enum {string} */
+                                        destinationCurrency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                        rate: string;
+                                        /** Format: date */
+                                        conversionDate: string;
+                                        /** @constant */
+                                        rounding: "HALF_UP";
+                                    } | null;
+                                    rootId: string | null;
+                                    restoredFromId: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FINANCE_BUDGET";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                    scale: number;
+                                    limit: string;
+                                    categoryId: string | null;
+                                    timezone: string;
+                                    /** @enum {string} */
+                                    calendar: "GREGORIAN" | "JALALI";
+                                    firstDayOfWeek: number;
+                                    /** @enum {string} */
+                                    period: "WEEKLY" | "MONTHLY" | "CUSTOM";
+                                    archived: boolean;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FINANCE_BUDGET_PERIOD";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** @enum {string} */
+                                    currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                    scale: number;
+                                    limit: string;
+                                    categoryId: string | null;
+                                    timezone: string;
+                                    /** @enum {string} */
+                                    calendar: "GREGORIAN" | "JALALI";
+                                    firstDayOfWeek: number;
+                                    /** Format: uuid */
+                                    budgetId: string;
+                                    /** Format: date */
+                                    startDate: string;
+                                    /** Format: date */
+                                    endDate: string;
+                                    /** Format: date-time */
+                                    startAt: string;
+                                    /** Format: date-time */
+                                    endAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FINANCE_BILL";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** Format: uuid */
+                                    revisionId: string;
+                                    current: boolean;
+                                    /** Format: date */
+                                    effectiveFrom: string;
+                                    name: string;
+                                    /** Format: uuid */
+                                    accountId: string;
+                                    /** @enum {string} */
+                                    type: "INCOME" | "EXPENSE";
+                                    amount: string;
+                                    /** @enum {string} */
+                                    currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                    scale: number;
+                                    categoryId: string | null;
+                                    /** Format: date */
+                                    dueDate: string;
+                                    timezone: string;
+                                    schedule: {
+                                        /** @constant */
+                                        version: 1;
+                                        /** @enum {string} */
+                                        frequency: "DAILY" | "WEEKLY" | "SELECTED_WEEKDAYS" | "MONTHLY" | "YEARLY" | "INTERVAL";
+                                        /** @default 1 */
+                                        interval: number;
+                                        /** @default [] */
+                                        weekdays: number[];
+                                        /** @default null */
+                                        until: string | null;
+                                        /** @default null */
+                                        count: number | null;
+                                        /** @default [] */
+                                        exclusions: string[];
+                                    } | null;
+                                    archived: boolean;
+                                    versions: {
+                                        revision: number;
+                                        /** Format: uuid */
+                                        revisionId: string;
+                                        /** Format: date */
+                                        effectiveFrom: string;
+                                        name: string;
+                                        amount: string;
+                                        categoryId: string | null;
+                                        /** Format: date */
+                                        dueDate: string;
+                                        schedule: {
+                                            /** @constant */
+                                            version: 1;
+                                            /** @enum {string} */
+                                            frequency: "DAILY" | "WEEKLY" | "SELECTED_WEEKDAYS" | "MONTHLY" | "YEARLY" | "INTERVAL";
+                                            /** @default 1 */
+                                            interval: number;
+                                            /** @default [] */
+                                            weekdays: number[];
+                                            /** @default null */
+                                            until: string | null;
+                                            /** @default null */
+                                            count: number | null;
+                                            /** @default [] */
+                                            exclusions: string[];
+                                        } | null;
+                                        archived: boolean;
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FINANCE_SAVINGS_GOAL";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** Format: uuid */
+                                    revisionId: string;
+                                    current: boolean;
+                                    name: string;
+                                    /** @enum {string} */
+                                    currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                    scale: number;
+                                    target: string;
+                                    /** @enum {string} */
+                                    mode: "ACCOUNT" | "MANUAL";
+                                    accountId: string | null;
+                                    manualAmount: string | null;
+                                    archived: boolean;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "TIME_ENTRY";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    revisionId: string;
+                                    previousRevisionId: string | null;
+                                    revision: number;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    /** @enum {string} */
+                                    kind: "MANUAL" | "TRACKED";
+                                    /** @enum {string} */
+                                    state: "RECORDED" | "VOID";
+                                    sessionId: string | null;
+                                    segmentOrdinal: number | null;
+                                    taskId: string | null;
+                                    selectedTaskRevision: number | null;
+                                    /** Format: date-time */
+                                    startAt: string;
+                                    /** Format: date-time */
+                                    endAt: string;
+                                    durationMs: number;
+                                    note: string | null;
+                                    timezone: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    recordedAt: string;
+                                    current: boolean;
+                                    clientOperationId: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FOCUS_SESSION";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    revisionId: string;
+                                    previousRevisionId: string | null;
+                                    revision: number;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    title: string;
+                                    /** @enum {string} */
+                                    mode: "STOPWATCH" | "POMODORO";
+                                    timezone: string;
+                                    taskId: string | null;
+                                    selectedTaskRevision: number | null;
+                                    pomodoro: {
+                                        /** @default 25 */
+                                        workMinutes: number;
+                                        /** @default 5 */
+                                        shortBreakMinutes: number;
+                                        /** @default 15 */
+                                        longBreakMinutes: number;
+                                        /** @default 4 */
+                                        longBreakEvery: number;
+                                        /** @default 4 */
+                                        workIntervals: number;
+                                    } | null;
+                                    /** @enum {string} */
+                                    state: "IDLE" | "RUNNING" | "PAUSED" | "FINISHED" | "ABANDONED";
+                                    /** @enum {string} */
+                                    action: "CREATE" | "EDIT" | "START" | "PAUSE" | "RESUME" | "FINISH" | "STOP";
+                                    elapsedMs: number;
+                                    runningSince: string | null;
+                                    /** Format: date-time */
+                                    recordedAt: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    clockAdjusted: boolean;
+                                    current: boolean;
+                                    recovery?: {
+                                        /** Format: date-time */
+                                        confirmedAt: string;
+                                        /** Format: date-time */
+                                        receivedAt: string;
+                                        clientEventAt: string | null;
+                                        extensions: {
+                                            phase: number;
+                                            minutes: number;
+                                        }[];
+                                        discarded: boolean;
+                                    };
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FOCUS_SETTINGS";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    focusMinutes: number;
+                                    shortBreakMinutes: number;
+                                    longBreakMinutes: number;
+                                    cyclesBeforeLongBreak: number;
+                                    autoStartNext: boolean;
+                                    dailyGoalMinutes: number;
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FILE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    filename: string;
+                                    mimeType: ("text/plain" | "application/pdf" | "image/png" | "image/jpeg") | "audio/wav";
+                                    expectedSize: number;
+                                    actualSize: number | null;
+                                    sha256: string | null;
+                                    /** @enum {string} */
+                                    status: "INITIATED" | "READY" | "REJECTED";
+                                    /** @enum {string} */
+                                    scan: "CLEAN" | "PENDING" | "NONE";
+                                    versionOf: string | null;
+                                    versionNumber: number | null;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    uploadExpiresAt: string;
+                                    completedAt: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FILE_LINK";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    taskId: string;
+                                    /** Format: uuid */
+                                    fileId: string;
+                                    /** Format: date-time */
+                                    attachedAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "VOICE_CAPTURE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** @enum {string} */
+                                    type: "TASK" | "NOTE" | "EXPENSE" | "HABIT_LOG" | "JOURNAL" | "VOICE_MEMO" | "DRAFT";
+                                    text: string;
+                                    voiceFileId: string | null;
+                                    /** @enum {string} */
+                                    state: "INBOX" | "TRIAGED" | "ARCHIVED" | "SNOOZED" | "DROPPED";
+                                    origin?: ("quick-add" | "voice" | "share" | "note" | "brain-dump") | null;
+                                    snoozedUntil?: string | null;
+                                    targetEventId?: string | null;
+                                    targetReminderId?: string | null;
+                                    targetBrainDumpPageId?: string | null;
+                                    targetBrainDumpDay?: string | null;
+                                    targetTaskId: string | null;
+                                    targetNoteId: string | null;
+                                    targetJournalId: string | null;
+                                    targetHabitEntryId: string | null;
+                                    targetHabitId: string | null;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_FILE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    filename: string;
+                                    mimeType: ("text/plain" | "application/pdf" | "image/png" | "image/jpeg") | "audio/wav";
+                                    expectedSize: number;
+                                    actualSize: number | null;
+                                    sha256: string | null;
+                                    /** @enum {string} */
+                                    status: "INITIATED" | "READY" | "REJECTED";
+                                    /** @enum {string} */
+                                    scan: "CLEAN" | "PENDING" | "NONE";
+                                    versionOf: string | null;
+                                    versionNumber: number | null;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    uploadExpiresAt: string;
+                                    completedAt: string | null;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    target: {
+                                        /** @enum {string} */
+                                        kind: "PROJECT" | "TASK" | "GOAL" | "DOCUMENT" | "REGISTER_ITEM";
+                                        /** Format: uuid */
+                                        id: string;
+                                    };
+                                    folderId: string | null;
+                                    /** Format: uuid */
+                                    createdByActorId: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_FILE_FOLDER";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @default null */
+                                    parentId: string | null;
+                                    title: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    archivedAt: string | null;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    title: string;
+                                    description: string | null;
+                                    key: string | null;
+                                    color: string | null;
+                                    startDate: string | null;
+                                    endDate: string | null;
+                                    statusNote: string | null;
+                                    /** @enum {string} */
+                                    manualStatus: "PLANNED" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
+                                    /** @enum {string} */
+                                    state: "ACTIVE" | "ARCHIVED";
+                                    /** Format: uuid */
+                                    createdByActorId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    ownerMember: {
+                                        /** Format: uuid */
+                                        accessId: string;
+                                        generation: number;
+                                    } | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PHASE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    /** @enum {string} */
+                                    kind: "phases" | "sections" | "milestones";
+                                    title: string;
+                                    position: number;
+                                    revision: number;
+                                    phaseId: string | null;
+                                    targetDate: string | null;
+                                    completed: boolean | null;
+                                    startDate?: string | null;
+                                    endDate?: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "SECTION";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    /** @enum {string} */
+                                    kind: "phases" | "sections" | "milestones";
+                                    title: string;
+                                    position: number;
+                                    revision: number;
+                                    phaseId: string | null;
+                                    targetDate: string | null;
+                                    completed: boolean | null;
+                                    startDate?: string | null;
+                                    endDate?: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "MILESTONE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    /** @enum {string} */
+                                    kind: "phases" | "sections" | "milestones";
+                                    title: string;
+                                    position: number;
+                                    revision: number;
+                                    phaseId: string | null;
+                                    targetDate: string | null;
+                                    completed: boolean | null;
+                                    startDate?: string | null;
+                                    endDate?: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_TASK";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    estimatedMinutes: number | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    scopeId: string;
+                                    /** Format: uuid */
+                                    createdByActorId: string;
+                                    title: string;
+                                    description: string | null;
+                                    /** @enum {string} */
+                                    status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                    /** @enum {string} */
+                                    priority: "NONE" | "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+                                    revision: number;
+                                    deletedAt: string | null;
+                                    completedAt: string | null;
+                                    /** Format: date-time */
+                                    createdAt?: string;
+                                    firstStartedAt?: string | null;
+                                    parentTaskId?: string | null;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    sectionId: string | null;
+                                    milestoneId: string | null;
+                                    position: number;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_CHECKLIST";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    taskId: string;
+                                    items: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        title: string;
+                                        completed: boolean;
+                                        position: number;
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_GOAL";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    scopeId: string;
+                                    /** Format: uuid */
+                                    createdByActorId: string;
+                                    title: string;
+                                    /** @enum {string} */
+                                    horizon: "SHORT_TERM" | "LONG_TERM";
+                                    description: string | null;
+                                    /** @enum {string} */
+                                    status: "PLANNED" | "ACTIVE" | "PAUSED" | "COMPLETED" | "ABANDONED";
+                                    revision: number;
+                                    manualProgress: string;
+                                    timezone: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    milestoneId: string | null;
+                                    taskIds: string[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_COMMENT";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    body: string;
+                                    /** Format: uuid */
+                                    id: string;
+                                    target: {
+                                        /** @enum {string} */
+                                        kind: "PROJECT" | "TASK" | "GOAL" | "DOCUMENT" | "REGISTER_ITEM";
+                                        /** Format: uuid */
+                                        id: string;
+                                    };
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    revision: number;
+                                    /** Format: uuid */
+                                    createdByActorId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    deletedAt: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_DOCUMENT";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    title: string;
+                                    body: string;
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    revision: number;
+                                    /** Format: uuid */
+                                    createdByActorId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    retiredAt: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_DOCUMENT_VERSION";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    title: string;
+                                    body: string;
+                                    /** Format: uuid */
+                                    documentId: string;
+                                    version: number;
+                                    /** Format: uuid */
+                                    actorId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: uuid */
+                                    id: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_RISK";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** @enum {string} */
+                                    kind: "RISK" | "ISSUE";
+                                    title: string;
+                                    description: string;
+                                    /** @enum {string} */
+                                    severity: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+                                    probability: number | null;
+                                    owner: {
+                                        /** Format: uuid */
+                                        accessId: string;
+                                        generation: number;
+                                    } | null;
+                                    mitigation: string;
+                                    /** @enum {string} */
+                                    status: "OPEN" | "MITIGATING" | "RESOLVED" | "CLOSED";
+                                    closeReason?: string;
+                                    closeNote?: string | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    revision: number;
+                                    /** Format: uuid */
+                                    createdByActorId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    retiredAt: string | null;
+                                    code?: string | null;
+                                    checklist?: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        title: string;
+                                        completed: boolean;
+                                        position: number;
+                                    }[];
+                                    closedAt?: string | null;
+                                    closedByActorId?: string | null;
+                                    convertedIssueId?: string | null;
+                                    convertedTaskId?: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_RISK_HISTORY";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    itemId: string;
+                                    /** Format: uuid */
+                                    actorId: string;
+                                    revision: number;
+                                    before: unknown | null;
+                                    after: unknown;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_DEPENDENCY";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    predecessorId: string;
+                                    /** Format: uuid */
+                                    successorId: string;
+                                    /** @enum {string} */
+                                    kind: "FS" | "SS" | "FF" | "SF";
+                                    lagMinutes: number;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    scopeId: string;
+                                    revision: number;
+                                    retiredAt: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_WORK_LOG";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: date-time */
+                                    startedAt: string;
+                                    /** Format: date-time */
+                                    endedAt: string;
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    taskId: string;
+                                    /** Format: uuid */
+                                    actorId: string;
+                                    /** Format: uuid */
+                                    accessId: string;
+                                    generation: number;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    voidedAt: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_FIELD";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    scopeId: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    kind: "TEXT" | "NUMBER" | "DATE" | "BOOLEAN" | "SINGLE_SELECT" | "MULTI_SELECT" | "PERSON" | "CURRENCY";
+                                    currentVersion: number;
+                                    revision: number;
+                                    deprecatedAt: string | null;
+                                    definition: {
+                                        name: string;
+                                        /** @enum {string} */
+                                        kind: "TEXT" | "NUMBER" | "DATE" | "BOOLEAN" | "SINGLE_SELECT" | "MULTI_SELECT" | "PERSON" | "CURRENCY";
+                                        /** @default {} */
+                                        limits: {
+                                            maxLength?: number;
+                                            minimum?: string;
+                                            maximum?: string;
+                                        };
+                                        options?: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            label: string;
+                                        }[];
+                                        defaultValue?: string | boolean | string[] | {
+                                            /** Format: uuid */
+                                            accessId: string;
+                                            generation: number;
+                                        } | {
+                                            /** @enum {string} */
+                                            currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                            amount: string;
+                                        } | null;
+                                        /** Format: uuid */
+                                        fieldId: string;
+                                        version: number;
+                                        /** Format: uuid */
+                                        publishedByActorId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                    };
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_FIELD_VALUE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    taskId: string;
+                                    items: {
+                                        /** Format: uuid */
+                                        fieldId: string;
+                                        version: number;
+                                        /** @enum {string} */
+                                        kind: "TEXT" | "NUMBER" | "DATE" | "BOOLEAN" | "SINGLE_SELECT" | "MULTI_SELECT" | "PERSON" | "CURRENCY";
+                                        value: string | boolean | string[] | {
+                                            /** Format: uuid */
+                                            accessId: string;
+                                            generation: number;
+                                        } | {
+                                            /** @enum {string} */
+                                            currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                            amount: string;
+                                        } | null;
+                                        revision: number;
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_WORKFLOW";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    scopeId: string;
+                                    name: string;
+                                    currentVersion: number;
+                                    revision: number;
+                                    definition: {
+                                        name: string;
+                                        states: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            label: string;
+                                            /** @enum {string} */
+                                            status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                        }[];
+                                        edges: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            /** Format: uuid */
+                                            fromStateId: string;
+                                            /** Format: uuid */
+                                            toStateId: string;
+                                            requiresApproval: boolean;
+                                            approvers: {
+                                                /** Format: uuid */
+                                                accessId: string;
+                                                generation: number;
+                                            }[];
+                                        }[];
+                                        /** Format: uuid */
+                                        workflowId: string;
+                                        version: number;
+                                        /** Format: uuid */
+                                        publishedByActorId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                    };
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_WORKFLOW_DRAFT";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @default null */
+                                    workflowId: string | null;
+                                    /** @default 0 */
+                                    baseRevision: number;
+                                    definition: {
+                                        name: string;
+                                        states: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            label: string;
+                                            /** @enum {string} */
+                                            status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                        }[];
+                                        edges: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            /** Format: uuid */
+                                            fromStateId: string;
+                                            /** Format: uuid */
+                                            toStateId: string;
+                                            requiresApproval: boolean;
+                                            approvers: {
+                                                /** Format: uuid */
+                                                accessId: string;
+                                                generation: number;
+                                            }[];
+                                        }[];
+                                    };
+                                    /** @enum {string} */
+                                    state: "DRAFT" | "PUBLISHED" | "DISCARDED";
+                                    revision: number;
+                                    publishedVersion: number | null;
+                                    /** Format: uuid */
+                                    createdByActorId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_WORKFLOW_BINDING";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    workflowId: string;
+                                    version: number;
+                                    /** Format: uuid */
+                                    stateId: string;
+                                    /** Format: uuid */
+                                    taskId: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_CAPACITY";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    member: {
+                                        /** Format: uuid */
+                                        accessId: string;
+                                        generation: number;
+                                    };
+                                    /** Format: date */
+                                    date: string;
+                                    timezone: string;
+                                    availableMinutes: number | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    revision: number;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_CAPACITY_TEMPLATE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    member: {
+                                        /** Format: uuid */
+                                        accessId: string;
+                                        generation: number;
+                                    };
+                                    template: {
+                                        timezone: string;
+                                        /** Format: date */
+                                        effectiveFrom: string;
+                                        weekdays: (number | null)[];
+                                    } | null;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    revision: number;
+                                    /** Format: uuid */
+                                    id: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_ALLOCATION";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    assignmentId: string;
+                                    /** Format: date */
+                                    date: string;
+                                    timezone: string;
+                                    plannedMinutes: number;
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    /** Format: uuid */
+                                    taskId: string;
+                                    member: {
+                                        /** Format: uuid */
+                                        accessId: string;
+                                        generation: number;
+                                    };
+                                    revision: number;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_MEMBER_ASSIGNMENT";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    /** Format: uuid */
+                                    accessId: string;
+                                    generation: number;
+                                    revision: number;
+                                    target: {
+                                        /** @enum {string} */
+                                        kind: "PHASE" | "SECTION" | "MILESTONE";
+                                        /** Format: uuid */
+                                        id: string;
+                                    };
+                                    revokedAt: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            }) | null;
+                            resultExpired: boolean;
+                            error: {
+                                code: string;
+                                server: ({
+                                    /** @constant */
+                                    entity: "TASK";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        title: string;
+                                        description: {
+                                            /** @constant */
+                                            format: "MARKDOWN";
+                                            /** @constant */
+                                            version: 1;
+                                            content: string;
+                                        } | null;
+                                        /** @enum {string} */
+                                        status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                        /** @enum {string} */
+                                        priority: "NONE" | "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+                                        /** @default null */
+                                        energy: ("LOW" | "MEDIUM" | "HIGH") | null;
+                                        /** @default null */
+                                        context: ("DEEP_WORK" | "ADMIN_WORK") | null;
+                                        parentTaskId: string | null;
+                                        plannedStartAt: string | null;
+                                        dueAt: string | null;
+                                        scheduledDate: string | null;
+                                        completedAt: string | null;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        revision: number;
+                                        deletedAt: string | null;
+                                        restoreUntil: string | null;
+                                        labelIds: string[];
+                                        estimatedMinutes: number | null;
+                                        important: boolean | null;
+                                        urgent: boolean | null;
+                                        category: ("design" | "admin" | "writing" | "errands") | null;
+                                        recurrence: {
+                                            /** Format: uuid */
+                                            seriesId: string;
+                                            /** @enum {string} */
+                                            role: "MASTER" | "OCCURRENCE";
+                                            occurrenceDate: string | null;
+                                        } | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "CHECKLIST";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        taskId: string;
+                                        title: string;
+                                        completed: boolean;
+                                        position: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "LABEL";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        name: string;
+                                        color: string | null;
+                                        archivedAt: string | null;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "DAILY_PLAN";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        /** Format: date */
+                                        localDate: string;
+                                        timezone: string;
+                                        items: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            /** Format: uuid */
+                                            taskId: string;
+                                            position: number;
+                                            plannedMinutes: number | null;
+                                            selectedTaskRevision: number;
+                                            revision: number;
+                                            /** Format: date-time */
+                                            createdAt: string;
+                                            /** Format: date-time */
+                                            updatedAt: string;
+                                            /** @enum {string} */
+                                            disposition: "READY" | "STALE" | "COMPLETED" | "DELETED" | "SKIPPED" | "CANCELED" | "BLOCKED" | "ALREADY_SELECTED";
+                                            task: {
+                                                /** Format: uuid */
+                                                id: string;
+                                                revision: number;
+                                                title: string | null;
+                                                /** @enum {string} */
+                                                status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                                dueAt: string | null;
+                                                scheduledDate: string | null;
+                                                deleted: boolean;
+                                                isMaster: boolean;
+                                                occurrenceState: ("PENDING" | "DONE" | "SKIPPED" | "CANCELED") | null;
+                                            } | null;
+                                        }[];
+                                        blockedItems: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            /** Format: uuid */
+                                            taskId: string;
+                                            position: number;
+                                            plannedMinutes: number | null;
+                                            selectedTaskRevision: number;
+                                            revision: number;
+                                            /** Format: date-time */
+                                            createdAt: string;
+                                            /** Format: date-time */
+                                            updatedAt: string;
+                                            /** @enum {string} */
+                                            disposition: "READY" | "STALE" | "COMPLETED" | "DELETED" | "SKIPPED" | "CANCELED" | "BLOCKED" | "ALREADY_SELECTED";
+                                            task: {
+                                                /** Format: uuid */
+                                                id: string;
+                                                revision: number;
+                                                title: string | null;
+                                                /** @enum {string} */
+                                                status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                                dueAt: string | null;
+                                                scheduledDate: string | null;
+                                                deleted: boolean;
+                                                isMaster: boolean;
+                                                occurrenceState: ("PENDING" | "DONE" | "SKIPPED" | "CANCELED") | null;
+                                            } | null;
+                                        }[];
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "HABIT_ENTRY";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        revisionId: string;
+                                        /** Format: uuid */
+                                        habitId: string;
+                                        /** Format: uuid */
+                                        scheduleId: string;
+                                        revision: number;
+                                        previousRevisionId: string | null;
+                                        /** @enum {string} */
+                                        kind: "CHECKBOX" | "QUANTITY" | "DURATION" | "SKIP" | "REST";
+                                        /** @enum {string} */
+                                        state: "RECORDED" | "VOID";
+                                        /** Format: date */
+                                        localDate: string;
+                                        value: string | null;
+                                        timezone: string;
+                                        recordedTimezone: string;
+                                        /** Format: date-time */
+                                        recordedAt: string;
+                                        /** Format: uuid */
+                                        actorUserId: string;
+                                        current: boolean;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "NOTE";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        revisionId: string;
+                                        previousRevisionId: string | null;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        current: boolean;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        recordedAt: string;
+                                        title: string;
+                                        content: {
+                                            /** @constant */
+                                            format: "MARKDOWN";
+                                            /** @constant */
+                                            version: 1;
+                                            content: string;
+                                        };
+                                        /** @default null */
+                                        folderId: string | null;
+                                        /** @default null */
+                                        taskId: string | null;
+                                        /** @default null */
+                                        goalId: string | null;
+                                        /** @enum {string} */
+                                        state: "ACTIVE" | "ARCHIVED" | "DELETED";
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "CAPTURE";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** @enum {string} */
+                                        type: "TASK" | "NOTE" | "EXPENSE" | "HABIT_LOG" | "JOURNAL" | "VOICE_MEMO" | "DRAFT";
+                                        text: string;
+                                        voiceFileId: string | null;
+                                        /** @enum {string} */
+                                        state: "INBOX" | "TRIAGED" | "ARCHIVED" | "SNOOZED" | "DROPPED";
+                                        origin?: ("quick-add" | "voice" | "share" | "note" | "brain-dump") | null;
+                                        snoozedUntil?: string | null;
+                                        targetEventId?: string | null;
+                                        targetReminderId?: string | null;
+                                        targetBrainDumpPageId?: string | null;
+                                        targetBrainDumpDay?: string | null;
+                                        targetTaskId: string | null;
+                                        targetNoteId: string | null;
+                                        targetJournalId: string | null;
+                                        targetHabitEntryId: string | null;
+                                        targetHabitId: string | null;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "LIFE_AREA";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        title: string;
+                                        position: number;
+                                        /** @enum {string} */
+                                        status: "ACTIVE" | "ARCHIVED";
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "GOAL";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        title: string;
+                                        /** @default null */
+                                        description: string | null;
+                                        /** @default null */
+                                        targetText: string | null;
+                                        /** @enum {string} */
+                                        horizon: "SHORT_TERM" | "LONG_TERM";
+                                        /**
+                                         * @default PLANNED
+                                         * @enum {string}
+                                         */
+                                        status: "PLANNED" | "ACTIVE" | "PAUSED" | "COMPLETED" | "ABANDONED";
+                                        /** @default null */
+                                        lifeAreaId: string | null;
+                                        /** @default null */
+                                        parentGoalId: string | null;
+                                        /** @default null */
+                                        startDate: string | null;
+                                        /** @default null */
+                                        targetDate: string | null;
+                                        /**
+                                         * @default MANUAL
+                                         * @enum {string}
+                                         */
+                                        progressMode: "MANUAL" | "METRIC" | "WEIGHTED";
+                                        /** @default 0 */
+                                        manualProgress: string;
+                                        /** @default null */
+                                        metricId: string | null;
+                                        timezone: string;
+                                        milestones: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            /** Format: uuid */
+                                            goalId: string;
+                                            /** Format: date-time */
+                                            createdAt: string;
+                                            /** Format: date-time */
+                                            updatedAt: string;
+                                            title: string;
+                                            /** @default 0 */
+                                            position: number;
+                                            /** @default null */
+                                            targetDate: string | null;
+                                            /**
+                                             * @default OPEN
+                                             * @enum {string}
+                                             */
+                                            status: "OPEN" | "COMPLETED";
+                                            /** @default false */
+                                            contributes: boolean;
+                                            /** @default 1 */
+                                            weight: string;
+                                            completedAt: string | null;
+                                        }[];
+                                        metrics: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            /** Format: uuid */
+                                            goalId: string;
+                                            /** Format: date-time */
+                                            createdAt: string;
+                                            /** Format: date-time */
+                                            updatedAt: string;
+                                            title: string;
+                                            unit: string;
+                                            baseline: string;
+                                            target: string;
+                                            current: string;
+                                            /** @default false */
+                                            contributes: boolean;
+                                            /** @default 1 */
+                                            weight: string;
+                                        }[];
+                                        taskLinks: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            /** Format: uuid */
+                                            goalId: string;
+                                            /** Format: date-time */
+                                            createdAt: string;
+                                            /** Format: date-time */
+                                            updatedAt: string;
+                                            /** Format: uuid */
+                                            taskId: string;
+                                            selectedSourceRevision: number;
+                                            contributes: boolean;
+                                            weight: string;
+                                        }[];
+                                        habitLinks: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            /** Format: uuid */
+                                            goalId: string;
+                                            /** Format: date-time */
+                                            createdAt: string;
+                                            /** Format: date-time */
+                                            updatedAt: string;
+                                            /** Format: uuid */
+                                            habitId: string;
+                                            selectedSourceRevision: number;
+                                            /** Format: date */
+                                            from: string;
+                                            /** Format: date */
+                                            to: string;
+                                            contributes: boolean;
+                                            weight: string;
+                                        }[];
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "GOAL_REVIEW";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        goalId: string;
+                                        /** @enum {string} */
+                                        kind: "SNAPSHOT" | "REVIEW";
+                                        reflection: string | null;
+                                        snapshot: {
+                                            /** @constant */
+                                            ruleVersion: 1;
+                                            /** Format: uuid */
+                                            goalId: string;
+                                            goalRevision: number;
+                                            /** @enum {string} */
+                                            mode: "MANUAL" | "METRIC" | "WEIGHTED";
+                                            timezone: string;
+                                            /** Format: date-time */
+                                            computedAt: string;
+                                            rawPercentage: string;
+                                            percentage: string;
+                                            weightSum: string;
+                                            /** @enum {string} */
+                                            reason: "CALCULATED" | "NO_SOURCES";
+                                            sources: {
+                                                /** Format: uuid */
+                                                id: string;
+                                                /** Format: uuid */
+                                                sourceId: string;
+                                                /** @enum {string} */
+                                                kind: "METRIC" | "MILESTONE" | "TASK" | "HABIT";
+                                                weight: string;
+                                                rawPercentage: string;
+                                                metric: {
+                                                    baseline: string;
+                                                    target: string;
+                                                    current: string;
+                                                    unit: string;
+                                                } | null;
+                                                numerator: string;
+                                                denominator: string;
+                                                /** @enum {string} */
+                                                disposition: "AVAILABLE" | "DELETED" | "MASTER" | "SKIPPED" | "CANCELED" | "NO_DUE_DAYS";
+                                                revision: number | null;
+                                                timezone: string | null;
+                                                from: string | null;
+                                                to: string | null;
+                                                asOfDate: string | null;
+                                                scheduleIds: string[];
+                                                entries: {
+                                                    /** Format: uuid */
+                                                    id: string;
+                                                    revision: number;
+                                                }[];
+                                            }[];
+                                        };
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "TASK_TEMPLATE";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        name: string;
+                                        values: {
+                                            /** @constant */
+                                            version: 1;
+                                            task: {
+                                                title: string;
+                                                description?: {
+                                                    /** @constant */
+                                                    format: "MARKDOWN";
+                                                    /** @constant */
+                                                    version: 1;
+                                                    content: string;
+                                                } | null;
+                                                /** @enum {string} */
+                                                priority?: "NONE" | "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+                                                energy?: ("LOW" | "MEDIUM" | "HIGH") | null;
+                                                context?: ("DEEP_WORK" | "ADMIN_WORK") | null;
+                                            };
+                                            checklist: {
+                                                title: string;
+                                            }[];
+                                        };
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "RECURRENCE";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        /** Format: uuid */
+                                        masterTaskId: string;
+                                        previousSeriesId: string | null;
+                                        definition: {
+                                            /**
+                                             * @default 1
+                                             * @constant
+                                             */
+                                            version: 1;
+                                            /** Format: date */
+                                            startDate: string;
+                                            endDate: string | null;
+                                            localTime: string;
+                                            timezone: string;
+                                            rule: {
+                                                /** @constant */
+                                                kind: "DAILY";
+                                                interval: number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "WEEKLY";
+                                                interval: number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "WEEKDAYS";
+                                                interval: number;
+                                                weekdays: number[];
+                                            } | {
+                                                /** @constant */
+                                                kind: "MONTHLY_DATE";
+                                                interval: number;
+                                                day: number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "MONTHLY_NTH";
+                                                interval: number;
+                                                weekday: number;
+                                                nth: -1 | number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "YEARLY";
+                                                interval: number;
+                                                month: number;
+                                                day: number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "INTERVAL";
+                                                interval: number;
+                                                /** @enum {string} */
+                                                unit: "DAY" | "WEEK" | "MONTH" | "YEAR";
+                                            };
+                                            exclusionDates: string[];
+                                        };
+                                        identityTime: string;
+                                        splitBefore: string | null;
+                                        /** @constant */
+                                        gapPolicy: "SKIP_WITH_REASON";
+                                        /** @constant */
+                                        foldPolicy: "EARLIER";
+                                        /** @constant */
+                                        shortMonthPolicy: "SKIP";
+                                        /** @constant */
+                                        leapDayPolicy: "SKIP";
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        scannedThrough: string | null;
+                                        retiredAt: string | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "TASK_OCCURRENCE";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        seriesId: string;
+                                        taskId: string | null;
+                                        recurrenceKey: string;
+                                        /** Format: date */
+                                        localDate: string;
+                                        localTime: string;
+                                        timezone: string;
+                                        scheduledAt: string | null;
+                                        /** @enum {string} */
+                                        state: "PENDING" | "DONE" | "SKIPPED" | "CANCELED";
+                                        reason: ("DST_GAP" | "USER_SKIP" | "USER_CANCEL" | "SERIES_EDIT" | "SERIES_SPLIT" | "SERIES_CANCELED" | "TASK_DELETED") | null;
+                                        exception: boolean;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        /** Format: date */
+                                        occurrenceDate: string;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "WEEKLY_PLAN";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        /** Format: date */
+                                        weekStartDate: string;
+                                        timezone: string;
+                                        firstDayOfWeek: number;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PLANNING_REVIEW";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        /** @enum {string} */
+                                        kind: "MORNING" | "EVENING" | "WEEKLY";
+                                        /** Format: date */
+                                        localDate: string;
+                                        reflection: string;
+                                        timezone: string;
+                                        firstDayOfWeek: number;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "DAY_PRIORITIES";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: date */
+                                        localDate: string;
+                                        refs: {
+                                            /** @enum {string} */
+                                            kind: "task" | "block";
+                                            /** Format: uuid */
+                                            id: string;
+                                        }[];
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "WORKING_HOURS";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        workingHours: {
+                                            intervalsByWeekday: {
+                                                start: string;
+                                                end: string;
+                                            }[][];
+                                            exceptions: {
+                                                /** Format: date */
+                                                date: string;
+                                                intervals: {
+                                                    start: string;
+                                                    end: string;
+                                                }[];
+                                            }[];
+                                        } | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "CALENDAR_EVENT";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        deletedAt: string | null;
+                                        title: string;
+                                        /** @enum {string} */
+                                        status: "ACTIVE" | "CANCELED";
+                                        schedule: {
+                                            /** @constant */
+                                            kind: "ALL_DAY";
+                                            timezone: string;
+                                            /** Format: date */
+                                            startDate: string;
+                                            /** Format: date */
+                                            endDate: string;
+                                            startAt: null;
+                                            endAt: null;
+                                        } | {
+                                            /** @constant */
+                                            kind: "TIMED";
+                                            timezone: string;
+                                            localStart: string;
+                                            localEnd: string;
+                                            startAt: string | null;
+                                            endAt: string | null;
+                                        };
+                                        /** @constant */
+                                        foldPolicy: "EARLIER";
+                                        /** @constant */
+                                        gapPolicy: "REJECT_EXPLICIT_SKIP_RECURRENCE";
+                                        description: string | null;
+                                        seriesId: string | null;
+                                        recurrenceKey: string | null;
+                                        previousSeriesId: string | null;
+                                        splitBefore: string | null;
+                                        recurrence: {
+                                            /**
+                                             * @default 1
+                                             * @constant
+                                             */
+                                            version: 1;
+                                            /** Format: date */
+                                            startDate: string;
+                                            endDate: string | null;
+                                            localTime: string;
+                                            timezone: string;
+                                            rule: {
+                                                /** @constant */
+                                                kind: "DAILY";
+                                                interval: number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "WEEKLY";
+                                                interval: number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "WEEKDAYS";
+                                                interval: number;
+                                                weekdays: number[];
+                                            } | {
+                                                /** @constant */
+                                                kind: "MONTHLY_DATE";
+                                                interval: number;
+                                                day: number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "MONTHLY_NTH";
+                                                interval: number;
+                                                weekday: number;
+                                                nth: -1 | number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "YEARLY";
+                                                interval: number;
+                                                month: number;
+                                                day: number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "INTERVAL";
+                                                interval: number;
+                                                /** @enum {string} */
+                                                unit: "DAY" | "WEEK" | "MONTH" | "YEAR";
+                                            };
+                                            exclusionDates: string[];
+                                        } | null;
+                                        versions: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            /** Format: uuid */
+                                            eventId: string;
+                                            revision: number;
+                                            fromKey: string;
+                                            untilKey: string | null;
+                                            identityTime: string;
+                                            definition: {
+                                                /**
+                                                 * @default 1
+                                                 * @constant
+                                                 */
+                                                version: 1;
+                                                /** Format: date */
+                                                startDate: string;
+                                                endDate: string | null;
+                                                localTime: string;
+                                                timezone: string;
+                                                rule: {
+                                                    /** @constant */
+                                                    kind: "DAILY";
+                                                    interval: number;
+                                                } | {
+                                                    /** @constant */
+                                                    kind: "WEEKLY";
+                                                    interval: number;
+                                                } | {
+                                                    /** @constant */
+                                                    kind: "WEEKDAYS";
+                                                    interval: number;
+                                                    weekdays: number[];
+                                                } | {
+                                                    /** @constant */
+                                                    kind: "MONTHLY_DATE";
+                                                    interval: number;
+                                                    day: number;
+                                                } | {
+                                                    /** @constant */
+                                                    kind: "MONTHLY_NTH";
+                                                    interval: number;
+                                                    weekday: number;
+                                                    nth: -1 | number;
+                                                } | {
+                                                    /** @constant */
+                                                    kind: "YEARLY";
+                                                    interval: number;
+                                                    month: number;
+                                                    day: number;
+                                                } | {
+                                                    /** @constant */
+                                                    kind: "INTERVAL";
+                                                    interval: number;
+                                                    /** @enum {string} */
+                                                    unit: "DAY" | "WEEK" | "MONTH" | "YEAR";
+                                                };
+                                                exclusionDates: string[];
+                                            };
+                                            title: string;
+                                            description: string | null;
+                                            /** @enum {string} */
+                                            status: "ACTIVE" | "CANCELED";
+                                            schedule: {
+                                                /** @constant */
+                                                kind: "ALL_DAY";
+                                                timezone: string;
+                                                /** Format: date */
+                                                startDate: string;
+                                                /** Format: date */
+                                                endDate: string;
+                                                startAt: null;
+                                                endAt: null;
+                                            } | {
+                                                /** @constant */
+                                                kind: "TIMED";
+                                                timezone: string;
+                                                localStart: string;
+                                                localEnd: string;
+                                                startAt: string | null;
+                                                endAt: string | null;
+                                            };
+                                        }[];
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "TIME_BLOCK";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        deletedAt: string | null;
+                                        title: string;
+                                        /** @enum {string} */
+                                        status: "ACTIVE" | "CANCELED";
+                                        schedule: {
+                                            /** @constant */
+                                            kind: "ALL_DAY";
+                                            timezone: string;
+                                            /** Format: date */
+                                            startDate: string;
+                                            /** Format: date */
+                                            endDate: string;
+                                            startAt: null;
+                                            endAt: null;
+                                        } | {
+                                            /** @constant */
+                                            kind: "TIMED";
+                                            timezone: string;
+                                            localStart: string;
+                                            localEnd: string;
+                                            startAt: string | null;
+                                            endAt: string | null;
+                                        };
+                                        /** @constant */
+                                        foldPolicy: "EARLIER";
+                                        /** @constant */
+                                        gapPolicy: "REJECT_EXPLICIT_SKIP_RECURRENCE";
+                                        taskId: string | null;
+                                        selectedTaskRevision: number | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "HABIT";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        title: string;
+                                        /** @enum {string} */
+                                        icon?: "DEFAULT" | "WATER" | "BOOK" | "EXERCISE" | "SLEEP" | "FOOD" | "MEDITATION" | "STUDY" | "WORK" | "HEALTH";
+                                        reminder?: {
+                                            time: string;
+                                            /** @default true */
+                                            ifNotDone: boolean;
+                                        } | null;
+                                        category?: string | null;
+                                        unitLabel?: string | null;
+                                        /** @enum {string} */
+                                        timeOfDay?: "ANYTIME" | "MORNING" | "AFTERNOON" | "EVENING";
+                                        preferredTime?: string | null;
+                                        /** @enum {string} */
+                                        type: "CHECKBOX" | "QUANTITY" | "DURATION";
+                                        unit: string;
+                                        /** @enum {string} */
+                                        purpose: "GENERIC" | "WATER";
+                                        schedules: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            /** Format: uuid */
+                                            habitId: string;
+                                            revision: number;
+                                            /** Format: date */
+                                            effectiveFrom: string;
+                                            timezone: string;
+                                            target: string;
+                                            /** @enum {string} */
+                                            status: "ACTIVE" | "PAUSED" | "ARCHIVED";
+                                            schedule: {
+                                                /**
+                                                 * @default 1
+                                                 * @constant
+                                                 */
+                                                version: 1;
+                                                /** Format: date */
+                                                startDate: string;
+                                                rule: {
+                                                    /** @constant */
+                                                    kind: "DAILY";
+                                                } | {
+                                                    /** @constant */
+                                                    kind: "WEEKLY";
+                                                } | {
+                                                    /** @constant */
+                                                    kind: "WEEKDAYS";
+                                                    weekdays: number[];
+                                                } | {
+                                                    /** @constant */
+                                                    kind: "INTERVAL";
+                                                    days: number;
+                                                };
+                                            };
+                                            /** Format: date-time */
+                                            createdAt: string;
+                                        }[];
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "ROUTINE";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        title: string;
+                                        /** @enum {string} */
+                                        status: "ACTIVE" | "ARCHIVED";
+                                        habitIds: string[];
+                                        schedule: {
+                                            /** Format: date */
+                                            startDate: string;
+                                            /** Format: date */
+                                            endDate?: string;
+                                            /** @enum {string} */
+                                            kind: "DAILY" | "WEEKLY" | "WEEKDAYS";
+                                            weekdays?: number[];
+                                            startTime: string;
+                                            expectedMinutes?: number;
+                                            timezone: string;
+                                            reminder?: boolean;
+                                        } | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "ROUTINE_RUN";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        routineId: string;
+                                        /** Format: date */
+                                        localDate: string;
+                                        /** Format: date-time */
+                                        scheduledAt: string;
+                                        timezone: string;
+                                        /** @enum {string} */
+                                        state: "RUNNING" | "COMPLETED" | "SKIPPED";
+                                        revision: number;
+                                        startedAt: string | null;
+                                        completedAt: string | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "NOTE_FOLDER";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        title: string;
+                                        /** @default null */
+                                        parentId: string | null;
+                                        /** @default 0 */
+                                        position: number;
+                                        /** @enum {string} */
+                                        state: "ACTIVE" | "ARCHIVED";
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "JOURNAL";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        revisionId: string;
+                                        previousRevisionId: string | null;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        current: boolean;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        recordedAt: string;
+                                        title: string | null;
+                                        content: {
+                                            /** @constant */
+                                            format: "MARKDOWN";
+                                            /** @constant */
+                                            version: 1;
+                                            content: string;
+                                        };
+                                        /** Format: date */
+                                        localDate: string;
+                                        timezone: string;
+                                        /** @enum {string} */
+                                        kind: "FREEFORM" | "CHECK_IN";
+                                        deleted: boolean;
+                                        tags: string[];
+                                        prompts: {
+                                            id: string;
+                                            answer: string;
+                                        }[];
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "MOOD";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        revisionId: string;
+                                        previousRevisionId: string | null;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        current: boolean;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        recordedAt: string;
+                                        mood: number;
+                                        /** @default null */
+                                        energy: number | null;
+                                        /** @default null */
+                                        note: string | null;
+                                        /** Format: date */
+                                        localDate: string;
+                                        timezone: string;
+                                        journalEntryId: string | null;
+                                        /** @enum {string} */
+                                        state: "RECORDED" | "VOID";
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "BRAIN_DUMP";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: date */
+                                        day: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        savedAt: string;
+                                        lines: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            text: string;
+                                            sortedTo: ("TASK" | "NOTE" | "JOURNAL" | "EVENT" | "INBOX") | null;
+                                            sortedDay: string | null;
+                                            targetId: string | null;
+                                            struck: boolean;
+                                        }[];
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "REMINDER";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        ownerUserId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        title: string;
+                                        body: string | null;
+                                        taskId: string | null;
+                                        selectedTaskRevision: number | null;
+                                        rule: {
+                                            /** @constant */
+                                            version: 1;
+                                            /** @constant */
+                                            kind: "ABSOLUTE";
+                                            /** Format: date-time */
+                                            at: string;
+                                        } | {
+                                            /** @constant */
+                                            version: 1;
+                                            /** @constant */
+                                            kind: "LOCAL";
+                                            /** Format: date */
+                                            startDate: string;
+                                            time: string;
+                                            /** @default null */
+                                            recurrence: {
+                                                /** @constant */
+                                                version: 1;
+                                                /** @enum {string} */
+                                                frequency: "DAILY" | "WEEKLY" | "SELECTED_WEEKDAYS" | "MONTHLY" | "YEARLY" | "INTERVAL";
+                                                /** @default 1 */
+                                                interval: number;
+                                                /** @default [] */
+                                                weekdays: number[];
+                                                /** @default null */
+                                                until: string | null;
+                                                /** @default null */
+                                                count: number | null;
+                                                /** @default [] */
+                                                exclusions: string[];
+                                            } | null;
+                                        } | {
+                                            /** @constant */
+                                            version: 1;
+                                            /** @constant */
+                                            kind: "TASK";
+                                            /** @enum {string} */
+                                            field: "DUE_AT" | "PLANNED_START_AT" | "SCHEDULED_DATE";
+                                            /** @default 0 */
+                                            offsetMinutes: number;
+                                            localTime?: string;
+                                        };
+                                        /** @enum {string} */
+                                        timezoneMode: "FIXED" | "ACCOUNT";
+                                        timezone: string;
+                                        channels: ("IN_APP" | "EMAIL" | "WEB_PUSH")[];
+                                        urgent: boolean;
+                                        /** @enum {string} */
+                                        state: "ACTIVE" | "PAUSED" | "CANCELED";
+                                        reason: string | null;
+                                        ruleVersion: number;
+                                        pausedAt: string | null;
+                                        canceledAt: string | null;
+                                        habitId: string | null;
+                                        routineId: string | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "NOTIFICATION_PREFERENCE";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        moduleChannels: {
+                                            [key: string]: {
+                                                IN_APP: boolean;
+                                                WEB_PUSH: boolean;
+                                                EMAIL: boolean;
+                                            };
+                                        };
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        ownerUserId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        inApp: boolean;
+                                        email: boolean;
+                                        webPush: boolean;
+                                        reactivateOnReopen: boolean;
+                                        quietStart: string | null;
+                                        quietEnd: string | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "SETTINGS";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        locale: string;
+                                        timezone: string;
+                                        /** @enum {string} */
+                                        preferredCalendar: "GREGORIAN" | "JALALI";
+                                        firstDayOfWeek: number;
+                                        revision: number;
+                                        localeExplicit: boolean;
+                                        planningAvailability: {
+                                            /** @constant */
+                                            version: 1;
+                                            minutesByWeekday: number[];
+                                        } | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "FINANCE_ACCOUNT";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        name: string;
+                                        /** @enum {string} */
+                                        currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                        scale: number;
+                                        archived: boolean;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "FINANCE_CATEGORY";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        name: string;
+                                        /** @enum {string} */
+                                        kind: "INCOME" | "EXPENSE";
+                                        position: number;
+                                        archived: boolean;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "FINANCE_TRANSACTION";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        /** @enum {string} */
+                                        type: "INCOME" | "EXPENSE" | "TRANSFER" | "ADJUSTMENT";
+                                        /** @enum {string} */
+                                        effect: "POSTED" | "REVERSAL";
+                                        /** @enum {string} */
+                                        state: "POSTED" | "REVERSED";
+                                        /** Format: date-time */
+                                        occurredAt: string;
+                                        /** Format: date */
+                                        localDate: string;
+                                        timezone: string;
+                                        note: string | null;
+                                        originalId: string | null;
+                                        replacesId: string | null;
+                                        reversalId: string | null;
+                                        replacementId: string | null;
+                                        sourceCaptureId: string | null;
+                                        billId: string | null;
+                                        occurrenceKey: string | null;
+                                        postings: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            /** Format: uuid */
+                                            accountId: string;
+                                            /** @enum {string} */
+                                            currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                            scale: number;
+                                            amount: string;
+                                            /** @enum {string} */
+                                            role: "INCOME" | "EXPENSE" | "TRANSFER_OUT" | "TRANSFER_IN" | "ADJUSTMENT" | "FEE";
+                                            categoryId: string | null;
+                                        }[];
+                                        exchangeRate: {
+                                            /** @enum {string} */
+                                            sourceCurrency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                            /** @enum {string} */
+                                            destinationCurrency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                            rate: string;
+                                            /** Format: date */
+                                            conversionDate: string;
+                                            /** @constant */
+                                            rounding: "HALF_UP";
+                                        } | null;
+                                        rootId: string | null;
+                                        restoredFromId: string | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "FINANCE_BUDGET";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        name: string;
+                                        /** @enum {string} */
+                                        currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                        scale: number;
+                                        limit: string;
+                                        categoryId: string | null;
+                                        timezone: string;
+                                        /** @enum {string} */
+                                        calendar: "GREGORIAN" | "JALALI";
+                                        firstDayOfWeek: number;
+                                        /** @enum {string} */
+                                        period: "WEEKLY" | "MONTHLY" | "CUSTOM";
+                                        archived: boolean;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "FINANCE_BUDGET_PERIOD";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        /** @enum {string} */
+                                        currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                        scale: number;
+                                        limit: string;
+                                        categoryId: string | null;
+                                        timezone: string;
+                                        /** @enum {string} */
+                                        calendar: "GREGORIAN" | "JALALI";
+                                        firstDayOfWeek: number;
+                                        /** Format: uuid */
+                                        budgetId: string;
+                                        /** Format: date */
+                                        startDate: string;
+                                        /** Format: date */
+                                        endDate: string;
+                                        /** Format: date-time */
+                                        startAt: string;
+                                        /** Format: date-time */
+                                        endAt: string;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "FINANCE_BILL";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        /** Format: uuid */
+                                        revisionId: string;
+                                        current: boolean;
+                                        /** Format: date */
+                                        effectiveFrom: string;
+                                        name: string;
+                                        /** Format: uuid */
+                                        accountId: string;
+                                        /** @enum {string} */
+                                        type: "INCOME" | "EXPENSE";
+                                        amount: string;
+                                        /** @enum {string} */
+                                        currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                        scale: number;
+                                        categoryId: string | null;
+                                        /** Format: date */
+                                        dueDate: string;
+                                        timezone: string;
+                                        schedule: {
+                                            /** @constant */
+                                            version: 1;
+                                            /** @enum {string} */
+                                            frequency: "DAILY" | "WEEKLY" | "SELECTED_WEEKDAYS" | "MONTHLY" | "YEARLY" | "INTERVAL";
+                                            /** @default 1 */
+                                            interval: number;
+                                            /** @default [] */
+                                            weekdays: number[];
+                                            /** @default null */
+                                            until: string | null;
+                                            /** @default null */
+                                            count: number | null;
+                                            /** @default [] */
+                                            exclusions: string[];
+                                        } | null;
+                                        archived: boolean;
+                                        versions: {
+                                            revision: number;
+                                            /** Format: uuid */
+                                            revisionId: string;
+                                            /** Format: date */
+                                            effectiveFrom: string;
+                                            name: string;
+                                            amount: string;
+                                            categoryId: string | null;
+                                            /** Format: date */
+                                            dueDate: string;
+                                            schedule: {
+                                                /** @constant */
+                                                version: 1;
+                                                /** @enum {string} */
+                                                frequency: "DAILY" | "WEEKLY" | "SELECTED_WEEKDAYS" | "MONTHLY" | "YEARLY" | "INTERVAL";
+                                                /** @default 1 */
+                                                interval: number;
+                                                /** @default [] */
+                                                weekdays: number[];
+                                                /** @default null */
+                                                until: string | null;
+                                                /** @default null */
+                                                count: number | null;
+                                                /** @default [] */
+                                                exclusions: string[];
+                                            } | null;
+                                            archived: boolean;
+                                        }[];
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "FINANCE_SAVINGS_GOAL";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        /** Format: uuid */
+                                        revisionId: string;
+                                        current: boolean;
+                                        name: string;
+                                        /** @enum {string} */
+                                        currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                        scale: number;
+                                        target: string;
+                                        /** @enum {string} */
+                                        mode: "ACCOUNT" | "MANUAL";
+                                        accountId: string | null;
+                                        manualAmount: string | null;
+                                        archived: boolean;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "TIME_ENTRY";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        revisionId: string;
+                                        previousRevisionId: string | null;
+                                        revision: number;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        /** @enum {string} */
+                                        kind: "MANUAL" | "TRACKED";
+                                        /** @enum {string} */
+                                        state: "RECORDED" | "VOID";
+                                        sessionId: string | null;
+                                        segmentOrdinal: number | null;
+                                        taskId: string | null;
+                                        selectedTaskRevision: number | null;
+                                        /** Format: date-time */
+                                        startAt: string;
+                                        /** Format: date-time */
+                                        endAt: string;
+                                        durationMs: number;
+                                        note: string | null;
+                                        timezone: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        recordedAt: string;
+                                        current: boolean;
+                                        clientOperationId: string | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "FOCUS_SESSION";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        revisionId: string;
+                                        previousRevisionId: string | null;
+                                        revision: number;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        title: string;
+                                        /** @enum {string} */
+                                        mode: "STOPWATCH" | "POMODORO";
+                                        timezone: string;
+                                        taskId: string | null;
+                                        selectedTaskRevision: number | null;
+                                        pomodoro: {
+                                            /** @default 25 */
+                                            workMinutes: number;
+                                            /** @default 5 */
+                                            shortBreakMinutes: number;
+                                            /** @default 15 */
+                                            longBreakMinutes: number;
+                                            /** @default 4 */
+                                            longBreakEvery: number;
+                                            /** @default 4 */
+                                            workIntervals: number;
+                                        } | null;
+                                        /** @enum {string} */
+                                        state: "IDLE" | "RUNNING" | "PAUSED" | "FINISHED" | "ABANDONED";
+                                        /** @enum {string} */
+                                        action: "CREATE" | "EDIT" | "START" | "PAUSE" | "RESUME" | "FINISH" | "STOP";
+                                        elapsedMs: number;
+                                        runningSince: string | null;
+                                        /** Format: date-time */
+                                        recordedAt: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        clockAdjusted: boolean;
+                                        current: boolean;
+                                        recovery?: {
+                                            /** Format: date-time */
+                                            confirmedAt: string;
+                                            /** Format: date-time */
+                                            receivedAt: string;
+                                            clientEventAt: string | null;
+                                            extensions: {
+                                                phase: number;
+                                                minutes: number;
+                                            }[];
+                                            discarded: boolean;
+                                        };
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "FOCUS_SETTINGS";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        focusMinutes: number;
+                                        shortBreakMinutes: number;
+                                        longBreakMinutes: number;
+                                        cyclesBeforeLongBreak: number;
+                                        autoStartNext: boolean;
+                                        dailyGoalMinutes: number;
+                                        /** Format: uuid */
+                                        id: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "FILE";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        filename: string;
+                                        mimeType: ("text/plain" | "application/pdf" | "image/png" | "image/jpeg") | "audio/wav";
+                                        expectedSize: number;
+                                        actualSize: number | null;
+                                        sha256: string | null;
+                                        /** @enum {string} */
+                                        status: "INITIATED" | "READY" | "REJECTED";
+                                        /** @enum {string} */
+                                        scan: "CLEAN" | "PENDING" | "NONE";
+                                        versionOf: string | null;
+                                        versionNumber: number | null;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        uploadExpiresAt: string;
+                                        completedAt: string | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "FILE_LINK";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        taskId: string;
+                                        /** Format: uuid */
+                                        fileId: string;
+                                        /** Format: date-time */
+                                        attachedAt: string;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "VOICE_CAPTURE";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        createdByUserId: string;
+                                        revision: number;
+                                        /** @enum {string} */
+                                        type: "TASK" | "NOTE" | "EXPENSE" | "HABIT_LOG" | "JOURNAL" | "VOICE_MEMO" | "DRAFT";
+                                        text: string;
+                                        voiceFileId: string | null;
+                                        /** @enum {string} */
+                                        state: "INBOX" | "TRIAGED" | "ARCHIVED" | "SNOOZED" | "DROPPED";
+                                        origin?: ("quick-add" | "voice" | "share" | "note" | "brain-dump") | null;
+                                        snoozedUntil?: string | null;
+                                        targetEventId?: string | null;
+                                        targetReminderId?: string | null;
+                                        targetBrainDumpPageId?: string | null;
+                                        targetBrainDumpDay?: string | null;
+                                        targetTaskId: string | null;
+                                        targetNoteId: string | null;
+                                        targetJournalId: string | null;
+                                        targetHabitEntryId: string | null;
+                                        targetHabitId: string | null;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_FILE";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        filename: string;
+                                        mimeType: ("text/plain" | "application/pdf" | "image/png" | "image/jpeg") | "audio/wav";
+                                        expectedSize: number;
+                                        actualSize: number | null;
+                                        sha256: string | null;
+                                        /** @enum {string} */
+                                        status: "INITIATED" | "READY" | "REJECTED";
+                                        /** @enum {string} */
+                                        scan: "CLEAN" | "PENDING" | "NONE";
+                                        versionOf: string | null;
+                                        versionNumber: number | null;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        uploadExpiresAt: string;
+                                        completedAt: string | null;
+                                        /** Format: uuid */
+                                        projectId: string;
+                                        target: {
+                                            /** @enum {string} */
+                                            kind: "PROJECT" | "TASK" | "GOAL" | "DOCUMENT" | "REGISTER_ITEM";
+                                            /** Format: uuid */
+                                            id: string;
+                                        };
+                                        folderId: string | null;
+                                        /** Format: uuid */
+                                        createdByActorId: string;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_FILE_FOLDER";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** @default null */
+                                        parentId: string | null;
+                                        title: string;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        archivedAt: string | null;
+                                        /** Format: uuid */
+                                        projectId: string;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        title: string;
+                                        description: string | null;
+                                        key: string | null;
+                                        color: string | null;
+                                        startDate: string | null;
+                                        endDate: string | null;
+                                        statusNote: string | null;
+                                        /** @enum {string} */
+                                        manualStatus: "PLANNED" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
+                                        /** @enum {string} */
+                                        state: "ACTIVE" | "ARCHIVED";
+                                        /** Format: uuid */
+                                        createdByActorId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        ownerMember: {
+                                            /** Format: uuid */
+                                            accessId: string;
+                                            generation: number;
+                                        } | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PHASE";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        projectId: string;
+                                        /** @enum {string} */
+                                        kind: "phases" | "sections" | "milestones";
+                                        title: string;
+                                        position: number;
+                                        revision: number;
+                                        phaseId: string | null;
+                                        targetDate: string | null;
+                                        completed: boolean | null;
+                                        startDate?: string | null;
+                                        endDate?: string | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "SECTION";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        projectId: string;
+                                        /** @enum {string} */
+                                        kind: "phases" | "sections" | "milestones";
+                                        title: string;
+                                        position: number;
+                                        revision: number;
+                                        phaseId: string | null;
+                                        targetDate: string | null;
+                                        completed: boolean | null;
+                                        startDate?: string | null;
+                                        endDate?: string | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "MILESTONE";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        projectId: string;
+                                        /** @enum {string} */
+                                        kind: "phases" | "sections" | "milestones";
+                                        title: string;
+                                        position: number;
+                                        revision: number;
+                                        phaseId: string | null;
+                                        targetDate: string | null;
+                                        completed: boolean | null;
+                                        startDate?: string | null;
+                                        endDate?: string | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_TASK";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        estimatedMinutes: number | null;
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        scopeId: string;
+                                        /** Format: uuid */
+                                        createdByActorId: string;
+                                        title: string;
+                                        description: string | null;
+                                        /** @enum {string} */
+                                        status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                        /** @enum {string} */
+                                        priority: "NONE" | "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+                                        revision: number;
+                                        deletedAt: string | null;
+                                        completedAt: string | null;
+                                        /** Format: date-time */
+                                        createdAt?: string;
+                                        firstStartedAt?: string | null;
+                                        parentTaskId?: string | null;
+                                        /** Format: uuid */
+                                        projectId: string;
+                                        sectionId: string | null;
+                                        milestoneId: string | null;
+                                        position: number;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_CHECKLIST";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        taskId: string;
+                                        items: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            title: string;
+                                            completed: boolean;
+                                            position: number;
+                                        }[];
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_GOAL";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        scopeId: string;
+                                        /** Format: uuid */
+                                        createdByActorId: string;
+                                        title: string;
+                                        /** @enum {string} */
+                                        horizon: "SHORT_TERM" | "LONG_TERM";
+                                        description: string | null;
+                                        /** @enum {string} */
+                                        status: "PLANNED" | "ACTIVE" | "PAUSED" | "COMPLETED" | "ABANDONED";
+                                        revision: number;
+                                        manualProgress: string;
+                                        timezone: string;
+                                        /** Format: uuid */
+                                        projectId: string;
+                                        milestoneId: string | null;
+                                        taskIds: string[];
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_COMMENT";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        body: string;
+                                        /** Format: uuid */
+                                        id: string;
+                                        target: {
+                                            /** @enum {string} */
+                                            kind: "PROJECT" | "TASK" | "GOAL" | "DOCUMENT" | "REGISTER_ITEM";
+                                            /** Format: uuid */
+                                            id: string;
+                                        };
+                                        /** Format: uuid */
+                                        projectId: string;
+                                        revision: number;
+                                        /** Format: uuid */
+                                        createdByActorId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        deletedAt: string | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_DOCUMENT";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        title: string;
+                                        body: string;
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        projectId: string;
+                                        revision: number;
+                                        /** Format: uuid */
+                                        createdByActorId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        retiredAt: string | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_DOCUMENT_VERSION";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        title: string;
+                                        body: string;
+                                        /** Format: uuid */
+                                        documentId: string;
+                                        version: number;
+                                        /** Format: uuid */
+                                        actorId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: uuid */
+                                        id: string;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_RISK";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** @enum {string} */
+                                        kind: "RISK" | "ISSUE";
+                                        title: string;
+                                        description: string;
+                                        /** @enum {string} */
+                                        severity: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+                                        probability: number | null;
+                                        owner: {
+                                            /** Format: uuid */
+                                            accessId: string;
+                                            generation: number;
+                                        } | null;
+                                        mitigation: string;
+                                        /** @enum {string} */
+                                        status: "OPEN" | "MITIGATING" | "RESOLVED" | "CLOSED";
+                                        closeReason?: string;
+                                        closeNote?: string | null;
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        projectId: string;
+                                        revision: number;
+                                        /** Format: uuid */
+                                        createdByActorId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        retiredAt: string | null;
+                                        code?: string | null;
+                                        checklist?: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            title: string;
+                                            completed: boolean;
+                                            position: number;
+                                        }[];
+                                        closedAt?: string | null;
+                                        closedByActorId?: string | null;
+                                        convertedIssueId?: string | null;
+                                        convertedTaskId?: string | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_RISK_HISTORY";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        itemId: string;
+                                        /** Format: uuid */
+                                        actorId: string;
+                                        revision: number;
+                                        before: unknown | null;
+                                        after: unknown;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_DEPENDENCY";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        predecessorId: string;
+                                        /** Format: uuid */
+                                        successorId: string;
+                                        /** @enum {string} */
+                                        kind: "FS" | "SS" | "FF" | "SF";
+                                        lagMinutes: number;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        scopeId: string;
+                                        revision: number;
+                                        retiredAt: string | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_WORK_LOG";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: date-time */
+                                        startedAt: string;
+                                        /** Format: date-time */
+                                        endedAt: string;
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        taskId: string;
+                                        /** Format: uuid */
+                                        actorId: string;
+                                        /** Format: uuid */
+                                        accessId: string;
+                                        generation: number;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        voidedAt: string | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_FIELD";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        scopeId: string;
+                                        name: string;
+                                        /** @enum {string} */
+                                        kind: "TEXT" | "NUMBER" | "DATE" | "BOOLEAN" | "SINGLE_SELECT" | "MULTI_SELECT" | "PERSON" | "CURRENCY";
+                                        currentVersion: number;
+                                        revision: number;
+                                        deprecatedAt: string | null;
+                                        definition: {
+                                            name: string;
+                                            /** @enum {string} */
+                                            kind: "TEXT" | "NUMBER" | "DATE" | "BOOLEAN" | "SINGLE_SELECT" | "MULTI_SELECT" | "PERSON" | "CURRENCY";
+                                            /** @default {} */
+                                            limits: {
+                                                maxLength?: number;
+                                                minimum?: string;
+                                                maximum?: string;
+                                            };
+                                            options?: {
+                                                /** Format: uuid */
+                                                id: string;
+                                                label: string;
+                                            }[];
+                                            defaultValue?: string | boolean | string[] | {
+                                                /** Format: uuid */
+                                                accessId: string;
+                                                generation: number;
+                                            } | {
+                                                /** @enum {string} */
+                                                currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                                amount: string;
+                                            } | null;
+                                            /** Format: uuid */
+                                            fieldId: string;
+                                            version: number;
+                                            /** Format: uuid */
+                                            publishedByActorId: string;
+                                            /** Format: date-time */
+                                            createdAt: string;
+                                        };
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_FIELD_VALUE";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        taskId: string;
+                                        items: {
+                                            /** Format: uuid */
+                                            fieldId: string;
+                                            version: number;
+                                            /** @enum {string} */
+                                            kind: "TEXT" | "NUMBER" | "DATE" | "BOOLEAN" | "SINGLE_SELECT" | "MULTI_SELECT" | "PERSON" | "CURRENCY";
+                                            value: string | boolean | string[] | {
+                                                /** Format: uuid */
+                                                accessId: string;
+                                                generation: number;
+                                            } | {
+                                                /** @enum {string} */
+                                                currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                                amount: string;
+                                            } | null;
+                                            revision: number;
+                                        }[];
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_WORKFLOW";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        spaceId: string;
+                                        /** Format: uuid */
+                                        scopeId: string;
+                                        name: string;
+                                        currentVersion: number;
+                                        revision: number;
+                                        definition: {
+                                            name: string;
+                                            states: {
+                                                /** Format: uuid */
+                                                id: string;
+                                                label: string;
+                                                /** @enum {string} */
+                                                status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                            }[];
+                                            edges: {
+                                                /** Format: uuid */
+                                                id: string;
+                                                /** Format: uuid */
+                                                fromStateId: string;
+                                                /** Format: uuid */
+                                                toStateId: string;
+                                                requiresApproval: boolean;
+                                                approvers: {
+                                                    /** Format: uuid */
+                                                    accessId: string;
+                                                    generation: number;
+                                                }[];
+                                            }[];
+                                            /** Format: uuid */
+                                            workflowId: string;
+                                            version: number;
+                                            /** Format: uuid */
+                                            publishedByActorId: string;
+                                            /** Format: date-time */
+                                            createdAt: string;
+                                        };
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_WORKFLOW_DRAFT";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** @default null */
+                                        workflowId: string | null;
+                                        /** @default 0 */
+                                        baseRevision: number;
+                                        definition: {
+                                            name: string;
+                                            states: {
+                                                /** Format: uuid */
+                                                id: string;
+                                                label: string;
+                                                /** @enum {string} */
+                                                status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                            }[];
+                                            edges: {
+                                                /** Format: uuid */
+                                                id: string;
+                                                /** Format: uuid */
+                                                fromStateId: string;
+                                                /** Format: uuid */
+                                                toStateId: string;
+                                                requiresApproval: boolean;
+                                                approvers: {
+                                                    /** Format: uuid */
+                                                    accessId: string;
+                                                    generation: number;
+                                                }[];
+                                            }[];
+                                        };
+                                        /** @enum {string} */
+                                        state: "DRAFT" | "PUBLISHED" | "DISCARDED";
+                                        revision: number;
+                                        publishedVersion: number | null;
+                                        /** Format: uuid */
+                                        createdByActorId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_WORKFLOW_BINDING";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        workflowId: string;
+                                        version: number;
+                                        /** Format: uuid */
+                                        stateId: string;
+                                        /** Format: uuid */
+                                        taskId: string;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_CAPACITY";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        member: {
+                                            /** Format: uuid */
+                                            accessId: string;
+                                            generation: number;
+                                        };
+                                        /** Format: date */
+                                        date: string;
+                                        timezone: string;
+                                        availableMinutes: number | null;
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        projectId: string;
+                                        revision: number;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_CAPACITY_TEMPLATE";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        member: {
+                                            /** Format: uuid */
+                                            accessId: string;
+                                            generation: number;
+                                        };
+                                        template: {
+                                            timezone: string;
+                                            /** Format: date */
+                                            effectiveFrom: string;
+                                            weekdays: (number | null)[];
+                                        } | null;
+                                        /** Format: uuid */
+                                        projectId: string;
+                                        revision: number;
+                                        /** Format: uuid */
+                                        id: string;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_ALLOCATION";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        assignmentId: string;
+                                        /** Format: date */
+                                        date: string;
+                                        timezone: string;
+                                        plannedMinutes: number;
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        projectId: string;
+                                        /** Format: uuid */
+                                        taskId: string;
+                                        member: {
+                                            /** Format: uuid */
+                                            accessId: string;
+                                            generation: number;
+                                        };
+                                        revision: number;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                } | {
+                                    /** @constant */
+                                    entity: "PROJECT_MEMBER_ASSIGNMENT";
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    deleted: boolean;
+                                    data: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        projectId: string;
+                                        /** Format: uuid */
+                                        accessId: string;
+                                        generation: number;
+                                        revision: number;
+                                        target: {
+                                            /** @enum {string} */
+                                            kind: "PHASE" | "SECTION" | "MILESTONE";
+                                            /** Format: uuid */
+                                            id: string;
+                                        };
+                                        revokedAt: string | null;
+                                    } | null;
+                                    /** @constant */
+                                    removed?: true;
+                                    rank?: string;
+                                    author?: {
+                                        userId: string | null;
+                                        /** @enum {string} */
+                                        kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                    };
+                                }) | null;
+                                client: paths["/api/v1/sync/push"]["post"]["responses"]["201"]["content"]["application/json"]["schema"]["$defs"]["__schema1"] | null;
+                            } | null;
+                            affected?: ({
+                                /** @constant */
+                                entity: "TASK";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    title: string;
+                                    description: {
+                                        /** @constant */
+                                        format: "MARKDOWN";
+                                        /** @constant */
+                                        version: 1;
+                                        content: string;
+                                    } | null;
+                                    /** @enum {string} */
+                                    status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                    /** @enum {string} */
+                                    priority: "NONE" | "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+                                    /** @default null */
+                                    energy: ("LOW" | "MEDIUM" | "HIGH") | null;
+                                    /** @default null */
+                                    context: ("DEEP_WORK" | "ADMIN_WORK") | null;
+                                    parentTaskId: string | null;
+                                    plannedStartAt: string | null;
+                                    dueAt: string | null;
+                                    scheduledDate: string | null;
+                                    completedAt: string | null;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    revision: number;
+                                    deletedAt: string | null;
+                                    restoreUntil: string | null;
+                                    labelIds: string[];
+                                    estimatedMinutes: number | null;
+                                    important: boolean | null;
+                                    urgent: boolean | null;
+                                    category: ("design" | "admin" | "writing" | "errands") | null;
+                                    recurrence: {
+                                        /** Format: uuid */
+                                        seriesId: string;
+                                        /** @enum {string} */
+                                        role: "MASTER" | "OCCURRENCE";
+                                        occurrenceDate: string | null;
+                                    } | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "CHECKLIST";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    taskId: string;
+                                    title: string;
+                                    completed: boolean;
+                                    position: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "LABEL";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    color: string | null;
+                                    archivedAt: string | null;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "DAILY_PLAN";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** Format: date */
+                                    localDate: string;
+                                    timezone: string;
+                                    items: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        taskId: string;
+                                        position: number;
+                                        plannedMinutes: number | null;
+                                        selectedTaskRevision: number;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        /** @enum {string} */
+                                        disposition: "READY" | "STALE" | "COMPLETED" | "DELETED" | "SKIPPED" | "CANCELED" | "BLOCKED" | "ALREADY_SELECTED";
+                                        task: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            revision: number;
+                                            title: string | null;
+                                            /** @enum {string} */
+                                            status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                            dueAt: string | null;
+                                            scheduledDate: string | null;
+                                            deleted: boolean;
+                                            isMaster: boolean;
+                                            occurrenceState: ("PENDING" | "DONE" | "SKIPPED" | "CANCELED") | null;
+                                        } | null;
+                                    }[];
+                                    blockedItems: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        taskId: string;
+                                        position: number;
+                                        plannedMinutes: number | null;
+                                        selectedTaskRevision: number;
+                                        revision: number;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        /** @enum {string} */
+                                        disposition: "READY" | "STALE" | "COMPLETED" | "DELETED" | "SKIPPED" | "CANCELED" | "BLOCKED" | "ALREADY_SELECTED";
+                                        task: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            revision: number;
+                                            title: string | null;
+                                            /** @enum {string} */
+                                            status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                            dueAt: string | null;
+                                            scheduledDate: string | null;
+                                            deleted: boolean;
+                                            isMaster: boolean;
+                                            occurrenceState: ("PENDING" | "DONE" | "SKIPPED" | "CANCELED") | null;
+                                        } | null;
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "HABIT_ENTRY";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    revisionId: string;
+                                    /** Format: uuid */
+                                    habitId: string;
+                                    /** Format: uuid */
+                                    scheduleId: string;
+                                    revision: number;
+                                    previousRevisionId: string | null;
+                                    /** @enum {string} */
+                                    kind: "CHECKBOX" | "QUANTITY" | "DURATION" | "SKIP" | "REST";
+                                    /** @enum {string} */
+                                    state: "RECORDED" | "VOID";
+                                    /** Format: date */
+                                    localDate: string;
+                                    value: string | null;
+                                    timezone: string;
+                                    recordedTimezone: string;
+                                    /** Format: date-time */
+                                    recordedAt: string;
+                                    /** Format: uuid */
+                                    actorUserId: string;
+                                    current: boolean;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "NOTE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    revisionId: string;
+                                    previousRevisionId: string | null;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    current: boolean;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    recordedAt: string;
+                                    title: string;
+                                    content: {
+                                        /** @constant */
+                                        format: "MARKDOWN";
+                                        /** @constant */
+                                        version: 1;
+                                        content: string;
+                                    };
+                                    /** @default null */
+                                    folderId: string | null;
+                                    /** @default null */
+                                    taskId: string | null;
+                                    /** @default null */
+                                    goalId: string | null;
+                                    /** @enum {string} */
+                                    state: "ACTIVE" | "ARCHIVED" | "DELETED";
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "CAPTURE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** @enum {string} */
+                                    type: "TASK" | "NOTE" | "EXPENSE" | "HABIT_LOG" | "JOURNAL" | "VOICE_MEMO" | "DRAFT";
+                                    text: string;
+                                    voiceFileId: string | null;
+                                    /** @enum {string} */
+                                    state: "INBOX" | "TRIAGED" | "ARCHIVED" | "SNOOZED" | "DROPPED";
+                                    origin?: ("quick-add" | "voice" | "share" | "note" | "brain-dump") | null;
+                                    snoozedUntil?: string | null;
+                                    targetEventId?: string | null;
+                                    targetReminderId?: string | null;
+                                    targetBrainDumpPageId?: string | null;
+                                    targetBrainDumpDay?: string | null;
+                                    targetTaskId: string | null;
+                                    targetNoteId: string | null;
+                                    targetJournalId: string | null;
+                                    targetHabitEntryId: string | null;
+                                    targetHabitId: string | null;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "LIFE_AREA";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    title: string;
+                                    position: number;
+                                    /** @enum {string} */
+                                    status: "ACTIVE" | "ARCHIVED";
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "GOAL";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    title: string;
+                                    /** @default null */
+                                    description: string | null;
+                                    /** @default null */
+                                    targetText: string | null;
+                                    /** @enum {string} */
+                                    horizon: "SHORT_TERM" | "LONG_TERM";
+                                    /**
+                                     * @default PLANNED
+                                     * @enum {string}
+                                     */
+                                    status: "PLANNED" | "ACTIVE" | "PAUSED" | "COMPLETED" | "ABANDONED";
+                                    /** @default null */
+                                    lifeAreaId: string | null;
+                                    /** @default null */
+                                    parentGoalId: string | null;
+                                    /** @default null */
+                                    startDate: string | null;
+                                    /** @default null */
+                                    targetDate: string | null;
+                                    /**
+                                     * @default MANUAL
+                                     * @enum {string}
+                                     */
+                                    progressMode: "MANUAL" | "METRIC" | "WEIGHTED";
+                                    /** @default 0 */
+                                    manualProgress: string;
+                                    /** @default null */
+                                    metricId: string | null;
+                                    timezone: string;
+                                    milestones: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        goalId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        title: string;
+                                        /** @default 0 */
+                                        position: number;
+                                        /** @default null */
+                                        targetDate: string | null;
+                                        /**
+                                         * @default OPEN
+                                         * @enum {string}
+                                         */
+                                        status: "OPEN" | "COMPLETED";
+                                        /** @default false */
+                                        contributes: boolean;
+                                        /** @default 1 */
+                                        weight: string;
+                                        completedAt: string | null;
+                                    }[];
+                                    metrics: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        goalId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        title: string;
+                                        unit: string;
+                                        baseline: string;
+                                        target: string;
+                                        current: string;
+                                        /** @default false */
+                                        contributes: boolean;
+                                        /** @default 1 */
+                                        weight: string;
+                                    }[];
+                                    taskLinks: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        goalId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        /** Format: uuid */
+                                        taskId: string;
+                                        selectedSourceRevision: number;
+                                        contributes: boolean;
+                                        weight: string;
+                                    }[];
+                                    habitLinks: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        goalId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                        /** Format: uuid */
+                                        habitId: string;
+                                        selectedSourceRevision: number;
+                                        /** Format: date */
+                                        from: string;
+                                        /** Format: date */
+                                        to: string;
+                                        contributes: boolean;
+                                        weight: string;
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "GOAL_REVIEW";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    goalId: string;
+                                    /** @enum {string} */
+                                    kind: "SNAPSHOT" | "REVIEW";
+                                    reflection: string | null;
+                                    snapshot: {
+                                        /** @constant */
+                                        ruleVersion: 1;
+                                        /** Format: uuid */
+                                        goalId: string;
+                                        goalRevision: number;
+                                        /** @enum {string} */
+                                        mode: "MANUAL" | "METRIC" | "WEIGHTED";
+                                        timezone: string;
+                                        /** Format: date-time */
+                                        computedAt: string;
+                                        rawPercentage: string;
+                                        percentage: string;
+                                        weightSum: string;
+                                        /** @enum {string} */
+                                        reason: "CALCULATED" | "NO_SOURCES";
+                                        sources: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            /** Format: uuid */
+                                            sourceId: string;
+                                            /** @enum {string} */
+                                            kind: "METRIC" | "MILESTONE" | "TASK" | "HABIT";
+                                            weight: string;
+                                            rawPercentage: string;
+                                            metric: {
+                                                baseline: string;
+                                                target: string;
+                                                current: string;
+                                                unit: string;
+                                            } | null;
+                                            numerator: string;
+                                            denominator: string;
+                                            /** @enum {string} */
+                                            disposition: "AVAILABLE" | "DELETED" | "MASTER" | "SKIPPED" | "CANCELED" | "NO_DUE_DAYS";
+                                            revision: number | null;
+                                            timezone: string | null;
+                                            from: string | null;
+                                            to: string | null;
+                                            asOfDate: string | null;
+                                            scheduleIds: string[];
+                                            entries: {
+                                                /** Format: uuid */
+                                                id: string;
+                                                revision: number;
+                                            }[];
+                                        }[];
+                                    };
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "TASK_TEMPLATE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    name: string;
+                                    values: {
+                                        /** @constant */
+                                        version: 1;
+                                        task: {
+                                            title: string;
+                                            description?: {
+                                                /** @constant */
+                                                format: "MARKDOWN";
+                                                /** @constant */
+                                                version: 1;
+                                                content: string;
+                                            } | null;
+                                            /** @enum {string} */
+                                            priority?: "NONE" | "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+                                            energy?: ("LOW" | "MEDIUM" | "HIGH") | null;
+                                            context?: ("DEEP_WORK" | "ADMIN_WORK") | null;
+                                        };
+                                        checklist: {
+                                            title: string;
+                                        }[];
+                                    };
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "RECURRENCE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    /** Format: uuid */
+                                    masterTaskId: string;
+                                    previousSeriesId: string | null;
+                                    definition: {
+                                        /**
+                                         * @default 1
+                                         * @constant
+                                         */
+                                        version: 1;
+                                        /** Format: date */
+                                        startDate: string;
+                                        endDate: string | null;
+                                        localTime: string;
+                                        timezone: string;
+                                        rule: {
+                                            /** @constant */
+                                            kind: "DAILY";
+                                            interval: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "WEEKLY";
+                                            interval: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "WEEKDAYS";
+                                            interval: number;
+                                            weekdays: number[];
+                                        } | {
+                                            /** @constant */
+                                            kind: "MONTHLY_DATE";
+                                            interval: number;
+                                            day: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "MONTHLY_NTH";
+                                            interval: number;
+                                            weekday: number;
+                                            nth: -1 | number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "YEARLY";
+                                            interval: number;
+                                            month: number;
+                                            day: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "INTERVAL";
+                                            interval: number;
+                                            /** @enum {string} */
+                                            unit: "DAY" | "WEEK" | "MONTH" | "YEAR";
+                                        };
+                                        exclusionDates: string[];
+                                    };
+                                    identityTime: string;
+                                    splitBefore: string | null;
+                                    /** @constant */
+                                    gapPolicy: "SKIP_WITH_REASON";
+                                    /** @constant */
+                                    foldPolicy: "EARLIER";
+                                    /** @constant */
+                                    shortMonthPolicy: "SKIP";
+                                    /** @constant */
+                                    leapDayPolicy: "SKIP";
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    scannedThrough: string | null;
+                                    retiredAt: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "TASK_OCCURRENCE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    seriesId: string;
+                                    taskId: string | null;
+                                    recurrenceKey: string;
+                                    /** Format: date */
+                                    localDate: string;
+                                    localTime: string;
+                                    timezone: string;
+                                    scheduledAt: string | null;
+                                    /** @enum {string} */
+                                    state: "PENDING" | "DONE" | "SKIPPED" | "CANCELED";
+                                    reason: ("DST_GAP" | "USER_SKIP" | "USER_CANCEL" | "SERIES_EDIT" | "SERIES_SPLIT" | "SERIES_CANCELED" | "TASK_DELETED") | null;
+                                    exception: boolean;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** Format: date */
+                                    occurrenceDate: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "WEEKLY_PLAN";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** Format: date */
+                                    weekStartDate: string;
+                                    timezone: string;
+                                    firstDayOfWeek: number;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PLANNING_REVIEW";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** @enum {string} */
+                                    kind: "MORNING" | "EVENING" | "WEEKLY";
+                                    /** Format: date */
+                                    localDate: string;
+                                    reflection: string;
+                                    timezone: string;
+                                    firstDayOfWeek: number;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "DAY_PRIORITIES";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: date */
+                                    localDate: string;
+                                    refs: {
+                                        /** @enum {string} */
+                                        kind: "task" | "block";
+                                        /** Format: uuid */
+                                        id: string;
+                                    }[];
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "WORKING_HOURS";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    workingHours: {
+                                        intervalsByWeekday: {
+                                            start: string;
+                                            end: string;
+                                        }[][];
+                                        exceptions: {
+                                            /** Format: date */
+                                            date: string;
+                                            intervals: {
+                                                start: string;
+                                                end: string;
+                                            }[];
+                                        }[];
+                                    } | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "CALENDAR_EVENT";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    deletedAt: string | null;
+                                    title: string;
+                                    /** @enum {string} */
+                                    status: "ACTIVE" | "CANCELED";
+                                    schedule: {
+                                        /** @constant */
+                                        kind: "ALL_DAY";
+                                        timezone: string;
+                                        /** Format: date */
+                                        startDate: string;
+                                        /** Format: date */
+                                        endDate: string;
+                                        startAt: null;
+                                        endAt: null;
+                                    } | {
+                                        /** @constant */
+                                        kind: "TIMED";
+                                        timezone: string;
+                                        localStart: string;
+                                        localEnd: string;
+                                        startAt: string | null;
+                                        endAt: string | null;
+                                    };
+                                    /** @constant */
+                                    foldPolicy: "EARLIER";
+                                    /** @constant */
+                                    gapPolicy: "REJECT_EXPLICIT_SKIP_RECURRENCE";
+                                    description: string | null;
+                                    seriesId: string | null;
+                                    recurrenceKey: string | null;
+                                    previousSeriesId: string | null;
+                                    splitBefore: string | null;
+                                    recurrence: {
+                                        /**
+                                         * @default 1
+                                         * @constant
+                                         */
+                                        version: 1;
+                                        /** Format: date */
+                                        startDate: string;
+                                        endDate: string | null;
+                                        localTime: string;
+                                        timezone: string;
+                                        rule: {
+                                            /** @constant */
+                                            kind: "DAILY";
+                                            interval: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "WEEKLY";
+                                            interval: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "WEEKDAYS";
+                                            interval: number;
+                                            weekdays: number[];
+                                        } | {
+                                            /** @constant */
+                                            kind: "MONTHLY_DATE";
+                                            interval: number;
+                                            day: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "MONTHLY_NTH";
+                                            interval: number;
+                                            weekday: number;
+                                            nth: -1 | number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "YEARLY";
+                                            interval: number;
+                                            month: number;
+                                            day: number;
+                                        } | {
+                                            /** @constant */
+                                            kind: "INTERVAL";
+                                            interval: number;
+                                            /** @enum {string} */
+                                            unit: "DAY" | "WEEK" | "MONTH" | "YEAR";
+                                        };
+                                        exclusionDates: string[];
+                                    } | null;
+                                    versions: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        eventId: string;
+                                        revision: number;
+                                        fromKey: string;
+                                        untilKey: string | null;
+                                        identityTime: string;
+                                        definition: {
+                                            /**
+                                             * @default 1
+                                             * @constant
+                                             */
+                                            version: 1;
+                                            /** Format: date */
+                                            startDate: string;
+                                            endDate: string | null;
+                                            localTime: string;
+                                            timezone: string;
+                                            rule: {
+                                                /** @constant */
+                                                kind: "DAILY";
+                                                interval: number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "WEEKLY";
+                                                interval: number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "WEEKDAYS";
+                                                interval: number;
+                                                weekdays: number[];
+                                            } | {
+                                                /** @constant */
+                                                kind: "MONTHLY_DATE";
+                                                interval: number;
+                                                day: number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "MONTHLY_NTH";
+                                                interval: number;
+                                                weekday: number;
+                                                nth: -1 | number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "YEARLY";
+                                                interval: number;
+                                                month: number;
+                                                day: number;
+                                            } | {
+                                                /** @constant */
+                                                kind: "INTERVAL";
+                                                interval: number;
+                                                /** @enum {string} */
+                                                unit: "DAY" | "WEEK" | "MONTH" | "YEAR";
+                                            };
+                                            exclusionDates: string[];
+                                        };
+                                        title: string;
+                                        description: string | null;
+                                        /** @enum {string} */
+                                        status: "ACTIVE" | "CANCELED";
+                                        schedule: {
+                                            /** @constant */
+                                            kind: "ALL_DAY";
+                                            timezone: string;
+                                            /** Format: date */
+                                            startDate: string;
+                                            /** Format: date */
+                                            endDate: string;
+                                            startAt: null;
+                                            endAt: null;
+                                        } | {
+                                            /** @constant */
+                                            kind: "TIMED";
+                                            timezone: string;
+                                            localStart: string;
+                                            localEnd: string;
+                                            startAt: string | null;
+                                            endAt: string | null;
+                                        };
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "TIME_BLOCK";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    deletedAt: string | null;
+                                    title: string;
+                                    /** @enum {string} */
+                                    status: "ACTIVE" | "CANCELED";
+                                    schedule: {
+                                        /** @constant */
+                                        kind: "ALL_DAY";
+                                        timezone: string;
+                                        /** Format: date */
+                                        startDate: string;
+                                        /** Format: date */
+                                        endDate: string;
+                                        startAt: null;
+                                        endAt: null;
+                                    } | {
+                                        /** @constant */
+                                        kind: "TIMED";
+                                        timezone: string;
+                                        localStart: string;
+                                        localEnd: string;
+                                        startAt: string | null;
+                                        endAt: string | null;
+                                    };
+                                    /** @constant */
+                                    foldPolicy: "EARLIER";
+                                    /** @constant */
+                                    gapPolicy: "REJECT_EXPLICIT_SKIP_RECURRENCE";
+                                    taskId: string | null;
+                                    selectedTaskRevision: number | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "HABIT";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    title: string;
+                                    /** @enum {string} */
+                                    icon?: "DEFAULT" | "WATER" | "BOOK" | "EXERCISE" | "SLEEP" | "FOOD" | "MEDITATION" | "STUDY" | "WORK" | "HEALTH";
+                                    reminder?: {
+                                        time: string;
+                                        /** @default true */
+                                        ifNotDone: boolean;
+                                    } | null;
+                                    category?: string | null;
+                                    unitLabel?: string | null;
+                                    /** @enum {string} */
+                                    timeOfDay?: "ANYTIME" | "MORNING" | "AFTERNOON" | "EVENING";
+                                    preferredTime?: string | null;
+                                    /** @enum {string} */
+                                    type: "CHECKBOX" | "QUANTITY" | "DURATION";
+                                    unit: string;
+                                    /** @enum {string} */
+                                    purpose: "GENERIC" | "WATER";
+                                    schedules: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        habitId: string;
+                                        revision: number;
+                                        /** Format: date */
+                                        effectiveFrom: string;
+                                        timezone: string;
+                                        target: string;
+                                        /** @enum {string} */
+                                        status: "ACTIVE" | "PAUSED" | "ARCHIVED";
+                                        schedule: {
+                                            /**
+                                             * @default 1
+                                             * @constant
+                                             */
+                                            version: 1;
+                                            /** Format: date */
+                                            startDate: string;
+                                            rule: {
+                                                /** @constant */
+                                                kind: "DAILY";
+                                            } | {
+                                                /** @constant */
+                                                kind: "WEEKLY";
+                                            } | {
+                                                /** @constant */
+                                                kind: "WEEKDAYS";
+                                                weekdays: number[];
+                                            } | {
+                                                /** @constant */
+                                                kind: "INTERVAL";
+                                                days: number;
+                                            };
+                                        };
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "ROUTINE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    title: string;
+                                    /** @enum {string} */
+                                    status: "ACTIVE" | "ARCHIVED";
+                                    habitIds: string[];
+                                    schedule: {
+                                        /** Format: date */
+                                        startDate: string;
+                                        /** Format: date */
+                                        endDate?: string;
+                                        /** @enum {string} */
+                                        kind: "DAILY" | "WEEKLY" | "WEEKDAYS";
+                                        weekdays?: number[];
+                                        startTime: string;
+                                        expectedMinutes?: number;
+                                        timezone: string;
+                                        reminder?: boolean;
+                                    } | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "ROUTINE_RUN";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    routineId: string;
+                                    /** Format: date */
+                                    localDate: string;
+                                    /** Format: date-time */
+                                    scheduledAt: string;
+                                    timezone: string;
+                                    /** @enum {string} */
+                                    state: "RUNNING" | "COMPLETED" | "SKIPPED";
+                                    revision: number;
+                                    startedAt: string | null;
+                                    completedAt: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "NOTE_FOLDER";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    title: string;
+                                    /** @default null */
+                                    parentId: string | null;
+                                    /** @default 0 */
+                                    position: number;
+                                    /** @enum {string} */
+                                    state: "ACTIVE" | "ARCHIVED";
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "JOURNAL";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    revisionId: string;
+                                    previousRevisionId: string | null;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    current: boolean;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    recordedAt: string;
+                                    title: string | null;
+                                    content: {
+                                        /** @constant */
+                                        format: "MARKDOWN";
+                                        /** @constant */
+                                        version: 1;
+                                        content: string;
+                                    };
+                                    /** Format: date */
+                                    localDate: string;
+                                    timezone: string;
+                                    /** @enum {string} */
+                                    kind: "FREEFORM" | "CHECK_IN";
+                                    deleted: boolean;
+                                    tags: string[];
+                                    prompts: {
+                                        id: string;
+                                        answer: string;
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "MOOD";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    revisionId: string;
+                                    previousRevisionId: string | null;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    current: boolean;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    recordedAt: string;
+                                    mood: number;
+                                    /** @default null */
+                                    energy: number | null;
+                                    /** @default null */
+                                    note: string | null;
+                                    /** Format: date */
+                                    localDate: string;
+                                    timezone: string;
+                                    journalEntryId: string | null;
+                                    /** @enum {string} */
+                                    state: "RECORDED" | "VOID";
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "BRAIN_DUMP";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: date */
+                                    day: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    savedAt: string;
+                                    lines: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        text: string;
+                                        sortedTo: ("TASK" | "NOTE" | "JOURNAL" | "EVENT" | "INBOX") | null;
+                                        sortedDay: string | null;
+                                        targetId: string | null;
+                                        struck: boolean;
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "REMINDER";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    ownerUserId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    title: string;
+                                    body: string | null;
+                                    taskId: string | null;
+                                    selectedTaskRevision: number | null;
+                                    rule: {
+                                        /** @constant */
+                                        version: 1;
+                                        /** @constant */
+                                        kind: "ABSOLUTE";
+                                        /** Format: date-time */
+                                        at: string;
+                                    } | {
+                                        /** @constant */
+                                        version: 1;
+                                        /** @constant */
+                                        kind: "LOCAL";
+                                        /** Format: date */
+                                        startDate: string;
+                                        time: string;
+                                        /** @default null */
+                                        recurrence: {
+                                            /** @constant */
+                                            version: 1;
+                                            /** @enum {string} */
+                                            frequency: "DAILY" | "WEEKLY" | "SELECTED_WEEKDAYS" | "MONTHLY" | "YEARLY" | "INTERVAL";
+                                            /** @default 1 */
+                                            interval: number;
+                                            /** @default [] */
+                                            weekdays: number[];
+                                            /** @default null */
+                                            until: string | null;
+                                            /** @default null */
+                                            count: number | null;
+                                            /** @default [] */
+                                            exclusions: string[];
+                                        } | null;
+                                    } | {
+                                        /** @constant */
+                                        version: 1;
+                                        /** @constant */
+                                        kind: "TASK";
+                                        /** @enum {string} */
+                                        field: "DUE_AT" | "PLANNED_START_AT" | "SCHEDULED_DATE";
+                                        /** @default 0 */
+                                        offsetMinutes: number;
+                                        localTime?: string;
+                                    };
+                                    /** @enum {string} */
+                                    timezoneMode: "FIXED" | "ACCOUNT";
+                                    timezone: string;
+                                    channels: ("IN_APP" | "EMAIL" | "WEB_PUSH")[];
+                                    urgent: boolean;
+                                    /** @enum {string} */
+                                    state: "ACTIVE" | "PAUSED" | "CANCELED";
+                                    reason: string | null;
+                                    ruleVersion: number;
+                                    pausedAt: string | null;
+                                    canceledAt: string | null;
+                                    habitId: string | null;
+                                    routineId: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "NOTIFICATION_PREFERENCE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    moduleChannels: {
+                                        [key: string]: {
+                                            IN_APP: boolean;
+                                            WEB_PUSH: boolean;
+                                            EMAIL: boolean;
+                                        };
+                                    };
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    ownerUserId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    inApp: boolean;
+                                    email: boolean;
+                                    webPush: boolean;
+                                    reactivateOnReopen: boolean;
+                                    quietStart: string | null;
+                                    quietEnd: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "SETTINGS";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    locale: string;
+                                    timezone: string;
+                                    /** @enum {string} */
+                                    preferredCalendar: "GREGORIAN" | "JALALI";
+                                    firstDayOfWeek: number;
+                                    revision: number;
+                                    localeExplicit: boolean;
+                                    planningAvailability: {
+                                        /** @constant */
+                                        version: 1;
+                                        minutesByWeekday: number[];
+                                    } | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FINANCE_ACCOUNT";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                    scale: number;
+                                    archived: boolean;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FINANCE_CATEGORY";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    kind: "INCOME" | "EXPENSE";
+                                    position: number;
+                                    archived: boolean;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FINANCE_TRANSACTION";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** @enum {string} */
+                                    type: "INCOME" | "EXPENSE" | "TRANSFER" | "ADJUSTMENT";
+                                    /** @enum {string} */
+                                    effect: "POSTED" | "REVERSAL";
+                                    /** @enum {string} */
+                                    state: "POSTED" | "REVERSED";
+                                    /** Format: date-time */
+                                    occurredAt: string;
+                                    /** Format: date */
+                                    localDate: string;
+                                    timezone: string;
+                                    note: string | null;
+                                    originalId: string | null;
+                                    replacesId: string | null;
+                                    reversalId: string | null;
+                                    replacementId: string | null;
+                                    sourceCaptureId: string | null;
+                                    billId: string | null;
+                                    occurrenceKey: string | null;
+                                    postings: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        accountId: string;
+                                        /** @enum {string} */
+                                        currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                        scale: number;
+                                        amount: string;
+                                        /** @enum {string} */
+                                        role: "INCOME" | "EXPENSE" | "TRANSFER_OUT" | "TRANSFER_IN" | "ADJUSTMENT" | "FEE";
+                                        categoryId: string | null;
+                                    }[];
+                                    exchangeRate: {
+                                        /** @enum {string} */
+                                        sourceCurrency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                        /** @enum {string} */
+                                        destinationCurrency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                        rate: string;
+                                        /** Format: date */
+                                        conversionDate: string;
+                                        /** @constant */
+                                        rounding: "HALF_UP";
+                                    } | null;
+                                    rootId: string | null;
+                                    restoredFromId: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FINANCE_BUDGET";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                    scale: number;
+                                    limit: string;
+                                    categoryId: string | null;
+                                    timezone: string;
+                                    /** @enum {string} */
+                                    calendar: "GREGORIAN" | "JALALI";
+                                    firstDayOfWeek: number;
+                                    /** @enum {string} */
+                                    period: "WEEKLY" | "MONTHLY" | "CUSTOM";
+                                    archived: boolean;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FINANCE_BUDGET_PERIOD";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** @enum {string} */
+                                    currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                    scale: number;
+                                    limit: string;
+                                    categoryId: string | null;
+                                    timezone: string;
+                                    /** @enum {string} */
+                                    calendar: "GREGORIAN" | "JALALI";
+                                    firstDayOfWeek: number;
+                                    /** Format: uuid */
+                                    budgetId: string;
+                                    /** Format: date */
+                                    startDate: string;
+                                    /** Format: date */
+                                    endDate: string;
+                                    /** Format: date-time */
+                                    startAt: string;
+                                    /** Format: date-time */
+                                    endAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FINANCE_BILL";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** Format: uuid */
+                                    revisionId: string;
+                                    current: boolean;
+                                    /** Format: date */
+                                    effectiveFrom: string;
+                                    name: string;
+                                    /** Format: uuid */
+                                    accountId: string;
+                                    /** @enum {string} */
+                                    type: "INCOME" | "EXPENSE";
+                                    amount: string;
+                                    /** @enum {string} */
+                                    currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                    scale: number;
+                                    categoryId: string | null;
+                                    /** Format: date */
+                                    dueDate: string;
+                                    timezone: string;
+                                    schedule: {
+                                        /** @constant */
+                                        version: 1;
+                                        /** @enum {string} */
+                                        frequency: "DAILY" | "WEEKLY" | "SELECTED_WEEKDAYS" | "MONTHLY" | "YEARLY" | "INTERVAL";
+                                        /** @default 1 */
+                                        interval: number;
+                                        /** @default [] */
+                                        weekdays: number[];
+                                        /** @default null */
+                                        until: string | null;
+                                        /** @default null */
+                                        count: number | null;
+                                        /** @default [] */
+                                        exclusions: string[];
+                                    } | null;
+                                    archived: boolean;
+                                    versions: {
+                                        revision: number;
+                                        /** Format: uuid */
+                                        revisionId: string;
+                                        /** Format: date */
+                                        effectiveFrom: string;
+                                        name: string;
+                                        amount: string;
+                                        categoryId: string | null;
+                                        /** Format: date */
+                                        dueDate: string;
+                                        schedule: {
+                                            /** @constant */
+                                            version: 1;
+                                            /** @enum {string} */
+                                            frequency: "DAILY" | "WEEKLY" | "SELECTED_WEEKDAYS" | "MONTHLY" | "YEARLY" | "INTERVAL";
+                                            /** @default 1 */
+                                            interval: number;
+                                            /** @default [] */
+                                            weekdays: number[];
+                                            /** @default null */
+                                            until: string | null;
+                                            /** @default null */
+                                            count: number | null;
+                                            /** @default [] */
+                                            exclusions: string[];
+                                        } | null;
+                                        archived: boolean;
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FINANCE_SAVINGS_GOAL";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    /** Format: uuid */
+                                    revisionId: string;
+                                    current: boolean;
+                                    name: string;
+                                    /** @enum {string} */
+                                    currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                    scale: number;
+                                    target: string;
+                                    /** @enum {string} */
+                                    mode: "ACCOUNT" | "MANUAL";
+                                    accountId: string | null;
+                                    manualAmount: string | null;
+                                    archived: boolean;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "TIME_ENTRY";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    revisionId: string;
+                                    previousRevisionId: string | null;
+                                    revision: number;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    /** @enum {string} */
+                                    kind: "MANUAL" | "TRACKED";
+                                    /** @enum {string} */
+                                    state: "RECORDED" | "VOID";
+                                    sessionId: string | null;
+                                    segmentOrdinal: number | null;
+                                    taskId: string | null;
+                                    selectedTaskRevision: number | null;
+                                    /** Format: date-time */
+                                    startAt: string;
+                                    /** Format: date-time */
+                                    endAt: string;
+                                    durationMs: number;
+                                    note: string | null;
+                                    timezone: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    recordedAt: string;
+                                    current: boolean;
+                                    clientOperationId: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FOCUS_SESSION";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    revisionId: string;
+                                    previousRevisionId: string | null;
+                                    revision: number;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    title: string;
+                                    /** @enum {string} */
+                                    mode: "STOPWATCH" | "POMODORO";
+                                    timezone: string;
+                                    taskId: string | null;
+                                    selectedTaskRevision: number | null;
+                                    pomodoro: {
+                                        /** @default 25 */
+                                        workMinutes: number;
+                                        /** @default 5 */
+                                        shortBreakMinutes: number;
+                                        /** @default 15 */
+                                        longBreakMinutes: number;
+                                        /** @default 4 */
+                                        longBreakEvery: number;
+                                        /** @default 4 */
+                                        workIntervals: number;
+                                    } | null;
+                                    /** @enum {string} */
+                                    state: "IDLE" | "RUNNING" | "PAUSED" | "FINISHED" | "ABANDONED";
+                                    /** @enum {string} */
+                                    action: "CREATE" | "EDIT" | "START" | "PAUSE" | "RESUME" | "FINISH" | "STOP";
+                                    elapsedMs: number;
+                                    runningSince: string | null;
+                                    /** Format: date-time */
+                                    recordedAt: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    clockAdjusted: boolean;
+                                    current: boolean;
+                                    recovery?: {
+                                        /** Format: date-time */
+                                        confirmedAt: string;
+                                        /** Format: date-time */
+                                        receivedAt: string;
+                                        clientEventAt: string | null;
+                                        extensions: {
+                                            phase: number;
+                                            minutes: number;
+                                        }[];
+                                        discarded: boolean;
+                                    };
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FOCUS_SETTINGS";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    focusMinutes: number;
+                                    shortBreakMinutes: number;
+                                    longBreakMinutes: number;
+                                    cyclesBeforeLongBreak: number;
+                                    autoStartNext: boolean;
+                                    dailyGoalMinutes: number;
+                                    /** Format: uuid */
+                                    id: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FILE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    filename: string;
+                                    mimeType: ("text/plain" | "application/pdf" | "image/png" | "image/jpeg") | "audio/wav";
+                                    expectedSize: number;
+                                    actualSize: number | null;
+                                    sha256: string | null;
+                                    /** @enum {string} */
+                                    status: "INITIATED" | "READY" | "REJECTED";
+                                    /** @enum {string} */
+                                    scan: "CLEAN" | "PENDING" | "NONE";
+                                    versionOf: string | null;
+                                    versionNumber: number | null;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    uploadExpiresAt: string;
+                                    completedAt: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "FILE_LINK";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    taskId: string;
+                                    /** Format: uuid */
+                                    fileId: string;
+                                    /** Format: date-time */
+                                    attachedAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "VOICE_CAPTURE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    createdByUserId: string;
+                                    revision: number;
+                                    /** @enum {string} */
+                                    type: "TASK" | "NOTE" | "EXPENSE" | "HABIT_LOG" | "JOURNAL" | "VOICE_MEMO" | "DRAFT";
+                                    text: string;
+                                    voiceFileId: string | null;
+                                    /** @enum {string} */
+                                    state: "INBOX" | "TRIAGED" | "ARCHIVED" | "SNOOZED" | "DROPPED";
+                                    origin?: ("quick-add" | "voice" | "share" | "note" | "brain-dump") | null;
+                                    snoozedUntil?: string | null;
+                                    targetEventId?: string | null;
+                                    targetReminderId?: string | null;
+                                    targetBrainDumpPageId?: string | null;
+                                    targetBrainDumpDay?: string | null;
+                                    targetTaskId: string | null;
+                                    targetNoteId: string | null;
+                                    targetJournalId: string | null;
+                                    targetHabitEntryId: string | null;
+                                    targetHabitId: string | null;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_FILE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    filename: string;
+                                    mimeType: ("text/plain" | "application/pdf" | "image/png" | "image/jpeg") | "audio/wav";
+                                    expectedSize: number;
+                                    actualSize: number | null;
+                                    sha256: string | null;
+                                    /** @enum {string} */
+                                    status: "INITIATED" | "READY" | "REJECTED";
+                                    /** @enum {string} */
+                                    scan: "CLEAN" | "PENDING" | "NONE";
+                                    versionOf: string | null;
+                                    versionNumber: number | null;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    uploadExpiresAt: string;
+                                    completedAt: string | null;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    target: {
+                                        /** @enum {string} */
+                                        kind: "PROJECT" | "TASK" | "GOAL" | "DOCUMENT" | "REGISTER_ITEM";
+                                        /** Format: uuid */
+                                        id: string;
+                                    };
+                                    folderId: string | null;
+                                    /** Format: uuid */
+                                    createdByActorId: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_FILE_FOLDER";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @default null */
+                                    parentId: string | null;
+                                    title: string;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                    archivedAt: string | null;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    title: string;
+                                    description: string | null;
+                                    key: string | null;
+                                    color: string | null;
+                                    startDate: string | null;
+                                    endDate: string | null;
+                                    statusNote: string | null;
+                                    /** @enum {string} */
+                                    manualStatus: "PLANNED" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
+                                    /** @enum {string} */
+                                    state: "ACTIVE" | "ARCHIVED";
+                                    /** Format: uuid */
+                                    createdByActorId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    ownerMember: {
+                                        /** Format: uuid */
+                                        accessId: string;
+                                        generation: number;
+                                    } | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PHASE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    /** @enum {string} */
+                                    kind: "phases" | "sections" | "milestones";
+                                    title: string;
+                                    position: number;
+                                    revision: number;
+                                    phaseId: string | null;
+                                    targetDate: string | null;
+                                    completed: boolean | null;
+                                    startDate?: string | null;
+                                    endDate?: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "SECTION";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    /** @enum {string} */
+                                    kind: "phases" | "sections" | "milestones";
+                                    title: string;
+                                    position: number;
+                                    revision: number;
+                                    phaseId: string | null;
+                                    targetDate: string | null;
+                                    completed: boolean | null;
+                                    startDate?: string | null;
+                                    endDate?: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "MILESTONE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    /** @enum {string} */
+                                    kind: "phases" | "sections" | "milestones";
+                                    title: string;
+                                    position: number;
+                                    revision: number;
+                                    phaseId: string | null;
+                                    targetDate: string | null;
+                                    completed: boolean | null;
+                                    startDate?: string | null;
+                                    endDate?: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_TASK";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    estimatedMinutes: number | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    scopeId: string;
+                                    /** Format: uuid */
+                                    createdByActorId: string;
+                                    title: string;
+                                    description: string | null;
+                                    /** @enum {string} */
+                                    status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                    /** @enum {string} */
+                                    priority: "NONE" | "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+                                    revision: number;
+                                    deletedAt: string | null;
+                                    completedAt: string | null;
+                                    /** Format: date-time */
+                                    createdAt?: string;
+                                    firstStartedAt?: string | null;
+                                    parentTaskId?: string | null;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    sectionId: string | null;
+                                    milestoneId: string | null;
+                                    position: number;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_CHECKLIST";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    taskId: string;
+                                    items: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        title: string;
+                                        completed: boolean;
+                                        position: number;
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_GOAL";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    scopeId: string;
+                                    /** Format: uuid */
+                                    createdByActorId: string;
+                                    title: string;
+                                    /** @enum {string} */
+                                    horizon: "SHORT_TERM" | "LONG_TERM";
+                                    description: string | null;
+                                    /** @enum {string} */
+                                    status: "PLANNED" | "ACTIVE" | "PAUSED" | "COMPLETED" | "ABANDONED";
+                                    revision: number;
+                                    manualProgress: string;
+                                    timezone: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    milestoneId: string | null;
+                                    taskIds: string[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_COMMENT";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    body: string;
+                                    /** Format: uuid */
+                                    id: string;
+                                    target: {
+                                        /** @enum {string} */
+                                        kind: "PROJECT" | "TASK" | "GOAL" | "DOCUMENT" | "REGISTER_ITEM";
+                                        /** Format: uuid */
+                                        id: string;
+                                    };
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    revision: number;
+                                    /** Format: uuid */
+                                    createdByActorId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    deletedAt: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_DOCUMENT";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    title: string;
+                                    body: string;
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    revision: number;
+                                    /** Format: uuid */
+                                    createdByActorId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    retiredAt: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_DOCUMENT_VERSION";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    title: string;
+                                    body: string;
+                                    /** Format: uuid */
+                                    documentId: string;
+                                    version: number;
+                                    /** Format: uuid */
+                                    actorId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: uuid */
+                                    id: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_RISK";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** @enum {string} */
+                                    kind: "RISK" | "ISSUE";
+                                    title: string;
+                                    description: string;
+                                    /** @enum {string} */
+                                    severity: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+                                    probability: number | null;
+                                    owner: {
+                                        /** Format: uuid */
+                                        accessId: string;
+                                        generation: number;
+                                    } | null;
+                                    mitigation: string;
+                                    /** @enum {string} */
+                                    status: "OPEN" | "MITIGATING" | "RESOLVED" | "CLOSED";
+                                    closeReason?: string;
+                                    closeNote?: string | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    revision: number;
+                                    /** Format: uuid */
+                                    createdByActorId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    retiredAt: string | null;
+                                    code?: string | null;
+                                    checklist?: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        title: string;
+                                        completed: boolean;
+                                        position: number;
+                                    }[];
+                                    closedAt?: string | null;
+                                    closedByActorId?: string | null;
+                                    convertedIssueId?: string | null;
+                                    convertedTaskId?: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_RISK_HISTORY";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    itemId: string;
+                                    /** Format: uuid */
+                                    actorId: string;
+                                    revision: number;
+                                    before: unknown | null;
+                                    after: unknown;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_DEPENDENCY";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    predecessorId: string;
+                                    /** Format: uuid */
+                                    successorId: string;
+                                    /** @enum {string} */
+                                    kind: "FS" | "SS" | "FF" | "SF";
+                                    lagMinutes: number;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    scopeId: string;
+                                    revision: number;
+                                    retiredAt: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_WORK_LOG";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: date-time */
+                                    startedAt: string;
+                                    /** Format: date-time */
+                                    endedAt: string;
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    taskId: string;
+                                    /** Format: uuid */
+                                    actorId: string;
+                                    /** Format: uuid */
+                                    accessId: string;
+                                    generation: number;
+                                    revision: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    voidedAt: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_FIELD";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    scopeId: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    kind: "TEXT" | "NUMBER" | "DATE" | "BOOLEAN" | "SINGLE_SELECT" | "MULTI_SELECT" | "PERSON" | "CURRENCY";
+                                    currentVersion: number;
+                                    revision: number;
+                                    deprecatedAt: string | null;
+                                    definition: {
+                                        name: string;
+                                        /** @enum {string} */
+                                        kind: "TEXT" | "NUMBER" | "DATE" | "BOOLEAN" | "SINGLE_SELECT" | "MULTI_SELECT" | "PERSON" | "CURRENCY";
+                                        /** @default {} */
+                                        limits: {
+                                            maxLength?: number;
+                                            minimum?: string;
+                                            maximum?: string;
+                                        };
+                                        options?: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            label: string;
+                                        }[];
+                                        defaultValue?: string | boolean | string[] | {
+                                            /** Format: uuid */
+                                            accessId: string;
+                                            generation: number;
+                                        } | {
+                                            /** @enum {string} */
+                                            currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                            amount: string;
+                                        } | null;
+                                        /** Format: uuid */
+                                        fieldId: string;
+                                        version: number;
+                                        /** Format: uuid */
+                                        publishedByActorId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                    };
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_FIELD_VALUE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    taskId: string;
+                                    items: {
+                                        /** Format: uuid */
+                                        fieldId: string;
+                                        version: number;
+                                        /** @enum {string} */
+                                        kind: "TEXT" | "NUMBER" | "DATE" | "BOOLEAN" | "SINGLE_SELECT" | "MULTI_SELECT" | "PERSON" | "CURRENCY";
+                                        value: string | boolean | string[] | {
+                                            /** Format: uuid */
+                                            accessId: string;
+                                            generation: number;
+                                        } | {
+                                            /** @enum {string} */
+                                            currency: "AED" | "AFN" | "ALL" | "AMD" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNY" | "COP" | "COU" | "CRC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAD" | "XAF" | "XCD" | "XCG" | "XOF" | "XPF" | "YER" | "ZAR" | "ZMW" | "ZWG";
+                                            amount: string;
+                                        } | null;
+                                        revision: number;
+                                    }[];
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_WORKFLOW";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    spaceId: string;
+                                    /** Format: uuid */
+                                    scopeId: string;
+                                    name: string;
+                                    currentVersion: number;
+                                    revision: number;
+                                    definition: {
+                                        name: string;
+                                        states: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            label: string;
+                                            /** @enum {string} */
+                                            status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                        }[];
+                                        edges: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            /** Format: uuid */
+                                            fromStateId: string;
+                                            /** Format: uuid */
+                                            toStateId: string;
+                                            requiresApproval: boolean;
+                                            approvers: {
+                                                /** Format: uuid */
+                                                accessId: string;
+                                                generation: number;
+                                            }[];
+                                        }[];
+                                        /** Format: uuid */
+                                        workflowId: string;
+                                        version: number;
+                                        /** Format: uuid */
+                                        publishedByActorId: string;
+                                        /** Format: date-time */
+                                        createdAt: string;
+                                    };
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_WORKFLOW_DRAFT";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @default null */
+                                    workflowId: string | null;
+                                    /** @default 0 */
+                                    baseRevision: number;
+                                    definition: {
+                                        name: string;
+                                        states: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            label: string;
+                                            /** @enum {string} */
+                                            status: "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
+                                        }[];
+                                        edges: {
+                                            /** Format: uuid */
+                                            id: string;
+                                            /** Format: uuid */
+                                            fromStateId: string;
+                                            /** Format: uuid */
+                                            toStateId: string;
+                                            requiresApproval: boolean;
+                                            approvers: {
+                                                /** Format: uuid */
+                                                accessId: string;
+                                                generation: number;
+                                            }[];
+                                        }[];
+                                    };
+                                    /** @enum {string} */
+                                    state: "DRAFT" | "PUBLISHED" | "DISCARDED";
+                                    revision: number;
+                                    publishedVersion: number | null;
+                                    /** Format: uuid */
+                                    createdByActorId: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_WORKFLOW_BINDING";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    workflowId: string;
+                                    version: number;
+                                    /** Format: uuid */
+                                    stateId: string;
+                                    /** Format: uuid */
+                                    taskId: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_CAPACITY";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    member: {
+                                        /** Format: uuid */
+                                        accessId: string;
+                                        generation: number;
+                                    };
+                                    /** Format: date */
+                                    date: string;
+                                    timezone: string;
+                                    availableMinutes: number | null;
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    revision: number;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_CAPACITY_TEMPLATE";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    member: {
+                                        /** Format: uuid */
+                                        accessId: string;
+                                        generation: number;
+                                    };
+                                    template: {
+                                        timezone: string;
+                                        /** Format: date */
+                                        effectiveFrom: string;
+                                        weekdays: (number | null)[];
+                                    } | null;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    revision: number;
+                                    /** Format: uuid */
+                                    id: string;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_ALLOCATION";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    assignmentId: string;
+                                    /** Format: date */
+                                    date: string;
+                                    timezone: string;
+                                    plannedMinutes: number;
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    /** Format: uuid */
+                                    taskId: string;
+                                    member: {
+                                        /** Format: uuid */
+                                        accessId: string;
+                                        generation: number;
+                                    };
+                                    revision: number;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            } | {
+                                /** @constant */
+                                entity: "PROJECT_MEMBER_ASSIGNMENT";
+                                /** Format: uuid */
+                                id: string;
+                                revision: number;
+                                deleted: boolean;
+                                data: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    projectId: string;
+                                    /** Format: uuid */
+                                    accessId: string;
+                                    generation: number;
+                                    revision: number;
+                                    target: {
+                                        /** @enum {string} */
+                                        kind: "PHASE" | "SECTION" | "MILESTONE";
+                                        /** Format: uuid */
+                                        id: string;
+                                    };
+                                    revokedAt: string | null;
+                                } | null;
+                                /** @constant */
+                                removed?: true;
+                                rank?: string;
+                                author?: {
+                                    userId: string | null;
+                                    /** @enum {string} */
+                                    kind: "USER" | "SYSTEM" | "UNKNOWN";
+                                };
+                            })[];
+                            resourceRef?: {
+                                entity: string;
+                                /** Format: uuid */
+                                id: string;
                             };
-                        };
+                            scope?: {
+                                /** Format: uuid */
+                                scopeId: string;
+                                /** Format: uuid */
+                                epoch: string;
+                            };
+                        }[];
                     };
                 };
             };
@@ -81883,6 +94674,150 @@ export interface operations {
             };
             /** @description Safe error */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getsyncscopes: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Planexa-Sync-Protocol"?: "1" | "2";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Authorized P1-12 result under ADRs 0022/0023 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        scopes: {
+                            /** Format: uuid */
+                            scopeId: string;
+                            /** Format: uuid */
+                            projectId: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "ARCHIVED" | "SUSPENDED" | "UNAVAILABLE" | "ACCESS_REVOKED" | "DELETED";
+                            /** Format: date-time */
+                            recoverableUntil?: string;
+                            epoch: string | null;
+                            /** @enum {string} */
+                            mode: "READ_WRITE" | "READ_ONLY";
+                        }[];
+                    };
+                };
+            };
+            /** @description Safe error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            426: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -134889,6 +147824,127 @@ export interface operations {
             };
         };
     };
+    meetingsgetmeetingsrestorableadmissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current authorized meeting or announcement result */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            meetingId: string;
+                            title: string | null;
+                            /** @enum {string} */
+                            sourceKind: "PROJECT" | "TEAM" | "COMPANY" | "INDEPENDENT";
+                            sourceId: string | null;
+                            memberRevision: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Safe error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Safe error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     meetingsgetmeetingsinvitations: {
         parameters: {
             query?: {
@@ -165942,127 +178998,6 @@ export interface operations {
                     "RateLimit-Reset"?: string;
                     /** @example 20;w=60 */
                     "RateLimit-Policy"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Safe error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Safe error */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    meetingsgetmeetingsrestorableadmissions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Current authorized meeting or announcement result */
-            200: {
-                headers: {
-                    "Cache-Control"?: "no-store";
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
-                            /** Format: uuid */
-                            meetingId: string;
-                            title: string | null;
-                            /** @enum {string} */
-                            sourceKind: "PROJECT" | "TEAM" | "COMPANY" | "INDEPENDENT";
-                            sourceId: string | null;
-                            memberRevision: number;
-                        }[];
-                    };
-                };
-            };
-            /** @description Safe error */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Safe error */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Safe error */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Safe error */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Safe error */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Safe error */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Safe error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Safe error */
-            429: {
-                headers: {
                     [name: string]: unknown;
                 };
                 content: {

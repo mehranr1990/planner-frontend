@@ -1,0 +1,288 @@
+/*
+ * The one place that decides what happens to a record: apply a server state, build the next command, or set a
+ * difference aside for the person. Every function runs inside the engine's transaction (all sync + adapter tables).
+ * "Pending local edit" is decided by CONTENT (local fields differ from the last agreed server fields), never by
+ * bookkeeping flags, so an edit can not be missed or overwritten.
+ */
+import type { LocalDb } from "../db";
+import { joinKey } from "./ctx";
+import { canonical, merge3, same } from "./merge";
+import { idsTable, opsTable, recordsTable, recoveryTable } from "./tables";
+import type { AdapterCtx, AnyAdapter, Fields, OpRow, RecordRow, RecoveryRow, ServerItem, SyncRegistry } from "./types";
+
+export interface Core {
+  db: LocalDb;
+  ctx: AdapterCtx;
+  registry: SyncRegistry;
+  byType: Map<string, AnyAdapter>;
+}
+
+export const getRecord = (core: Core, key: string) => recordsTable(core.db).get(key);
+export const recordByLocal = (core: Core, type: string, localId: string) =>
+  recordsTable(core.db).where("localKey").equals(joinKey(type, localId)).first();
+const opFor = (core: Core, recordKey: string) => opsTable(core.db).where("recordKey").equals(recordKey).first();
+
+export function blankRecord(type: string, id: string, localId: string, scope = ""): RecordRow {
+  return { key: joinKey(type, id), localKey: joinKey(type, localId), type, id, localId, scope, rev: 0, base: null, baseData: null, deleted: false, gen: 0, planned: 0 };
+}
+
+/** The record of a local row, created (not yet on the server) when unknown. */
+export async function ensureRecord(core: Core, type: string, localId: string): Promise<RecordRow> {
+  const found = await recordByLocal(core, type, localId);
+  if (found) return found;
+  const id = await core.ctx.serverId(type, localId);
+  const record = (await getRecord(core, joinKey(type, id))) ?? blankRecord(type, id, localId);
+  await recordsTable(core.db).put(record);
+  return record;
+}
+
+/** Moves a record to another server id (natural-key adoption, server-chosen ids) and remembers the mapping. */
+export async function adoptServerId(core: Core, record: RecordRow, id: string): Promise<RecordRow> {
+  if (record.id === id) return record;
+  const table = recordsTable(core.db);
+  const target = await table.get(joinKey(record.type, id));
+  if (target && target.localKey !== record.localKey) {
+    // The server's record already has a local row of its own.
+    const adapter = core.byType.get(record.type);
+    if (!adapter?.merge) {
+      record.blocked = "refused";
+      await table.put(record);
+      const fields = (await adapter?.read(core.ctx, record.localId))?.fields ?? null;
+      const opId = crypto.randomUUID();
+      await opsTable(core.db).put({ opId, recordKey: record.key, type: record.type, scope: record.scope, createdSeq: 0, bytes: "", signature: "", snapshot: fields, state: "rejected", attempts: 0, error: "DUPLICATE_ON_SERVER" });
+      await setAside(core, record, "refused", fields, target.base, "DUPLICATE_ON_SERVER");
+      return record;
+    }
+    await adapter.merge(core.ctx, record.localId, target.localId);
+    await table.delete(record.key);
+    await idsTable(core.db).delete(record.localKey);
+    for (const op of await opsTable(core.db).where("recordKey").equals(record.key).toArray()) await opsTable(core.db).delete(op.opId);
+    return target;
+  }
+  await table.delete(record.key);
+  await idsTable(core.db).put({ key: record.localKey, server: joinKey(record.type, id) });
+  const moved: RecordRow = { ...record, id, key: joinKey(record.type, id) };
+  await table.put(moved);
+  const op = await opFor(core, record.key);
+  if (op) await opsTable(core.db).put({ ...op, recordKey: moved.key });
+  return moved;
+}
+
+export function commit(record: RecordRow, state: { rev: number; fields: Fields | null; data: unknown; deleted: boolean }): void {
+  record.rev = state.rev;
+  record.base = state.fields;
+  record.baseData = state.data;
+  record.deleted = state.deleted;
+  delete record.shadow;
+}
+
+async function setAside(core: Core, record: RecordRow, kind: RecoveryRow["kind"], local: unknown, remote: unknown, code?: string): Promise<void> {
+  // One open entry per record and kind: a repeated pull refreshes it instead of piling up.
+  const id = `${record.key}|${kind}`;
+  await recoveryTable(core.db).put({ id, recordKey: record.key, kind, type: record.type, localId: record.localId, at: core.ctx.now(), local, remote, base: record.base, ...(code ? { code } : {}) });
+}
+export { setAside };
+
+async function remoteOf(core: Core, adapter: AnyAdapter, record: RecordRow) {
+  const state = record.shadow ?? (record.rev ? { rev: record.rev, deleted: record.deleted, data: record.baseData } : null);
+  if (!state) return null;
+  const live = !state.deleted && state.data !== null && state.data !== undefined;
+  return { ...state, deleted: !live, fields: live ? await adapter.toFields(core.ctx, state.data) : null };
+}
+
+/** Applies a waiting server state when the local row has no pending edit. Never builds a command. */
+export async function settle(core: Core, record: RecordRow): Promise<void> {
+  const adapter = core.byType.get(record.type);
+  if (!adapter || !record.shadow || record.blocked || (await opFor(core, record.key))) return;
+  const local = await adapter.read(core.ctx, record.localId);
+  if (local?.waiting) return;
+  const remote = (await remoteOf(core, adapter, record))!;
+  const fields = local?.fields ?? null;
+  const write = async () => {
+    const done = await adapter.write(core.ctx, { localId: record.localId, fields: remote.fields!, data: remote.data, scopeId: record.scope });
+    return done !== false;
+  };
+  if (record.base === null) {
+    if (local === null) {
+      if (!remote.deleted && !(await write())) return;
+    } else if (fields && remote.fields && (await adapter.pristine?.(core.ctx, record.localId))) {
+      if (!(await write())) return;
+    } else if (!(fields && remote.fields && same(fields, remote.fields))) return; // two sides, no common base: the push phase decides
+  } else if (fields && same(fields, record.base)) {
+    if (remote.deleted) await adapter.remove(core.ctx, record.localId, record.shadow.removed);
+    else if (!(await write())) return;
+  } else if (!(fields === null && remote.deleted)) return;
+  commit(record, { rev: remote.rev, fields: remote.fields, data: remote.data, deleted: remote.deleted });
+  delete record.lastCommand;
+  record.planned = 0;
+  await recordsTable(core.db).put(record);
+}
+
+/** Stores a server item (pull page or `affected`) and applies it if that is safe. */
+export async function ingest(core: Core, item: ServerItem, scopeId: string, gen: number, own = false, resetting = false): Promise<void> {
+  const adapter = core.byType.get(item.entity);
+  const key = joinKey(item.entity, item.id);
+  let record = await getRecord(core, key);
+  if (!record) {
+    const localId = (await adapter?.localIdOf?.(core.ctx, item.id, item.data)) ?? (await core.ctx.localId(item.entity, item.id));
+    const known = await recordByLocal(core, item.entity, localId);
+    record = known ? await adoptServerId(core, known, item.id) : blankRecord(item.entity, item.id, localId);
+    if (localId !== item.id) await idsTable(core.db).put({ key: joinKey(item.entity, localId), server: key });
+  }
+  record.scope = scopeId;
+  record.gen = gen;
+  const deleted = item.deleted || item.removed === true;
+  // A replayed or late item must not replace a newer one. During a reset the server may legitimately be older.
+  const older = !resetting && item.revision < Math.max(record.rev, record.shadow?.rev ?? 0);
+  const echo = !record.shadow && record.rev === item.revision && record.deleted === deleted && same(record.baseData, item.data);
+  if (!older && !echo) {
+    record.shadow = { rev: item.revision, deleted, data: item.data, ...(item.removed ? { removed: true } : {}) };
+    // The effect of our own command on a record the server created for us: local holds the newer intent.
+    if (own && record.base === null && adapter && !deleted) {
+      const fields = await adapter.toFields(core.ctx, item.data);
+      if ((await adapter.read(core.ctx, record.localId))?.fields) commit(record, { rev: item.revision, fields, data: item.data, deleted });
+    }
+  }
+  await recordsTable(core.db).put(record);
+  await settle(core, record);
+}
+
+/** Builds (and persists the bytes of) the next command of a record, if local and server differ. */
+export async function evaluate(core: Core, record: RecordRow, createdSeq: number): Promise<OpRow | null> {
+  const adapter = core.byType.get(record.type);
+  if (!adapter || record.blocked === "conflict") return null;
+  const local = await adapter.read(core.ctx, record.localId);
+  if (local?.waiting || record.waiting) {
+    record.waiting = local?.waiting;
+    record.planned = 0;
+    await recordsTable(core.db).put(record);
+    if (local?.waiting) return null;
+    delete record.waiting;
+  }
+  const localFields = local?.fields ?? null;
+  const existing = await opFor(core, record.key);
+  if (existing) {
+    if (existing.state !== "rejected" || same(existing.snapshot, localFields)) return null;
+    await opsTable(core.db).delete(existing.opId); // the person changed it: a new attempt with a new id
+    await recoveryTable(core.db).delete(`${record.key}|refused`);
+    delete record.blocked;
+  } else if (record.blocked) return null;
+
+  await settle(core, record);
+  const remote = await remoteOf(core, adapter, record);
+  const table = recordsTable(core.db);
+  const done = async () => {
+    record.planned = 0;
+    if (remote && record.shadow) commit(record, { rev: remote.rev, fields: remote.fields, data: remote.data, deleted: remote.deleted });
+    await table.put(record);
+    return null;
+  };
+  const gone = local ? local.fields === null : record.base !== null;
+  let desired = localFields;
+
+  if (gone) {
+    if (!remote || remote.deleted) return done();
+    if (record.base === null) {
+      // Deleted here before this record was ever synced, but the cloud has it: never decide silently.
+      await setAside(core, record, "conflict", null, remote.fields);
+      record.blocked = "conflict";
+      await table.put(record);
+      return null;
+    }
+    if (!same(record.base, remote.fields)) await setAside(core, record, "delete-kept-remote", null, remote.fields);
+    // The delete stands, on top of the newest server revision.
+    commit(record, { rev: remote.rev, fields: remote.fields, data: remote.data, deleted: false });
+  } else if (localFields === null) {
+    return done();
+  } else if (remote?.deleted && record.shadow) {
+    // A deletion is never silently undone: the edited copy is preserved, the delete stands.
+    if (!same(record.base, localFields)) await setAside(core, record, "deleted-elsewhere", localFields, null);
+    await adapter.remove(core.ctx, record.localId);
+    commit(record, { rev: remote.rev, fields: null, data: null, deleted: true });
+    record.planned = 0;
+    await table.put(record);
+    return null;
+  } else if (remote && !remote.deleted) {
+    const merged = merge3(record.base, localFields, remote.fields!, [...adapter.important, ...adapter.text]);
+    if (merged.conflicts.length) {
+      await setAside(core, record, "conflict", localFields, remote.fields);
+      record.blocked = "conflict";
+      await table.put(record);
+      return null;
+    }
+    desired = merged.fields;
+    if (!same(desired, localFields)) {
+      // Only fields without a local edit take the server value.
+      const written = await adapter.write(core.ctx, { localId: record.localId, fields: desired, data: remote.data, scopeId: record.scope });
+      if (written === false) return null;
+    }
+    commit(record, { rev: remote.rev, fields: remote.fields, data: remote.data, deleted: false });
+  }
+
+  const command = await adapter.command(core.ctx, {
+    localId: record.localId,
+    id: record.id,
+    desired,
+    server: remote && !remote.deleted ? remote.fields : null,
+    serverData: remote?.data ?? null,
+    rev: record.rev,
+    serverDeleted: !!remote?.deleted,
+  });
+  if (!command) {
+    // Not on the server yet and nothing to send right now (e.g. waiting for another record): stay planned.
+    if (!remote && localFields) {
+      await table.put(record);
+      return null;
+    }
+    return done();
+  }
+  for (const ref of local?.requires ?? []) {
+    if (!(await core.ctx.rev(ref.type, ref.localId))) {
+      await table.put(record);
+      return null;
+    }
+  }
+  const signature = canonical([command.operation, command.body, command.parentId ?? null, command.localDate ?? null]);
+  if (record.lastCommand === signature && remote && !remote.deleted) {
+    // The server accepted this exact command and still differs: take its form instead of repeating for ever.
+    await adapter.write(core.ctx, { localId: record.localId, fields: remote.fields!, data: remote.data, scopeId: record.scope });
+    return done();
+  }
+  const opId = crypto.randomUUID();
+  const resourceId = command.resourceId === undefined ? record.id : command.resourceId;
+  const op: OpRow = {
+    opId,
+    recordKey: record.key,
+    type: record.type,
+    scope: "",
+    createdSeq,
+    bytes: JSON.stringify({
+      clientMutationId: opId,
+      operation: command.operation,
+      baseRevision: command.baseRevision ?? record.rev,
+      ...(resourceId ? { resourceId } : {}),
+      ...(command.parentId ? { parentId: command.parentId } : {}),
+      ...(command.localDate ? { localDate: command.localDate } : {}),
+      ...(command.clientEntryId ? { clientEntryId: command.clientEntryId } : {}),
+      body: command.body,
+    }),
+    signature,
+    snapshot: localFields,
+    state: "pending",
+    attempts: 0,
+  };
+  // Account-level commands (PROJECT_CREATE ...) go to the personal feed; other project commands to the project's.
+  if (adapter.space === "project" && !command.account) {
+    const projectLocalId = local?.projectLocalId ?? (record.type === "PROJECT" ? record.localId : null);
+    const project = projectLocalId ? await recordByLocal(core, "PROJECT", projectLocalId) : undefined;
+    op.scope = project?.scope || record.scope;
+    if (!op.scope) {
+      await table.put(record);
+      return null;
+    }
+    record.scope = op.scope;
+  }
+  await table.put(record);
+  await opsTable(core.db).add(op);
+  return op;
+}

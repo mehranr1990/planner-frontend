@@ -161,6 +161,14 @@ export const TABLE_POLICY: Readonly<Record<string, TablePolicy>> = {
   localTaskFileLinks: der("files"),
   localVoiceCaptures: inc("files"),
 
+  // v16 sync. Everything that only mirrors the server or one link stays on this device (a restore resets it, see
+  // sync/reset.ts, so stale revisions never survive); edits set aside by sync are user data and are backed up.
+  syncState: excl("internal", "key", "Link state, cursors, epoch and lease of this device.", "device-local"),
+  syncRecords: excl("internal", "key", "Server revision and last synced copy per record; rebuilt by the next sync.", "device-local"),
+  syncOps: excl("internal", "opId", "Request bytes built from the outbox and current rows; rebuilt after a restore.", "device-local"),
+  syncIds: excl("internal", "key", "Local to server id mapping of this account link.", "device-local"),
+  syncRecovery: der("internal"),
+
   // v14
   backupDirtyCarry: der("internal"),
   backupJournal: excl("internal", "id", "Restore journal of this device (never in a backup).", "device-local"),

@@ -1,0 +1,827 @@
+/*
+ * The client sync engine (P18). Nothing here touches the network unless the profile's link row exists and is on.
+ * One cycle: account check -> lease -> pull -> (build ops, persist bytes, push, acknowledge) -> pull -> tidy.
+ */
+import type { Table } from "dexie";
+import { announceLocalChange } from "../db/change-bus";
+import { profileIdForAccount } from "../db/registry";
+import type { LocalDb, ProfileId } from "../db";
+import { createAdapterCtx, joinKey } from "./ctx";
+import { same } from "./merge";
+import { adoptServerId, commit, ensureRecord, evaluate, getRecord, ingest, recordByLocal, setAside, settle, type Core } from "./records";
+import { idsTable, opsTable, readLink, readScopes, recordsTable, recoveryTable, scopeKey, stateTable } from "./tables";
+import { SyncHttpError, SyncNetworkError, type PullPage, type PushResult, type ScopeInfo, type SyncTransport } from "./transport";
+import type { Fields, LeaseRow, LinkRow, OpRow, RecordRow, RecoveryRow, ScopeRow, SyncRegistry } from "./types";
+
+export const CONSENT_VERSION = "p18-1";
+const LEASE_MS = 60_000;
+const BATCH_OPS = 50;
+const BATCH_BYTES = 120 * 1024;
+/** Refusals that store no server receipt: the same opId is sent again later. */
+const RETRYABLE = new Set([
+  "ACCOUNT_SUSPENDED", "WORKSPACE_READ_ONLY", "COMMERCIAL_ENTITLEMENT_REQUIRED", "FEATURE_KILLED", "FEATURE_DISABLED",
+  "NOTIFICATIONS_PAUSED", "SHARED_ACTIVATION_GATED", "PROJECT_NOT_INDIVIDUAL", "FUTURE_DATE", "ACCOUNT_ARCHIVED", "BUDGET_ARCHIVED",
+]);
+const WRITABLE = new Set(["ACTIVE"]);
+const WITH_DATA = new Set(["ACTIVE", "ARCHIVED"]);
+
+export interface SyncEngineOptions {
+  db: LocalDb;
+  registry: SyncRegistry;
+  transport: SyncTransport;
+  /** The signed-in server user id (from the session, never from /sync), or null. */
+  sessionAccountId: () => Promise<string | null>;
+  /** Id of the open profile: an account profile only ever links to its own account. */
+  profileId?: ProfileId;
+  now?: () => number;
+  tabId?: string;
+  pageLimit?: number;
+}
+
+export type CycleState = "off" | "synced" | "pending" | "busy" | "paused" | "offline" | "backoff";
+export interface CycleReport {
+  state: CycleState;
+  reason?: string;
+  retryAfterSeconds?: number;
+  /** Project feeds that could not be read this time. */
+  scopeErrors?: string[];
+  applied: number;
+  pushed: number;
+}
+
+export interface SyncPreview {
+  accountId: string;
+  /** What Turn on Sync would do. There is no replace and no silent merge. */
+  action: "upload" | "download" | "merge" | "nothing";
+  localOnly: Record<string, number>;
+  cloudOnly: Record<string, number>;
+  /** Same id on both sides. */
+  matched: Record<string, number>;
+  /** Matched records whose content differs: the person decides. */
+  differing: Record<string, number>;
+  /** Server entity types in the cloud that this build cannot show yet. */
+  unsupportedCloud: Record<string, number>;
+  /** Local tables with data that no adapter syncs: "only on this device". */
+  onlyOnThisDevice: Record<string, number>;
+}
+
+class LeaseLost extends Error {}
+class AccountChanged extends Error {
+  constructor(readonly account: string | null) {
+    super("The signed-in account changed during the cycle");
+  }
+}
+
+/**
+ * A request-level 409 on /sync means "resync". The Backend filter strips the RESYNC_REQUIRED code (it arrives as a
+ * bare CONFLICT), so the status is what counts; per-operation conflicts come inside a 200 result.
+ */
+const isResync = (error: unknown) => error instanceof SyncHttpError && error.status === 409;
+
+const SYNC_TABLES = ["syncState", "syncRecords", "syncOps", "syncIds", "syncRecovery", "outbox"];
+/** Never reported as user data that stays on this device. */
+const BOOKKEEPING = new Set([...SYNC_TABLES, "meta", "drafts", "schemaLog", "backupJournal", "backupDirtyCarry", "focusMeta", "focusSession"]);
+
+export function createSyncEngine(options: SyncEngineOptions) {
+  const { db, registry, transport } = options;
+  const now = options.now ?? Date.now;
+  const tabId = options.tabId ?? crypto.randomUUID();
+  const ctx = createAdapterCtx(db, now);
+  const byType = new Map(registry.adapters.map((adapter) => [adapter.type, adapter]));
+  if (byType.size !== registry.adapters.length) throw new Error("Two sync adapters name the same entity type");
+  const core: Core = { db, ctx, registry, byType };
+  // Looked up each time: the repositories may register coupled tables after the engine is created.
+  const tableNames = () => [
+    ...new Set([...SYNC_TABLES, ...registry.adapters.flatMap((a) => a.tables), ...(registry.projects?.tables ?? []), ...(registry.projects?.dbTables?.(db) ?? [])]),
+  ];
+  const tables = (): Table[] => tableNames().map((name) => db.table(name));
+
+  const read = <T>(work: () => Promise<T>) => db.transaction("r", tables(), work);
+  async function write<T>(work: () => Promise<T>, fenced = false): Promise<T> {
+    const result = await db.transaction("rw", tables(), async () => {
+      if (fenced) {
+        const lease = (await stateTable(db).get("lease")) as LeaseRow | undefined;
+        if (lease?.owner !== tabId) throw new LeaseLost();
+        await stateTable(db).put({ key: "lease", owner: tabId, until: now() + LEASE_MS });
+      }
+      return work();
+    });
+    announceLocalChange(db.name, tableNames());
+    return result;
+  }
+
+  const acquireLease = () =>
+    write(async () => {
+      const lease = (await stateTable(db).get("lease")) as LeaseRow | undefined;
+      if (lease && lease.owner !== tabId && lease.until > now()) return false;
+      await stateTable(db).put({ key: "lease", owner: tabId, until: now() + LEASE_MS });
+      return true;
+    });
+  const releaseLease = () =>
+    write(async () => {
+      const lease = (await stateTable(db).get("lease")) as LeaseRow | undefined;
+      if (lease?.owner === tabId) await stateTable(db).delete("lease");
+    });
+
+  /** Cookies are shared by tabs: the account is checked again before anything that could cross accounts. */
+  async function assertAccount(): Promise<void> {
+    const account = await options.sessionAccountId().catch(() => {
+      throw new SyncNetworkError();
+    });
+    const link = await read(() => readLink(db));
+    if (!link || link.status === "off" || account !== link.accountId) throw new AccountChanged(account);
+  }
+
+  async function scopeRow(scopeId: string): Promise<ScopeRow> {
+    return (
+      ((await stateTable(db).get(scopeKey(scopeId))) as ScopeRow | undefined) ??
+      { key: scopeKey(scopeId), scopeId, gen: 0, sweeping: false, status: "ACTIVE", mode: "READ_WRITE" }
+    );
+  }
+  const setLink = (patch: Partial<LinkRow>) =>
+    write(async () => {
+      const link = await readLink(db);
+      // A link the person switched off (possibly while this cycle ran) is only ever changed by `enable`.
+      if (link && link.status !== "off") await stateTable(db).put({ ...link, ...patch });
+    });
+
+  /** Local records an outbox row stands for. Rows of types without an adapter stay untouched. */
+  async function refsOf(row: Parameters<Core["registry"]["adapters"][number]["outbox"][string]>[0]) {
+    const refs: { type: string; localId: string }[] = [];
+    let handled = false;
+    for (const adapter of registry.adapters) {
+      const map = adapter.outbox[row.entityType];
+      if (!map) continue;
+      handled = true;
+      for (const localId of await map(row, db)) refs.push({ type: adapter.type, localId });
+    }
+    return handled ? refs : null;
+  }
+  const outboxSince = (watermark: number) => db.outbox.where(":id").above(watermark).toArray();
+
+  // ── upload plan ──────────────────────────────────────────────────────────────────────────────────────────────
+  async function planTypes(): Promise<void> {
+    await write(async () => {
+      const link = (await readLink(db))!;
+      const version = (a: (typeof registry.adapters)[number]) => `${a.type}@${a.version ?? 1}`;
+      const missing = registry.adapters.filter((a) => !link.catalog.includes(version(a)));
+      if (!missing.length) return;
+      for (const adapter of missing) {
+        // Records synced before are compared again too (edits and deletes made while Sync was off).
+        for (const record of await recordsTable(db).where("type").equals(adapter.type).toArray()) await recordsTable(db).put({ ...record, planned: 1 });
+        for (const localId of await adapter.listLocal(ctx)) {
+          const record = await ensureRecord(core, adapter.type, localId);
+          await recordsTable(db).put({ ...record, planned: 1 });
+        }
+        // Records pulled before this adapter existed were kept: apply them now.
+        for (const record of await recordsTable(db).where("type").equals(adapter.type).toArray()) await settle(core, record);
+      }
+      await stateTable(db).put({ ...link, catalog: [...link.catalog, ...missing.map(version)] });
+    }, true);
+  }
+
+  // ── pull ─────────────────────────────────────────────────────────────────────────────────────────────────────
+  async function applyPage(scopeId: string, page: PullPage, info: ScopeInfo | undefined): Promise<void> {
+    await write(async () => {
+      const scope = await scopeRow(scopeId);
+      if (page.reset) {
+        scope.gen += 1;
+        scope.sweeping = true;
+      }
+      if (info) {
+        scope.projectId = info.projectId;
+        scope.mode = info.mode;
+      }
+      scope.status = page.status;
+      for (const item of page.items) await ingest(core, item, scopeId, scope.gen, false, scope.sweeping);
+      if (scope.sweeping && page.phase === "INCREMENTAL" && !page.hasMore) {
+        await sweep(scope);
+        scope.sweeping = false;
+      }
+      scope.cursor = page.cursor ?? undefined;
+      scope.epoch = page.epoch ?? undefined;
+      scope.lastPulledAt = page.serverTime;
+      await stateTable(db).put(scope);
+    }, true);
+  }
+
+  /** Records a finished bootstrap did not deliver were deleted on the server. Unsent local edits are kept. */
+  async function sweep(scope: ScopeRow): Promise<void> {
+    const stale = await recordsTable(db)
+      .where("scope")
+      .equals(scope.scopeId)
+      .filter((r) => r.gen < scope.gen && r.rev > 0 && !r.deleted && byType.has(r.type))
+      .toArray();
+    // Records only held for later (no adapter yet, or not writable yet) that the server no longer has.
+    await recordsTable(db)
+      .where("scope")
+      .equals(scope.scopeId)
+      .filter((r) => r.gen < scope.gen && !!r.shadow && (r.rev === 0 || !byType.has(r.type)) && !r.planned)
+      .delete();
+    for (const record of stale.sort((a, b) => byType.get(b.type)!.order - byType.get(a.type)!.order)) {
+      record.shadow = { rev: record.rev, deleted: true, data: null };
+      await recordsTable(db).put(record);
+      await settle(core, record);
+      const left = await getRecord(core, record.key);
+      if (left?.shadow) await evaluate(core, left, 0); // edited here: preserved in recovery, the delete stands
+    }
+  }
+
+  /** Access removed: the project's local data goes away; unsent own edits are preserved first. */
+  async function purge(scope: ScopeRow): Promise<void> {
+    await write(async () => {
+      if (!registry.projects || !scope.projectId) return;
+      const projectLocalId = await ctx.localId(registry.projects.entityType, scope.projectId);
+      const records = await recordsTable(db).where("scope").equals(scope.scopeId).toArray();
+      const link = (await readLink(db))!;
+      // Provably on the server = synced, no pending request or decision, and unchanged since.
+      const clean = new Set<string>();
+      for (const record of records) {
+        const adapter = byType.get(record.type);
+        if (!adapter || !record.rev || record.shadow || record.blocked || (await opsTable(db).where("recordKey").equals(record.key).count())) continue;
+        const local = await adapter.read(ctx, record.localId);
+        if (local?.fields && same(local.fields, record.base)) clean.add(joinKey(record.type, record.localId));
+      }
+      const { removed, unsent } = await registry.projects.purge(ctx, projectLocalId, clean);
+      const ids = new Set(Object.values(removed).flatMap((rows) => rows.map((row) => (row as { id?: string }).id)));
+      await db.outbox.where(":id").above(link.watermark).filter((row) => ids.has(row.entityId) || row.entityId === projectLocalId).delete();
+      // Everything that was only here is set aside (file bytes stay in their own tables, listed by the entry).
+      if (Object.keys(unsent).length) {
+        await recoveryTable(db).put({
+          id: `${joinKey("PROJECT", scope.projectId)}|access-revoked`,
+          recordKey: joinKey("PROJECT", scope.projectId),
+          kind: "access-revoked",
+          type: "PROJECT",
+          localId: projectLocalId,
+          at: now(),
+          local: unsent,
+          remote: null,
+          base: null,
+        });
+      }
+      for (const record of records) {
+        for (const op of await opsTable(db).where("recordKey").equals(record.key).toArray()) await opsTable(db).delete(op.opId);
+        await recordsTable(db).delete(record.key);
+      }
+      await stateTable(db).put({ ...scope, status: "ACCESS_REVOKED", cursor: undefined, sweeping: false });
+    }, true);
+  }
+
+  /** Keeps unsent edits aside, soft-deletes the Project locally and forgets its feed's records and requests. */
+  async function serverDeleted(scopeId: string, projectLocalId: string): Promise<void> {
+    const records = await recordsTable(db).where("scope").equals(scopeId).toArray();
+    const link = (await readLink(db))!;
+    const gone = new Set<string>([projectLocalId]);
+    for (const record of records) {
+      gone.add(record.localId);
+      const local = await byType.get(record.type)?.read(ctx, record.localId);
+      if (local?.fields && !same(local.fields, record.base)) await setAside(core, record, "deleted-elsewhere", local.fields, null);
+      for (const op of await opsTable(db).where("recordKey").equals(record.key).toArray()) await opsTable(db).delete(op.opId);
+      await recordsTable(db).delete(record.key);
+    }
+    // Rows made here and never sent have no record yet; their outbox rows go too (the soft delete keeps the data).
+    await registry.projects!.softDelete(ctx, projectLocalId);
+    await db.outbox.where(":id").above(link.watermark).filter((row) => gone.has(row.entityId) || (row.payload as { projectId?: string } | null)?.projectId === projectLocalId).delete();
+  }
+
+  async function pullScope(scopeId: string, info: ScopeInfo | undefined): Promise<number> {
+    let count = 0;
+    let resynced = false;
+    for (;;) {
+      const scope = await scopeRow(scopeId);
+      if (scopeId && !info && !scope.cursor) return count;
+      if (!scope.cursor) await assertAccount();
+      let page: PullPage;
+      try {
+        page = await transport.pull({ ...(scopeId ? { scope: scopeId } : {}), ...(scope.cursor ? { cursor: scope.cursor } : {}), ...(options.pageLimit ? { limit: options.pageLimit } : {}) });
+      } catch (error) {
+        if (isResync(error) && !resynced) {
+          resynced = true;
+          await write(async () => stateTable(db).put({ ...(await scopeRow(scopeId)), cursor: undefined }), true);
+          continue;
+        }
+        throw error;
+      }
+      if (scopeId && !WITH_DATA.has(page.status)) {
+        const known = { ...scope, ...(info ? { projectId: info.projectId, mode: info.mode } : {}) };
+        // Purge only on an explicit, authenticated ACCESS_REVOKED; never because something is missing.
+        if (page.status === "ACCESS_REVOKED") await purge(known);
+        else
+          await write(async () => {
+            if (registry.projects && known.projectId) {
+              const local = await ctx.localId(registry.projects.entityType, known.projectId);
+              // Only when it becomes deleted, not on every later cycle.
+              if (page.status === "DELETED") {
+                if (scope.status !== "DELETED") await serverDeleted(scopeId, local);
+              }
+              else await registry.projects.hold(ctx, local);
+            }
+            await stateTable(db).put({ ...known, status: page.status });
+          }, true);
+        return count;
+      }
+      if (page.reset) await assertAccount();
+      await applyPage(scopeId, page, info);
+      count += page.items.length;
+      if (!page.hasMore) return count;
+    }
+  }
+
+  /** A record with no common base may turn out to be a local row under another id, once its parent is known. */
+  async function rebind(record: RecordRow): Promise<RecordRow> {
+    const adapter = byType.get(record.type);
+    if (record.base !== null || !record.shadow || record.shadow.deleted || !adapter?.localIdOf) return record;
+    const localId = await adapter.localIdOf(ctx, record.id, record.shadow.data);
+    if (!localId || localId === record.localId) return record;
+    const other = await recordByLocal(core, record.type, localId);
+    if (other && other.key !== record.key) {
+      if (other.rev) return record;
+      await recordsTable(db).delete(other.key);
+    }
+    const moved = { ...record, localId, localKey: joinKey(record.type, localId) };
+    await idsTable(db).put({ key: moved.localKey, server: record.key });
+    await recordsTable(db).put(moved);
+    return moved;
+  }
+
+  async function followMode(info: ScopeInfo): Promise<void> {
+    // An archived Project is read-only through its own status, not through a hold (it can be unarchived).
+    if (!registry.projects || info.status !== "ACTIVE") return;
+    await write(async () => {
+      // Both calls are idempotent and follow the server's mode as it is now (nothing is remembered).
+      const local = await ctx.localId(registry.projects!.entityType, info.projectId);
+      if (info.mode === "READ_ONLY") await registry.projects!.hold(ctx, local);
+      else await registry.projects!.release(ctx, local);
+    }, true);
+  }
+
+  /** One unreadable Project feed never stops the others or the personal pushes. */
+  async function pullAll(errors: Set<string>): Promise<number> {
+    let count = await pullScope("", undefined);
+    if (!registry.projects) return count;
+    const skippable = (error: unknown) => error instanceof SyncHttpError && error.status !== 401 && error.status !== 429 && error.status !== 426;
+    let listed: ScopeInfo[] = [];
+    try {
+      listed = await transport.scopes();
+    } catch (error) {
+      if (!skippable(error)) throw error;
+      errors.add(`scopes:${(error as SyncHttpError).code ?? (error as SyncHttpError).status}`);
+    }
+    const known = (await read(() => readScopes(db))).filter((s) => s.scopeId && s.status !== "ACCESS_REVOKED");
+    for (const id of new Set([...listed.map((s) => s.scopeId), ...known.map((s) => s.scopeId)])) {
+      const info = listed.find((s) => s.scopeId === id);
+      try {
+        count += await pullScope(id, info);
+        if (info) await followMode(info);
+      } catch (error) {
+        if (!skippable(error)) throw error;
+        errors.add(`${id}:${(error as SyncHttpError).code ?? (error as SyncHttpError).status}`);
+      }
+    }
+    // Items that could not be written yet (a parent arrived later). Twice: a series unlocks its occurrence tasks.
+    await write(async () => {
+      for (let pass = 0; pass < 2; pass++) {
+        const waiting = (await recordsTable(db).toArray()).filter((r) => r.shadow && !r.blocked).sort((a, b) => (byType.get(a.type)?.order ?? 0) - (byType.get(b.type)?.order ?? 0));
+        for (const record of waiting) {
+          const current = await getRecord(core, record.key);
+          if (current?.shadow) await settle(core, await rebind(current));
+        }
+      }
+    }, true);
+    return count;
+  }
+
+  // ── push ─────────────────────────────────────────────────────────────────────────────────────────────────────
+  async function build(): Promise<number> {
+    return write(async () => {
+      const link = (await readLink(db))!;
+      const wanted = new Map<string, number>(); // record key -> first outbox seq
+      for (const row of await outboxSince(link.watermark)) {
+        for (const ref of (await refsOf(row)) ?? []) {
+          const record = (await recordByLocal(core, ref.type, ref.localId)) ?? ((await byType.get(ref.type)!.read(ctx, ref.localId)) ? await ensureRecord(core, ref.type, ref.localId) : undefined);
+          if (record && !wanted.has(record.key)) wanted.set(record.key, row.seq!);
+        }
+      }
+      for (const record of await recordsTable(db).toArray())
+        if ((record.planned || record.shadow) && !wanted.has(record.key)) wanted.set(record.key, 0);
+      const records = (await recordsTable(db).bulkGet([...wanted.keys()])).filter((r): r is RecordRow => !!r && byType.has(r.type));
+      records.sort((a, b) => byType.get(a.type)!.order - byType.get(b.type)!.order || wanted.get(a.key)! - wanted.get(b.key)!);
+      let built = 0;
+      for (const record of records) {
+        const fresh = await getRecord(core, record.key);
+        if (fresh && (await evaluate(core, fresh, wanted.get(record.key)!))) built += 1;
+      }
+      return built;
+    }, true);
+  }
+
+  async function acknowledge(op: OpRow, result: PushResult): Promise<boolean> {
+    let record = await getRecord(core, op.recordKey);
+    if (!record) {
+      await opsTable(db).delete(op.opId);
+      return false;
+    }
+    const adapter = byType.get(record.type)!;
+    const outcome = result.status === "DUPLICATE" ? result.originalStatus : result.status;
+    const scope = await scopeRow(op.scope);
+    if (outcome === "APPLIED") {
+      await opsTable(db).delete(op.opId);
+      if (result.resourceRef && result.resourceRef.entity === record.type) record = await adoptServerId(core, record, result.resourceRef.id);
+      const resource = result.resource;
+      if (result.scope) {
+        const created = await scopeRow(result.scope.scopeId);
+        await stateTable(db).put({ ...created, epoch: result.scope.epoch, ...(record.type === "PROJECT" ? { projectId: record.id } : {}) });
+        record.scope = result.scope.scopeId;
+      }
+      if (resource && resource.entity === record.type) {
+        record = await adoptServerId(core, record, resource.id);
+        const deleted = resource.deleted || resource.data === null;
+        // A replayed result (DUPLICATE) can be older than what a pull already brought: that state still has to apply.
+        const newer = record.shadow && record.shadow.rev > resource.revision ? record.shadow : undefined;
+        commit(record, { rev: resource.revision, fields: deleted ? null : await adapter.toFields(ctx, resource.data), data: resource.data, deleted });
+        if (newer) record.shadow = newer;
+        record.lastCommand = op.signature;
+        record.conflicts = 0;
+        record.gen = (await scopeRow(record.scope)).gen;
+        await recordsTable(db).put(record);
+      } else {
+        // The stored result body expired: read the current state again instead of guessing it.
+        await stateTable(db).put({ ...scope, cursor: undefined });
+      }
+      for (const item of result.affected ?? []) await ingest(core, item, record.scope, (await scopeRow(record.scope)).gen, true);
+      return true;
+    }
+    const code = result.error?.code ?? "UNKNOWN";
+    // A conflict without the server's record that is not a stale revision (e.g. a taken Project key) can only be
+    // lifted by changing the item: it is kept as a refusal, so the next edit tries again with a new id.
+    if (outcome === "CONFLICT" && code !== "RECURRENCE_MASTER" && (result.error?.server || code === "STALE_REVISION" || code === "CONFLICT")) {
+      await opsTable(db).delete(op.opId);
+      const server = result.error?.server;
+      record.conflicts = (record.conflicts ?? 0) + 1;
+      if (server && server.entity === record.type) {
+        record = await adoptServerId(core, record, server.id);
+        record.shadow = { rev: server.revision, deleted: server.deleted, data: server.data };
+      } else await stateTable(db).put({ ...scope, cursor: undefined });
+      if ((record.conflicts ?? 0) > 3) {
+        // Give up on this attempt only: a further edit (or "try again") builds a new one.
+        record.conflicts = 0;
+        record.blocked = "refused";
+        await opsTable(db).put({ ...op, state: "rejected", error: code });
+        await setAside(core, record, "refused", op.snapshot, server?.data ?? null, code);
+      }
+      await recordsTable(db).put(record);
+      return true;
+    }
+    if (code === "MUTATION_ID_REUSED") {
+      await opsTable(db).delete(op.opId);
+      return false;
+    }
+    if (RETRYABLE.has(code) || code.startsWith("SCOPE_")) {
+      await opsTable(db).put({ ...op, state: "held", error: code, attempts: op.attempts + 1 });
+    } else {
+      // Refused: the item stays local and usable, shown with its reason; never marked as synced.
+      await opsTable(db).put({ ...op, state: "rejected", error: code, attempts: op.attempts + 1 });
+      record.blocked = "refused";
+      await setAside(core, record, "refused", op.snapshot, null, code);
+      await recordsTable(db).put(record);
+    }
+    return false;
+  }
+
+  const sizeOf = (op: OpRow) => new TextEncoder().encode(op.bytes).length;
+  /** An item that can never be sent is set aside, instead of failing its whole batch for ever. */
+  const refuse = (op: OpRow, code: string) =>
+    write(async () => {
+      await opsTable(db).put({ ...op, state: "rejected", error: code });
+      const record = await getRecord(core, op.recordKey);
+      if (!record) return;
+      record.blocked = "refused";
+      await setAside(core, record, "refused", op.snapshot, null, code);
+      await recordsTable(db).put(record);
+    }, true);
+
+  /** Sends persisted ops (one scope per request, byte for byte) and commits their results. */
+  async function send(sentHeld: Set<string>): Promise<number> {
+    const prepared = await read(async () => {
+      const ops = (await opsTable(db).where("state").anyOf("pending", "held").toArray()).filter((op) => !(op.state === "held" && sentHeld.has(op.opId)));
+      const scopes = new Map<string, ScopeRow>();
+      for (const op of ops) if (!scopes.has(op.scope)) scopes.set(op.scope, await scopeRow(op.scope));
+      return { ops, scopes };
+    });
+    let progressed = 0;
+    for (const [scopeId, scope] of prepared.scopes) {
+      if (!scope.epoch || (scopeId && (!WRITABLE.has(scope.status) || scope.mode !== "READ_WRITE"))) continue;
+      const queue = prepared.ops.filter((op) => op.scope === scopeId).sort((a, b) => byType.get(a.type)!.order - byType.get(b.type)!.order || a.createdSeq - b.createdSeq);
+      while (queue.length) {
+        const batch: OpRow[] = [];
+        let size = 0;
+        while (queue.length && batch.length < BATCH_OPS && (!batch.length || size + sizeOf(queue[0]!) < BATCH_BYTES)) {
+          size += sizeOf(queue[0]!);
+          const next = queue.shift()!;
+          if (sizeOf(next) >= BATCH_BYTES) await refuse(next, "PAYLOAD_TOO_LARGE");
+          else batch.push(next);
+        }
+        if (!batch.length) continue;
+        const body = `{"epoch":${JSON.stringify(scope.epoch)},${scopeId ? `"scopeId":${JSON.stringify(scopeId)},` : ""}"operations":[${batch.map((op) => op.bytes).join(",")}]}`;
+        batch.forEach((op) => sentHeld.add(op.opId));
+        await assertAccount();
+        let results: PushResult[];
+        try {
+          results = await transport.push(body);
+        } catch (error) {
+          if (isResync(error)) {
+            // Keep every op; drop the cursor so the next pull brings the new epoch.
+            await write(async () => stateTable(db).put({ ...(await scopeRow(scopeId)), cursor: undefined, epoch: undefined }), true);
+            break;
+          }
+          throw error;
+        }
+        progressed += await write(async () => {
+          let count = 0;
+          for (const result of results) {
+            const op = await opsTable(db).get(result.clientMutationId);
+            if (op && (await acknowledge(op, result))) count += 1;
+          }
+          return count;
+        }, true);
+      }
+    }
+    return progressed;
+  }
+
+  /** Removes the outbox rows whose records now agree with the server. */
+  async function tidy(): Promise<{ pending: number }> {
+    return write(async () => {
+      const link = (await readLink(db))!;
+      let pending = 0;
+      const clean = new Map<string, boolean>();
+      const waiting = new Set<number>();
+      for (const row of await outboxSince(link.watermark)) {
+        const refs = await refsOf(row);
+        if (!refs) continue;
+        let ok = true;
+        for (const ref of refs) {
+          const key = joinKey(ref.type, ref.localId);
+          if (!clean.has(key)) {
+            const adapter = byType.get(ref.type)!;
+            const local = await adapter.read(ctx, ref.localId);
+            const record = await recordByLocal(core, ref.type, ref.localId);
+            const fields = local?.fields ?? null;
+            if (local?.waiting) {
+              // Listed in status(), not counted as pending; the row is kept.
+              if (record) await recordsTable(db).put({ ...record, waiting: local.waiting, planned: 0 });
+              clean.set(key, false);
+              waiting.add(row.seq!);
+              continue;
+            }
+            if (record?.waiting) await recordsTable(db).put({ ...record, waiting: undefined });
+            let agreed = !record ? local === null : !record.shadow && !record.blocked && !(await opsTable(db).where("recordKey").equals(record.key).count());
+            if (agreed && record && !same(fields, record.base)) {
+              // Differences no command can express (kept local on purpose) do not stay pending.
+              agreed = fields !== null && record.base !== null
+                ? !(await adapter.command(ctx, { localId: ref.localId, id: record.id, desired: fields, server: record.base, serverData: record.baseData, rev: record.rev, serverDeleted: record.deleted }))
+                : false;
+            }
+            clean.set(key, agreed);
+          }
+          ok &&= clean.get(key)!;
+        }
+        if (ok) await db.outbox.delete(row.seq!);
+        else if (!waiting.has(row.seq!)) pending += 1;
+      }
+      pending += (await recordsTable(db).filter((r) => r.planned === 1).count()) + (await opsTable(db).count());
+      return { pending };
+    }, true);
+  }
+
+  async function cycle(): Promise<CycleReport> {
+    const report: CycleReport = { state: "off", applied: 0, pushed: 0 };
+    const link = await read(() => readLink(db));
+    if (!link || link.status === "off") return report;
+    const account = await options.sessionAccountId().catch(() => undefined);
+    if (account === undefined) return { ...report, state: "offline" };
+    if (account !== link.accountId) {
+      // Signed out, or somebody else: nothing of this profile is ever sent to another account.
+      const reason = account === null ? "auth" : "account";
+      await setLink({ status: "paused", pausedReason: reason });
+      return { ...report, state: "paused", reason };
+    }
+    if (link.status === "paused" && link.pausedReason === "user") return { ...report, state: "paused", reason: "user" };
+    if (!(await acquireLease())) return { ...report, state: "busy" };
+    try {
+      const status = await transport.status();
+      await write(async () => stateTable(db).put({ ...(await scopeRow("")), epoch: status.epoch }), true);
+      await planTypes();
+      for (const adapter of registry.adapters) await adapter.prepare?.();
+      const errors = new Set<string>();
+      report.applied += await pullAll(errors);
+      const sentHeld = new Set<string>();
+      for (let round = 0; round < 40; round++) {
+        const built = await build();
+        const acked = await send(sentHeld);
+        report.pushed += acked;
+        if (!acked && !built) break;
+        if (!acked) break;
+      }
+      if (report.pushed) report.applied += await pullAll(errors);
+      if (errors.size) report.scopeErrors = [...errors];
+      const { pending } = await tidy();
+      await setLink({ status: "linked", pausedReason: undefined });
+      return { ...report, state: pending ? "pending" : "synced" };
+    } catch (error) {
+      if (error instanceof LeaseLost) return { ...report, state: "busy" };
+      if (error instanceof AccountChanged) {
+        const reason = error.account === null ? "auth" : "account";
+        await setLink({ status: "paused", pausedReason: reason });
+        return { ...report, state: "paused", reason };
+      }
+      if (error instanceof SyncHttpError) {
+        // A refusal right after another tab changed the cookie (e.g. a cursor signed for the owner) is that, nothing else.
+        const account = await options.sessionAccountId().catch(() => undefined);
+        if (account !== undefined && account !== link.accountId) {
+          const reason = account === null ? "auth" : "account";
+          await setLink({ status: "paused", pausedReason: reason });
+          return { ...report, state: "paused", reason };
+        }
+        if (error.status === 401 || error.status === 403) {
+          await setLink({ status: "paused", pausedReason: "auth" });
+          return { ...report, state: "paused", reason: error.code ?? "auth" };
+        }
+        if (error.status === 426) {
+          await setLink({ status: "paused", pausedReason: "upgrade" });
+          return { ...report, state: "paused", reason: "upgrade" };
+        }
+        return { ...report, state: "backoff", reason: error.status === 429 ? "rate-limited" : (error.code ?? `HTTP_${error.status}`), retryAfterSeconds: error.retryAfter ?? 30 };
+      }
+      if (error instanceof SyncNetworkError) return { ...report, state: "offline" };
+      throw error;
+    } finally {
+      await releaseLease();
+    }
+  }
+
+  /** One cycle; only one tab of the profile runs at a time (Web Locks when present, the DB lease always). */
+  function runOnce(): Promise<CycleReport> {
+    const locks = (globalThis.navigator as Navigator | undefined)?.locks;
+    if (!locks) return cycle();
+    return locks.request(`planexa-sync-${db.name}`, { ifAvailable: true }, async (lock): Promise<CycleReport> =>
+      lock ? cycle() : { state: "busy", applied: 0, pushed: 0 },
+    ) as unknown as Promise<CycleReport>;
+  }
+
+  // ── turning on / off ─────────────────────────────────────────────────────────────────────────────────────────
+  async function assertBinding(accountId: string): Promise<void> {
+    if ((await options.sessionAccountId()) !== accountId) throw new Error("SYNC_ACCOUNT_NOT_SIGNED_IN");
+    if (options.profileId?.startsWith("acct-") && options.profileId !== (await profileIdForAccount(accountId))) throw new Error("SYNC_ACCOUNT_MISMATCH");
+    const link = await read(() => readLink(db));
+    // Data once linked to an account is never offered to another one.
+    if (link && link.accountId !== accountId) throw new Error("SYNC_ACCOUNT_MISMATCH");
+  }
+
+  /** Read only: nothing is written here or on the server. */
+  async function preview(accountId: string): Promise<SyncPreview> {
+    await assertBinding(accountId);
+    await transport.status();
+    const cloud = new Map<string, unknown>();
+    const listed = registry.projects ? await transport.scopes() : [];
+    for (const scope of ["", ...listed.filter((s) => WITH_DATA.has(s.status)).map((s) => s.scopeId)]) {
+      let cursor: string | undefined;
+      for (;;) {
+        const page = await transport.pull({ ...(scope ? { scope } : {}), ...(cursor ? { cursor } : {}) });
+        for (const item of page.items) {
+          const key = joinKey(item.entity, item.id);
+          if (item.deleted || item.removed) cloud.delete(key);
+          else cloud.set(key, item.data);
+        }
+        cursor = page.cursor ?? undefined;
+        if (!page.hasMore) break;
+      }
+    }
+    const result: SyncPreview = { accountId, action: "nothing", localOnly: {}, cloudOnly: {}, matched: {}, differing: {}, unsupportedCloud: {}, onlyOnThisDevice: {} };
+    const add = (into: Record<string, number>, key: string, count = 1) => void (into[key] = (into[key] ?? 0) + count);
+    await read(async () => {
+      for (const adapter of registry.adapters) {
+        for (const localId of await adapter.listLocal(ctx)) {
+          const mapped = await idsTable(db).get(joinKey(adapter.type, localId));
+          const key = mapped?.server ?? joinKey(adapter.type, localId.toLowerCase());
+          if (!cloud.has(key)) add(result.localOnly, adapter.type);
+          else {
+            add(result.matched, adapter.type);
+            const local = await adapter.read(ctx, localId);
+            if (!same(local?.fields ?? null, await adapter.toFields(ctx, cloud.get(key)))) add(result.differing, adapter.type);
+            cloud.delete(key);
+          }
+        }
+      }
+      for (const key of cloud.keys()) {
+        const type = key.slice(0, key.indexOf("|"));
+        add(byType.has(type) ? result.cloudOnly : result.unsupportedCloud, type);
+      }
+    });
+    const covered = new Set(tableNames());
+    for (const table of db.tables) {
+      if (covered.has(table.name) || BOOKKEEPING.has(table.name)) continue;
+      const count = await table.count();
+      if (count) result.onlyOnThisDevice[table.name] = count;
+    }
+    const some = (record: Record<string, number>) => Object.keys(record).length > 0;
+    const local = some(result.localOnly) || some(result.matched);
+    // Types this build cannot show (and server defaults such as settings) are reported, but do not make it a merge.
+    const remote = some(result.cloudOnly) || some(result.matched);
+    result.action = local && remote ? "merge" : local ? "upload" : remote ? "download" : "nothing";
+    return result;
+  }
+
+  /** The explicit "Turn on Sync". `confirm` must name what the preview said would happen. */
+  async function enable(input: { accountId: string; confirm: SyncPreview["action"] }): Promise<void> {
+    const current = await preview(input.accountId);
+    if (current.action !== input.confirm) throw new Error(`SYNC_PREVIEW_CHANGED:${current.action}`);
+    await write(async () => {
+      const link = await readLink(db);
+      if (link && link.accountId !== input.accountId) throw new Error("SYNC_ACCOUNT_MISMATCH");
+      const last = await db.outbox.orderBy("seq").last();
+      // Off -> on: keep the agreed bases (they make the merge exact), start the feeds again, plan everything again.
+      for (const scope of await readScopes(db)) await stateTable(db).put({ ...scope, cursor: undefined });
+      await opsTable(db).clear();
+      await recordsTable(db).toCollection().modify((r) => {
+        if (r.blocked === "refused") delete r.blocked;
+      });
+      await stateTable(db).put({
+        key: "link",
+        accountId: input.accountId,
+        status: "linking",
+        watermark: last?.seq ?? 0,
+        consent: { textVersion: CONSENT_VERSION, at: now() },
+        catalog: [],
+      });
+    });
+  }
+
+  /** Stops syncing. Local data and outbox rows are kept; queued requests are dropped and rebuilt on the next enable. */
+  async function disable(): Promise<void> {
+    await write(async () => {
+      const link = await readLink(db);
+      if (link) await stateTable(db).put({ ...link, status: "off" });
+      await opsTable(db).clear();
+      await stateTable(db).delete("lease");
+    });
+  }
+
+  const listRecovery = (): Promise<RecoveryRow[]> => read(() => recoveryTable(db).toArray());
+
+  /** A conflict or a set-aside entry: keep this device's version, or take the cloud's. */
+  async function resolve(recoveryId: string, choice: "mine" | "theirs"): Promise<void> {
+    await write(async () => {
+      const entry = await recoveryTable(db).get(recoveryId);
+      if (!entry) return;
+      const record = await getRecord(core, entry.recordKey);
+      if (record && entry.kind === "refused") {
+        // Try again as the item is now (or, with "theirs", stop asking).
+        await opsTable(db).where("recordKey").equals(record.key).delete();
+        delete record.blocked;
+        delete record.lastCommand;
+        record.conflicts = 0;
+        record.planned = choice === "mine" ? 1 : 0;
+        const adapter = byType.get(record.type);
+        // "theirs": the person gives up their change and takes the cloud's version, when there is one.
+        if (choice === "theirs" && adapter && record.base && !record.deleted)
+          await adapter.write(ctx, { localId: record.localId, fields: record.base, data: record.baseData, scopeId: record.scope });
+        await recordsTable(db).put(record);
+      }
+      if (record && entry.kind === "conflict") {
+        const adapter = byType.get(record.type)!;
+        const state = record.shadow ?? { rev: record.rev, deleted: record.deleted, data: record.baseData };
+        const fields: Fields | null = state.deleted ? null : await adapter.toFields(ctx, state.data);
+        if (choice === "theirs") {
+          if (fields) await adapter.write(ctx, { localId: record.localId, fields, data: state.data, scopeId: record.scope });
+          else await adapter.remove(ctx, record.localId);
+        }
+        commit(record, { rev: state.rev, fields, data: state.data, deleted: state.deleted });
+        delete record.blocked;
+        delete record.lastCommand;
+        record.planned = 1;
+        await recordsTable(db).put(record);
+      }
+      await recoveryTable(db).delete(recoveryId);
+    });
+  }
+
+  async function status() {
+    return read(async () => {
+      const link = await readLink(db);
+      return {
+        link: link ? { accountId: link.accountId, status: link.status, pausedReason: link.pausedReason } : null,
+        held: (await opsTable(db).where("state").equals("held").toArray()).map((op) => ({ record: op.recordKey, code: op.error })),
+        refused: (await opsTable(db).where("state").equals("rejected").toArray()).map((op) => ({ record: op.recordKey, code: op.error })),
+        conflicts: await recordsTable(db).filter((r) => r.blocked === "conflict").count(),
+        /** Local changes sync cannot send (the reason says where to do it instead). */
+        waiting: (await recordsTable(db).filter((r) => !!r.waiting).toArray()).map((r) => ({ record: r.key, reason: r.waiting! })),
+        scopes: (await readScopes(db)).map((s) => ({ scopeId: s.scopeId, status: s.status, mode: s.mode, lastPulledAt: s.lastPulledAt })),
+      };
+    });
+  }
+
+  return { runOnce, preview, enable, disable, resolve, listRecovery, status };
+}
+
+export type SyncEngine = ReturnType<typeof createSyncEngine>;

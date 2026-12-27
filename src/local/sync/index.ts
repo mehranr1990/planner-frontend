@@ -1,0 +1,31 @@
+/*
+ * Client sync engine (P18): the programmatic path to Turn on Sync. No UI is wired yet and nothing here runs unless
+ * a caller creates an engine and calls `enable` after `preview`.
+ */
+import type { ApiClient } from "@/api/client";
+import { catalogVersion } from "@/data/api/api-retention";
+import type { LocalDb, ProfileId } from "../db";
+import { probeLocalSession } from "../account/probe";
+import { createSyncEngine } from "./engine";
+import { createSyncRegistry } from "./registry";
+import { createHttpTransport } from "./transport";
+
+export * from "./engine";
+export * from "./types";
+export { createSyncRegistry } from "./registry";
+export { createHttpTransport } from "./transport";
+
+export function createAppSyncEngine(options: { db: LocalDb; profileId: ProfileId; client: ApiClient; apiOrigin: string }) {
+  return createSyncEngine({
+    db: options.db,
+    profileId: options.profileId,
+    registry: createSyncRegistry({ retentionPolicyVersion: () => catalogVersion(options.client, "PROJECT") }),
+    transport: createHttpTransport({ baseUrl: options.apiOrigin }),
+    sessionAccountId: async () => {
+      const probe = await probeLocalSession(options.client);
+      if (probe.kind === "signed-in") return probe.userId;
+      if (probe.kind === "signed-out") return null;
+      throw new Error("session unknown");
+    },
+  });
+}

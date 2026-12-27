@@ -14,6 +14,7 @@ import { v11 } from "./migrations/v11";
 import { v12 } from "./migrations/v12";
 import { v13 } from "./migrations/v13";
 import { v14 } from "./migrations/v14";
+import { v16 } from "./migrations/v16";
 
 export interface Migration {
   version: number;
@@ -24,7 +25,7 @@ export interface Migration {
 // Append only; never edit a shipped migration.
 // NEXT_PUBLIC_LOCAL_SCHEMA_CAP is a release-skew TEST hook only (builds an older "version A" that knows fewer migrations).
 const CAP = Number(process.env.NEXT_PUBLIC_LOCAL_SCHEMA_CAP) || Number.POSITIVE_INFINITY;
-export const MIGRATIONS: readonly Migration[] = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14].filter((m) => m.version <= CAP);
+export const MIGRATIONS: readonly Migration[] = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v16].filter((m) => m.version <= CAP);
 
 export const SCHEMA_VERSION: number = Math.max(...MIGRATIONS.map((m) => m.version));
 

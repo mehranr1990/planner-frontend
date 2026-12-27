@@ -1,3 +1,4 @@
+import { resetSyncLink } from "../sync/reset";
 import type { LocalDb, OutboxOp } from "../db/types";
 import { writeAtomic } from "../db/atomic";
 import { BackupError } from "./codec";
@@ -131,6 +132,8 @@ export async function executeRestore(db: LocalDb, plan: RestorePlan, options: Ex
   const state = await getRestoreState(db);
   if (state.state !== "idle") throw new BackupError("restore-not-idle", `Another restore is ${state.state}; recover it first.`);
 
+  // Restored rows may be older than the last synced server state: the link is dropped before anything changes.
+  await resetSyncLink(db);
   const profile = profileOfDb(db);
   const restoreId = options.newId ? options.newId() : crypto.randomUUID();
   const lock = `${db.name}:${restoreId}`;

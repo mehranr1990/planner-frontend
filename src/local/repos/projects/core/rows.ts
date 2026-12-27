@@ -45,6 +45,8 @@ export interface ProjectRow extends ProjectGateRow {
   lifecycleAt?: string;
   /** Recent order for the switcher (view preference; writing it never bumps rev or emits an op). */
   openedAt?: number;
+  /** Sync saw the server delete it: it can only be restored online, never from this device. */
+  serverDeleted?: boolean;
   /** Last membership facts a linked profile observed from the server (P18 writes it through observeRemoteMembership). */
   remote?: ProjectMembershipFacts;
 }

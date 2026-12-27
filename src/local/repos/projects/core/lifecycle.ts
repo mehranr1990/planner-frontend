@@ -53,6 +53,7 @@ export async function undeleteProject(db: LocalDb, ctx: LocalRepoContext, projec
   return writeDomain(db, [projectsTable(db), tombstonesTable(db), ...taskTxTables(db)], async (_tx, emit) => {
     const stored = await projectsTable(db).get(projectId);
     if (!stored || stored.deletedAt === undefined) throw new RepositoryError("not-found", `No deleted project ${projectId}`);
+    if (stored.serverDeleted) throw new RepositoryError("conflict", "restore-online-only");
     if (ctx.clock() - stored.deletedAt > PROJECT_RECOVERY_MS) throw new RepositoryError("conflict", "recovery-expired");
     const row: ProjectRow = { ...stored, rev: stored.rev + 1, updatedAt: ctx.clock() };
     delete row.deletedAt;
@@ -99,7 +100,7 @@ export interface RecoverableProject {
 export async function listRecoverableProjects(db: LocalDb, ctx: LocalRepoContext): Promise<RecoverableProject[]> {
   const now = ctx.clock();
   return (await projectsTable(db).toArray())
-    .filter((row) => row.deletedAt !== undefined && now - row.deletedAt <= PROJECT_RECOVERY_MS)
+    .filter((row) => row.deletedAt !== undefined && !row.serverDeleted && now - row.deletedAt <= PROJECT_RECOVERY_MS)
     .sort((a, b) => b.deletedAt! - a.deletedAt!)
     .map((row) => ({ id: row.id, name: row.name, key: row.key, deletedAt: row.deletedAt!, recoverUntil: row.deletedAt! + PROJECT_RECOVERY_MS }));
 }
