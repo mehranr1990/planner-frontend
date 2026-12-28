@@ -2,6 +2,7 @@
 import { brainDumpAdapter, textCaptureAdapter, voiceCaptureAdapter } from "./adapters/capture";
 import type { FileBytes } from "./adapters/file-bytes";
 import { createFileAdapters } from "./adapters/files";
+import { financeAdapters } from "./adapters/finance";
 import { timeEntryAdapter } from "./adapters/focus";
 import { goalAdapter, goalReviewAdapter, lifeAreaAdapter } from "./adapters/goals";
 import { createProjectAdapters, type ProjectSyncOptions } from "./adapters/projects";
@@ -17,6 +18,7 @@ export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileB
       ...project.adapters,
       ...createFileAdapters(options),
       textCaptureAdapter, voiceCaptureAdapter, brainDumpAdapter, timeEntryAdapter,
+      ...financeAdapters,
     ],
     projects: project.projects,
   };
