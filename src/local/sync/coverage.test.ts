@@ -550,6 +550,20 @@ describe("synced fields travel", () => {
     });
   }
 
+  // Sent only with the create and kept from the server's record, so it is no part of the merged fields.
+  it("JOURNAL notesJournalRecords.timezone", async () => {
+    const row: Row = { id: id(28), day, createdAt: AT, recordedAt: AT, deleted: false, title: "a", content: "a", timezone: "Europe/London", ...bits };
+    const [mine, other] = [await open(), await open()];
+    await mine.table("notesJournalRecords").put(row);
+    const ctx = createAdapterCtx(mine, Date.now);
+    const next = (await inside(mine, journalAdapter, () => journalAdapter.read(ctx, id(28))))!.fields!;
+    const command = await inside(mine, journalAdapter, () => journalAdapter.command(ctx, { localId: id(28), id: id(60), desired: next, server: null, serverData: null, rev: 0, serverDeleted: false }));
+    expect((command!.body as Row).timezone).toBe("Europe/London");
+    await inside(other, journalAdapter, () => journalAdapter.write(createAdapterCtx(other, Date.now), { localId: id(28), fields: next, data: { ...stamp, timezone: "Europe/London" }, scopeId: "" }));
+    expect(((await other.table("notesJournalRecords").get(id(28))) as Row).timezone).toBe("Europe/London");
+    proven.add("notesJournalRecords.timezone");
+  });
+
   it("lists every synced field that has no proof", () => {
     const synced: string[] = [];
     for (const [name, value] of Object.entries(TABLE_COVERAGE))

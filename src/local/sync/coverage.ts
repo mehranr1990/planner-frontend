@@ -81,7 +81,6 @@ export const GAPS = gapList({
   "routine-times": ["habits", "server", "Routine run and creation times"],
   "writing-history": ["writing", "wire", "Note and journal revision history"],
   "writing-stamps": ["writing", "server", "Creation / check-in instants are re-stamped"],
-  "journal-record-zone": ["writing", "client", "Time zone of a freeform journal record (upload sends the current zone)"],
   "finance-capture-source": ["finance", "client", "Source capture of an expense (FINANCE_TX_FROM_CAPTURE is not used)"],
   "finance-savings-history": ["finance", "wire", "Earlier versions of a savings goal"],
   "finance-stamps": ["finance", "server", "Creation instants are re-stamped"],
@@ -583,7 +582,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   notesJournalRecords: table(
     fields<JournalRecordRow>()({
       id: sync("JOURNAL"), day: sync("JOURNAL"), rev, updatedAt, createdAt: gap("writing-stamps"), recordedAt: derived("server save time"),
-      deleted: sync("JOURNAL"), title: sync("JOURNAL"), content: sync("JOURNAL"), timezone: gap("journal-record-zone"),
+      deleted: sync("JOURNAL"), title: sync("JOURNAL"), content: sync("JOURNAL"), timezone: sync("JOURNAL"),
     }),
   ),
   notesJournalRevisions: table(

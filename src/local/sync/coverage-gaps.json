@@ -70,7 +70,6 @@
  "localVoiceCaptures.createdAt:file-stamps",
  "notesJournal.entry.checkedInAt:writing-stamps",
  "notesJournalRecords.createdAt:writing-stamps",
- "notesJournalRecords.timezone:journal-record-zone",
  "notesJournalRevisions.at:writing-history",
  "notesJournalRevisions.deleted:writing-history",
  "notesJournalRevisions.entry:writing-history",
