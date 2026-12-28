@@ -155,6 +155,24 @@ describe("recording a bill payment", () => {
     expect(await rows("financeTransactions")).toEqual([]);
   });
 
+  it("survives losing the rows and restoring the same profile: both come back, linked, not payable again", async () => {
+    const { bills } = slots();
+    const rent = await bill();
+    await bills.recordPayment(rent, DUE);
+    const { blob } = await createBackup(db, { id: db.name.replace(/^planexa-local-/, ""), mode: "no-account" });
+    const inspection = await inspectBackup(blob);
+    const [before] = await rows("financeTransactions");
+    for (const name of ["financeTransactions", "financeBillPayments"]) await db.table(name).clear();
+    const plan = await planRestore(db, inspection, "merge");
+    expect(plan.blockers).toEqual([]);
+    await executeRestore(db, plan);
+    expect(await rows("financeTransactions")).toEqual([before]);
+    expect((await rows("financeBillPayments"))[0]!.transactionId).toBe(before!.id);
+    expect(await stateOf(rent.id)).toBe("paid");
+    await expect(slots().bills.recordPayment(rent, DUE)).rejects.toMatchObject({ code: "conflict" });
+    expect((await slots().finance.month("2026-09-23")).spentToman).toBe(1_200_000);
+  });
+
   it("survives a backup imported (with new ids) into another profile: one expense, still linked, not payable again", async () => {
     const { bills } = slots();
     const rent = await bill();
