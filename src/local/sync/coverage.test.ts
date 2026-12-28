@@ -564,6 +564,34 @@ describe("synced fields travel", () => {
     proven.add("notesJournalRecords.timezone");
   });
 
+  // The link travels in the command itself (FINANCE_TX_FROM_CAPTURE), not in the merged fields.
+  it("FINANCE_TRANSACTION sourceCaptureId", async () => {
+    const adapter = byType("FINANCE_TRANSACTION");
+    const capture = id(61);
+    for (const [table, row, state] of [
+      ["financeTransactions", { ...txRows.financeTransactions[0], sourceCaptureId: capture }, "POSTED"],
+      ["financeLedger", { ...ledgerRow, sourceCaptureId: capture }, "POSTED"],
+      ["financeTxHistory", { ...txRows.financeTransactions[0], sourceCaptureId: capture, effect: "POSTED", state: "REVERSED", rootId: id(77) }, "REVERSED"],
+    ] as [string, Row, string][]) {
+      const [mine, other] = [await open(), await open()];
+      for (const db of [mine, other]) {
+        await db.table("financeAccounts").bulkPut([account, account2]);
+        await db.table("financeCategories").bulkPut([category, category2]);
+      }
+      await mine.table(table).put(row);
+      await mine.table("captureInbox").put({ id: capture, text: "a", source: "quick-add", capturedAt: AT, state: "processed", seq: 1, ...bits });
+      await mine.table("syncRecords").put({ key: `CAPTURE|${capture}`, localKey: `CAPTURE|${capture}`, type: "CAPTURE", id: capture, localId: capture, scope: "", rev: 2, base: {}, baseData: { state: "INBOX", type: "EXPENSE" }, deleted: false, gen: 0, planned: 0 });
+      const ctx = createAdapterCtx(mine, Date.now);
+      const next = (await inside(mine, adapter, () => adapter.read(ctx, String(row.id))))!.fields as Row;
+      const command = await inside(mine, adapter, () => adapter.command(ctx, { localId: String(row.id), id: id(60), desired: next, server: null, serverData: null, rev: 0, serverDeleted: false }));
+      expect([command!.operation, command!.parentId, command!.baseRevision]).toEqual(["FINANCE_TX_FROM_CAPTURE", capture, 2]);
+      expect(next.state).toBe(state);
+      await inside(other, adapter, () => adapter.write(createAdapterCtx(other, Date.now), { localId: String(row.id), fields: next, data: { ...stamp, ...txData(next), sourceCaptureId: capture }, scopeId: "" }));
+      expect(((await other.table(table).get(String(row.id))) as Row).sourceCaptureId).toBe(capture);
+      proven.add(`${table}.sourceCaptureId`);
+    }
+  });
+
   it("lists every synced field that has no proof", () => {
     const synced: string[] = [];
     for (const [name, value] of Object.entries(TABLE_COVERAGE))

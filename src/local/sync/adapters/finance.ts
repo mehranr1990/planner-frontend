@@ -38,6 +38,7 @@ import { blankRecord } from "../records";
 import { same } from "../merge";
 import { idsTable, opsTable, recordsTable } from "../tables";
 import type { AdapterCtx, AnyAdapter, Command, EntityAdapter, Ref } from "../types";
+import { fromCapture } from "./capture-expense";
 import { changed } from "./goals";
 
 const TX = "FINANCE_TRANSACTION";
@@ -528,7 +529,7 @@ const txAdapter: EntityAdapter<TxFields> = {
   type: TX,
   order: 100,
   space: "personal",
-  tables: [TABLES.transactions, TABLES.history, TABLES.ledger, TABLES.billPayments, TABLES.bills, TABLES.billVersions, TABLES.categories, "syncRecords", "syncOps"],
+  tables: [TABLES.transactions, TABLES.history, TABLES.ledger, TABLES.billPayments, TABLES.bills, TABLES.billVersions, TABLES.categories, "captureInbox", "syncRecords", "syncOps"],
   important: ["type", "state", "localDate", "note", "postings"],
   text: [],
   outbox: {
@@ -605,7 +606,10 @@ const txAdapter: EntityAdapter<TxFields> = {
     const links = linksOf(entry);
     const post: Command = { operation: "FINANCE_TX_POST", baseRevision: 0, body: postBody(desired) };
     const target = desired.effect === "REVERSAL" ? links.originalId : (links.replacesId ?? links.restoredFromId);
-    if (!target) return post;
+    if (!target) {
+      const linked = await fromCapture(ctx, (entry.row as { sourceCaptureId?: string | null }).sourceCaptureId, post.body as Record<string, unknown>);
+      return linked === undefined ? post : linked;
+    }
     const before = await serverState(ctx, target);
     if (!before || before.blocked) return null;
     const resourceId = await ctx.serverId(TX, target);
