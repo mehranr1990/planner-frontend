@@ -663,6 +663,29 @@ describe("synced fields travel", () => {
     proven.add("projectTaskDetails.projectId");
   });
 
+  // The board is keyed apart from its Project; column ids are mapped, so it is proven on its own.
+  it("PROJECT_WORKFLOW projectWorkflows.workflow", async () => {
+    const adapter = byType("PROJECT_WORKFLOW");
+    const board = `board:${id(1)}`;
+    const [mine, other] = [await open(), await open()];
+    for (const db of [mine, other]) {
+      await db.table("projects").put(projectRow);
+      await db.table("projectWorkflows").put({ projectId: id(1), ...bits, workflow: seedWorkflow("blank", AT) });
+    }
+    const changed = seedWorkflow("blank", AT);
+    await mine.table("projectWorkflows").put({ projectId: id(1), ...bits, workflow: { ...changed, name: "Mine", statuses: [...changed.statuses, { id: "waiting", name: "Waiting", category: "todo" }], transitions: { ...changed.transitions, waiting: ["todo"] } } });
+    const next = (await inside(mine, adapter, () => adapter.read(createAdapterCtx(mine, Date.now), board)))!.fields as Row;
+    const command = await inside(mine, adapter, () => adapter.command(createAdapterCtx(mine, Date.now), { localId: board, id: id(65), desired: next, server: null, serverData: null, rev: 0, serverDeleted: false }));
+    expect(command!.operation).toBe("PROJECT_WORKFLOW_CREATE");
+    await inside(other, adapter, () => adapter.write(createAdapterCtx(other, Date.now), { localId: board, fields: next, data: {}, scopeId: "" }));
+    const written = ((await other.table("projectWorkflows").get(id(1))) as { workflow: ReturnType<typeof seedWorkflow> }).workflow;
+    expect(written.name).toBe("Mine");
+    expect(written.statuses.map((s) => s.name).sort()).toEqual(["Done", "In progress", "To do", "Waiting"]);
+    const added = written.statuses.find((s) => s.name === "Waiting")!;
+    expect(written.transitions[added.id]).toEqual(["todo"]);
+    for (const field of ["projectWorkflows.projectId", "projectWorkflows.workflow", "projectWorkflows.workflow.statuses", "projectWorkflows.workflow.transitions", "projectWorkflows.workflow.name"]) proven.add(field);
+  });
+
   it("lists every synced field that has no proof", () => {
     const synced: string[] = [];
     for (const [name, value] of Object.entries(TABLE_COVERAGE))

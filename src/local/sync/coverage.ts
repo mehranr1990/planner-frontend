@@ -91,7 +91,7 @@ export const GAPS = gapList({
   "file-version-notes": ["files", "server", "Version notes and restore marks"],
   "file-project-link": ["files", "wire", "Library file attached to a Project task; detaching a Project task file"],
   "file-stamps": ["files", "server", "File and folder creation instants"],
-  "project-workflow": ["projects", "client", "Board / workflow and drafts (PROJECT_WORKFLOW_* exists)"],
+  "project-workflow": ["projects", "client", "Unpublished workflow drafts; column order; which of two columns with one server status a task is in"],
   "project-workflow-extras": ["projects", "server", "Status categories, WIP limits, transition roles"],
   "project-settings": ["projects", "server", "Health, initials, template, weekly hours"],
   "project-delete-restore": ["projects", "wire", "Deleting and restoring a Project"],
@@ -628,7 +628,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       syncColor: device("server colour behind the local tint"),
     }),
   ),
-  projectWorkflows: table(fields<ProjectWorkflowRow>()({ projectId: gap("project-workflow"), rev, updatedAt, workflow: gap("project-workflow", "project-workflow-extras") })),
+  projectWorkflows: table(fields<ProjectWorkflowRow>()({ projectId: sync("PROJECT_WORKFLOW"), rev, updatedAt, workflow: sync("PROJECT_WORKFLOW", "project-workflow", "project-workflow-extras") })),
   projectWorkflowDrafts: table(fields<ProjectWorkflowDraftRow>()({ projectId: gap("project-workflow"), rev, updatedAt, draft: gap("project-workflow") })),
   projectFields: table(
     fields<ProjectFieldRow>()({ id: sync("PROJECT_FIELD"), projectId, position: gap("project-order"), rev, updatedAt, field: sync("PROJECT_FIELD", "project-field-extras") }),
@@ -857,8 +857,8 @@ export const NESTED_COVERAGE: Readonly<Record<string, FieldMap>> = {
     amount: sync("FINANCE_TRANSACTION"), role: sync("FINANCE_TRANSACTION"), categoryId: sync("FINANCE_TRANSACTION"),
   }),
   "projectWorkflows.workflow": fields<ProjectWorkflowRow["workflow"]>()({
-    version: derived("publish count"), statuses: gap("project-workflow"), transitions: gap("project-workflow"), name: gap("project-workflow"),
-    publishedAt: gap("project-workflow"), publishedBy: derived("server actor"), transitionRoles: gap("project-workflow-extras"),
+    version: derived("publish count"), statuses: sync("PROJECT_WORKFLOW", "project-workflow"), transitions: sync("PROJECT_WORKFLOW"), name: sync("PROJECT_WORKFLOW"),
+    publishedAt: derived("when this device took the version"), publishedBy: derived("server actor"), transitionRoles: gap("project-workflow-extras"),
     wipLimits: gap("project-workflow-extras"),
   }),
   "projectWorkflowDrafts.draft": fields<ProjectWorkflowDraftRow["draft"]>()({
@@ -998,7 +998,6 @@ export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   "required-flag": "project-field-extras",
   "applies-to": "project-field-extras",
   "older-versions": "project-document-versions",
-  "workflow-changes": "project-workflow",
   "workflow-draft": "project-workflow",
   allocation: "project-allocation",
   "risk-history": "project-risk-history",

@@ -89,7 +89,6 @@ export const DEVICE_ONLY: Record<string, (ctx: AdapterCtx, row: never) => Promis
     const newest = Math.max(...local.map((v) => v.version));
     return local.some((v) => v.version !== newest && !served.some((s) => s?.title === v.title && s.body === v.body)) ? ["older-versions"] : [];
   },
-  projectWorkflows: async (_ctx, row: { rev: number }) => (row.rev > 1 ? ["workflow-changes"] : []),
   projectWorkflowDrafts: async () => ["workflow-draft"],
   projectAllocations: async () => ["allocation"],
   // A row made from the server's event is named after it; the rest were written here.
@@ -116,8 +115,7 @@ export const deviceOnlyAdapter: EntityAdapter<Record<string, never>> = {
   text: [],
   outbox: {
     ...Object.fromEntries(Object.entries(OUTBOX).map(([entity, name]) => [entity, (op) => [local(name, op.entityId)]])),
-    // A workflow and its draft are keyed by their Project.
-    projectWorkflow: (op) => [local("projectWorkflows", op.entityId)],
+    // A workflow draft is keyed by its Project.
     projectWorkflowDraft: (op) => [local("projectWorkflowDrafts", op.entityId)],
     // Personal-only planning is written to the Personal copy (same id as the Project task).
     task: async (op, db) => ((await taskRows(db).get(op.entityId)) ? [local("projectTasks", op.entityId)] : []),
