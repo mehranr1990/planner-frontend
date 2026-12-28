@@ -38,6 +38,7 @@ import { seedWorkflow } from "../repos/projects/core/seed";
 import { notificationPreferenceAdapter, reminderAdapter } from "./adapters/reminders";
 import { checklistAdapter, labelAdapter } from "./adapters/task-links";
 import { recurrenceAdapter, taskAdapter } from "./adapters/tasks";
+import { createSettingsAdapters } from "./adapters/settings";
 import { journalAdapter, moodAdapter, noteAdapter, noteFolderAdapter } from "./adapters/writing";
 import { GAPS, knownGaps, NESTED_COVERAGE, PLANNER_COVERAGE, PREFERENCES_COVERAGE, STORAGE_COVERAGE, TABLE_COVERAGE, WAITING_REASONS, type FieldMap } from "./coverage";
 import { createSyncRegistry } from "./registry";
@@ -590,6 +591,30 @@ describe("synced fields travel", () => {
       expect(((await other.table(table).get(String(row.id))) as Row).sourceCaptureId).toBe(capture);
       proven.add(`${table}.sourceCaptureId`);
     }
+  });
+
+  // Browser storage, not a table: read, sent, and written into the other device's storage.
+  it.each([
+    ["SETTINGS", "planexa.local.prefs", { locale: "fa", calendar: "jalali" }, { locale: "en", calendar: "gregorian" }, { locale: "en", preferredCalendar: "GREGORIAN" }],
+    ["FOCUS_SETTINGS", "planexa.local.planner", { focus: { focusMinutes: 25 } }, { focus: { focusMinutes: 50, shortBreakMinutes: 10, longBreakMinutes: 30, cyclesBeforeLongBreak: 6, autoStartNext: true, dailyGoalMinutes: 60 } }, null],
+  ] as [string, string, Row, Row, Row | null][])("%s in browser storage", async (type, key, old, changed, serverData) => {
+    const memory = () => {
+      const map = new Map<string, string>([[key, JSON.stringify(old)]]);
+      return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v) };
+    };
+    const [here, there] = [memory(), memory()];
+    const adapterFor = (settings: typeof here) => createSettingsAdapters({ settings }).find((a) => a.type === type)!;
+    const [mine, other] = [await open(), await open()];
+    const read = async () => (await inside(mine, adapterFor(here), () => adapterFor(here).read(createAdapterCtx(mine, Date.now), "x")))?.fields as Row | undefined;
+    const before = await read();
+    here.setItem(key, JSON.stringify(changed));
+    const next = (await read())!;
+    expect(canonical(next)).not.toBe(canonical(before ?? null));
+    const command = await inside(mine, adapterFor(here), () => adapterFor(here).command(createAdapterCtx(mine, Date.now), { localId: "x", id: id(60), desired: next, server: before ?? null, serverData, rev: 1, serverDeleted: false }));
+    expect(command, "the change is sent").toBeTruthy();
+    await inside(other, adapterFor(there), () => adapterFor(there).write(createAdapterCtx(other, Date.now), { localId: "x", fields: next, data: {}, scopeId: "" }));
+    const written = JSON.parse(there.getItem(key)!) as Row;
+    expect(written).toMatchObject(type === "SETTINGS" ? changed : { focus: (changed as { focus: Row }).focus });
   });
 
   it("lists every synced field that has no proof", () => {

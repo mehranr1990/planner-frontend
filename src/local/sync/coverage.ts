@@ -86,8 +86,6 @@ export const GAPS = gapList({
   "finance-bill-backdate": ["finance", "server", "Bill changes dated before today are refused"],
   "focus-count-only": ["focus", "server", "Count-only focus sessions and cycle number"],
   "focus-task-link": ["focus", "server", "Task link of time on a closed or repeating task"],
-  "settings-account": ["settings", "client", "Language, calendar, time zone (SETTINGS exists)"],
-  "settings-focus": ["settings", "client", "Focus timer settings (FOCUS_SETTINGS exists)"],
   "settings-app": ["settings", "server", "Digits, currency, modules, week, work hours, planning, review, privacy, insights"],
   "file-versions": ["files", "client", "Files with more than one version (FILE_VERSION_ADD exists)"],
   "file-version-notes": ["files", "server", "Version notes and restore marks"],
@@ -883,8 +881,8 @@ export const NESTED_COVERAGE: Readonly<Record<string, FieldMap>> = {
 
 /** Every key the app writes in localStorage / sessionStorage / cookies, by what is in it. */
 export const STORAGE_COVERAGE: Readonly<Record<string, Entry>> = {
-  "planexa.local.prefs": gap("settings-account", "settings-app"),
-  "planexa.local.planner": gap("settings-app", "settings-focus", "settings-account"),
+  "planexa.local.prefs": gap("settings-app"),
+  "planexa.local.planner": gap("settings-app"),
   "mp-preferences": device("cookie of the online app; read once as a fallback"),
   "mp-planner": device("cookie of the online app; read once as a fallback"),
   "planexa.local.theme": device("light or dark on this screen"),
@@ -913,14 +911,14 @@ export const STORAGE_COVERAGE: Readonly<Record<string, Entry>> = {
 
 /** `Preferences` (planexa.local.prefs). */
 export const PREFERENCES_COVERAGE = fields<Preferences>()({
-  locale: gap("settings-account"), direction: derived("from the language"), digits: gap("settings-app"),
-  currency: gap("settings-app"), calendar: gap("settings-account"),
+  locale: sync("SETTINGS"), direction: derived("from the language"), digits: gap("settings-app"),
+  currency: gap("settings-app"), calendar: sync("SETTINGS"),
 });
 
 /** `PlannerSettings` (planexa.local.planner). */
 export const PLANNER_COVERAGE = fields<PlannerSettings>()({
   version: derived("format version"), modules: gap("settings-app"), week: gap("settings-app"), workHours: gap("settings-app"),
-  planning: gap("settings-app"), weeklyReview: gap("settings-app"), focus: gap("settings-focus"), privacy: gap("settings-app"),
+  planning: gap("settings-app"), weeklyReview: gap("settings-app"), focus: sync("FOCUS_SETTINGS"), privacy: gap("settings-app"),
   insights: gap("settings-app"),
 });
 

@@ -214,7 +214,7 @@ export async function evaluate(core: Core, record: RecordRow, createdSeq: number
     await table.put(record);
     return null;
   } else if (remote && !remote.deleted) {
-    const merged = merge3(record.base, localFields, remote.fields!, [...adapter.important, ...adapter.text]);
+    const merged = merge3(record.base ?? (adapter.untouched?.(remote.rev) ? remote.fields! : null), localFields, remote.fields!, [...adapter.important, ...adapter.text]);
     if (merged.conflicts.length) {
       await setAside(core, record, "conflict", localFields, remote.fields);
       record.blocked = "conflict";
