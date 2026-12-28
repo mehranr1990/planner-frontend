@@ -5,8 +5,11 @@ import { createFileAdapters } from "./adapters/files";
 import { financeAdapters } from "./adapters/finance";
 import { timeEntryAdapter } from "./adapters/focus";
 import { goalAdapter, goalReviewAdapter, lifeAreaAdapter } from "./adapters/goals";
+import { habitAdapters } from "./adapters/habits";
 import { createProjectAdapters, type ProjectSyncOptions } from "./adapters/projects";
+import { reminderAdapters } from "./adapters/reminders";
 import { occurrenceAdapter, recurrenceAdapter, taskAdapter } from "./adapters/tasks";
+import { writingAdapters } from "./adapters/writing";
 import type { SyncRegistry } from "./types";
 
 export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileBytes }): SyncRegistry {
@@ -19,6 +22,9 @@ export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileB
       ...createFileAdapters(options),
       textCaptureAdapter, voiceCaptureAdapter, brainDumpAdapter, timeEntryAdapter,
       ...financeAdapters,
+      ...habitAdapters,
+      ...reminderAdapters,
+      ...writingAdapters,
     ],
     projects: project.projects,
   };
