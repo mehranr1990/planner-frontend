@@ -2,6 +2,9 @@
 import "fake-indexeddb/auto"; // before Dexie is loaded
 import { describe, expect, it } from "vitest";
 import { enableRealPlannerClock } from "@/data/clock";
+import { wavBlob } from "@/local/files/voice/wav";
+import { createVoiceStore } from "@/local/files/voice/voice-store";
+import { captureWithVoice } from "@/local/repos/capture/voice-link";
 import { createLocalFinancePersonalGap } from "@/local/repos/finance/gap";
 import { makeRepoContext } from "@/local/repos/shared/context";
 import { createAccount, createDevice, type Device } from "./device";
@@ -67,4 +70,24 @@ describe("expense from a capture", () => {
       expect(a.pushes.join("")).toContain("FINANCE_TX_FROM_CAPTURE");
     });
   }
+
+  it("an expense of a voice capture whose recording can not upload is posted anyway", async () => {
+    const account = await createAccount();
+    const a = await createDevice(account); // no file transport: the recording never uploads
+    await a.turnOn();
+    await a.run();
+    const voice = await createVoiceStore(a.db, makeRepoContext()).save({ blob: wavBlob(new Int16Array(1600).fill(1000), 16000), durationMs: 100, sampleRate: 16000 });
+    const item = await captureWithVoice(a.db, makeRepoContext(), { voiceCaptureId: voice.id, text: "taxi 50" });
+    const bank = await gap(a).createAccounts({ header: header(), body: { name: "Bank", currency: "IRR" } });
+    const stored = (await a.db.table("captureInbox").get(item.id)) as { rev: number };
+    await gap(a).createTransactionsFromCapture({
+      header: header(),
+      body: { captureId: item.id, captureRevision: stored.rev, expense: { type: "EXPENSE", accountId: bank.id, amount: "50", occurredAt: new Date().toISOString(), timezone: "Asia/Tehran" } },
+    });
+    for (let i = 0; i < 3; i++) await a.run();
+    const b = await createDevice(account);
+    await b.turnOn();
+    await b.run();
+    expect(await money(b)).toHaveLength(1);
+  });
 });

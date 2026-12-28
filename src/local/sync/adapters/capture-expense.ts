@@ -29,10 +29,11 @@ export async function linkingExpense(ctx: AdapterCtx, captureId: string): Promis
 /** The linked command; null = wait for the capture; undefined = post it on its own. */
 export async function fromCapture(ctx: AdapterCtx, captureId: string | null | undefined, expense: Record<string, unknown>): Promise<Command | null | undefined> {
   if (!captureId || expense.type !== "EXPENSE") return undefined;
-  const row = (await ctx.db.table("captureInbox").get(captureId)) as { state: string } | undefined;
+  const row = (await ctx.db.table("captureInbox").get(captureId)) as { state: string; voiceFileId?: string } | undefined;
   const record = await captureRecord(ctx, captureId);
-  if (!row || row.state !== "processed" || record?.blocked || record?.keptLocal || record?.deleted) return undefined;
-  if (!record?.rev) return null;
+  if (!row || row.state !== "processed" || record?.blocked || record?.keptLocal || record?.deleted || record?.waiting) return undefined;
+  // A recording still on its way (or one that can not be uploaded) must not hold the money back.
+  if (!record?.rev) return row.voiceFileId ? undefined : null;
   const rev = record.shadow?.rev ?? record.rev;
   const data = (record.shadow?.data ?? record.baseData) as { state?: string; type?: string } | null;
   if (data?.state !== "INBOX") return undefined;
