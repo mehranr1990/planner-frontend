@@ -1,8 +1,8 @@
 /*
  * TIME_BLOCK and CALENDAR_EVENT. Both live in `planBlocks`; a row is one or the other by its kind. A recurring event's
  * single-occurrence edit is its own server record (local id "<seriesId>/<recurrenceKey>").
- * Not wired: block energy, a done mark on a block without a task, source name/link, older definition versions of an
- * edited series, routine/break rows.
+ * Energy, done mark, routine/break and the Project task of a block are its private record (record-plan.ts).
+ * Not wired: source name/link, older definition versions of an edited series.
  */
 import type { TimeBlock } from "@/data/domain";
 import { dayOfInstant, formatClockTime, minutesOfInstant } from "@/lib/dates/clock-time";
@@ -14,10 +14,12 @@ import { tasksTable } from "../../repos/shared/task-rows";
 import { opsTable } from "../tables";
 import { same } from "../merge";
 import type { AdapterCtx, Command, EntityAdapter, Ref } from "../types";
+import { refillRecords } from "./client-record";
+import { blockRecordKind } from "./record-plan";
 import { WAIT, freshIfDeleted, isProjectTask, queuedLocalId, recordOf, recordsUnder, taskRequires, taskRev } from "./task-links";
 
 const isEvent = (row: BlockRow) => row.kind === "event" && row.calendarKind === "EVENT";
-const isTimeBlock = (row: BlockRow) => row.kind === "task" || (row.kind === "event" && row.calendarKind === "TIME_BLOCK");
+const isTimeBlock = (row: BlockRow) => row.kind === "task" || row.kind === "routine" || row.kind === "break" || (row.kind === "event" && row.calendarKind === "TIME_BLOCK");
 
 /** A block made by scheduling a task has no calendar schedule: derived from its instants (as repos/plan does). */
 function scheduleOf(row: BlockRow): CalendarScheduleValue {
@@ -75,14 +77,14 @@ export const timeBlockAdapter: EntityAdapter<BlockFields> = {
     const sent = (await recordOf(ctx.db, "TIME_BLOCK", localId))?.base as BlockFields | null | undefined;
     const task = row.taskId ? await tasksTable(ctx.db).get(row.taskId) : undefined;
     const projectTask = row.taskId ? await isProjectTask(ctx.db, row.taskId, task) : false;
-    let taskId = row.taskId ? await ctx.serverId("TASK", row.taskId) : null;
+    // The server takes no Project task here; the block's private record names it.
+    let taskId = row.taskId && !projectTask ? await ctx.serverId("TASK", row.taskId) : null;
     // A link to a task that is gone and was never sent can not be made.
     if (taskId && !task && sent?.taskId !== taskId) taskId = null;
     const requires: Ref[] = taskId && taskId !== sent?.taskId ? await taskRequires(ctx.db, row.taskId!) : [];
     return {
       fields: { title: row.title.trim().slice(0, 300), schedule: plainSchedule(scheduleOf(row)), taskId, status: row.calendar?.status ?? "ACTIVE" },
       requires,
-      ...(projectTask ? { waiting: "Time blocks of Project tasks stay on this device" } : {}),
     };
   },
   toFields(_ctx, data) {
@@ -124,7 +126,7 @@ export const timeBlockAdapter: EntityAdapter<BlockFields> = {
       next.kind = "task";
       if (task) next.scope = task.scope;
       if (task?.status === "done") next.done = true;
-    } else if (stored?.taskId) {
+    } else if (stored?.taskId && !(await isProjectTask(ctx.db, stored.taskId, await tasksTable(ctx.db).get(stored.taskId)))) {
       delete next.taskId;
       delete next.done;
       next.kind = "event";
@@ -137,6 +139,7 @@ export const timeBlockAdapter: EntityAdapter<BlockFields> = {
       next.calendar = calendar;
     }
     await putBlock(ctx, stored, next);
+    if (!stored) await refillRecords(ctx, [blockRecordKind], localId);
   },
   remove: dropBlock,
 };
@@ -158,21 +161,6 @@ export const splitEvent = (localId: string) => {
   return at < 0 ? { id: localId, key: null } : { id: localId.slice(0, at), key: localId.slice(at + 1) };
 };
 const startDay = (schedule: CalendarScheduleValue) => (schedule.kind === "ALL_DAY" ? schedule.startDate : schedule.localStart.slice(0, 10));
-const inThePast = (ctx: AdapterCtx, key: string) => Date.parse(key) < ctx.now();
-
-type Recurrence = NonNullable<CalendarExtras["recurrence"]>;
-const dayBefore = (key: string) => new Date(Date.parse(`${key.slice(0, 10)}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
-
-/**
- * A series ended at a past occurrence that the server does not know as split: the server takes no split in the past,
- * so the same thing is sent as the rule's last day.
- */
-async function pastSplit(ctx: AdapterCtx, row: BlockRow): Promise<string | null> {
-  const split = row.calendar?.splitBefore;
-  if (!split || !row.calendar?.recurrence || !inThePast(ctx, split)) return null;
-  const sent = (await recordOf(ctx.db, "CALENDAR_EVENT", row.id))?.base as EventFields | null | undefined;
-  return sent?.splitBefore ? null : split;
-}
 
 /** One series edit per series at a time: each changes the series revision. */
 async function seriesBusy(db: LocalDb, id: string): Promise<boolean> {
@@ -241,32 +229,17 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
       const cancelled = base?.status === "CANCELED";
       // A cancelled occurrence is shown nowhere: a later change of the series does not make it an edit.
       if (cancelled && fields.status === "CANCELED") return { fields: base, requires };
-      const changed = !base || !same(base, fields);
-      // Refusals the server would repeat for ever are not sent (the series record would be retried without end).
-      const waiting = !changed
-        ? undefined
-        : cancelled
-          ? "The server can not bring a cancelled occurrence back"
-          : inThePast(ctx, key) || (fields.schedule.kind === "TIMED" && inThePast(ctx, fields.schedule.localStart) && !same(base?.schedule, fields.schedule))
-            ? "The server takes no edit of a past occurrence"
-            : undefined;
-      return { fields, requires, ...(waiting ? { waiting } : {}) };
+      return { fields, requires };
     }
     const extras = extrasOf(row, "");
-    const split = await pastSplit(ctx, row);
-    const last = split ? dayBefore(split) : null;
-    const rule = extras.recurrence as Recurrence | null;
-    const ended = !!split && !!rule && last! >= rule.startDate;
-    const previous = extras.previousSeriesId ? await blocksTable(ctx.db).get(extras.previousSeriesId) : undefined;
-    const standsAlone = !!previous && !!(await pastSplit(ctx, previous));
     const fields: EventFields = {
       title: row.title.trim(),
       description: extras.description,
       status: extras.status,
       schedule: plainSchedule(scheduleOf(row)),
-      recurrence: ended ? { ...rule!, endDate: rule!.endDate && rule!.endDate < last! ? rule!.endDate : last! } : extras.recurrence,
-      splitBefore: ended ? null : (extras.splitBefore ?? null),
-      previousSeriesId: extras.previousSeriesId && !standsAlone ? await ctx.serverId("CALENDAR_EVENT", extras.previousSeriesId) : null,
+      recurrence: extras.recurrence,
+      splitBefore: extras.splitBefore ?? null,
+      previousSeriesId: extras.previousSeriesId ? await ctx.serverId("CALENDAR_EVENT", extras.previousSeriesId) : null,
       seriesId: null,
       recurrenceKey: null,
     };
@@ -277,8 +250,6 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
       else if (base.splitBefore && !same([base.title, base.description, base.status, base.schedule, base.recurrence], [fields.title, fields.description, fields.status, fields.schedule, fields.recurrence]))
         waiting = "The server can not edit a series that was already split";
     }
-    // Ended at its very first occurrence: nothing the server can express.
-    if (split && !ended) waiting = "The server can not end a series at a past occurrence";
     return { fields, requires: (await seriesBusy(ctx.db, id)) ? [WAIT(id)] : [], ...(waiting ? { waiting } : {}) };
   },
   async localIdOf(ctx, serverId, data) {
@@ -399,6 +370,7 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
     }
     next.calendar = calendar;
     await putBlock(ctx, stored, next);
+    if (!stored) await refillRecords(ctx, [blockRecordKind], id);
   },
   async remove(ctx, localId, removed) {
     const { id, key } = splitEvent(localId);

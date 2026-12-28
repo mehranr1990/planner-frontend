@@ -13,7 +13,8 @@ import { tasksTable } from "../../repos/shared/task-rows";
 import { UUID } from "../ctx";
 import { same } from "../merge";
 import type { AdapterCtx, Command, EntityAdapter, Ref } from "../types";
-import { forgetDeleted, freshIfDeleted, isProjectTask, recordOf, taskRequires, taskRev } from "./task-links";
+import { isProjectTaskId, placeAt } from "./record-plan";
+import { forgetDeleted, freshIfDeleted, recordOf, taskRequires, taskRev } from "./task-links";
 
 type HoursFields = { workingHours: WorkingHours | null };
 const HOURS = "workingHours";
@@ -93,18 +94,18 @@ export const dailyPlanAdapter: EntityAdapter<DayFields> = {
     const sent = ((await recordOf(ctx.db, "DAILY_PLAN", localId))?.base as DayFields | null | undefined)?.items ?? [];
     const items: DayItem[] = [];
     const requires: Ref[] = [];
-    let waiting: string | undefined;
     for (const item of row.items) {
+      // Project tasks travel in the day's private record.
+      if (await isProjectTaskId(ctx.db, item.taskId)) continue;
       const taskId = await ctx.serverId("TASK", item.taskId);
       const agreed = sent.find((other) => other.taskId === taskId);
       // A selection of a task deleted before it was ever sent can not be made on the server.
       const task = await tasksTable(ctx.db).get(item.taskId);
       if (!agreed && !task) continue;
-      if (!agreed && (await isProjectTask(ctx.db, item.taskId, task))) waiting = "A day plan with a Project task stays on this device";
       if (!agreed || agreed.plannedMinutes !== item.plannedMinutes) requires.push(...(await taskRequires(ctx.db, item.taskId)));
       items.push({ taskId, plannedMinutes: item.plannedMinutes });
     }
-    return { fields: { localDate: row.date, items }, requires, ...(waiting ? { waiting } : {}) };
+    return { fields: { localDate: row.date, items }, requires };
   },
   localIdOf: (_ctx, _serverId, data) => (data as DayFields | null)?.localDate ?? null,
   toFields(_ctx, data) {
@@ -158,15 +159,19 @@ export const dailyPlanAdapter: EntityAdapter<DayFields> = {
       });
     }
     // Selections of tasks deleted here before they were sent stay in the row.
-    for (const old of stored?.items ?? []) if (!items.some((i) => i.taskId === old.taskId) && !(await tasksTable(ctx.db).get(old.taskId)) && !(await ctx.rev("TASK", old.taskId))) items.push(old);
-    if (stored && same(stored.items, items)) return;
+    for (const old of stored?.items ?? []) if (!items.some((i) => i.taskId === old.taskId) && !(await tasksTable(ctx.db).get(old.taskId)) && !(await ctx.rev("TASK", old.taskId)) && !(await isProjectTaskId(ctx.db, old.taskId))) items.push(old);
+    // Project tasks stay where they were.
+    const kept: { at: number; item: PlanItemRow }[] = [];
+    for (const [at, item] of (stored?.items ?? []).entries()) if (await isProjectTaskId(ctx.db, item.taskId)) kept.push({ at, item });
+    const next = placeAt(items, kept);
+    if (stored && same(stored.items, next)) return;
     await planDaysTable(ctx.db).put({
       date: localId,
       id: stored?.id ?? value.id,
       rev: (stored?.rev ?? 0) + 1,
       createdAt: stored?.createdAt ?? Date.parse(value.createdAt),
       updatedAt: ctx.now(),
-      items,
+      items: next,
     });
   },
   remove: async (ctx, localId) => void (await planDaysTable(ctx.db).delete(localId)),
@@ -201,20 +206,17 @@ export const prioritiesAdapter: EntityAdapter<PriorityFields> = {
     const sent = ((await recordOf(ctx.db, "DAY_PRIORITIES", localId))?.base as PriorityFields | null | undefined)?.refs ?? [];
     const refs: DayPriorityRef[] = [];
     const requires: Ref[] = [];
-    let waiting: string | undefined;
     for (const ref of row.refs) {
+      if (ref.kind === "task" && (await isProjectTaskId(ctx.db, ref.id))) continue;
       const type = ref.kind === "task" ? "TASK" : ((await blockType(ctx.db, ref.id)) ?? "TIME_BLOCK");
       const id = await ctx.serverId(type, ref.id);
       const exists = ref.kind === "task" ? await tasksTable(ctx.db).get(ref.id) : await blocksTable(ctx.db).get(ref.id);
       // A dangling ref that was never sent would make the server refuse the whole list.
       if (!exists && !sent.some((other) => other.id === id)) continue;
-      const taskId = ref.kind === "task" ? ref.id : (await blocksTable(ctx.db).get(ref.id))?.taskId;
-      if (taskId && !sent.some((other) => other.id === id) && (await isProjectTask(ctx.db, taskId, await tasksTable(ctx.db).get(taskId))))
-        waiting = "Priorities that name a Project task stay on this device";
       if (exists) requires.push({ type, localId: ref.id });
       refs.push({ kind: ref.kind, id });
     }
-    return { fields: { localDate: row.day, refs }, requires, ...(waiting ? { waiting } : {}) };
+    return { fields: { localDate: row.day, refs }, requires };
   },
   localIdOf: (_ctx, _serverId, data) => (data as PriorityFields | null)?.localDate ?? null,
   toFields(_ctx, data) {
@@ -227,8 +229,11 @@ export const prioritiesAdapter: EntityAdapter<PriorityFields> = {
     const stored = await prioritiesTable(ctx.db).get(localId);
     const refs: DayPriorityRef[] = [];
     for (const ref of fields.refs) refs.push({ kind: ref.kind, id: ref.kind === "task" ? await ctx.localId("TASK", ref.id) : await blockLocalId(ctx, ref.id) });
-    if (stored && same(stored.refs, refs)) return;
-    await prioritiesTable(ctx.db).put({ day: localId, refs, rev: (stored?.rev ?? 0) + 1, updatedAt: ctx.now() });
+    const kept: { at: number; item: DayPriorityRef }[] = [];
+    for (const [at, ref] of (stored?.refs ?? []).entries()) if (ref.kind === "task" && (await isProjectTaskId(ctx.db, ref.id))) kept.push({ at, item: ref });
+    const next = placeAt(refs, kept);
+    if (stored && same(stored.refs, next)) return;
+    await prioritiesTable(ctx.db).put({ day: localId, refs: next, rev: (stored?.rev ?? 0) + 1, updatedAt: ctx.now() });
   },
   remove: async (ctx, localId) => void (await prioritiesTable(ctx.db).delete(localId)),
 };

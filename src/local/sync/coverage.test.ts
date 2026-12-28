@@ -26,6 +26,7 @@ import { createLocalTaskRecurrences } from "../repos/tasks/recurrence-repo";
 import { createLocalNotesRepository } from "../repos/notes/notes-repo";
 import { createLocalJournalRecords } from "../repos/notes/journal-records";
 import { createClientRecordAdapter } from "./adapters/client-record";
+import { planRecordKinds } from "./adapters/record-plan";
 import { taskRecordKinds } from "./adapters/record-tasks";
 import { calendarEventAdapter, timeBlockAdapter } from "./adapters/calendar";
 import { brainDumpAdapter, textCaptureAdapter } from "./adapters/capture";
@@ -478,6 +479,16 @@ for (const [kind, field, value, slot] of [
   ["TASK_LINK", "links", [{ id: "l1", kind: "url", label: "u", url: "https://example.test" }], "l1"],
 ] as [string, string, unknown, string][])
   CASES.push({ adapter: taskRecords, table: "tasks", localId: `${kind}/${id(10)}${slot ? `/${slot}` : ""}`, rows: { tasks: [taskRow(10, field === "completedAt" ? { status: "done", done: 1 } : {})] }, change: { [field]: value } });
+
+const planRecords = createClientRecordAdapter(planRecordKinds) as AnyAdapter;
+const blockRow: Row = { id: id(17), title: "Block", start: "2026-10-05T05:30:00.000Z", end: "2026-10-05T06:30:00.000Z", scope: "personal", kind: "event", calendarKind: "TIME_BLOCK", ...bits };
+const projectWork: Record<string, Row[]> = { projects: [{ id: id(1), name: "P", ...bits }], projectTasks: [{ id: id(40), projectId: id(1), title: "T", ...bits }] };
+for (const change of [{ energy: "low" }, { done: true }, { kind: "break" }, { taskId: id(40) }] as Row[])
+  CASES.push({ adapter: planRecords, table: "planBlocks", localId: `BLOCK/${id(17)}`, rows: { planBlocks: [blockRow], ...projectWork }, change });
+CASES.push(
+  { adapter: planRecords, table: "planDays", localId: `DAY/${day}`, rows: { planDays: [{ date: day, id: id(15), createdAt: 1, items: [], ...bits }], ...projectWork }, change: { items: [{ id: id(16), taskId: id(40), selectedTaskRevision: 1, plannedMinutes: 30, createdAt: 1, ...bits }] } },
+  { adapter: planRecords, table: "planPriorities", localId: `DAY/${day}`, rows: { planPriorities: [{ day, refs: [], ...bits }], ...projectWork }, change: { refs: [{ kind: "task", id: id(40) }] } },
+);
 
 /** Table-level fields that travel inside a nested object are proven through that object. */
 const proven = new Set<string>();
