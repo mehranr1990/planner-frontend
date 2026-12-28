@@ -5,6 +5,11 @@
  * restored -> RESTORE, bill payment -> BILL_PAY): the server answers with that entry, never with the one acted on.
  * Two devices doing the same thing meet in one record (`localIdOf`). Across devices: a correction survives a delete.
  *
+ * A bill payment made here is a local entry plus a mark that links to it: the entry is sent ONLY as BILL_PAY, under its
+ * own id. When the server already holds another payment of that occurrence, this device's unsent one is dropped
+ * (`dropOwnPayment`). A mark without an entry (paid before entries were recorded) is never sent: posting it would add
+ * an expense the person may already have typed by hand.
+ *
  * Not carried: transaction `sourceCaptureId` (upload) and `idem`, server posting ids, `createdAt` of rows made here,
  * earlier savings-goal versions, the legacy `financeBudgets` table.
  */
@@ -58,7 +63,7 @@ const budgets = (db: LocalDb) => table<BudgetDefRow>(db, TABLES.budgetDefs);
 const periods = (db: LocalDb) => table<BudgetPeriodRow>(db, TABLES.budgetPeriods);
 const bills = (db: LocalDb) => table<BillRow & BillExtras>(db, TABLES.bills);
 const billVersions = (db: LocalDb) => table<BillVersionRow>(db, TABLES.billVersions);
-const payments = (db: LocalDb) => table<BillPaymentRow & { transactionId?: string }>(db, TABLES.billPayments);
+const payments = (db: LocalDb) => table<BillPaymentRow>(db, TABLES.billPayments);
 const savings = (db: LocalDb) => table<SavingsRow>(db, TABLES.savings);
 const savingsVersions = (db: LocalDb) => table<SavingsVersionRow>(db, TABLES.savingsVersions);
 const plain = (db: LocalDb) => table<TransactionRow>(db, TABLES.transactions);
@@ -66,7 +71,7 @@ const history = (db: LocalDb) => table<TxHistoryRow>(db, TABLES.history);
 const ledger = (db: LocalDb) => table<LedgerEntry>(db, TABLES.ledger);
 
 /** Server-only facts about a bill, kept beside the local row. */
-type BillExtras = { accountId?: string; timezone?: string };
+type BillExtras = { accountId?: string; categoryId?: string; timezone?: string };
 /** A ledger row that was reversed online keeps the chain marks (its postings still net to zero). */
 type LedgerEntry = LedgerRow & Partial<Pick<TxHistoryRow, "effect" | "state" | "originalId" | "replacesId" | "reversalId" | "replacementId">> & { restoredFromId?: string };
 
@@ -103,7 +108,7 @@ const accountAdapter: EntityAdapter<AccountFields> = {
   type: ACCOUNT,
   order: 111,
   space: "personal",
-  tables: [TABLES.accounts, TABLES.transactions, TABLES.history, TABLES.ledger, TABLES.bills, TABLES.billPayments, TABLES.savings],
+  tables: [TABLES.accounts, TABLES.transactions, TABLES.history, TABLES.ledger, TABLES.bills, TABLES.savings],
   important: ["name", "archived"],
   text: [],
   outbox: { "finance-account": (op) => [op.entityId] },
@@ -118,8 +123,6 @@ const accountAdapter: EntityAdapter<AccountFields> = {
       for (const bill of await bills(ctx.db).toArray()) {
         if (bill.accountId !== localId) continue;
         requires.push({ type: BILL, localId: bill.id });
-        // A payment still to be posted needs the account open.
-        for (const mark of await payments(ctx.db).where("billId").equals(bill.id).toArray()) if (!mark.transactionId) requires.push({ type: TX, localId: mark.id });
       }
       for (const goal of await savings(ctx.db).toArray()) if (goal.accountId === localId) requires.push({ type: SAVINGS, localId: goal.id });
     }
@@ -204,7 +207,7 @@ const categoryAdapter: EntityAdapter<CategoryFields> = {
 
 type Posting = { accountId: string | null; currency: string; amount: string; role: PostingRole; categoryId: string | null };
 type TxFields = {
-  /** BILL_PAYMENT = a local "paid" mark whose posting the server has yet to make. */
+  /** BILL_PAYMENT = a local "paid" mark without an entry: it stays on this device. */
   type: "INCOME" | "EXPENSE" | "TRANSFER" | "ADJUSTMENT" | "BILL_PAYMENT";
   effect: "POSTED" | "REVERSAL";
   state: "POSTED" | "REVERSED";
@@ -298,7 +301,8 @@ async function plainFields(ctx: AdapterCtx, row: TransactionRow, effect: TxField
   const requires: Ref[] = [];
   let categoryLocal: string | null = row.categoryId ?? null;
   // A row that came from the server without a category (e.g. a bill payment) stays without one.
-  const needsCategory = row.kind === "expense" && !categoryLocal && !(await ctx.rev(TX, row.id));
+  // A bill payment has the bill's category (none for a bill made here), never a filled-in one, and no note.
+  const needsCategory = row.kind === "expense" && !row.billId && !categoryLocal && !(await ctx.rev(TX, row.id));
   if (needsCategory) categoryLocal = expenseCategoryIds((await categories(ctx.db).toArray()).sort((a, b) => a.position - b.position || a.id.localeCompare(b.id))).get(row.category ?? "other") ?? null;
   requires.push({ type: ACCOUNT, localId: row.accountId ?? PENDING });
   if (categoryLocal || needsCategory) requires.push({ type: CATEGORY, localId: categoryLocal ?? PENDING });
@@ -314,7 +318,7 @@ async function plainFields(ctx: AdapterCtx, row: TransactionRow, effect: TxField
       time: row.time && row.time !== "00:00" ? row.time : null,
       occurredAt: null,
       timezone: null,
-      note: reversal ? null : joinNote(row.title, row.note),
+      note: reversal || row.billId ? null : joinNote(row.title, row.note),
       postings: [{ accountId: await sid(ctx, ACCOUNT, row.accountId), currency: "IRR", amount: fromUnits(units, IRR_SCALE), role: type, categoryId: await sid(ctx, CATEGORY, categoryLocal) }],
       rate: null,
     },
@@ -348,10 +352,55 @@ async function ledgerFields(ctx: AdapterCtx, row: LedgerEntry): Promise<{ fields
 }
 
 /** The bill and its versions are on the server: only then does BILL_PAY post the amount this device shows. */
-async function billSent(ctx: AdapterCtx, billId: string): Promise<boolean> {
+async function billSent(ctx: AdapterCtx, billId: string, upTo?: number): Promise<boolean> {
   const record = await recordOf(ctx, BILL, billId);
   const sent = (record?.base as { versions?: unknown[] } | null | undefined)?.versions?.length ?? 0;
-  return !!record?.rev && sent >= (await billVersions(ctx.db).where("billId").equals(billId).count());
+  return !!record?.rev && sent >= (upTo ?? (await billVersions(ctx.db).where("billId").equals(billId).count()));
+}
+
+/** The mark of the bill payment this entry IS (not of its reversal, restored copy or replacement). */
+async function paymentOf(ctx: AdapterCtx, entry: Entry): Promise<BillPaymentRow | undefined> {
+  const { id, billId, occurrenceKey } = entry.row as TransactionRow;
+  if (!billId) return undefined;
+  const mark = await payments(ctx.db).get(`${billId}:${occurrenceKey}`);
+  return mark?.transactionId === id ? mark : undefined;
+}
+
+type Linked = { id: string; originalId?: string; replacesId?: string; restoredFromId?: string; billId?: string; rootId?: string };
+
+/** The entry and everything made from it here (reversals, restored copies, replacements). */
+async function chainFrom(db: LocalDb, id: string): Promise<{ table: string; row: Linked }[]> {
+  const all: { table: string; row: Linked }[] = [];
+  for (const name of [TABLES.transactions, TABLES.history, TABLES.ledger]) for (const row of (await db.table(name).toArray()) as Linked[]) all.push({ table: name, row });
+  const ids = new Set([id]);
+  for (let size = 0; size !== ids.size; ) {
+    size = ids.size;
+    for (const { row } of all) if ([row.originalId, row.replacesId, row.restoredFromId].some((from) => from && ids.has(from))) ids.add(row.id);
+  }
+  return all.filter(({ row }) => ids.has(row.id));
+}
+
+/**
+ * The server holds `into` as THE payment of this occurrence, and this device's own one never got there: one expense
+ * must remain. An untouched (or undone) tick is dropped; an entry the person corrected on top of it becomes a
+ * correction of the server's payment.
+ */
+async function dropOwnPayment(ctx: AdapterCtx, mark: BillPaymentRow, into: string): Promise<void> {
+  const chain = await chainFrom(ctx.db, mark.transactionId!);
+  for (const { row } of chain) {
+    const record = await recordOf(ctx, TX, row.id);
+    if (record && (record.rev || record.shadow || (await opsTable(ctx.db).where("recordKey").equals(record.key).count()))) return;
+  }
+  for (const { table: name, row } of chain) {
+    if (name === TABLES.transactions && !row.billId) {
+      await ctx.db.table(name).put({ ...row, replacesId: into, rootId: into });
+      continue;
+    }
+    await ctx.db.table(name).delete(row.id);
+    const record = await recordOf(ctx, TX, row.id);
+    if (record) await recordsTable(ctx.db).delete(record.key);
+  }
+  await payments(ctx.db).put({ ...mark, transactionId: into });
 }
 
 /** A transaction command body (FinancePost) from the fields. */
@@ -395,16 +444,13 @@ async function categoryName(ctx: AdapterCtx, serverId: string, localId: string):
   return ((record?.shadow?.data ?? record?.baseData) as { name?: string } | null | undefined)?.name ?? null;
 }
 
-/** The unsent local entry that is the same action as this server entry (reverse / correct / undo / pay of one entry). */
+/** The unsent local entry that is the same action as this server entry (reverse / correct / undo of one entry). */
 async function twinOf(ctx: AdapterCtx, serverId: string, data: ServerTx): Promise<string | null> {
   if (await entryOf(ctx.db, serverId)) return null;
   const rows = async () => [...(await plain(ctx.db).toArray()), ...(await history(ctx.db).toArray())] as (TransactionRow & Partial<TxHistoryRow>)[];
   let found: string | undefined;
-  if (data.billId && data.occurrenceKey && data.effect === "POSTED") {
-    const id = `${await ctx.localId(BILL, data.billId)}:${data.occurrenceKey}`;
-    const mark = await payments(ctx.db).get(id);
-    if (mark && !mark.transactionId) found = id;
-  } else if (data.effect === "REVERSAL") {
+  // A bill payment is matched by its occurrence in `write`, not by id.
+  if (data.effect === "REVERSAL") {
     const original = await lid(ctx, TX, data.originalId);
     found = (await rows()).find((r) => r.effect === "REVERSAL" && r.originalId === original)?.id;
   } else if (data.replacesId) {
@@ -440,6 +486,9 @@ async function mergeRefused(ctx: AdapterCtx, from: string, into: string): Promis
   if (!entry) return;
   const links = linksOf(entry);
   const reversal = effectOf(entry) === "REVERSAL";
+  const payment = await paymentOf(ctx, entry);
+  // Refused as already paid: `into` is the other device's payment.
+  if (payment) return dropOwnPayment(ctx, payment, into);
   if (links.restoredFromId) {
     const other = await entryOf(ctx.db, into);
     // The same undo made twice: the server's copy is the one that stays.
@@ -485,7 +534,7 @@ async function correctKept(ctx: AdapterCtx): Promise<void> {
         await idsTable(db).delete(record.localKey);
         await recordsTable(db).put({ ...record, localId: theirs, localKey: joinKey(TX, theirs), planned: 0 });
         await txAdapter.write(ctx, { localId: theirs, fields: record.base as TxFields, data: record.baseData, scopeId: record.scope });
-        const { replacesId: _replaces, rootId: _root, restoredFromId: _restored, ...content } = mine;
+        const { replacesId: _replaces, rootId: _root, restoredFromId: _restored, billId: _bill, occurrenceKey: _key, ...content } = mine;
         const next: TransactionRow = { ...content, id: nextId, rev: 1, updatedAt: now };
         const before = await plain(db).get(theirs);
         if (before) {
@@ -528,15 +577,19 @@ const txAdapter: EntityAdapter<TxFields> = {
   type: TX,
   order: 100,
   space: "personal",
-  tables: [TABLES.transactions, TABLES.history, TABLES.ledger, TABLES.billPayments, TABLES.bills, TABLES.billVersions, TABLES.categories, "syncRecords", "syncOps"],
+  tables: [TABLES.transactions, TABLES.history, TABLES.ledger, TABLES.billPayments, TABLES.bills, TABLES.billVersions, TABLES.categories, "syncRecords", "syncOps", "syncIds"],
   important: ["type", "state", "localDate", "note", "postings"],
   text: [],
   outbox: {
     "finance-transaction": (op) => [op.entityId],
     "finance-ledger-entry": (op) => [op.entityId],
-    "finance-bill-payment": (op) => [op.entityId],
+    "finance-bill-payment": (op) => [(op.payload as { transactionId?: string } | undefined)?.transactionId ?? op.entityId],
   },
-  pristine: async (ctx, localId) => !(await entryOf(ctx.db, localId)) && !!(await payments(ctx.db).get(localId)),
+  // An untouched payment of this device meeting the server's: the first one recorded stands, without a question.
+  async pristine(ctx, localId) {
+    const entry = await entryOf(ctx.db, localId);
+    return !!entry && entry.kind !== "history" && !!(await paymentOf(ctx, entry));
+  },
   localIdOf: (ctx, serverId, data) => (data ? twinOf(ctx, serverId, data as ServerTx) : null),
   merge: mergeRefused,
   async listLocal(ctx) {
@@ -552,7 +605,7 @@ const txAdapter: EntityAdapter<TxFields> = {
       if (!mark || mark.transactionId) return null;
       return {
         fields: { type: "BILL_PAYMENT", effect: "POSTED", state: "POSTED", localDate: null, time: null, occurredAt: null, timezone: null, note: null, postings: [], rate: null },
-        requires: [{ type: BILL, localId: (await billSent(ctx, mark.billId)) ? mark.billId : PENDING }],
+        waiting: "bill-mark-only",
       };
     }
     const links = linksOf(entry);
@@ -565,6 +618,9 @@ const txAdapter: EntityAdapter<TxFields> = {
     // A chain entry names what it acts on; accounts and categories only matter for money it posts itself.
     const requires = effect === "REVERSAL" ? [] : read.requires;
     if (predecessor) requires.push({ type: TX, localId: predecessor });
+    // The server posts the amount of the version it has: the one that was paid must be there.
+    const payment = (await unsent(ctx, localId)) ? await paymentOf(ctx, entry) : undefined;
+    if (payment) requires.push({ type: BILL, localId: (await billSent(ctx, payment.billId, payment.versionSeq)) ? payment.billId : PENDING });
     return { fields: read.fields, requires };
   },
   toFields(_ctx, data) {
@@ -587,21 +643,22 @@ const txAdapter: EntityAdapter<TxFields> = {
   },
   async command(ctx, { localId, id, desired, server }): Promise<Command | null> {
     if (!desired) return null; // money is never deleted
-    if (desired.type === "BILL_PAYMENT") {
-      const mark = await payments(ctx.db).get(localId);
-      if (!mark) return null;
-      // Returned again after the acknowledgement: the engine then takes the server's entry and writes it here.
-      return {
-        operation: "FINANCE_BILL_PAY",
-        parentId: await ctx.serverId(BILL, mark.billId),
-        baseRevision: await ctx.rev(BILL, mark.billId),
-        body: { occurrenceKey: mark.key, occurredAt: new Date(mark.paidAt).toISOString(), timezone: getPlannerTimeZone() },
-      };
-    }
+    if (desired.type === "BILL_PAYMENT") return null;
     const entry = await entryOf(ctx.db, localId);
     if (!entry) return null;
     // Entries are immutable: nothing is ever patched (see `correctKept` for "keep mine").
     if (server) return null;
+    const payment = await paymentOf(ctx, entry);
+    if (payment) {
+      // Never FINANCE_TX_POST: the server posts the entry itself, under this record's id.
+      const { occurredAt, timezone } = postBody(desired);
+      return {
+        operation: "FINANCE_BILL_PAY",
+        parentId: await ctx.serverId(BILL, payment.billId),
+        baseRevision: await ctx.rev(BILL, payment.billId),
+        body: { occurrenceKey: payment.key, occurredAt, timezone },
+      };
+    }
     const links = linksOf(entry);
     const post: Command = { operation: "FINANCE_TX_POST", baseRevision: 0, body: postBody(desired) };
     const target = desired.effect === "REVERSAL" ? links.originalId : (links.replacesId ?? links.restoredFromId);
@@ -644,6 +701,13 @@ const txAdapter: EntityAdapter<TxFields> = {
       ...(replacesId ? { replacesId } : {}),
       ...(restoredFromId ? { restoredFromId } : {}),
     };
+    // The bill link: from the server's entry, else kept from this row or the entry it reverses / restores (the server
+    // puts it on neither, but they stay without a note and category like it). A replacement is a plain entry.
+    const source = originalId ?? restoredFromId;
+    const origin = (source ? (await entryOf(ctx.db, source))?.row : undefined) as TransactionRow | undefined;
+    const kept = [stored?.row as TransactionRow | undefined, origin].find((r) => r?.billId);
+    const marker: { billId?: string; occurrenceKey?: string } =
+      tx.billId && tx.occurrenceKey ? { billId: await ctx.localId(BILL, tx.billId), occurrenceKey: tx.occurrenceKey } : !replacesId && kept ? { billId: kept.billId, occurrenceKey: kept.occurrenceKey } : {};
     let target: string;
     let row: Record<string, unknown>;
     if (fields.occurredAt === null) {
@@ -666,6 +730,11 @@ const txAdapter: EntityAdapter<TxFields> = {
         const original = originalId ? await serverState(ctx, originalId) : undefined;
         parts = { title: old?.title || splitNote(original?.data.note ?? null).title, note: "" };
       }
+      if (marker.billId && !parts.title) {
+        const title = old?.title || origin?.title || (await bills(ctx.db).get(marker.billId))?.name;
+        if (!title) return false; // the bill arrives first
+        parts = { title, note: "" };
+      }
       const next: Record<string, unknown> = {
         ...old,
         id: localId,
@@ -680,7 +749,8 @@ const txAdapter: EntityAdapter<TxFields> = {
         rev: tx.revision,
         updatedAt: ctx.now(),
       };
-      for (const key of ["note", "accountId", "categoryId", "sourceCaptureId", "replacesId", "restoredFromId", "rootId", "effect", "state", "originalId", "reversalId", "replacementId"]) delete next[key];
+      for (const key of ["note", "accountId", "categoryId", "sourceCaptureId", "replacesId", "restoredFromId", "rootId", "effect", "state", "originalId", "reversalId", "replacementId", "billId", "occurrenceKey"]) delete next[key];
+      Object.assign(next, marker);
       const rootId = await lid(ctx, TX, tx.rootId);
       Object.assign(next, chain, parts.note ? { note: parts.note } : {}, accountId ? { accountId } : {}, categoryId ? { categoryId } : {}, sourceCaptureId ? { sourceCaptureId } : {}, rootId ? { rootId } : isHistory ? { rootId: localId } : {});
       target = isHistory ? TABLES.history : TABLES.transactions;
@@ -713,6 +783,7 @@ const txAdapter: EntityAdapter<TxFields> = {
         rev: tx.revision,
         updatedAt: ctx.now(),
         ...chain,
+        ...marker,
       };
       target = TABLES.ledger;
     }
@@ -721,12 +792,17 @@ const txAdapter: EntityAdapter<TxFields> = {
     await relink(ctx, localId, { originalId, replacesId, replacementId });
     // The reversal may have arrived before its original: give it the title now.
     const reversal = reversalId && fields.occurredAt === null ? await history(ctx.db).get(reversalId) : undefined;
-    if (reversal && !reversal.title) await history(ctx.db).put({ ...reversal, title: String(row.title) });
+    if (reversal && !reversal.title) await history(ctx.db).put({ ...reversal, ...marker, title: String(row.title) });
     if (tx.billId && tx.occurrenceKey && tx.effect === "POSTED") {
-      const billId = await ctx.localId(BILL, tx.billId);
+      const billId = marker.billId!;
       const id = `${billId}:${tx.occurrenceKey}`;
-      const mark = (await payments(ctx.db).get(id)) ?? { id, billId, key: tx.occurrenceKey, paidAt: Date.parse(tx.occurredAt), rev: 1, updatedAt: ctx.now() };
-      if (!mark.transactionId) await payments(ctx.db).put({ ...mark, transactionId: localId });
+      const mark = await payments(ctx.db).get(id);
+      if (!mark?.transactionId) {
+        await payments(ctx.db).put({ ...(mark ?? { id, billId, key: tx.occurrenceKey, paidAt: Date.parse(tx.occurredAt), rev: 1, updatedAt: ctx.now() }), transactionId: localId });
+        // An older mark of this device now has the other device's entry: nothing of it is left to report.
+        const waiting = await recordOf(ctx, TX, id);
+        if (waiting && !waiting.rev) await recordsTable(ctx.db).delete(waiting.key);
+      } else if (mark.transactionId !== localId) await dropOwnPayment(ctx, mark, localId);
     }
   },
   async remove(ctx, localId) {
@@ -767,7 +843,7 @@ const txAdapter: EntityAdapter<TxFields> = {
         };
         for (const rows of [plain(db), history(db)]) {
           for (const row of (await rows.toArray()) as TransactionRow[]) {
-            const category = row.kind === "expense" && !row.categoryId;
+            const category = row.kind === "expense" && !row.categoryId && !row.billId;
             if ((row.accountId && !category) || (await ctx.rev(TX, row.id))) continue;
             await (rows as ReturnType<typeof plain>).put({
               ...row,
@@ -790,7 +866,15 @@ const txAdapter: EntityAdapter<TxFields> = {
             await history(db).put(kept);
           }
         }
-        for (const bill of await bills(db).toArray()) if (!bill.accountId && !(await ctx.rev(BILL, bill.id))) await bills(db).put({ ...bill, accountId: await walletId() });
+        const paid = [...(await plain(db).toArray()), ...(await history(db).toArray())].filter((row) => row.billId);
+        for (const bill of await bills(db).toArray())
+          if (!bill.accountId && !(await ctx.rev(BILL, bill.id))) await bills(db).put({ ...bill, accountId: paid.find((row) => row.billId === bill.id)?.accountId ?? (await walletId()) });
+        // The server posts a payment on the bill's account: an unsent one follows it.
+        for (const row of paid) {
+          const accountId = (await bills(db).get(row.billId!))?.accountId;
+          if (!accountId || accountId === row.accountId || (await ctx.rev(TX, row.id))) continue;
+          await (row.id && (await plain(db).get(row.id)) ? plain(db) : (history(db) as unknown as ReturnType<typeof plain>)).put({ ...row, accountId });
+        }
       },
       [db.table("syncRecords")],
     );
@@ -989,11 +1073,25 @@ const versionFields = (v: BillVersionFields, currency: string): BillVersionField
   archived: v.archived,
 });
 
+/** Payments that must reach the server before the next version does: that version would change what they post. */
+async function unsentPayments(ctx: AdapterCtx, billId: string, versions: BillVersionRow[]): Promise<Ref[]> {
+  const record = await recordOf(ctx, BILL, billId);
+  const sent = (record?.base as { versions?: unknown[] } | null | undefined)?.versions?.length ?? 0;
+  const next = versions[sent];
+  if (!record?.rev || !next) return [];
+  const out: Ref[] = [];
+  for (const mark of await payments(ctx.db).where("billId").equals(billId).toArray()) {
+    if (!mark.transactionId || next.effectiveFrom > mark.key || (mark.versionSeq ?? 0) > sent) continue;
+    if ((await entryOf(ctx.db, mark.transactionId)) && (await unsent(ctx, mark.transactionId))) out.push({ type: TX, localId: mark.transactionId });
+  }
+  return out;
+}
+
 const billAdapter: EntityAdapter<BillFields> = {
   type: BILL,
   order: 107,
   space: "personal",
-  tables: [TABLES.bills, TABLES.billVersions],
+  tables: [TABLES.bills, TABLES.billVersions, TABLES.billPayments, TABLES.transactions, TABLES.history, TABLES.ledger],
   important: ["accountId", "versions"],
   text: [],
   outbox: { "finance-bill": (op) => [op.entityId] },
@@ -1009,7 +1107,7 @@ const billAdapter: EntityAdapter<BillFields> = {
         currency: row.currency,
         versions: versions.map((v) => versionFields(v, row.currency)),
       },
-      requires: [{ type: ACCOUNT, localId: row.accountId ?? PENDING }],
+      requires: [{ type: ACCOUNT, localId: row.accountId ?? PENDING }, ...(await unsentPayments(ctx, localId, versions))],
     };
   },
   toFields(_ctx, data) {
@@ -1081,6 +1179,7 @@ const billAdapter: EntityAdapter<BillFields> = {
       rev: count,
       updatedAt: ctx.now(),
       ...(accountId ? { accountId } : {}),
+      ...((data as { categoryId?: string | null }).categoryId ? { categoryId: await ctx.localId(CATEGORY, (data as { categoryId: string }).categoryId) } : {}),
       timezone: (data as { timezone: string }).timezone,
     });
     await billVersions(ctx.db).where("billId").equals(localId).delete();

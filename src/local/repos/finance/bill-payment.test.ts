@@ -155,6 +155,24 @@ describe("recording a bill payment", () => {
     expect(await rows("financeTransactions")).toEqual([]);
   });
 
+  it("a bill in another currency (made online) posts a ledger entry on its account, never converted", async () => {
+    const { bills, finance } = slots();
+    await db.table("financeAccounts").put({ id: "usd", name: "Dollar", currency: "USD", scale: 2, archived: false, createdAt: 1, rev: 1, updatedAt: 1 });
+    const hosting = await bill({ name: "Hosting", amountRial: "5.5" });
+    await db.table("financeBills").update(hosting.id, { currency: "USD" });
+    for (const version of await rows("financeBillVersions")) await db.table("financeBillVersions").update(version.id as string, { currency: "USD" });
+    // Without its account nothing is written.
+    await expect(bills.recordPayment(hosting, DUE)).rejects.toMatchObject({ code: "invalid" });
+    expect(await rows("financeBillPayments")).toEqual([]);
+    await db.table("financeBills").update(hosting.id, { accountId: "usd" });
+    await bills.recordPayment(hosting, DUE);
+    const [entry] = await rows("financeLedger");
+    expect(entry).toMatchObject({ type: "EXPENSE", billId: hosting.id, note: null, postings: [expect.objectContaining({ accountId: "usd", currency: "USD", amount: "-5.50" })] });
+    expect(await rows("financeTransactions")).toEqual([]);
+    expect((await finance.month("2026-09-23")).balanceToman).toBe(0);
+    expect(await stateOf(hosting.id)).toBe("paid");
+  });
+
   it("survives a backup imported (with new ids) into another profile: one expense, still linked, not payable again", async () => {
     const { bills } = slots();
     const rent = await bill();

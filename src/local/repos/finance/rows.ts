@@ -147,6 +147,9 @@ export interface PostingRow {
 /** Everything that is not a plain IRR income/expense: transfers, adjustments (opening balance), non-IRR capture expenses. */
 export interface LedgerRow {
   id: string;
+  /** Set on the payment of a bill in another currency (see TransactionRow.billId). */
+  billId?: string;
+  occurrenceKey?: string;
   type: "INCOME" | "EXPENSE" | "TRANSFER" | "ADJUSTMENT";
   occurredAt: string;
   localDate: string;
