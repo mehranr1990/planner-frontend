@@ -86,6 +86,8 @@ export interface EntityAdapter<F extends Fields = Fields> {
    * state instead of raising a conflict.
    */
   pristine?(ctx: AdapterCtx, localId: string): Promise<boolean>;
+  /** The server row at this revision was never edited: on first contact this device's values win without asking. */
+  untouched?(rev: number): boolean;
   /** Two local rows turned out to be one server record (natural key): move references to `into`, drop `from`. */
   merge?(ctx: AdapterCtx, from: string, into: string): Promise<void>;
   /** Upload order: parents before children. */

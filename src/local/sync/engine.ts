@@ -729,7 +729,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
         const page = await transport.pull({ ...(scope ? { scope } : {}), ...(cursor ? { cursor } : {}) });
         for (const item of page.items) {
           const key = joinKey(item.entity, item.id);
-          if (item.deleted || item.removed) cloud.delete(key);
+          if (item.deleted || item.removed || byType.get(item.entity)?.untouched?.(item.revision)) cloud.delete(key);
           else cloud.set(key, item.data);
         }
         cursor = page.cursor ?? undefined;

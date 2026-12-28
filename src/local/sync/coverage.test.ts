@@ -38,6 +38,7 @@ import { seedWorkflow } from "../repos/projects/core/seed";
 import { notificationPreferenceAdapter, reminderAdapter } from "./adapters/reminders";
 import { checklistAdapter, labelAdapter } from "./adapters/task-links";
 import { recurrenceAdapter, taskAdapter } from "./adapters/tasks";
+import { createSettingsAdapters } from "./adapters/settings";
 import { journalAdapter, moodAdapter, noteAdapter, noteFolderAdapter } from "./adapters/writing";
 import { GAPS, knownGaps, NESTED_COVERAGE, PLANNER_COVERAGE, PREFERENCES_COVERAGE, STORAGE_COVERAGE, TABLE_COVERAGE, WAITING_REASONS, type FieldMap } from "./coverage";
 import { createSyncRegistry } from "./registry";
@@ -549,6 +550,141 @@ describe("synced fields travel", () => {
       proven.add(`habits.${field}`);
     });
   }
+
+  // Sent only with the create and kept from the server's record, so it is no part of the merged fields.
+  it("JOURNAL notesJournalRecords.timezone", async () => {
+    const row: Row = { id: id(28), day, createdAt: AT, recordedAt: AT, deleted: false, title: "a", content: "a", timezone: "Europe/London", ...bits };
+    const [mine, other] = [await open(), await open()];
+    await mine.table("notesJournalRecords").put(row);
+    const ctx = createAdapterCtx(mine, Date.now);
+    const next = (await inside(mine, journalAdapter, () => journalAdapter.read(ctx, id(28))))!.fields!;
+    const command = await inside(mine, journalAdapter, () => journalAdapter.command(ctx, { localId: id(28), id: id(60), desired: next, server: null, serverData: null, rev: 0, serverDeleted: false }));
+    expect((command!.body as Row).timezone).toBe("Europe/London");
+    await inside(other, journalAdapter, () => journalAdapter.write(createAdapterCtx(other, Date.now), { localId: id(28), fields: next, data: { ...stamp, timezone: "Europe/London" }, scopeId: "" }));
+    expect(((await other.table("notesJournalRecords").get(id(28))) as Row).timezone).toBe("Europe/London");
+    proven.add("notesJournalRecords.timezone");
+  });
+
+  // The link travels in the command itself (FINANCE_TX_FROM_CAPTURE), not in the merged fields.
+  it("FINANCE_TRANSACTION sourceCaptureId", async () => {
+    const adapter = byType("FINANCE_TRANSACTION");
+    const capture = id(61);
+    for (const [table, row, state] of [
+      ["financeTransactions", { ...txRows.financeTransactions[0], sourceCaptureId: capture }, "POSTED"],
+      ["financeLedger", { ...ledgerRow, sourceCaptureId: capture }, "POSTED"],
+      ["financeTxHistory", { ...txRows.financeTransactions[0], sourceCaptureId: capture, effect: "POSTED", state: "REVERSED", rootId: id(77) }, "REVERSED"],
+    ] as [string, Row, string][]) {
+      const [mine, other] = [await open(), await open()];
+      for (const db of [mine, other]) {
+        await db.table("financeAccounts").bulkPut([account, account2]);
+        await db.table("financeCategories").bulkPut([category, category2]);
+      }
+      await mine.table(table).put(row);
+      await mine.table("captureInbox").put({ id: capture, text: "a", source: "quick-add", capturedAt: AT, state: "processed", seq: 1, ...bits });
+      await mine.table("syncRecords").put({ key: `CAPTURE|${capture}`, localKey: `CAPTURE|${capture}`, type: "CAPTURE", id: capture, localId: capture, scope: "", rev: 2, base: {}, baseData: { state: "INBOX", type: "EXPENSE" }, deleted: false, gen: 0, planned: 0 });
+      const ctx = createAdapterCtx(mine, Date.now);
+      const next = (await inside(mine, adapter, () => adapter.read(ctx, String(row.id))))!.fields as Row;
+      const command = await inside(mine, adapter, () => adapter.command(ctx, { localId: String(row.id), id: id(60), desired: next, server: null, serverData: null, rev: 0, serverDeleted: false }));
+      expect([command!.operation, command!.parentId, command!.baseRevision]).toEqual(["FINANCE_TX_FROM_CAPTURE", capture, 2]);
+      expect(next.state).toBe(state);
+      await inside(other, adapter, () => adapter.write(createAdapterCtx(other, Date.now), { localId: String(row.id), fields: next, data: { ...stamp, ...txData(next), sourceCaptureId: capture }, scopeId: "" }));
+      expect(((await other.table(table).get(String(row.id))) as Row).sourceCaptureId).toBe(capture);
+      proven.add(`${table}.sourceCaptureId`);
+    }
+  });
+
+  // Browser storage, not a table: read, sent, and written into the other device's storage.
+  it.each([
+    ["SETTINGS", "planexa.local.prefs", { locale: "fa", calendar: "jalali" }, { locale: "en", calendar: "gregorian" }, { locale: "en", preferredCalendar: "GREGORIAN" }],
+    ["FOCUS_SETTINGS", "planexa.local.planner", { focus: { focusMinutes: 25 } }, { focus: { focusMinutes: 50, shortBreakMinutes: 10, longBreakMinutes: 30, cyclesBeforeLongBreak: 6, autoStartNext: true, dailyGoalMinutes: 60 } }, null],
+  ] as [string, string, Row, Row, Row | null][])("%s in browser storage", async (type, key, old, changed, serverData) => {
+    const memory = () => {
+      const map = new Map<string, string>([[key, JSON.stringify(old)]]);
+      return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v) };
+    };
+    const [here, there] = [memory(), memory()];
+    const adapterFor = (settings: typeof here) => createSettingsAdapters({ settings }).find((a) => a.type === type)!;
+    const [mine, other] = [await open(), await open()];
+    const read = async () => (await inside(mine, adapterFor(here), () => adapterFor(here).read(createAdapterCtx(mine, Date.now), "x")))?.fields as Row | undefined;
+    const before = await read();
+    here.setItem(key, JSON.stringify(changed));
+    const next = (await read())!;
+    expect(canonical(next)).not.toBe(canonical(before ?? null));
+    const command = await inside(mine, adapterFor(here), () => adapterFor(here).command(createAdapterCtx(mine, Date.now), { localId: "x", id: id(60), desired: next, server: before ?? null, serverData, rev: 1, serverDeleted: false }));
+    expect(command, "the change is sent").toBeTruthy();
+    await inside(other, adapterFor(there), () => adapterFor(there).write(createAdapterCtx(other, Date.now), { localId: "x", fields: next, data: {}, scopeId: "" }));
+    const written = JSON.parse(there.getItem(key)!) as Row;
+    expect(written).toMatchObject(type === "SETTINGS" ? changed : { focus: (changed as { focus: Row }).focus });
+  });
+
+  // Pull only: what arrives on the other device is the proof.
+  it("PROJECT_RISK_HISTORY from a server event", async () => {
+    const adapter = byType("PROJECT_RISK_HISTORY");
+    const other = await open();
+    await other.table("projects").put(projectRow);
+    await other.table("projectRisks").put({ id: id(32), projectId: id(1), seq: 1, kind: "risk", title: "R", severity: "high", status: "open", ownerId: "me", raisedById: "me", raisedAt: AT, ...bits });
+    const data = { itemId: id(32), actorId: id(62), createdAt: AT, before: { severity: "MEDIUM", probability: 50, status: "OPEN" }, after: { severity: "HIGH", probability: 50, status: "OPEN" } };
+    await inside(other, adapter, () => adapter.write(createAdapterCtx(other, Date.now), { localId: id(63), fields: {}, data, scopeId: "" }));
+    const rows = (await other.table("projectRiskHistory").toArray()) as Row[];
+    expect(rows.map((row) => [row.riskId, row.projectId, row.field, row.from, row.to, row.at])).toEqual([[id(32), id(1), "severity", "medium", "high", AT]]);
+    for (const field of ["riskId", "at", "actorId", "field", "from", "to", "projectId"]) proven.add(`projectRiskHistory.${field}`);
+  });
+
+  it("a task cancelled elsewhere gets a cancelled column, without a workflow change to send", async () => {
+    const adapter = byType("PROJECT_TASK");
+    const other = await open();
+    await other.table("projects").put(projectRow);
+    await other.table("projectWorkflows").put({ projectId: id(1), ...bits, workflow: seedWorkflow("blank", AT) });
+    const fields = { title: "T", description: null, priority: "NONE", status: "CANCELED", estimatedMinutes: null, phaseId: null, milestoneId: null, position: 0, due: null, start: null, date: null, time: null };
+    await inside(other, adapter, () => adapter.write(createAdapterCtx(other, Date.now), { localId: id(40), fields, data: { projectId: id(1) }, scopeId: "" }));
+    const workflow = (await other.table("projectWorkflows").get(id(1))) as { rev: number; workflow: ReturnType<typeof seedWorkflow> };
+    const task = (await other.table("projectTasks").get(id(40))) as Row;
+    expect([workflow.rev, workflow.workflow.statuses.find((s) => s.id === task.statusId)?.category]).toEqual([1, "canceled"]);
+    expect(((await inside(other, adapter, () => adapter.read(createAdapterCtx(other, Date.now), id(40))))!.fields as Row).status).toBe("CANCELED");
+  });
+
+  // A subtask travels as a Project task of its own, with a parent.
+  it("PROJECT_TASK projectTaskDetails.subtasks", async () => {
+    const adapter = byType("PROJECT_TASK");
+    const [mine, other] = [await open(), await open()];
+    for (const db of [mine, other]) {
+      await db.table("projects").put(projectRow);
+      await db.table("projectWorkflows").put({ projectId: id(1), ...bits, workflow: seedWorkflow("blank", AT) });
+      await db.table("projectTasks").put(pTask(40));
+    }
+    await mine.table("projectTaskDetails").put({ id: id(40), projectId: id(1), subtasks: [{ id: id(64), title: "s", done: true }], showInCalendar: true, ...bits });
+    const next = (await inside(mine, adapter, () => adapter.read(createAdapterCtx(mine, Date.now), id(64))))!.fields as Row;
+    const command = await inside(mine, adapter, () => adapter.command(createAdapterCtx(mine, Date.now), { localId: id(64), id: id(64), desired: next, server: null, serverData: null, rev: 0, serverDeleted: false }));
+    expect((command!.body as Row).parentTaskId).toBe(id(40));
+    await inside(other, adapter, () => adapter.write(createAdapterCtx(other, Date.now), { localId: id(64), fields: next, data: { projectId: id(1) }, scopeId: "" }));
+    expect(((await other.table("projectTaskDetails").get(id(40))) as Row).subtasks).toEqual([{ id: id(64), title: "s", done: true }]);
+    expect(await other.table("projectTasks").get(id(64))).toBeUndefined();
+    proven.add("projectTaskDetails.subtasks");
+    proven.add("projectTaskDetails.projectId");
+  });
+
+  // The board is keyed apart from its Project; column ids are mapped, so it is proven on its own.
+  it("PROJECT_WORKFLOW projectWorkflows.workflow", async () => {
+    const adapter = byType("PROJECT_WORKFLOW");
+    const board = `board:${id(1)}`;
+    const [mine, other] = [await open(), await open()];
+    for (const db of [mine, other]) {
+      await db.table("projects").put(projectRow);
+      await db.table("projectWorkflows").put({ projectId: id(1), ...bits, workflow: seedWorkflow("blank", AT) });
+    }
+    const changed = seedWorkflow("blank", AT);
+    await mine.table("projectWorkflows").put({ projectId: id(1), ...bits, workflow: { ...changed, name: "Mine", statuses: [...changed.statuses, { id: "waiting", name: "Waiting", category: "todo" }], transitions: { ...changed.transitions, waiting: ["todo"] } } });
+    const next = (await inside(mine, adapter, () => adapter.read(createAdapterCtx(mine, Date.now), board)))!.fields as Row;
+    const command = await inside(mine, adapter, () => adapter.command(createAdapterCtx(mine, Date.now), { localId: board, id: id(65), desired: next, server: null, serverData: null, rev: 0, serverDeleted: false }));
+    expect(command!.operation).toBe("PROJECT_WORKFLOW_CREATE");
+    await inside(other, adapter, () => adapter.write(createAdapterCtx(other, Date.now), { localId: board, fields: next, data: {}, scopeId: "" }));
+    const written = ((await other.table("projectWorkflows").get(id(1))) as { workflow: ReturnType<typeof seedWorkflow> }).workflow;
+    expect(written.name).toBe("Mine");
+    expect(written.statuses.map((s) => s.name).sort()).toEqual(["Done", "In progress", "To do", "Waiting"]);
+    const added = written.statuses.find((s) => s.name === "Waiting")!;
+    expect(written.transitions[added.id]).toEqual(["todo"]);
+    for (const field of ["projectWorkflows.projectId", "projectWorkflows.workflow", "projectWorkflows.workflow.statuses", "projectWorkflows.workflow.transitions", "projectWorkflows.workflow.name"]) proven.add(field);
+  });
 
   it("lists every synced field that has no proof", () => {
     const synced: string[] = [];

@@ -9,6 +9,7 @@ import { tasksTable } from "../../repos/shared/task-rows";
 import { joinKey } from "../ctx";
 import { same } from "../merge";
 import { recordsTable } from "../tables";
+import { EXPENSE_TABLES, linkingExpense } from "./capture-expense";
 import type { AdapterCtx, Command, EntityAdapter, Ref } from "../types";
 
 type ServerState = "INBOX" | "SNOOZED" | "ARCHIVED" | "DROPPED" | "TRIAGED";
@@ -42,7 +43,7 @@ function captureAdapter(type: "CAPTURE" | "VOICE_CAPTURE", order: number): Entit
     type,
     order,
     space: "personal",
-    tables: ["captureInbox"],
+    tables: [...EXPENSE_TABLES, "syncRecords"],
     important: voice ? ["state", "snoozedUntil", "voiceFileId"] : ["state", "snoozedUntil"],
     text: ["text"],
     // The other class reads as absent, so no record or command comes of it.
@@ -76,7 +77,9 @@ function captureAdapter(type: "CAPTURE" | "VOICE_CAPTURE", order: number): Entit
         state === "TRIAGED"
           ? !!record?.rev && base?.state !== "TRIAGED" && shadow !== "TRIAGED"
           : base?.state === "TRIAGED" && (shadow === undefined || shadow === "TRIAGED");
-      return { fields, requires, ...(stuck ? { waiting: SORTING } : {}) };
+      // An expense made from it sorts the cloud copy itself (see `fromCapture`).
+      const linking = state === "TRIAGED" && (await linkingExpense(ctx, localId));
+      return { fields, requires, ...(stuck && !linking ? { waiting: SORTING } : {}) };
     },
     toFields(_ctx, data) {
       const capture = data as ServerCapture;
@@ -88,16 +91,18 @@ function captureAdapter(type: "CAPTURE" | "VOICE_CAPTURE", order: number): Entit
         ...(voice ? { voiceFileId: capture.voiceFileId } : {}),
       };
     },
-    command(ctx, { desired, server }): Command | null {
+    async command(ctx, { localId, desired, server, serverData }): Promise<Command | null> {
       if (!desired) return null; // captures are dropped, never deleted
+      const expense = desired.state === "TRIAGED" && (await linkingExpense(ctx, localId));
       if (!server) {
         const content = { text: desired.text, origin: desired.origin };
         return voice
           ? { operation: "VOICE_CAPTURE_CREATE", baseRevision: 0, body: { ...content, voiceFileId: desired.voiceFileId } }
-          : { operation: "CAPTURE_CREATE", baseRevision: 0, body: { ...content, type: "DRAFT" } };
+          : { operation: "CAPTURE_CREATE", baseRevision: 0, body: { ...content, type: expense && desired.text.trim() ? "EXPENSE" : "DRAFT" } };
       }
       const patch = (body: Record<string, unknown>): Command => ({ operation: voice ? "VOICE_CAPTURE_PATCH" : "CAPTURE_PATCH", body });
       if (voice && server.voiceFileId && !desired.voiceFileId) return patch({ voiceFileId: null });
+      if (expense && server.state === "INBOX" && (serverData as { type?: string } | null)?.type !== "EXPENSE") return patch({ type: "EXPENSE" });
       if (server.state === "TRIAGED" || desired.state === "TRIAGED") return null;
       const textDiffers = desired.text !== server.text;
       // Archived and dropped items take no edit: bring them back first, then apply.

@@ -94,7 +94,10 @@ export async function createDevice(account: Account, options: { now?: () => numb
     }
     return response;
   };
-  const registry = createSyncRegistry({ retentionPolicyVersion: async () => "synthetic-p18-project" });
+  // Browser storage is per device; without this every virtual device would share one.
+  const storage = new Map<string, string>();
+  const settings = { getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, value: string) => void storage.set(key, value) };
+  const registry = createSyncRegistry({ retentionPolicyVersion: async () => "synthetic-p18-project", settings });
   const newEngine = () =>
     createSyncEngine({
       db,
@@ -120,6 +123,7 @@ export async function createDevice(account: Account, options: { now?: () => numb
 
   return {
     db,
+    settings,
     repos,
     recurrences,
     state,

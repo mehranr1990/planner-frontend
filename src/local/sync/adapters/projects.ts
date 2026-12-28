@@ -24,6 +24,7 @@ import { recordAdapters } from "./projects-records";
 import { dropUploadedFile } from "./files";
 import { PROJECT_TABLES, TABLES, WAIT_DELETE } from "./projects-shared";
 import { workAdapters, workflowOf } from "./projects-work";
+import { workflowAdapters } from "./projects-workflow";
 
 type ProjectFields = {
   title: string;
@@ -177,6 +178,9 @@ export function createProjectAdapters(options: ProjectSyncOptions): { adapters: 
       }
       /** Nothing here that the server lacks. */
       const onServer = async (table: string, row: Row): Promise<boolean> => {
+        if (table === "projectWorkflows") return row.rev === 1 || synced("PROJECT_WORKFLOW", `board:${String(row.projectId)}`);
+        if (table === "projectRiskHistory") return String(row.id).includes(":");
+        if (table === "projectTaskDetails") return row.showInCalendar !== false && ((row.subtasks ?? []) as { id: string }[]).every((item) => synced("PROJECT_TASK", item.id));
         if (table === "tasks") {
           if (untouched.has(row.id)) return true;
           // A task never synced: its copy counts as the generated one only while it still is.
@@ -185,7 +189,6 @@ export function createProjectAdapters(options: ProjectSyncOptions): { adapters: 
         }
         if (table === "projectHolds") return true;
         // Lazily created or seeded rows with nothing the person put in them.
-        if (table === "projectWorkflows") return row.rev === 1;
         if (table === "projectTaskDetails") return !(await DEVICE_ONLY.projectTaskDetails!(ctx, row as never)).length;
         const [type, key] = carried[table] ?? [];
         if (!type || !synced(type, row[key!])) return false;
@@ -253,5 +256,5 @@ export function createProjectAdapters(options: ProjectSyncOptions): { adapters: 
     },
   };
 
-  return { adapters: [project, ...recordAdapters, ...workAdapters, deviceOnlyAdapter], projects };
+  return { adapters: [project, ...recordAdapters, ...workAdapters, ...workflowAdapters, deviceOnlyAdapter], projects };
 }

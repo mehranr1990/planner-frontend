@@ -3,9 +3,10 @@
  * PROJECT_DOCUMENT(_VERSION), PROJECT_GOAL, PROJECT_CAPACITY_TEMPLATE, PROJECT_MEMBER_ASSIGNMENT.
  */
 import type { Table } from "dexie";
+import { joinKey } from "../ctx";
 import { documentsTable, documentVersionsTable, type DocumentRow } from "../../repos/projects/documents/rows";
 import {
-  assignmentsTable, capacityTable, goalsTable, milestonesTable, phasesTable, riskCommentsTable, riskHistoryTable, risksTable,
+  assignmentsTable, capacityTable, goalsTable, milestonesTable, phasesTable, riskCommentsTable, riskHistoryTable, risksTable, type RiskHistoryRow,
   type CapacityRow, type GoalRow, type MemberAssignmentRow, type MilestoneRow, type PhaseRow, type RiskRow,
 } from "../../repos/projects/extras/rows";
 import { commentRows, depRows, taskRows, type ProjectTaskDepRow } from "../../repos/projects/tasks/rows";
@@ -563,6 +564,77 @@ const documentVersion: EntityAdapter<Record<string, never>> = {
   async remove() {},
 };
 
+/*
+ * Pull only: the server writes one event per register change. It reads here as one row per changed field, replacing the
+ * equal row this device wrote for the same change. History of values the server lacks, and from before Sync, stays.
+ */
+type RiskEvent = { itemId: string; actorId: string; createdAt: string; before: RegisterSnapshot | null; after: RegisterSnapshot };
+type RegisterSnapshot = { severity?: string; probability?: number | null; status?: string; closeReason?: string | null; convertedIssueId?: string | null; convertedTaskId?: string | null };
+type HistoryChange = Pick<RiskHistoryRow, "field" | "from" | "to">;
+
+const level = (percent: number) => (percent < 34 ? "low" : percent < 67 ? "medium" : "high");
+const closed = (status?: string) => status === "CLOSED" || status === "RESOLVED";
+
+export function riskChanges(before: RegisterSnapshot | null, after: RegisterSnapshot): HistoryChange[] {
+  if (!before) return [{ field: "created" }];
+  const changes: HistoryChange[] = [];
+  const add = (field: HistoryChange["field"], from: string | undefined, to: string) => {
+    if (from !== to) changes.push({ field, ...(from === undefined ? {} : { from }), to });
+  };
+  if (after.severity) add("severity", before.severity?.toLowerCase(), after.severity.toLowerCase());
+  if (typeof after.probability === "number") add("probability", typeof before.probability === "number" ? level(before.probability) : undefined, level(after.probability));
+  if (closed(after.status) && !closed(before.status)) add("closed", before.status?.toLowerCase(), after.status === "RESOLVED" ? "resolved" : (after.closeReason ?? "accepted"));
+  else if (after.status && !closed(after.status)) add("status", before.status?.toLowerCase(), after.status.toLowerCase());
+  if ((after.convertedIssueId && !before.convertedIssueId) || (after.convertedTaskId && !before.convertedTaskId)) changes.push({ field: "converted" });
+  return changes;
+}
+
+const eventRows = (ctx: AdapterCtx, localId: string) => riskHistoryTable(ctx.db).where("id").startsWith(`${localId}:`);
+
+const riskHistory: EntityAdapter<Record<string, never>> = {
+  type: "PROJECT_RISK_HISTORY",
+  order: 76,
+  space: "project",
+  tables: TABLES,
+  important: [],
+  text: [],
+  outbox: {},
+  listLocal: async () => [],
+  async read(ctx, localId) {
+    if (await eventRows(ctx, localId).count()) return { fields: {} };
+    return (await record(ctx, "PROJECT_RISK_HISTORY", localId))?.base ? { fields: {} } : null;
+  },
+  toFields: () => ({}),
+  command: () => null,
+  async write(ctx, { localId, data }) {
+    const event = data as RiskEvent;
+    const riskId = await ctx.localId("PROJECT_RISK", event.itemId);
+    const risk = await risksTable(ctx.db).get(riskId);
+    if (!risk) return false;
+    if (await eventRows(ctx, localId).count()) return;
+    const actorId = await authorOf(ctx, risk.projectId, event.actorId, LOCAL_PERSON.id);
+    const mine = (await riskHistoryTable(ctx.db).where("riskId").equals(riskId).toArray()).filter((row) => !row.id.includes(":"));
+    for (const change of riskChanges(event.before, event.after)) {
+      const twin = mine.find((row) => row.field === change.field && (change.to === undefined || row.to === change.to));
+      if (twin) {
+        mine.splice(mine.indexOf(twin), 1);
+        await riskHistoryTable(ctx.db).delete(twin.id);
+        // It was listed as only on this device until now.
+        await recordsTable(ctx.db).where("localKey").equals(joinKey("PROJECT_DEVICE_ONLY", `projectRiskHistory:${twin.id}`)).delete();
+      }
+      // A conversion's codes exist only here: the row this device made keeps them.
+      await riskHistoryTable(ctx.db).put({
+        id: `${localId}:${change.field}`, projectId: risk.projectId, riskId, at: event.createdAt, actorId,
+        ...(change.field === "converted" && twin ? { from: twin.from, to: twin.to } : {}),
+        ...change, rev: 1, updatedAt: ctx.now(),
+      } as RiskHistoryRow);
+    }
+  },
+  async remove(ctx, localId) {
+    await eventRows(ctx, localId).delete();
+  },
+};
+
 // ── goals ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 type GoalFields = { title: string; horizon: "SHORT_TERM" | "LONG_TERM"; description: string | null; status: string; progress: number; milestoneId: string | null };
@@ -723,4 +795,4 @@ const assignment = rowAdapter<AssignmentFields, MemberAssignmentRow>({
   },
 });
 
-export const recordAdapters = [phase, milestone, section, dependency, riskBase, comment, document, documentVersion, goal, capacity, assignment] as AnyAdapter[];
+export const recordAdapters = [phase, milestone, section, dependency, riskBase, riskHistory, comment, document, documentVersion, goal, capacity, assignment] as AnyAdapter[];

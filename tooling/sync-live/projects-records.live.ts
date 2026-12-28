@@ -382,6 +382,9 @@ describe("every Project record type against the real server", () => {
     const online = (await rest(account, "GET", `projects/${scopeId}/tasks/${two.id}`)) as unknown as { revision: number };
     await rest(account, "PATCH", `projects/${scopeId}/tasks/${two.id}`, { status: "CANCELED" }, { "If-Match": `"${online.revision}"`, "Idempotency-Key": crypto.randomUUID() });
     await settle(a);
+    // The kanban board had no column for it: it gets one instead of showing the task as not started.
+    const column = (await a.db.table("projectTasks").get(two.id))!.statusId as string;
+    expect((await a.db.table("projectWorkflows").get(pid))!.workflow.statuses.find((s: { id: string }) => s.id === column).category).toBe("canceled");
     await a.repos.projectTasks.update(pid, two.id, { title: "two, renamed" }, await rev(a, "projectTasks", two.id));
     await settle(a);
     expect(await rest(account, "GET", `projects/${scopeId}/tasks/${two.id}`)).toMatchObject({ status: "CANCELED", title: "two, renamed" });
@@ -396,6 +399,8 @@ describe("every Project record type against the real server", () => {
     await settle(a, b);
     expect(await clean(a)).toEqual(NOTHING);
     expect((await all(b, "projectPhases")).map((p) => p.id)).toEqual([phase.id]);
+    const theirs = (await b.db.table("projectTasks").get(two.id))!.statusId as string;
+    expect((await b.db.table("projectWorkflows").get(pid))!.workflow.statuses.find((x: { id: string }) => x.id === theirs).category).toBe("canceled");
 
     // A milestone whose only task was deleted: the server has no way to unlink it.
     const milestone = await a.repos.milestones.createMilestone(pid, { title: "Held", due: null, phaseId: null });
@@ -413,7 +418,7 @@ describe("every Project record type against the real server", () => {
     await a.run();
     await energy("low");
     await a.run();
-    expect((await a.engine.status()).waiting.map((w) => w.reason).sort()).toEqual(["not-synced:cancelled-status", "not-synced:energy"]);
+    expect((await a.engine.status()).waiting.map((w) => w.reason).sort()).toEqual(["not-synced:energy"]);
   });
 
   it("sends no deletion for a deleted Project, also after its local recovery window has passed", async () => {

@@ -341,12 +341,15 @@ export const journalAdapter: EntityAdapter<JournalFields> = {
     }
     return j.localDate;
   },
-  command(_ctx, { desired, server, serverData, serverDeleted }): Command | null {
+  async command(ctx, { localId, desired, server, serverData, serverDeleted }): Promise<Command | null> {
     if (!desired) return server ? { operation: "JOURNAL_PATCH", body: { deleted: true } } : null;
     const content = markdown(desired.kind === "FREEFORM" ? desired.text : encodeJournalContent(desired));
     if (serverDeleted) return { operation: "JOURNAL_PATCH", body: { deleted: false, content, title: desired.title } };
-    if (!server)
-      return { operation: "JOURNAL_CREATE", baseRevision: 0, body: { kind: desired.kind, title: desired.title, content, localDate: desired.day, timezone: getPlannerTimeZone() } };
+    if (!server) {
+      // A freeform record keeps the zone it was written in; a day entry has none of its own.
+      const own = desired.kind === "FREEFORM" ? (await journalRecordsTable(ctx.db).get(localId))?.timezone : undefined;
+      return { operation: "JOURNAL_CREATE", baseRevision: 0, body: { kind: desired.kind, title: desired.title, content, localDate: desired.day, timezone: own ?? getPlannerTimeZone() } };
+    }
     const diff = changed(desired, server, ["kind", "day"]) as Partial<JournalFields> | null;
     if (!diff) return null;
     const columns = serverData as ServerJournal;

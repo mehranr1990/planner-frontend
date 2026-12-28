@@ -13,7 +13,7 @@ import { joinKey } from "../ctx";
 import { recordsTable } from "../tables";
 import type { AdapterCtx, EntityAdapter } from "../types";
 import { record, TABLES } from "./projects-shared";
-import { keptCancelled, taskFields, workflowOf } from "./projects-work";
+import { taskFields, workflowOf } from "./projects-work";
 
 type Row = Record<string, unknown>;
 const filled = (value: unknown) => (Array.isArray(value) ? value.length > 0 : value !== null && value !== undefined && value !== "" && value !== false);
@@ -32,7 +32,6 @@ async function taskReasons(ctx: AdapterCtx, row: ProjectTaskRow): Promise<string
   const category = workflow?.statuses.find((s) => s.id === row.statusId)?.category;
   if (category === "review" || category === "blocked") out.push("review-or-blocked-status");
   const found = await record(ctx, "PROJECT_TASK", row.id);
-  if (keptCancelled(found?.base, workflow, row.statusId)) out.push("cancelled-status");
   const fields = await taskFields(ctx, row, await tasksTable(ctx.db).get(row.id));
   // The server takes a milestone only when the task is created.
   if (found?.base && (found.base.milestoneId ?? null) !== fields.milestoneId) out.push("milestone-change");
@@ -68,7 +67,6 @@ export const DEVICE_ONLY: Record<string, (ctx: AdapterCtx, row: never) => Promis
   projectTasks: taskReasons,
   projectRisks: riskReasons,
   projectTaskDetails: async (_ctx, row: { subtasks?: unknown[]; showInCalendar?: boolean }) => [
-    ...(row.subtasks?.length ? ["subtasks"] : []),
     ...(row.showInCalendar === false ? ["hidden-from-calendar"] : []),
   ],
   projectTaskDeps: async (ctx, row: { id: string; predecessorId: string; successorId: string; type: string }) => {
@@ -91,10 +89,10 @@ export const DEVICE_ONLY: Record<string, (ctx: AdapterCtx, row: never) => Promis
     const newest = Math.max(...local.map((v) => v.version));
     return local.some((v) => v.version !== newest && !served.some((s) => s?.title === v.title && s.body === v.body)) ? ["older-versions"] : [];
   },
-  projectWorkflows: async (_ctx, row: { rev: number }) => (row.rev > 1 ? ["workflow-changes"] : []),
   projectWorkflowDrafts: async () => ["workflow-draft"],
   projectAllocations: async () => ["allocation"],
-  projectRiskHistory: async () => ["risk-history"],
+  // A row made from the server's event is named after it; the rest were written here.
+  projectRiskHistory: async (_ctx, row: { id: string }) => (row.id.includes(":") ? [] : ["risk-history"]),
   projectActivity: async () => ["activity-log"],
 };
 
@@ -117,8 +115,7 @@ export const deviceOnlyAdapter: EntityAdapter<Record<string, never>> = {
   text: [],
   outbox: {
     ...Object.fromEntries(Object.entries(OUTBOX).map(([entity, name]) => [entity, (op) => [local(name, op.entityId)]])),
-    // A workflow and its draft are keyed by their Project.
-    projectWorkflow: (op) => [local("projectWorkflows", op.entityId)],
+    // A workflow draft is keyed by its Project.
     projectWorkflowDraft: (op) => [local("projectWorkflowDrafts", op.entityId)],
     // Personal-only planning is written to the Personal copy (same id as the Project task).
     task: async (op, db) => ((await taskRows(db).get(op.entityId)) ? [local("projectTasks", op.entityId)] : []),

@@ -81,33 +81,28 @@ export const GAPS = gapList({
   "routine-times": ["habits", "server", "Routine run and creation times"],
   "writing-history": ["writing", "wire", "Note and journal revision history"],
   "writing-stamps": ["writing", "server", "Creation / check-in instants are re-stamped"],
-  "journal-record-zone": ["writing", "client", "Time zone of a freeform journal record (upload sends the current zone)"],
-  "finance-capture-source": ["finance", "client", "Source capture of an expense (FINANCE_TX_FROM_CAPTURE is not used)"],
   "finance-savings-history": ["finance", "wire", "Earlier versions of a savings goal"],
   "finance-stamps": ["finance", "server", "Creation instants are re-stamped"],
   "finance-bill-backdate": ["finance", "server", "Bill changes dated before today are refused"],
   "focus-count-only": ["focus", "server", "Count-only focus sessions and cycle number"],
   "focus-task-link": ["focus", "server", "Task link of time on a closed or repeating task"],
-  "settings-account": ["settings", "client", "Language, calendar, time zone (SETTINGS exists)"],
-  "settings-focus": ["settings", "client", "Focus timer settings (FOCUS_SETTINGS exists)"],
+  "settings-timezone": ["settings", "client", "The account time zone is not applied here (there is no local time zone setting)"],
   "settings-app": ["settings", "server", "Digits, currency, modules, week, work hours, planning, review, privacy, insights"],
   "file-versions": ["files", "client", "Files with more than one version (FILE_VERSION_ADD exists)"],
   "file-version-notes": ["files", "server", "Version notes and restore marks"],
   "file-project-link": ["files", "wire", "Library file attached to a Project task; detaching a Project task file"],
   "file-stamps": ["files", "server", "File and folder creation instants"],
-  "project-workflow": ["projects", "client", "Board / workflow and drafts (PROJECT_WORKFLOW_* exists)"],
+  "project-workflow": ["projects", "client", "Unpublished workflow drafts; column order; which of two columns with one server status a task is in"],
   "project-workflow-extras": ["projects", "server", "Status categories, WIP limits, transition roles"],
   "project-settings": ["projects", "server", "Health, initials, template, weekly hours"],
   "project-delete-restore": ["projects", "wire", "Deleting and restoring a Project"],
   "project-task-milestone": ["projects", "wire", "Changing the milestone of an existing task"],
   "project-task-restore": ["projects", "server", "Restoring a deleted Project task"],
   "project-task-extras": ["projects", "server", "Calendar visibility, start instant; own time / duration / cleared day on the Personal copy"],
-  "project-task-subtasks": ["projects", "client", "Subtasks of a Project task (the task commands take parentTaskId)"],
   // ── no field of their own (BEHAVIOUR_GAPS) ──
   "file-target": ["files", "client", "Files of a project goal, document or register item are not shown"],
   "saved-filters": ["tasks", "wire", "Saved task filters (server has them; no sync type, no local store)"],
   "comment-targets": ["projects", "client", "Comments on a project, goal or document are not shown"],
-  "cancelled-column": ["projects", "client", "A cancelled task on a board without a cancelled column"],
   "milestone-other-phase": ["projects", "server", "A task in one phase with a milestone of another"],
   "routine-time-zone": ["habits", "server", "A routine in a time zone other than the account's"],
   "reminder-deleted-task": ["habits", "server", "A reminder whose task was deleted before the first upload"],
@@ -116,7 +111,7 @@ export const GAPS = gapList({
   "project-field-extras": ["projects", "server", "URL type, required flag, applies-to of custom fields"],
   "project-dependency-type": ["projects", "server", "Changing a dependency type; milestone dependencies"],
   "project-risk-extras": ["projects", "server", "Risk trigger, review date, links, watching status, checklist details"],
-  "project-risk-history": ["projects", "client", "Risk history (PROJECT_RISK_HISTORY exists, pull only)"],
+  "project-risk-history": ["projects", "server", "Risk history written before Sync or of values the server lacks (PROJECT_RISK_HISTORY is pull only)"],
   "project-activity": ["projects", "wire", "Project activity log"],
   "project-allocation": ["projects", "wire", "Allocations (PROJECT_ALLOCATION_SET needs a TaskAssignment type)"],
   "project-goal-delete": ["projects", "server", "Deleting a project goal"],
@@ -421,7 +416,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       createdAt: gap("finance-stamps"),
       accountId: sync("FINANCE_TRANSACTION"),
       categoryId: sync("FINANCE_TRANSACTION"),
-      sourceCaptureId: gap("finance-capture-source"),
+      sourceCaptureId: sync("FINANCE_TRANSACTION"),
       idem: device("double-submit guard of this device"),
       billId: sync("FINANCE_TRANSACTION"),
       occurrenceKey: sync("FINANCE_TRANSACTION"),
@@ -437,7 +432,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       id: sync("FINANCE_TRANSACTION"), kind: sync("FINANCE_TRANSACTION"), amountToman: derived("from amountRial"), category: sync("FINANCE_TRANSACTION"),
       title: sync("FINANCE_TRANSACTION"), day: sync("FINANCE_TRANSACTION"), time: sync("FINANCE_TRANSACTION"), note: sync("FINANCE_TRANSACTION"),
       amountRial: sync("FINANCE_TRANSACTION"), createdAt: gap("finance-stamps"), accountId: sync("FINANCE_TRANSACTION"), categoryId: sync("FINANCE_TRANSACTION"),
-      sourceCaptureId: gap("finance-capture-source"), idem: device("double-submit guard of this device"), replacesId: sync("FINANCE_TRANSACTION"),
+      sourceCaptureId: sync("FINANCE_TRANSACTION"), idem: device("double-submit guard of this device"), replacesId: sync("FINANCE_TRANSACTION"),
       rootId: derived("first entry of the chain"), restoredFromId: sync("FINANCE_TRANSACTION"), effect: sync("FINANCE_TRANSACTION"),
       state: sync("FINANCE_TRANSACTION"), originalId: sync("FINANCE_TRANSACTION"), reversalId: sync("FINANCE_TRANSACTION"),
       replacementId: sync("FINANCE_TRANSACTION"), billId: sync("FINANCE_TRANSACTION"), occurrenceKey: sync("FINANCE_TRANSACTION"), rev, updatedAt,
@@ -446,7 +441,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   financeLedger: table(
     fields<LedgerRow & LedgerChain>()({
       id: sync("FINANCE_TRANSACTION"), type: sync("FINANCE_TRANSACTION"), occurredAt: sync("FINANCE_TRANSACTION"), localDate: sync("FINANCE_TRANSACTION"),
-      timezone: sync("FINANCE_TRANSACTION"), note: sync("FINANCE_TRANSACTION"), sourceCaptureId: gap("finance-capture-source"),
+      timezone: sync("FINANCE_TRANSACTION"), note: sync("FINANCE_TRANSACTION"), sourceCaptureId: sync("FINANCE_TRANSACTION"),
       postings: sync("FINANCE_TRANSACTION"), exchangeRate: sync("FINANCE_TRANSACTION"), createdAt: gap("finance-stamps"),
       idem: device("double-submit guard of this device"), rev, updatedAt, effect: sync("FINANCE_TRANSACTION"), state: sync("FINANCE_TRANSACTION"),
       originalId: sync("FINANCE_TRANSACTION"), replacesId: sync("FINANCE_TRANSACTION"), reversalId: sync("FINANCE_TRANSACTION"),
@@ -585,7 +580,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   notesJournalRecords: table(
     fields<JournalRecordRow>()({
       id: sync("JOURNAL"), day: sync("JOURNAL"), rev, updatedAt, createdAt: gap("writing-stamps"), recordedAt: derived("server save time"),
-      deleted: sync("JOURNAL"), title: sync("JOURNAL"), content: sync("JOURNAL"), timezone: gap("journal-record-zone"),
+      deleted: sync("JOURNAL"), title: sync("JOURNAL"), content: sync("JOURNAL"), timezone: sync("JOURNAL"),
     }),
   ),
   notesJournalRevisions: table(
@@ -636,7 +631,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       syncColor: device("server colour behind the local tint"),
     }),
   ),
-  projectWorkflows: table(fields<ProjectWorkflowRow>()({ projectId: gap("project-workflow"), rev, updatedAt, workflow: gap("project-workflow", "project-workflow-extras") })),
+  projectWorkflows: table(fields<ProjectWorkflowRow>()({ projectId: sync("PROJECT_WORKFLOW"), rev, updatedAt, workflow: sync("PROJECT_WORKFLOW", "project-workflow", "project-workflow-extras") })),
   projectWorkflowDrafts: table(fields<ProjectWorkflowDraftRow>()({ projectId: gap("project-workflow"), rev, updatedAt, draft: gap("project-workflow") })),
   projectFields: table(
     fields<ProjectFieldRow>()({ id: sync("PROJECT_FIELD"), projectId, position: gap("project-order"), rev, updatedAt, field: sync("PROJECT_FIELD", "project-field-extras") }),
@@ -658,7 +653,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
     }),
   ),
   projectTaskDetails: table(
-    fields<ProjectTaskDetailRow>()({ id: derived("task id"), projectId, subtasks: gap("project-task-subtasks"), showInCalendar: gap("project-task-extras"), rev, updatedAt }),
+    fields<ProjectTaskDetailRow>()({ id: derived("task id"), projectId, subtasks: sync("PROJECT_TASK"), showInCalendar: gap("project-task-extras"), rev, updatedAt }),
   ),
   projectTaskComments: table(
     fields<ProjectTaskCommentRow>()({
@@ -705,8 +700,8 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   ),
   projectRiskHistory: table(
     fields<RiskHistoryRow>()({
-      id: gap("project-risk-history"), projectId, riskId: gap("project-risk-history"), at: gap("project-risk-history"), actorId: gap("project-risk-history"),
-      field: gap("project-risk-history"), from: gap("project-risk-history"), to: gap("project-risk-history"), rev, updatedAt,
+      id: sync("PROJECT_RISK_HISTORY", "project-risk-history"), projectId, riskId: sync("PROJECT_RISK_HISTORY", "project-risk-history"), at: sync("PROJECT_RISK_HISTORY", "project-risk-history"), actorId: sync("PROJECT_RISK_HISTORY", "project-risk-history"),
+      field: sync("PROJECT_RISK_HISTORY", "project-risk-history"), from: sync("PROJECT_RISK_HISTORY", "project-risk-history"), to: sync("PROJECT_RISK_HISTORY", "project-risk-history"), rev, updatedAt,
     }),
   ),
   projectRiskComments: table(
@@ -865,8 +860,8 @@ export const NESTED_COVERAGE: Readonly<Record<string, FieldMap>> = {
     amount: sync("FINANCE_TRANSACTION"), role: sync("FINANCE_TRANSACTION"), categoryId: sync("FINANCE_TRANSACTION"),
   }),
   "projectWorkflows.workflow": fields<ProjectWorkflowRow["workflow"]>()({
-    version: derived("publish count"), statuses: gap("project-workflow"), transitions: gap("project-workflow"), name: gap("project-workflow"),
-    publishedAt: gap("project-workflow"), publishedBy: derived("server actor"), transitionRoles: gap("project-workflow-extras"),
+    version: derived("publish count"), statuses: sync("PROJECT_WORKFLOW", "project-workflow"), transitions: sync("PROJECT_WORKFLOW"), name: sync("PROJECT_WORKFLOW"),
+    publishedAt: derived("when this device took the version"), publishedBy: derived("server actor"), transitionRoles: gap("project-workflow-extras"),
     wipLimits: gap("project-workflow-extras"),
   }),
   "projectWorkflowDrafts.draft": fields<ProjectWorkflowDraftRow["draft"]>()({
@@ -887,8 +882,8 @@ export const NESTED_COVERAGE: Readonly<Record<string, FieldMap>> = {
 
 /** Every key the app writes in localStorage / sessionStorage / cookies, by what is in it. */
 export const STORAGE_COVERAGE: Readonly<Record<string, Entry>> = {
-  "planexa.local.prefs": gap("settings-account", "settings-app"),
-  "planexa.local.planner": gap("settings-app", "settings-focus", "settings-account"),
+  "planexa.local.prefs": gap("settings-app", "settings-timezone"),
+  "planexa.local.planner": gap("settings-app"),
   "mp-preferences": device("cookie of the online app; read once as a fallback"),
   "mp-planner": device("cookie of the online app; read once as a fallback"),
   "planexa.local.theme": device("light or dark on this screen"),
@@ -917,14 +912,14 @@ export const STORAGE_COVERAGE: Readonly<Record<string, Entry>> = {
 
 /** `Preferences` (planexa.local.prefs). */
 export const PREFERENCES_COVERAGE = fields<Preferences>()({
-  locale: gap("settings-account"), direction: derived("from the language"), digits: gap("settings-app"),
-  currency: gap("settings-app"), calendar: gap("settings-account"),
+  locale: sync("SETTINGS"), direction: derived("from the language"), digits: gap("settings-app"),
+  currency: gap("settings-app"), calendar: sync("SETTINGS"),
 });
 
 /** `PlannerSettings` (planexa.local.planner). */
 export const PLANNER_COVERAGE = fields<PlannerSettings>()({
   version: derived("format version"), modules: gap("settings-app"), week: gap("settings-app"), workHours: gap("settings-app"),
-  planning: gap("settings-app"), weeklyReview: gap("settings-app"), focus: gap("settings-focus"), privacy: gap("settings-app"),
+  planning: gap("settings-app"), weeklyReview: gap("settings-app"), focus: sync("FOCUS_SETTINGS"), privacy: gap("settings-app"),
   insights: gap("settings-app"),
 });
 
@@ -932,7 +927,7 @@ export const PLANNER_COVERAGE = fields<PlannerSettings>()({
 
 /** Things a field map cannot show. They count as gaps until they are implemented. */
 export const BEHAVIOUR_GAPS: readonly GapId[] = [
-  "file-target", "saved-filters", "comment-targets", "cancelled-column", "milestone-other-phase", "routine-time-zone",
+  "file-target", "saved-filters", "comment-targets", "milestone-other-phase", "routine-time-zone",
   "reminder-deleted-task", "planning-review-daily",
 ];
 
@@ -980,7 +975,6 @@ export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   health: "project-settings",
   "capacity-hours": "project-settings",
   "review-or-blocked-status": "project-workflow-extras",
-  "cancelled-status": "cancelled-column",
   "milestone-change": "project-task-milestone",
   "milestone-of-another-phase": "milestone-other-phase",
   time: "project-task-extras",
@@ -1000,7 +994,6 @@ export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   "task-links": "project-risk-extras",
   "checklist-details": "project-risk-extras",
   "watching-status": "project-risk-extras",
-  subtasks: "project-task-subtasks",
   "hidden-from-calendar": "project-task-extras",
   "dependency-type": "project-dependency-type",
   "milestone-dependency": "project-dependency-type",
@@ -1008,7 +1001,6 @@ export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   "required-flag": "project-field-extras",
   "applies-to": "project-field-extras",
   "older-versions": "project-document-versions",
-  "workflow-changes": "project-workflow",
   "workflow-draft": "project-workflow",
   allocation: "project-allocation",
   "risk-history": "project-risk-history",
