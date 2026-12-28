@@ -11,7 +11,7 @@ import { periodDates } from "./dates";
 import { readSnapshot, type FinanceSnapshot } from "./ledger-core";
 import { fromUnits, IRR_SCALE, toUnits, tomanToUnits, unitsToToman } from "./money";
 import { walletAccount } from "./wallet";
-import { extrasOf, TABLES, toTransaction, type AccountRow, type BillRow, type BudgetDefRow, type BudgetPeriodRow, type FinanceTombstone, type TransactionExtras, type TransactionRow, type TxHistoryRow } from "./rows";
+import { extrasOf, TABLES, toTransaction, type BillRow, type BudgetDefRow, type BudgetPeriodRow, type FinanceTombstone, type TransactionExtras, type TransactionRow, type TxHistoryRow } from "./rows";
 
 /*
  * Local Finance (mirrors src/data/mock/mock-finance.ts; the API adapter's extra rules where the mock has none).
@@ -154,7 +154,6 @@ export function createLocalFinanceRepository(db: LocalDb, ctx: LocalRepoContext)
     return due.sort((a, b) => a.dueDay.localeCompare(b.dueDay) || a.title.localeCompare(b.title, "en"));
   }
 
-  const accounts = () => db.table<AccountRow, string>(TABLES.accounts);
   const history = () => db.table<TxHistoryRow, string>(TABLES.history);
 
   /** `extra` carries the chain fields; a plain add/legacy restore passes none (its payload is unchanged). */
