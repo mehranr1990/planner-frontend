@@ -9,14 +9,16 @@ import {
   assignmentsTable, capacityTable, goalsTable, milestonesTable, phasesTable, riskCommentsTable, riskHistoryTable, risksTable, type RiskHistoryRow,
   type CapacityRow, type GoalRow, type MemberAssignmentRow, type MilestoneRow, type PhaseRow, type RiskRow,
 } from "../../repos/projects/extras/rows";
-import { commentRows, depRows, taskRows, type ProjectTaskDepRow } from "../../repos/projects/tasks/rows";
+import { commentRows, depRows, taskRows, taskTombstones, type ProjectTaskDepRow } from "../../repos/projects/tasks/rows";
 import { LOCAL_PERSON } from "../../repos/projects/core/rows";
 import { riskProbabilityLevel } from "@/data/project-domain";
 import { same } from "../merge";
 import { recordsTable } from "../tables";
 import type { AdapterCtx, AnyAdapter, Command, EntityAdapter, LocalRecord } from "../types";
-import { authorOf, busy, checklistChange, gate, missing, ownerMember, phaseOfSection, record, sectionOf, serverDataOf, TABLES } from "./projects-shared";
+import { authorOf, busy, checklistChange, gate, missing, ownerMember, phaseOfSection, record, sectionOf, serverDataOf, servedRevision, TABLES } from "./projects-shared";
 import { changed } from "./goals";
+import { extraId, planExtra } from "./projects-extras";
+import { retiredId } from "./projects-retired";
 
 const byEntity = (...types: string[]): AnyAdapter["outbox"] => Object.fromEntries(types.map((type) => [type, (op) => [op.entityId]]));
 const keys = async (table: Table<unknown, string>) => (await table.toCollection().primaryKeys()) as string[];
@@ -209,25 +211,33 @@ const milestone = rowAdapter<MilestoneFields, MilestoneRow>({
 
 type DependencyFields = { predecessorId: string; successorId: string; kind: string; lagDays: number };
 
-const dependency = rowAdapter<DependencyFields, ProjectTaskDepRow>({
+/** An end task was deleted on its own: the link is kept here for Undo. */
+async function endDeleted(ctx: AdapterCtx, row: { predecessorId: string; successorId: string }): Promise<boolean> {
+  for (const id of [row.predecessorId, row.successorId]) if ((await taskTombstones(ctx.db).get(id))?.reason === "task") return true;
+  return false;
+}
+
+const dependencyBase = rowAdapter<DependencyFields, ProjectTaskDepRow>({
   type: "PROJECT_DEPENDENCY",
   order: 73,
   table: depRows,
   outbox: "projectTaskDependency",
-  important: ["lagDays"],
+  important: ["kind", "lagDays"],
   // A link that went with a deleted task is retired by the server itself.
   parent: async (ctx, base) =>
     (await exists(taskRows(ctx.db) as Table<unknown, string>, await ctx.localId("PROJECT_TASK", base.predecessorId))) &&
     exists(taskRows(ctx.db) as Table<unknown, string>, await ctx.localId("PROJECT_TASK", base.successorId)),
   async fields(ctx, row) {
     const found = await record(ctx, "PROJECT_DEPENDENCY", row.id);
-    // Only task-to-task links exist on the server, and only their lag can be changed there.
+    // The server retired it with the task. After an Undo it is sent again.
+    if (await endDeleted(ctx, row)) return found?.base ? { fields: found.base as DependencyFields } : null;
+    // Only task-to-task links are of this type; one with a milestone is a PROJECT_EXTRA.
     if (!found?.base && !((await exists(taskRows(ctx.db) as Table<unknown, string>, row.predecessorId)) && (await exists(taskRows(ctx.db) as Table<unknown, string>, row.successorId)))) return null;
     return {
       fields: {
         predecessorId: await ctx.serverId("PROJECT_TASK", row.predecessorId),
         successorId: await ctx.serverId("PROJECT_TASK", row.successorId),
-        kind: (found?.base?.kind as string | undefined) ?? row.type,
+        kind: row.type,
         lagDays: row.lagDays,
       },
       requires: [
@@ -242,10 +252,16 @@ const dependency = rowAdapter<DependencyFields, ProjectTaskDepRow>({
     const d = data as { predecessorId: string; successorId: string; kind: string; lagMinutes: number };
     return { predecessorId: d.predecessorId, successorId: d.successorId, kind: d.kind, lagDays: Math.round(d.lagMinutes / 1440) };
   },
-  command(_ctx, { desired, server: there }): Command | null {
+  async command(ctx, { localId, desired, server: there, rev, serverDeleted }): Promise<Command | null> {
     if (!desired) return there ? { operation: "PROJECT_DEPENDENCY_DELETE", body: {} } : null;
     const { lagDays, ...ends } = desired;
-    if (!there) return { operation: "PROJECT_DEPENDENCY_CREATE", baseRevision: 0, body: { ...ends, lagMinutes: lagDays * 1440 } };
+    if (!there) {
+      // A link sent again (new type, or back with its task) is a new record: the server keeps the old one.
+      const resourceId = serverDeleted ? { resourceId: await ctx.serverId("PROJECT_DEPENDENCY_NEXT", `${localId}:${rev}`) } : {};
+      return { operation: "PROJECT_DEPENDENCY_CREATE", baseRevision: 0, ...resourceId, body: { ...ends, lagMinutes: lagDays * 1440 } };
+    }
+    // The type of a link never changes on the server.
+    if (desired.kind !== there.kind) return { operation: "PROJECT_DEPENDENCY_DELETE", body: {} };
     return lagDays !== there.lagDays ? { operation: "PROJECT_DEPENDENCY_PATCH", body: { lagMinutes: lagDays * 1440 } } : null;
   },
   async write(ctx, { localId, fields }) {
@@ -263,6 +279,21 @@ const dependency = rowAdapter<DependencyFields, ProjectTaskDepRow>({
     } as ProjectTaskDepRow);
   },
 });
+
+const dependency: EntityAdapter<DependencyFields> = {
+  ...dependencyBase,
+  version: 2,
+  outbox: {
+    ...dependencyBase.outbox,
+    // An Undo of a task delete brings its links back.
+    projectTask: async (op, db) => (await depRows(db).filter((row) => row.predecessorId === op.entityId || row.successorId === op.entityId).primaryKeys()) as string[],
+  },
+  localIdOf: (ctx, serverId) => retiredId(ctx, "PROJECT_DEPENDENCY", serverId),
+  async remove(ctx, localId) {
+    const row = await depRows(ctx.db).get(localId);
+    if (row && !(await endDeleted(ctx, row))) await depRows(ctx.db).delete(localId);
+  },
+};
 
 // ── risks and issues ────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -467,11 +498,11 @@ const comment: EntityAdapter<CommentFields> = {
       const task = await taskRows(ctx.db).get(taskId);
       if (!task) return false;
       const stored = await commentRows(ctx.db).get(localId);
-      const versions = stored?.versions ?? [];
       await put(ctx, commentRows(ctx.db), stored, {
         ...(stored ?? { id: localId, projectId: task.projectId, taskId, authorId: await authorOf(ctx, task.projectId, (data as { createdByActorId?: string }).createdByActorId, LOCAL_PERSON.id), at: created, rev: 0, updatedAt: 0 }),
         body: fields.body,
-        versions: stored?.body === fields.body ? versions : [...versions, { revision: versions.length + 1, body: fields.body, at: at(ctx) }],
+        // The history comes from PROJECT_COMMENT_VERSION.
+        versions: stored?.versions ?? [],
       });
       return;
     }
@@ -498,16 +529,32 @@ const document = rowAdapter<DocumentFields, DocumentRow>({
   outbox: "projectDocument",
   important: ["title"],
   text: ["body"],
+  // (version 2: the saves are sent one by one)
   fields: async (_ctx, row) =>
     row.retiredAt !== null ? { fields: null } : { fields: { title: row.title.trim(), body: row.body }, requires: [{ type: "PROJECT", localId: row.projectId }] },
   toFields(_ctx, data) {
     const d = data as DocumentFields;
     return { title: d.title, body: d.body };
   },
-  command(_ctx, { desired, server: there }): Command | null {
+  async command(ctx, { localId, desired, server: there }): Promise<Command | null> {
     if (!desired) return there ? { operation: "PROJECT_DOCUMENT_DELETE", body: {} } : null;
-    if (!there) return { operation: "PROJECT_DOCUMENT_CREATE", baseRevision: 0, body: desired };
-    return changed(desired, there) ? { operation: "PROJECT_DOCUMENT_PATCH", body: desired } : null;
+    // Every save made here reaches the server as its own version, oldest first.
+    const saves = (await documentVersionsTable(ctx.db).where("documentId").equals(localId).toArray())
+      .sort((a, b) => a.version - b.version)
+      .map((v) => ({ version: v.version, title: v.title.trim(), body: v.body }));
+    const equals = (a: DocumentFields, b: DocumentFields) => a.title === b.title && a.body === b.body;
+    let next: DocumentFields | undefined;
+    if (saves.length && equals(saves.at(-1)!, desired)) {
+      if (!there) next = saves[0];
+      else {
+        const reached = await servedRevision(ctx, localId);
+        const at = saves.findIndex((v) => v.version >= reached && equals(v, there));
+        if (at >= 0) next = saves.slice(at + 1).find((v) => !equals(v, there));
+      }
+    }
+    const body = next ? { title: next.title, body: next.body } : desired;
+    if (!there) return { operation: "PROJECT_DOCUMENT_CREATE", baseRevision: 0, body };
+    return changed(body, there) ? { operation: "PROJECT_DOCUMENT_PATCH", body } : null;
   },
   async write(ctx, { localId, fields, data }) {
     const stored = await documentsTable(ctx.db).get(localId);
@@ -538,7 +585,6 @@ const documentVersion: EntityAdapter<Record<string, never>> = {
   outbox: {},
   listLocal: async () => [],
   async read(ctx, localId) {
-    if (await documentVersionsTable(ctx.db).get(localId)) return { fields: {} };
     return (await record(ctx, "PROJECT_DOCUMENT_VERSION", localId))?.base ? { fields: {} } : null;
   },
   async localIdOf(ctx, _serverId, data) {
@@ -552,7 +598,9 @@ const documentVersion: EntityAdapter<Record<string, never>> = {
     const documentId = await ctx.localId("PROJECT_DOCUMENT", v.documentId);
     const doc = await documentsTable(ctx.db).get(documentId);
     if (!doc) return false;
-    if (!(await documentVersionsTable(ctx.db).get(localId))) {
+    // This device's own save: now the server has it, its instant can follow.
+    if (await documentVersionsTable(ctx.db).get(localId)) await planExtra(ctx, extraId("DOCUMENT_VERSION", localId));
+    else {
       await documentVersionsTable(ctx.db).put({
         id: localId, projectId: doc.projectId, documentId, version: v.version, title: v.title, body: v.body, at: v.createdAt,
         actorId: await authorOf(ctx, doc.projectId, v.actorId, LOCAL_PERSON.id), rev: 1, updatedAt: ctx.now(),
@@ -635,6 +683,36 @@ const riskHistory: EntityAdapter<Record<string, never>> = {
   },
 };
 
+/* Pull only: the server keeps each text of a comment. */
+type VersionData = { commentId: string; revision: number; body: string | null; createdAt: string };
+const commentVersion: EntityAdapter<Record<string, never>> = {
+  type: "PROJECT_COMMENT_VERSION",
+  order: 77,
+  space: "project",
+  tables: TABLES,
+  important: [],
+  text: [],
+  outbox: {},
+  listLocal: async () => [],
+  read: async (ctx, localId) => ((await record(ctx, "PROJECT_COMMENT_VERSION", localId))?.base ? { fields: {} } : null),
+  toFields: () => ({}),
+  command: () => null,
+  async write(ctx, { data }) {
+    const v = data as VersionData;
+    const commentId = await ctx.localId("PROJECT_COMMENT", v.commentId);
+    const row = await commentRows(ctx.db).get(commentId);
+    // A register comment has no history here; a task comment may still be on its way.
+    if (!row) return (await riskCommentsTable(ctx.db).get(commentId)) || v.body === null ? undefined : false;
+    if (v.body === null) return;
+    const mine = row.versions.find((item) => item.revision === v.revision);
+    if (mine?.body === v.body) return;
+    const next = { revision: v.revision, body: v.body, at: v.revision === 1 ? row.at : v.createdAt };
+    const versions = [...row.versions.filter((item) => item.revision !== v.revision), next].sort((a, b) => a.revision - b.revision);
+    await commentRows(ctx.db).put({ ...row, versions, rev: row.rev + 1, updatedAt: ctx.now() });
+  },
+  async remove() {},
+};
+
 // ── goals ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 type GoalFields = { title: string; horizon: "SHORT_TERM" | "LONG_TERM"; description: string | null; status: string; progress: number; milestoneId: string | null };
@@ -678,7 +756,7 @@ const goal = rowAdapter<GoalFields, GoalRow>({
   async write(ctx, { localId, fields, data }) {
     const stored = await goalsTable(ctx.db).get(localId);
     await put(ctx, goalsTable(ctx.db), stored, {
-      ...(stored ?? { id: localId, projectId: await projectOf(ctx, data), createdAt: ctx.now(), rev: 0, updatedAt: 0 }),
+      ...(stored ?? { id: localId, projectId: await projectOf(ctx, data), createdAt: Date.parse((data as { createdAt?: string }).createdAt ?? "") || ctx.now(), rev: 0, updatedAt: 0 }),
       title: fields.title,
       horizon: fields.horizon,
       description: fields.description,
@@ -795,4 +873,4 @@ const assignment = rowAdapter<AssignmentFields, MemberAssignmentRow>({
   },
 });
 
-export const recordAdapters = [phase, milestone, section, dependency, riskBase, riskHistory, comment, document, documentVersion, goal, capacity, assignment] as AnyAdapter[];
+export const recordAdapters = [phase, milestone, section, dependency, riskBase, riskHistory, comment, commentVersion, document, documentVersion, goal, capacity, assignment] as AnyAdapter[];

@@ -123,10 +123,10 @@ describe("Project adapters", () => {
     const ctx = createAdapterCtx(db, Date.now);
     const local = `projectTasks:${task.id}`;
     expect((await only.listLocal(ctx)).includes(local)).toBe(false);
-    await db.table("tasks").update(task.id, { energy: "high" });
+    await db.table("tasks").update(task.id, { notes: "here only" });
     expect((await only.listLocal(ctx)).includes(local)).toBe(true);
-    expect(await only.read(ctx, local)).toMatchObject({ waiting: "not-synced:energy" });
-    await db.table("tasks").update(task.id, { energy: null });
+    expect(await only.read(ctx, local)).toMatchObject({ waiting: "not-synced:notes" });
+    await db.table("tasks").update(task.id, { notes: "" });
     expect(await only.read(ctx, local)).toBeNull();
     expect(await recordsTable(db).count()).toBe(0);
   });

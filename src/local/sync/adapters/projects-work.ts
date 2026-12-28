@@ -21,6 +21,7 @@ import { same } from "../merge";
 import { idsTable, recordsTable } from "../tables";
 import type { AdapterCtx, AnyAdapter, Command, EntityAdapter, LocalRecord } from "../types";
 import { readSubtask, removeSubtask, subtaskIds, writeSubtask } from "./projects-subtasks";
+import { UNPLACED } from "./projects-unplaced";
 import { busy, checklistChange, gate, missing, record, sectionOf, serverDataOf, TABLES, taskRevision, WAIT_DELETE } from "./projects-shared";
 
 export type TaskFields = {
@@ -189,22 +190,25 @@ async function waitsForLink(ctx: AdapterCtx, localId: string, fields: TaskFields
   return [];
 }
 
-async function childrenOf(db: LocalDb, parentLocalId: string) {
+async function childrenOf(db: LocalDb, parentLocalId: string, deleted = false) {
   const parent = (await idsTable(db).get(joinKey("PROJECT_TASK", parentLocalId)))?.server.slice("PROJECT_TASK|".length) ?? parentLocalId;
-  return recordsTable(db).where("type").equals("PROJECT_TASK").filter((r) => !r.deleted && r.base?.parentId === parent).toArray();
+  return recordsTable(db).where("type").equals("PROJECT_TASK").filter((r) => (deleted || !r.deleted) && (r.base?.parentId === parent || (deleted && (r.baseData as { parentTaskId?: string } | null)?.parentTaskId === parent))).toArray();
 }
 
 const projectTask: EntityAdapter<TaskFields> = {
   type: "PROJECT_TASK",
-  version: 3,
+  version: 4,
   order: 70,
   space: "project",
   tables: TABLES,
   important: ["title", "status", "priority", "due", "start", "date", "time"],
   text: ["description"],
   outbox: {
-    // A removed parent takes its subtasks along, so they are looked at too.
-    projectTask: async (op, db) => [op.entityId, ...(await childrenOf(db, op.entityId)).map((child) => child.localId)],
+    // A removed parent takes its subtasks along, and an Undo brings them back, so they are looked at too.
+    projectTask: async (op, db) => [
+      op.entityId,
+      ...new Set([...(await childrenOf(db, op.entityId, true)).map((child) => child.localId), ...((await detailRows(db).get(op.entityId))?.subtasks ?? []).map((item) => item.id)]),
+    ],
     // A change of the detail row may add, edit or take away any of its subtasks.
     projectTaskDetail: async (op, db) => {
       const parent = (await idsTable(db).get(joinKey("PROJECT_TASK", op.entityId)))?.server.slice("PROJECT_TASK|".length) ?? op.entityId;
@@ -270,7 +274,7 @@ const projectTask: EntityAdapter<TaskFields> = {
       parentId: t.parentTaskId ?? null,
     };
   },
-  async command(ctx, { localId, desired, server, serverData }): Promise<Command | null> {
+  async command(ctx, { localId, desired, server, serverData, serverDeleted }): Promise<Command | null> {
     if (!desired) {
       if (!server) return null;
       // The server keeps a parent while it has live subtasks: they are deleted first.
@@ -281,19 +285,18 @@ const projectTask: EntityAdapter<TaskFields> = {
     const row = await taskRows(ctx.db).get(localId);
     const sectionId = async () => (desired.phaseId && row?.phaseId ? ctx.serverId("SECTION", sectionOf(row.phaseId)) : null);
     if (!server) {
+      // Deleted on the server and back here: an Undo. What differs follows in later rounds.
+      if (serverDeleted) return { operation: "PROJECT_TASK_RESTORE", body: {} };
       const { title, description, priority } = desired;
       const section = await sectionId();
-      // The server refuses a milestone of another phase; such a link stays on this device.
-      const milestone = desired.milestoneId ? await serverDataOf<{ phaseId: string | null }>(ctx, "MILESTONE", desired.milestoneId) : null;
-      const fits = milestone && (!milestone.phaseId || !section || milestone.phaseId === desired.phaseId);
       return {
         operation: "PROJECT_TASK_CREATE",
         baseRevision: 0,
-        body: { ...(desired.parentId ? { parentTaskId: desired.parentId } : {}), title, priority, ...(description ? { description } : {}), ...(section ? { sectionId: section } : {}), ...(fits ? { milestoneId: desired.milestoneId } : {}) },
+        body: { ...(desired.parentId ? { parentTaskId: desired.parentId } : {}), title, priority, ...(description ? { description } : {}), ...(section ? { sectionId: section } : {}), ...(desired.milestoneId ? { milestoneId: desired.milestoneId } : {}) },
       };
     }
     const patch: Record<string, unknown> = {};
-    for (const key of ["title", "description", "priority", "status", "position"] as const) if (desired[key] !== server[key]) patch[key] = desired[key];
+    for (const key of ["title", "description", "priority", "status", "position", "milestoneId"] as const) if (desired[key] !== server[key]) patch[key] = desired[key];
     if (desired.phaseId !== server.phaseId) patch.sectionId = await sectionId();
     if (Object.keys(patch).length) return { operation: "PROJECT_TASK_PATCH", body: patch };
     if (desired.estimatedMinutes !== server.estimatedMinutes) return { operation: "PROJECT_TASK_ESTIMATE", body: { estimatedMinutes: desired.estimatedMinutes } };
@@ -303,8 +306,12 @@ const projectTask: EntityAdapter<TaskFields> = {
     return { operation: "PROJECT_TASK_SCHEDULE", body: { ...instants(desired, server, serverData as TaskData, await startTimeFor(ctx, localId, desired.start)), scheduledDate: date === due && !time ? null : date } };
   },
   async write(ctx, { localId, fields, data }) {
-    const stored = await taskRows(ctx.db).get(localId);
+    const live = await taskRows(ctx.db).get(localId);
     const server = data as TaskData;
+    // A task deleted here and back from the server starts from what was kept for Undo.
+    const gone = live ? undefined : await taskTombstones(ctx.db).get(localId);
+    const stored = live ?? (gone && !(gone.row as { purged?: boolean }).purged ? gone.row : undefined);
+    const kept = (await tasksTable(ctx.db).get(localId)) ?? (stored && gone?.personal ? ({ ...gone.personal, rev: gone.personalRev, updatedAt: ctx.now(), done: 0 } as TaskRow) : undefined);
     if (fields.parentId && !stored) {
       const parent = await taskRows(ctx.db).get(await ctx.localId("PROJECT_TASK", fields.parentId));
       if (!parent) return false;
@@ -325,7 +332,7 @@ const projectTask: EntityAdapter<TaskFields> = {
         ? stored!.statusId
         : (categories.map((c) => workflow.statuses.find((s) => s.category === c)).find(Boolean)?.id ?? initialStatusId(workflow));
     const phaseId = fields.phaseId ? await ctx.localId("PHASE", fields.phaseId) : null;
-    const before = stored ? await taskFields(ctx, stored, await tasksTable(ctx.db).get(localId)) : null;
+    const before = stored ? await taskFields(ctx, stored, kept) : null;
     const row: ProjectTaskRow = {
       ...(stored ?? {
         id: localId, projectId, phaseId: null, milestoneId: null, assignees: selfAssignees(), due: null, start: null,
@@ -349,7 +356,7 @@ const projectTask: EntityAdapter<TaskFields> = {
     await taskRows(ctx.db).put(row);
     await taskTombstones(ctx.db).delete(localId);
     // The Personal copy (same id) follows, written directly: applying a pull never emits outbox rows.
-    const personal = await tasksTable(ctx.db).get(localId);
+    const personal = kept;
     const next: TaskRow = personal
       ? ({ ...personal, ...projectedChange(personal, stored ?? row, row, project.name, workflow) } as TaskRow)
       : ({ ...buildProjection(row, project.name, workflow), rev: 0, updatedAt: now, done: 0 } as TaskRow);
@@ -359,7 +366,7 @@ const projectTask: EntityAdapter<TaskFields> = {
     if (!before || before.date !== fields.date) next.date = fields.date;
     if (!before || before.time !== fields.time) next.time = fields.time;
     next.done = next.status === "done" ? 1 : 0;
-    if (!personal || !same({ ...next, rev: 0, updatedAt: 0 }, { ...personal, rev: 0, updatedAt: 0 })) {
+    if (!live || !personal || !same({ ...next, rev: 0, updatedAt: 0 }, { ...personal, rev: 0, updatedAt: 0 })) {
       await tasksTable(ctx.db).put({ ...next, rev: (personal?.rev ?? 0) + 1, updatedAt: now });
       await ctx.db.table("tombstones").delete(localId);
     }
@@ -576,7 +583,7 @@ const fieldDefinition: EntityAdapter<FieldFields> = {
     await fieldsTable(ctx.db).put({
       id: localId,
       projectId,
-      position: stored?.position ?? (await fieldsTable(ctx.db).where("projectId").equals(projectId).count()),
+      position: stored?.position ?? UNPLACED + (await fieldsTable(ctx.db).where("projectId").equals(projectId).count()),
       rev: (stored?.rev ?? 0) + 1,
       updatedAt: ctx.now(),
       field,

@@ -20,11 +20,13 @@ import { same } from "../merge";
 import type { Command, EntityAdapter, ProjectScopeAdapter, AnyAdapter } from "../types";
 import { changed } from "./goals";
 import { DEVICE_ONLY, deviceOnlyAdapter, forgetDeviceOnly } from "./projects-device";
+import { extraAdapters, extrasOfRow } from "./projects-extras";
 import { recordAdapters } from "./projects-records";
 import { dropUploadedFile } from "./files";
 import { PROJECT_TABLES, TABLES, WAIT_DELETE } from "./projects-shared";
 import { workAdapters, workflowOf } from "./projects-work";
 import { workflowAdapters } from "./projects-workflow";
+import { allocationAdapters } from "./projects-allocations";
 
 type ProjectFields = {
   title: string;
@@ -112,14 +114,15 @@ export function createProjectAdapters(options: ProjectSyncOptions): { adapters: 
       if (desired.state !== server.state) return { operation: desired.state === "ARCHIVED" ? "PROJECT_ARCHIVE" : "PROJECT_UNARCHIVE", account: true, ...(desired.state === "ARCHIVED" ? { afterChildren: true } : {}), body: {} };
       return null;
     },
-    async write(ctx, { localId, fields }) {
+    async write(ctx, { localId, fields, data }) {
       const stored = await projectsTable(ctx.db).get(localId);
       const repo = makeRepoContext();
       const row: Tinted = stored
         ? structuredClone(stored)
         : {
             id: localId, rev: 0, updatedAt: 0, status: "active", name: fields.title, key: "", initials: "", tint: "blue", description: "",
-            template: "blank", startDate: null, endDate: null, health: null, statusNote: null, manualStatus: "planned", capacityHours: null, createdAt: ctx.now(),
+            template: "blank", startDate: null, endDate: null, health: null, statusNote: null, manualStatus: "planned", capacityHours: null,
+            createdAt: Date.parse((data as { createdAt?: string } | null)?.createdAt ?? "") || ctx.now(),
           };
       row.name = fields.title;
       row.description = fields.description ?? "";
@@ -136,6 +139,7 @@ export function createProjectAdapters(options: ProjectSyncOptions): { adapters: 
         row.syncColor = { raw: fields.color, tint: row.tint };
       }
       delete row.deletedAt;
+      delete row.serverDeleted;
       row.rev = (stored?.rev ?? 0) + 1;
       row.updatedAt = ctx.now();
       await projectsTable(ctx.db).put(row);
@@ -165,7 +169,14 @@ export function createProjectAdapters(options: ProjectSyncOptions): { adapters: 
         projectRiskComments: ["PROJECT_COMMENT", "id"], projectDocuments: ["PROJECT_DOCUMENT", "id"], projectDocumentVersions: ["PROJECT_DOCUMENT_VERSION", "id"],
         projectGoals: ["PROJECT_GOAL", "id"], projectCapacity: ["PROJECT_CAPACITY_TEMPLATE", "id"], projectMemberAssignments: ["PROJECT_MEMBER_ASSIGNMENT", "id"],
         projectTaskChecklists: ["PROJECT_CHECKLIST", "id"], projectTaskWorkLogs: ["PROJECT_WORK_LOG", "id"], projectFields: ["PROJECT_FIELD", "id"],
-        projectTaskFieldValues: ["PROJECT_FIELD_VALUE", "taskId"],
+        projectTaskFieldValues: ["PROJECT_FIELD_VALUE", "taskId"], projectAllocations: ["PROJECT_ALLOCATION", "id"],
+      };
+      /** An extra of the row that the server does not have yet. */
+      const extrasUnsent = async (table: string, row: Row) => {
+        for (const localId of extrasOfRow(table, row)) {
+          if ((await extraAdapters[0]!.read(ctx, localId))?.fields && !synced("PROJECT_EXTRA", localId)) return true;
+        }
+        return false;
       };
       // A Personal copy is on the server when its task is and it holds nothing of its own.
       const untouched = new Set<unknown>();
@@ -174,13 +185,14 @@ export function createProjectAdapters(options: ProjectSyncOptions): { adapters: 
       for (const row of await taskRows(ctx.db).where("projectId").equals(projectId).toArray()) {
         const personal = await tasksTable(ctx.db).get(row.id);
         if (!personal || !workflow || !synced("PROJECT_TASK", row.id)) continue;
-        if (!(await DEVICE_ONLY.projectTasks!(ctx, row as never)).length) untouched.add(row.id);
+        if (!(await DEVICE_ONLY.projectTasks!(ctx, row as never)).length && !(await extrasUnsent("tasks", row as never))) untouched.add(row.id);
       }
       /** Nothing here that the server lacks. */
       const onServer = async (table: string, row: Row): Promise<boolean> => {
+        if (await extrasUnsent(table === "tasks" ? "tasks" : table, row)) return false;
         if (table === "projectWorkflows") return row.rev === 1 || synced("PROJECT_WORKFLOW", `board:${String(row.projectId)}`);
         if (table === "projectRiskHistory") return String(row.id).includes(":");
-        if (table === "projectTaskDetails") return row.showInCalendar !== false && ((row.subtasks ?? []) as { id: string }[]).every((item) => synced("PROJECT_TASK", item.id));
+        if (table === "projectTaskDetails") return ((row.subtasks ?? []) as { id: string }[]).every((item) => synced("PROJECT_TASK", item.id));
         if (table === "tasks") {
           if (untouched.has(row.id)) return true;
           // A task never synced: its copy counts as the generated one only while it still is.
@@ -188,8 +200,8 @@ export function createProjectAdapters(options: ProjectSyncOptions): { adapters: 
           return !!task && !!workflow && same(toTask(row as never), buildProjection(task, name, workflow));
         }
         if (table === "projectHolds") return true;
-        // Lazily created or seeded rows with nothing the person put in them.
-        if (table === "projectTaskDetails") return !(await DEVICE_ONLY.projectTaskDetails!(ctx, row as never)).length;
+        // A link to a milestone is carried by its extra alone.
+        if (table === "projectTaskDeps" && !synced("PROJECT_DEPENDENCY", row.id)) return synced("PROJECT_EXTRA", `MILESTONE_LINK:${String(row.id)}`);
         const [type, key] = carried[table] ?? [];
         if (!type || !synced(type, row[key!])) return false;
         return !(await DEVICE_ONLY[table]?.(ctx, row as never))?.length;
@@ -256,5 +268,5 @@ export function createProjectAdapters(options: ProjectSyncOptions): { adapters: 
     },
   };
 
-  return { adapters: [project, ...recordAdapters, ...workAdapters, ...workflowAdapters, deviceOnlyAdapter], projects };
+  return { adapters: [project, ...recordAdapters, ...workAdapters, ...workflowAdapters, ...allocationAdapters, ...extraAdapters, deviceOnlyAdapter], projects };
 }

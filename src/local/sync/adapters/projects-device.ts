@@ -4,26 +4,18 @@
  * after revoked access must set aside.
  */
 import type { LocalDb } from "../../db";
-import { projectsTable, type ProjectRow } from "../../repos/projects/core/rows";
+import { projectsTable } from "../../repos/projects/core/rows";
 import { documentVersionsTable } from "../../repos/projects/documents/rows";
-import { milestonesTable, type RiskRow } from "../../repos/projects/extras/rows";
 import { taskRows, type ProjectTaskRow } from "../../repos/projects/tasks/rows";
 import { tasksTable } from "../../repos/shared/task-rows";
 import { joinKey } from "../ctx";
 import { recordsTable } from "../tables";
 import type { AdapterCtx, EntityAdapter } from "../types";
-import { record, TABLES } from "./projects-shared";
-import { taskFields, workflowOf } from "./projects-work";
+import { servedRevision, TABLES } from "./projects-shared";
+import { workflowOf } from "./projects-work";
 
 type Row = Record<string, unknown>;
 const filled = (value: unknown) => (Array.isArray(value) ? value.length > 0 : value !== null && value !== undefined && value !== "" && value !== false);
-
-async function projectReasons(_ctx: AdapterCtx, row: ProjectRow): Promise<string[]> {
-  return [
-    ...(row.health ? ["health"] : []),
-    ...(row.capacityHours != null ? ["capacity-hours"] : []),
-  ];
-}
 
 /** Planning on a Project task (or its Personal copy) that the server has no place for. */
 async function taskReasons(ctx: AdapterCtx, row: ProjectTaskRow): Promise<string[]> {
@@ -31,74 +23,31 @@ async function taskReasons(ctx: AdapterCtx, row: ProjectTaskRow): Promise<string
   const workflow = await workflowOf(ctx.db, row.projectId);
   const category = workflow?.statuses.find((s) => s.id === row.statusId)?.category;
   if (category === "review" || category === "blocked") out.push("review-or-blocked-status");
-  const found = await record(ctx, "PROJECT_TASK", row.id);
-  const fields = await taskFields(ctx, row, await tasksTable(ctx.db).get(row.id));
-  // The server takes a milestone only when the task is created.
-  if (found?.base && (found.base.milestoneId ?? null) !== fields.milestoneId) out.push("milestone-change");
-  if (!found?.base && row.milestoneId) {
-    const milestone = await milestonesTable(ctx.db).get(row.milestoneId);
-    if (milestone?.phaseId && milestone.phaseId !== row.phaseId) out.push("milestone-of-another-phase");
-  }
-  const personal = await tasksTable(ctx.db).get(row.id);
-  if (!personal) return out;
-  if (personal.time && fields.time !== personal.time) out.push("time");
-  if (!personal.date && row.due) out.push("cleared-date");
-  if (personal.durationMinutes !== null && personal.durationMinutes !== fields.estimatedMinutes) out.push("duration");
-  const own = personal as unknown as Row;
-  for (const key of ["energy", "context", "notes", "checklist", "labels", "links", "category", "goalId"]) if (filled(own[key])) out.push(key);
+  const own = (await tasksTable(ctx.db).get(row.id)) as unknown as Row | undefined;
+  for (const key of ["notes", "links", "goalId"]) if (filled(own?.[key])) out.push(key);
   return out;
-}
-
-async function riskReasons(ctx: AdapterCtx, row: RiskRow): Promise<string[]> {
-  const items = row.checklist ?? [];
-  return [
-    ...(row.trigger ? ["trigger"] : []),
-    ...(row.reviewBy ? ["review-date"] : []),
-    ...(row.milestoneId ? ["milestone-link"] : []),
-    ...(row.taskIds?.length ? ["task-links"] : []),
-    ...(items.some((item) => item.person || item.doneOn || item.due || item.taskId) ? ["checklist-details"] : []),
-    ...(row.status === "watching" ? ["watching-status"] : []),
-  ];
 }
 
 /** table -> what of one row stays here. Tables not listed are carried completely (or are reported elsewhere). */
 export const DEVICE_ONLY: Record<string, (ctx: AdapterCtx, row: never) => Promise<string[]>> = {
-  projects: projectReasons,
   projectTasks: taskReasons,
-  projectRisks: riskReasons,
-  projectTaskDetails: async (_ctx, row: { subtasks?: unknown[]; showInCalendar?: boolean }) => [
-    ...(row.showInCalendar === false ? ["hidden-from-calendar"] : []),
-  ],
-  projectTaskDeps: async (ctx, row: { id: string; predecessorId: string; successorId: string; type: string }) => {
-    const found = await record(ctx, "PROJECT_DEPENDENCY", row.id);
-    if (found?.base) return found.base.kind !== row.type ? ["dependency-type"] : [];
-    const tasks = await taskRows(ctx.db).bulkGet([row.predecessorId, row.successorId]);
-    return tasks.every(Boolean) ? [] : ["milestone-dependency"];
-  },
-  projectFields: async (_ctx, row: { field: { type: string; required: boolean; appliesTo: string[] } }) => [
-    ...(row.field.type === "url" ? ["url-format"] : []),
-    ...(row.field.required ? ["required-flag"] : []),
-    ...(row.field.appliesTo.join() !== "tasks" ? ["applies-to"] : []),
-  ],
   projectDocuments: async (ctx, row: { id: string }) => {
-    // Saves made between two sync runs reach the server as one version: the others exist only here.
+    // Saves go out one by one; a number the server already used for other text never will.
     const served = (await recordsTable(ctx.db).where("type").equals("PROJECT_DOCUMENT_VERSION").filter((r) => r.localId.startsWith(`${row.id}:`)).toArray())
       .map((r) => (r.shadow?.data ?? r.baseData) as { title: string; body: string } | null);
+    const reached = await servedRevision(ctx, row.id);
     const local = await documentVersionsTable(ctx.db).where("documentId").equals(row.id).toArray();
-    // The newest one is what gets sent; an older one the server does not have never will be.
-    const newest = Math.max(...local.map((v) => v.version));
-    return local.some((v) => v.version !== newest && !served.some((s) => s?.title === v.title && s.body === v.body)) ? ["older-versions"] : [];
+    return local.some((v) => v.version < reached && !served.some((s) => s?.title === v.title && s.body === v.body)) ? ["older-versions"] : [];
   },
   projectWorkflowDrafts: async () => ["workflow-draft"],
-  projectAllocations: async () => ["allocation"],
   // A row made from the server's event is named after it; the rest were written here.
   projectRiskHistory: async (_ctx, row: { id: string }) => (row.id.includes(":") ? [] : ["risk-history"]),
   projectActivity: async () => ["activity-log"],
 };
 
 const OUTBOX: Record<string, string> = {
-  project: "projects", projectTask: "projectTasks", projectTaskDetail: "projectTaskDetails", projectTaskDependency: "projectTaskDeps",
-  projectRisk: "projectRisks", projectField: "projectFields", projectDocument: "projectDocuments", projectAllocation: "projectAllocations",
+  projectTask: "projectTasks",
+  projectDocument: "projectDocuments",
   projectRiskHistory: "projectRiskHistory", projectActivity: "projectActivity",
 };
 
@@ -107,7 +56,8 @@ const local = (name: string, id: string) => `${name}:${id}`;
 
 export const deviceOnlyAdapter: EntityAdapter<Record<string, never>> = {
   type: "PROJECT_DEVICE_ONLY",
-    deviceOnly: true,
+  deviceOnly: true,
+  version: 2,
   order: 99,
   space: "project",
   tables: TABLES,

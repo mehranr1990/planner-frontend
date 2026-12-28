@@ -127,6 +127,8 @@ function fakeServer() {
         return { resource: put(scopes[0]!.scopeId, "PHASE", id, { id, projectId: scopes[0]!.projectId, ...body }) };
       case "PROJECT_WORKFLOW_CREATE":
         return { resource: put(scopes[0]!.scopeId, "PROJECT_WORKFLOW", id, { id, scopeId: scopes[0]!.scopeId, name: body.name, definition: { states: body.states, edges: body.edges } }) };
+      case "PROJECT_EXTRA_SET":
+        return { resource: put(scopes[0]!.scopeId, "PROJECT_EXTRA", id, { id, projectId: scopes[0]!.projectId, ...body }) };
       case "PROJECT_FILE_RENAME":
         return { resource: put(scopeOf(body.projectId as string), "PROJECT_FILE", id, { ...dataOf("PROJECT_FILE", id), filename: body.filename }) };
       case "PROJECT_FILE_DELETE":

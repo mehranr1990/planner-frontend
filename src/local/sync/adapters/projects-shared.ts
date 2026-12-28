@@ -97,6 +97,12 @@ export async function taskRevision(ctx: AdapterCtx, taskLocalId: string): Promis
   return Math.max(found?.rev ?? 0, found?.shadow?.rev ?? 0);
 }
 
+/** How many saves of a page the server has had (its revision); 0 = not there yet. */
+export async function servedRevision(ctx: AdapterCtx, documentLocalId: string): Promise<number> {
+  const found = await record(ctx, "PROJECT_DOCUMENT", documentLocalId);
+  return found && !found.deleted ? Math.max(found.rev, found.shadow?.rev ?? 0) : 0;
+}
+
 /** The primary owner's seat (capacity, assignment and risk-owner commands name it). */
 export async function ownerMember(ctx: AdapterCtx, projectLocalId: string): Promise<{ accessId: string; generation: number } | null> {
   const found = await record(ctx, "PROJECT", projectLocalId);
