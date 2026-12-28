@@ -38,7 +38,10 @@ import { seedWorkflow } from "../repos/projects/core/seed";
 import { notificationPreferenceAdapter, reminderAdapter } from "./adapters/reminders";
 import { checklistAdapter, labelAdapter } from "./adapters/task-links";
 import { recurrenceAdapter, taskAdapter } from "./adapters/tasks";
-import { createSettingsAdapters } from "./adapters/settings";
+import { createClientRecordAdapter } from "./adapters/client-record-b";
+import { createSettingsAdapters, createSettingsKinds } from "./adapters/settings";
+import { defaultPreferences } from "@/features/preferences/preferences-store";
+import { DEFAULT_PLANNER_SETTINGS, type PlannerSettings } from "@/features/planner-settings/planner-settings";
 import { journalAdapter, moodAdapter, noteAdapter, noteFolderAdapter } from "./adapters/writing";
 import { GAPS, knownGaps, NESTED_COVERAGE, PLANNER_COVERAGE, PREFERENCES_COVERAGE, STORAGE_COVERAGE, TABLE_COVERAGE, WAITING_REASONS, type FieldMap } from "./coverage";
 import { createSyncRegistry } from "./registry";
@@ -463,6 +466,23 @@ CASES.push(
   { adapter: goalReviewAdapter, table: "captureGoalLog", rows: { captureGoals: [goalRow(3)], captureGoalLog: [reviewRow] }, change: {}, created: { reflection: "b" }, data: { kind: "REVIEW" } },
 );
 
+/** One CLIENT_RECORD: read here, sent as a new record, written on the other device, read there the same. */
+async function travels(from: AnyAdapter, to: AnyAdapter, mine: LocalDb, other: LocalDb, localId: string): Promise<Row> {
+  const local = await inside(mine, from, () => from.read(createAdapterCtx(mine, Date.now), localId));
+  const next = local?.fields as Row;
+  expect(next, `${localId} is read`).toBeTruthy();
+  const command = await inside(mine, from, () => from.command(createAdapterCtx(mine, Date.now), { localId, id: id(66), desired: next, server: null, serverData: null, rev: 0, serverDeleted: false }));
+  expect(command?.operation, `${localId} is sent`).toBe("CLIENT_RECORD_PUT");
+  const body = command!.body as { kind: string; key: string; slot?: string; value: Row };
+  const data = { ...body, slot: body.slot ?? "" };
+  const fields = await inside(other, to, () => to.toFields(createAdapterCtx(other, Date.now), data));
+  const arrivedAs = await inside(other, to, () => to.localIdOf!(createAdapterCtx(other, Date.now), id(66), data));
+  await inside(other, to, () => to.write(createAdapterCtx(other, Date.now), { localId: arrivedAs!, fields: fields as never, data, scopeId: "" }));
+  const there = (await inside(other, to, () => to.read(createAdapterCtx(other, Date.now), arrivedAs!)))?.fields as Row;
+  expect(canonical(there), `${localId} arrives`).toBe(canonical(next));
+  return next;
+}
+
 /** Table-level fields that travel inside a nested object are proven through that object. */
 const proven = new Set<string>();
 
@@ -684,6 +704,37 @@ describe("synced fields travel", () => {
     const added = written.statuses.find((s) => s.name === "Waiting")!;
     expect(written.transitions[added.id]).toEqual(["todo"]);
     for (const field of ["projectWorkflows.projectId", "projectWorkflows.workflow", "projectWorkflows.workflow.statuses", "projectWorkflows.workflow.transitions", "projectWorkflows.workflow.name"]) proven.add(field);
+  });
+
+  // Settings sections: one CLIENT_RECORD each, from one browser storage to another.
+  it("CLIENT_RECORD settings sections", async () => {
+    const memory = () => {
+      const map = new Map<string, string>([
+        ["planexa.local.planner", JSON.stringify(DEFAULT_PLANNER_SETTINGS)],
+        ["planexa.local.prefs", JSON.stringify(defaultPreferences)],
+      ]);
+      return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v) };
+    };
+    const [here, there] = [memory(), memory()];
+    const [mine, other] = [await open(), await open()];
+    const planner = JSON.parse(here.getItem("planexa.local.planner")!) as PlannerSettings;
+    const changed = {
+      modules: { ...planner.modules, [Object.keys(planner.modules)[0]!]: false },
+      week: { weekStartsOn: 0, workDays: [0], halfDays: [1], weekendDays: [5] },
+      workHours: { start: "08:00", end: "12:00" },
+      planning: { rollover: "keep", defaultDurationMinutes: 45, defaultEnergy: "high" },
+      weeklyReview: { weekday: 1, time: "10:00" },
+      privacy: { journalLock: true, financeLock: true },
+      insights: { protectedFocus: { start: "09:00", end: "10:00" }, estimateBuffers: { design: 20 } },
+    };
+    here.setItem("planexa.local.planner", JSON.stringify({ ...planner, ...changed }));
+    here.setItem("planexa.local.prefs", JSON.stringify({ ...defaultPreferences, digits: "latn", currency: "rial" }));
+    const adapterFor = (settings: typeof here) => createClientRecordAdapter(createSettingsKinds({ settings }));
+    for (const section of [...Object.keys(changed), "digits", "currency"]) {
+      await travels(adapterFor(here), adapterFor(there), mine, other, `SETTING|${section}`);
+    }
+    expect(JSON.parse(there.getItem("planexa.local.planner")!)).toMatchObject(changed);
+    expect(JSON.parse(there.getItem("planexa.local.prefs")!)).toMatchObject({ digits: "latn", currency: "rial" });
   });
 
   it("lists every synced field that has no proof", () => {

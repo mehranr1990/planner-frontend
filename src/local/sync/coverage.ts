@@ -87,7 +87,6 @@ export const GAPS = gapList({
   "focus-count-only": ["focus", "server", "Count-only focus sessions and cycle number"],
   "focus-task-link": ["focus", "server", "Task link of time on a closed or repeating task"],
   "settings-timezone": ["settings", "client", "The account time zone is not applied here (there is no local time zone setting)"],
-  "settings-app": ["settings", "server", "Digits, currency, modules, week, work hours, planning, review, privacy, insights"],
   "file-versions": ["files", "client", "Files with more than one version (FILE_VERSION_ADD exists)"],
   "file-version-notes": ["files", "server", "Version notes and restore marks"],
   "file-project-link": ["files", "wire", "Library file attached to a Project task; detaching a Project task file"],
@@ -882,8 +881,8 @@ export const NESTED_COVERAGE: Readonly<Record<string, FieldMap>> = {
 
 /** Every key the app writes in localStorage / sessionStorage / cookies, by what is in it. */
 export const STORAGE_COVERAGE: Readonly<Record<string, Entry>> = {
-  "planexa.local.prefs": gap("settings-app", "settings-timezone"),
-  "planexa.local.planner": gap("settings-app"),
+  "planexa.local.prefs": gap("settings-timezone"),
+  "planexa.local.planner": sync("CLIENT_RECORD"),
   "mp-preferences": device("cookie of the online app; read once as a fallback"),
   "mp-planner": device("cookie of the online app; read once as a fallback"),
   "planexa.local.theme": device("light or dark on this screen"),
@@ -912,15 +911,15 @@ export const STORAGE_COVERAGE: Readonly<Record<string, Entry>> = {
 
 /** `Preferences` (planexa.local.prefs). */
 export const PREFERENCES_COVERAGE = fields<Preferences>()({
-  locale: sync("SETTINGS"), direction: derived("from the language"), digits: gap("settings-app"),
-  currency: gap("settings-app"), calendar: sync("SETTINGS"),
+  locale: sync("SETTINGS"), direction: derived("from the language"), digits: sync("CLIENT_RECORD"),
+  currency: sync("CLIENT_RECORD"), calendar: sync("SETTINGS"),
 });
 
 /** `PlannerSettings` (planexa.local.planner). */
 export const PLANNER_COVERAGE = fields<PlannerSettings>()({
-  version: derived("format version"), modules: gap("settings-app"), week: gap("settings-app"), workHours: gap("settings-app"),
-  planning: gap("settings-app"), weeklyReview: gap("settings-app"), focus: sync("FOCUS_SETTINGS"), privacy: gap("settings-app"),
-  insights: gap("settings-app"),
+  version: derived("format version"), modules: sync("CLIENT_RECORD"), week: sync("CLIENT_RECORD"), workHours: sync("CLIENT_RECORD"),
+  planning: sync("CLIENT_RECORD"), weeklyReview: sync("CLIENT_RECORD"), focus: sync("FOCUS_SETTINGS"), privacy: sync("CLIENT_RECORD"),
+  insights: sync("CLIENT_RECORD"),
 });
 
 // ── gaps that are behaviour, not a field ────────────────────────────────────────────────────────────────────────

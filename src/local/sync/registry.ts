@@ -10,7 +10,8 @@ import { habitAdapters } from "./adapters/habits";
 import { createProjectAdapters, type ProjectSyncOptions } from "./adapters/projects";
 import { dailyPlanAdapter, planningReviewAdapter, prioritiesAdapter, weeklyPlanAdapter, workingHoursAdapter } from "./adapters/planning";
 import { reminderAdapters } from "./adapters/reminders";
-import { createSettingsAdapters, type SettingsStorage } from "./adapters/settings";
+import { createClientRecordAdapter } from "./adapters/client-record-b";
+import { createSettingsAdapters, createSettingsKinds, type SettingsStorage } from "./adapters/settings";
 import { checklistAdapter, labelAdapter } from "./adapters/task-links";
 import { occurrenceAdapter, recurrenceAdapter, taskAdapter } from "./adapters/tasks";
 import { writingAdapters } from "./adapters/writing";
@@ -39,6 +40,7 @@ export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileB
       ...habitAdapters,
       ...reminderAdapters,
       ...writingAdapters,
+      createClientRecordAdapter([...createSettingsKinds(options)]),
     ],
     projects: project.projects,
   };
