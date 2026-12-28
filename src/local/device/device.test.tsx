@@ -59,7 +59,7 @@ describe("FirstUseNotice / AccountSuggestion dismissal", () => {
     const user = userEvent.setup();
     renderIntl(<AccountSuggestion db={db} onOpenAccount={open} />);
     expect(await screen.findByText(/does not upload anything/i)).toBeInTheDocument();
-    expect(screen.getByText(/not available yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/nothing is uploaded until you turn it on/i)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /sync/i })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /create an account or sign in/i }));
     expect(open).toHaveBeenCalledTimes(1);

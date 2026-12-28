@@ -47,8 +47,8 @@ export const accountMessages = {
     en: "Signing in is not permission to upload and does not turn Sync on.",
   },
   separateNote: {
-    fa: "داده‌های بدون حساب و داده‌های هر حساب جدا می‌مانند. پیوند دادن یا ادغام بعداً و با انتخاب صریح شما خواهد بود.",
-    en: "No-account data and each account's data stay separate. Linking or merging comes later, as an explicit choice.",
+    fa: "داده‌های بدون حساب و داده‌های هر حساب جدا می‌مانند. پیوند دادن یا ادغام فقط وقتی انجام می‌شود که خودتان همگام‌سازی را روشن کنید.",
+    en: "No-account data and each account's data stay separate. Linking or merging happens only if you turn Sync on.",
   },
   useDeviceData: { fa: "استفاده از داده‌های دستگاه", en: "Use device data" },
   signOut: { fa: "خروج از حساب", en: "Sign out" },

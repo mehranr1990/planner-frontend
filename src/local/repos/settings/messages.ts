@@ -47,7 +47,7 @@ export const settingsMessages = {
   },
   extrasTitle: { fa: "تنظیمات محلی دستگاه", en: "Local device settings" },
   accountNote: {
-    fa: "حساب، حذف حساب و خروجی/پشتیبان داده در حالت محلی در دسترس نیست؛ پشتیبان‌گیری و خروجی در فاز P16 می‌آید.",
-    en: "Account, account deletion and data export/backup are not available in local mode; backup and export arrive in P16.",
+    fa: "حذف حساب از این صفحه انجام نمی‌شود. پشتیبان‌گیری و بازیابی داده‌های این دستگاه در همین بخش است.",
+    en: "Deleting the account is not done from this screen. Backup and restore of this device's data are in this section.",
   },
 } as const satisfies Record<string, Pair>;

@@ -7,7 +7,7 @@ import { countPending } from "../db/atomic";
 import { subscribeLocalChanges } from "../db/change-bus";
 import type { LocalDb, ProfileMode } from "../db/types";
 import { useOfflineReadiness } from "../install/hooks";
-import { SyncStatusStrip, type LocalSaveStatus } from "./sync-status-strip";
+import { SyncStatusStrip, type LocalSaveStatus, type SyncStatusStripProps } from "./sync-status-strip";
 
 /** Live unsynced-change count (outbox pending) for one profile database; refreshes on every committed local write. */
 export function usePendingCount(db: LocalDb | null | undefined): number | null {
@@ -37,11 +37,14 @@ export function ConnectedSyncStatusStrip({
   db,
   mode,
   localSave,
+  cloud,
 }: {
   db: LocalDb | null | undefined;
   mode: ProfileMode;
   /** Defaults to "saved" when the database is open, otherwise "opening". Pass the last save error to show it. */
   localSave?: LocalSaveStatus;
+  /** Present while Sync is on. */
+  cloud?: SyncStatusStripProps["cloud"];
 }) {
   const readiness = useOfflineReadiness();
   const unsyncedCount = usePendingCount(db);
@@ -51,7 +54,9 @@ export function ConnectedSyncStatusStrip({
       localSave={localSave ?? (db ? { state: "saved" } : { state: "opening" })}
       offline={{ supported: readiness.supported, state: readiness.state }}
       dataOpen={!!db}
-      unsyncedCount={unsyncedCount}
+      // With Sync on, sent rows of older times stay in the outbox: the count would claim unsent work that is not.
+      unsyncedCount={cloud ? null : unsyncedCount}
+      cloud={cloud}
     />
   );
 }

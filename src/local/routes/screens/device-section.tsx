@@ -1,7 +1,8 @@
 "use client";
 
-// P16 device and account UX mounting (lane F components, coordinator wiring). No network, no account linkage:
-// the account suggestion only links to the existing sign-in route; Sync is never offered (engine is future work).
+// P16 device and account UX mounting (lane F components, coordinator wiring). No account linkage here: the account
+// suggestion only links to the existing sign-in route; Sync (P18, sync-ui) is turned on only in its own section.
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConnectedAccountNotices, ConnectedAccountStatusCard, startLocalSignIn } from "../../account";
@@ -21,6 +22,9 @@ import { useLocalProfile } from "../../repos";
 import { sweepExpiredFileRemovals, sweepExpiredTaskFiles } from "../../repos/files-slots";
 import { purgeExpiredProjects } from "../../repos/projects/core";
 import { makeRepoContext } from "../../repos/shared/context";
+import { useSync } from "../../sync-ui/context";
+import { SyncSettingsSection, useSyncOverview } from "../../sync-ui/sync-section";
+import { headlineTone } from "../../sync-ui/view";
 
 /** Above the routed screen: connected-account notices; closes a stale interrupted restore and runs the retention sweeps. */
 export function DeviceNotices() {
@@ -63,8 +67,13 @@ export function DeviceNotices() {
 export function DeviceSettingsSection() {
   const p = useLocalProfile();
   const lang = useBootLang();
+  const t = useTranslations("LocalSync");
+  const sync = useSync();
+  const overview = useSyncOverview(sync);
   const [snapshotError, setSnapshotError] = useState<string | null>(null);
-  const backupApi = useMemo(() => (p.db ? createBackupApi(p.db, p.profile, p.mode) : null), [p.db, p.profile, p.mode]);
+  // The link row is the truth; the stored profile mode is only as fresh as the last time the profile was opened.
+  const mode = overview.on ? "account-sync-on" : p.mode === "account-sync-on" ? "account-sync-off" : p.mode;
+  const backupApi = useMemo(() => (p.db ? createBackupApi(p.db, p.profile, mode) : null), [p.db, p.profile, mode]);
   const retrySnapshotDelete = async () => {
     try {
       await deleteSnapshots(p.profile);
@@ -78,12 +87,17 @@ export function DeviceSettingsSection() {
   if (!p.db) return null;
   return (
     <div className="flex flex-col gap-4" data-local-device="settings">
-      <ConnectedAccountStatusCard />
-      <ConnectedSyncStatusStrip db={p.db} mode={p.mode} />
+      <ConnectedAccountStatusCard mode={mode} />
+      {sync ? <SyncSettingsSection sync={sync} overview={overview} /> : null}
+      <ConnectedSyncStatusStrip
+        db={p.db}
+        mode={mode}
+        cloud={overview.on ? { tone: headlineTone(overview.headline), text: t("strip.on"), detail: t(`status.${overview.headline}`) } : undefined}
+      />
       <StoragePanel />
       {backupApi ? <BackupRestorePanel api={backupApi} /> : null}
-      <DiagnosticsPanel db={p.db} mode={p.mode} />
-      <AccountSuggestion db={p.db} hidden={p.mode !== "no-account"} onOpenAccount={() => void startLocalSignIn()} />
+      <DiagnosticsPanel db={p.db} mode={mode} />
+      <AccountSuggestion db={p.db} hidden={mode !== "no-account"} onOpenAccount={() => void startLocalSignIn()} />
       {snapshotError ? (
         <div role="alert" className="rounded-lg border border-outline bg-raised p-3 text-sm">
           <p>{bt({ fa: "داده‌های این دستگاه حذف شد، اما نسخه‌ی ایمنی بازیابی هنوز پاک نشده است. تب‌های دیگر برنامه را ببندید و دوباره تلاش کنید.", en: "This device's data was removed, but the restore safety copy could not be deleted yet. Close other tabs of this app and try again." }, lang)}</p>

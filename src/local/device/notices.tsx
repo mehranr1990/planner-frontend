@@ -33,8 +33,8 @@ export function FirstUseNotice({ db }: { db: LocalDb | null | undefined }) {
 }
 
 /**
- * Optional account offer. Creating an account / signing in uploads nothing and Sync is NOT offered here (the engine
- * is future work); `onOpenAccount` is the coordinator's link to the existing sign-in/sign-up routes.
+ * Optional account offer. Creating an account / signing in uploads nothing and Sync is NOT offered here (it is turned on
+ * only in its own Settings section); `onOpenAccount` is the coordinator's link to the existing sign-in/sign-up routes.
  */
 export function AccountSuggestion({
   db,

@@ -146,7 +146,7 @@
     "title": "Want an account?",
     "body": "You can use the app fully without one. An account is optional.",
     "noUpload": "Creating an account or signing in does not upload anything. Your data stays on this device.",
-    "syncLater": "Syncing between devices is a separate choice that is not available yet.",
+    "syncLater": "Syncing between devices is a separate choice in Settings. Nothing is uploaded until you turn it on.",
     "open": "Create an account or sign in",
     "dismiss": "Not now",
     "dismissLabel": "Dismiss the account suggestion"

@@ -48,6 +48,7 @@ const ENTRIES = [
   "features/projects/task-detail/project-task-detail-view.tsx",
   "features/projects/sheets/project-sheet-host.tsx",
   "local/device/index.ts",
+  "local/sync-ui/sync-section.tsx",
 ];
 
 function resolveImport(spec: string, from: string): string | null {

@@ -115,7 +115,9 @@ import faLocalDiagnostics from "@/messages/fa/localDiagnostics.json";
 import enLocalVoice from "@/messages/en/localVoice.json";
 import faLocalVoice from "@/messages/fa/localVoice.json";
 import enLocalHeld from "@/messages/en/localHeld.json";
+import enLocalSync from "@/messages/en/localSync.json";
 import faLocalHeld from "@/messages/fa/localHeld.json";
+import faLocalSync from "@/messages/fa/localSync.json";
 
 export const localMessages = {
   en: {
@@ -147,6 +149,7 @@ export const localMessages = {
     LocalDiagnostics: enLocalDiagnostics,
     LocalVoice: enLocalVoice,
     LocalHeld: enLocalHeld,
+    LocalSync: enLocalSync,
     Projects: enP16Projects,
     Access: enP16Access,
     ContextShell: enP16ContextShell,
@@ -206,6 +209,7 @@ export const localMessages = {
     LocalDiagnostics: faLocalDiagnostics,
     LocalVoice: faLocalVoice,
     LocalHeld: faLocalHeld,
+    LocalSync: faLocalSync,
     Projects: faP16Projects,
     Access: faP16Access,
     ContextShell: faP16ContextShell,

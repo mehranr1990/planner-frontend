@@ -167,8 +167,8 @@ export function AccountStatusCard({ lang, mode }: { lang: BootLang; mode: Profil
   );
 }
 
-export function ConnectedAccountStatusCard() {
+export function ConnectedAccountStatusCard({ mode }: { mode?: ProfileMode }) {
   const lang = useBootLang();
-  const { mode } = useLocalProfile();
-  return <AccountStatusCard lang={lang} mode={mode} />;
+  const profile = useLocalProfile();
+  return <AccountStatusCard lang={lang} mode={mode ?? profile.mode} />;
 }

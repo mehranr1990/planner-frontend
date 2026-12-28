@@ -21,6 +21,8 @@ export interface SyncStatusStripProps {
   dataOpen: boolean;
   /** countPending(db); null while unknown. */
   unsyncedCount: number | null;
+  /** What Sync reports while it is on; without it the row says it is off. */
+  cloud?: { tone: "ok" | "wait" | "bad"; text: string; detail: string };
 }
 
 const dot = { ok: "bg-primary", wait: "bg-outline", bad: "bg-destructive" } as const;
@@ -29,7 +31,7 @@ const dot = { ok: "bg-primary", wait: "bg-outline", bad: "bg-destructive" } as c
  * Three separate statuses on purpose: one green tick must never stand for "saved", "synced" and "works offline".
  * Each row prints its state as words (never colour alone).
  */
-export function SyncStatusStrip({ mode, localSave, offline, dataOpen, unsyncedCount }: SyncStatusStripProps) {
+export function SyncStatusStrip({ mode, localSave, offline, dataOpen, unsyncedCount, cloud: live }: SyncStatusStripProps) {
   const t = useTranslations("LocalDevice.status");
   const format = useFormatter();
   const cloud = cloudStatus(mode);
@@ -45,9 +47,9 @@ export function SyncStatusStrip({ mode, localSave, offline, dataOpen, unsyncedCo
         <Row label={t("local.label")} tone={localTone}>
           {localSave.state === "error" ? t("local.error", { reason: localSave.reason }) : t(`local.${localSave.state}`)}
         </Row>
-        <Row label={t("cloud.label")} tone="wait">
-          <span>{t(cloud.state === "off" ? "cloud.off" : "cloud.notAvailable")}</span>
-          <span className={`block ${mutedClass}`}>{t(`cloud.${cloud.copy}`)}</span>
+        <Row label={t("cloud.label")} tone={live?.tone ?? "wait"}>
+          <span>{live ? live.text : t(cloud.state === "off" ? "cloud.off" : "cloud.notAvailable")}</span>
+          <span className={`block ${mutedClass}`}>{live ? live.detail : t(`cloud.${cloud.copy}`)}</span>
         </Row>
         <Row label={t("offline.label")} tone={offlineTone(offlineKey)}>
           {t(`offline.${offlineKey}`)}

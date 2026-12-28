@@ -23,6 +23,7 @@ import { createDefaultLocalSessionSource } from "../account/default-source";
 import { subscribeLocalChanges } from "../db";
 import { makeRepoContext } from "../repos/shared/context";
 import { createLocalSearchGap } from "../routes/screens/search-personal-gap";
+import { SyncProvider } from "../sync-ui/context";
 import { createLocalRepositories, LocalProfileProvider, useLocalProfile, type LocalDb } from "./adapters";
 import { LocalLocaleRoot } from "./local-locale-root";
 import { installTestHooks } from "./test-hooks";
@@ -91,7 +92,9 @@ function ProfileScope({ db, children }: { db: LocalDb; children: ReactNode }) {
       <DataProvider repositories={repositories}>
         <MotionProvider>
           <TooltipProvider delayDuration={300}>
-            <ProfileMounts db={db} repositories={repositories}>{children}</ProfileMounts>
+            <SyncProvider db={db}>
+              <ProfileMounts db={db} repositories={repositories}>{children}</ProfileMounts>
+            </SyncProvider>
             <Toaster />
           </TooltipProvider>
         </MotionProvider>
