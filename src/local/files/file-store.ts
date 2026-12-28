@@ -181,7 +181,7 @@ export function createFileStore(db: LocalDb, ctx: LocalRepoContext): FileStore {
         const version: LocalFileVersion = { version: 1, blobId, sizeBytes: blob.size, sha256, mime: check.mime, name, at, ...(note ? { note } : {}) };
         if (asNewVersionOf) {
           const before = await owned(scope, asNewVersionOf);
-          version.version = before.version + 1;
+          version.version = Math.max(...before.versions.map((v) => v.version)) + 1;
           const row: LocalFileRow = { ...before, name, mime: check.mime, sizeBytes: blob.size, sha256, version: version.version, versions: [version, ...before.versions], rev: before.rev + 1, updatedAt: at };
           await T.blobs(db).add({ id: blobId, fileId: row.id, sizeBytes: blob.size, sha256, bytes });
           await T.files(db).put(row);
@@ -238,7 +238,7 @@ export function createFileStore(db: LocalDb, ctx: LocalRepoContext): FileStore {
         const old = before.versions.find((v) => v.version === version);
         if (!old || version === before.version) throw invalid("Pick an older version");
         // The bytes are immutable and shared: the restored version points at the same blob (no second copy, cannot hit quota).
-        const next: LocalFileVersion = { ...old, version: before.version + 1, at: ctx.clock(), restoredFrom: version };
+        const next: LocalFileVersion = { ...old, version: Math.max(...before.versions.map((v) => v.version)) + 1, at: ctx.clock(), restoredFrom: version };
         delete next.note;
         const row: LocalFileRow = { ...before, name: old.name, mime: old.mime, sizeBytes: old.sizeBytes, sha256: old.sha256, version: next.version, versions: [next, ...before.versions], rev: before.rev + 1, updatedAt: next.at };
         await T.files(db).put(row);

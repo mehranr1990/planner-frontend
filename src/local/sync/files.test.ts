@@ -111,7 +111,8 @@ function fakeServer() {
         const group = [...current.values()].map((i) => i.data as Record<string, unknown> | null).filter((d) => d?.versionOf === id && d.id !== id);
         const top = Math.max(1, ...group.map((d) => d!.versionNumber as number));
         const added = put("", "FILE", fileId, { ...dataOf("FILE", fileId), versionOf: id, versionNumber: top + 1 });
-        return { resource: put("", "FILE", id, { ...dataOf("FILE", id), versionNumber: 1 }), affected: [added] };
+        if (!added) throw new Error("fake server: version");
+        return { resource: put("", "FILE", id, { ...dataOf("FILE", id), versionNumber: 1 }) };
       }
       case "FILE_DELETE":
         return { resource: put("", "FILE", id, null) };
@@ -344,6 +345,92 @@ describe("versions of a Personal file (fake server)", () => {
     // The server's deletion of the file must not take the version only this device has.
     await createFileAdapters({ files: server.bytes })[0]!.remove(createAdapterCtx(a.db, Date.now), fileId);
     expect(await contents(a)).toEqual(["two", "one"]);
+  });
+});
+
+describe("versions that collide (fake server)", () => {
+  const versionsOf = async (d: Awaited<ReturnType<typeof device>>) => ((await rows(d.db, "localFiles")) as { sha256: string; versions: { sha256: string }[] }[])[0];
+  const add = async (d: Awaited<ReturnType<typeof device>>, content: string) => {
+    const file = (await rows(d.db, "localFiles"))[0]!;
+    await createFileStore(d.db, makeRepoContext()).put({ scope: { ownerType: "task", ownerId: String(file.ownerId) }, name: "notes.txt", blob: text(content), asNewVersionOf: String(file.id) });
+  };
+  async function shared(server: ReturnType<typeof fakeServer>, versions: string[] = []) {
+    const a = await device(server);
+    const task = await a.repos.tasks.create({ title: "With versions" });
+    await a.repos.taskFiles.upload(task.id, text("one"));
+    for (const content of versions) await add(a, content);
+    await a.on();
+    await a.run(6);
+    const b = await device(server);
+    await b.on();
+    await b.run(5);
+    return { a, b };
+  }
+
+  it("sends a version again after the file changed under it", async () => {
+    const server = fakeServer();
+    const { a } = await shared(server);
+    const push = server.transport.push.bind(server.transport);
+    let stale = true;
+    server.transport.push = async (raw) => {
+      const { operations } = JSON.parse(raw) as { operations: { clientMutationId: string; operation: string; resourceId: string }[] };
+      if (!stale || operations[0]!.operation !== "FILE_VERSION_ADD") return push(raw);
+      stale = false;
+      const item = server.current.get(`FILE|${operations[0]!.resourceId}`)!;
+      item.revision += 1;
+      return [{ clientMutationId: operations[0]!.clientMutationId, status: "CONFLICT", originalStatus: null, resultExpired: false, resource: null, error: { code: "STALE_REVISION", server: item, client: null } }];
+    };
+    await add(a, "two");
+    await a.run(4);
+    expect(server.calls.filter((c) => c === "FILE_VERSION_ADD")).toHaveLength(1);
+    expect(await waiting(a)).toEqual([]);
+  });
+
+  it("names a version the server has not added, and keeps it when the file is deleted elsewhere", async () => {
+    const server = fakeServer();
+    const { a, b } = await shared(server);
+    const push = server.transport.push.bind(server.transport);
+    server.transport.push = async (raw) => {
+      if (raw.includes("FILE_VERSION_ADD")) throw new SyncNetworkError();
+      return push(raw);
+    };
+    await add(a, "two");
+    await a.run(3);
+    expect(await waiting(a)).toContain("FILE versions-not-synced");
+    server.transport.push = push;
+    await b.repos.taskFiles.remove(String((await rows(b.db, "localFiles"))[0]!.ownerId), String((await rows(b.db, "localFiles"))[0]!.id));
+    await sweepExpiredFileRemovals(b.db, makeRepoContext({ clock: () => Date.now() + 60_000 }));
+    await b.run(3);
+    await createFileAdapters({ files: server.bytes })[0]!.remove(createAdapterCtx(a.db, Date.now), String((await rows(a.db, "localFiles"))[0]!.id));
+    expect((await versionsOf(a))!.versions).toHaveLength(2);
+  });
+
+  it("a delete of a file with versions reaches the other device", async () => {
+    const server = fakeServer();
+    const { a, b } = await shared(server, ["two"]);
+    expect((await versionsOf(b))!.versions).toHaveLength(2);
+    const [file] = (await rows(a.db, "localFiles")) as { id: string; ownerId: string }[];
+    await a.repos.taskFiles.remove(file!.ownerId, file!.id);
+    await sweepExpiredFileRemovals(a.db, makeRepoContext({ clock: () => Date.now() + 60_000 }));
+    await a.run(4);
+    await b.run(4);
+    expect(await rows(b.db, "localFiles")).toEqual([]);
+  });
+
+  it("two versions made offline end with the server's current one on both devices", async () => {
+    const server = fakeServer();
+    const { a, b } = await shared(server);
+    await add(a, "from a");
+    await add(b, "from b");
+    await a.run(4);
+    await b.run(5);
+    await a.run(5);
+    await b.run(3);
+    expect((await versionsOf(a))!.sha256).toBe((await versionsOf(b))!.sha256);
+    expect((await versionsOf(a))!.versions).toHaveLength(3);
+    expect((await versionsOf(b))!.versions).toHaveLength(3);
+    expect(await waiting(a)).toEqual([]);
+    expect(await waiting(b)).toEqual([]);
   });
 });
 
