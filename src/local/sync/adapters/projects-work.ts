@@ -12,14 +12,15 @@ import { phasesTable } from "../../repos/projects/extras/rows";
 import { buildProjection, projectedChange } from "../../repos/projects/tasks/projection";
 import { isDoneStatus, initialStatusId } from "../../repos/projects/tasks/kit";
 import {
-  checklistRows, depRows, fieldValueRows, selfAssignees, taskRows, taskTombstones, workLogRows,
+  checklistRows, depRows, detailRows, fieldValueRows, selfAssignees, taskRows, taskTombstones, workLogRows,
   type ProjectTaskRow, type ProjectTaskWorkLogRow,
 } from "../../repos/projects/tasks/rows";
 import { tasksTable, type TaskRow } from "../../repos/shared/task-rows";
 import { joinKey } from "../ctx";
 import { same } from "../merge";
-import { recordsTable } from "../tables";
+import { idsTable, recordsTable } from "../tables";
 import type { AdapterCtx, AnyAdapter, Command, EntityAdapter, LocalRecord } from "../types";
+import { readSubtask, removeSubtask, subtaskIds, writeSubtask } from "./projects-subtasks";
 import { busy, checklistChange, gate, missing, record, sectionOf, serverDataOf, TABLES, taskRevision, WAIT_DELETE } from "./projects-shared";
 
 export type TaskFields = {
@@ -37,6 +38,8 @@ export type TaskFields = {
   start: string | null;
   date: string | null;
   time: string | null;
+  /** Server id of the task this one is a subtask of. */
+  parentId: string | null;
 };
 
 export const workflowOf = async (db: LocalDb, projectId: string) => (await workflowsTable(db).get(projectId))?.workflow;
@@ -52,11 +55,19 @@ const sendableTime = (personal: TaskRow | undefined, row: ProjectTaskRow) => {
 };
 
 /**
- * No local board has a cancelled column: a task cancelled on the server waits in the first column and must stay
- * cancelled there until the person moves it.
+ * A task cancelled elsewhere on a board without a cancelled column gets the column. The row's revision stays: the
+ * column only shows what the server already holds, it is no change of the workflow to send.
  */
-export function keptCancelled(base: Record<string, unknown> | null | undefined, workflow: Awaited<ReturnType<typeof workflowOf>>, statusId: string): boolean {
-  return base?.status === "CANCELED" && !!workflow && !workflow.statuses.some((s) => s.category === "canceled") && statusId === initialStatusId(workflow);
+async function withCancelledColumn(ctx: AdapterCtx, projectId: string) {
+  const row = await workflowsTable(ctx.db).get(projectId);
+  if (!row || row.workflow.statuses.some((s) => s.category === "canceled")) return row?.workflow;
+  const workflow = {
+    ...row.workflow,
+    statuses: [...row.workflow.statuses, { id: "canceled", name: "Canceled", key: "canceled" as const, category: "canceled" as const }],
+    transitions: { ...row.workflow.transitions, canceled: [initialStatusId(row.workflow)] },
+  };
+  await workflowsTable(ctx.db).put({ ...row, workflow, updatedAt: ctx.now() });
+  return workflow;
 }
 
 export async function taskFields(ctx: AdapterCtx, row: ProjectTaskRow, personal: TaskRow | undefined): Promise<TaskFields> {
@@ -68,9 +79,7 @@ export async function taskFields(ctx: AdapterCtx, row: ProjectTaskRow, personal:
     title: row.title.trim(),
     description: personal ? personal.description?.trim() || null : ((found?.base?.description as string | null | undefined) ?? null),
     priority: row.priority ? row.priority.toUpperCase() : "NONE",
-    status: keptCancelled(found?.base, workflow, row.statusId)
-      ? "CANCELED"
-      : category === "done" ? "DONE" : category === "canceled" ? "CANCELED" : category === "todo" || !category ? "OPEN" : "IN_PROGRESS",
+    status: category === "done" ? "DONE" : category === "canceled" ? "CANCELED" : category === "todo" || !category ? "OPEN" : "IN_PROGRESS",
     estimatedMinutes: row.estimateHours === null ? null : Math.round(row.estimateHours * 60),
     phaseId: phase ? await ctx.serverId("PHASE", phase.id) : null,
     milestoneId: row.milestoneId ? await ctx.serverId("MILESTONE", row.milestoneId) : null,
@@ -79,6 +88,8 @@ export async function taskFields(ctx: AdapterCtx, row: ProjectTaskRow, personal:
     start: row.start,
     date: plannedDay(personal, row),
     time: sendableTime(personal, row),
+    // A task with its own row here has no parent here.
+    parentId: null,
   };
 }
 
@@ -95,6 +106,7 @@ type TaskData = {
   plannedStartAt?: string | null;
   dueAt?: string | null;
   scheduledDate?: string | null;
+  parentTaskId?: string | null;
   createdAt?: string;
   completedAt?: string | null;
 };
@@ -175,7 +187,7 @@ async function waitsForLink(ctx: AdapterCtx, localId: string, fields: TaskFields
 
 const projectTask: EntityAdapter<TaskFields> = {
   type: "PROJECT_TASK",
-  version: 2,
+  version: 3,
   order: 70,
   space: "project",
   tables: TABLES,
@@ -183,13 +195,21 @@ const projectTask: EntityAdapter<TaskFields> = {
   text: ["description"],
   outbox: {
     projectTask: (op) => [op.entityId],
+    // A change of the detail row may add, edit or take away any of its subtasks.
+    projectTaskDetail: async (op, db) => {
+      const parent = (await idsTable(db).get(joinKey("PROJECT_TASK", op.entityId)))?.server.slice("PROJECT_TASK|".length) ?? op.entityId;
+      const known = await recordsTable(db).where("type").equals("PROJECT_TASK").filter((r) => r.base?.parentId === parent).toArray();
+      return [...new Set([...((await detailRows(db).get(op.entityId))?.subtasks ?? []).map((item) => item.id), ...known.map((r) => r.localId)])];
+    },
     // Edits made through the Personal copy belong to the Project task.
     task: async (op, db) => ((await isProjectTask(db, op.entityId)) ? [op.entityId] : []),
   },
-  listLocal: async (ctx) => (await taskRows(ctx.db).toCollection().primaryKeys()) as string[],
+  listLocal: async (ctx) => [...((await taskRows(ctx.db).toCollection().primaryKeys()) as string[]), ...(await subtaskIds(ctx))],
   async read(ctx, localId) {
     const row = await taskRows(ctx.db).get(localId);
     if (!row) {
+      const sub = await readSubtask(ctx, localId);
+      if (sub !== undefined) return sub;
       const gone = await taskTombstones(ctx.db).get(localId);
       // Synced but never written here is not a deletion.
       if (!gone) {
@@ -237,6 +257,7 @@ const projectTask: EntityAdapter<TaskFields> = {
       start: time ? null : (planned?.day ?? null),
       date: t.scheduledDate ?? due,
       time,
+      parentId: t.parentTaskId ?? null,
     };
   },
   async command(ctx, { localId, desired, server, serverData }): Promise<Command | null> {
@@ -256,7 +277,7 @@ const projectTask: EntityAdapter<TaskFields> = {
       return {
         operation: "PROJECT_TASK_CREATE",
         baseRevision: 0,
-        body: { title, priority, ...(description ? { description } : {}), ...(section ? { sectionId: section } : {}), ...(fits ? { milestoneId: desired.milestoneId } : {}) },
+        body: { ...(desired.parentId ? { parentTaskId: desired.parentId } : {}), title, priority, ...(description ? { description } : {}), ...(section ? { sectionId: section } : {}), ...(fits ? { milestoneId: desired.milestoneId } : {}) },
       };
     }
     const patch: Record<string, unknown> = {};
@@ -272,8 +293,13 @@ const projectTask: EntityAdapter<TaskFields> = {
   async write(ctx, { localId, fields, data }) {
     const stored = await taskRows(ctx.db).get(localId);
     const server = data as TaskData;
+    if (fields.parentId && !stored) {
+      const parent = await taskRows(ctx.db).get(await ctx.localId("PROJECT_TASK", fields.parentId));
+      if (!parent) return false;
+      return void (await writeSubtask(ctx, localId, fields, parent.projectId, parent.id));
+    }
     const projectId = stored?.projectId ?? (await ctx.localId("PROJECT", server.projectId));
-    const workflow = await workflowOf(ctx.db, projectId);
+    const workflow = fields.status === "CANCELED" ? await withCancelledColumn(ctx, projectId) : await workflowOf(ctx.db, projectId);
     const project = await projectsTable(ctx.db).get(projectId);
     if (!workflow || !project) return false;
     // Its section is in the same feed but may come later.
@@ -328,7 +354,7 @@ const projectTask: EntityAdapter<TaskFields> = {
   },
   async remove(ctx, localId) {
     const row = await taskRows(ctx.db).get(localId);
-    if (!row) return;
+    if (!row) return void (await removeSubtask(ctx, localId));
     const personal = await tasksTable(ctx.db).get(localId);
     const { rev: _rev, updatedAt: _u, done: _d, ...task } = personal ?? ({} as NonNullable<typeof personal>);
     await taskTombstones(ctx.db).put({

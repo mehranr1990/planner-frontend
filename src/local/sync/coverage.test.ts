@@ -617,6 +617,52 @@ describe("synced fields travel", () => {
     expect(written).toMatchObject(type === "SETTINGS" ? changed : { focus: (changed as { focus: Row }).focus });
   });
 
+  // Pull only: what arrives on the other device is the proof.
+  it("PROJECT_RISK_HISTORY from a server event", async () => {
+    const adapter = byType("PROJECT_RISK_HISTORY");
+    const other = await open();
+    await other.table("projects").put(projectRow);
+    await other.table("projectRisks").put({ id: id(32), projectId: id(1), seq: 1, kind: "risk", title: "R", severity: "high", status: "open", ownerId: "me", raisedById: "me", raisedAt: AT, ...bits });
+    const data = { itemId: id(32), actorId: id(62), createdAt: AT, before: { severity: "MEDIUM", probability: 50, status: "OPEN" }, after: { severity: "HIGH", probability: 50, status: "OPEN" } };
+    await inside(other, adapter, () => adapter.write(createAdapterCtx(other, Date.now), { localId: id(63), fields: {}, data, scopeId: "" }));
+    const rows = (await other.table("projectRiskHistory").toArray()) as Row[];
+    expect(rows.map((row) => [row.riskId, row.projectId, row.field, row.from, row.to, row.at])).toEqual([[id(32), id(1), "severity", "medium", "high", AT]]);
+    for (const field of ["riskId", "at", "actorId", "field", "from", "to", "projectId"]) proven.add(`projectRiskHistory.${field}`);
+  });
+
+  it("a task cancelled elsewhere gets a cancelled column, without a workflow change to send", async () => {
+    const adapter = byType("PROJECT_TASK");
+    const other = await open();
+    await other.table("projects").put(projectRow);
+    await other.table("projectWorkflows").put({ projectId: id(1), ...bits, workflow: seedWorkflow("blank", AT) });
+    const fields = { title: "T", description: null, priority: "NONE", status: "CANCELED", estimatedMinutes: null, phaseId: null, milestoneId: null, position: 0, due: null, start: null, date: null, time: null };
+    await inside(other, adapter, () => adapter.write(createAdapterCtx(other, Date.now), { localId: id(40), fields, data: { projectId: id(1) }, scopeId: "" }));
+    const workflow = (await other.table("projectWorkflows").get(id(1))) as { rev: number; workflow: ReturnType<typeof seedWorkflow> };
+    const task = (await other.table("projectTasks").get(id(40))) as Row;
+    expect([workflow.rev, workflow.workflow.statuses.find((s) => s.id === task.statusId)?.category]).toEqual([1, "canceled"]);
+    expect(((await inside(other, adapter, () => adapter.read(createAdapterCtx(other, Date.now), id(40))))!.fields as Row).status).toBe("CANCELED");
+  });
+
+  // A subtask travels as a Project task of its own, with a parent.
+  it("PROJECT_TASK projectTaskDetails.subtasks", async () => {
+    const adapter = byType("PROJECT_TASK");
+    const [mine, other] = [await open(), await open()];
+    for (const db of [mine, other]) {
+      await db.table("projects").put(projectRow);
+      await db.table("projectWorkflows").put({ projectId: id(1), ...bits, workflow: seedWorkflow("blank", AT) });
+      await db.table("projectTasks").put(pTask(40));
+    }
+    await mine.table("projectTaskDetails").put({ id: id(40), projectId: id(1), subtasks: [{ id: id(64), title: "s", done: true }], showInCalendar: true, ...bits });
+    const next = (await inside(mine, adapter, () => adapter.read(createAdapterCtx(mine, Date.now), id(64))))!.fields as Row;
+    const command = await inside(mine, adapter, () => adapter.command(createAdapterCtx(mine, Date.now), { localId: id(64), id: id(64), desired: next, server: null, serverData: null, rev: 0, serverDeleted: false }));
+    expect((command!.body as Row).parentTaskId).toBe(id(40));
+    await inside(other, adapter, () => adapter.write(createAdapterCtx(other, Date.now), { localId: id(64), fields: next, data: { projectId: id(1) }, scopeId: "" }));
+    expect(((await other.table("projectTaskDetails").get(id(40))) as Row).subtasks).toEqual([{ id: id(64), title: "s", done: true }]);
+    expect(await other.table("projectTasks").get(id(64))).toBeUndefined();
+    proven.add("projectTaskDetails.subtasks");
+    proven.add("projectTaskDetails.projectId");
+  });
+
   it("lists every synced field that has no proof", () => {
     const synced: string[] = [];
     for (const [name, value] of Object.entries(TABLE_COVERAGE))

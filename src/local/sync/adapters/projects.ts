@@ -177,6 +177,8 @@ export function createProjectAdapters(options: ProjectSyncOptions): { adapters: 
       }
       /** Nothing here that the server lacks. */
       const onServer = async (table: string, row: Row): Promise<boolean> => {
+        if (table === "projectRiskHistory") return String(row.id).includes(":");
+        if (table === "projectTaskDetails") return row.showInCalendar !== false && ((row.subtasks ?? []) as { id: string }[]).every((item) => synced("PROJECT_TASK", item.id));
         if (table === "tasks") {
           if (untouched.has(row.id)) return true;
           // A task never synced: its copy counts as the generated one only while it still is.

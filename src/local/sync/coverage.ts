@@ -98,12 +98,10 @@ export const GAPS = gapList({
   "project-task-milestone": ["projects", "wire", "Changing the milestone of an existing task"],
   "project-task-restore": ["projects", "server", "Restoring a deleted Project task"],
   "project-task-extras": ["projects", "server", "Calendar visibility, start instant; own time / duration / cleared day on the Personal copy"],
-  "project-task-subtasks": ["projects", "client", "Subtasks of a Project task (the task commands take parentTaskId)"],
   // ── no field of their own (BEHAVIOUR_GAPS) ──
   "file-target": ["files", "client", "Files of a project goal, document or register item are not shown"],
   "saved-filters": ["tasks", "wire", "Saved task filters (server has them; no sync type, no local store)"],
   "comment-targets": ["projects", "client", "Comments on a project, goal or document are not shown"],
-  "cancelled-column": ["projects", "client", "A cancelled task on a board without a cancelled column"],
   "milestone-other-phase": ["projects", "server", "A task in one phase with a milestone of another"],
   "routine-time-zone": ["habits", "server", "A routine in a time zone other than the account's"],
   "reminder-deleted-task": ["habits", "server", "A reminder whose task was deleted before the first upload"],
@@ -112,7 +110,7 @@ export const GAPS = gapList({
   "project-field-extras": ["projects", "server", "URL type, required flag, applies-to of custom fields"],
   "project-dependency-type": ["projects", "server", "Changing a dependency type; milestone dependencies"],
   "project-risk-extras": ["projects", "server", "Risk trigger, review date, links, watching status, checklist details"],
-  "project-risk-history": ["projects", "client", "Risk history (PROJECT_RISK_HISTORY exists, pull only)"],
+  "project-risk-history": ["projects", "server", "Risk history written before Sync or of values the server lacks (PROJECT_RISK_HISTORY is pull only)"],
   "project-activity": ["projects", "wire", "Project activity log"],
   "project-allocation": ["projects", "wire", "Allocations (PROJECT_ALLOCATION_SET needs a TaskAssignment type)"],
   "project-goal-delete": ["projects", "server", "Deleting a project goal"],
@@ -652,7 +650,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
     }),
   ),
   projectTaskDetails: table(
-    fields<ProjectTaskDetailRow>()({ id: derived("task id"), projectId, subtasks: gap("project-task-subtasks"), showInCalendar: gap("project-task-extras"), rev, updatedAt }),
+    fields<ProjectTaskDetailRow>()({ id: derived("task id"), projectId, subtasks: sync("PROJECT_TASK"), showInCalendar: gap("project-task-extras"), rev, updatedAt }),
   ),
   projectTaskComments: table(
     fields<ProjectTaskCommentRow>()({
@@ -699,8 +697,8 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   ),
   projectRiskHistory: table(
     fields<RiskHistoryRow>()({
-      id: gap("project-risk-history"), projectId, riskId: gap("project-risk-history"), at: gap("project-risk-history"), actorId: gap("project-risk-history"),
-      field: gap("project-risk-history"), from: gap("project-risk-history"), to: gap("project-risk-history"), rev, updatedAt,
+      id: sync("PROJECT_RISK_HISTORY", "project-risk-history"), projectId, riskId: sync("PROJECT_RISK_HISTORY", "project-risk-history"), at: sync("PROJECT_RISK_HISTORY", "project-risk-history"), actorId: sync("PROJECT_RISK_HISTORY", "project-risk-history"),
+      field: sync("PROJECT_RISK_HISTORY", "project-risk-history"), from: sync("PROJECT_RISK_HISTORY", "project-risk-history"), to: sync("PROJECT_RISK_HISTORY", "project-risk-history"), rev, updatedAt,
     }),
   ),
   projectRiskComments: table(
@@ -926,7 +924,7 @@ export const PLANNER_COVERAGE = fields<PlannerSettings>()({
 
 /** Things a field map cannot show. They count as gaps until they are implemented. */
 export const BEHAVIOUR_GAPS: readonly GapId[] = [
-  "file-target", "saved-filters", "comment-targets", "cancelled-column", "milestone-other-phase", "routine-time-zone",
+  "file-target", "saved-filters", "comment-targets", "milestone-other-phase", "routine-time-zone",
   "reminder-deleted-task", "planning-review-daily",
 ];
 
@@ -974,7 +972,6 @@ export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   health: "project-settings",
   "capacity-hours": "project-settings",
   "review-or-blocked-status": "project-workflow-extras",
-  "cancelled-status": "cancelled-column",
   "milestone-change": "project-task-milestone",
   "milestone-of-another-phase": "milestone-other-phase",
   time: "project-task-extras",
@@ -994,7 +991,6 @@ export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   "task-links": "project-risk-extras",
   "checklist-details": "project-risk-extras",
   "watching-status": "project-risk-extras",
-  subtasks: "project-task-subtasks",
   "hidden-from-calendar": "project-task-extras",
   "dependency-type": "project-dependency-type",
   "milestone-dependency": "project-dependency-type",
