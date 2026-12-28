@@ -693,7 +693,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
       const { pending } = await tidy();
       await scan();
       await setLink({ status: "linked", pausedReason: undefined });
-      const waiting = await read(() => recordsTable(db).filter((r) => !!r.waiting).count());
+      const waiting = await read(() => recordsTable(db).filter((r) => !!r.waiting && !r.acknowledged).count());
       if (waiting) report.waiting = waiting;
       return { ...report, state: pending || waiting ? "pending" : "synced" };
     } catch (error) {
@@ -893,6 +893,17 @@ export function createSyncEngine(options: SyncEngineOptions) {
     });
   }
 
+  /** A waiting item the person leaves on this device on purpose (`on` false = ask about it again). */
+  async function leaveHere(recordKey: string, on = true): Promise<void> {
+    await write(async () => {
+      const record = await getRecord(core, recordKey);
+      if (!record?.waiting) return;
+      if (on) record.acknowledged = true;
+      else delete record.acknowledged;
+      await recordsTable(db).put(record);
+    });
+  }
+
   async function status() {
     return read(async () => {
       const link = await readLink(db);
@@ -913,14 +924,15 @@ export function createSyncEngine(options: SyncEngineOptions) {
         refused: (await opsTable(db).where("state").equals("rejected").toArray()).map((op) => ({ record: op.recordKey, code: op.error })),
         conflicts: await recordsTable(db).filter((r) => r.blocked === "conflict").count(),
         /** Local changes sync cannot send (the reason says where to do it instead). */
-        waiting: (await recordsTable(db).filter((r) => !!r.waiting).toArray()).map((r) => ({ record: r.key, reason: r.waiting! })),
+        waiting: (await recordsTable(db).filter((r) => !!r.waiting && !r.acknowledged).toArray()).map((r) => ({ record: r.key, reason: r.waiting! })),
+        acknowledged: records.filter((r) => !!r.waiting && !!r.acknowledged).map((r) => ({ record: r.key, reason: r.waiting! })),
         keptLocal: (await recordsTable(db).filter((r) => !!r.keptLocal).toArray()).map((r) => r.key),
         scopes: (await readScopes(db)).map((s) => ({ scopeId: s.scopeId, status: s.status, mode: s.mode, lastPulledAt: s.lastPulledAt })),
       };
     });
   }
 
-  return { runOnce, preview, enable, disable, resolve, shareAgain, listRecovery, status };
+  return { runOnce, preview, enable, disable, resolve, shareAgain, leaveHere, listRecovery, status };
 }
 
 export type SyncEngine = ReturnType<typeof createSyncEngine>;

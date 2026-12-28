@@ -75,7 +75,8 @@
     "unapplied": "In the cloud, not yet on this device",
     "differs": "Different here and in the cloud",
     "unsupported": "In the cloud, and this version cannot show it",
-    "stays": "Only on this device (Sync does not carry it yet)"
+    "stays": "Only on this device (Sync does not carry it yet)",
+    "acknowledged": "Left on this device by your choice"
   },
   "moreConflicts": "Items in conflict: {count}",
   "itemTitle": "{type}: {name}",
@@ -125,7 +126,7 @@
     "timeUnlinked": "The task is closed or repeating; the cloud keeps this time without the task link.",
     "timerEntry": "A timer entry cannot be changed by Sync.",
     "dayPlanProjectTask": "A day plan with a project task stays on this device.",
-    "bill-mark-only": "A bill marked paid before its expense was recorded: the mark stays on this device only.",
+    "bill-mark-only": "A bill marked paid before its expense was recorded: choose whether to record it.",
     "delete-in-undo-window": "The deletion can still be undone; it is sent afterwards.",
     "versions-not-synced": "Files with several versions are not synced.",
     "upload-pending": "The file is waiting to be uploaded.",
@@ -306,5 +307,12 @@
     "file-owner-unknown": "Files whose task is no longer here",
     "unchecked": "Could not check everything on this device",
     "other": "Other data"
-  }
+  },
+  "billMark": {
+    "detail": "Ticked on {day}: {amount} {currency}, with no expense recorded.",
+    "title": "Record this expense?",
+    "body": "An expense of {amount} {currency} will be added, dated the day you ticked it. If you already entered it by hand, choose to keep the tick only on this device instead, or it will be counted twice.",
+    "record": "Record the expense"
+  },
+  "askAgain": "Ask me again"
 }

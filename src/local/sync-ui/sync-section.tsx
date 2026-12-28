@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { useLocalAccount } from "../account/provider";
 import { startLocalSignIn } from "../account/sign-in";
 import { cardClass, downloadBlob, mutedClass } from "../device/ui";
+import { BILL_MARK, recordMarkedExpense } from "../sync/bill-marks";
 import type { SyncPreview } from "../sync/engine";
 import { SyncHttpError, SyncNetworkError } from "../sync/transport";
 import type { RecoveryRow } from "../sync/types";
@@ -293,6 +294,36 @@ function OnBody({ sync, overview }: { sync: SyncContextValue; overview: SyncOver
     </Button>
   );
 
+  const billChoice = (key: string) => {
+    const mark = data.names[key]?.mark;
+    return (
+      <>
+        {mark ? <span>{t("billMark.detail", { amount: format.number(Number(mark.amount)), currency: mark.currency, day: format.dateTime(new Date(`${mark.paidDay}T12:00:00`), { dateStyle: "medium" }) })}</span> : null}
+        <div className="flex flex-wrap gap-2">
+          {mark ? (
+            <ConfirmDialog
+              title={t("billMark.title")}
+              description={t("billMark.body", { amount: format.number(Number(mark.amount)), currency: mark.currency })}
+              confirmLabel={t("billMark.record")}
+              onConfirm={() =>
+                act(async () => {
+                  await recordMarkedExpense(sync.db, mark.id);
+                  void sync.runner.syncNow();
+                })
+              }
+              trigger={
+                <Button size="sm" variant="outline" disabled={busy}>
+                  {t("billMark.record")}
+                </Button>
+              }
+            />
+          ) : null}
+          {button(t("keepLocal"), () => void act(() => sync.engine.leaveHere(key)))}
+        </div>
+      </>
+    );
+  };
+
   const conflicts = data.recovery.filter((e) => e.kind === "conflict");
   const refused = data.recovery.filter((e) => e.kind === "refused");
   const copies = data.recovery.filter((e) => e.kind !== "conflict" && e.kind !== "refused");
@@ -407,6 +438,18 @@ function OnBody({ sync, overview }: { sync: SyncContextValue; overview: SyncOver
             <li key={item.record} className={row}>
               {title(item.record, data.names)}
               {reason(item.reason)}
+              {item.reason === BILL_MARK ? billChoice(item.record) : null}
+            </li>
+          ))}
+        </Group>
+      ) : null}
+      {status.acknowledged?.length ? (
+        <Group testId="acknowledged" title={t("section.acknowledged")}>
+          {status.acknowledged.map((item) => (
+            <li key={item.record} className={row}>
+              {title(item.record, data.names)}
+              {reason(item.reason)}
+              <div>{button(t("askAgain"), () => void act(() => sync.engine.leaveHere(item.record, false)))}</div>
             </li>
           ))}
         </Group>

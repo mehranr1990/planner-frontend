@@ -12,6 +12,7 @@ export interface EngineStatus {
   conflicts: number;
   waiting: { record: string; reason: string }[];
   keptLocal: string[];
+  acknowledged?: { record: string; reason: string }[];
   unapplied?: string[];
   unsupported?: { type: string; count: number }[];
   unsent?: { entity: string; count: number }[];
@@ -48,7 +49,7 @@ export function headlineOf(run: RunnerState, status: EngineStatus | null, recove
     status.held.length || status.refused.length || status.conflicts || status.waiting.length || status.keptLocal.length || recovery.length || report.scopeErrors?.length ||
     status.unapplied?.length || status.unsupported?.length || status.unsent?.length || status.differs?.length || unreadScopes(status);
   if (attention) return "attention";
-  if (report.state === "synced" && status.link!.status === "linked" && !run.changed) return status.stays?.length ? "partial" : "synced";
+  if (report.state === "synced" && status.link!.status === "linked" && !run.changed) return status.stays?.length || status.acknowledged?.length ? "partial" : "synced";
   return "pending";
 }
 

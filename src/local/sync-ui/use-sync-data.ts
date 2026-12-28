@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { subscribeLocalChanges, type LocalDb } from "../db";
 import { createAdapterCtx } from "../sync/ctx";
+import { BILL_MARK, billMark, type BillMark } from "../sync/bill-marks";
 import { createSyncRegistry } from "../sync/registry";
 import { recordsTable } from "../sync/tables";
 import type { RecoveryRow } from "../sync/types";
@@ -13,6 +14,8 @@ import { isOn, type EngineStatus } from "./view";
 export interface ItemName {
   type: string;
   name?: string;
+  /** Set for a tick that has no expense yet. */
+  mark?: BillMark;
 }
 
 export interface SyncData {
@@ -46,7 +49,8 @@ export async function namesOf(db: LocalDb, keys: string[]): Promise<Record<strin
       const local = await db.transaction("rw", tables, () => adapter.read(ctx, record.localId)).catch(() => null);
       name = nameIn(local?.fields) ?? name;
     }
-    out[key] = { type, ...(name ? { name } : {}) };
+    const mark = type === "FINANCE_TRANSACTION" && record?.waiting === BILL_MARK ? await billMark(db, record.localId) : null;
+    out[key] = { type, ...(name ? { name } : {}), ...(mark ? { mark, name: mark.name } : {}) };
   }
   return out;
 }
@@ -63,7 +67,7 @@ export function useSyncData(sync: SyncContextValue | null, revision: number): Sy
     const load = async () => {
       const mine = ++sequence;
       const [status, recovery] = await Promise.all([sync.engine.status(), sync.engine.listRecovery()]);
-      const keys = new Set([...status.held, ...status.refused, ...status.waiting].map((x) => x.record).concat(status.keptLocal, status.unapplied ?? [], status.differs ?? [], recovery.map((r) => r.recordKey)));
+      const keys = new Set([...status.held, ...status.refused, ...status.waiting].map((x) => x.record).concat(status.keptLocal, status.unapplied ?? [], status.differs ?? [], (status.acknowledged ?? []).map((x) => x.record), recovery.map((r) => r.recordKey)));
       // The lists are only shown while Sync is on.
       const names = isOn(status) ? await namesOf(sync.db, [...keys]) : {};
       if (alive && mine === sequence) setData({ status, recovery, names });
