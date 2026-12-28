@@ -562,6 +562,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
       let pending = 0;
       const clean = new Map<string, boolean>();
       const waiting = new Set<number>();
+      const unsendable = new Set<string>(); // every later row of such a record is waiting too, not pending
       for (const row of await outboxSince(link.watermark)) {
         const refs = await refsOf(row);
         if (!refs) continue;
@@ -575,6 +576,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
             const fields = local?.fields ?? null;
             if (record?.keptLocal) {
               clean.set(key, false);
+              unsendable.add(key);
               waiting.add(row.seq!);
               continue;
             }
@@ -582,6 +584,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
               // Listed in status(), not counted as pending; the row is kept.
               if (record) await recordsTable(db).put({ ...record, waiting: local.waiting, planned: 0 });
               clean.set(key, false);
+              unsendable.add(key);
               waiting.add(row.seq!);
               continue;
             }
@@ -595,6 +598,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
             }
             clean.set(key, agreed);
           }
+          if (unsendable.has(key)) waiting.add(row.seq!);
           ok &&= clean.get(key)!;
         }
         if (ok) await db.outbox.delete(row.seq!);
