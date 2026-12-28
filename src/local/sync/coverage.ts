@@ -60,7 +60,7 @@ export const GAPS = gapList({
   "task-area": ["tasks", "server", "Task area / project name"],
   "task-stamps": ["tasks", "server", "Creation / completion instants are re-stamped by the server"],
   "task-goal-link": ["goals", "server", "Goal link of a repeating task or a Project task"],
-  "task-project-copy": ["projects", "wire", "Energy, context, checklist, labels, category, notes, links on a Project task"],
+  "task-project-copy": ["projects", "wire", "Energy, context, category, labels and checklist of the Personal copy of a Project task"],
   "recurrence-master-edit": ["tasks", "server", "Edits of a series master task are refused"],
   "block-energy": ["calendar", "server", "Energy of a time block"],
   "block-done": ["calendar", "server", "Done mark of a block without a task"],
@@ -101,7 +101,17 @@ export const GAPS = gapList({
   "project-delete-restore": ["projects", "wire", "Deleting and restoring a Project"],
   "project-task-milestone": ["projects", "wire", "Changing the milestone of an existing task"],
   "project-task-restore": ["projects", "server", "Restoring a deleted Project task"],
-  "project-task-extras": ["projects", "server", "Subtasks, calendar visibility, start instants; own time / duration / cleared day on the Personal copy"],
+  "project-task-extras": ["projects", "server", "Calendar visibility, start instant; own time / duration / cleared day on the Personal copy"],
+  "project-task-subtasks": ["projects", "client", "Subtasks of a Project task (the task commands take parentTaskId)"],
+  // ── no field of their own (BEHAVIOUR_GAPS) ──
+  "file-target": ["files", "client", "Files of a project goal, document or register item are not shown"],
+  "saved-filters": ["tasks", "wire", "Saved task filters (server has them; no sync type, no local store)"],
+  "comment-targets": ["projects", "client", "Comments on a project, goal or document are not shown"],
+  "cancelled-column": ["projects", "client", "A cancelled task on a board without a cancelled column"],
+  "milestone-other-phase": ["projects", "server", "A task in one phase with a milestone of another"],
+  "routine-time-zone": ["habits", "server", "A routine in a time zone other than the account's"],
+  "reminder-deleted-task": ["habits", "server", "A reminder whose task was deleted before the first upload"],
+  "planning-review-daily": ["calendar", "client", "Morning and evening reviews made online are not shown"],
   "project-order": ["projects", "server", "Order of custom fields"],
   "project-field-extras": ["projects", "server", "URL type, required flag, applies-to of custom fields"],
   "project-dependency-type": ["projects", "server", "Changing a dependency type; milestone dependencies"],
@@ -646,7 +656,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
     }),
   ),
   projectTaskDetails: table(
-    fields<ProjectTaskDetailRow>()({ id: derived("task id"), projectId, subtasks: gap("project-task-extras"), showInCalendar: gap("project-task-extras"), rev, updatedAt }),
+    fields<ProjectTaskDetailRow>()({ id: derived("task id"), projectId, subtasks: gap("project-task-subtasks"), showInCalendar: gap("project-task-extras"), rev, updatedAt }),
   ),
   projectTaskComments: table(
     fields<ProjectTaskCommentRow>()({
@@ -875,7 +885,7 @@ export const NESTED_COVERAGE: Readonly<Record<string, FieldMap>> = {
 
 /** Every key the app writes in localStorage / sessionStorage / cookies, by what is in it. */
 export const STORAGE_COVERAGE: Readonly<Record<string, Entry>> = {
-  "planexa.local.prefs": sync("SETTINGS", "settings-account", "settings-app"),
+  "planexa.local.prefs": gap("settings-account", "settings-app"),
   "planexa.local.planner": gap("settings-app", "settings-focus", "settings-account"),
   "mp-preferences": device("cookie of the online app; read once as a fallback"),
   "mp-planner": device("cookie of the online app; read once as a fallback"),
@@ -892,6 +902,15 @@ export const STORAGE_COVERAGE: Readonly<Record<string, Entry>> = {
   "mp-calendar-layers": device("change event name for the hidden calendar layers"),
   "mp-msg-search-history": device("recent message searches on this device (online app)"),
   "mp-sheet-opened": device("history mark of an open sheet"),
+  "planexa-local": device("channel between the tabs of this browser"),
+  "planexa-local:msg": device("message between the tabs of this browser"),
+  "planexa-local:update-later:": device("app update postponed in this tab"),
+  "planexa-local-": device("name prefix of this device's databases"),
+  "planexa-local-registry": device("list of the profiles on this device"),
+  "planexa-local-change": device("change notice between tabs"),
+  "planexa-local-tab:": device("lock name of one tab"),
+  "planner.push.device": device("push subscription of this browser"),
+  "company-scope:": device("department filter of one tab (online app)"),
 };
 
 /** `Preferences` (planexa.local.prefs). */
@@ -906,6 +925,97 @@ export const PLANNER_COVERAGE = fields<PlannerSettings>()({
   planning: gap("settings-app"), weeklyReview: gap("settings-app"), focus: gap("settings-focus"), privacy: gap("settings-app"),
   insights: gap("settings-app"),
 });
+
+// ── gaps that are behaviour, not a field ────────────────────────────────────────────────────────────────────────
+
+/** Things a field map cannot show. They count as gaps until they are implemented. */
+export const BEHAVIOUR_GAPS: readonly GapId[] = [
+  "file-target", "saved-filters", "comment-targets", "cancelled-column", "milestone-other-phase", "routine-time-zone",
+  "reminder-deleted-task", "planning-review-daily",
+];
+
+/**
+ * Every "waiting / not synced" reason an adapter can give (a fragment of its text), and the gap it is. "transient" =
+ * it goes away by itself (an upload or a parent still on its way). The guard test reads the adapters and fails on a
+ * reason that is not here.
+ */
+export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
+  "Time blocks of Project tasks": "project-task-planning",
+  "A day plan with a Project task": "project-task-planning",
+  "Priorities that name a Project task": "project-task-planning",
+  "A reminder of a Project task": "project-task-planning",
+  "A note linked to a Project task": "project-task-planning",
+  "The task of this reminder was deleted": "reminder-deleted-task",
+  "add or remove the repeat rule": "calendar-recurrence-edit",
+  "move the start of an existing series": "calendar-recurrence-edit",
+  "edit a series that was already split": "calendar-recurrence-edit",
+  "end a series at a past occurrence": "calendar-recurrence-edit",
+  "bring a cancelled occurrence back": "calendar-recurrence-edit",
+  "takes no edit of a past occurrence": "calendar-recurrence-edit",
+  "A habit's type and unit": "habit-unit",
+  "The routine's time zone differs": "routine-time-zone",
+  "Sorting a capture": "capture-triage",
+  "the cloud keeps this time without the task link": "focus-task-link",
+  "A timer entry cannot be changed": "focus-task-link",
+  "project-delete-needs-password": "project-delete-restore",
+  "project-not-here": "transient",
+  "versions-not-synced": "file-versions",
+  "upload-blocked:": "transient",
+  "upload-pending": "transient",
+  "upload-not-finished": "transient",
+  "server-rejected-upload": "transient",
+  "not-downloaded": "transient",
+  "file-not-downloaded": "transient",
+  "file-not-on-this-device": "transient",
+  "file-not-uploaded": "transient",
+  "file-still-used": "transient",
+  "folder-not-empty-on-server": "transient",
+  "delete-in-undo-window": "transient",
+  "detach-not-supported": "file-project-link",
+  "project-file-link-not-supported": "file-project-link",
+  "target-not-supported": "file-target",
+  // adapters/projects-device.ts
+  health: "project-settings",
+  "capacity-hours": "project-settings",
+  "review-or-blocked-status": "project-workflow-extras",
+  "cancelled-status": "cancelled-column",
+  "milestone-change": "project-task-milestone",
+  "milestone-of-another-phase": "milestone-other-phase",
+  time: "project-task-extras",
+  "cleared-date": "project-task-extras",
+  duration: "project-task-extras",
+  energy: "task-project-copy",
+  context: "task-project-copy",
+  notes: "task-notes",
+  checklist: "task-project-copy",
+  labels: "task-project-copy",
+  links: "task-links",
+  category: "task-project-copy",
+  goalId: "task-goal-link",
+  trigger: "project-risk-extras",
+  "review-date": "project-risk-extras",
+  "milestone-link": "project-risk-extras",
+  "task-links": "project-risk-extras",
+  "checklist-details": "project-risk-extras",
+  "watching-status": "project-risk-extras",
+  subtasks: "project-task-subtasks",
+  "hidden-from-calendar": "project-task-extras",
+  "dependency-type": "project-dependency-type",
+  "milestone-dependency": "project-dependency-type",
+  "url-format": "project-field-extras",
+  "required-flag": "project-field-extras",
+  "applies-to": "project-field-extras",
+  "older-versions": "project-document-versions",
+  "workflow-changes": "project-workflow",
+  "workflow-draft": "project-workflow",
+  allocation: "project-allocation",
+  "risk-history": "project-risk-history",
+  // The file on this device is damaged (nothing to send), and the scan mark of local files (not a reason).
+  "damaged-bytes": "transient",
+  "missing-bytes": "transient",
+  "not-scanned-local": "transient",
+  "activity-log": "project-activity",
+};
 
 // ── summary ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -925,5 +1035,6 @@ export function knownGaps(): string[] {
   add("storage", STORAGE_COVERAGE);
   add("preferences", PREFERENCES_COVERAGE);
   add("planner", PLANNER_COVERAGE);
+  for (const id of BEHAVIOUR_GAPS) out.push(`behaviour:${id}`);
   return out.sort();
 }

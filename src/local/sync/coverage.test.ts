@@ -16,7 +16,7 @@ import { describe, expect, it } from "vitest";
 import { getPlannerToday } from "@/data/clock";
 import { addDaysToDay, weekdayOfDay } from "@/lib/dates/clock-time";
 import { openLocalDb, type LocalDb } from "../db";
-import { applyMigrations, MIGRATIONS } from "../db/schema";
+import { MIGRATIONS } from "../db/schema";
 import { createLocalRepositories } from "../repos/create";
 import { createLocalCalendarGap } from "../repos/plan/calendar-gap";
 import { createLocalPlanningGap } from "../repos/plan/planning-gap";
@@ -30,8 +30,8 @@ import { brainDumpAdapter, textCaptureAdapter } from "./adapters/capture";
 import { createFileAdapters } from "./adapters/files";
 import { financeAdapters } from "./adapters/finance";
 import { timeEntryAdapter } from "./adapters/focus";
-import { goalAdapter, lifeAreaAdapter } from "./adapters/goals";
-import { habitAdapter, routineAdapter, routineRunAdapter } from "./adapters/habits";
+import { goalAdapter, goalReviewAdapter, lifeAreaAdapter } from "./adapters/goals";
+import { habitAdapter, habitEntryAdapter, routineAdapter, routineRunAdapter } from "./adapters/habits";
 import { dailyPlanAdapter, planningReviewAdapter, prioritiesAdapter, workingHoursAdapter } from "./adapters/planning";
 import { createProjectAdapters } from "./adapters/projects";
 import { seedWorkflow } from "../repos/projects/core/seed";
@@ -39,7 +39,8 @@ import { notificationPreferenceAdapter, reminderAdapter } from "./adapters/remin
 import { checklistAdapter, labelAdapter } from "./adapters/task-links";
 import { recurrenceAdapter, taskAdapter } from "./adapters/tasks";
 import { journalAdapter, moodAdapter, noteAdapter, noteFolderAdapter } from "./adapters/writing";
-import { GAPS, knownGaps, NESTED_COVERAGE, STORAGE_COVERAGE, TABLE_COVERAGE, type FieldMap } from "./coverage";
+import { GAPS, knownGaps, NESTED_COVERAGE, PLANNER_COVERAGE, PREFERENCES_COVERAGE, STORAGE_COVERAGE, TABLE_COVERAGE, WAITING_REASONS, type FieldMap } from "./coverage";
+import { createSyncRegistry } from "./registry";
 import { createAdapterCtx } from "./ctx";
 import { canonical } from "./merge";
 import type { AnyAdapter } from "./types";
@@ -65,13 +66,39 @@ describe("sync coverage registry", () => {
     const stores = new Map<string, string | null>();
     for (const migration of MIGRATIONS) for (const [name, spec] of Object.entries(migration.stores)) stores.set(name, spec);
     expect([...stores].filter(([, spec]) => spec !== null).map(([name]) => name).sort()).toEqual(tables);
-    expect(applyMigrations).toBeTypeOf("function");
   });
 
   it("names every gap, and only real ones", () => {
     expect(knownGaps()).toEqual([...KNOWN_GAPS].sort());
     const used = new Set(knownGaps().map((line) => line.slice(line.lastIndexOf(":") + 1)));
     expect(Object.keys(GAPS).filter((id) => !used.has(id))).toEqual([]);
+  });
+
+  it("says synced only for types that have an adapter", () => {
+    const types = new Set(createSyncRegistry({ retentionPolicyVersion: async () => "v" }).adapters.filter((a) => !a.deviceOnly).map((a) => a.type));
+    const maps = [...Object.values(TABLE_COVERAGE).map((t) => t.fields), ...Object.values(NESTED_COVERAGE), STORAGE_COVERAGE, PREFERENCES_COVERAGE, PLANNER_COVERAGE];
+    const claimed = maps.flatMap((map) => Object.values(map)).flatMap((entry) => (entry.status === "synced" ? [entry.type] : []));
+    // "*_DELETE": a tombstone, sent as the delete command of whichever adapter knew the record.
+    expect([...new Set(claimed)].filter((type) => type !== "*_DELETE" && !types.has(type))).toEqual([]);
+  });
+
+  it("maps every waiting reason of the adapters to a gap or to transient", () => {
+    const dir = join(process.cwd(), "src/local/sync/adapters");
+    const found: string[] = [];
+    for (const name of readdirSync(dir).filter((file) => !file.includes(".test."))) {
+      const source = readFileSync(join(dir, name), "utf8");
+      // Sentences the person is told (four words or more).
+      for (const match of source.matchAll(/["`]((?:The|A|Time|Priorities|Sorting) [^"`\n]*(?: [^"`\n ]+){3}[^"`\n]*)["`]/g)) found.push(match[1]!);
+      // Short codes: in the files adapter and in the list of what stays on this device.
+      if (name === "files.ts")
+        for (const match of source.matchAll(/(?:waiting\??:?|return|[?:]) "([a-z]+(?:-[a-z]+)+:?)"/g)) found.push(match[1]!);
+      if (name === "projects-device.ts") {
+        for (const match of source.matchAll(/(?:push\(|\? \[)"([a-z-]+)"/g)) found.push(match[1]!);
+        for (const match of source.matchAll(/for \(const key of \[([^\]]+)\]/g)) found.push(...[...match[1]!.matchAll(/"(\w+)"/g)].map((m) => m[1]!));
+      }
+    }
+    expect(found.length).toBeGreaterThan(40);
+    expect(found.filter((reason) => !Object.keys(WAITING_REASONS).some((known) => reason === known || (known.includes(" ") && reason.includes(known))))).toEqual([]);
   });
 
   // ── 4: browser storage ──────────────────────────────────────────────────────────────────────────────────────────
@@ -82,7 +109,7 @@ describe("sync coverage registry", () => {
         const path = join(dir, entry.name);
         if (entry.isDirectory()) walk(path);
         else if (/\.tsx?$/.test(entry.name) && !/\.test\.|test-fixtures/.test(entry.name) && entry.name !== "coverage.ts")
-          for (const match of readFileSync(path, "utf8").matchAll(/["'`]((?:mp|planexa\.local)[-.][A-Za-z.-]*[A-Za-z])["'`]/g)) found.add(match[1]!);
+          for (const match of readFileSync(path, "utf8").matchAll(/["'`]((?:mp|planexa\.local|planexa-local|planner\.push|company-scope)(?:[-.:][A-Za-z.:-]*?)?)(?=\$\{|["'`])/g)) found.add(match[1]!);
       }
     };
     walk(join(process.cwd(), "src"));
@@ -95,6 +122,21 @@ describe("sync coverage registry", () => {
 const unknownKeys = (path: string, map: FieldMap, value: unknown, out: Set<string>) => {
   if (value && typeof value === "object") for (const key of Object.keys(value)) if (!(key in map)) out.add(`${path}.${key}`);
 };
+
+/** The values of `name` in every object found at `path` of a row. */
+function nestedObjects(row: unknown, table: string, path: string): unknown[] {
+  let values: unknown[] = [row];
+  for (const part of path.slice(table.length + 1).split(".")) {
+    const many = part.endsWith("[]") || part.endsWith("{}");
+    const key = many ? part.slice(0, -2) : part;
+    values = values.flatMap((value) => {
+      const next = (value as Row | null | undefined)?.[key];
+      return next === undefined || next === null ? [] : many ? Object.values(next as Row) : [next];
+    });
+  }
+  return values;
+}
+const nestedValues = (row: unknown, table: string, path: string, name: string) => nestedObjects(row, table, path).map((value) => (value as Row)[name] ?? null);
 
 /** Keys of every stored row (and nested value) that the registry does not know. */
 async function unregistered(db: LocalDb): Promise<{ unknown: string[]; reached: string[] }> {
@@ -112,16 +154,7 @@ async function unregistered(db: LocalDb): Promise<{ unknown: string[]; reached: 
       }
       for (const [path, map] of Object.entries(NESTED_COVERAGE)) {
         if (!path.startsWith(`${table.name}.`)) continue;
-        let values: unknown[] = [row];
-        for (const part of path.slice(table.name.length + 1).split(".")) {
-          const many = part.endsWith("[]") || part.endsWith("{}");
-          const name = many ? part.slice(0, -2) : part;
-          values = values.flatMap((value) => {
-            const next = (value as Row | null | undefined)?.[name];
-            return next === undefined || next === null ? [] : many ? Object.values(next as Row) : [next];
-          });
-        }
-        for (const value of values) unknownKeys(path, map, value, out);
+        for (const value of nestedObjects(row, table.name, path)) unknownKeys(path, map, value, out);
       }
     }
   }
@@ -214,9 +247,8 @@ describe("fields written by the real repositories", () => {
     await repos.projectWork.addChecklistItem(pid, one.id, "step");
     await repos.projectWork.createDocument(pid, { title: "Page", body: "x" });
     await repos.projectGoals.create(pid, { title: "Aim", horizon: "SHORT_TERM", description: "d", milestoneId: milestone.id });
-    const riskId = (await repos.projectWork.createRegisterItem(pid, { kind: "RISK", title: "Risk", description: "d", severity: "HIGH", mitigation: "m", probability: 60 })) as never as string;
+    await repos.projectWork.createRegisterItem(pid, { kind: "RISK", title: "Risk", description: "d", severity: "HIGH", mitigation: "m", probability: 60 });
     const riskRow = (await db.table("projectRisks").where("projectId").equals(pid).first())!;
-    expect(riskId === undefined || riskRow !== undefined).toBe(true);
     await repos.projectWork.addRegisterChecklistItem(pid, riskRow.id, "check");
     const risks = repos.risks as never as { update(p: string, r: string, patch: unknown, rev: number): Promise<unknown>; addComment(p: string, r: string, body: string): Promise<unknown> };
     await risks.addComment(pid, riskRow.id, "note");
@@ -354,8 +386,8 @@ const CASES: Case[] = [
     data: { rule: {} },
   },
   { adapter: notificationPreferenceAdapter, table: "settingsNotificationPrefs", localId: "prefs", rows: { settingsNotificationPrefs: [{ key: "prefs", inApp: true, quietStart: "22:00", quietEnd: "07:00", ...bits }] }, change: { inApp: false, quietStart: "23:00", quietEnd: "06:00" } },
-  { adapter: noteFolderAdapter, table: "notesFolders", rows: { notesFolders: [{ id: id(26), ...bits, folder: { id: id(26), title: "F", parentId: null, position: 0, state: "ACTIVE" } }] }, change: { folder: { id: id(26), title: "G", parentId: null, position: 2, state: "ARCHIVED" } } },
-  { adapter: noteAdapter, table: "notesNotes", rows: { notesNotes: [{ id: id(27), ...bits, note: { id: id(27), title: "N", content: { format: "MARKDOWN", version: 1, content: "a" }, folderId: null, taskId: null, goalId: null, state: "ACTIVE", revisionId: "x", createdAt: AT } }] }, change: { note: { id: id(27), title: "M", content: { format: "MARKDOWN", version: 1, content: "b" }, folderId: null, taskId: null, goalId: null, state: "ARCHIVED", revisionId: "x", createdAt: AT } } },
+  { adapter: noteFolderAdapter, table: "notesFolders", rows: { notesFolders: [{ id: id(29), ...bits, folder: { id: id(29), title: "Parent", parentId: null, position: 1, state: "ACTIVE" } }, { id: id(26), ...bits, folder: { id: id(26), title: "F", parentId: null, position: 0, state: "ACTIVE" } }] }, change: { folder: { id: id(26), title: "G", parentId: id(29), position: 2, state: "ARCHIVED" } } },
+  { adapter: noteAdapter, table: "notesNotes", rows: { tasks: [taskRow(10)], notesFolders: [{ id: id(29), ...bits, folder: { id: id(29), title: "Parent", parentId: null, position: 1, state: "ACTIVE" } }], captureGoals: [], notesNotes: [{ id: id(27), ...bits, note: { id: id(27), title: "N", content: { format: "MARKDOWN", version: 1, content: "a" }, folderId: null, taskId: null, goalId: null, state: "ACTIVE", revisionId: "x", createdAt: AT } }] }, change: { note: { id: id(27), title: "M", content: { format: "MARKDOWN", version: 1, content: "b" }, folderId: id(29), taskId: id(10), goalId: id(3), state: "ARCHIVED", revisionId: "x", createdAt: AT } } },
   { adapter: journalAdapter, table: "notesJournal", rows: { notesJournal: [{ id: day, ...bits, entry: { day, mood: null, energy: null, checkedInAt: null, wentWell: "", text: "a", prompts: [], tags: [], updatedAt: AT } }] }, change: { entry: { day, mood: null, energy: null, checkedInAt: null, wentWell: "w", text: "b", prompts: [{ id: "p", answer: "a" }], tags: ["t"], updatedAt: AT } } },
   { adapter: journalAdapter, table: "notesJournalRecords", rows: { notesJournalRecords: [{ id: id(28), day, createdAt: AT, recordedAt: AT, deleted: false, title: "a", content: "a", timezone: "Asia/Tehran", ...bits }] }, change: { title: "b", content: "b" } },
   { adapter: moodAdapter, table: "notesJournal", rows: { notesJournal: [{ id: day, ...bits, entry: { day, mood: 2, energy: "low", checkedInAt: AT, wentWell: "", text: "", prompts: [], tags: [], updatedAt: AT } }] }, change: { entry: { day, mood: 5, energy: "high", checkedInAt: AT, wentWell: "", text: "", prompts: [], tags: [], updatedAt: AT } } },
@@ -415,6 +447,21 @@ CASES.push(
   { adapter: byType("PROJECT_DEPENDENCY"), table: "projectTaskDeps", rows: { ...inProject, projectTasks: [pTask(40), pTask(44), pTask(45)], projectTaskDeps: [{ id: id(46), projectId: id(1), predecessorId: id(40), successorId: id(44), type: "FS", lagDays: 0, ...bits }] }, change: { lagDays: 2 }, created: { predecessorId: id(45), successorId: id(45), type: "SS" } },
 );
 
+const budgetRow: Row = { id: id(72), name: "B", currency: "IRR", scale: 0, limit: "100", categoryId: null, period: "MONTHLY", timezone: "Asia/Tehran", calendar: "JALALI", firstDayOfWeek: 6, archived: false, createdAt: 1, ...bits };
+const reviewRow: Row = { id: id(50), goalId: id(3), kind: "REVIEW", reflection: "a", percentage: "0.00", goalRevision: 1, targetText: null, createdAt: AT, ...bits };
+const goalRow = (n: number): Row => ({ id: id(n), title: "Goal", progress: 0, status: "on-track", nextStep: null, nextStepDay: null, lifecycle: "active", order: 1, ...bits });
+
+CASES.push(
+  {
+    adapter: byType("FINANCE_BUDGET_PERIOD"),
+    table: "financeBudgetPeriods",
+    rows: { financeBudgetDefs: [budgetRow], financeBudgetPeriods: [{ id: id(51), budgetId: id(72), startDate: "2026-09-23", endDate: "2026-10-22", currency: "IRR", scale: 0, limit: "100", categoryId: null, timezone: "Asia/Tehran", calendar: "JALALI", firstDayOfWeek: 6, createdAt: 1, ...bits }] },
+    change: { limit: "300" },
+    created: { startDate: "2026-10-23" },
+  },
+  { adapter: goalReviewAdapter, table: "captureGoalLog", rows: { captureGoals: [goalRow(3)], captureGoalLog: [reviewRow] }, change: {}, created: { reflection: "b" }, data: { kind: "REVIEW" } },
+);
+
 /** Table-level fields that travel inside a nested object are proven through that object. */
 const proven = new Set<string>();
 
@@ -459,14 +506,56 @@ describe("synced fields travel", () => {
         expect(canonical(await read(other)), "the change arrives").toBe(canonical(next));
         expect((await unregistered(other.db)).unknown).toEqual([]);
         proven.add(`${spec.table}.${field}`);
+        // A nested value is proven only when its own value changed and arrived on the other device.
+        const rows = await Promise.all([(await device(spec, {})).db, after.db, other.db].map(async (db) => (await db.table(spec.table).get(after.primary)) as Row | undefined));
+        for (const [path, map] of Object.entries(NESTED_COVERAGE)) {
+          if (!path.startsWith(`${spec.table}.`)) continue;
+          for (const [name, entry] of Object.entries(map)) {
+            if (entry.status !== "synced") continue;
+            const [a, b, c] = rows.map((row) => canonical(nestedValues(row, spec.table, path, name)));
+            if (a !== b && b === c) proven.add(`${path}.${name}`);
+          }
+        }
       });
     }
+  }
+
+  // One record per habit and day: its own shape, so its own cases.
+  for (const [field, family, value, target] of [
+    ["doneDays", "LOG", [day], null],
+    ["skippedDays", "SKIP", [day], null],
+    ["restDays", "REST", [day], null],
+    ["amounts", "LOG", { [day]: 3 }, { amount: 8, unit: "count" }],
+  ] as const) {
+    it(`HABIT_ENTRY habits.${field}`, async () => {
+      const habit: Row = { id: id(23), title: "H", pinned: false, doneDays: [], restWeekdays: [], startDay: "2026-10-01", rank: 0, reminderArmedAt: 0, target, ...bits };
+      const agreed = { title: "H", icon: "default", area: null, restWeekdays: [], targetAmount: target ? "8" : null, unit: target ? "COUNT" : null, unitLabel: null, startDay: "2026-10-01", archived: false, timeOfDay: "anytime", preferredTime: null, reminder: null };
+      const record = { key: `HABIT|${id(23)}`, localKey: `HABIT|${id(23)}`, type: "HABIT", id: id(23), localId: id(23), scope: "", rev: 1, base: agreed, baseData: null, deleted: false, gen: 0, planned: 0 };
+      const localId = `${id(23)}|${day}|${family}`;
+      const [mine, other] = [await open(), await open()];
+      for (const db of [mine, other]) {
+        await db.table("habits").put(habit);
+        await db.table("syncRecords").put(record);
+      }
+      await mine.table("habits").put({ ...habit, [field]: value });
+      const read = (db: LocalDb) => inside(db, habitEntryAdapter, () => habitEntryAdapter.read(createAdapterCtx(db, Date.now), localId));
+      const next = (await read(mine))?.fields as Row;
+      expect(next, "the change is read").toBeTruthy();
+      expect(await read(other)).toBeNull();
+      const command = await inside(mine, habitEntryAdapter, () => habitEntryAdapter.command(createAdapterCtx(mine, Date.now), { localId, id: id(60), desired: next as never, server: null, serverData: null, rev: 0, serverDeleted: false }));
+      expect(command, "the change is sent").toBeTruthy();
+      await inside(other, habitEntryAdapter, () => habitEntryAdapter.write(createAdapterCtx(other, Date.now), { localId, fields: next as never, data: {}, scopeId: "" }));
+      expect(((await other.table("habits").get(id(23))) as Row)[field]).toEqual(value);
+      proven.add(`habits.${field}`);
+    });
   }
 
   it("lists every synced field that has no proof", () => {
     const synced: string[] = [];
     for (const [name, value] of Object.entries(TABLE_COVERAGE))
       for (const [field, entry] of Object.entries(value.fields)) if (entry.status === "synced" && field !== "id") synced.push(`${name}.${field}`);
+    for (const [path, map] of Object.entries(NESTED_COVERAGE))
+      for (const [field, entry] of Object.entries(map)) if (entry.status === "synced" && field !== "id") synced.push(`${path}.${field}`);
     expect(synced.filter((field) => !proven.has(field)).sort()).toEqual([...UNPROVEN].sort());
   });
 });
