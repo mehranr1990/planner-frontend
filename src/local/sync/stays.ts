@@ -146,7 +146,6 @@ export const PROBES: Readonly<Record<string, Probe>> = {
   ),
   "focus-count-only": async (db) => (await has("focusDay", "extra")(db, null)) + (await has("timeEntry", "cycle")(db, null)),
   "settings-app": appSettings,
-  "file-versions": where("localFiles", (file) => list(file.versions).length > 1),
   "file-version-notes": where("localFiles", (file) => list(file.versions).some((v) => filled(v.note) || filled(v.restoredFrom))),
   "file-stamps": stamps(
     ["localFiles", ["FILE", "PROJECT_FILE"], self, "createdAt"],
@@ -183,6 +182,7 @@ export const SHOWN_PER_ITEM: Readonly<Record<string, string>> = {
   "finance-bill-backdate": "refused",
   "focus-task-link": "waiting",
   "file-project-link": "waiting",
+  "file-versions": "waiting: versions-not-synced (Project files)",
   "file-target": "waiting: target-not-supported (downloads)",
   "saved-filters": "no local store; nothing on this device",
   "settings-timezone": "no local setting; nothing on this device",

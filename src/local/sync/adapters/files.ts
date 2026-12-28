@@ -7,7 +7,10 @@
  * - A `localFiles` row is only created together with its bytes; until then the record is listed as waiting.
  * - A blob the server has not confirmed is never deleted by sync.
  *
- * Not synced (listed as waiting): files with more than one version, library file <-> task links, detaching an
+ * Versions of a Personal file: each is a server file of its own. The first one is "the file" (its id names the group);
+ * a later one has the local id `<fileId>:v<number>` and is added to the group with FILE_VERSION_ADD, oldest first.
+ *
+ * Not synced (listed as waiting): Project files with more than one version, library file <-> task links, detaching an
  * individual-Project task file, project files attached to goals / documents / register items. Folder nesting and
  * version notes stay where they are. A voice capture's own metadata belongs to the capture adapter.
  */
@@ -51,6 +54,10 @@ interface Journal {
   error?: string;
   /** The server refused exactly this content and name; not tried again until one of them changes. */
   refused?: string;
+  /** On the file: the local number of the version that is the server file itself (default: the oldest). */
+  root?: number;
+  /** On a later version: the file's revision when FILE_VERSION_ADD was last built for it. */
+  attach?: number;
 }
 
 const journalKey = (localId: string) => `syncFile:${localId}`;
@@ -75,7 +82,36 @@ const recordOf = (db: LocalDb, type: string, localId: string) => recordsTable(db
 const dataOf = (record: RecordRow) => (record.shadow ? record.shadow.data : record.baseData);
 const liveUnapplied = (record: RecordRow | undefined) => !!record?.shadow && !record.shadow.deleted && record.base === null;
 
-/** True only when the server holds exactly these bytes. */
+const CHILD = /^(.*):v(\d+)$/;
+
+/** The versions of a file, oldest first, each with the local id its server file is known by. */
+async function members(db: LocalDb, row: LocalFileRow) {
+  const root = (await readJournal(db, row.id)).root ?? Math.min(...row.versions.map((v) => v.version));
+  return [...row.versions]
+    .sort((a, b) => a.version - b.version)
+    .map((v) => ({ version: v, isRoot: v.version === root, id: v.version === root ? row.id : `${row.id}:v${v.version}` }));
+}
+
+/** A version as the single-version file its upload is. */
+const asFile = (row: LocalFileRow, m: { id: string; version: LocalFileRow["versions"][number] }): LocalFileRow => ({
+  ...row,
+  id: m.id,
+  name: m.version.name,
+  mime: m.version.mime,
+  sizeBytes: m.version.sizeBytes,
+  sha256: m.version.sha256,
+  versions: [m.version],
+});
+
+/** Every version's bytes are on the server: only then may this device's copy ever be dropped. */
+async function allConfirmed(db: LocalDb, type: string, row: LocalFileRow): Promise<boolean> {
+  if (row.versions.length === 1) return confirmed(db, type, row);
+  if (type !== "FILE") return false;
+  for (const m of await members(db, row)) if (!(await confirmed(db, type, asFile(row, m)))) return false;
+  return true;
+}
+
+/** True only when the server holds exactly these bytes (of a file with one version, or of one version). */
 async function confirmed(db: LocalDb, type: string, row: LocalFileRow): Promise<boolean> {
   if ((await readJournal(db, row.id)).confirmed === row.sha256) return true;
   const record = await recordOf(db, type, row.id);
@@ -86,9 +122,10 @@ async function confirmed(db: LocalDb, type: string, row: LocalFileRow): Promise<
 /** Why a local file is not (yet) something sync may speak about, or null. */
 async function notSendable(db: LocalDb, type: string, row: LocalFileRow): Promise<string | null> {
   if (row.removed) return "delete-in-undo-window";
-  if (row.versions.length > 1) return "versions-not-synced";
-  if (await confirmed(db, type, row)) return null;
-  const { error } = await readJournal(db, row.id);
+  if (row.versions.length > 1 && type !== "FILE") return "versions-not-synced";
+  if (await allConfirmed(db, type, row)) return null;
+  let error: string | undefined;
+  for (const m of await members(db, row)) error ??= (await readJournal(db, m.id)).error;
   return error ? `upload-blocked:${error}` : "upload-pending";
 }
 
@@ -112,7 +149,8 @@ const stillReferenced = async (db: LocalDb, type: string, field: string, id: str
 async function removeBytes(db: LocalDb, type: string, localId: string): Promise<void> {
   const row = await files(db).get(localId);
   // Never delete bytes the server has not confirmed: that copy may be the only one.
-  if (!row || row.versions.length > 1 || !(await confirmed(db, type, row))) return;
+  if (!row || !(await allConfirmed(db, type, row))) return;
+  for (const m of await members(db, row)) await db.table("meta").delete(journalKey(m.id));
   await blobs(db).where("fileId").equals(localId).delete();
   await links(db).where("fileId").equals(localId).delete();
   await voices(db).where("fileId").equals(localId).delete();
@@ -323,8 +361,10 @@ async function wanted<D extends FileData>(db: LocalDb, type: string): Promise<{ 
   for (const record of all) {
     if (!liveUnapplied(record)) continue;
     const data = record.shadow!.data as D;
-    // Unscanned content is never brought down. A version group is not shown in part.
-    if (data.status !== "READY" || data.scan !== "CLEAN" || (data.versionOf && data.versionOf !== record.id) || roots.has(record.id)) continue;
+    // Unscanned content is never brought down. A version group is not shown in part: a Personal one is brought down
+    // once all of it may be (the other versions follow the first), a Project one not at all.
+    if (data.status !== "READY" || data.scan !== "CLEAN" || (data.versionOf && data.versionOf !== record.id)) continue;
+    if (roots.has(record.id) && (type !== "FILE" || all.some((r) => (dataOf(r) as D | null)?.versionOf === record.id && ((dataOf(r) as D).status !== "READY" || (dataOf(r) as D).scan !== "CLEAN")))) continue;
     if ((await files(db).get(record.localId)) || (await db.tombstones.get(record.localId))) continue;
     out.push({ record, data });
   }
@@ -358,8 +398,88 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
   };
   const fileUsers: [string, string][] = [["FILE_LINK", "fileId"], ["VOICE_CAPTURE", "voiceFileId"]];
 
+  /** The server says this version belongs to the file. */
+  const attached = async (ctx: AdapterCtx, memberId: string, fileServerId: string) => {
+    const record = await recordOf(ctx.db, "FILE", memberId);
+    return !!record && (dataOf(record) as FileData | null)?.versionOf === fileServerId;
+  };
+  async function readVersion(ctx: AdapterCtx, localId: string, fileId: string, number: number): Promise<LocalRecord<{ filename: string }> | null> {
+    const row = await files(ctx.db).get(fileId);
+    if (!row) return (await deletedHere(ctx.db, fileId, "file")) ? { fields: null } : null;
+    const record = await recordOf(ctx.db, "FILE", localId);
+    const data = record ? (dataOf(record) as FileData | null) : null;
+    if (!data || !row.versions.some((v) => v.version === number)) return null;
+    const fields = { filename: data.filename };
+    return (await attached(ctx, localId, await ctx.serverId("FILE", fileId))) ? { fields } : { fields, waiting: "versions-not-synced" };
+  }
+  /** All versions are in the group, and the cloud's current one is not the current one here. */
+  async function otherCurrent(ctx: AdapterCtx, row: LocalFileRow): Promise<boolean> {
+    const record = await recordOf(ctx.db, "FILE", row.id);
+    if (!record?.rev) return false;
+    for (const m of await members(ctx.db, row)) if (!m.isRoot && !(await attached(ctx, m.id, record.id))) return false;
+    const group = (await recordsTable(ctx.db).where("type").equals("FILE").toArray())
+      .map((r) => dataOf(r) as (FileData & { versionNumber: number | null }) | null)
+      .filter((d): d is FileData & { versionNumber: number | null } => !!d && (d.id === record.id || d.versionOf === record.id));
+    const top = group.sort((a, b) => (b.versionNumber ?? 0) - (a.versionNumber ?? 0))[0];
+    return !!top?.sha256 && top.sha256 !== row.sha256;
+  }
+  /** A file with a version the server has not added yet is planned: the outbox row that named it is already spent. */
+  async function planVersions(ctx: AdapterCtx): Promise<void> {
+    for (const row of await files(ctx.db).toArray()) {
+      if (row.removed || row.versions.length < 2 || !(await allConfirmed(ctx.db, "FILE", row))) continue;
+      const record = await recordOf(ctx.db, "FILE", row.id);
+      if (!record) continue;
+      for (const m of await members(ctx.db, row))
+        if (!m.isRoot && !(await attached(ctx, m.id, record.id))) {
+          await recordsTable(ctx.db).where("key").equals(record.key).modify({ planned: 1 });
+          break;
+        }
+    }
+  }
+  /** A version added elsewhere to a file this device has: it becomes the current one here. */
+  async function downloadVersions(ctx: AdapterCtx, bytes: FileBytes, assertAccount: () => Promise<void>): Promise<void> {
+    const { db } = ctx;
+    const later = (await recordsTable(db).where("type").equals("FILE").toArray())
+      .filter((r) => liveUnapplied(r) && !CHILD.test(r.localId))
+      .map((record) => ({ record, data: record.shadow!.data as FileData & { versionNumber: number | null } }))
+      .filter(({ record, data }) => data.versionOf && data.versionOf !== record.id && data.status === "READY" && data.scan === "CLEAN")
+      .sort((a, b) => (a.data.versionNumber ?? 0) - (b.data.versionNumber ?? 0));
+    for (const { record, data } of later.slice(0, TRANSFERS)) {
+      const fileId = await ctx.localId("FILE", data.versionOf!);
+      if (!(await files(db).get(fileId))) continue;
+      try {
+        await assertAccount();
+        const content = await (await bytes.download(false, data.id)).arrayBuffer();
+        if (content.byteLength !== data.actualSize || (await sha256Hex(content)) !== data.sha256) continue;
+        await assertAccount();
+        await db.transaction("rw", [files(db), blobs(db), db.table("meta"), db.table("syncIds"), db.table("syncRecords")], async () => {
+          const row = await files(db).get(fileId);
+          if (!row) return;
+          const number = Math.max(...row.versions.map((v) => v.version)) + 1;
+          const localId = `${fileId}:v${number}`;
+          const blobId = crypto.randomUUID();
+          const version = { version: number, blobId, sizeBytes: content.byteLength, sha256: data.sha256!, mime: data.mimeType, name: data.filename, at: Date.parse(data.createdAt) || ctx.now() };
+          // The first version keeps naming the file, whatever numbers come after it.
+          const journal = await readJournal(db, fileId);
+          await writeJournal(db, fileId, { ...journal, root: journal.root ?? Math.min(...row.versions.map((v) => v.version)) });
+          await blobs(db).add({ id: blobId, fileId, sizeBytes: content.byteLength, sha256: version.sha256, bytes: content });
+          await files(db).put({ ...row, name: version.name, mime: version.mime, sizeBytes: version.sizeBytes, sha256: version.sha256, version: number, versions: [version, ...row.versions], rev: row.rev + 1, updatedAt: ctx.now() });
+          await writeJournal(db, localId, { confirmed: version.sha256, serverId: data.id });
+          await idsTable(db).put({ key: joinKey("FILE", localId), server: record.key });
+          const moved: RecordRow = { ...record, localId, localKey: joinKey("FILE", localId), planned: 1 };
+          delete moved.waiting;
+          await recordsTable(db).put(moved);
+        });
+      } catch (error) {
+        failed(record.key)();
+        if (classifyStorageError(error).kind !== "unknown" || transferFailure(error).stop) return;
+      }
+    }
+  }
+
   const file: EntityAdapter<{ filename: string }> = {
     type: "FILE",
+    version: 2,
     order: 40,
     space: "personal",
     tables: ["localFiles", "localFileBlobs", "localTaskFileLinks", "localVoiceCaptures", "tasks", "projectTasks", "projectTaskTombstones", "tombstones", "meta"],
@@ -378,10 +498,12 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
       return out;
     },
     async read(ctx, localId) {
+      const child = CHILD.exec(localId);
+      if (child) return readVersion(ctx, localId, child[1]!, Number(child[2]));
       const row = await files(ctx.db).get(localId);
       if (row) {
         if ((await placeOf(ctx.db, row))?.space !== "personal") return null;
-        const waiting = await notSendable(ctx.db, "FILE", row);
+        const waiting = (await notSendable(ctx.db, "FILE", row)) ?? (row.versions.length > 1 && (await otherCurrent(ctx, row)) ? "versions-not-synced" : null);
         return { fields: { filename: row.name }, ...(waiting ? { waiting } : {}) };
       }
       if (await deletedHere(ctx.db, localId, "file")) return { fields: null, ...((await heldDelete(ctx.db, "FILE", localId, fileUsers)) ? { waiting: "file-still-used" } : {}) };
@@ -390,15 +512,31 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
     },
     toFields: (_ctx, data) => ({ filename: (data as FileData).filename }),
     async command(ctx, { localId, id, desired, server, rev }) {
+      // A later version is never changed or deleted on its own.
+      if (CHILD.test(localId)) return null;
       if (!desired) {
         if (!server || !(await deletedHere(ctx.db, localId, "file"))) return null;
         return once({ operation: "FILE_DELETE", body: {} }, id, rev);
       }
       // A file only comes to exist on the server by its upload.
-      if (!server || desired.filename === server.filename) return null;
-      return { operation: "FILE_RENAME", body: { filename: desired.filename } };
+      if (!server) return null;
+      if (desired.filename !== server.filename) return { operation: "FILE_RENAME", body: { filename: desired.filename } };
+      const row = await files(ctx.db).get(localId);
+      for (const m of row && row.versions.length > 1 ? await members(ctx.db, row) : []) {
+        if (m.isRoot || (await attached(ctx, m.id, id))) continue;
+        const journal = await readJournal(ctx.db, m.id);
+        // Sent at an older revision of the file: the server took it, the pull has not said so yet.
+        if (journal.attach !== undefined && journal.attach < rev) continue;
+        if (!journal.serverId) return null;
+        await writeJournal(ctx.db, m.id, { ...journal, attach: rev });
+        return { operation: "FILE_VERSION_ADD", body: { fileId: journal.serverId } };
+      }
+      return null;
     },
     async write(ctx, { localId, fields }) {
+      // A version's bytes are already here when its record is written.
+      const child = CHILD.exec(localId);
+      if (child) return (await files(ctx.db).get(child[1]!)) !== undefined;
       const row = await files(ctx.db).get(localId);
       if (!row) return false;
       if (row.name === fields.filename) return;
@@ -413,12 +551,18 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
         let budget = TRANSFERS;
         for (const row of await inTurn(db, await files(db).toArray())) {
           if (!budget) break;
-          if ((await placeOf(db, row))?.space !== "personal" || row.removed || row.versions.length > 1 || (await confirmed(db, "FILE", row))) continue;
+          if ((await placeOf(db, row))?.space !== "personal" || row.removed || (await allConfirmed(db, "FILE", row))) continue;
           const voice = row.ownerType === "voice";
-          const body = { filename: row.name, mimeType: row.mime, expectedSize: row.sizeBytes, sha256: row.sha256 };
-          const done = await upload(ctx, "FILE", row, assertAccount, async () => body, (b, key) => bytes.initiate(voice, b, key), (id, blob) => bytes.complete(voice, id, blob));
-          if (done.requested) budget -= 1;
-          if (done.stop) break;
+          let stop = false;
+          for (const m of await members(db, row)) {
+            const one = asFile(row, m);
+            if (!budget || stop || (await confirmed(db, "FILE", one))) continue;
+            const body = { filename: one.name, mimeType: one.mime, expectedSize: one.sizeBytes, sha256: one.sha256 };
+            const done = await upload(ctx, "FILE", one, assertAccount, async () => body, (b, key) => bytes.initiate(voice, b, key), (id, blob) => bytes.complete(voice, id, blob));
+            if (done.requested) budget -= 1;
+            stop = done.stop;
+          }
+          if (stop) break;
         }
         budget = TRANSFERS;
         for (const { record, data } of fairly(await wanted<FileData>(db, "FILE"))) {
@@ -444,9 +588,11 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
           };
           if (!(await download(ctx, data, assertAccount, () => bytes.download(voice, data.id), record.localId, owner, keepRecording, failed(record.key)))) break;
         }
+        await downloadVersions(ctx, bytes, assertAccount);
       }
       await seedBase(db, "FILE");
       await lift(ctx, file);
+      await planVersions(ctx);
     },
   };
 
@@ -486,7 +632,7 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
         const fields = { taskId: await ctx.serverId("TASK", taskId), fileId: await ctx.serverId("FILE", fileId) };
         const place = row ? await placeOf(ctx.db, row) : null;
         const waiting =
-          !row ? "file-not-on-this-device" : place?.space !== "personal" ? "project-file-link-not-supported" : (await confirmed(ctx.db, "FILE", row)) ? null : "file-not-uploaded";
+          !row ? "file-not-on-this-device" : place?.space !== "personal" ? "project-file-link-not-supported" : (await allConfirmed(ctx.db, "FILE", row)) ? null : "file-not-uploaded";
         return { fields, ...(waiting ? { waiting } : { requires: [{ type: "TASK", localId: taskId }, { type: "FILE", localId: fileId }] }) };
       }
       if (await deletedHere(ctx.db, localId, "task-file-link")) {

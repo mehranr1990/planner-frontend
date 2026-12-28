@@ -7,7 +7,7 @@ import "fake-indexeddb/auto";
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { openLocalDb, type LocalDb } from "../db";
-import { sweepExpiredFileRemovals } from "../files/file-store";
+import { createFileStore, sweepExpiredFileRemovals } from "../files/file-store";
 import { createVoiceStore } from "../files/voice/voice-store";
 import { encodeWav } from "../files/voice/wav";
 import { createLocalRepositories } from "../repos/create";
@@ -16,6 +16,7 @@ import { assertAdapterContract } from "./adapter-contract";
 import { createHttpFileBytes, type FileBytes } from "./adapters/file-bytes";
 import { createFileAdapters } from "./adapters/files";
 import { createSyncEngine } from "./engine";
+import { createAdapterCtx } from "./ctx";
 import { createSyncRegistry } from "./registry";
 import { SyncHttpError, SyncNetworkError, type PullPage, type PushResult, type SyncTransport } from "./transport";
 import type { ServerItem } from "./types";
@@ -105,6 +106,13 @@ function fakeServer() {
         return { resource: put("", "FILE_LINK", id, null) };
       case "FILE_RENAME":
         return { resource: put("", "FILE", id, { ...dataOf("FILE", id), filename: body.filename }) };
+      case "FILE_VERSION_ADD": {
+        const fileId = body.fileId as string;
+        const group = [...current.values()].map((i) => i.data as Record<string, unknown> | null).filter((d) => d?.versionOf === id && d.id !== id);
+        const top = Math.max(1, ...group.map((d) => d!.versionNumber as number));
+        const added = put("", "FILE", fileId, { ...dataOf("FILE", fileId), versionOf: id, versionNumber: top + 1 });
+        return { resource: put("", "FILE", id, { ...dataOf("FILE", id), versionNumber: 1 }), affected: [added] };
+      }
       case "FILE_DELETE":
         return { resource: put("", "FILE", id, null) };
       case "PROJECT_CREATE": {
@@ -269,6 +277,73 @@ describe("personal task files and recordings (fake server)", () => {
     );
     expect(await db.table("localFileBlobs").count()).toBe(1);
     expect(await db.table("localFiles").count()).toBe(1);
+  });
+});
+
+describe("versions of a Personal file (fake server)", () => {
+  const contents = async (d: Awaited<ReturnType<typeof device>>) => {
+    const [file] = (await rows(d.db, "localFiles")) as { versions: { blobId: string; version: number }[] }[];
+    const out: string[] = [];
+    for (const v of file!.versions) out.push(new TextDecoder().decode(((await d.db.table("localFileBlobs").get(v.blobId)) as { bytes: ArrayBuffer }).bytes));
+    return out;
+  };
+
+  // A downloaded file is known by the server's id there.
+  const withoutIds = (list: { id: unknown }[]) => list.map(({ id: _id, ...rest }) => rest);
+
+  it("uploads every version, adds them in order and brings all of them to a second device", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const task = await a.repos.tasks.create({ title: "With versions" });
+    await a.repos.taskFiles.upload(task.id, text("one"));
+    const fileId = String((await rows(a.db, "localFiles"))[0]!.id);
+    const scope = { ownerType: "task" as const, ownerId: task.id };
+    const store = createFileStore(a.db, makeRepoContext());
+    await store.put({ scope, name: "notes.txt", blob: text("two"), asNewVersionOf: fileId });
+    await a.on();
+    server.fail.completeAfterStore = 1;
+    await a.run(5);
+    expect(await waiting(a)).toEqual([]);
+    expect(server.files("FILE")).toHaveLength(2);
+    expect(server.calls.filter((c) => c === "FILE_VERSION_ADD")).toHaveLength(1);
+    expect((await a.engine.status()).differs).toEqual([]);
+
+    const b = await device(server);
+    await b.on();
+    await b.run(4);
+    expect(await contents(b)).toEqual(["two", "one"]);
+    expect(withoutIds(await comparable(b.db))).toEqual(withoutIds(await comparable(a.db)));
+    expect(await waiting(b)).toEqual([]);
+    expect((await b.engine.status()).unapplied).toEqual([]);
+
+    // A version added later on the second device reaches the first.
+    await createFileStore(b.db, makeRepoContext()).put({ scope: { ownerType: "task", ownerId: String((await rows(b.db, "localFiles"))[0]!.ownerId) }, name: "notes.txt", blob: text("three"), asNewVersionOf: String((await rows(b.db, "localFiles"))[0]!.id) });
+    await b.run(4);
+    await a.run(4);
+    expect(await contents(a)).toEqual(["three", "two", "one"]);
+    expect(await contents(b)).toEqual(["three", "two", "one"]);
+    expect(withoutIds(await comparable(a.db))).toEqual(withoutIds(await comparable(b.db)));
+    expect(await waiting(a)).toEqual([]);
+    expect(await waiting(b)).toEqual([]);
+    expect(server.files("FILE")).toHaveLength(3);
+    expect(server.calls.filter((c) => c === "FILE_VERSION_ADD")).toHaveLength(2);
+  });
+
+  it("keeps every version's bytes while one of them is not on the server", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const task = await a.repos.tasks.create({ title: "With versions" });
+    await a.repos.taskFiles.upload(task.id, text("one"));
+    const fileId = String((await rows(a.db, "localFiles"))[0]!.id);
+    await a.on();
+    await a.run(3);
+    await createFileStore(a.db, makeRepoContext()).put({ scope: { ownerType: "task", ownerId: task.id }, name: "notes.txt", blob: text("two"), asNewVersionOf: fileId });
+    server.fail.initiate = 100;
+    await a.run(2);
+    expect(await waiting(a)).not.toEqual([]);
+    // The server's deletion of the file must not take the version only this device has.
+    await createFileAdapters({ files: server.bytes })[0]!.remove(createAdapterCtx(a.db, Date.now), fileId);
+    expect(await contents(a)).toEqual(["two", "one"]);
   });
 });
 
