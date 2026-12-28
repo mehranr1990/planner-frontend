@@ -52,7 +52,6 @@ async function notice<F extends Fields>(ctx: AdapterCtx, adapter: EntityAdapter<
 }
 
 type AccountFields = { locale: string; calendar: string };
-const accountDefaults: AccountFields = { locale: defaultPreferences.locale, calendar: defaultPreferences.calendar };
 
 export function createSettingsAdapters(options: { settings?: SettingsStorage | null }): AnyAdapter[] {
   const storage = () => (options.settings === undefined ? safeLocalStorage() : options.settings);
@@ -80,11 +79,8 @@ export function createSettingsAdapters(options: { settings?: SettingsStorage | n
       return base ? { fields: base } : null;
     },
     localIdOf: () => ACCOUNT,
-    // An untouched device takes a choice made elsewhere; a never-edited account takes this device's (see `untouched`).
-    async pristine(ctx) {
-      const shadow = (await recordOf(ctx, "SETTINGS", ACCOUNT))?.shadow;
-      return !!shadow && shadow.rev > 1 && same(prefs(), accountDefaults);
-    },
+    // Only a row nobody ever wrote is known to hold no choice. A later revision may come from the week start or the
+    // time zone alone, so this device's values never give way silently: a difference is put to the person.
     untouched: (rev) => rev <= 1,
     toFields(_ctx, data) {
       const server = data as { locale: string; preferredCalendar: string };

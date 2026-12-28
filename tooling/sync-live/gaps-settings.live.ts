@@ -39,6 +39,11 @@ describe("settings", () => {
     const b = await createDevice(account);
     boot(b);
     await b.turnOn();
+    await b.run();
+    // Its default language differs from the account's: the person is asked, nothing gives way on its own.
+    expect((await b.engine.status()).conflicts).toBe(1);
+    expect(prefs(b).locale).toBe("fa");
+    await b.engine.resolve((await b.engine.listRecovery())[0]!.id, "theirs");
     await synced(b);
     expect(prefs(b)).toEqual(prefs(a));
     expect(focus(b)).toEqual(focus(a));
@@ -101,5 +106,16 @@ describe("settings", () => {
     await b.engine.resolve(entry!.id, "theirs");
     await synced(b);
     expect(focus(b).focusMinutes).toBe(50);
+  });
+
+  it("a week-start or time-zone write alone never flips this device's language", async () => {
+    const account = await createAccount();
+    await rest(account, "GET", "me/settings"); // creates the row, revision 1
+    await rest(account, "PATCH", "me/settings", { timezone: "Europe/London" }, { "If-Match": '"1"' });
+    const a = await createDevice(account);
+    boot(a);
+    await a.turnOn();
+    await a.run();
+    expect(prefs(a)).toEqual({ locale: "fa", calendar: "jalali", direction: "rtl" });
   });
 });

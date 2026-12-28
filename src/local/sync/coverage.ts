@@ -86,6 +86,7 @@ export const GAPS = gapList({
   "finance-bill-backdate": ["finance", "server", "Bill changes dated before today are refused"],
   "focus-count-only": ["focus", "server", "Count-only focus sessions and cycle number"],
   "focus-task-link": ["focus", "server", "Task link of time on a closed or repeating task"],
+  "settings-timezone": ["settings", "client", "The account time zone is not applied here (there is no local time zone setting)"],
   "settings-app": ["settings", "server", "Digits, currency, modules, week, work hours, planning, review, privacy, insights"],
   "file-versions": ["files", "client", "Files with more than one version (FILE_VERSION_ADD exists)"],
   "file-version-notes": ["files", "server", "Version notes and restore marks"],
@@ -879,7 +880,7 @@ export const NESTED_COVERAGE: Readonly<Record<string, FieldMap>> = {
 
 /** Every key the app writes in localStorage / sessionStorage / cookies, by what is in it. */
 export const STORAGE_COVERAGE: Readonly<Record<string, Entry>> = {
-  "planexa.local.prefs": gap("settings-app"),
+  "planexa.local.prefs": gap("settings-app", "settings-timezone"),
   "planexa.local.planner": gap("settings-app"),
   "mp-preferences": device("cookie of the online app; read once as a fallback"),
   "mp-planner": device("cookie of the online app; read once as a fallback"),

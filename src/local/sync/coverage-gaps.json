@@ -180,6 +180,7 @@
  "projects.template:project-settings",
  "storage.planexa.local.planner:settings-app",
  "storage.planexa.local.prefs:settings-app",
+ "storage.planexa.local.prefs:settings-timezone",
  "tasks.activity:task-activity",
  "tasks.area:task-area",
  "tasks.category:task-project-copy",
