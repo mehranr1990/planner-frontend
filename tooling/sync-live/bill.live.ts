@@ -305,6 +305,21 @@ describe("bill payments against the real server", () => {
     expect((await a.engine.status()).acknowledged).toEqual([]);
   });
 
+  it("a tick from last month, the bill's amount changed and synced since: the amount of that month is recorded", async () => {
+    const before = addDaysToDay(today, -31);
+    const { user, a, b } = await pair({ dueDay: before });
+    const bill = await theBill(a);
+    const id = `${bill.id}:${before}`;
+    const paidAt = Date.now() - 31 * 86_400_000;
+    await a.db.table("financeBillPayments").add({ id, billId: bill.id, key: before, paidAt, rev: 1, updatedAt: 1 });
+    await a.db.outbox.add({ opId: crypto.randomUUID(), entityType: "finance-bill-payment", entityId: id, op: "create", payload: { billId: bill.id }, status: "pending", createdAt: paidAt, attempts: 0 });
+    await a.repos.bills.update(await theBill(a), { amountRial: "900" }, today);
+    await settle(a, b);
+    await recordMarkedExpense(a.db, id);
+    await expectLedger(user, [a, b], { total: 2, amounts: ["-700.00"], balance: "9300.00" });
+    expect((await entries(a))[0]).toMatchObject({ day: before });
+  });
+
   it("an old mark the person keeps here: nothing is posted, it stays named, and can be asked about again", async () => {
     const { user, a } = await pair();
     await oldMark(a);

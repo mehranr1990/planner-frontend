@@ -51,6 +51,10 @@ const extraRevisions =
     return [...seen.values()].reduce((total, n) => total + n - 1, 0);
   };
 
+/** The order a board is laid out in on a device that has none, and the server status a column's kind stands for. */
+const COLUMN_ORDER = ["todo", "active", "review", "done", "blocked", "canceled"];
+const serverStatus = (category: unknown) => (category === "review" || category === "blocked" ? "active" : category);
+
 const instant = (value: unknown) => (typeof value === "number" ? value : typeof value === "string" ? Date.parse(value) : NaN);
 
 /**
@@ -152,7 +156,23 @@ export const PROBES: Readonly<Record<string, Probe>> = {
     ["localFileFolders", ["PROJECT_FILE_FOLDER"], self, "createdAt"],
     ["localTaskFileLinks", ["FILE_LINK"], self, "attachedAt"],
   ),
-  "project-workflow": async (db) => (await rows(db, "projectWorkflowDrafts")).length,
+  // Drafts, a task in a column that is not the first of its server status, and a board laid out in another order.
+  "project-workflow": async (db) => {
+    let count = (await rows(db, "projectWorkflowDrafts")).length;
+    const boards = new Map((await rows(db, "projectWorkflows")).map((row) => [row.projectId, list(nested("workflow")(row).statuses)]));
+    for (const statuses of boards.values()) {
+      const order = statuses.map((s) => COLUMN_ORDER.indexOf(String(s.category)));
+      if (order.some((position, i) => i > 0 && position < order[i - 1]!)) count += 1;
+    }
+    for (const task of await rows(db, "projectTasks")) {
+      const statuses = boards.get(task.projectId) ?? [];
+      const column = statuses.find((s) => s.id === task.statusId);
+      // In review and blocked are listed task by task (waiting).
+      if (!column || column.category === "review" || column.category === "blocked") continue;
+      if (statuses.find((s) => serverStatus(s.category) === serverStatus(column.category)) !== column) count += 1;
+    }
+    return count;
+  },
   "project-workflow-extras": where("projectWorkflows", (row) => filled(Object.keys(nested("workflow")(row).wipLimits ?? {})) || filled(Object.keys(nested("workflow")(row).transitionRoles ?? {}))),
   "project-settings": has("projects", "health", "capacityHours", "initials", "template"),
   "project-task-restore": has("projectTaskTombstones", "row"),

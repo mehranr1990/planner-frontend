@@ -19,6 +19,14 @@ describe("read-only cloud data against the real server", () => {
     for (let round = 0; round < 3; round++) await a.run();
     const { id } = (await a.db.table("projects").toArray())[0] as { id: string };
     await rest(user, "POST", `projects/${id}/comments`, { id: crypto.randomUUID(), body: "Ask the painter", target: { kind: "PROJECT", id } }, { "Idempotency-Key": crypto.randomUUID() });
+    const goalId = crypto.randomUUID();
+    const documentId = crypto.randomUUID();
+    const post = (path: string, body: unknown) => rest(user, "POST", path, body, { "Idempotency-Key": crypto.randomUUID() });
+    await post(`projects/${id}/goals`, { id: goalId, title: "Finish", horizon: "SHORT_TERM", timezone: "Asia/Tehran" });
+    await post(`projects/${id}/documents`, { id: documentId, title: "Plan", body: "text" });
+    await post(`projects/${id}/comments`, { id: crypto.randomUUID(), body: "On the goal", target: { kind: "GOAL", id: goalId } });
+    await post(`projects/${id}/comments`, { id: crypto.randomUUID(), body: "On the document", target: { kind: "DOCUMENT", id: documentId } });
+    await post("planning/reviews", { kind: "MORNING", localDate: today, reflection: "Start early" });
     await rest(user, "POST", "planning/reviews", { kind: "EVENING", localDate: today, reflection: "Slept early" }, { "Idempotency-Key": crypto.randomUUID() });
     const b = await createDevice(user);
     await b.turnOn();
@@ -27,6 +35,9 @@ describe("read-only cloud data against the real server", () => {
       expect((await readCloudOnly(d.db)).map((x) => [x.kind, x.about, x.text])).toEqual(
         expect.arrayContaining([
           ["PROJECT", "House", "Ask the painter"],
+          ["GOAL", "Finish", "On the goal"],
+          ["DOCUMENT", "Plan", "On the document"],
+          ["MORNING", today, "Start early"],
           ["EVENING", today, "Slept early"],
         ]),
       );

@@ -113,6 +113,15 @@ describe("never an unqualified synced", () => {
     expect((await engine.status()).stays).toContainEqual({ gap: "task-notes", count: 1 });
   });
 
+  it("a second column of one server status, and a board in its own order, are named", async () => {
+    const { db, engine } = await world([]);
+    const statuses = [{ id: "done", category: "done" }, { id: "active", category: "active" }, { id: "doing-too", category: "active" }];
+    await db.table("projectWorkflows").put({ projectId: "p", workflow: { statuses, transitions: {} } });
+    await db.table("projectTasks").put({ id: "t", projectId: "p", statusId: "doing-too", title: "t" });
+    expect(await headline(engine, await engine.runOnce())).toBe("partial");
+    expect((await engine.status()).stays).toContainEqual({ gap: "project-workflow", count: 2 });
+  });
+
   it("every open gap is counted or shown item by item", () => {
     expect(openGaps().filter((gap) => !PROBES[gap] && !SHOWN_PER_ITEM[gap])).toEqual([]);
   });
