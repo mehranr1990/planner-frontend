@@ -20,7 +20,7 @@ const entries = (d: Device) => rows(d, "financeTransactions") as unknown as Prom
 const theBill = async (d: Device) => (await d.repos.bills.list(false))[0]!;
 const pay = async (d: Device) => d.repos.bills.recordPayment(await theBill(d), today);
 const stateOf = async (d: Device) => (await d.repos.bills.preview((await theBill(d)).id, today, today))[0]!.state;
-const rent = (d: Device, over: { name?: string; kind?: "expense" | "income" } = {}) => d.repos.bills.create({ name: "Rent", kind: "expense", amountRial: "700", dueDay: today, repeat: monthly, ...over });
+const rent = (d: Device, over: { name?: string; kind?: "expense" | "income"; dueDay?: string } = {}) => d.repos.bills.create({ name: "Rent", kind: "expense", amountRial: "700", dueDay: today, repeat: monthly, ...over });
 
 async function settle(...devices: Device[]) {
   for (let round = 0; round < 4; round++) for (const d of devices) await d.run();
@@ -158,6 +158,30 @@ describe("bill payments against the real server", () => {
     expect([await stateOf(a), await stateOf(b)]).toEqual(["reversed", "reversed"]);
   });
 
+  for (const undone of [false, true])
+    it(`the first device paid${undone ? ", deleted and undid it" : " and deleted it"}, before the second (not yet told) ticked: ${undone ? "still one expense" : "the second one's expense stays"}`, async () => {
+      const { user, a, b } = await pair();
+      await pay(a);
+      await settle(a);
+      const removed = await a.repos.finance.removeTransaction((await entries(a))[0]!.id);
+      if (undone) await a.repos.finance.restoreTransaction(removed);
+      await settle(a);
+      await pay(b);
+      // opening, payment, reversal, then either the undo's copy or B's own entry
+      await expectLedger(user, [b, a], { total: 4, amounts: ["-700.00"], balance: "9300.00" });
+      expect([await stateOf(a), await stateOf(b)]).toEqual(undone ? ["paid", "paid"] : ["reversed", "reversed"]);
+    });
+
+  it("the amount was changed and sent by the first device before the second paid the old one: the server's amount wins", async () => {
+    const { user, a, b } = await pair();
+    await a.repos.bills.update(await theBill(a), { amountRial: "900" }, today);
+    await settle(a);
+    await pay(b);
+    expect(await balances(b)).toEqual(["Bank=9300.00"]);
+    await expectLedger(user, [b, a], { total: 2, amounts: ["-900.00"], balance: "9100.00" });
+    expect([await stateOf(a), await stateOf(b)]).toEqual(["paid", "paid"]);
+  });
+
   it("paid and deleted before it was ever sent: posted and reversed once", async () => {
     const { user, a, b } = await pair();
     await pay(a);
@@ -189,6 +213,21 @@ describe("bill payments against the real server", () => {
     expect(await serverPayments(user)).toHaveLength(1);
     const cloudBill = ((await rest(user, "GET", "finance/bills?limit=100&archived=true")) as unknown as { items: { archived: boolean }[] }).items;
     expect(cloudBill).toEqual([expect.objectContaining({ archived: true })]);
+  });
+
+  it("a payment of a version the server refuses (dated before today) stays here and is never called synced", async () => {
+    // Due monthly since a month ago, so a version dated yesterday rules today's occurrence.
+    const { user, a } = await pair({ dueDay: addDaysToDay(today, -31) });
+    const due = (await a.repos.bills.preview((await theBill(a)).id, addDaysToDay(today, -1), addDaysToDay(today, 31)))[0]!.key;
+    await a.repos.bills.update(await theBill(a), { amountRial: "800" }, addDaysToDay(today, -1));
+    await a.repos.bills.recordPayment(await theBill(a), due);
+    for (let round = 0; round < 3; round++) await a.run();
+    expect(await serverPayments(user)).toHaveLength(0);
+    expect((await entries(a)).map((e) => e.amountRial)).toEqual(["800.00"]);
+    expect(await balances(a)).toEqual(["Bank=9200.00"]);
+    const status = await a.engine.status();
+    expect(status.refused.length).toBeGreaterThan(0);
+    expect((await a.run()).state).not.toBe("synced");
   });
 
   it("an income bill records income once", async () => {

@@ -380,6 +380,12 @@ async function chainFrom(db: LocalDb, id: string): Promise<{ table: string; row:
   return all.filter(({ row }) => ids.has(row.id));
 }
 
+/** A server payment that was deleted (not corrected): it is no reason to drop a payment this device still shows. */
+const withdrawn = (data: unknown) => {
+  const tx = data as Partial<ServerTx> | null | undefined;
+  return tx?.state === "REVERSED" && !tx.replacementId;
+};
+
 /**
  * The server holds `into` as THE payment of this occurrence, and this device's own one never got there: one expense
  * must remain. An untouched (or undone) tick is dropped; an entry the person corrected on top of it becomes a
@@ -488,7 +494,15 @@ async function mergeRefused(ctx: AdapterCtx, from: string, into: string): Promis
   const reversal = effectOf(entry) === "REVERSAL";
   const payment = await paymentOf(ctx, entry);
   // Refused as already paid: `into` is the other device's payment.
-  if (payment) return dropOwnPayment(ctx, payment, into);
+  if (payment) {
+    const theirs = (await recordsTable(ctx.db).where("localKey").equals(joinKey(TX, into)).first()) ?? undefined;
+    if (entry.kind === "history" || !withdrawn(theirs?.shadow?.data ?? theirs?.baseData)) return dropOwnPayment(ctx, payment, into);
+    // Theirs was deleted before this device heard of it: the expense shown here stays, as an ordinary entry.
+    const { billId: _bill, occurrenceKey: _key, ...plainEntry } = entry.row as TransactionRow;
+    await ctx.db.table(entry.kind === "plain" ? TABLES.transactions : TABLES.ledger).put(plainEntry);
+    await payments(ctx.db).put({ ...payment, transactionId: into });
+    return;
+  }
   if (links.restoredFromId) {
     const other = await entryOf(ctx.db, into);
     // The same undo made twice: the server's copy is the one that stays.
@@ -522,8 +536,17 @@ async function correctKept(ctx: AdapterCtx): Promise<void> {
     async (emit) => {
       for (const record of await recordsTable(db).where("type").equals(TX).toArray()) {
         if (!record.base || record.shadow || record.blocked || record.deleted || !record.rev) continue;
+        const entry = await entryOf(db, record.localId);
+        if (!entry || entry.kind === "history" || (await opsTable(db).where("recordKey").equals(record.key).count())) continue;
+        // A bill payment is never edited in place (an edit is a new entry), so a difference is the server's posting of
+        // the occurrence, e.g. an amount changed on another device before this tick arrived: it is taken as it is.
+        if (await paymentOf(ctx, entry)) {
+          const { fields } = entry.kind === "ledger" ? await ledgerFields(ctx, entry.row) : await plainFields(ctx, entry.row, "POSTED", "POSTED");
+          if (!same(fields, record.base)) await txAdapter.write(ctx, { localId: record.localId, fields: record.base as TxFields, data: record.baseData, scopeId: record.scope });
+          continue;
+        }
         const mine = await plain(db).get(record.localId);
-        if (!mine || (await opsTable(db).where("recordKey").equals(record.key).count())) continue;
+        if (!mine) continue;
         const { fields } = await plainFields(ctx, mine, "POSTED", "POSTED");
         if (same(fields, record.base)) continue;
         const theirs = record.id;
@@ -588,7 +611,8 @@ const txAdapter: EntityAdapter<TxFields> = {
   // An untouched payment of this device meeting the server's: the first one recorded stands, without a question.
   async pristine(ctx, localId) {
     const entry = await entryOf(ctx.db, localId);
-    return !!entry && entry.kind !== "history" && !!(await paymentOf(ctx, entry));
+    if (!entry || entry.kind === "history" || !(await paymentOf(ctx, entry))) return false;
+    return !withdrawn((await recordOf(ctx, TX, localId))?.shadow?.data);
   },
   localIdOf: (ctx, serverId, data) => (data ? twinOf(ctx, serverId, data as ServerTx) : null),
   merge: mergeRefused,
@@ -802,7 +826,7 @@ const txAdapter: EntityAdapter<TxFields> = {
         // An older mark of this device now has the other device's entry: nothing of it is left to report.
         const waiting = await recordOf(ctx, TX, id);
         if (waiting && !waiting.rev) await recordsTable(ctx.db).delete(waiting.key);
-      } else if (mark.transactionId !== localId) await dropOwnPayment(ctx, mark, localId);
+      } else if (mark.transactionId !== localId && !withdrawn(tx)) await dropOwnPayment(ctx, mark, localId);
     }
   },
   async remove(ctx, localId) {
@@ -1082,6 +1106,8 @@ async function unsentPayments(ctx: AdapterCtx, billId: string, versions: BillVer
   const out: Ref[] = [];
   for (const mark of await payments(ctx.db).where("billId").equals(billId).toArray()) {
     if (!mark.transactionId || next.effectiveFrom > mark.key || (mark.versionSeq ?? 0) > sent) continue;
+    const held = await recordOf(ctx, TX, mark.transactionId);
+    if (held?.blocked || held?.keptLocal) continue;
     if ((await entryOf(ctx.db, mark.transactionId)) && (await unsent(ctx, mark.transactionId))) out.push({ type: TX, localId: mark.transactionId });
   }
   return out;
@@ -1164,8 +1190,9 @@ const billAdapter: EntityAdapter<BillFields> = {
     const latest = fields.versions.at(-1)!;
     const count = fields.versions.length;
     const accountId = await lid(ctx, ACCOUNT, fields.accountId);
+    const { categoryId: _category, ...kept } = stored ?? ({} as Partial<BillRow & BillExtras>);
     await bills(ctx.db).put({
-      ...stored,
+      ...kept,
       id: localId,
       revision: count,
       name: latest.name,
