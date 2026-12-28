@@ -35,7 +35,10 @@ describe("project deletion", () => {
     await b.run();
     expect((await snapshot(b)).projectTasks.map((t) => t.title)).toEqual(["Keeps living"]);
     expect((await a.engine.status()).waiting.map((w) => w.reason)).toContain("project-delete-needs-password");
-    expect((await a.run()).state).toBe("synced");
+    const idle = await a.run();
+    // Nothing is sent or refused, and a change that cannot be sent is never reported as synced.
+    expect(idle).toMatchObject({ state: "pending", pushed: 0 });
+    expect(idle.waiting).toBeGreaterThan(0);
 
     await a.repos.projects.restore(project.id);
     await settle(a, b);

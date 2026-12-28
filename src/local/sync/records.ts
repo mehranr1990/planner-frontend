@@ -286,6 +286,10 @@ export async function evaluate(core: Core, record: RecordRow, createdSeq: number
       return null;
     }
     record.scope = op.scope;
+  } else if (adapter.space === "project" && local?.projectLocalId) {
+    // Sent to the personal feed, but it lives in its Project's: a restart of the personal feed must not sweep it.
+    const project = await recordByLocal(core, "PROJECT", local.projectLocalId);
+    if (project?.scope) record.scope = project.scope;
   }
   await table.put(record);
   await opsTable(core.db).add(op);

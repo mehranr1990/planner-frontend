@@ -43,6 +43,8 @@ export interface CycleReport {
   state: CycleState;
   reason?: string;
   retryAfterSeconds?: number;
+  /** Local changes sync cannot send (see status().waiting); never reported as synced. */
+  waiting?: number;
   /** Project feeds that could not be read this time. */
   scopeErrors?: string[];
   applied: number;
@@ -441,6 +443,13 @@ export function createSyncEngine(options: SyncEngineOptions) {
         record.conflicts = 0;
         record.gen = (await scopeRow(record.scope)).gen;
         await recordsTable(db).put(record);
+      } else if (op.snapshot === null) {
+        // An applied delete that returns no body: it is deleted, never to be sent again.
+        commit(record, { rev: record.rev, fields: null, data: null, deleted: true });
+        record.lastCommand = op.signature;
+        record.planned = 0;
+        await recordsTable(db).put(record);
+        await stateTable(db).put({ ...scope, cursor: undefined });
       } else {
         // The stored result body expired: read the current state again instead of guessing it.
         await stateTable(db).put({ ...scope, cursor: undefined });
@@ -629,7 +638,9 @@ export function createSyncEngine(options: SyncEngineOptions) {
       if (errors.size) report.scopeErrors = [...errors];
       const { pending } = await tidy();
       await setLink({ status: "linked", pausedReason: undefined });
-      return { ...report, state: pending ? "pending" : "synced" };
+      const waiting = await read(() => recordsTable(db).filter((r) => !!r.waiting).count());
+      if (waiting) report.waiting = waiting;
+      return { ...report, state: pending || waiting ? "pending" : "synced" };
     } catch (error) {
       if (error instanceof LeaseLost) return { ...report, state: "busy" };
       if (error instanceof AccountChanged) {
