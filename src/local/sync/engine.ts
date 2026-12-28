@@ -582,6 +582,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
               clean.set(key, false);
               unsendable.add(key);
               waiting.add(row.seq!);
+              ok = false; // the row is kept
               continue;
             }
             if (local?.waiting) {
@@ -590,6 +591,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
               clean.set(key, false);
               unsendable.add(key);
               waiting.add(row.seq!);
+              ok = false; // the row is kept
               continue;
             }
             if (record?.waiting) await recordsTable(db).put({ ...record, waiting: undefined });
