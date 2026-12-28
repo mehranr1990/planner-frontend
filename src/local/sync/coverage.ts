@@ -423,6 +423,8 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       categoryId: sync("FINANCE_TRANSACTION"),
       sourceCaptureId: gap("finance-capture-source"),
       idem: device("double-submit guard of this device"),
+      billId: sync("FINANCE_TRANSACTION"),
+      occurrenceKey: sync("FINANCE_TRANSACTION"),
       replacesId: sync("FINANCE_TRANSACTION"),
       rootId: derived("first entry of the chain"),
       restoredFromId: sync("FINANCE_TRANSACTION"),
@@ -438,7 +440,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       sourceCaptureId: gap("finance-capture-source"), idem: device("double-submit guard of this device"), replacesId: sync("FINANCE_TRANSACTION"),
       rootId: derived("first entry of the chain"), restoredFromId: sync("FINANCE_TRANSACTION"), effect: sync("FINANCE_TRANSACTION"),
       state: sync("FINANCE_TRANSACTION"), originalId: sync("FINANCE_TRANSACTION"), reversalId: sync("FINANCE_TRANSACTION"),
-      replacementId: sync("FINANCE_TRANSACTION"), rev, updatedAt,
+      replacementId: sync("FINANCE_TRANSACTION"), billId: sync("FINANCE_TRANSACTION"), occurrenceKey: sync("FINANCE_TRANSACTION"), rev, updatedAt,
     }),
   ),
   financeLedger: table(
@@ -448,7 +450,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       postings: sync("FINANCE_TRANSACTION"), exchangeRate: sync("FINANCE_TRANSACTION"), createdAt: gap("finance-stamps"),
       idem: device("double-submit guard of this device"), rev, updatedAt, effect: sync("FINANCE_TRANSACTION"), state: sync("FINANCE_TRANSACTION"),
       originalId: sync("FINANCE_TRANSACTION"), replacesId: sync("FINANCE_TRANSACTION"), reversalId: sync("FINANCE_TRANSACTION"),
-      replacementId: sync("FINANCE_TRANSACTION"), restoredFromId: sync("FINANCE_TRANSACTION"),
+      replacementId: sync("FINANCE_TRANSACTION"), restoredFromId: sync("FINANCE_TRANSACTION"), billId: sync("FINANCE_TRANSACTION"), occurrenceKey: sync("FINANCE_TRANSACTION"), 
     }),
   ),
   financeBudgets: table(
@@ -471,7 +473,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   financeBillPayments: table(
     fields<BillPaymentRow & PaymentExtras>()({
       id: derived("bill and occurrence"), billId: sync("FINANCE_TRANSACTION"), key: sync("FINANCE_TRANSACTION"), paidAt: sync("FINANCE_TRANSACTION"),
-      transactionId: derived("the posted entry"), rev, updatedAt,
+      transactionId: derived("the posted entry"), versionSeq: device("send order of this device: the bill version the payment was made against"), rev, updatedAt,
     }),
   ),
   financeAccounts: table(
