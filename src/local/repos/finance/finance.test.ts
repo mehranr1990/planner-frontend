@@ -413,7 +413,7 @@ describe("bills", () => {
     expect(await rejection(bills.preview("nope", "2026-09-01", "2026-09-30"))).toMatchObject({ code: "not-found" });
   });
 
-  it("records a payment once, creates no transaction, and the upcoming list drops it", async () => {
+  it("records a payment once, posts its expense in the same write, and the upcoming list drops it", async () => {
     const { bills, finance } = slots();
     const bill = await rent();
     expect((await finance.upcomingBills(TODAY)).map((b) => [b.title, b.amountToman, b.dueDay]).slice(0, 2)).toEqual([
@@ -425,10 +425,11 @@ describe("bills", () => {
     expect((await finance.upcomingBills(TODAY))[0]!.dueDay).toBe("2026-10-27");
     expect(await rejection(bills.recordPayment(bill, "2026-09-27"))).toMatchObject({ code: "conflict" });
     expect(await rejection(bills.recordPayment(bill, "2026-09-28"))).toMatchObject({ code: "invalid" });
-    expect(await db.table("financeTransactions").count()).toBe(0);
+    expect(await db.table("financeTransactions").count()).toBe(1);
     const ops = await listOutbox(db);
     expect(ops.at(-1)).toMatchObject({ entityType: "finance-bill-payment", entityId: `${bill.id}:2026-09-27`, op: "create" });
-    expect(ops).toHaveLength(2);
+    // bill create, then the payment's one write: the wallet account, the expense and the mark.
+    expect(ops.map((o) => o.entityType)).toEqual(["finance-bill", "finance-account", "finance-transaction", "finance-bill-payment"]);
     // monthSummary shows the next unpaid bill once a budget exists.
     await finance.setBudget(TODAY, 1_000_000);
     expect((await finance.monthSummary(TODAY))!.nextBill).toMatchObject({ title: "Rent", dueDay: "2026-10-27" });

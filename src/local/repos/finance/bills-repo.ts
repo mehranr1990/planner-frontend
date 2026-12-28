@@ -1,17 +1,22 @@
 import type { Bill, BillInput, BillsRepository, BillVersion } from "@/data/personal-services";
+import { FINANCE_CATEGORIES, type FinanceCategory } from "@/data/domain";
 import { RepositoryError } from "@/data/repositories";
-import { diffDays, parseDay } from "@/lib/dates/clock-time";
+import { diffDays, instantToClockTime, parseDay } from "@/lib/dates/clock-time";
+import { getPlannerTimeZone } from "@/lib/dates/zone";
 import type { LocalDb, OutboxOp } from "../../db";
 import type { LocalRepoContext } from "../shared/context";
 import { commitFinance } from "./atomic";
-import { billOccurrences, occurrenceStates, readBillParts, sortVersions } from "./bills-core";
-import { IRR_SCALE, toUnits } from "./money";
-import { TABLES, toBill, type BillPaymentRow, type BillRow, type BillVersionRow } from "./rows";
+import { billOccurrences, occurrenceStates, readBillParts, reversedKeys, sortVersions } from "./bills-core";
+import { currencyScale, fromUnits, IRR_SCALE, toUnits, unitsToToman } from "./money";
+import { TABLES, toBill, toTransaction, type AccountRow, type BillPaymentRow, type BillRow, type BillVersionRow, type CategoryRow, type LedgerRow, type TransactionRow } from "./rows";
+import { walletAccount } from "./wallet";
 
 /*
  * Local Bills (mirrors src/data/mock/mock-personal-services.ts bills, with the API's validation and its version
- * semantics). Money stays the exact IRR decimal string. recordPayment only marks the occurrence paid: it never
- * creates a transaction (no automatic ledger postings offline).
+ * semantics). Money stays the exact IRR decimal string. recordPayment writes the paid mark AND the expense (income for
+ * an income bill) in one transaction, as the Backend's payBill posts it: the version's amount, dated at the moment of
+ * the tick, on the bill's account. A mark from before that has no entry and none is ever added for it (the person may
+ * have typed it by hand).
  */
 
 const CURRENCY = "IRR";
@@ -142,7 +147,7 @@ export function createLocalBillsRepository(db: LocalDb, ctx: LocalRepoContext): 
       checkRange(from, to);
       if (!(await bills().get(billId))) throw new RepositoryError("not-found", "No bill");
       const parts = await readBillParts(db, billId);
-      return occurrenceStates(parts.versions, parts.payments, from, to);
+      return occurrenceStates(parts.versions, parts.payments, from, to, await reversedKeys(db, parts.payments));
     },
 
     async history(billId) {
@@ -157,15 +162,71 @@ export function createLocalBillsRepository(db: LocalDb, ctx: LocalRepoContext): 
     async recordPayment(bill, occurrenceKey) {
       if (parseDay(occurrenceKey) === null) invalid("Bad occurrence");
       await commitFinance(db, async (emit) => {
-        if (!(await bills().get(bill.id))) throw new RepositoryError("not-found", "No bill");
+        const stored = (await bills().get(bill.id)) as (BillRow & { accountId?: string; categoryId?: string }) | undefined;
+        if (!stored) throw new RepositoryError("not-found", "No bill");
         const parts = await readBillParts(db, bill.id);
-        if (billOccurrences(parts.versions, occurrenceKey, occurrenceKey).length === 0) invalid("Not an occurrence of this bill");
+        const [occurrence] = billOccurrences(parts.versions, occurrenceKey, occurrenceKey);
+        if (!occurrence) return invalid("Not an occurrence of this bill");
         const id = `${bill.id}:${occurrenceKey}`;
         if (await payments().get(id)) throw new RepositoryError("conflict", "Already paid");
         const now = ctx.clock();
-        const row: BillPaymentRow = { id, billId: bill.id, key: occurrenceKey, paidAt: now, rev: 1, updatedAt: now };
+        // The bill's own account when it has one; else the one a new expense goes to.
+        const own = stored.accountId ? await db.table<AccountRow, string>(TABLES.accounts).get(stored.accountId) : undefined;
+        if (own?.archived) throw new RepositoryError("conflict", "The account of this bill is archived");
+        // A catalog category only comes with a bill made online; the local forms give a bill none.
+        const category = stored.categoryId ? await db.table<CategoryRow, string>(TABLES.categories).get(stored.categoryId) : undefined;
+        const link = { billId: bill.id, occurrenceKey };
+        let entry: { id: string };
+        if (stored.currency === CURRENCY) {
+          const units = toUnits(occurrence.version.amount, IRR_SCALE);
+          const uiName = category?.name.trim().toLowerCase() as FinanceCategory | undefined;
+          const row: TransactionRow = {
+            id: ctx.newId(),
+            kind: stored.kind,
+            amountToman: unitsToToman(units),
+            amountRial: fromUnits(units, IRR_SCALE),
+            category: stored.kind === "income" ? null : uiName && FINANCE_CATEGORIES.includes(uiName) ? uiName : "other",
+            title: occurrence.version.name,
+            day: ctx.today(),
+            time: instantToClockTime(ctx.now()),
+            accountId: own?.id ?? (await walletAccount(db, ctx, now, emit)),
+            ...(category ? { categoryId: category.id } : {}),
+            ...link,
+            createdAt: now,
+            rev: 1,
+            updatedAt: now,
+          };
+          await db.table<TransactionRow, string>(TABLES.transactions).add(row);
+          emit({ entityType: "finance-transaction", entityId: row.id, op: "create", payload: { ...toTransaction(row), currency: CURRENCY, amountRial: row.amountRial } });
+          entry = row;
+        } else {
+          // Another currency (a bill made online): a ledger entry on the bill's account, never converted.
+          if (!own) return invalid("This bill's account is not on this device");
+          const scale = currencyScale(stored.currency);
+          const units = toUnits(occurrence.version.amount, scale);
+          const role = stored.kind === "income" ? "INCOME" : "EXPENSE";
+          const row: LedgerRow = {
+            id: ctx.newId(),
+            type: role,
+            occurredAt: new Date(ctx.now()).toISOString(),
+            localDate: ctx.today(),
+            timezone: getPlannerTimeZone(),
+            note: null,
+            sourceCaptureId: null,
+            postings: [{ id: ctx.newId(), accountId: own.id, currency: own.currency, scale, amount: fromUnits(role === "INCOME" ? units : -units, scale), role, categoryId: category?.id ?? null }],
+            exchangeRate: null,
+            ...link,
+            createdAt: now,
+            rev: 1,
+            updatedAt: now,
+          };
+          await db.table<LedgerRow, string>(TABLES.ledger).add(row);
+          emit({ entityType: "finance-ledger-entry", entityId: row.id, op: "create", payload: { ...row } });
+          entry = row;
+        }
+        const row: BillPaymentRow = { id, billId: bill.id, key: occurrenceKey, paidAt: now, transactionId: entry.id, versionSeq: occurrence.version.seq, rev: 1, updatedAt: now };
         await payments().add(row);
-        emit({ entityType: "finance-bill-payment", entityId: id, op: "create", payload: { billId: bill.id, occurrenceKey, paidAt: now } });
+        emit({ entityType: "finance-bill-payment", entityId: id, op: "create", payload: { billId: bill.id, occurrenceKey, paidAt: now, transactionId: entry.id } });
       });
     },
   };

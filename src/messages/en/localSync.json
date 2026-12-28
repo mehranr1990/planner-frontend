@@ -120,6 +120,7 @@
     "timeUnlinked": "The task is closed or repeating; the cloud keeps this time without the task link.",
     "timerEntry": "A timer entry cannot be changed by Sync.",
     "dayPlanProjectTask": "A day plan with a project task stays on this device.",
+    "bill-mark-only": "A bill marked paid before its expense was recorded: the mark stays on this device only.",
     "delete-in-undo-window": "The deletion can still be undone; it is sent afterwards.",
     "versions-not-synced": "Files with several versions are not synced.",
     "upload-pending": "The file is waiting to be uploaded.",

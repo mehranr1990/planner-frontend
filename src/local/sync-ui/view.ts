@@ -54,7 +54,7 @@ const REASONS: Record<string, string> = {
   "A day plan with a Project task stays on this device": "dayPlanProjectTask",
 };
 const CODES = new Set([
-  "delete-in-undo-window", "versions-not-synced", "upload-pending", "upload-blocked", "upload-not-finished", "server-rejected-upload", "not-downloaded",
+  "bill-mark-only", "delete-in-undo-window", "versions-not-synced", "upload-pending", "upload-blocked", "upload-not-finished", "server-rejected-upload", "not-downloaded",
   "file-not-downloaded", "file-still-used", "folder-not-empty-on-server", "detach-not-supported", "project-delete-needs-password", "project-not-here",
   "target-not-supported", "project-file-link-not-supported", "task-file-link", "file-not-on-this-device", "file-not-uploaded", "not-synced",
   "ACCOUNT_SUSPENDED", "WORKSPACE_READ_ONLY", "COMMERCIAL_ENTITLEMENT_REQUIRED", "FEATURE_KILLED", "FEATURE_DISABLED", "NOTIFICATIONS_PAUSED",

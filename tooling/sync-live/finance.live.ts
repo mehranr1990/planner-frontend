@@ -56,6 +56,7 @@ async function state(d: Device) {
         if (table === "financeBillPayments") {
           delete copy.paidAt;
           delete copy.transactionId;
+          delete copy.versionSeq; // which version this device paid: not carried
           delete copy.id; // billId + key is the identity
         }
         if (copy.postings) copy.postings = (copy.postings as Record<string, unknown>[]).map(({ id: _id, ...p }) => p).sort((a, b) => String(a.role).localeCompare(String(b.role)));
@@ -160,7 +161,7 @@ describe("finance against the real server", () => {
     await settle(b, a);
     const cloud = await converged(user, a, b);
     expect(cloud.live.filter((t) => t.billId)).toHaveLength(1); // the payment is posted once
-    expect((await rows(b, "financeTransactions")).map((r) => String(r.title)).sort()).toEqual(["", "legacy", "lunch", "salary", "undone"]);
+    expect((await rows(b, "financeTransactions")).map((r) => String(r.title)).sort()).toEqual(["Water", "legacy", "lunch", "salary", "undone"]);
     expect(Object.keys(await localBalances(b)).sort()).toEqual(["Bank", "Cash", "Old"]);
     expect((await rows(b, "financeSavingsVersions")).length).toBe(2); // earlier versions stay on the device that made them
     const monthA = await a.repos.finance.month(today);

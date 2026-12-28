@@ -13,6 +13,9 @@ export interface TransactionRow extends Transaction {
   accountId?: string;
   categoryId?: string;
   sourceCaptureId?: string;
+  /** Set only on the entry "record payment" made for a bill occurrence, and on its reversal / restored copy. */
+  billId?: string;
+  occurrenceKey?: string;
   /** Idempotency-Key of the capture expense that wrote this row (a double submit returns the same row). */
   idem?: string;
   /** Reverse/correct chain (Decision 2). Absent on every row written before the chain: such a row is a chain's first entry. */
@@ -144,6 +147,9 @@ export interface PostingRow {
 /** Everything that is not a plain IRR income/expense: transfers, adjustments (opening balance), non-IRR capture expenses. */
 export interface LedgerRow {
   id: string;
+  /** Set on the payment of a bill in another currency (see TransactionRow.billId). */
+  billId?: string;
+  occurrenceKey?: string;
   type: "INCOME" | "EXPENSE" | "TRANSFER" | "ADJUSTMENT";
   occurredAt: string;
   localDate: string;
@@ -184,6 +190,10 @@ export interface BillPaymentRow {
   billId: string;
   key: string;
   paidAt: number;
+  /** The expense/income written with this mark. Absent on marks made before payments were posted: none is added later. */
+  transactionId?: string;
+  /** `seq` of the bill version whose amount was posted. */
+  versionSeq?: number;
   rev: number;
   updatedAt: number;
 }
@@ -194,6 +204,8 @@ export interface TransactionExtras {
   accountId?: string;
   categoryId?: string;
   sourceCaptureId?: string;
+  billId?: string;
+  occurrenceKey?: string;
 }
 
 export interface FinanceTombstone {
@@ -223,17 +235,19 @@ export const TABLES = {
 } as const;
 
 export function extrasOf(row: TransactionRow): TransactionExtras {
-  const { createdAt, accountId, categoryId, sourceCaptureId } = row;
+  const { createdAt, accountId, categoryId, sourceCaptureId, billId, occurrenceKey } = row;
   return {
     ...(createdAt !== undefined ? { createdAt } : {}),
     ...(accountId !== undefined ? { accountId } : {}),
     ...(categoryId !== undefined ? { categoryId } : {}),
     ...(sourceCaptureId !== undefined ? { sourceCaptureId } : {}),
+    ...(billId !== undefined ? { billId } : {}),
+    ...(occurrenceKey !== undefined ? { occurrenceKey } : {}),
   };
 }
 
 export function toTransaction(row: TransactionRow): Transaction {
-  const { rev: _rev, updatedAt: _updatedAt, amountRial: _amountRial, createdAt: _createdAt, accountId: _accountId, categoryId: _categoryId, sourceCaptureId: _sourceCaptureId, idem: _idem, replacesId: _replacesId, rootId: _rootId, restoredFromId: _restoredFromId, ...tx } = structuredClone(row);
+  const { rev: _rev, updatedAt: _updatedAt, amountRial: _amountRial, createdAt: _createdAt, accountId: _accountId, categoryId: _categoryId, sourceCaptureId: _sourceCaptureId, idem: _idem, replacesId: _replacesId, rootId: _rootId, restoredFromId: _restoredFromId, billId: _billId, occurrenceKey: _occurrenceKey, ...tx } = structuredClone(row);
   return tx;
 }
 

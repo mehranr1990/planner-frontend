@@ -1,7 +1,7 @@
 import type { BillOccurrence, RepeatRule } from "@/data/personal-services";
 import { addDaysToDay, diffDays, parseDay, weekdayOfDay } from "@/lib/dates/clock-time";
 import type { LocalDb } from "../../db";
-import { TABLES, type BillPaymentRow, type BillRow, type BillVersionRow } from "./rows";
+import { TABLES, type BillPaymentRow, type BillRow, type BillVersionRow, type TransactionRow, type TxHistoryRow } from "./rows";
 
 /**
  * Due days of a rule from `start` within [from, to]: the mock's `occurrencesOf` rule without its 4000-day scan cap
@@ -58,14 +58,39 @@ export function billOccurrences(versions: readonly BillVersionRow[], from: strin
   return out;
 }
 
-export function occurrenceStates(versions: readonly BillVersionRow[], payments: readonly BillPaymentRow[], from: string, to: string): BillOccurrence[] {
+/**
+ * Occurrence keys whose posted entry was reversed (or corrected) and not undone: the Backend's `billPayment` rule, which
+ * follows only restoredFromId. A mark without an entry (older marks) stays paid.
+ */
+export async function reversedKeys(db: LocalDb, payments: readonly BillPaymentRow[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  const linked = payments.filter((payment) => payment.transactionId);
+  if (!linked.length) return out;
+  const live = await db.table<TransactionRow, string>(TABLES.transactions).toArray();
+  const old = await db.table<TxHistoryRow, string>(TABLES.history).toArray();
+  for (const payment of linked) {
+    let id = payment.transactionId!;
+    for (let depth = 0; depth < 1000; depth++) {
+      if (!old.some((row) => row.id === id && row.effect === "POSTED")) break;
+      const restored = [...live, ...old].find((row) => row.restoredFromId === id);
+      if (!restored) {
+        out.add(payment.key);
+        break;
+      }
+      id = restored.id;
+    }
+  }
+  return out;
+}
+
+export function occurrenceStates(versions: readonly BillVersionRow[], payments: readonly BillPaymentRow[], from: string, to: string, reversed: ReadonlySet<string> = new Set()): BillOccurrence[] {
   const paid = new Set(payments.map((payment) => payment.key));
   return billOccurrences(versions, from, to).map(({ day, version }) => ({
     key: day,
     dueDay: day,
     amount: version.amount,
     currency: version.currency,
-    state: paid.has(day) ? "paid" : "unpaid",
+    state: reversed.has(day) ? "reversed" : paid.has(day) ? "paid" : "unpaid",
   }));
 }
 
