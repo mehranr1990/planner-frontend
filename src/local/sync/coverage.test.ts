@@ -25,6 +25,8 @@ import { createLocalTaskLabels } from "../repos/tasks/labels-repo";
 import { createLocalTaskRecurrences } from "../repos/tasks/recurrence-repo";
 import { createLocalNotesRepository } from "../repos/notes/notes-repo";
 import { createLocalJournalRecords } from "../repos/notes/journal-records";
+import { createClientRecordAdapter } from "./adapters/client-record";
+import { taskRecordKinds } from "./adapters/record-tasks";
 import { calendarEventAdapter, timeBlockAdapter } from "./adapters/calendar";
 import { brainDumpAdapter, textCaptureAdapter } from "./adapters/capture";
 import { createFileAdapters } from "./adapters/files";
@@ -462,6 +464,20 @@ CASES.push(
   },
   { adapter: goalReviewAdapter, table: "captureGoalLog", rows: { captureGoals: [goalRow(3)], captureGoalLog: [reviewRow] }, change: {}, created: { reflection: "b" }, data: { kind: "REVIEW" } },
 );
+
+// Private records (CLIENT_RECORD): one case per field, each on the record that carries it.
+const taskRecords = createClientRecordAdapter(taskRecordKinds) as AnyAdapter;
+for (const [kind, field, value, slot] of [
+  ["TASK", "area", { id: "health", name: "Health" }, ""],
+  ["TASK", "project", "Side", ""],
+  ["TASK", "order", 7, ""],
+  ["TASK", "createdAt", "2026-09-01T00:00:00.000Z", ""],
+  ["TASK", "completedAt", "2026-10-02T00:00:00.000Z", ""],
+  ["TASK_NOTE", "notes", [{ id: "n1", body: "note", createdAt: AT }], "n1"],
+  ["TASK_ACTIVITY", "activity", [{ id: "a1", at: AT, kind: "completed" }], "a1"],
+  ["TASK_LINK", "links", [{ id: "l1", kind: "url", label: "u", url: "https://example.test" }], "l1"],
+] as [string, string, unknown, string][])
+  CASES.push({ adapter: taskRecords, table: "tasks", localId: `${kind}/${id(10)}${slot ? `/${slot}` : ""}`, rows: { tasks: [taskRow(10, field === "completedAt" ? { status: "done", done: 1 } : {})] }, change: { [field]: value } });
 
 /** Table-level fields that travel inside a nested object are proven through that object. */
 const proven = new Set<string>();

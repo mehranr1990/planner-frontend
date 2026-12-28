@@ -11,7 +11,9 @@ import { occurrenceId, parseOccurrenceId } from "../../repos/tasks/recurrence-ma
 import { tasksTable, taskTombstonesTable, type TaskRow } from "../../repos/shared/task-rows";
 import { same } from "../merge";
 import type { AdapterCtx, Command, EntityAdapter, Ref } from "../types";
+import { refillRecords } from "./client-record";
 import { changed } from "./goals";
+import { taskRecordKinds } from "./record-tasks";
 import { WAIT, isProjectTask, labelLocalId, labelServerId, labelsOfTask, receivedChecklist, recordOf, taskBusy, taskRev, tasksUnderLabel } from "./task-links";
 
 const series = (db: LocalDb) => db.table<RecurrenceRow, string>("taskRecurrences");
@@ -71,6 +73,7 @@ async function masterUnsent(db: LocalDb, taskId: string): Promise<boolean> {
 }
 
 const DUE_TIME = "23:59";
+const MASTER_FIELDS = ["title", "description", "priority", "energy", "context", "estimatedMinutes", "category"];
 
 function taskBody(fields: Partial<TaskFields>, full: TaskFields): Record<string, unknown> {
   const body: Record<string, unknown> = {};
@@ -219,13 +222,22 @@ export const taskAdapter: EntityAdapter<TaskFields> = {
       const body = Object.fromEntries(Object.entries(taskBody(rest, desired)).filter(([key, value]) => key === "title" || (value !== null && value !== "NONE")));
       return { operation: "TASK_CREATE", baseRevision: 0, body };
     }
+    // A series master takes content and labels through its own commands (what later occurrences copy).
+    const master =
+      (serverData as { recurrence?: { role?: string } | null } | null)?.recurrence?.role === "MASTER" ||
+      (await Promise.all((await series(ctx.db).where("taskId").equals(localId).toArray()).map((own) => ctx.rev("RECURRENCE", own.id)))).some((rev) => rev > 0);
     const diff = changed(desired, server, ["status", "labelIds"]);
+    if (diff && master) {
+      const content = Object.fromEntries(Object.entries(diff).filter(([key]) => MASTER_FIELDS.includes(key)));
+      if (Object.keys(content).length) return { operation: "TASK_MASTER_PATCH", body: taskBody(content, desired) };
+    }
+    // Anything else of a master (dates, parent) is refused by the server and shown.
     if (diff) return { operation: "TASK_PATCH", body: taskBody(diff, desired) };
     const added = desired.labelIds.find((id) => !server.labelIds.includes(id));
     const gone = server.labelIds.find((id) => !desired.labelIds.includes(id));
     const label = added ?? gone;
     // `parentId` only tells two label commands apart for the engine's repeat check.
-    if (label) return { operation: "TASK_LABEL_SET", parentId: label, body: { labelId: label, present: !!added } };
+    if (label) return { operation: master ? "TASK_MASTER_LABEL_SET" : "TASK_LABEL_SET", parentId: label, body: { labelId: label, present: !!added } };
     if (desired.status !== server.status) return { operation: desired.status === "done" ? "TASK_COMPLETE" : "TASK_REOPEN", body: {} };
     return null;
   },
@@ -295,6 +307,7 @@ export const taskAdapter: EntityAdapter<TaskFields> = {
       }
     }
     await taskTombstonesTable(ctx.db).delete(localId);
+    if (!stored) await refillRecords(ctx, taskRecordKinds, localId);
   },
   async remove(ctx, localId, removed) {
     const row = await tasksTable(ctx.db).get(localId);
