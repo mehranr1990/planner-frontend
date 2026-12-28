@@ -5,6 +5,7 @@
 import type { ApiClient } from "@/api/client";
 import { catalogVersion } from "@/data/api/api-retention";
 import type { LocalDb, ProfileId } from "../db";
+import { createHttpFileBytes } from "./adapters/file-bytes";
 import { probeLocalSession } from "../account/probe";
 import { createSyncEngine } from "./engine";
 import { createSyncRegistry } from "./registry";
@@ -19,7 +20,7 @@ export function createAppSyncEngine(options: { db: LocalDb; profileId: ProfileId
   return createSyncEngine({
     db: options.db,
     profileId: options.profileId,
-    registry: createSyncRegistry({ retentionPolicyVersion: () => catalogVersion(options.client, "PROJECT") }),
+    registry: createSyncRegistry({ retentionPolicyVersion: () => catalogVersion(options.client, "PROJECT"), files: createHttpFileBytes({ baseUrl: options.apiOrigin }) }),
     transport: createHttpTransport({ baseUrl: options.apiOrigin }),
     sessionAccountId: async () => {
       const probe = await probeLocalSession(options.client);
