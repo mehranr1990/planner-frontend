@@ -1,6 +1,7 @@
 /*
  * Personal TASK, RECURRENCE and TASK_OCCURRENCE. Project projections are excluded (the Project adapter owns them).
- * Not wired: checklist, labels, task notes/links/activity, goal link, manual order (they stay on this device).
+ * Labels are part of TASK (`labelIds`); checklist items are their own records (task-links.ts). Not wired: task
+ * notes/links/activity, goal link, manual order, area/project (they stay on this device).
  */
 import { localInstant, localParts } from "@/data/api/api-tasks-repository";
 import type { Task } from "@/data/domain";
@@ -9,8 +10,9 @@ import type { OccurrenceRow, RecurrenceRow } from "../../repos/tasks/recurrence-
 import { occurrenceId, parseOccurrenceId } from "../../repos/tasks/recurrence-markers";
 import { tasksTable, taskTombstonesTable, type TaskRow } from "../../repos/shared/task-rows";
 import { same } from "../merge";
-import type { AdapterCtx, Command, EntityAdapter } from "../types";
+import type { AdapterCtx, Command, EntityAdapter, Ref } from "../types";
 import { changed } from "./goals";
+import { WAIT, isProjectTask, labelLocalId, labelServerId, labelsOfTask, receivedChecklist, recordOf, taskBusy, taskRev, tasksUnderLabel } from "./task-links";
 
 const series = (db: LocalDb) => db.table<RecurrenceRow, string>("taskRecurrences");
 const occurrences = (db: LocalDb) => db.table<OccurrenceRow, string>("taskRecurrenceOccurrences");
@@ -28,11 +30,44 @@ type TaskFields = {
   estimatedMinutes: number | null;
   category: string | null;
   status: "open" | "done";
+  /** Server label ids, sorted. */
+  labelIds: string[];
 };
 
-async function isProjectTask(db: LocalDb, id: string, row: TaskRow | undefined): Promise<boolean> {
-  if ((row as { projectTaskId?: string } | undefined)?.projectTaskId) return true;
-  return !!(await db.table("projectTasks").get(id)) || !!(await db.table("projectTaskTombstones").get(id));
+/**
+ * The server refuses to link or plan a completed task, so a completion waits until the time blocks and day selections
+ * made for the task have been sent.
+ */
+async function hasUnsentPlanning(db: LocalDb, taskId: string): Promise<boolean> {
+  for (const block of await db.table<{ id: string }, string>("planBlocks").where("taskId").equals(taskId).toArray()) {
+    const record = await recordOf(db, "TIME_BLOCK", block.id);
+    if (record && !record.rev && !record.blocked && !record.waiting) return true;
+  }
+  const serverId = (await recordOf(db, "TASK", taskId))?.id;
+  for (const day of await db.table<{ date: string; items: { taskId: string }[] }, string>("planDays").toArray()) {
+    if (!day.items.some((item) => item.taskId === taskId)) continue;
+    const record = await recordOf(db, "DAILY_PLAN", day.date);
+    const sent = (record?.base as { items?: { taskId: string }[] } | null | undefined)?.items;
+    if (record && !record.blocked && !record.waiting && !sent?.some((item) => item.taskId === serverId)) return true;
+  }
+  return false;
+}
+
+/** Labels and checklist of a task still to be sent: a series master takes no more of them once the series exists. */
+async function masterUnsent(db: LocalDb, taskId: string): Promise<boolean> {
+  if (await taskBusy(db, taskId)) return true;
+  const task = await tasksTable(db).get(taskId);
+  const sent = (await recordOf(db, "TASK", taskId))?.base as { labelIds?: string[] } | null | undefined;
+  for (const name of task?.labels ?? []) {
+    const label = await recordOf(db, "LABEL", await labelLocalId(db, name));
+    if (!label || (!label.blocked && !sent?.labelIds?.includes(label.id))) return true;
+  }
+  for (const item of task?.checklist ?? []) {
+    const record = await recordOf(db, "CHECKLIST", `${taskId}/${item.id}`);
+    const state = record?.base as { title: string; done: boolean } | null | undefined;
+    if (!record?.blocked && (!state || state.title !== item.title.trim() || state.done !== item.done)) return true;
+  }
+  return false;
 }
 
 const DUE_TIME = "23:59";
@@ -60,10 +95,11 @@ const decisionOf = (row: Pick<OccurrenceRow, "state" | "reason">): "SKIPPED" | "
 
 export const taskAdapter: EntityAdapter<TaskFields> = {
   type: "TASK",
+  version: 2,
   order: 30,
   space: "personal",
-  tables: ["tasks", "tombstones", "projectTasks", "projectTaskTombstones", "taskRecurrences", "taskRecurrenceOccurrences"],
-  important: ["title", "status", "date", "time", "deadline", "priority"],
+  tables: ["tasks", "tombstones", "projectTasks", "projectTaskTombstones", "taskRecurrences", "taskRecurrenceOccurrences", "taskLabels", "planBlocks", "planDays", "syncOps"],
+  important: ["title", "status", "date", "time", "deadline", "priority", "labelIds"],
   text: ["description"],
   async pristine(ctx, localId) {
     const row = await tasksTable(ctx.db).get(localId);
@@ -72,6 +108,7 @@ export const taskAdapter: EntityAdapter<TaskFields> = {
   },
   outbox: {
     task: async (op, db) => ((await isProjectTask(db, op.entityId, await tasksTable(db).get(op.entityId))) ? [] : [op.entityId]),
+    taskLabel: (op, db) => tasksUnderLabel(db, op.entityId),
   },
   /**
    * An occurrence's server id is derived from the SERVER series id. When this device already has that occurrence under
@@ -94,8 +131,22 @@ export const taskAdapter: EntityAdapter<TaskFields> = {
   async read(ctx, localId) {
     const row = await tasksTable(ctx.db).get(localId);
     if (await isProjectTask(ctx.db, localId, row)) return null;
-    if (!row) return (await taskTombstonesTable(ctx.db).get(localId)) ? { fields: null } : null;
-    const requires = [];
+    if (!row) {
+      // A deletion both sides agreed on, restored elsewhere since: the old tombstone must not argue with it.
+      const record = await recordOf(ctx.db, "TASK", localId);
+      if (record?.deleted && record.shadow && !record.shadow.deleted) return null;
+      return (await taskTombstonesTable(ctx.db).get(localId)) ? { fields: null } : null;
+    }
+    const requires: Ref[] = [];
+    const labelIds: string[] = [];
+    const record = await recordOf(ctx.db, "TASK", localId);
+    for (const name of row.labels ?? []) {
+      const label = await labelLocalId(ctx.db, name);
+      labelIds.push(await labelServerId(ctx, label));
+      // The create carries no labels, so it never waits for one.
+      if (record?.rev) requires.push({ type: "LABEL", localId: label });
+    }
+    if (record?.rev && row.status === "done" && (record.base as TaskFields | null)?.status === "open" && (await hasUnsentPlanning(ctx.db, localId))) requires.push(WAIT(localId));
     if (row.parentTaskId) requires.push({ type: "TASK", localId: row.parentTaskId });
     if (row.recurrenceOccurrenceId) requires.push({ type: "TASK_OCCURRENCE", localId: row.recurrenceOccurrenceId });
     return {
@@ -112,6 +163,7 @@ export const taskAdapter: EntityAdapter<TaskFields> = {
         estimatedMinutes: row.durationMinutes ?? null,
         category: row.category ?? null,
         status: row.status,
+        labelIds: [...new Set(labelIds)].sort(),
       },
       requires,
     };
@@ -130,6 +182,7 @@ export const taskAdapter: EntityAdapter<TaskFields> = {
       estimatedMinutes?: number | null;
       category?: string | null;
       status: string;
+      labelIds?: string[];
     };
     const planned = task.plannedStartAt ? localParts(task.plannedStartAt) : null;
     const date = task.scheduledDate ?? planned?.day ?? null;
@@ -146,6 +199,7 @@ export const taskAdapter: EntityAdapter<TaskFields> = {
       estimatedMinutes: task.estimatedMinutes ?? null,
       category: task.category ?? null,
       status: task.status === "DONE" ? "done" : "open",
+      labelIds: [...(task.labelIds ?? [])].sort(),
     };
   },
   async command(ctx, { localId, desired, server, serverData, serverDeleted }): Promise<Command | null> {
@@ -161,12 +215,17 @@ export const taskAdapter: EntityAdapter<TaskFields> = {
     if (!server) {
       // Occurrence tasks are created by OCCURRENCE_ENSURE, never by TASK_CREATE.
       if (row?.recurrenceOccurrenceId) return null;
-      const { status: _status, ...rest } = desired;
+      const { status: _status, labelIds: _labels, ...rest } = desired;
       const body = Object.fromEntries(Object.entries(taskBody(rest, desired)).filter(([key, value]) => key === "title" || (value !== null && value !== "NONE")));
       return { operation: "TASK_CREATE", baseRevision: 0, body };
     }
-    const diff = changed(desired, server, ["status"]);
+    const diff = changed(desired, server, ["status", "labelIds"]);
     if (diff) return { operation: "TASK_PATCH", body: taskBody(diff, desired) };
+    const added = desired.labelIds.find((id) => !server.labelIds.includes(id));
+    const gone = server.labelIds.find((id) => !desired.labelIds.includes(id));
+    const label = added ?? gone;
+    // `parentId` only tells two label commands apart for the engine's repeat check.
+    if (label) return { operation: "TASK_LABEL_SET", parentId: label, body: { labelId: label, present: !!added } };
     if (desired.status !== server.status) return { operation: desired.status === "done" ? "TASK_COMPLETE" : "TASK_REOPEN", body: {} };
     return null;
   },
@@ -179,6 +238,8 @@ export const taskAdapter: EntityAdapter<TaskFields> = {
     const stored = await tasksTable(ctx.db).get(localId);
     // A new occurrence task waits for its series: only then is it known whether this device already has it.
     if (!stored && server.recurrence?.role === "OCCURRENCE" && !(await series(ctx.db).get(await ctx.localId("RECURRENCE", server.recurrence.seriesId)))) return false;
+    const labels = await labelsOfTask(ctx, fields.labelIds, stored);
+    if (!labels) return false;
     const task: TaskRow = stored
       ? structuredClone(stored)
       : { id: localId, title: fields.title, scope: "personal", priority: null, energy: null, durationMinutes: null, date: null, time: null, status: "open", createdAt: server.createdAt, rev: 0, updatedAt: 0, done: 0 };
@@ -198,6 +259,17 @@ export const taskAdapter: EntityAdapter<TaskFields> = {
     else delete task.description;
     if (fields.deadline) task.deadline = fields.deadline;
     else delete task.deadline;
+    if (labels.names.length) task.labels = labels.names;
+    else delete task.labels;
+    if (labels.details.length) task.labelDetails = labels.details;
+    else delete task.labelDetails;
+    if (!stored) {
+      const items = await receivedChecklist(ctx.db, localId);
+      if (items.length) {
+        task.checklist = items;
+        task.subtasks = { done: items.filter((i) => i.done).length, total: items.length };
+      }
+    }
     if (fields.status === "done") task.completedAt ??= server.completedAt ?? new Date(ctx.now()).toISOString();
     else delete task.completedAt;
     if (server.recurrence) {
@@ -206,10 +278,22 @@ export const taskAdapter: EntityAdapter<TaskFields> = {
       if (server.recurrence.role === "OCCURRENCE" && server.recurrence.occurrenceDate)
         task.recurrenceOccurrenceId = occurrenceId(task.recurrenceSeriesId, server.recurrence.occurrenceDate);
     }
-    task.rev = (stored?.rev ?? 0) + 1;
-    task.updatedAt = ctx.now();
     task.done = fields.status === "done" ? 1 : 0;
-    await tasksTable(ctx.db).put(task);
+    // The local revision moves only for a visible change (plan selections and block links compare it).
+    if (!stored || JSON.stringify(stored) !== JSON.stringify(task)) {
+      task.rev = (stored?.rev ?? 0) + 1;
+      task.updatedAt = ctx.now();
+      await tasksTable(ctx.db).put(task);
+    }
+    // A task's blocks show its completion, as the local block follow does.
+    if (stored && stored.status !== task.status) {
+      const blocks = ctx.db.table<{ id: string; kind: string; done?: boolean }, string>("planBlocks");
+      for (const block of await blocks.where("taskId").equals(localId).toArray()) {
+        if (task.status === "done") block.done = true;
+        else delete block.done;
+        await blocks.put(block);
+      }
+    }
     await taskTombstonesTable(ctx.db).delete(localId);
   },
   async remove(ctx, localId, removed) {
@@ -243,7 +327,7 @@ export const recurrenceAdapter: EntityAdapter<SeriesFields> = {
   type: "RECURRENCE",
   order: 40,
   space: "personal",
-  tables: ["taskRecurrences", "tasks"],
+  tables: ["taskRecurrences", "tasks", "syncOps"],
   important: ["definition", "retired"],
   text: [],
   outbox: { taskRecurrence: (op) => [op.entityId] },
@@ -279,7 +363,7 @@ export const recurrenceAdapter: EntityAdapter<SeriesFields> = {
     if (!row) return null;
     return {
       fields: { taskId: await ctx.serverId("TASK", row.taskId), definition: row.rule, retired: row.retiredAt !== null },
-      requires: [{ type: "TASK", localId: row.taskId }],
+      requires: [{ type: "TASK", localId: row.taskId }, ...(!(await ctx.rev("RECURRENCE", localId)) && (await masterUnsent(ctx.db, row.taskId)) ? [WAIT(row.taskId)] : [])],
     };
   },
   toFields(_ctx, data) {
@@ -290,7 +374,7 @@ export const recurrenceAdapter: EntityAdapter<SeriesFields> = {
     if (!desired) return null;
     if (!server) {
       const row = (await series(ctx.db).get(localId))!;
-      const taskRevision = await ctx.rev("TASK", row.taskId);
+      const taskRevision = await taskRev(ctx.db, row.taskId);
       return { operation: "RECURRENCE_CREATE", baseRevision: 0, body: { taskId: desired.taskId, taskRevision: Math.max(1, taskRevision), definition: desired.definition } };
     }
     if (server.retired) return null;
