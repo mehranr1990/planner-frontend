@@ -11,13 +11,14 @@ import { Button } from "@/components/ui/button";
 import { useLocalAccount } from "../account/provider";
 import { startLocalSignIn } from "../account/sign-in";
 import { cardClass, downloadBlob, mutedClass } from "../device/ui";
+import { BILL_MARK, recordMarkedExpense } from "../sync/bill-marks";
 import type { SyncPreview } from "../sync/engine";
 import { SyncHttpError, SyncNetworkError } from "../sync/transport";
 import type { RecoveryRow } from "../sync/types";
 import { rememberMode, useRunnerState, type SyncContextValue } from "./context";
 import type { RunnerState } from "./runner";
 import { useSyncData, type ItemName, type SyncData } from "./use-sync-data";
-import { headlineOf, headlineTone, isOn, reasonKey, type Headline } from "./view";
+import { headlineOf, headlineTone, isOn, reasonKey, unreadScopes, type Headline } from "./view";
 
 export interface SyncOverview {
   run: RunnerState;
@@ -293,6 +294,36 @@ function OnBody({ sync, overview }: { sync: SyncContextValue; overview: SyncOver
     </Button>
   );
 
+  const billChoice = (key: string) => {
+    const mark = data.names[key]?.mark;
+    return (
+      <>
+        {mark ? <span>{t("billMark.detail", { amount: format.number(Number(mark.amount)), currency: mark.currency, day: format.dateTime(new Date(`${mark.paidDay}T12:00:00`), { dateStyle: "medium" }) })}</span> : null}
+        <div className="flex flex-wrap gap-2">
+          {mark ? (
+            <ConfirmDialog
+              title={t("billMark.title")}
+              description={t("billMark.body", { amount: format.number(Number(mark.amount)), currency: mark.currency })}
+              confirmLabel={t("billMark.record")}
+              onConfirm={() =>
+                act(async () => {
+                  await recordMarkedExpense(sync.db, mark.id);
+                  void sync.runner.syncNow();
+                })
+              }
+              trigger={
+                <Button size="sm" variant="outline" disabled={busy}>
+                  {t("billMark.record")}
+                </Button>
+              }
+            />
+          ) : null}
+          {button(t("keepLocal"), () => void act(() => sync.engine.leaveHere(key)))}
+        </div>
+      </>
+    );
+  };
+
   const conflicts = data.recovery.filter((e) => e.kind === "conflict");
   const refused = data.recovery.filter((e) => e.kind === "refused");
   const copies = data.recovery.filter((e) => e.kind !== "conflict" && e.kind !== "refused");
@@ -407,6 +438,58 @@ function OnBody({ sync, overview }: { sync: SyncContextValue; overview: SyncOver
             <li key={item.record} className={row}>
               {title(item.record, data.names)}
               {reason(item.reason)}
+              {item.reason === BILL_MARK ? billChoice(item.record) : null}
+            </li>
+          ))}
+        </Group>
+      ) : null}
+      {status.acknowledged?.length ? (
+        <Group testId="acknowledged" title={t("section.acknowledged")}>
+          {status.acknowledged.map((item) => (
+            <li key={item.record} className={row}>
+              {title(item.record, data.names)}
+              {reason(item.reason)}
+              <div>{button(t("askAgain"), () => void act(() => sync.engine.leaveHere(item.record, false)))}</div>
+            </li>
+          ))}
+        </Group>
+      ) : null}
+      {status.unapplied?.length ? (
+        <Group testId="unapplied" title={t("section.unapplied")}>
+          {status.unapplied.map((key) => (
+            <li key={key} className={row}>
+              {title(key, data.names)}
+            </li>
+          ))}
+        </Group>
+      ) : null}
+      {status.differs?.length ? (
+        <Group testId="differs" title={t("section.differs")}>
+          {status.differs.map((key) => (
+            <li key={key} className={row}>
+              {title(key, data.names)}
+            </li>
+          ))}
+        </Group>
+      ) : null}
+      {status.unsupported?.length ? (
+        <Group testId="unsupported" title={t("section.unsupported")}>
+          {status.unsupported.map((item) => (
+            <li key={item.type} className={row}>
+              {t("countRow", { label: pick(t, "types", item.type, "other"), count: format.number(item.count) })}
+            </li>
+          ))}
+        </Group>
+      ) : null}
+      {status.unsent?.length ? (
+        <p data-sync-list="unsent">{t("unsent", { count: format.number(status.unsent.reduce((all, item) => all + item.count, 0)) })}</p>
+      ) : null}
+      {unreadScopes(status) ? <p data-sync-list="unread-scopes">{t("section.scopes")}</p> : null}
+      {status.stays?.length ? (
+        <Group testId="stays" title={t("section.stays")}>
+          {status.stays.map((item) => (
+            <li key={item.gap} className={row}>
+              {t("countRow", { label: pick(t, "gaps", item.gap, "other"), count: format.number(item.count) })}
             </li>
           ))}
         </Group>
@@ -424,6 +507,20 @@ function OnBody({ sync, overview }: { sync: SyncContextValue; overview: SyncOver
                   }),
                 )}
               </div>
+            </li>
+          ))}
+        </Group>
+      ) : null}
+      {data.cloudOnly.length ? (
+        <Group testId="cloud-only" title={t("section.cloudOnly")}>
+          {data.cloudOnly.map((item) => (
+            <li key={item.key} className={row}>
+              <span className="font-semibold" dir="auto">
+                {t("itemTitle", { type: t(`cloudKind.${item.kind}`), name: item.about || t("unnamed") })}
+              </span>
+              <p className="whitespace-pre-wrap break-words" dir="auto">
+                {item.text}
+              </p>
             </li>
           ))}
         </Group>

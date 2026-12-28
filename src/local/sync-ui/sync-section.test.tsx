@@ -39,10 +39,11 @@ async function setup(options: { status?: EngineStatus; recovery?: RecoveryRow[];
     }),
     resolve: vi.fn(async () => undefined),
     shareAgain: vi.fn(async () => undefined),
+    leaveHere: vi.fn(async () => undefined),
   };
   const sync = createSyncContext(db, "acct-test", engine as unknown as SyncEngine);
   sync.runner.start();
-  return { sync, engine };
+  return { sync, engine, db };
 }
 
 function Harness({ sync }: { sync: SyncContextValue }) {
@@ -129,6 +130,25 @@ describe("Sync settings", () => {
     expect(engine.resolve).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Remove copy" }));
     await waitFor(() => expect(engine.resolve).toHaveBeenCalledWith("d", "theirs"));
+  });
+
+  it("asks about each old paid mark: record its expense, or keep it here", async () => {
+    const user = userEvent.setup();
+    const key = "FINANCE_TRANSACTION|server-id";
+    const { sync, engine, db } = await setup({ status: { ...linked, waiting: [{ record: key, reason: "bill-mark-only" }] } });
+    const repeat = { frequency: "monthly", interval: 1, weekdays: [], until: null, count: null };
+    const bill = { name: "Rent", amount: "700", currency: "IRR", dueDay: "2026-10-01", repeat, archived: false, effectiveFrom: "2026-10-01" };
+    await db.table("financeBills").put({ id: "b", kind: "expense", revision: 1, rev: 1, updatedAt: 1, ...bill });
+    await db.table("financeBillVersions").put({ id: "b:1", billId: "b", seq: 1, current: true, ...bill });
+    await db.table("financeBillPayments").put({ id: "b:2026-10-01", billId: "b", key: "2026-10-01", paidAt: Date.parse("2026-10-01T09:00:00Z"), rev: 1, updatedAt: 1 });
+    await db.table("syncRecords").put({ key, localKey: "FINANCE_TRANSACTION|b:2026-10-01", type: "FINANCE_TRANSACTION", id: "server-id", localId: "b:2026-10-01", scope: "", rev: 0, base: null, baseData: null, deleted: false, gen: 0, planned: 0, waiting: "bill-mark-only" });
+    renderWithProviders(<Harness sync={sync} />);
+    await user.click(await screen.findByRole("button", { name: "Keep only on this device" }));
+    expect(engine.leaveHere).toHaveBeenCalledWith(key);
+    await user.click(screen.getByRole("button", { name: "Record the expense" }));
+    expect(screen.getByText(/counted twice/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Record the expense" }));
+    await waitFor(async () => expect(await db.table("financeTransactions").toArray()).toEqual([expect.objectContaining({ title: "Rent", amountRial: "700.00", day: "2026-10-01" })]));
   });
 
   it("shows no 'last fully synced' while something is kept local", async () => {

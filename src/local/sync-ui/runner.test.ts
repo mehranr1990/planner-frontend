@@ -5,6 +5,7 @@ import { createSyncRunner, DEBOUNCE_MS, INTERVAL_MS } from "./runner";
 const report = (state: CycleReport["state"], extra: Partial<CycleReport> = {}): CycleReport => ({ state, applied: 0, pushed: 0, ...extra });
 
 function setup() {
+  let setting: () => void = () => undefined;
   const world = { on: true, seq: 0, next: () => report("synced") as CycleReport | Promise<CycleReport> };
   const events = new EventTarget();
   const doc = Object.assign(new EventTarget(), { visibilityState: "visible" as DocumentVisibilityState });
@@ -18,6 +19,10 @@ function setup() {
       change = listener;
       return () => (change = () => undefined);
     },
+    subscribeSettings: (listener) => {
+      setting = listener;
+      return () => (setting = () => undefined);
+    },
     random: () => 1,
     window: events as unknown as Window,
     document: doc as unknown as Document,
@@ -27,12 +32,24 @@ function setup() {
     change(tables);
     await vi.advanceTimersByTimeAsync(0);
   };
-  return { world, cycle, runner, events, doc, edit, engineWrite: () => change(["syncState", "outbox", "tasks"]), pass: (ms: number) => vi.advanceTimersByTimeAsync(ms) };
+  return { world, cycle, runner, settingChanged: async () => { setting(); await vi.advanceTimersByTimeAsync(0); }, events, doc, edit, engineWrite: () => change(["syncState", "outbox", "tasks"]), pass: (ms: number) => vi.advanceTimersByTimeAsync(ms) };
 }
 
 describe("sync runner", () => {
   beforeEach(() => void vi.useFakeTimers());
   afterEach(() => void vi.useRealTimers());
+
+  it("a settings edit, which writes no outbox row, is a change until the next cycle has run", async () => {
+    const s = setup();
+    s.runner.start();
+    await s.pass(0);
+    await s.settingChanged();
+    expect(s.runner.getState().changed).toBe(true);
+    await s.pass(DEBOUNCE_MS);
+    expect(s.cycle).toHaveBeenCalledTimes(2);
+    expect(s.runner.getState().changed).toBe(false);
+    s.runner.stop();
+  });
 
   it("asks nothing of the engine while Sync is off, whatever happens", async () => {
     const s = setup();

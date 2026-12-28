@@ -1,4 +1,7 @@
-/* What the person is told. "synced" only when nothing at all is left, waiting, set aside or unchecked. */
+/*
+ * What the person is told. "synced" only when nothing at all is left, waiting, set aside or unchecked; "partial" when
+ * everything sync carries has moved but this device holds data it does not carry.
+ */
 import type { RecoveryRow } from "../sync/types";
 import type { RunnerState } from "./runner";
 
@@ -9,10 +12,21 @@ export interface EngineStatus {
   conflicts: number;
   waiting: { record: string; reason: string }[];
   keptLocal: string[];
+  acknowledged?: { record: string; reason: string }[];
+  unapplied?: string[];
+  unsupported?: { type: string; count: number }[];
+  unsent?: { entity: string; count: number }[];
+  differs?: string[];
+  stays?: { gap: string; count: number }[];
+  scopes?: { status: string }[];
 }
 
+/** Project feeds in these states are complete, or their local copy is gone on purpose. */
+const SETTLED_SCOPES = new Set(["ACTIVE", "ARCHIVED", "ACCESS_REVOKED", "DELETED"]);
+export const unreadScopes = (status: EngineStatus): number => (status.scopes ?? []).filter((scope) => !SETTLED_SCOPES.has(scope.status)).length;
+
 export type Headline =
-  | "off" | "checking" | "syncing" | "synced" | "pending" | "attention" | "pausedAuth" | "pausedAccount" | "pausedUpgrade"
+  | "off" | "checking" | "syncing" | "synced" | "partial" | "pending" | "attention" | "pausedAuth" | "pausedAccount" | "pausedUpgrade"
   | "offline" | "rateLimited" | "serverError" | "error";
 
 export const isOn = (status: EngineStatus | null): boolean => !!status?.link && status.link.status !== "off";
@@ -32,14 +46,15 @@ export function headlineOf(run: RunnerState, status: EngineStatus | null, recove
   if (report.state === "backoff") return report.reason === "rate-limited" ? "rateLimited" : "serverError";
   if (report.state === "busy") return "syncing";
   const attention =
-    status.held.length || status.refused.length || status.conflicts || status.waiting.length || status.keptLocal.length || recovery.length || report.scopeErrors?.length;
+    status.held.length || status.refused.length || status.conflicts || status.waiting.length || status.keptLocal.length || recovery.length || report.scopeErrors?.length ||
+    status.unapplied?.length || status.unsupported?.length || status.unsent?.length || status.differs?.length || unreadScopes(status);
   if (attention) return "attention";
-  if (report.state === "synced" && status.link!.status === "linked" && !run.changed) return "synced";
+  if (report.state === "synced" && status.link!.status === "linked" && !run.changed) return status.stays?.length || status.acknowledged?.length ? "partial" : "synced";
   return "pending";
 }
 
 export const headlineTone = (headline: Headline): "ok" | "wait" | "bad" =>
-  headline === "synced" ? "ok" : headline === "off" || headline === "checking" || headline === "syncing" || headline === "pending" ? "wait" : "bad";
+  headline === "synced" ? "ok" : ["off", "checking", "syncing", "pending", "partial"].includes(headline) ? "wait" : "bad";
 
 /** A waiting or refusal reason as a message key of LocalSync.reasons. Unknown text is never shown raw. */
 const REASONS: Record<string, string> = {

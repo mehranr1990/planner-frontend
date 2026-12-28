@@ -74,6 +74,7 @@ export function commit(record: RecordRow, state: { rev: number; fields: Fields |
   record.baseData = state.data;
   record.deleted = state.deleted;
   delete record.shadow;
+  delete record.differs;
 }
 
 async function setAside(core: Core, record: RecordRow, kind: RecoveryRow["kind"], local: unknown, remote: unknown, code?: string): Promise<void> {
@@ -245,7 +246,13 @@ export async function evaluate(core: Core, record: RecordRow, createdSeq: number
       await table.put(record);
       return null;
     }
-    return done();
+    await done();
+    // The person's version (or deletion) is not what the cloud holds, and nothing will ever send it.
+    if (remote && !remote.deleted && !(desired && same(desired, remote.fields))) {
+      record.differs = true;
+      await table.put(record);
+    }
+    return null;
   }
   if (command.afterChildren && deferred) {
     deferred.push({ key: record.key, seq: createdSeq });

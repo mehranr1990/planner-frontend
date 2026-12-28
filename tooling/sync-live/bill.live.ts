@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { enableRealPlannerClock, getPlannerToday } from "@/data/clock";
 import { makeRepoContext } from "@/local/repos/shared/context";
 import { createLocalFinancePersonalGap } from "@/local/repos/finance/gap";
+import { billMark, recordMarkedExpense } from "@/local/sync/bill-marks";
 import { addDaysToDay } from "@/lib/dates/clock-time";
 import { createAccount, createDevice, rest, type Account, type Device } from "./device";
 
@@ -279,5 +280,58 @@ describe("bill payments against the real server", () => {
     expect((await a.engine.status()).waiting.map((w) => w.reason)).toEqual(["bill-mark-only"]);
     await pay(b);
     await expectLedger(user, [b, a], { total: 2, amounts: ["-700.00"], balance: "9300.00" });
+  });
+
+  /** As an earlier version left it: the mark alone. */
+  async function oldMark(d: Device) {
+    const bill = await theBill(d);
+    const id = `${bill.id}:${today}`;
+    await d.db.table("financeBillPayments").add({ id, billId: bill.id, key: today, paidAt: Date.now(), rev: 1, updatedAt: 1 });
+    await d.db.outbox.add({ opId: crypto.randomUUID(), entityType: "finance-bill-payment", entityId: id, op: "create", payload: { billId: bill.id }, status: "pending", createdAt: Date.now(), attempts: 0 });
+    return id;
+  }
+
+  it("an old mark the person chooses to record: one expense on both devices, once, and nothing left to ask", async () => {
+    const { user, a, b } = await pair();
+    const id = await oldMark(a);
+    await settle(a);
+    const [waiting] = (await a.engine.status()).waiting;
+    expect(waiting!.reason).toBe("bill-mark-only");
+    expect(await billMark(a.db, id)).toMatchObject({ name: "Rent", amount: "700", currency: "IRR", paidDay: today });
+    await recordMarkedExpense(a.db, id);
+    await expect(recordMarkedExpense(a.db, id)).rejects.toMatchObject({ code: "conflict" });
+    await expectLedger(user, [a, b], { total: 2, amounts: ["-700.00"], balance: "9300.00" });
+    expect(await serverPayments(user)).toHaveLength(1);
+    expect((await a.engine.status()).acknowledged).toEqual([]);
+  });
+
+  it("a tick from last month, the bill's amount changed and synced since: the amount of that month is recorded", async () => {
+    const before = addDaysToDay(today, -31);
+    const { user, a, b } = await pair({ dueDay: before });
+    const bill = await theBill(a);
+    const id = `${bill.id}:${before}`;
+    const paidAt = Date.now() - 31 * 86_400_000;
+    await a.db.table("financeBillPayments").add({ id, billId: bill.id, key: before, paidAt, rev: 1, updatedAt: 1 });
+    await a.db.outbox.add({ opId: crypto.randomUUID(), entityType: "finance-bill-payment", entityId: id, op: "create", payload: { billId: bill.id }, status: "pending", createdAt: paidAt, attempts: 0 });
+    await a.repos.bills.update(await theBill(a), { amountRial: "900" }, today);
+    await settle(a, b);
+    await recordMarkedExpense(a.db, id);
+    await expectLedger(user, [a, b], { total: 2, amounts: ["-700.00"], balance: "9300.00" });
+    expect((await entries(a))[0]).toMatchObject({ day: before });
+  });
+
+  it("an old mark the person keeps here: nothing is posted, it stays named, and can be asked about again", async () => {
+    const { user, a } = await pair();
+    await oldMark(a);
+    await settle(a);
+    const [waiting] = (await a.engine.status()).waiting;
+    await a.engine.leaveHere(waiting!.record);
+    for (let round = 0; round < 2; round++) expect((await a.run()).state).toBe("synced");
+    const status = await a.engine.status();
+    expect(status.waiting).toEqual([]);
+    expect(status.acknowledged).toEqual([{ record: waiting!.record, reason: "bill-mark-only" }]);
+    expect((await server(user)).txs).toHaveLength(1);
+    await a.engine.leaveHere(waiting!.record, false);
+    expect((await a.engine.status()).waiting).toHaveLength(1);
   });
 });

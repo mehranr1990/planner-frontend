@@ -217,8 +217,12 @@ export interface RecordRow {
   /** Part of an upload plan: compare local with server even without an outbox row. */
   planned: 0 | 1;
   waiting?: string;
+  /** The person was told why it waits and chose to leave it here: still named, no longer asked about. */
+  acknowledged?: boolean;
   /** The person chose "keep only on this device": never sent until they share it again. */
   keptLocal?: boolean;
+  /** Local and cloud still differ and no command can express it: never reported as synced. */
+  differs?: boolean;
   /** Waiting for a person's decision. */
   blocked?: "conflict" | "refused";
   lastCommand?: string;

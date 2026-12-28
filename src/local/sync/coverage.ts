@@ -88,11 +88,11 @@ export const GAPS = gapList({
   "focus-task-link": ["focus", "server", "Task link of time on a closed or repeating task"],
   "settings-timezone": ["settings", "client", "The account time zone is not applied here (there is no local time zone setting)"],
   "settings-app": ["settings", "server", "Digits, currency, modules, week, work hours, planning, review, privacy, insights"],
-  "file-versions": ["files", "client", "Files with more than one version (FILE_VERSION_ADD exists)"],
+  "file-versions": ["files", "server", "Project files with more than one version (no version command for them; Personal files are carried)"],
   "file-version-notes": ["files", "server", "Version notes and restore marks"],
   "file-project-link": ["files", "wire", "Library file attached to a Project task; detaching a Project task file"],
   "file-stamps": ["files", "server", "File and folder creation instants"],
-  "project-workflow": ["projects", "client", "Unpublished workflow drafts; column order; which of two columns with one server status a task is in"],
+  "project-workflow": ["projects", "client", "Unpublished workflow drafts and which of two columns with one server status a task is in (both have commands); column order (the server orders states by id)"],
   "project-workflow-extras": ["projects", "server", "Status categories, WIP limits, transition roles"],
   "project-settings": ["projects", "server", "Health, initials, template, weekly hours"],
   "project-delete-restore": ["projects", "wire", "Deleting and restoring a Project"],
@@ -102,11 +102,9 @@ export const GAPS = gapList({
   // ── no field of their own (BEHAVIOUR_GAPS) ──
   "file-target": ["files", "client", "Files of a project goal, document or register item are not shown"],
   "saved-filters": ["tasks", "wire", "Saved task filters (server has them; no sync type, no local store)"],
-  "comment-targets": ["projects", "client", "Comments on a project, goal or document are not shown"],
   "milestone-other-phase": ["projects", "server", "A task in one phase with a milestone of another"],
   "routine-time-zone": ["habits", "server", "A routine in a time zone other than the account's"],
   "reminder-deleted-task": ["habits", "server", "A reminder whose task was deleted before the first upload"],
-  "planning-review-daily": ["calendar", "client", "Morning and evening reviews made online are not shown"],
   "project-order": ["projects", "server", "Order of custom fields"],
   "project-field-extras": ["projects", "server", "URL type, required flag, applies-to of custom fields"],
   "project-dependency-type": ["projects", "server", "Changing a dependency type; milestone dependencies"],
@@ -927,8 +925,8 @@ export const PLANNER_COVERAGE = fields<PlannerSettings>()({
 
 /** Things a field map cannot show. They count as gaps until they are implemented. */
 export const BEHAVIOUR_GAPS: readonly GapId[] = [
-  "file-target", "saved-filters", "comment-targets", "milestone-other-phase", "routine-time-zone",
-  "reminder-deleted-task", "planning-review-daily",
+  "file-target", "saved-filters", "milestone-other-phase", "routine-time-zone",
+  "reminder-deleted-task",
 ];
 
 /**

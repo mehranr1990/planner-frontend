@@ -1,8 +1,6 @@
 [
- "behaviour:comment-targets",
  "behaviour:file-target",
  "behaviour:milestone-other-phase",
- "behaviour:planning-review-daily",
  "behaviour:reminder-deleted-task",
  "behaviour:routine-time-zone",
  "behaviour:saved-filters",
