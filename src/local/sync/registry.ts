@@ -13,15 +13,23 @@ import { reminderAdapters } from "./adapters/reminders";
 import { checklistAdapter, labelAdapter } from "./adapters/task-links";
 import { occurrenceAdapter, recurrenceAdapter, taskAdapter } from "./adapters/tasks";
 import { writingAdapters } from "./adapters/writing";
-import type { SyncRegistry } from "./types";
+import type { AnyAdapter, SyncRegistry } from "./types";
+import type { SaturdayWeek } from "./week-start";
 
-export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileBytes }): SyncRegistry {
+export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileBytes; saturdayWeek?: SaturdayWeek }): SyncRegistry {
   const project = createProjectAdapters(options);
+  // Weeks here start on Saturday; the server refuses a week that does not start on the account's first day.
+  const weekly: AnyAdapter = {
+    ...weeklyPlanAdapter,
+    async prepare(ctx, assertAccount) {
+      if (options.saturdayWeek && ((await ctx.db.table("planWeeks").count()) || (await ctx.db.table("reviewWeekly").count()))) await options.saturdayWeek(assertAccount);
+    },
+  };
   return {
     adapters: [
       lifeAreaAdapter, goalAdapter, goalReviewAdapter,
       taskAdapter, recurrenceAdapter, occurrenceAdapter,
-      workingHoursAdapter, labelAdapter, checklistAdapter, calendarEventAdapter, timeBlockAdapter, weeklyPlanAdapter, dailyPlanAdapter, planningReviewAdapter, prioritiesAdapter,
+      workingHoursAdapter, labelAdapter, checklistAdapter, calendarEventAdapter, timeBlockAdapter, weekly, dailyPlanAdapter, planningReviewAdapter, prioritiesAdapter,
       ...project.adapters,
       ...createFileAdapters(options),
       textCaptureAdapter, voiceCaptureAdapter, brainDumpAdapter, timeEntryAdapter,

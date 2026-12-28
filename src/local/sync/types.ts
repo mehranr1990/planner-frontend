@@ -79,6 +79,8 @@ export interface EntityAdapter<F extends Fields = Fields> {
   type: string;
   /** Raise when the adapter starts carrying more fields or records: its records are then planned again. */
   version?: number;
+  /** Never sends anything: its records are what stays on this device. */
+  deviceOnly?: boolean;
   /**
    * A generated row the person never touched (e.g. a materialised occurrence): on first contact it takes the server
    * state instead of raising a conflict.

@@ -21,6 +21,7 @@ import type { Command, EntityAdapter, ProjectScopeAdapter, AnyAdapter } from "..
 import { changed } from "./goals";
 import { DEVICE_ONLY, deviceOnlyAdapter, forgetDeviceOnly } from "./projects-device";
 import { recordAdapters } from "./projects-records";
+import { dropUploadedFile } from "./files";
 import { PROJECT_TABLES, TABLES, WAIT_DELETE } from "./projects-shared";
 import { workAdapters, workflowOf } from "./projects-work";
 
@@ -200,9 +201,14 @@ export function createProjectAdapters(options: ProjectSyncOptions): { adapters: 
         add(unsent, name, own);
       };
       const ids = new Set<unknown>([projectId, ...(await taskRows(ctx.db).where("projectId").equals(projectId).primaryKeys())]);
-      // No adapter syncs files yet: rows and bytes stay where Backup covers them, and are listed.
+      // Files the server has go with the access; bytes only this device has stay (Backup covers them) and are listed.
       const owned = (await ctx.db.table("localFiles").filter((row) => ids.has(row.ownerId) || row.projectId === projectId).toArray()) as Row[];
-      add(unsent, "keptFiles", owned.map((row) => ({ id: row.id, name: row.name, projectId })));
+      const kept: Row[] = [];
+      for (const row of owned) if (!(await dropUploadedFile(ctx.db, row.id as string))) kept.push({ id: row.id, name: row.name, projectId });
+      add(unsent, "keptFiles", kept);
+      const folders = (await ctx.db.table("localFileFolders").filter((row) => row.projectId === projectId).toArray()) as Row[];
+      add(removed, "localFileFolders", folders);
+      add(unsent, "localFileFolders", folders.filter((row) => !synced("PROJECT_FILE_FOLDER", row.id)));
       for (const name of PROJECT_TABLES) {
         if (name.startsWith("local") || name === "tombstones" || name === "projects") continue;
         await take(name, (row) => row.projectId === projectId);

@@ -733,6 +733,11 @@ export function createSyncEngine(options: SyncEngineOptions) {
     const add = (into: Record<string, number>, key: string, count = 1) => void (into[key] = (into[key] ?? 0) + count);
     await read(async () => {
       for (const adapter of registry.adapters) {
+        if (adapter.deviceOnly) {
+          const count = (await adapter.listLocal(ctx)).length;
+          if (count) add(result.onlyOnThisDevice, adapter.type, count);
+          continue;
+        }
         for (const localId of await adapter.listLocal(ctx)) {
           const mapped = await idsTable(db).get(joinKey(adapter.type, localId));
           const key = mapped?.server ?? joinKey(adapter.type, localId.toLowerCase());

@@ -246,3 +246,16 @@ describe("keep only on this device", () => {
     expect(await titles(b)).toEqual(["Too big"]);
   });
 });
+
+describe("the account's week", () => {
+  it("is set to Saturday before a weekly plan of this device is uploaded", async () => {
+    const account = await createAccount();
+    const jar: typeof fetch = (input, init) => fetch(input, { ...init, headers: { ...(init?.headers as Record<string, string>), Origin: ORIGIN, Cookie: account.cookie } });
+    const { createSaturdayWeek } = await import("@/local/sync/week-start");
+    let checks = 0;
+    expect((await rest(account, "GET", "me/settings")).firstDayOfWeek).not.toBe(6);
+    await createSaturdayWeek({ baseUrl: ORIGIN.replace("localhost", "127.0.0.1"), fetch: jar })(async () => void (checks += 1));
+    expect((await rest(account, "GET", "me/settings")).firstDayOfWeek).toBe(6);
+    expect(checks).toBe(2);
+  });
+});

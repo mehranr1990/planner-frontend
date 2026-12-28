@@ -109,6 +109,7 @@ const local = (name: string, id: string) => `${name}:${id}`;
 
 export const deviceOnlyAdapter: EntityAdapter<Record<string, never>> = {
   type: "PROJECT_DEVICE_ONLY",
+    deviceOnly: true,
   order: 99,
   space: "project",
   tables: TABLES,

@@ -120,6 +120,12 @@ async function removeBytes(db: LocalDb, type: string, localId: string): Promise<
   await db.table("meta").delete(journalKey(localId));
 }
 
+/** Access to the Project ended: drops a file the server has confirmed. false = the only copy, kept. */
+export async function dropUploadedFile(db: LocalDb, localId: string): Promise<boolean> {
+  for (const type of ["PROJECT_FILE", "FILE"]) await removeBytes(db, type, localId);
+  return !(await files(db).get(localId));
+}
+
 /** Waiting marks of records that are no longer waiting (bytes arrived or left) are lifted so they are planned again. */
 async function lift(ctx: AdapterCtx, adapter: AnyAdapter): Promise<void> {
   for (const record of await recordsTable(ctx.db).where("type").equals(adapter.type).filter((r) => !!r.waiting).toArray()) {
