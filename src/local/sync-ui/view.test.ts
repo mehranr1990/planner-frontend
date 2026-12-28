@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import enSync from "@/messages/en/localSync.json";
 import faSync from "@/messages/fa/localSync.json";
 import { createSyncRegistry } from "../sync/registry";
+import { PROBES } from "../sync/stays";
 import type { RecoveryRow } from "../sync/types";
 import type { RunnerState } from "./runner";
 import { headlineOf, REASON_KEYS, reasonKey, type EngineStatus } from "./view";
@@ -53,6 +54,19 @@ describe("reasons and labels", () => {
     for (const messages of [enSync, faSync]) {
       expect(types.filter((type) => !(type in messages.types))).toEqual([]);
       expect(REASON_KEYS.filter((key) => !(key in messages.reasons))).toEqual([]);
+      expect(Object.keys(PROBES).filter((gap) => !(gap in messages.gaps))).toEqual([]);
     }
+  });
+});
+
+describe("status headline: what was left behind", () => {
+  it("is never synced with an unread Project feed or other left-over data", () => {
+    const not: Partial<EngineStatus>[] = [
+      { unapplied: ["TASK|1"] }, { unsupported: [{ type: "TASK_TEMPLATE", count: 1 }] }, { unsent: [{ entity: "x", count: 1 }] }, { differs: ["TASK|1"] },
+      { scopes: [{ status: "SUSPENDED" }] }, { scopes: [{ status: "UNAVAILABLE" }] }, { stays: [{ gap: "task-notes", count: 1 }] },
+    ];
+    for (const s of not) expect(headlineOf(run, { ...clean, ...s }, []), JSON.stringify(s)).not.toBe("synced");
+    expect(headlineOf(run, { ...clean, scopes: [{ status: "ACTIVE" }, { status: "ARCHIVED" }, { status: "ACCESS_REVOKED" }] }, [])).toBe("synced");
+    expect(headlineOf(run, { ...clean, stays: [{ gap: "task-notes", count: 1 }] }, [])).toBe("partial");
   });
 });

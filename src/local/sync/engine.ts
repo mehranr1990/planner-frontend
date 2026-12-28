@@ -7,7 +7,9 @@ import { announceLocalChange } from "../db/change-bus";
 import { profileIdForAccount } from "../db/registry";
 import type { LocalDb, ProfileId } from "../db";
 import { createAdapterCtx, joinKey } from "./ctx";
+import { safeLocalStorage } from "../boot/prefs";
 import { same } from "./merge";
+import { scanStays, type Stays } from "./stays";
 import { adoptServerId, commit, ensureRecord, evaluate, getRecord, ingest, recordByLocal, setAside, settle, type Core } from "./records";
 import { idsTable, opsTable, readLink, readScopes, recordsTable, recoveryTable, scopeKey, stateTable } from "./tables";
 import { SyncHttpError, SyncNetworkError, type PullPage, type PushResult, type ScopeInfo, type SyncTransport } from "./transport";
@@ -36,6 +38,8 @@ export interface SyncEngineOptions {
   /** Id of the open profile: an account profile only ever links to its own account. */
   profileId?: ProfileId;
   now?: () => number;
+  /** Where the browser keeps settings (for the report of what stays on this device). */
+  storage?: Pick<Storage, "getItem"> | null;
   tabId?: string;
   pageLimit?: number;
 }
@@ -68,6 +72,16 @@ export interface SyncPreview {
   /** Local tables with data that no adapter syncs: "only on this device". */
   onlyOnThisDevice: Record<string, number>;
 }
+
+/** Server types that are not user data of their own, with why nothing is missing without them. */
+const NOT_SHOWN_HERE: Readonly<Record<string, string>> = {
+  FOCUS_SESSION: "a server-timed session; its recorded time arrives as TIME_ENTRY",
+};
+/** Outbox rows no adapter maps, because the same change is carried by the row of another entity. */
+const CARRIED_ELSEWHERE: Readonly<Record<string, string>> = {
+  "voice-capture": "the recording is its file row and its inbox row",
+  projectDocumentVersion: "written together with its document",
+};
 
 class LeaseLost extends Error {}
 class AccountChanged extends Error {
@@ -612,11 +626,13 @@ export function createSyncEngine(options: SyncEngineOptions) {
             }
             if (record?.waiting) await recordsTable(db).put({ ...record, waiting: undefined });
             let agreed = !record ? local === null : !record.shadow && !record.blocked && !(await opsTable(db).where("recordKey").equals(record.key).count());
+            if (agreed && record?.differs && same(fields, record.base)) await recordsTable(db).put({ ...record, differs: undefined });
             if (agreed && record && !same(fields, record.base)) {
-              // Differences no command can express (kept local on purpose) do not stay pending.
+              // Differences no command can express do not stay pending, but they are remembered and named.
               agreed = fields !== null && record.base !== null
                 ? !(await adapter.command(ctx, { localId: ref.localId, id: record.id, desired: fields, server: record.base, serverData: record.baseData, rev: record.rev, serverDeleted: record.deleted }))
                 : false;
+              if (agreed) await recordsTable(db).put({ ...record, differs: true });
             }
             clean.set(key, agreed);
           }
@@ -629,6 +645,18 @@ export function createSyncEngine(options: SyncEngineOptions) {
       pending += (await recordsTable(db).filter((r) => r.planned === 1).count()) + (await opsTable(db).count());
       return { pending };
     }, true);
+  }
+
+  /** What no adapter carries, counted once per cycle. A scan that fails never reads as "nothing stays here". */
+  async function scan(): Promise<void> {
+    let stays: Stays[];
+    try {
+      stays = await scanStays(db, options.storage === undefined ? safeLocalStorage() : options.storage);
+    } catch (error) {
+      console.error("Could not check what stays on this device", error);
+      stays = [{ gap: "unchecked", count: 1 }];
+    }
+    await write(async () => stateTable(db).put({ key: "stays", items: stays } as unknown as ScopeRow), true);
   }
 
   async function cycle(): Promise<CycleReport> {
@@ -663,6 +691,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
       if (report.pushed) report.applied += await pullAll(errors);
       if (errors.size) report.scopeErrors = [...errors];
       const { pending } = await tidy();
+      await scan();
       await setLink({ status: "linked", pausedReason: undefined });
       const waiting = await read(() => recordsTable(db).filter((r) => !!r.waiting).count());
       if (waiting) report.waiting = waiting;
@@ -867,7 +896,18 @@ export function createSyncEngine(options: SyncEngineOptions) {
   async function status() {
     return read(async () => {
       const link = await readLink(db);
+      const records = await recordsTable(db).toArray();
+      const count = (keys: string[]) => Object.entries(keys.reduce<Record<string, number>>((all, key) => ({ ...all, [key]: (all[key] ?? 0) + 1 }), {}));
+      const unsent = link ? (await outboxSince(link.watermark)).filter((row) => !CARRIED_ELSEWHERE[row.entityType] && !registry.adapters.some((a) => a.outbox[row.entityType])) : [];
       return {
+        /** Cloud records received and not (yet) written here. */
+        unapplied: records.filter((r) => !!r.shadow && !r.blocked && !r.waiting && !r.keptLocal && byType.has(r.type)).map((r) => r.key),
+        /** Cloud records of types this build cannot show. */
+        unsupported: count(records.filter((r) => !byType.has(r.type) && !!r.shadow && !r.shadow.deleted && !NOT_SHOWN_HERE[r.type]).map((r) => r.type)).map(([type, n]) => ({ type, count: n })),
+        /** Changes made here that no adapter sends. */
+        unsent: count(unsent.map((row) => row.entityType)).map(([entity, n]) => ({ entity, count: n })),
+        differs: records.filter((r) => !!r.differs && !r.waiting && !r.keptLocal && !r.blocked).map((r) => r.key),
+        stays: ((await stateTable(db).get("stays")) as { items?: Stays[] } | undefined)?.items ?? [],
         link: link ? { accountId: link.accountId, status: link.status, pausedReason: link.pausedReason } : null,
         held: (await opsTable(db).where("state").equals("held").toArray()).map((op) => ({ record: op.recordKey, code: op.error })),
         refused: (await opsTable(db).where("state").equals("rejected").toArray()).map((op) => ({ record: op.recordKey, code: op.error })),

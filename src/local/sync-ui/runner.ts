@@ -38,6 +38,8 @@ export interface RunnerDeps {
   /** Highest outbox sequence (0 = empty): rises only with a change made by the person, never by the engine. */
   lastSeq(): Promise<number>;
   subscribeChanges(listener: (tables: string[]) => void): () => void;
+  /** Settings live in browser storage and write no outbox row. */
+  subscribeSettings?(listener: () => void): () => void;
   now?: () => number;
   random?: () => number;
   window?: Pick<Window, "addEventListener" | "removeEventListener">;
@@ -66,6 +68,9 @@ export function createSyncRunner(deps: RunnerDeps) {
   let interval: ReturnType<typeof setInterval> | undefined;
   let serverWait: ReturnType<typeof setTimeout> | undefined;
   let offChanges: (() => void) | undefined;
+  let offSettings: (() => void) | undefined;
+  let settingsEdits = 0;
+  let sentEdits = 0;
   let current: Promise<void> | null = null;
 
   const after = (ms: number) => {
@@ -88,6 +93,7 @@ export function createSyncRunner(deps: RunnerDeps) {
     let failed = false;
     try {
       startSeq = await deps.lastSeq();
+      sentEdits = settingsEdits;
       report = await deps.cycle();
     } catch (error) {
       failed = true;
@@ -95,7 +101,7 @@ export function createSyncRunner(deps: RunnerDeps) {
     }
     // Turned off while the cycle ran: off wins over whatever it reports.
     const on = await deps.isOn().catch(() => true);
-    const changed = (await deps.lastSeq().catch(() => startSeq)) > startSeq;
+    const changed = (await deps.lastSeq().catch(() => startSeq)) > startSeq || settingsEdits > sentEdits;
     let retryAt: number | null = null;
     let serverUntil = state.serverUntil;
     if (on && (failed || report?.state === "offline" || report?.state === "backoff")) {
@@ -159,6 +165,13 @@ export function createSyncRunner(deps: RunnerDeps) {
     if (!current) schedule();
   }
 
+  async function onSettings(): Promise<void> {
+    if (stopped || !(await deps.isOn())) return;
+    settingsEdits += 1;
+    set({ changed: true });
+    if (!current) schedule();
+  }
+
   const onOnline = () => {
     failures = 0;
     set({ retryAt: null });
@@ -178,6 +191,7 @@ export function createSyncRunner(deps: RunnerDeps) {
       if (!stopped) return;
       stopped = false;
       offChanges = deps.subscribeChanges((tables) => void onChange(tables).catch(() => undefined));
+      offSettings = deps.subscribeSettings?.(() => void onSettings().catch(() => undefined));
       win.addEventListener("online", onOnline);
       doc.addEventListener("visibilitychange", onVisible);
       interval = setInterval(() => {
@@ -189,6 +203,7 @@ export function createSyncRunner(deps: RunnerDeps) {
     stop() {
       stopped = true;
       offChanges?.();
+      offSettings?.();
       win.removeEventListener("online", onOnline);
       doc.removeEventListener("visibilitychange", onVisible);
       clearInterval(interval);

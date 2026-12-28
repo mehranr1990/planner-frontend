@@ -17,7 +17,7 @@ import type { RecoveryRow } from "../sync/types";
 import { rememberMode, useRunnerState, type SyncContextValue } from "./context";
 import type { RunnerState } from "./runner";
 import { useSyncData, type ItemName, type SyncData } from "./use-sync-data";
-import { headlineOf, headlineTone, isOn, reasonKey, type Headline } from "./view";
+import { headlineOf, headlineTone, isOn, reasonKey, unreadScopes, type Headline } from "./view";
 
 export interface SyncOverview {
   run: RunnerState;
@@ -407,6 +407,46 @@ function OnBody({ sync, overview }: { sync: SyncContextValue; overview: SyncOver
             <li key={item.record} className={row}>
               {title(item.record, data.names)}
               {reason(item.reason)}
+            </li>
+          ))}
+        </Group>
+      ) : null}
+      {status.unapplied?.length ? (
+        <Group testId="unapplied" title={t("section.unapplied")}>
+          {status.unapplied.map((key) => (
+            <li key={key} className={row}>
+              {title(key, data.names)}
+            </li>
+          ))}
+        </Group>
+      ) : null}
+      {status.differs?.length ? (
+        <Group testId="differs" title={t("section.differs")}>
+          {status.differs.map((key) => (
+            <li key={key} className={row}>
+              {title(key, data.names)}
+            </li>
+          ))}
+        </Group>
+      ) : null}
+      {status.unsupported?.length ? (
+        <Group testId="unsupported" title={t("section.unsupported")}>
+          {status.unsupported.map((item) => (
+            <li key={item.type} className={row}>
+              {t("countRow", { label: pick(t, "types", item.type, "other"), count: format.number(item.count) })}
+            </li>
+          ))}
+        </Group>
+      ) : null}
+      {status.unsent?.length ? (
+        <p data-sync-list="unsent">{t("unsent", { count: format.number(status.unsent.reduce((all, item) => all + item.count, 0)) })}</p>
+      ) : null}
+      {unreadScopes(status) ? <p data-sync-list="unread-scopes">{t("section.scopes")}</p> : null}
+      {status.stays?.length ? (
+        <Group testId="stays" title={t("section.stays")}>
+          {status.stays.map((item) => (
+            <li key={item.gap} className={row}>
+              {t("countRow", { label: pick(t, "gaps", item.gap, "other"), count: format.number(item.count) })}
             </li>
           ))}
         </Group>

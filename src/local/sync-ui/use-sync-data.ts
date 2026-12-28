@@ -63,7 +63,7 @@ export function useSyncData(sync: SyncContextValue | null, revision: number): Sy
     const load = async () => {
       const mine = ++sequence;
       const [status, recovery] = await Promise.all([sync.engine.status(), sync.engine.listRecovery()]);
-      const keys = new Set([...status.held, ...status.refused, ...status.waiting].map((x) => x.record).concat(status.keptLocal, recovery.map((r) => r.recordKey)));
+      const keys = new Set([...status.held, ...status.refused, ...status.waiting].map((x) => x.record).concat(status.keptLocal, status.unapplied ?? [], status.differs ?? [], recovery.map((r) => r.recordKey)));
       // The lists are only shown while Sync is on.
       const names = isOn(status) ? await namesOf(sync.db, [...keys]) : {};
       if (alive && mine === sequence) setData({ status, recovery, names });

@@ -39,6 +39,13 @@ export function createSyncContext(db: LocalDb, profileId: ProfileId, engine: Syn
     cycle: () => engine.runOnce(),
     lastSeq: async () => (await db.outbox.orderBy("seq").last())?.seq ?? 0,
     subscribeChanges: (listener) => subscribeLocalChanges(db.name, (change) => listener(change.tables)),
+    subscribeSettings: (listener) => {
+      if (typeof BroadcastChannel === "undefined") return () => undefined;
+      // The channels the preference and planner stores announce a change on.
+      const channels = ["mp-preferences", "mp-planner"].map((name) => new BroadcastChannel(name));
+      for (const channel of channels) channel.onmessage = () => listener();
+      return () => channels.forEach((channel) => channel.close());
+    },
   });
   return { db, profileId, engine, runner };
 }

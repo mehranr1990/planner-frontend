@@ -219,6 +219,8 @@ export interface RecordRow {
   waiting?: string;
   /** The person chose "keep only on this device": never sent until they share it again. */
   keptLocal?: boolean;
+  /** Local and cloud still differ and no command can express it: never reported as synced. */
+  differs?: boolean;
   /** Waiting for a person's decision. */
   blocked?: "conflict" | "refused";
   lastCommand?: string;
