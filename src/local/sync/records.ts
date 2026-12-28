@@ -148,7 +148,7 @@ export async function ingest(core: Core, item: ServerItem, scopeId: string, gen:
 }
 
 /** Builds (and persists the bytes of) the next command of a record, if local and server differ. */
-export async function evaluate(core: Core, record: RecordRow, createdSeq: number): Promise<OpRow | null> {
+export async function evaluate(core: Core, record: RecordRow, createdSeq: number, deferred?: { key: string; seq: number }[]): Promise<OpRow | null> {
   const adapter = core.byType.get(record.type);
   if (!adapter || record.blocked === "conflict") return null;
   if (record.keptLocal) {
@@ -246,6 +246,11 @@ export async function evaluate(core: Core, record: RecordRow, createdSeq: number
       return null;
     }
     return done();
+  }
+  if (command.afterChildren && deferred) {
+    deferred.push({ key: record.key, seq: createdSeq });
+    await table.put(record);
+    return null;
   }
   for (const ref of local?.requires ?? []) {
     if (!(await core.ctx.rev(ref.type, ref.localId))) {

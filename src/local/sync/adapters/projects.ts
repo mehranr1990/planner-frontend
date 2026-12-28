@@ -107,7 +107,7 @@ export function createProjectAdapters(options: ProjectSyncOptions): { adapters: 
       }
       const body = changed(desired, server, ["state"]);
       if (body) return { operation: "PROJECT_PATCH", body };
-      if (desired.state !== server.state) return { operation: desired.state === "ARCHIVED" ? "PROJECT_ARCHIVE" : "PROJECT_UNARCHIVE", account: true, body: {} };
+      if (desired.state !== server.state) return { operation: desired.state === "ARCHIVED" ? "PROJECT_ARCHIVE" : "PROJECT_UNARCHIVE", account: true, ...(desired.state === "ARCHIVED" ? { afterChildren: true } : {}), body: {} };
       return null;
     },
     async write(ctx, { localId, fields }) {

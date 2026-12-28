@@ -189,9 +189,8 @@ describe("uploads against a server without a malware scanner", () => {
     const { engine, requests } = withFiles(a);
     const preview = await engine.preview(account.id);
     await engine.enable({ accountId: account.id, confirm: preview.action });
-    // The engine does not count `waiting` records as pending: the cycle reports "synced" and `status().waiting`
-    // is where the files show. Asserted so that a change of that behaviour is noticed.
-    for (let cycle = 0; cycle < 3; cycle++) expect((await engine.runOnce()).state).toBe("synced");
+    // A file that cannot leave the device is never reported as synced.
+    for (let cycle = 0; cycle < 3; cycle++) expect((await engine.runOnce()).state).toBe("pending");
 
     const status = await engine.status();
     expect(status.link?.status).toBe("linked");

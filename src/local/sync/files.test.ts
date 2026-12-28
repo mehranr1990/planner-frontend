@@ -111,13 +111,20 @@ function fakeServer() {
         const scopeId = crypto.randomUUID();
         scopes.push({ scopeId, projectId: id, status: "ACTIVE", epoch: "p", mode: "READ_WRITE" });
         feeds.set(scopeId, []);
-        const resource = put(scopeId, "PROJECT", id, { title: body.title, description: body.description ?? null, key: body.key, startDate: body.startDate, endDate: body.endDate, manualStatus: "PLANNED", state: "ACTIVE" });
+        const resource = put(scopeId, "PROJECT", id, { title: body.title, description: body.description ?? null, key: body.key, startDate: body.startDate, endDate: body.endDate, manualStatus: "PLANNED", state: "ACTIVE", color: body.color ?? null, statusNote: null });
         return { resource, scope: { scopeId, epoch: "p" } };
       }
       case "PROJECT_TASK_CREATE": {
         const scope = scopes[0]!;
         return { resource: put(scope.scopeId, "PROJECT_TASK", id, { projectId: scope.projectId, title: body.title, priority: body.priority, status: "OPEN", estimatedMinutes: null }) };
       }
+      case "PROJECT_TASK_PATCH":
+        return { resource: put(scopes[0]!.scopeId, "PROJECT_TASK", id, { ...dataOf("PROJECT_TASK", id), ...body }) };
+      case "SECTION_CREATE":
+        return { resource: put(scopes[0]!.scopeId, "SECTION", id, { id, projectId: scopes[0]!.projectId, ...body }) };
+      case "PHASE_CREATE":
+        // Sent by the Project adapter for the template's phases; echoed as the server stores it.
+        return { resource: put(scopes[0]!.scopeId, "PHASE", id, { id, projectId: scopes[0]!.projectId, ...body }) };
       case "PROJECT_FILE_RENAME":
         return { resource: put(scopeOf(body.projectId as string), "PROJECT_FILE", id, { ...dataOf("PROJECT_FILE", id), filename: body.filename }) };
       case "PROJECT_FILE_DELETE":
@@ -291,7 +298,7 @@ describe("uploads that go wrong (fake server)", () => {
   it("starts a new Project file when the server rejected the first upload", async () => {
     const server = fakeServer();
     const a = await device(server);
-    const project = await a.repos.projectCreate.create({ name: "P", key: "REJ", template: "kanban", startDate: "", endDate: "" });
+    const project = await a.repos.projectCreate.create({ name: "P", key: "REJ", template: "blank", startDate: "", endDate: "" });
     await a.repos.files.upload(project.id, { name: "p.txt", folderId: null, file: text("p") } as never);
     await a.on();
     server.fail.rejectComplete = 1;
@@ -370,7 +377,7 @@ describe("files whose task is gone", () => {
   it("are not treated as Personal files (a project task purged on revoked access)", async () => {
     const server = fakeServer();
     const a = await device(server);
-    const project = await a.repos.projectCreate.create({ name: "P", key: "GONE", template: "kanban", startDate: "", endDate: "" });
+    const project = await a.repos.projectCreate.create({ name: "P", key: "GONE", template: "blank", startDate: "", endDate: "" });
     const phase = (await rows(a.db, "projectPhases"))[0]!.id as string;
     const task = await a.repos.projectTasks.create(project.id, { title: "Task", phaseId: phase });
     await a.repos.taskFiles.upload(task.id, text("project content"));
@@ -386,7 +393,7 @@ describe("individual Project files (fake server)", () => {
   it("uploads library and task files once, downloads them elsewhere, renames and deletes", async () => {
     const server = fakeServer();
     const a = await device(server);
-    const project = await a.repos.projectCreate.create({ name: "P", key: "FAKE", template: "kanban", startDate: "", endDate: "" });
+    const project = await a.repos.projectCreate.create({ name: "P", key: "FAKE", template: "blank", startDate: "", endDate: "" });
     const phase = (await rows(a.db, "projectPhases"))[0]!.id as string;
     const task = await a.repos.projectTasks.create(project.id, { title: "Task", phaseId: phase });
     await a.repos.files.upload(project.id, { name: "library.txt", folderId: null, file: text("library") } as never);

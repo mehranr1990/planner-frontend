@@ -192,9 +192,11 @@ export function createSyncEngine(options: SyncEngineOptions) {
         scope.mode = info.mode;
       }
       scope.status = page.status;
-      for (const item of page.items) await ingest(core, item, scopeId, scope.gen, false, scope.sweeping);
+      // An archived Project HIDES some records (e.g. files) without deleting them: absence never removes local data there.
+      const archived = page.status === "ARCHIVED";
+      for (const item of page.items) if (!(archived && item.removed)) await ingest(core, item, scopeId, scope.gen, false, scope.sweeping);
       if (scope.sweeping && page.phase === "INCREMENTAL" && !page.hasMore) {
-        await sweep(scope);
+        if (!archived) await sweep(scope);
         scope.sweeping = false;
       }
       scope.cursor = page.cursor ?? undefined;
@@ -406,9 +408,16 @@ export function createSyncEngine(options: SyncEngineOptions) {
       const records = (await recordsTable(db).bulkGet([...wanted.keys()])).filter((r): r is RecordRow => !!r && byType.has(r.type));
       records.sort((a, b) => byType.get(a.type)!.order - byType.get(b.type)!.order || wanted.get(a.key)! - wanted.get(b.key)!);
       let built = 0;
+      const deferred: { key: string; seq: number }[] = [];
       for (const record of records) {
         const fresh = await getRecord(core, record.key);
-        if (fresh && (await evaluate(core, fresh, wanted.get(record.key)!))) built += 1;
+        if (fresh && (await evaluate(core, fresh, wanted.get(record.key)!, deferred))) built += 1;
+      }
+      if (!built && !(await opsTable(db).where("state").anyOf("pending", "held").count())) {
+        for (const { key, seq } of deferred) {
+          const fresh = await getRecord(core, key);
+          if (fresh && (await evaluate(core, fresh, seq))) built += 1;
+        }
       }
       return built;
     }, true);

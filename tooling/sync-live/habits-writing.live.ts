@@ -54,7 +54,8 @@ async function synced(d: Device) {
   for (let i = 0; i < 2 && report.state !== "synced"; i++) report = await d.run();
   const status = await d.engine.status();
   expect({ state: report.state, refused: status.refused, held: status.held, recovery: (await d.engine.listRecovery()).map((r) => `${r.kind} ${r.type} ${r.code ?? ""}`) }).toEqual({
-    state: "synced",
+    // Something listed as waiting is never reported as synced.
+    state: status.waiting.length ? "pending" : "synced",
     refused: [],
     held: [],
     recovery: [],

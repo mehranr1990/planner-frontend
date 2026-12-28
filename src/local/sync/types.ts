@@ -46,6 +46,8 @@ export interface Command {
   body: unknown;
   /** An account-level command: sent to the personal feed even for a "project" record. */
   account?: boolean;
+  /** Closes the door behind it (archive): built only once nothing else is left to send. */
+  afterChildren?: boolean;
 }
 
 export interface AdapterCtx {
