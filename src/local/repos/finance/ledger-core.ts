@@ -267,8 +267,9 @@ export function simpleDto(row: TransactionRow, snapshot: FinanceSnapshot, histor
     reversalId: history?.reversalId ?? null,
     replacementId: history?.replacementId ?? null,
     sourceCaptureId: row.sourceCaptureId ?? null,
-    billId: null,
-    occurrenceKey: null,
+    // As the Backend: the reversal, a restored copy and a replacement do not carry the bill link.
+    billId: reversal || row.restoredFromId ? null : (row.billId ?? null),
+    occurrenceKey: reversal || row.restoredFromId ? null : (row.occurrenceKey ?? null),
     postings: [
       {
         id: `${row.id}:1`,

@@ -10,6 +10,7 @@ import { allBillRows, billOccurrences, readBillParts } from "./bills-core";
 import { periodDates } from "./dates";
 import { readSnapshot, type FinanceSnapshot } from "./ledger-core";
 import { fromUnits, IRR_SCALE, toUnits, tomanToUnits, unitsToToman } from "./money";
+import { walletAccount } from "./wallet";
 import { extrasOf, TABLES, toTransaction, type AccountRow, type BillRow, type BudgetDefRow, type BudgetPeriodRow, type FinanceTombstone, type TransactionExtras, type TransactionRow, type TxHistoryRow } from "./rows";
 
 /*
@@ -165,16 +166,6 @@ export function createLocalFinanceRepository(db: LocalDb, ctx: LocalRepoContext)
     payload: { ...toTransaction(row), currency: "IRR", amountRial: row.amountRial, ...extra },
   });
 
-  /** Oldest active IRR finance ledger account (createdAt, id); creates "Personal" (+ its create op) when there is none. */
-  async function walletAccount(now: number, emit: (op: OutboxOp) => void): Promise<string> {
-    const live = (await accounts().toArray()).filter((a) => a.currency === "IRR" && !a.archived).sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
-    if (live[0]) return live[0].id;
-    const row: AccountRow = { id: ctx.newId(), name: "Personal", currency: "IRR", scale: IRR_SCALE, archived: false, createdAt: now, rev: 1, updatedAt: now };
-    await accounts().add(row);
-    emit({ entityType: "finance-account", entityId: row.id, op: "create", payload: { ...row } });
-    return row.id;
-  }
-
   /** The live (effective) row, else the refusal the Backend gives: an entry already reversed is a 409, an unknown id a 404. */
   async function liveRow(id: string): Promise<TransactionRow> {
     const row = await transactions().get(id);
@@ -245,7 +236,7 @@ export function createLocalFinanceRepository(db: LocalDb, ctx: LocalRepoContext)
         const id = ctx.newId();
         // Like the online adapter's accountId(): the oldest live IRR FINANCE LEDGER account (not the login account),
         // made as "Personal" when there is none, in this same transaction (two concurrent first adds make one).
-        const account = await walletAccount(now, emit);
+        const account = await walletAccount(db, ctx, now, emit);
         const row = withAmount({ ...input, id }, 1, now, { createdAt: now, accountId: account });
         await transactions().add(row);
         emit(txOp("create", row));
@@ -273,6 +264,9 @@ export function createLocalFinanceRepository(db: LocalDb, ctx: LocalRepoContext)
             : withAmount(replacement, 1, now, { ...extrasOf(before), createdAt: now + 1 });
         delete next.idem;
         delete next.restoredFromId;
+        // A replacement is a plain entry: only the original entry (and its reversal / restore) stays a bill payment.
+        delete next.billId;
+        delete next.occurrenceKey;
         // A category picked in the Transactions panel replaces the catalog category a capture expense was made with.
         if (patch.category !== undefined) delete next.categoryId;
         next.replacesId = id;
