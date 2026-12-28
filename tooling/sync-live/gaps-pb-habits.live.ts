@@ -85,7 +85,9 @@ describe("habits, routines, reminders and writing extras", () => {
     await b.db.table("habits").update(first.id, { pinned: true });
     const bRun = (await b.repos.routines.occurrences(routine.id, today, addDaysToDay(today, 1)))[0]!;
     await b.repos.routines.execute(bRun, "COMPLETE" as never);
-    await b.db.table("habitReminders").update(reminder.id, { taskId: null, title: "Call again" });
+    await b.db.table("habitReminders").update(reminder.id, { taskId: null });
+    const mine = (await b.db.table("habitReminders").get(reminder.id))!;
+    await b.repos.reminders.update({ ...mine, revision: mine.rev } as never, { title: "Call again", body: mine.body, taskId: null, schedule: mine.schedule, channels: mine.channels, urgent: mine.urgent } as never);
     await b.repos.habits.setDone(first.id, today, true);
     await synced(b);
     await synced(a);

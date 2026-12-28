@@ -99,6 +99,9 @@ function fakeServer() {
     switch (operation) {
       case "TASK_CREATE":
         return { resource: put("", "TASK", id, { title: body.title, description: null, priority: "NONE", energy: null, context: null, parentTaskId: null, scheduledDate: null, plannedStartAt: null, dueAt: null, status: "TODO" }) };
+      // A task's private record (its order and own creation instant).
+      case "CLIENT_RECORD_PUT":
+        return { resource: put("", "CLIENT_RECORD", id, { id, slot: "", ...body }) };
       case "FILE_LINK_CREATE":
         return { resource: put("", "FILE_LINK", id, { id, taskId: body.taskId, fileId: body.fileId, attachedAt: at() }) };
       case "FILE_LINK_DELETE":

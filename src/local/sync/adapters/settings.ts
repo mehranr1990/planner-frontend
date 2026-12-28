@@ -14,7 +14,8 @@ import { blankRecord } from "../records";
 import { same } from "../merge";
 import { recordsTable } from "../tables";
 import type { AdapterCtx, AnyAdapter, Command, EntityAdapter, Fields } from "../types";
-import { known, type ClientKind, type Value } from "./client-record-b";
+import type { RecordKind } from "./client-record";
+import { agreedOnly, known } from "./client-record-b";
 import { joinKey } from "../ctx";
 
 export type SettingsStorage = Pick<Storage, "getItem" | "setItem">;
@@ -170,7 +171,7 @@ const PLANNER_SECTIONS = ["modules", "week", "workHours", "planning", "weeklyRev
 /** Sections whose value is stored as `{ value }` on the server. */
 const WRAPPED = new Set(["digits", "currency", "modules"]);
 
-export function createSettingsKinds(options: { settings?: SettingsStorage | null }): ClientKind[] {
+export function createSettingsKinds(options: { settings?: SettingsStorage | null }): RecordKind[] {
   const storage = () => (options.settings === undefined ? safeLocalStorage() : options.settings);
 
   /** The section as this device holds it, and as the app would hold it with no choice made. */
@@ -186,28 +187,40 @@ export function createSettingsKinds(options: { settings?: SettingsStorage | null
     return raw ? { value: parsePlannerSettings(raw)[key], initial: DEFAULT_PLANNER_SETTINGS[key] } : null;
   }
 
-  const kind: ClientKind = {
+  /** The fields of a section are the server's value itself. */
+  const shaped = (name: string, value: unknown) => (WRAPPED.has(name) ? { value } : (value as Fields));
+  const kind: RecordKind = {
     kind: "SETTING",
     tables: [],
-    list: async () => ["digits", "currency", ...PLANNER_SECTIONS],
-    server: async (_ctx, ref) => ({ key: ref }),
-    ref: async (_ctx, key) => key,
-    async read(_ctx, name, base) {
-      const found = section(name);
-      if (!found || (!base && same(found.value, found.initial))) return null;
-      return { value: (WRAPPED.has(name) ? { value: found.value } : found.value) as Value };
+    important: ["value", "weekStartsOn", "workDays", "halfDays", "weekendDays", "start", "end", "rollover", "defaultDurationMinutes", "defaultEnergy", "weekday", "time", "journalLock", "financeLock", "protectedFocus", "estimateBuffers"],
+    outbox: {},
+    // A choice made on this device is never given up silently.
+    pristine: async () => false,
+    async keys() {
+      return ["digits", "currency", ...PLANNER_SECTIONS].filter((name) => {
+        const found = section(name);
+        return !!found && !same(found.value, found.initial);
+      });
     },
-    async write(ctx, name, value) {
-      const next = WRAPPED.has(name) ? value.value : value;
+    key: async (_ctx, target) => target,
+    target: async (_ctx, key) => key,
+    async read(_ctx, { target, base }) {
+      const found = section(target);
+      if (!found || (!base && same(found.value, found.initial))) return agreedOnly(base);
+      return { fields: shaped(target, found.value) };
+    },
+    value: (fields) => fields,
+    decode: (_ctx, value) => value,
+    async write(ctx, { target: name }, fields) {
+      const next = WRAPPED.has(name) ? fields.value : fields;
       if (name === "digits" || name === "currency") {
         let raw = stored(storage(), PREFS_KEY);
         if (!raw) {
           // A device that stored nothing yet: the account's language first, or the other adapter would see a default.
           const theirs = await known<{ locale?: string; preferredCalendar?: string }>(ctx, "SETTINGS", ACCOUNT);
-          if (!theirs?.locale) return false;
-          const locale = theirs.locale.split(/[-_]/)[0]!.toLowerCase();
-          if (!isLocale(locale)) return false;
-          raw = { ...preferencesForLocale(locale), currency: defaultPreferences.currency, calendar: theirs.preferredCalendar?.toLowerCase() };
+          const locale = theirs?.locale?.split(/[-_]/)[0]!.toLowerCase();
+          if (!locale || !isLocale(locale)) return false;
+          raw = { ...preferencesForLocale(locale), currency: defaultPreferences.currency, calendar: theirs!.preferredCalendar?.toLowerCase() };
         }
         save(storage(), PREFS_KEY, "mp-preferences", { ...parsePreferences(raw), [name]: next });
         return;

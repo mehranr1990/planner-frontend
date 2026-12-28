@@ -12,9 +12,10 @@ import { blankRecord } from "../records";
 import { joinKey } from "../ctx";
 import { same } from "../merge";
 import { idsTable, opsTable, recordsTable } from "../tables";
-import type { AdapterCtx, Command, EntityAdapter } from "../types";
+import type { AdapterCtx, Command, EntityAdapter, Fields } from "../types";
 import { changed } from "./goals";
-import type { ClientKind, Value } from "./client-record-b";
+import type { RecordKind } from "./client-record";
+import { agreedOnly, say, spoken } from "./client-record-b";
 
 type Rule = Record<string, unknown> & { kind: "ABSOLUTE" | "LOCAL" | "TASK" };
 type ReminderFields = {
@@ -292,33 +293,39 @@ export const reminderAdapters = [reminderAdapter, notificationPreferenceAdapter]
 
 // ── CLIENT_RECORD kind ───────────────────────────────────────────────────────────────────────────────────────
 
-const reminderKind: ClientKind = {
+const reminderKind: RecordKind = {
   kind: "REMINDER",
   tables: ["habitReminders", "projectTasks"],
-  pristine: true,
-  list: async (ctx) => (await remindersTable(ctx.db).toCollection().primaryKeys()) as string[],
-  server: async (ctx, ref) => ({ key: await ctx.serverId("REMINDER", ref) }),
-  ref: (ctx, key) => ctx.localId("REMINDER", key),
-  async read(ctx, ref, base) {
-    const row = await remindersTable(ctx.db).get(ref);
-    if (!row) return null;
-    const value: Value = {};
+  shape: ["projectTask"],
+  important: [],
+  outbox: {},
+  pristine: async () => true,
+  keys: async (ctx) => spoken(ctx, reminderKind, (await remindersTable(ctx.db).toCollection().primaryKeys()) as string[]),
+  key: (ctx, target) => ctx.serverId("REMINDER", target),
+  target: (ctx, key) => ctx.localId("REMINDER", key),
+  async read(ctx, { target, base }) {
+    const row = await remindersTable(ctx.db).get(target);
+    if (!row) return agreedOnly(base);
+    const value: Fields = { projectTask: null };
+    const requires = [{ type: "REMINDER", localId: target }];
     const task = row.taskId ? await ctx.db.table("projectTasks").get(row.taskId) : undefined;
-    if (!task) return { value: base?.projectTask ? { projectTask: null } : value, requires: [{ type: "REMINDER", localId: ref }] };
-    value.projectTask = { projectId: await ctx.serverId("PROJECT", (task as { projectId: string }).projectId), taskId: await ctx.serverId("PROJECT_TASK", row.taskId!) };
-    return { value, requires: [{ type: "REMINDER", localId: ref }, { type: "PROJECT_TASK", localId: row.taskId! }] };
+    if (task) {
+      value.projectTask = { projectId: await ctx.serverId("PROJECT", (task as { projectId: string }).projectId), taskId: await ctx.serverId("PROJECT_TASK", row.taskId!) };
+      requires.push({ type: "PROJECT_TASK", localId: row.taskId! });
+    }
+    return say(["projectTask"], base, value, requires);
   },
-  async write(ctx, ref, value) {
-    const row = await remindersTable(ctx.db).get(ref);
+  async write(ctx, { target }, value) {
+    const row = await remindersTable(ctx.db).get(target);
     if (!row) return false;
     const link = value.projectTask as { taskId: string } | null | undefined;
     let taskId = row.taskId;
     if (link) {
       taskId = await ctx.localId("PROJECT_TASK", link.taskId);
       if (!(await ctx.db.table("projectTasks").get(taskId))) return false;
-    } else if (link === null && taskId && (await ctx.db.table("projectTasks").get(taskId))) taskId = null;
+    } else if (taskId && (await ctx.db.table("projectTasks").get(taskId))) taskId = null;
     if (taskId !== row.taskId) await remindersTable(ctx.db).put({ ...row, taskId, rev: row.rev + 1, updatedAt: ctx.now() });
   },
 };
 
-export const reminderKinds: readonly ClientKind[] = [reminderKind];
+export const reminderKinds: readonly RecordKind[] = [reminderKind];

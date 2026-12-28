@@ -24,9 +24,10 @@ import {
 import { joinKey } from "../ctx";
 import { same } from "../merge";
 import { idsTable, opsTable, recordsTable } from "../tables";
-import type { AdapterCtx, Command, EntityAdapter, Ref } from "../types";
+import type { AdapterCtx, Command, EntityAdapter, Fields, Ref } from "../types";
 import { changed } from "./goals";
-import { clientValue, known, ownStamp, type ClientKind, type Value } from "./client-record-b";
+import type { RecordKind } from "./client-record";
+import { agreedOnly, clientValue, known, ownStamp, say, spoken } from "./client-record-b";
 
 const recordOf = (ctx: AdapterCtx, type: string, localId: string) => recordsTable(ctx.db).where("localKey").equals(joinKey(type, localId)).first();
 const markdown = (content: string) => ({ format: "MARKDOWN" as const, version: 1 as const, content });
@@ -490,29 +491,34 @@ export const writingAdapters = [noteFolderAdapter, noteAdapter, journalAdapter, 
 
 // ── CLIENT_RECORD kinds ──────────────────────────────────────────────────────────────────────────────────────
 
-const noteKind: ClientKind = {
+const NOTE_SHAPE = ["createdAt", "projectTask"] as const;
+
+const noteKind: RecordKind = {
   kind: "NOTE",
   tables: ["notesNotes", "projectTasks", "syncRecords"],
-  pristine: true,
-  list: async (ctx) => (await notesTable(ctx.db).toCollection().primaryKeys()) as string[],
-  server: async (ctx, ref) => ({ key: await ctx.serverId("NOTE", ref) }),
-  ref: (ctx, key) => ctx.localId("NOTE", key),
-  async read(ctx, ref, base) {
-    const row = await notesTable(ctx.db).get(ref);
-    if (!row || row.note.state === "DELETED") return null;
-    const value: Value = {};
-    const requires: Ref[] = [{ type: "NOTE", localId: ref }];
-    const createdAt = ownStamp(row.note.createdAt, (await known<{ createdAt?: string }>(ctx, "NOTE", ref))?.createdAt);
+  shape: NOTE_SHAPE,
+  important: [],
+  outbox: {},
+  pristine: async () => true,
+  keys: async (ctx) => spoken(ctx, noteKind, (await notesTable(ctx.db).toCollection().primaryKeys()) as string[]),
+  key: (ctx, target) => ctx.serverId("NOTE", target),
+  target: (ctx, key) => ctx.localId("NOTE", key),
+  async read(ctx, { target, base }) {
+    const row = await notesTable(ctx.db).get(target);
+    if (!row || row.note.state === "DELETED") return agreedOnly(base);
+    const value: Fields = { projectTask: null };
+    const requires: Ref[] = [{ type: "NOTE", localId: target }];
+    const createdAt = ownStamp(row.note.createdAt, (await known<{ createdAt?: string }>(ctx, "NOTE", target))?.createdAt);
     if (createdAt) value.createdAt = createdAt;
     const task = row.note.taskId ? await ctx.db.table("projectTasks").get(row.note.taskId) : undefined;
     if (task) {
       value.projectTask = { projectId: await ctx.serverId("PROJECT", (task as { projectId: string }).projectId), taskId: await ctx.serverId("PROJECT_TASK", row.note.taskId!) };
       requires.push({ type: "PROJECT_TASK", localId: row.note.taskId! });
-    } else if (base?.projectTask) value.projectTask = null;
-    return { value, requires };
+    }
+    return say(NOTE_SHAPE, base, value, requires);
   },
-  async write(ctx, ref, value) {
-    const row = await notesTable(ctx.db).get(ref);
+  async write(ctx, { target }, value) {
+    const row = await notesTable(ctx.db).get(target);
     if (!row) return false;
     const note = { ...row.note };
     if (typeof value.createdAt === "string") note.createdAt = value.createdAt;
@@ -521,45 +527,51 @@ const noteKind: ClientKind = {
       const taskId = await ctx.localId("PROJECT_TASK", link.taskId);
       if (!(await ctx.db.table("projectTasks").get(taskId))) return false;
       note.taskId = taskId;
-    } else if (link === null && note.taskId && (await ctx.db.table("projectTasks").get(note.taskId))) note.taskId = null;
+    } else if (note.taskId && (await ctx.db.table("projectTasks").get(note.taskId))) note.taskId = null;
     if (!same(note, row.note)) await notesTable(ctx.db).put({ ...row, note });
   },
 };
 
-/** Ref: the day of a day entry, or the id of a freeform record. */
-const journalKind: ClientKind = {
+/** Target: the day of a day entry, or the id of a freeform record. */
+const JOURNAL_SHAPE = ["createdAt", "checkedInAt"] as const;
+
+const journalKind: RecordKind = {
   kind: "JOURNAL",
   tables: ["notesJournal", "notesJournalRecords", "syncRecords"],
-  pristine: true,
-  list: async (ctx) => [...((await journalTable(ctx.db).toCollection().primaryKeys()) as string[]), ...((await journalRecordsTable(ctx.db).toCollection().primaryKeys()) as string[])],
-  server: async (ctx, ref) => ({ key: DAY.test(ref) ? ref : await ctx.serverId("JOURNAL", ref) }),
-  ref: async (ctx, key) => (DAY.test(key) ? key : ctx.localId("JOURNAL", key)),
-  async read(ctx, ref) {
-    const value: Value = {};
-    if (DAY.test(ref)) {
-      const entry = (await journalTable(ctx.db).get(ref))?.entry;
-      if (!entry) return null;
-      const at = ownStamp(entry.checkedInAt, (await known<{ recordedAt?: string }>(ctx, "MOOD", ref))?.recordedAt);
+  shape: JOURNAL_SHAPE,
+  important: [],
+  outbox: {},
+  pristine: async () => true,
+  keys: async (ctx) =>
+    spoken(ctx, journalKind, [...((await journalTable(ctx.db).toCollection().primaryKeys()) as string[]), ...((await journalRecordsTable(ctx.db).toCollection().primaryKeys()) as string[])]),
+  key: async (ctx, target) => (DAY.test(target) ? target : ctx.serverId("JOURNAL", target)),
+  target: async (ctx, key) => (DAY.test(key) ? key : ctx.localId("JOURNAL", key)),
+  async read(ctx, { target, base }) {
+    const value: Fields = {};
+    if (DAY.test(target)) {
+      const entry = (await journalTable(ctx.db).get(target))?.entry;
+      if (!entry) return agreedOnly(base);
+      const at = ownStamp(entry.checkedInAt, (await known<{ recordedAt?: string }>(ctx, "MOOD", target))?.recordedAt);
       if (at) value.checkedInAt = at;
-      return { value, requires: [{ type: entry.mood === null ? "JOURNAL" : "MOOD", localId: ref }] };
+      return say(JOURNAL_SHAPE, base, value, [{ type: entry.mood === null ? "JOURNAL" : "MOOD", localId: target }]);
     }
-    const row = await journalRecordsTable(ctx.db).get(ref);
-    if (!row || row.deleted) return null;
-    const createdAt = ownStamp(row.createdAt, (await known<{ createdAt?: string }>(ctx, "JOURNAL", ref))?.createdAt);
+    const row = await journalRecordsTable(ctx.db).get(target);
+    if (!row || row.deleted) return agreedOnly(base);
+    const createdAt = ownStamp(row.createdAt, (await known<{ createdAt?: string }>(ctx, "JOURNAL", target))?.createdAt);
     if (createdAt) value.createdAt = createdAt;
-    return { value, requires: [{ type: "JOURNAL", localId: ref }] };
+    return say(JOURNAL_SHAPE, base, value, [{ type: "JOURNAL", localId: target }]);
   },
-  async write(ctx, ref, value) {
-    if (DAY.test(ref)) {
-      const row = await journalTable(ctx.db).get(ref);
+  async write(ctx, { target }, value) {
+    if (DAY.test(target)) {
+      const row = await journalTable(ctx.db).get(target);
       if (!row) return false;
       if (typeof value.checkedInAt === "string" && row.entry.checkedInAt !== value.checkedInAt) await journalTable(ctx.db).put({ ...row, entry: { ...row.entry, checkedInAt: value.checkedInAt } });
       return;
     }
-    const row = await journalRecordsTable(ctx.db).get(ref);
+    const row = await journalRecordsTable(ctx.db).get(target);
     if (!row) return false;
     if (typeof value.createdAt === "string" && row.createdAt !== value.createdAt) await journalRecordsTable(ctx.db).put({ ...row, createdAt: value.createdAt });
   },
 };
 
-export const writingKinds: readonly ClientKind[] = [noteKind, journalKind];
+export const writingKinds: readonly RecordKind[] = [noteKind, journalKind];

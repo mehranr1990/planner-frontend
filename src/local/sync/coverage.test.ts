@@ -25,6 +25,8 @@ import { createLocalTaskLabels } from "../repos/tasks/labels-repo";
 import { createLocalTaskRecurrences } from "../repos/tasks/recurrence-repo";
 import { createLocalNotesRepository } from "../repos/notes/notes-repo";
 import { createLocalJournalRecords } from "../repos/notes/journal-records";
+import { createClientRecordAdapter } from "./adapters/client-record";
+import { taskRecordKinds } from "./adapters/record-tasks";
 import { calendarEventAdapter, timeBlockAdapter } from "./adapters/calendar";
 import { brainDumpAdapter, textCaptureAdapter } from "./adapters/capture";
 import { createFileAdapters } from "./adapters/files";
@@ -38,7 +40,6 @@ import { seedWorkflow } from "../repos/projects/core/seed";
 import { notificationPreferenceAdapter, reminderAdapter, reminderKinds } from "./adapters/reminders";
 import { checklistAdapter, labelAdapter } from "./adapters/task-links";
 import { recurrenceAdapter, taskAdapter } from "./adapters/tasks";
-import { createClientRecordAdapter } from "./adapters/client-record-b";
 import { createSettingsAdapters, createSettingsKinds } from "./adapters/settings";
 import { defaultPreferences } from "@/features/preferences/preferences-store";
 import { DEFAULT_PLANNER_SETTINGS, type PlannerSettings } from "@/features/planner-settings/planner-settings";
@@ -482,6 +483,19 @@ async function travels(from: AnyAdapter, to: AnyAdapter, mine: LocalDb, other: L
   expect(canonical(there), `${localId} arrives`).toBe(canonical(next));
   return next;
 }
+// Private records (CLIENT_RECORD): one case per field, each on the record that carries it.
+const taskRecords = createClientRecordAdapter(taskRecordKinds) as AnyAdapter;
+for (const [kind, field, value, slot] of [
+  ["TASK", "area", { id: "health", name: "Health" }, ""],
+  ["TASK", "project", "Side", ""],
+  ["TASK", "order", 7, ""],
+  ["TASK", "createdAt", "2026-09-01T00:00:00.000Z", ""],
+  ["TASK", "completedAt", "2026-10-02T00:00:00.000Z", ""],
+  ["TASK_NOTE", "notes", [{ id: "n1", body: "note", createdAt: AT }], "n1"],
+  ["TASK_ACTIVITY", "activity", [{ id: "a1", at: AT, kind: "completed" }], "a1"],
+  ["TASK_LINK", "links", [{ id: "l1", kind: "url", label: "u", url: "https://example.test" }], "l1"],
+] as [string, string, unknown, string][])
+  CASES.push({ adapter: taskRecords, table: "tasks", localId: `${kind}/${id(10)}${slot ? `/${slot}` : ""}`, rows: { tasks: [taskRow(10, field === "completedAt" ? { status: "done", done: 1 } : {})] }, change: { [field]: value } });
 
 /** Table-level fields that travel inside a nested object are proven through that object. */
 const proven = new Set<string>();
@@ -729,9 +743,9 @@ describe("synced fields travel", () => {
     };
     here.setItem("planexa.local.planner", JSON.stringify({ ...planner, ...changed }));
     here.setItem("planexa.local.prefs", JSON.stringify({ ...defaultPreferences, digits: "latn", currency: "rial" }));
-    const adapterFor = (settings: typeof here) => createClientRecordAdapter(createSettingsKinds({ settings }));
+    const adapterFor = (settings: typeof here) => createClientRecordAdapter(createSettingsKinds({ settings })) as AnyAdapter;
     for (const section of [...Object.keys(changed), "digits", "currency"]) {
-      await travels(adapterFor(here), adapterFor(there), mine, other, `SETTING|${section}`);
+      await travels(adapterFor(here), adapterFor(there), mine, other, `SETTING/${section}`);
     }
     expect(JSON.parse(there.getItem("planexa.local.planner")!)).toMatchObject(changed);
     expect(JSON.parse(there.getItem("planexa.local.prefs")!)).toMatchObject({ digits: "latn", currency: "rial" });
@@ -749,15 +763,15 @@ describe("synced fields travel", () => {
   const runRow: Row = { id: `${id(24)}:${day}`, routineId: id(24), date: day, state: "RUNNING", revision: 1, scheduledAt: null, startedAt: null, completedAt: null, ...bits };
 
   it.each([
-    ["habits", "habits", `HABIT|${id(23)}`, habitRow, { pinned: true, rank: 7, startDay: "2026-10-03", target: { amount: 8, unit: "Count", label: null } }, {}, ["pinned", "rank", "startDay", "target"]],
-    ["habitRoutines", "habitRoutines", `ROUTINE|${id(24)}`, routineRow, { createdAt: Date.parse(later) }, {}, ["createdAt"]],
-    ["habitRoutineDays", "habitRoutineDays", `ROUTINE_RUN|${id(24)}:${day}`, runRow, { scheduledAt: later, startedAt: later, completedAt: later }, { habitRoutines: [routineRow] }, ["scheduledAt", "startedAt", "completedAt"]],
-    ["habitReminders", "habitReminders", `REMINDER|${id(25)}`, reminderRow, { taskId: id(40) }, projectRows, ["taskId"]],
-    ["notesNotes", "notesNotes", `NOTE|${id(27)}`, noteRow, { note: { ...(noteRow.note as Row), createdAt: later, taskId: id(40) } }, projectRows, []],
-    ["notesJournal", "notesJournal", `JOURNAL|${day}`, dayRow, { entry: { ...(dayRow.entry as Row), checkedInAt: later } }, {}, []],
-    ["notesJournalRecords", "notesJournalRecords", `JOURNAL|${id(28)}`, recordRow, { createdAt: later }, {}, ["createdAt"]],
+    ["habits", "habits", `HABIT/${id(23)}`, habitRow, { pinned: true, rank: 7, startDay: "2026-10-03", target: { amount: 8, unit: "Count", label: null } }, {}, ["pinned", "rank", "startDay", "target"]],
+    ["habitRoutines", "habitRoutines", `ROUTINE/${id(24)}`, routineRow, { createdAt: Date.parse(later) }, {}, ["createdAt"]],
+    ["habitRoutineDays", "habitRoutineDays", `ROUTINE_RUN/${id(24)}:${day}`, runRow, { scheduledAt: later, startedAt: later, completedAt: later }, { habitRoutines: [routineRow] }, ["scheduledAt", "startedAt", "completedAt"]],
+    ["habitReminders", "habitReminders", `REMINDER/${id(25)}`, reminderRow, { taskId: id(40) }, projectRows, ["taskId"]],
+    ["notesNotes", "notesNotes", `NOTE/${id(27)}`, noteRow, { note: { ...(noteRow.note as Row), createdAt: later, taskId: id(40) } }, projectRows, []],
+    ["notesJournal", "notesJournal", `JOURNAL/${day}`, dayRow, { entry: { ...(dayRow.entry as Row), checkedInAt: later } }, {}, []],
+    ["notesJournalRecords", "notesJournalRecords", `JOURNAL/${id(28)}`, recordRow, { createdAt: later }, {}, ["createdAt"]],
   ] as [string, string, string, Row, Row, Record<string, Row[]>, string[]][])("CLIENT_RECORD %s fields", async (_name, table, localId, row, change, beside, fields) => {
-    const adapter = createClientRecordAdapter([...habitKinds, ...reminderKinds, ...writingKinds]);
+    const adapter = createClientRecordAdapter([...habitKinds, ...reminderKinds, ...writingKinds]) as AnyAdapter;
     const [mine, other] = [await open(), await open()];
     for (const db of [mine, other]) {
       for (const [name, rows] of Object.entries(beside)) await db.table(name).bulkPut(structuredClone(rows));

@@ -15,9 +15,10 @@ import { habitsTable, routineDaysTable, routinesTable, toHabit, type HabitRow, t
 import { createAdapterCtx, joinKey } from "../ctx";
 import { same } from "../merge";
 import { opsTable, recordsTable } from "../tables";
-import type { AdapterCtx, Command, EntityAdapter, Ref } from "../types";
+import type { AdapterCtx, Command, EntityAdapter, Fields, Ref } from "../types";
 import { changed } from "./goals";
-import { arrived, clientValue, known, markArrived, ownStamp, type ClientKind, type Value } from "./client-record-b";
+import type { RecordKind } from "./client-record";
+import { agreedOnly, arrived, clientValue, known, markArrived, ownStamp, say, spoken } from "./client-record-b";
 
 const recordOf = (ctx: AdapterCtx, type: string, localId: string) => recordsTable(ctx.db).where("localKey").equals(joinKey(type, localId)).first();
 const queued = async (ctx: AdapterCtx, type: string, localId: string) => {
@@ -653,27 +654,32 @@ async function accountZone(ctx: AdapterCtx): Promise<string | undefined> {
   return ((settings?.shadow?.data ?? settings?.baseData) as { timezone?: string } | null | undefined)?.timezone;
 }
 
-const habitKind: ClientKind = {
+const HABIT_SHAPE = ["pinned", "order", "unit", "startDay"] as const;
+
+const habitKind: RecordKind = {
   kind: "HABIT",
   tables: ["habits"],
-  pristine: true,
-  list: async (ctx) => (await habitsTable(ctx.db).toCollection().primaryKeys()) as string[],
-  server: async (ctx, ref) => ({ key: await ctx.serverId("HABIT", ref) }),
-  ref: (ctx, key) => ctx.localId("HABIT", key),
-  async read(ctx, ref, base) {
-    const row = await habitsTable(ctx.db).get(ref);
-    if (!row) return null;
-    const value: Value = {};
+  shape: HABIT_SHAPE,
+  important: [],
+  outbox: {},
+  pristine: async () => true,
+  keys: async (ctx) => spoken(ctx, habitKind, (await habitsTable(ctx.db).toCollection().primaryKeys()) as string[]),
+  key: (ctx, target) => ctx.serverId("HABIT", target),
+  target: (ctx, key) => ctx.localId("HABIT", key),
+  async read(ctx, { target, base }) {
+    const row = await habitsTable(ctx.db).get(target);
+    if (!row) return agreedOnly(base);
+    const value: Fields = {};
     // A habit that only arrived here has no order or spelling of its own until a choice is made.
-    const own = !!base || !(await arrived(ctx, "HABIT", ref));
+    const own = !!base || !(await arrived(ctx, "HABIT", target));
     if (own || row.pinned) value.pinned = row.pinned;
     if (own) value.order = row.rank;
     if (own && row.target) value.unit = row.target.unit.slice(0, 60);
     if (own && row.startDay) value.startDay = row.startDay;
-    return { value, requires: [{ type: "HABIT", localId: ref }] };
+    return say(HABIT_SHAPE, base, value, [{ type: "HABIT", localId: target }]);
   },
-  async write(ctx, ref, value) {
-    const row = await habitsTable(ctx.db).get(ref);
+  async write(ctx, { target }, value) {
+    const row = await habitsTable(ctx.db).get(target);
     if (!row) return false;
     const next: HabitRow = structuredClone(row);
     if (typeof value.pinned === "boolean") next.pinned = value.pinned;
@@ -688,26 +694,31 @@ const habitKind: ClientKind = {
   },
 };
 
-const routineKind: ClientKind = {
+const ROUTINE_SHAPE = ["createdAt", "timezone"] as const;
+
+const routineKind: RecordKind = {
   kind: "ROUTINE",
   tables: ["habitRoutines"],
-  pristine: true,
-  list: async (ctx) => (await routinesTable(ctx.db).toCollection().primaryKeys()) as string[],
-  server: async (ctx, ref) => ({ key: await ctx.serverId("ROUTINE", ref) }),
-  ref: (ctx, key) => ctx.localId("ROUTINE", key),
-  async read(ctx, ref, base) {
-    const row = await routinesTable(ctx.db).get(ref);
-    if (!row) return null;
-    const value: Value = {};
-    const createdAt = ownStamp(row.createdAt, (await known<{ createdAt?: string }>(ctx, "ROUTINE", ref))?.createdAt);
+  shape: ROUTINE_SHAPE,
+  important: [],
+  outbox: {},
+  pristine: async () => true,
+  keys: async (ctx) => spoken(ctx, routineKind, (await routinesTable(ctx.db).toCollection().primaryKeys()) as string[]),
+  key: (ctx, target) => ctx.serverId("ROUTINE", target),
+  target: (ctx, key) => ctx.localId("ROUTINE", key),
+  async read(ctx, { target, base }) {
+    const row = await routinesTable(ctx.db).get(target);
+    if (!row) return agreedOnly(base);
+    const value: Fields = {};
+    const createdAt = ownStamp(row.createdAt, (await known<{ createdAt?: string }>(ctx, "ROUTINE", target))?.createdAt);
     if (createdAt) value.createdAt = createdAt;
     const zone = await accountZone(ctx);
     if (row.schedule && zone && row.schedule.timezone !== zone) value.timezone = row.schedule.timezone;
     else if (base?.timezone) value.timezone = null;
-    return { value, requires: [{ type: "ROUTINE", localId: ref }] };
+    return say(ROUTINE_SHAPE, base, value, [{ type: "ROUTINE", localId: target }]);
   },
-  async write(ctx, ref, value) {
-    const row = await routinesTable(ctx.db).get(ref);
+  async write(ctx, { target }, value) {
+    const row = await routinesTable(ctx.db).get(target);
     if (!row) return false;
     const next = structuredClone(row);
     if (typeof value.createdAt === "string") next.createdAt = Date.parse(value.createdAt);
@@ -716,32 +727,35 @@ const routineKind: ClientKind = {
   },
 };
 
-const runKind: ClientKind = {
+const runKind: RecordKind = {
   kind: "ROUTINE_RUN",
   tables: ["habitRoutineDays", "habitRoutines"],
-  pristine: true,
-  list: async (ctx) => (await routineDaysTable(ctx.db).toCollection().primaryKeys()) as string[],
-  async server(ctx, ref) {
-    const at = ref.lastIndexOf(":");
-    return { key: `${await ctx.serverId("ROUTINE", ref.slice(0, at))}:${ref.slice(at + 1)}` };
+  shape: RUN_TIMES,
+  important: [],
+  outbox: {},
+  pristine: async () => true,
+  keys: async (ctx) => spoken(ctx, runKind, (await routineDaysTable(ctx.db).toCollection().primaryKeys()) as string[]),
+  async key(ctx, target) {
+    const at = target.lastIndexOf(":");
+    return `${await ctx.serverId("ROUTINE", target.slice(0, at))}:${target.slice(at + 1)}`;
   },
-  async ref(ctx, key) {
+  async target(ctx, key) {
     const [routineId, day] = key.split(":") as [string, string];
     return `${await ctx.localId("ROUTINE", routineId)}:${day}`;
   },
-  async read(ctx, ref) {
-    const row = await routineDaysTable(ctx.db).get(ref);
-    if (!row) return null;
-    const server = await known<ServerRun>(ctx, "ROUTINE_RUN", ref);
-    const value: Value = {};
+  async read(ctx, { target, base }) {
+    const row = await routineDaysTable(ctx.db).get(target);
+    if (!row) return agreedOnly(base);
+    const server = await known<ServerRun>(ctx, "ROUTINE_RUN", target);
+    const value: Fields = {};
     for (const key of RUN_TIMES) {
       const own = ownStamp(row[key], server?.[key]);
       if (own) value[key] = own;
     }
-    return { value, requires: [{ type: "ROUTINE_RUN", localId: ref }] };
+    return say(RUN_TIMES, base, value, [{ type: "ROUTINE_RUN", localId: target }]);
   },
-  async write(ctx, ref, value) {
-    const row = await routineDaysTable(ctx.db).get(ref);
+  async write(ctx, { target }, value) {
+    const row = await routineDaysTable(ctx.db).get(target);
     if (!row) return false;
     const next = structuredClone(row);
     for (const key of RUN_TIMES) if (typeof value[key] === "string") next[key] = value[key] as string;
@@ -749,4 +763,4 @@ const runKind: ClientKind = {
   },
 };
 
-export const habitKinds: readonly ClientKind[] = [habitKind, routineKind, runKind];
+export const habitKinds: readonly RecordKind[] = [habitKind, routineKind, runKind];

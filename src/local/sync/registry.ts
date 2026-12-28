@@ -1,6 +1,8 @@
 /* The one list of wired domains (owned by the coordinator). A type without an adapter is "only on this device". */
 import { calendarEventAdapter, timeBlockAdapter } from "./adapters/calendar";
 import { brainDumpAdapter, textCaptureAdapter, voiceCaptureAdapter } from "./adapters/capture";
+import { createClientRecordAdapter } from "./adapters/client-record";
+import { withNotice } from "./adapters/client-record-b";
 import type { FileBytes } from "./adapters/file-bytes";
 import { createFileAdapters } from "./adapters/files";
 import { financeAdapters } from "./adapters/finance";
@@ -9,8 +11,8 @@ import { goalAdapter, goalReviewAdapter, lifeAreaAdapter } from "./adapters/goal
 import { habitAdapters, habitKinds } from "./adapters/habits";
 import { createProjectAdapters, type ProjectSyncOptions } from "./adapters/projects";
 import { dailyPlanAdapter, planningReviewAdapter, prioritiesAdapter, weeklyPlanAdapter, workingHoursAdapter } from "./adapters/planning";
+import { taskRecordKinds } from "./adapters/record-tasks";
 import { reminderAdapters, reminderKinds } from "./adapters/reminders";
-import { createClientRecordAdapter } from "./adapters/client-record-b";
 import { createSettingsAdapters, createSettingsKinds, type SettingsStorage } from "./adapters/settings";
 import { checklistAdapter, labelAdapter } from "./adapters/task-links";
 import { occurrenceAdapter, recurrenceAdapter, taskAdapter } from "./adapters/tasks";
@@ -27,6 +29,8 @@ export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileB
       if (options.saturdayWeek && ((await ctx.db.table("planWeeks").count()) || (await ctx.db.table("reviewWeekly").count()))) await options.saturdayWeek(assertAccount);
     },
   };
+  // Kinds whose changes leave no outbox row (browser storage, rows written directly): compared every cycle.
+  const noticed = [...createSettingsKinds(options), ...habitKinds, ...reminderKinds, ...writingKinds];
   return {
     adapters: [
       ...createSettingsAdapters(options),
@@ -40,7 +44,7 @@ export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileB
       ...habitAdapters,
       ...reminderAdapters,
       ...writingAdapters,
-      createClientRecordAdapter([...createSettingsKinds(options), ...habitKinds, ...reminderKinds, ...writingKinds]),
+      withNotice(createClientRecordAdapter([...taskRecordKinds, ...noticed]), noticed),
     ],
     projects: project.projects,
   };
