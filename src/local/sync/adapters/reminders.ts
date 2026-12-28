@@ -14,6 +14,7 @@ import { same } from "../merge";
 import { idsTable, opsTable, recordsTable } from "../tables";
 import type { AdapterCtx, Command, EntityAdapter } from "../types";
 import { changed } from "./goals";
+import type { ClientKind, Value } from "./client-record-b";
 
 type Rule = Record<string, unknown> & { kind: "ABSOLUTE" | "LOCAL" | "TASK" };
 type ReminderFields = {
@@ -142,7 +143,11 @@ export const reminderAdapter: EntityAdapter<ReminderFields> = {
       }
       return null;
     }
-    const taskId = row.taskId ? await ctx.serverId("TASK", row.taskId) : null;
+    // The cloud's reminder names neither a Project task nor one already deleted: the Project link travels beside it.
+    const inProject = !!row.taskId && !!(await ctx.db.table("projectTasks").get(row.taskId));
+    const agreed = (await recordOf(ctx, "REMINDER", localId))?.base as ReminderFields | null | undefined;
+    const unnamed = inProject || (!!row.taskId && !(await ctx.db.table("tasks").get(row.taskId)) && !agreed?.taskId);
+    const taskId = row.taskId && !unnamed ? await ctx.serverId("TASK", row.taskId) : null;
     const fields: ReminderFields = {
       title: row.title,
       body: row.body,
@@ -152,10 +157,8 @@ export const reminderAdapter: EntityAdapter<ReminderFields> = {
       urgent: row.urgent,
       state: row.state,
     };
-    if (row.taskId && (await ctx.db.table("projectTasks").get(row.taskId))) return { fields, waiting: "A reminder of a Project task is not synced yet" };
-    if (row.taskId && !(await ctx.db.table("tasks").get(row.taskId)) && !(await recordOf(ctx, "REMINDER", localId))?.rev)
-      return { fields, waiting: "The task of this reminder was deleted" };
-    return { fields, requires: row.taskId ? [{ type: "TASK", localId: row.taskId }] : [] };
+    if (unnamed && row.schedule.kind === "task") return { fields, waiting: "A reminder counted from a Project or deleted task is not synced yet" };
+    return { fields, requires: taskId ? [{ type: "TASK", localId: row.taskId! }] : [] };
   },
   toFields: (_ctx, data) => reminderFields(data),
   async command(ctx, { desired, server, serverData }): Promise<Command | null> {
@@ -208,7 +211,8 @@ export const reminderAdapter: EntityAdapter<ReminderFields> = {
       id: localId,
       title: fields.title!,
       body: fields.body,
-      taskId: fields.taskId ? await ctx.localId("TASK", fields.taskId) : null,
+      // A link the cloud cannot name (Project or deleted task) stays.
+      taskId: fields.taskId ? await ctx.localId("TASK", fields.taskId) : stored?.taskId && !(await ctx.db.table("tasks").get(stored.taskId)) ? stored.taskId : null,
       schedule,
       channels: Object.keys(CHANNEL).filter((c) => fields.channels!.includes(CHANNEL[c]!)) as ReminderRow["channels"],
       urgent: fields.urgent!,
@@ -285,3 +289,36 @@ export const notificationPreferenceAdapter: EntityAdapter<PrefsFields> = {
 };
 
 export const reminderAdapters = [reminderAdapter, notificationPreferenceAdapter];
+
+// ── CLIENT_RECORD kind ───────────────────────────────────────────────────────────────────────────────────────
+
+const reminderKind: ClientKind = {
+  kind: "REMINDER",
+  tables: ["habitReminders", "projectTasks"],
+  pristine: true,
+  list: async (ctx) => (await remindersTable(ctx.db).toCollection().primaryKeys()) as string[],
+  server: async (ctx, ref) => ({ key: await ctx.serverId("REMINDER", ref) }),
+  ref: (ctx, key) => ctx.localId("REMINDER", key),
+  async read(ctx, ref, base) {
+    const row = await remindersTable(ctx.db).get(ref);
+    if (!row) return null;
+    const value: Value = {};
+    const task = row.taskId ? await ctx.db.table("projectTasks").get(row.taskId) : undefined;
+    if (!task) return { value: base?.projectTask ? { projectTask: null } : value, requires: [{ type: "REMINDER", localId: ref }] };
+    value.projectTask = { projectId: await ctx.serverId("PROJECT", (task as { projectId: string }).projectId), taskId: await ctx.serverId("PROJECT_TASK", row.taskId!) };
+    return { value, requires: [{ type: "REMINDER", localId: ref }, { type: "PROJECT_TASK", localId: row.taskId! }] };
+  },
+  async write(ctx, ref, value) {
+    const row = await remindersTable(ctx.db).get(ref);
+    if (!row) return false;
+    const link = value.projectTask as { taskId: string } | null | undefined;
+    let taskId = row.taskId;
+    if (link) {
+      taskId = await ctx.localId("PROJECT_TASK", link.taskId);
+      if (!(await ctx.db.table("projectTasks").get(taskId))) return false;
+    } else if (link === null && taskId && (await ctx.db.table("projectTasks").get(taskId))) taskId = null;
+    if (taskId !== row.taskId) await remindersTable(ctx.db).put({ ...row, taskId, rev: row.rev + 1, updatedAt: ctx.now() });
+  },
+};
+
+export const reminderKinds: readonly ClientKind[] = [reminderKind];

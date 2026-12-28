@@ -6,15 +6,15 @@ import { createFileAdapters } from "./adapters/files";
 import { financeAdapters } from "./adapters/finance";
 import { timeEntryAdapter } from "./adapters/focus";
 import { goalAdapter, goalReviewAdapter, lifeAreaAdapter } from "./adapters/goals";
-import { habitAdapters } from "./adapters/habits";
+import { habitAdapters, habitKinds } from "./adapters/habits";
 import { createProjectAdapters, type ProjectSyncOptions } from "./adapters/projects";
 import { dailyPlanAdapter, planningReviewAdapter, prioritiesAdapter, weeklyPlanAdapter, workingHoursAdapter } from "./adapters/planning";
-import { reminderAdapters } from "./adapters/reminders";
+import { reminderAdapters, reminderKinds } from "./adapters/reminders";
 import { createClientRecordAdapter } from "./adapters/client-record-b";
 import { createSettingsAdapters, createSettingsKinds, type SettingsStorage } from "./adapters/settings";
 import { checklistAdapter, labelAdapter } from "./adapters/task-links";
 import { occurrenceAdapter, recurrenceAdapter, taskAdapter } from "./adapters/tasks";
-import { writingAdapters } from "./adapters/writing";
+import { writingAdapters, writingKinds } from "./adapters/writing";
 import type { AnyAdapter, SyncRegistry } from "./types";
 import type { SaturdayWeek } from "./week-start";
 
@@ -40,7 +40,7 @@ export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileB
       ...habitAdapters,
       ...reminderAdapters,
       ...writingAdapters,
-      createClientRecordAdapter([...createSettingsKinds(options)]),
+      createClientRecordAdapter([...createSettingsKinds(options), ...habitKinds, ...reminderKinds, ...writingKinds]),
     ],
     projects: project.projects,
   };

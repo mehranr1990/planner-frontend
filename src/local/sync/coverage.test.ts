@@ -31,18 +31,18 @@ import { createFileAdapters } from "./adapters/files";
 import { financeAdapters } from "./adapters/finance";
 import { timeEntryAdapter } from "./adapters/focus";
 import { goalAdapter, goalReviewAdapter, lifeAreaAdapter } from "./adapters/goals";
-import { habitAdapter, habitEntryAdapter, routineAdapter, routineRunAdapter } from "./adapters/habits";
+import { habitAdapter, habitEntryAdapter, habitKinds, routineAdapter, routineRunAdapter } from "./adapters/habits";
 import { dailyPlanAdapter, planningReviewAdapter, prioritiesAdapter, workingHoursAdapter } from "./adapters/planning";
 import { createProjectAdapters } from "./adapters/projects";
 import { seedWorkflow } from "../repos/projects/core/seed";
-import { notificationPreferenceAdapter, reminderAdapter } from "./adapters/reminders";
+import { notificationPreferenceAdapter, reminderAdapter, reminderKinds } from "./adapters/reminders";
 import { checklistAdapter, labelAdapter } from "./adapters/task-links";
 import { recurrenceAdapter, taskAdapter } from "./adapters/tasks";
 import { createClientRecordAdapter } from "./adapters/client-record-b";
 import { createSettingsAdapters, createSettingsKinds } from "./adapters/settings";
 import { defaultPreferences } from "@/features/preferences/preferences-store";
 import { DEFAULT_PLANNER_SETTINGS, type PlannerSettings } from "@/features/planner-settings/planner-settings";
-import { journalAdapter, moodAdapter, noteAdapter, noteFolderAdapter } from "./adapters/writing";
+import { journalAdapter, moodAdapter, noteAdapter, noteFolderAdapter, writingKinds } from "./adapters/writing";
 import { GAPS, knownGaps, NESTED_COVERAGE, PLANNER_COVERAGE, PREFERENCES_COVERAGE, STORAGE_COVERAGE, TABLE_COVERAGE, WAITING_REASONS, type FieldMap } from "./coverage";
 import { createSyncRegistry } from "./registry";
 import { createAdapterCtx } from "./ctx";
@@ -735,6 +735,42 @@ describe("synced fields travel", () => {
     }
     expect(JSON.parse(there.getItem("planexa.local.planner")!)).toMatchObject(changed);
     expect(JSON.parse(there.getItem("planexa.local.prefs")!)).toMatchObject({ digits: "latn", currency: "rial" });
+  });
+
+  // Fields that travel as CLIENT_RECORD: the other device has the record itself, without them.
+  const projectRows = { projectTasks: [pTask(40)] };
+  const reminderRow: Row = { id: id(25), title: "R", body: null, taskId: null, schedule: { kind: "at", at: "2027-01-01T09:00:00.000Z" }, channels: ["inApp"], urgent: false, state: "active", nextAt: null, armedAt: 0, ...bits };
+  const noteRow: Row = { id: id(27), ...bits, note: { id: id(27), title: "N", content: { format: "MARKDOWN", version: 1, content: "a" }, folderId: null, taskId: null, goalId: null, state: "ACTIVE", revisionId: "x", createdAt: AT } };
+  const dayRow: Row = { id: day, ...bits, entry: { day, mood: 3, energy: null, checkedInAt: AT, wentWell: "", text: "a", prompts: [], tags: [], updatedAt: AT } };
+  const recordRow: Row = { id: id(28), day, createdAt: AT, recordedAt: AT, deleted: false, title: "a", content: "a", timezone: "Asia/Tehran", ...bits };
+  const later = "2026-09-01T03:00:00.000Z";
+  const habitRow: Row = { id: id(23), title: "H", pinned: false, doneDays: [], restWeekdays: [], startDay: "2026-10-01", rank: 0, reminderArmedAt: 0, target: { amount: 8, unit: "count", label: null }, ...bits };
+  const routineRow: Row = { id: id(24), title: "R", habitIds: [], archived: false, schedule: null, createdAt: 1, ...bits };
+  const runRow: Row = { id: `${id(24)}:${day}`, routineId: id(24), date: day, state: "RUNNING", revision: 1, scheduledAt: null, startedAt: null, completedAt: null, ...bits };
+
+  it.each([
+    ["habits", "habits", `HABIT|${id(23)}`, habitRow, { pinned: true, rank: 7, startDay: "2026-10-03", target: { amount: 8, unit: "Count", label: null } }, {}, ["pinned", "rank", "startDay", "target"]],
+    ["habitRoutines", "habitRoutines", `ROUTINE|${id(24)}`, routineRow, { createdAt: Date.parse(later) }, {}, ["createdAt"]],
+    ["habitRoutineDays", "habitRoutineDays", `ROUTINE_RUN|${id(24)}:${day}`, runRow, { scheduledAt: later, startedAt: later, completedAt: later }, { habitRoutines: [routineRow] }, ["scheduledAt", "startedAt", "completedAt"]],
+    ["habitReminders", "habitReminders", `REMINDER|${id(25)}`, reminderRow, { taskId: id(40) }, projectRows, ["taskId"]],
+    ["notesNotes", "notesNotes", `NOTE|${id(27)}`, noteRow, { note: { ...(noteRow.note as Row), createdAt: later, taskId: id(40) } }, projectRows, []],
+    ["notesJournal", "notesJournal", `JOURNAL|${day}`, dayRow, { entry: { ...(dayRow.entry as Row), checkedInAt: later } }, {}, []],
+    ["notesJournalRecords", "notesJournalRecords", `JOURNAL|${id(28)}`, recordRow, { createdAt: later }, {}, ["createdAt"]],
+  ] as [string, string, string, Row, Row, Record<string, Row[]>, string[]][])("CLIENT_RECORD %s fields", async (_name, table, localId, row, change, beside, fields) => {
+    const adapter = createClientRecordAdapter([...habitKinds, ...reminderKinds, ...writingKinds]);
+    const [mine, other] = [await open(), await open()];
+    for (const db of [mine, other]) {
+      for (const [name, rows] of Object.entries(beside)) await db.table(name).bulkPut(structuredClone(rows));
+      await db.table(table).put(structuredClone(row));
+    }
+    await mine.table(table).put({ ...structuredClone(row), ...structuredClone(change) });
+    await travels(adapter, adapter, mine, other, localId);
+    const written = (await other.table(table).get(String(row.id))) as Row;
+    expect(written).toMatchObject(change);
+    expect((await unregistered(other)).unknown).toEqual([]);
+    for (const field of fields) proven.add(`${table}.${field}`);
+    if (table === "notesNotes") for (const field of ["createdAt", "taskId"]) proven.add(`notesNotes.note.${field}`);
+    if (table === "notesJournal") proven.add("notesJournal.entry.checkedInAt");
   });
 
   it("lists every synced field that has no proof", () => {

@@ -51,6 +51,7 @@ const REASONS: Record<string, string> = {
   "Sorting a capture is not carried by Sync: the cloud copy stays as it was.": "captureSorting",
   "The task is closed or repeats: the cloud keeps this time without the task link.": "timeUnlinked",
   "A timer entry cannot be changed by Sync.": "timerEntry",
+  "A reminder counted from a Project or deleted task is not synced yet": "reminderTaskRule",
   "A day plan with a Project task stays on this device": "dayPlanProjectTask",
 };
 const CODES = new Set([

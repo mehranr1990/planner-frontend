@@ -1,8 +1,7 @@
 /*
  * HABIT, HABIT_ENTRY, ROUTINE and ROUTINE_RUN.
- * Not carried: habit pinned / rank / reminderArmedAt, the spelling of the unit (only its code and label), a start day
- * later than the first logged day (the cloud and other devices start at that day), entry
- * revision history of other devices, routine createdAt, run times (the server's own clock wins on other devices).
+ * Pinned, order, the spelling of the unit, a later start day, routine creation time and zone, and run times travel as
+ * CLIENT_RECORD (kinds below). Not carried: a change of a habit's type or unit, and reminderArmedAt (this device's).
  */
 import Dexie from "dexie";
 import type { Habit, HabitIcon, HabitTimeOfDay } from "@/data/domain";
@@ -18,6 +17,7 @@ import { same } from "../merge";
 import { opsTable, recordsTable } from "../tables";
 import type { AdapterCtx, Command, EntityAdapter, Ref } from "../types";
 import { changed } from "./goals";
+import { arrived, clientValue, known, markArrived, ownStamp, type ClientKind, type Value } from "./client-record-b";
 
 const recordOf = (ctx: AdapterCtx, type: string, localId: string) => recordsTable(ctx.db).where("localKey").equals(joinKey(type, localId)).first();
 const queued = async (ctx: AdapterCtx, type: string, localId: string) => {
@@ -127,7 +127,7 @@ export const habitAdapter: EntityAdapter<HabitFields> = {
   type: "HABIT",
   order: 12,
   space: "personal",
-  tables: ["habits", "syncRecords", "syncOps"],
+  tables: ["habits", "syncRecords", "syncOps", "syncIds"],
   important: ["title", "targetAmount", "unit", "restWeekdays", "startDay", "archived"],
   text: [],
   outbox: { habit: (op) => [op.entityId] },
@@ -233,6 +233,7 @@ export const habitAdapter: EntityAdapter<HabitFields> = {
     row.rev = (stored?.rev ?? 0) + 1;
     row.updatedAt = ctx.now();
     await habitsTable(ctx.db).put(row);
+    if (!stored) await markArrived(ctx, "HABIT", localId);
   },
   async remove(ctx, localId) {
     await habitsTable(ctx.db).delete(localId);
@@ -500,7 +501,7 @@ export const routineAdapter: EntityAdapter<RoutineFields> = {
   type: "ROUTINE",
   order: 14,
   space: "personal",
-  tables: ["habitRoutines", "habitRoutineDays", "syncRecords"],
+  tables: ["habitRoutines", "habitRoutineDays", "syncRecords", "syncIds"],
   important: ["title", "habitIds", "archived", "schedule"],
   text: [],
   outbox: { routine: (op) => [op.entityId] },
@@ -513,18 +514,16 @@ export const routineAdapter: EntityAdapter<RoutineFields> = {
     const record = await recordOf(ctx, "ROUTINE", localId);
     const habitIds = [];
     for (const id of row.habitIds) habitIds.push(await ctx.serverId("HABIT", id));
-    const fields = { title: row.title.trim(), habitIds, archived: row.archived, schedule: scheduleFields(row.schedule) };
+    const schedule = scheduleFields(row.schedule);
+    // The server keeps schedules in the account's zone; the routine's own zone travels beside it (ROUTINE kind).
+    const zone = await accountZone(ctx);
+    if (schedule && zone) schedule.timezone = zone;
+    const fields = { title: row.title.trim(), habitIds, archived: row.archived, schedule };
     // An archived routine takes no run: its runs go first. Only the archiving itself waits.
     const base = record?.base as RoutineFields | null | undefined;
     if (row.archived && record?.rev && base?.archived === false && same({ ...fields, archived: false }, base)) {
       for (const run of await routineDaysTable(ctx.db).where("routineId").equals(localId).toArray())
         if (!stuck(await recordOf(ctx, "ROUTINE_RUN", run.id))) requires.push({ type: "ROUTINE_RUN", localId: run.id });
-    }
-    // The server accepts a schedule only in the account's zone (known from the pulled settings).
-    if (record?.rev && fields.schedule && !same(fields.schedule, base?.schedule)) {
-      const settings = await recordsTable(ctx.db).where("type").equals("SETTINGS").first();
-      const zone = ((settings?.shadow?.data ?? settings?.baseData) as { timezone?: string } | null | undefined)?.timezone;
-      if (zone && zone !== fields.schedule.timezone) return { fields, waiting: `The routine's time zone differs from the account's (${zone})` };
     }
     return { fields, requires };
   },
@@ -552,11 +551,12 @@ export const routineAdapter: EntityAdapter<RoutineFields> = {
       title: fields.title,
       habitIds,
       archived: fields.archived,
-      schedule: fields.schedule,
+      schedule: fields.schedule && { ...fields.schedule, timezone: ((await clientValue(ctx, "ROUTINE", localId))?.timezone as string | undefined) ?? fields.schedule.timezone },
       rev: (stored?.rev ?? 0) + 1,
       updatedAt: ctx.now(),
     };
     await routinesTable(ctx.db).put(row);
+    if (!stored) await markArrived(ctx, "ROUTINE", localId);
   },
   async remove(ctx, localId) {
     await routinesTable(ctx.db).delete(localId);
@@ -625,9 +625,8 @@ export const routineRunAdapter: EntityAdapter<RunFields> = {
       date: run.localDate,
       state: run.state,
       revision: run.revision,
-      scheduledAt: run.scheduledAt,
-      startedAt: run.startedAt,
-      completedAt: run.completedAt,
+      // The times of the device that ran it, when it has said them; the server's otherwise.
+      ...(await runTimes(ctx, localId, run)),
       rev: (stored?.rev ?? 0) + 1,
       updatedAt: ctx.now(),
     });
@@ -638,3 +637,116 @@ export const routineRunAdapter: EntityAdapter<RunFields> = {
 };
 
 export const habitAdapters = [habitAdapter, habitEntryAdapter, routineAdapter, routineRunAdapter];
+
+// ── CLIENT_RECORD kinds ──────────────────────────────────────────────────────────────────────────────────────
+
+const RUN_TIMES = ["scheduledAt", "startedAt", "completedAt"] as const;
+
+async function runTimes(ctx: AdapterCtx, localId: string, run: ServerRun) {
+  const mine = await clientValue(ctx, "ROUTINE_RUN", localId);
+  return Object.fromEntries(RUN_TIMES.map((key) => [key, (mine?.[key] as string | null | undefined) ?? run[key]])) as Pick<ServerRun, (typeof RUN_TIMES)[number]>;
+}
+
+/** The account's time zone, as last pulled. */
+async function accountZone(ctx: AdapterCtx): Promise<string | undefined> {
+  const settings = await recordsTable(ctx.db).where("type").equals("SETTINGS").first();
+  return ((settings?.shadow?.data ?? settings?.baseData) as { timezone?: string } | null | undefined)?.timezone;
+}
+
+const habitKind: ClientKind = {
+  kind: "HABIT",
+  tables: ["habits"],
+  pristine: true,
+  list: async (ctx) => (await habitsTable(ctx.db).toCollection().primaryKeys()) as string[],
+  server: async (ctx, ref) => ({ key: await ctx.serverId("HABIT", ref) }),
+  ref: (ctx, key) => ctx.localId("HABIT", key),
+  async read(ctx, ref, base) {
+    const row = await habitsTable(ctx.db).get(ref);
+    if (!row) return null;
+    const value: Value = {};
+    // A habit that only arrived here has no order or spelling of its own until a choice is made.
+    const own = !!base || !(await arrived(ctx, "HABIT", ref));
+    if (own || row.pinned) value.pinned = row.pinned;
+    if (own) value.order = row.rank;
+    if (own && row.target) value.unit = row.target.unit.slice(0, 60);
+    if (own && row.startDay) value.startDay = row.startDay;
+    return { value, requires: [{ type: "HABIT", localId: ref }] };
+  },
+  async write(ctx, ref, value) {
+    const row = await habitsTable(ctx.db).get(ref);
+    if (!row) return false;
+    const next: HabitRow = structuredClone(row);
+    if (typeof value.pinned === "boolean") next.pinned = value.pinned;
+    if (typeof value.order === "number") next.rank = value.order;
+    if (typeof value.unit === "string" && next.target) {
+      const spelled = { ...next.target, unit: value.unit };
+      if (unitCodeOf({ ...toHabit(next), target: spelled }) === unitCodeOf(toHabit(next))) next.target = spelled;
+    }
+    if (typeof value.startDay === "string") next.startDay = value.startDay;
+    if (same(next, row)) return;
+    await habitsTable(ctx.db).put({ ...next, rev: row.rev + 1, updatedAt: ctx.now() });
+  },
+};
+
+const routineKind: ClientKind = {
+  kind: "ROUTINE",
+  tables: ["habitRoutines"],
+  pristine: true,
+  list: async (ctx) => (await routinesTable(ctx.db).toCollection().primaryKeys()) as string[],
+  server: async (ctx, ref) => ({ key: await ctx.serverId("ROUTINE", ref) }),
+  ref: (ctx, key) => ctx.localId("ROUTINE", key),
+  async read(ctx, ref, base) {
+    const row = await routinesTable(ctx.db).get(ref);
+    if (!row) return null;
+    const value: Value = {};
+    const createdAt = ownStamp(row.createdAt, (await known<{ createdAt?: string }>(ctx, "ROUTINE", ref))?.createdAt);
+    if (createdAt) value.createdAt = createdAt;
+    const zone = await accountZone(ctx);
+    if (row.schedule && zone && row.schedule.timezone !== zone) value.timezone = row.schedule.timezone;
+    else if (base?.timezone) value.timezone = null;
+    return { value, requires: [{ type: "ROUTINE", localId: ref }] };
+  },
+  async write(ctx, ref, value) {
+    const row = await routinesTable(ctx.db).get(ref);
+    if (!row) return false;
+    const next = structuredClone(row);
+    if (typeof value.createdAt === "string") next.createdAt = Date.parse(value.createdAt);
+    if (typeof value.timezone === "string" && next.schedule) next.schedule.timezone = value.timezone;
+    if (!same(next, row)) await routinesTable(ctx.db).put({ ...next, rev: row.rev + 1, updatedAt: ctx.now() });
+  },
+};
+
+const runKind: ClientKind = {
+  kind: "ROUTINE_RUN",
+  tables: ["habitRoutineDays", "habitRoutines"],
+  pristine: true,
+  list: async (ctx) => (await routineDaysTable(ctx.db).toCollection().primaryKeys()) as string[],
+  async server(ctx, ref) {
+    const at = ref.lastIndexOf(":");
+    return { key: `${await ctx.serverId("ROUTINE", ref.slice(0, at))}:${ref.slice(at + 1)}` };
+  },
+  async ref(ctx, key) {
+    const [routineId, day] = key.split(":") as [string, string];
+    return `${await ctx.localId("ROUTINE", routineId)}:${day}`;
+  },
+  async read(ctx, ref) {
+    const row = await routineDaysTable(ctx.db).get(ref);
+    if (!row) return null;
+    const server = await known<ServerRun>(ctx, "ROUTINE_RUN", ref);
+    const value: Value = {};
+    for (const key of RUN_TIMES) {
+      const own = ownStamp(row[key], server?.[key]);
+      if (own) value[key] = own;
+    }
+    return { value, requires: [{ type: "ROUTINE_RUN", localId: ref }] };
+  },
+  async write(ctx, ref, value) {
+    const row = await routineDaysTable(ctx.db).get(ref);
+    if (!row) return false;
+    const next = structuredClone(row);
+    for (const key of RUN_TIMES) if (typeof value[key] === "string") next[key] = value[key] as string;
+    if (!same(next, row)) await routineDaysTable(ctx.db).put({ ...next, rev: row.rev + 1, updatedAt: ctx.now() });
+  },
+};
+
+export const habitKinds: readonly ClientKind[] = [habitKind, routineKind, runKind];

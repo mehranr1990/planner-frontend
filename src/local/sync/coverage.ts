@@ -74,13 +74,9 @@ export const GAPS = gapList({
   "goal-metric-primary": ["goals", "server", "Primary metric of a weighted goal"],
   "goal-next-action": ["goals", "server", "Next action of a milestone"],
   "goal-stamps": ["goals", "server", "Completion day of goals and milestones is re-stamped"],
-  "habit-pinned": ["habits", "server", "Pinned habit"],
-  "habit-order": ["habits", "server", "Order of habits and routines"],
-  "habit-unit": ["habits", "server", "Unit spelling; type/unit change; later start day"],
+  "habit-unit": ["habits", "server", "Change of a habit's type or unit"],
   "habit-history": ["habits", "wire", "Revision history of habit entries"],
-  "routine-times": ["habits", "server", "Routine run and creation times"],
   "writing-history": ["writing", "wire", "Note and journal revision history"],
-  "writing-stamps": ["writing", "server", "Creation / check-in instants are re-stamped"],
   "finance-savings-history": ["finance", "wire", "Earlier versions of a savings goal"],
   "finance-stamps": ["finance", "server", "Creation instants are re-stamped"],
   "finance-bill-backdate": ["finance", "server", "Bill changes dated before today are refused"],
@@ -103,8 +99,7 @@ export const GAPS = gapList({
   "saved-filters": ["tasks", "wire", "Saved task filters (server has them; no sync type, no local store)"],
   "comment-targets": ["projects", "client", "Comments on a project, goal or document are not shown"],
   "milestone-other-phase": ["projects", "server", "A task in one phase with a milestone of another"],
-  "routine-time-zone": ["habits", "server", "A routine in a time zone other than the account's"],
-  "reminder-deleted-task": ["habits", "server", "A reminder whose task was deleted before the first upload"],
+  "reminder-task-rule": ["habits", "server", "A reminder counted from the dates of a Project task or of a deleted task"],
   "planning-review-daily": ["calendar", "client", "Morning and evening reviews made online are not shown"],
   "project-order": ["projects", "server", "Order of custom fields"],
   "project-field-extras": ["projects", "server", "URL type, required flag, applies-to of custom fields"],
@@ -523,12 +518,12 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
     fields<HabitRow>()({
       id: sync("HABIT"),
       title: sync("HABIT"),
-      pinned: gap("habit-pinned"),
+      pinned: sync("CLIENT_RECORD"),
       doneDays: sync("HABIT_ENTRY"),
       restWeekdays: sync("HABIT"),
       icon: sync("HABIT"),
       area: sync("HABIT"),
-      startDay: sync("HABIT", "habit-unit"),
+      startDay: sync("HABIT"),
       skippedDays: sync("HABIT_ENTRY"),
       restDays: sync("HABIT_ENTRY"),
       target: sync("HABIT", "habit-unit"),
@@ -539,25 +534,25 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       archived: sync("HABIT"),
       rev,
       updatedAt,
-      rank: gap("habit-order"),
+      rank: sync("CLIENT_RECORD"),
       reminderArmedAt: device("when this device's reminder may fire"),
     }),
   ),
   habitRoutines: table(
     fields<RoutineRow>()({
-      id: sync("ROUTINE"), rev, updatedAt, createdAt: gap("habit-order", "routine-times"), title: sync("ROUTINE"), habitIds: sync("ROUTINE"),
+      id: sync("ROUTINE"), rev, updatedAt, createdAt: sync("CLIENT_RECORD"), title: sync("ROUTINE"), habitIds: sync("ROUTINE"),
       archived: sync("ROUTINE"), schedule: sync("ROUTINE"),
     }),
   ),
   habitRoutineDays: table(
     fields<RoutineDayRow>()({
       id: derived("routine and day"), routineId: sync("ROUTINE_RUN"), date: sync("ROUTINE_RUN"), rev, updatedAt, state: sync("ROUTINE_RUN"),
-      revision: derived("server run revision"), scheduledAt: gap("routine-times"), startedAt: gap("routine-times"), completedAt: gap("routine-times"),
+      revision: derived("server run revision"), scheduledAt: sync("CLIENT_RECORD"), startedAt: sync("CLIENT_RECORD"), completedAt: sync("CLIENT_RECORD"),
     }),
   ),
   habitReminders: table(
     fields<ReminderRow>()({
-      id: sync("REMINDER"), title: sync("REMINDER"), body: sync("REMINDER"), taskId: sync("REMINDER", "project-task-planning"),
+      id: sync("REMINDER"), title: sync("REMINDER"), body: sync("REMINDER"), taskId: sync("REMINDER", "reminder-task-rule"),
       schedule: sync("REMINDER"), channels: sync("REMINDER"), urgent: sync("REMINDER"), state: sync("REMINDER"), rev, updatedAt,
       nextAt: derived("computed from the schedule"), armedAt: device("when this device may fire it"),
     }),
@@ -578,7 +573,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   notesRevisions: table(fields<NoteRevisionRow>()({ id: gap("writing-history"), noteId: gap("writing-history"), note: gap("writing-history") })),
   notesJournalRecords: table(
     fields<JournalRecordRow>()({
-      id: sync("JOURNAL"), day: sync("JOURNAL"), rev, updatedAt, createdAt: gap("writing-stamps"), recordedAt: derived("server save time"),
+      id: sync("JOURNAL"), day: sync("JOURNAL"), rev, updatedAt, createdAt: sync("CLIENT_RECORD"), recordedAt: derived("server save time"),
       deleted: sync("JOURNAL"), title: sync("JOURNAL"), content: sync("JOURNAL"), timezone: sync("JOURNAL"),
     }),
   ),
@@ -836,14 +831,14 @@ export const NESTED_COVERAGE: Readonly<Record<string, FieldMap>> = {
     completedAt: sync("PLANNING_REVIEW"), updatedAt: derived("server save time"),
   }),
   "notesJournal.entry": fields<JournalRow["entry"]>()({
-    day: sync("JOURNAL"), mood: sync("MOOD"), energy: sync("MOOD"), checkedInAt: gap("writing-stamps"), wentWell: sync("JOURNAL"),
+    day: sync("JOURNAL"), mood: sync("MOOD"), energy: sync("MOOD"), checkedInAt: sync("CLIENT_RECORD"), wentWell: sync("JOURNAL"),
     text: sync("JOURNAL"), prompts: sync("JOURNAL"), tags: sync("JOURNAL"), updatedAt: derived("server save time"),
   }),
   "notesNotes.note": fields<NoteDto>()({
     id: sync("NOTE"), revisionId: derived("local revision"), previousRevisionId: derived("local history"), spaceId: derived("local constant"),
-    createdByUserId: derived("local constant"), revision: rev, current: derived("local history"), createdAt: gap("writing-stamps"),
+    createdByUserId: derived("local constant"), revision: rev, current: derived("local history"), createdAt: sync("CLIENT_RECORD"),
     recordedAt: derived("local save time"), title: sync("NOTE"), content: sync("NOTE"), folderId: sync("NOTE"),
-    taskId: sync("NOTE", "project-task-planning"), goalId: sync("NOTE"), state: sync("NOTE"),
+    taskId: sync("NOTE"), goalId: sync("NOTE"), state: sync("NOTE"),
   }),
   "notesFolders.folder": fields<FolderDto>()({
     id: sync("NOTE_FOLDER"), spaceId: derived("local constant"), createdByUserId: derived("local constant"), revision: rev,
@@ -926,8 +921,7 @@ export const PLANNER_COVERAGE = fields<PlannerSettings>()({
 
 /** Things a field map cannot show. They count as gaps until they are implemented. */
 export const BEHAVIOUR_GAPS: readonly GapId[] = [
-  "file-target", "saved-filters", "comment-targets", "milestone-other-phase", "routine-time-zone",
-  "reminder-deleted-task", "planning-review-daily",
+  "file-target", "saved-filters", "comment-targets", "milestone-other-phase", "planning-review-daily",
 ];
 
 /**
@@ -939,9 +933,7 @@ export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   "Time blocks of Project tasks": "project-task-planning",
   "A day plan with a Project task": "project-task-planning",
   "Priorities that name a Project task": "project-task-planning",
-  "A reminder of a Project task": "project-task-planning",
-  "A note linked to a Project task": "project-task-planning",
-  "The task of this reminder was deleted": "reminder-deleted-task",
+  "A reminder counted from a Project or deleted task": "reminder-task-rule",
   "add or remove the repeat rule": "calendar-recurrence-edit",
   "move the start of an existing series": "calendar-recurrence-edit",
   "edit a series that was already split": "calendar-recurrence-edit",
@@ -949,7 +941,6 @@ export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   "bring a cancelled occurrence back": "calendar-recurrence-edit",
   "takes no edit of a past occurrence": "calendar-recurrence-edit",
   "A habit's type and unit": "habit-unit",
-  "The routine's time zone differs": "routine-time-zone",
   "Sorting a capture": "capture-triage",
   "the cloud keeps this time without the task link": "focus-task-link",
   "A timer entry cannot be changed": "focus-task-link",
