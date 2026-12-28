@@ -184,6 +184,8 @@ export interface ScopeRow {
   sweeping: boolean;
   status: string;
   mode: "READ_WRITE" | "READ_ONLY";
+  /** This account has had write access to the Project here: it is the person's own, not one shared with them. */
+  own?: boolean;
   lastPulledAt?: string;
 }
 

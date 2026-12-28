@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createAccount, createDevice, invite, rest, type Device } from "./device"; // first: it installs IndexedDB
+import { LOCAL_USER_ID } from "@/local/repos/projects/shared";
 import { makeRepoContext } from "@/local/repos/shared/context";
 import { purgeExpiredProjects } from "@/local/repos/projects/core/purge";
 import { restoreRemovedProjectTasks } from "@/local/repos/projects/tasks"; // first: it installs IndexedDB
@@ -480,5 +481,45 @@ describe("every Project record type against the real server", () => {
     expect(report.state).not.toBe("synced");
     expect((await a.engine.status()).refused.map((r) => r.record.split("|")[0])).toContain("PROJECT_TASK");
     expect(await a.db.table("projectTasks").get(two.id)).toBeTruthy();
+  });
+});
+
+describe("a shared Project on a member's device", () => {
+  async function shared(key: string) {
+    const account = await createAccount();
+    const a = await createDevice(account);
+    const { pid } = await seed(a, key);
+    await a.repos.files.createFolder(pid, "Plans");
+    await a.turnOn();
+    await settle(a);
+    const scopeId = (await all(a, "syncState")).find((row) => row.projectId === pid)!.scopeId as string;
+    const member = await createAccount();
+    const membership = await invite(account, scopeId, member);
+    const m = await createDevice(member);
+    await m.turnOn();
+    await m.run();
+    return { a, m, pid, member, account, scopeId, membership };
+  }
+
+  it("keeps the owner's authorship on the first download", async () => {
+    const { m } = await shared("AUTH");
+    const authors = [...(await all(m, "projectTaskComments")), ...(await all(m, "projectRiskComments"))].map((row) => row.authorId);
+    expect(authors.length).toBeGreaterThan(1);
+    expect(authors).not.toContain(LOCAL_USER_ID);
+  });
+
+  it("follows REST after an archive, never treats a member as owner, and purges a revoked member", async () => {
+    const { a, m, pid, member, account, scopeId, membership } = await shared("HIDE");
+    expect((await all(m, "localFileFolders")).map((f) => f.name)).toEqual(["Plans"]);
+    await a.repos.settings.archive(pid);
+    await settle(a, m);
+    expect((await all(a, "localFileFolders")).map((f) => f.name)).toEqual(["Plans"]);
+    const shown = (await rest(member, "GET", `projects/${pid}/file-folders?limit=100`)) as unknown as { items: { title: string }[] };
+    expect((await all(m, "localFileFolders")).map((f) => f.name)).toEqual(shown.items.map((f) => f.title));
+    expect((await all(m, "syncState")).filter((row) => row.own)).toEqual([]);
+    await rest(account, "PATCH", `spaces/${scopeId}/memberships/${membership.id}`, { state: "REVOKED", memberRole: "MEMBER" }, { "If-Match": `"${membership.revision}"` });
+    await m.run();
+    expect(await all(m, "localFileFolders")).toEqual([]);
+    expect(await all(m, "projects")).toEqual([]);
   });
 });

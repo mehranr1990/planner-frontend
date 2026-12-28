@@ -24,6 +24,8 @@ const RETRYABLE = new Set([
 ]);
 const WRITABLE = new Set(["ACTIVE"]);
 const WITH_DATA = new Set(["ACTIVE", "ARCHIVED"]);
+/** What the feed of an archived Project stops showing without deleting it (no file grant exists there). */
+const HIDDEN_BY_ARCHIVE = new Set(["PROJECT_FILE", "PROJECT_FILE_FOLDER"]);
 
 export interface SyncEngineOptions {
   db: LocalDb;
@@ -190,13 +192,17 @@ export function createSyncEngine(options: SyncEngineOptions) {
       if (info) {
         scope.projectId = info.projectId;
         scope.mode = info.mode;
+        if (info.mode === "READ_WRITE") scope.own = true;
       }
       scope.status = page.status;
-      // An archived Project HIDES some records (e.g. files) without deleting them: absence never removes local data there.
-      const archived = page.status === "ARCHIVED";
-      for (const item of page.items) if (!(archived && item.removed)) await ingest(core, item, scopeId, scope.gen, false, scope.sweeping);
+      // Saved before the items: adapters read the mode while writing them (who authored a row).
+      await stateTable(db).put(scope);
+      // Only the person's own archived Project keeps what the archive hides. Everything else that leaves a feed is
+      // removed, so reduced access on a shared Project is always honoured.
+      const kept = page.status === "ARCHIVED" && scope.own ? HIDDEN_BY_ARCHIVE : new Set<string>();
+      for (const item of page.items) if (!(item.removed && kept.has(item.entity))) await ingest(core, item, scopeId, scope.gen, false, scope.sweeping);
       if (scope.sweeping && page.phase === "INCREMENTAL" && !page.hasMore) {
-        if (!archived) await sweep(scope);
+        await sweep(scope, kept);
         scope.sweeping = false;
       }
       scope.cursor = page.cursor ?? undefined;
@@ -207,11 +213,11 @@ export function createSyncEngine(options: SyncEngineOptions) {
   }
 
   /** Records a finished bootstrap did not deliver were deleted on the server. Unsent local edits are kept. */
-  async function sweep(scope: ScopeRow): Promise<void> {
+  async function sweep(scope: ScopeRow, kept: ReadonlySet<string>): Promise<void> {
     const stale = await recordsTable(db)
       .where("scope")
       .equals(scope.scopeId)
-      .filter((r) => r.gen < scope.gen && r.rev > 0 && !r.deleted && byType.has(r.type))
+      .filter((r) => r.gen < scope.gen && r.rev > 0 && !r.deleted && byType.has(r.type) && !kept.has(r.type))
       .toArray();
     // Records only held for later (no adapter yet, or not writable yet) that the server no longer has.
     await recordsTable(db)
@@ -438,7 +444,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
       const resource = result.resource;
       if (result.scope) {
         const created = await scopeRow(result.scope.scopeId);
-        await stateTable(db).put({ ...created, epoch: result.scope.epoch, ...(record.type === "PROJECT" ? { projectId: record.id } : {}) });
+        await stateTable(db).put({ ...created, epoch: result.scope.epoch, ...(record.type === "PROJECT" ? { projectId: record.id, own: true } : {}) });
         record.scope = result.scope.scopeId;
       }
       if (resource && resource.entity === record.type) {
@@ -473,6 +479,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
       await opsTable(db).delete(op.opId);
       const server = result.error?.server;
       record.conflicts = (record.conflicts ?? 0) + 1;
+      // Another id of the same type is adopted; an adapter whose refusals name the record acted on undoes it in `merge`.
       if (server && server.entity === record.type) {
         record = await adoptServerId(core, record, server.id);
         record.shadow = { rev: server.revision, deleted: server.deleted, data: server.data };

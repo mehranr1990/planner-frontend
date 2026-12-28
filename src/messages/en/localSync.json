@@ -62,7 +62,7 @@
   },
   "lastSynced": "Last fully synced: {time}",
   "retryAt": "Next attempt: {time}",
-  "alwaysLocal": "Some things, such as this device's settings, stay only on this device.",
+  "alwaysLocal": "These never sync and stay only on this device, even when the status says synced: app and Focus settings, manual ordering, pinned habits, task notes and links, block energy, project board layouts and templates, sorting of captured items, and resource allocations.",
   "section": {
     "conflicts": "Changed in two places: your decision",
     "refused": "Refused by the server",

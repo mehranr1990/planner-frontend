@@ -468,7 +468,7 @@ const comment: EntityAdapter<CommentFields> = {
       const stored = await commentRows(ctx.db).get(localId);
       const versions = stored?.versions ?? [];
       await put(ctx, commentRows(ctx.db), stored, {
-        ...(stored ?? { id: localId, projectId: task.projectId, taskId, authorId: LOCAL_PERSON.id, at: created, rev: 0, updatedAt: 0 }),
+        ...(stored ?? { id: localId, projectId: task.projectId, taskId, authorId: await authorOf(ctx, task.projectId, (data as { createdByActorId?: string }).createdByActorId, LOCAL_PERSON.id), at: created, rev: 0, updatedAt: 0 }),
         body: fields.body,
         versions: stored?.body === fields.body ? versions : [...versions, { revision: versions.length + 1, body: fields.body, at: at(ctx) }],
       });
