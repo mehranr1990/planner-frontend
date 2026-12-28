@@ -467,7 +467,11 @@ export function createSyncEngine(options: SyncEngineOptions) {
       if (server && server.entity === record.type) {
         record = await adoptServerId(core, record, server.id);
         record.shadow = { rev: server.revision, deleted: server.deleted, data: server.data };
-      } else await stateTable(db).put({ ...scope, cursor: undefined });
+      } else {
+        // The conflict may name the record it is about (a parent): take that state, or read the feed again.
+        if (server) await ingest(core, server, record.scope, (await scopeRow(record.scope)).gen, true);
+        await stateTable(db).put({ ...scope, cursor: undefined });
+      }
       if ((record.conflicts ?? 0) > 3) {
         // Give up on this attempt only: a further edit (or "try again") builds a new one.
         record.conflicts = 0;

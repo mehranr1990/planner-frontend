@@ -198,6 +198,12 @@ export async function evaluate(core: Core, record: RecordRow, createdSeq: number
     // The delete stands, on top of the newest server revision.
     commit(record, { rev: remote.rev, fields: remote.fields, data: remote.data, deleted: false });
   } else if (localFields === null) {
+    // Not written here yet (a parent is missing): the server state is kept until it can be, never marked as applied.
+    if (record.base === null && remote && !remote.deleted && record.shadow) {
+      record.planned = 0;
+      await table.put(record);
+      return null;
+    }
     return done();
   } else if (remote?.deleted && record.shadow) {
     // A deletion is never silently undone: the edited copy is preserved, the delete stands.
