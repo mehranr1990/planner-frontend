@@ -1,0 +1,727 @@
+/*
+ * FILE (Personal task attachments and voice recordings), FILE_LINK, PROJECT_FILE_FOLDER and PROJECT_FILE.
+ * Sync carries metadata; bytes go through the upload / download routes in `prepare`.
+ *
+ * Rules that keep this honest:
+ * - A local file takes no part in sync until the server has confirmed its bytes (READY with the same sha256).
+ * - A `localFiles` row is only created together with its bytes; until then the record is listed as waiting.
+ * - A blob the server has not confirmed is never deleted by sync.
+ *
+ * Not synced (listed as waiting): files with more than one version, library file <-> task links, detaching an
+ * individual-Project task file, project files attached to goals / documents / register items. Folder nesting and
+ * version notes stay where they are. A voice capture's own metadata belongs to the capture adapter.
+ */
+import { sha256Hex } from "../../files/bytes";
+import { readWavInfo } from "../../files/voice/wav";
+import type { LocalFileBlobRow, LocalFileFolderRow, LocalFileRow, LocalTaskFileLinkRow, LocalVoiceCaptureRow } from "../../files/types";
+import { classifyStorageError, type LocalDb } from "../../db";
+import { joinKey } from "../ctx";
+import { idsTable, recordsTable, stateTable } from "../tables";
+import { SyncHttpError, SyncNetworkError } from "../transport";
+import type { AdapterCtx, AnyAdapter, Command, EntityAdapter, LocalRecord, RecordRow, ScopeRow } from "../types";
+import type { FileBytes, ProjectTarget, ServerUpload } from "./file-bytes";
+
+/** Upload / download attempts per type and cycle (the server allows 10 completions a minute). */
+const TRANSFERS = 4;
+
+const files = (db: LocalDb) => db.table<LocalFileRow, string>("localFiles");
+const blobs = (db: LocalDb) => db.table<LocalFileBlobRow, string>("localFileBlobs");
+const folders = (db: LocalDb) => db.table<LocalFileFolderRow, string>("localFileFolders");
+const links = (db: LocalDb) => db.table<LocalTaskFileLinkRow, string>("localTaskFileLinks");
+const voices = (db: LocalDb) => db.table<LocalVoiceCaptureRow, string>("localVoiceCaptures");
+
+type ProjectRef = { id: string; deletedAt?: number; held?: unknown; status?: string; serverDeleted?: boolean };
+const projectOf = async (db: LocalDb, id: string) => (await db.table("projects").get(id)) as ProjectRef | undefined;
+
+/** One per local file, in `meta`: the upload in progress, or the bytes the server has confirmed. */
+interface Journal {
+  /** Idempotency key and exact body of the current initiate. */
+  idem?: string;
+  body?: Record<string, unknown>;
+  /** An initiate of this key may have created the server file (it succeeded, or its answer never came). */
+  maybe?: boolean;
+  /** Last failed attempt: files that failed are tried after the others. */
+  failedAt?: number;
+  /** Server file id of this upload. */
+  serverId?: string;
+  /** The bytes may already have been sent: ask before sending them again. */
+  sent?: boolean;
+  /** sha256 the server holds as READY. */
+  confirmed?: string;
+  error?: string;
+  /** The server refused exactly this content and name; not tried again until one of them changes. */
+  refused?: string;
+}
+
+const journalKey = (localId: string) => `syncFile:${localId}`;
+const readJournal = async (db: LocalDb, localId: string): Promise<Journal> => ((await db.table("meta").get(journalKey(localId))) as { value: Journal } | undefined)?.value ?? {};
+const writeJournal = async (db: LocalDb, localId: string, value: Journal) => void (await db.table("meta").put({ key: journalKey(localId), value }));
+
+type FileData = {
+  id: string;
+  filename: string;
+  mimeType: string;
+  sha256: string | null;
+  actualSize: number | null;
+  status: "INITIATED" | "READY" | "REJECTED";
+  scan: "CLEAN" | "PENDING" | "NONE";
+  versionOf: string | null;
+  createdAt: string;
+};
+type ProjectFileData = FileData & { projectId: string; target: { kind: string; id: string }; folderId: string | null };
+
+const recordOf = (db: LocalDb, type: string, localId: string) => recordsTable(db).where("localKey").equals(joinKey(type, localId)).first();
+/** The server's current data of a record, applied or not. */
+const dataOf = (record: RecordRow) => (record.shadow ? record.shadow.data : record.baseData);
+const liveUnapplied = (record: RecordRow | undefined) => !!record?.shadow && !record.shadow.deleted && record.base === null;
+
+/** True only when the server holds exactly these bytes. */
+async function confirmed(db: LocalDb, type: string, row: LocalFileRow): Promise<boolean> {
+  if ((await readJournal(db, row.id)).confirmed === row.sha256) return true;
+  const record = await recordOf(db, type, row.id);
+  // The applied copy counts too: while a server deletion is being applied, `shadow` no longer carries the data.
+  return [record?.baseData, record?.shadow?.data].some((data) => (data as FileData | null | undefined)?.status === "READY" && (data as FileData).sha256 === row.sha256);
+}
+
+/** Why a local file is not (yet) something sync may speak about, or null. */
+async function notSendable(db: LocalDb, type: string, row: LocalFileRow): Promise<string | null> {
+  if (row.removed) return "delete-in-undo-window";
+  if (row.versions.length > 1) return "versions-not-synced";
+  if (await confirmed(db, type, row)) return null;
+  const { error } = await readJournal(db, row.id);
+  return error ? `upload-blocked:${error}` : "upload-pending";
+}
+
+/** "personal" / "project" (with its id and target task) / null = the owning task is unknown: the file is left alone. */
+async function placeOf(db: LocalDb, row: Pick<LocalFileRow, "ownerType" | "ownerId">): Promise<{ space: "personal" } | { space: "project"; projectId: string; taskId: string | null } | null> {
+  if (row.ownerType === "voice") return { space: "personal" };
+  if (row.ownerType === "project") return { space: "project", projectId: row.ownerId, taskId: null };
+  const task = ((await db.table("projectTasks").get(row.ownerId)) ?? (await db.table("projectTaskTombstones").get(row.ownerId))) as { projectId: string } | undefined;
+  if (task) return { space: "project", projectId: task.projectId, taskId: row.ownerId };
+  // Only a task known to be Personal. A project task purged on revoked access leaves files that must not move here.
+  const personal = (await db.table("tasks").get(row.ownerId)) ?? ((await deletedHere(db, row.ownerId, "task")) || null);
+  return personal ? { space: "personal" } : null;
+}
+
+const deletedHere = async (db: LocalDb, localId: string, entityType: string) => (await db.tombstones.get(localId))?.entityType === entityType;
+
+/** A synced, live record of `type` still points at this id: the container / file cannot be deleted yet. */
+const stillReferenced = async (db: LocalDb, type: string, field: string, id: string) =>
+  (await recordsTable(db).where("type").equals(type).filter((r) => !r.deleted && !r.shadow?.deleted && (r.base?.[field] === id || (dataOf(r) as Record<string, unknown> | null)?.[field] === id)).count()) > 0;
+
+async function removeBytes(db: LocalDb, type: string, localId: string): Promise<void> {
+  const row = await files(db).get(localId);
+  // Never delete bytes the server has not confirmed: that copy may be the only one.
+  if (!row || row.versions.length > 1 || !(await confirmed(db, type, row))) return;
+  await blobs(db).where("fileId").equals(localId).delete();
+  await links(db).where("fileId").equals(localId).delete();
+  await voices(db).where("fileId").equals(localId).delete();
+  await files(db).delete(localId);
+  await db.table("meta").delete(journalKey(localId));
+}
+
+/** Waiting marks of records that are no longer waiting (bytes arrived or left) are lifted so they are planned again. */
+async function lift(ctx: AdapterCtx, adapter: AnyAdapter): Promise<void> {
+  for (const record of await recordsTable(ctx.db).where("type").equals(adapter.type).filter((r) => !!r.waiting).toArray()) {
+    const local = await adapter.read(ctx, record.localId);
+    if (local?.waiting) continue;
+    await recordsTable(ctx.db).where("key").equals(record.key).modify((r) => {
+      delete r.waiting;
+      r.planned = 1;
+    });
+  }
+}
+
+/** A failure of one file must not stop sync; a signed-out or outdated client must. Returns false to stop transferring. */
+function transferFailure(error: unknown): { code: string; stop: boolean } {
+  if (error instanceof SyncNetworkError) return { code: "offline", stop: true };
+  if (!(error instanceof SyncHttpError) || error.status === 401 || error.status === 426) throw error;
+  return { code: error.code ?? `HTTP_${error.status}`, stop: error.status === 429 || error.status >= 500 || error.code === "UNSCANNED_FILES_BLOCKED" };
+}
+
+/**
+ * Maps the local file to the server file of its upload. When an earlier answer was lost, a pull may already have
+ * recorded that server file as somebody else's: the record is taken over, so it is never downloaded as a second file.
+ */
+async function claim(db: LocalDb, type: string, localId: string, serverId: string): Promise<void> {
+  await db.transaction("rw", [db.table("syncIds"), db.table("syncRecords")], async () => {
+    await idsTable(db).put({ key: joinKey(type, localId), server: joinKey(type, serverId) });
+    const stray = await recordsTable(db).get(joinKey(type, serverId));
+    if (!stray || stray.localId === localId) return;
+    await recordsTable(db).where("localKey").equals(joinKey(type, localId)).delete();
+    const taken: RecordRow = { ...stray, localId, localKey: joinKey(type, localId), planned: 1 };
+    delete taken.waiting;
+    await recordsTable(db).put(taken);
+  });
+}
+
+/**
+ * initiate (idempotent) -> complete. A lost response never creates a second file: the key and body are stored before
+ * the first request and dropped only when that upload surely does not exist or is dead, and after bytes may have gone
+ * out the server is asked before they are sent again. `requested` false = nothing was sent for this file.
+ */
+async function upload(
+  ctx: AdapterCtx,
+  type: string,
+  row: LocalFileRow,
+  assertAccount: () => Promise<void>,
+  body: () => Promise<Record<string, unknown>>,
+  initiate: (body: Record<string, unknown>, key: string) => Promise<ServerUpload>,
+  complete: (id: string, bytes: Blob | null) => Promise<ServerUpload>,
+): Promise<{ requested: boolean; stop: boolean }> {
+  const { db } = ctx;
+  const stored = await blobs(db).get(row.versions[0]!.blobId);
+  let journal = await readJournal(db, row.id);
+  const skip = { requested: false, stop: false };
+  if (!stored || (await sha256Hex(stored.bytes)) !== row.sha256) {
+    await writeJournal(db, row.id, { ...journal, error: stored ? "damaged-bytes" : "missing-bytes" });
+    return skip;
+  }
+  const signature = `${row.sha256}|${row.name}`;
+  if (journal.refused === signature) return skip;
+  if (!journal.idem) journal = { idem: crypto.randomUUID(), body: await body() };
+  delete journal.error;
+  await writeJournal(db, row.id, journal);
+  /** The upload under this key can never finish: the next attempt is a new server file. */
+  const startAfresh = async (error: string) => {
+    // Project file ids are chosen here, and the dead one is taken.
+    if (type === "PROJECT_FILE") {
+      const next = crypto.randomUUID();
+      await idsTable(db).put({ key: joinKey(type, row.id), server: joinKey(type, next) });
+    }
+    await writeJournal(db, row.id, { error, failedAt: ctx.now() });
+  };
+  let initiated = false;
+  try {
+    await assertAccount();
+    const started = await initiate(journal.body!, journal.idem!);
+    initiated = true;
+    journal.maybe = true;
+    journal.serverId = started.id;
+    await claim(db, type, row.id, started.id);
+    await writeJournal(db, row.id, journal);
+    const expired = !!started.uploadExpiresAt && Date.parse(started.uploadExpiresAt) <= ctx.now();
+    if (started.status === "REJECTED" || started.status === "DELETED" || (started.status !== "READY" && expired)) {
+      await startAfresh("upload-expired-or-rejected");
+      return { requested: true, stop: false };
+    }
+    let state = started;
+    if (state.status !== "READY" && journal.sent) {
+      await assertAccount();
+      state = await complete(started.id, null).catch((error: unknown) => {
+        if (error instanceof SyncHttpError && error.status === 409) return started;
+        throw error;
+      });
+    }
+    if (state.status !== "READY") {
+      journal.sent = true;
+      await writeJournal(db, row.id, journal);
+      await assertAccount();
+      state = await complete(started.id, new Blob([stored.bytes], { type: row.mime }));
+    }
+    if (state.status === "READY") await writeJournal(db, row.id, { ...journal, confirmed: row.sha256 });
+    return { requested: true, stop: false };
+  } catch (error) {
+    const failure = transferFailure(error);
+    const status = error instanceof SyncHttpError ? error.status : 0;
+    const failed = { error: failure.code, failedAt: ctx.now() };
+    if (status === 400 || status === 413) await writeJournal(db, row.id, { ...failed, refused: signature });
+    // 409 from initiate: the upload of this key is finished with.
+    else if (!initiated && status === 409) await startAfresh(failure.code);
+    // Definitely nothing was created: take the current name and folder next time.
+    else if (!initiated && !journal.maybe && status >= 400 && status < 500 && status !== 429) await writeJournal(db, row.id, failed);
+    else await writeJournal(db, row.id, { ...journal, ...failed, ...(!initiated && (status === 0 || status >= 500) ? { maybe: true } : {}) });
+    return { requested: true, stop: failure.stop };
+  }
+}
+
+/** Never-failed files first, then the longest-ago failure: a few bad files never starve the rest. */
+async function inTurn(db: LocalDb, rows: LocalFileRow[]): Promise<LocalFileRow[]> {
+  const failed = new Map<string, number>();
+  for (const row of rows) failed.set(row.id, (await readJournal(db, row.id)).failedAt ?? 0);
+  return rows.sort((a, b) => failed.get(a.id)! - failed.get(b.id)!);
+}
+
+/**
+ * The name and folder our upload was made with are the common base of this device and the server, so a rename, move or
+ * delete made while it was running is an ordinary local change and not a two-sided conflict.
+ */
+async function seedBase(db: LocalDb, type: "FILE" | "PROJECT_FILE"): Promise<void> {
+  for (const record of await recordsTable(db).where("type").equals(type).toArray()) {
+    if (!liveUnapplied(record)) continue;
+    const { serverId, body } = await readJournal(db, record.localId);
+    if (serverId !== record.id || !body) continue;
+    const base = type === "FILE" ? { filename: body.filename } : { filename: body.filename, folderId: body.folderId ?? null };
+    await recordsTable(db).where("key").equals(record.key).modify((r) => void (r.base = base));
+  }
+}
+
+/** Downloads one file and stores bytes and row together, verified. */
+async function download(
+  ctx: AdapterCtx,
+  data: FileData,
+  assertAccount: () => Promise<void>,
+  fetchBytes: () => Promise<Blob>,
+  localId: string,
+  owner: Pick<LocalFileRow, "ownerType" | "ownerId" | "folderId">,
+  extra: (bytes: ArrayBuffer) => Promise<void>,
+  failed: () => void,
+): Promise<boolean> {
+  try {
+    await assertAccount();
+    const bytes = await (await fetchBytes()).arrayBuffer();
+    if (bytes.byteLength !== data.actualSize || (await sha256Hex(bytes)) !== data.sha256) {
+      failed();
+      return true;
+    }
+    await assertAccount();
+    const { db } = ctx;
+    const at = Date.parse(data.createdAt) || ctx.now();
+    const blobId = crypto.randomUUID();
+    const version = { version: 1, blobId, sizeBytes: bytes.byteLength, sha256: data.sha256, mime: data.mimeType, name: data.filename, at };
+    const row: LocalFileRow = {
+      id: localId,
+      ...owner,
+      name: data.filename,
+      mime: data.mimeType,
+      sizeBytes: bytes.byteLength,
+      sha256: data.sha256,
+      version: 1,
+      versions: [version],
+      scan: "not-scanned-local",
+      rev: 1,
+      createdAt: at,
+      updatedAt: at,
+    };
+    await db.transaction("rw", [files(db), blobs(db), links(db), voices(db), db.tombstones, db.table("meta")], async () => {
+      if ((await files(db).get(localId)) || (await db.tombstones.get(localId))) return;
+      await blobs(db).add({ id: blobId, fileId: localId, sizeBytes: bytes.byteLength, sha256: version.sha256, bytes });
+      await files(db).add(row);
+      await writeJournal(db, localId, { confirmed: version.sha256 });
+      await extra(bytes);
+    });
+    return true;
+  } catch (error) {
+    failed();
+    // A full or closed device database stops downloading; it must not stop the rest of sync.
+    if (classifyStorageError(error).kind !== "unknown") return false;
+    return !transferFailure(error).stop;
+  }
+}
+
+/** Server records of `type` whose file is not on this device yet and may be fetched now. */
+async function wanted<D extends FileData>(db: LocalDb, type: string): Promise<{ record: RecordRow; data: D }[]> {
+  const all = await recordsTable(db).where("type").equals(type).toArray();
+  const roots = new Set(all.map((r) => (dataOf(r) as D | null)?.versionOf).filter(Boolean));
+  const out: { record: RecordRow; data: D }[] = [];
+  for (const record of all) {
+    if (!liveUnapplied(record)) continue;
+    const data = record.shadow!.data as D;
+    // Unscanned content is never brought down. A version group is not shown in part.
+    if (data.status !== "READY" || data.scan !== "CLEAN" || (data.versionOf && data.versionOf !== record.id) || roots.has(record.id)) continue;
+    if ((await files(db).get(record.localId)) || (await db.tombstones.get(record.localId))) continue;
+    out.push({ record, data });
+  }
+  return out;
+}
+
+const unappliedReason = (data: FileData | null) =>
+  data?.status === "REJECTED" ? "server-rejected-upload" : data?.versionOf ? "versions-not-synced" : data?.status !== "READY" ? "upload-not-finished" : "not-downloaded";
+
+export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdapter[] {
+  const bytes = options.files;
+  /** Deferred deletes return no record: each is sent once per cycle and the next pull settles it. */
+  const sent = new Set<string>();
+  const once = (command: Command, id: string, rev: number): Command | null => {
+    const key = `${command.operation}|${id}|${rev}`;
+    if (sent.has(key)) return null;
+    sent.add(key);
+    return command;
+  };
+
+  /** Downloads that failed in this session go to the back of the queue. */
+  const failures = new Map<string, number>();
+  const failed = (id: string) => () => void failures.set(id, Date.now());
+  const fairly = <T extends { record: RecordRow }>(list: T[]) => list.sort((a, b) => (failures.get(a.record.key) ?? 0) - (failures.get(b.record.key) ?? 0));
+  /** A delete the server cannot take yet: listed as waiting and planned again once it can. */
+  const heldDelete = async (db: LocalDb, type: string, localId: string, by: [string, string][]): Promise<boolean> => {
+    const record = await recordOf(db, type, localId);
+    if (!record || record.deleted || record.shadow?.deleted) return false;
+    for (const [other, field] of by) if (await stillReferenced(db, other, field, record.id)) return true;
+    return false;
+  };
+  const fileUsers: [string, string][] = [["FILE_LINK", "fileId"], ["VOICE_CAPTURE", "voiceFileId"]];
+
+  const file: EntityAdapter<{ filename: string }> = {
+    type: "FILE",
+    order: 40,
+    space: "personal",
+    tables: ["localFiles", "localFileBlobs", "localTaskFileLinks", "localVoiceCaptures", "tasks", "projectTasks", "projectTaskTombstones", "tombstones", "meta"],
+    important: ["filename"],
+    text: [],
+    outbox: {
+      async file(op, db) {
+        const row = (await files(db).get(op.entityId)) ?? (op.payload as Partial<LocalFileRow> | null);
+        if (!row?.ownerType || !row.ownerId) return [];
+        return (await placeOf(db, row as LocalFileRow))?.space === "personal" ? [op.entityId] : [];
+      },
+    },
+    async listLocal(ctx) {
+      const out: string[] = [];
+      for (const row of await files(ctx.db).toArray()) if ((await placeOf(ctx.db, row))?.space === "personal") out.push(row.id);
+      return out;
+    },
+    async read(ctx, localId) {
+      const row = await files(ctx.db).get(localId);
+      if (row) {
+        if ((await placeOf(ctx.db, row))?.space !== "personal") return null;
+        const waiting = await notSendable(ctx.db, "FILE", row);
+        return { fields: { filename: row.name }, ...(waiting ? { waiting } : {}) };
+      }
+      if (await deletedHere(ctx.db, localId, "file")) return { fields: null, ...((await heldDelete(ctx.db, "FILE", localId, fileUsers)) ? { waiting: "file-still-used" } : {}) };
+      const record = await recordOf(ctx.db, "FILE", localId);
+      return liveUnapplied(record) ? { fields: null, waiting: unappliedReason(record!.shadow!.data as FileData) } : null;
+    },
+    toFields: (_ctx, data) => ({ filename: (data as FileData).filename }),
+    async command(ctx, { localId, id, desired, server, rev }) {
+      if (!desired) {
+        if (!server || !(await deletedHere(ctx.db, localId, "file"))) return null;
+        return once({ operation: "FILE_DELETE", body: {} }, id, rev);
+      }
+      // A file only comes to exist on the server by its upload.
+      if (!server || desired.filename === server.filename) return null;
+      return { operation: "FILE_RENAME", body: { filename: desired.filename } };
+    },
+    async write(ctx, { localId, fields }) {
+      const row = await files(ctx.db).get(localId);
+      if (!row) return false;
+      if (row.name === fields.filename) return;
+      const versions = row.versions.map((v, i) => (i === 0 ? { ...v, name: fields.filename } : v));
+      await files(ctx.db).put({ ...row, name: fields.filename, versions, rev: row.rev + 1, updatedAt: ctx.now() });
+    },
+    remove: (ctx, localId) => removeBytes(ctx.db, "FILE", localId),
+    async prepare(ctx, assertAccount) {
+      sent.clear();
+      const { db } = ctx;
+      if (bytes) {
+        let budget = TRANSFERS;
+        for (const row of await inTurn(db, await files(db).toArray())) {
+          if (!budget) break;
+          if ((await placeOf(db, row))?.space !== "personal" || row.removed || row.versions.length > 1 || (await confirmed(db, "FILE", row))) continue;
+          const voice = row.ownerType === "voice";
+          const body = { filename: row.name, mimeType: row.mime, expectedSize: row.sizeBytes, sha256: row.sha256 };
+          const done = await upload(ctx, "FILE", row, assertAccount, async () => body, (b, key) => bytes.initiate(voice, b, key), (id, blob) => bytes.complete(voice, id, blob));
+          if (done.requested) budget -= 1;
+          if (done.stop) break;
+        }
+        budget = TRANSFERS;
+        for (const { record, data } of fairly(await wanted<FileData>(db, "FILE"))) {
+          if (!budget) break;
+          const voice = data.mimeType === "audio/wav";
+          let owner: Pick<LocalFileRow, "ownerType" | "ownerId" | "folderId">;
+          if (voice) owner = { ownerType: "voice", ownerId: record.localId, folderId: null };
+          else {
+            // A file carries no owner: it is the task it is attached to.
+            const link = (await recordsTable(db).where("type").equals("FILE_LINK").toArray()).find(
+              (r) => !r.deleted && !r.shadow?.deleted && (dataOf(r) as { fileId?: string } | null)?.fileId === data.id,
+            );
+            const taskId = link ? await ctx.localId("TASK", (dataOf(link) as { taskId: string }).taskId) : null;
+            if (!taskId || !(await db.table("tasks").get(taskId))) continue;
+            owner = { ownerType: "task", ownerId: taskId, folderId: null };
+          }
+          budget -= 1;
+          const keepRecording = async (content: ArrayBuffer) => {
+            if (!voice || (await voices(db).where("fileId").equals(record.localId).count())) return;
+            const info = readWavInfo(new Uint8Array(content));
+            const at = Date.parse(data.createdAt) || ctx.now();
+            await voices(db).put({ id: record.localId, fileId: record.localId, durationMs: info?.durationMs ?? 0, sampleRate: info?.sampleRate ?? 0, createdAt: at, updatedAt: at, rev: 1 });
+          };
+          if (!(await download(ctx, data, assertAccount, () => bytes.download(voice, data.id), record.localId, owner, keepRecording, failed(record.key)))) break;
+        }
+      }
+      await seedBase(db, "FILE");
+      await lift(ctx, file);
+    },
+  };
+
+  type LinkFields = { taskId: string; fileId: string };
+  const splitLink = (id: string) => ({ taskId: id.slice(0, id.indexOf(":")), fileId: id.slice(id.indexOf(":") + 1) });
+  /** The attachment an individual-Project task file has by its server target: not a link of its own. */
+  const implied = async (db: LocalDb, taskId: string, fileId: string) => {
+    const row = await files(db).get(fileId);
+    return !!row && row.ownerType === "task" && row.ownerId === taskId && (await placeOf(db, row))?.space === "project";
+  };
+
+  const fileLink: EntityAdapter<LinkFields> = {
+    type: "FILE_LINK",
+    order: 45,
+    space: "personal",
+    tables: ["localTaskFileLinks", "localFiles", "projectTasks", "projectTaskTombstones", "tasks", "tombstones", "meta"],
+    important: [],
+    text: [],
+    outbox: {
+      "task-file-link": async (op, db) => {
+        const { taskId, fileId } = splitLink(op.entityId);
+        if (op.op === "delete") return (await db.table("projectTasks").get(taskId)) && !(await files(db).get(fileId)) ? [] : [op.entityId];
+        return (await implied(db, taskId, fileId)) ? [] : [op.entityId];
+      },
+    },
+    async listLocal(ctx) {
+      const out: string[] = [];
+      for (const link of await links(ctx.db).toArray()) if (!(await implied(ctx.db, link.taskId, link.fileId))) out.push(link.id);
+      return out;
+    },
+    async read(ctx, localId): Promise<LocalRecord<LinkFields> | null> {
+      const link = await links(ctx.db).get(localId);
+      const { taskId, fileId } = splitLink(localId);
+      if (link) {
+        if (await implied(ctx.db, taskId, fileId)) return null;
+        const row = await files(ctx.db).get(fileId);
+        const fields = { taskId: await ctx.serverId("TASK", taskId), fileId: await ctx.serverId("FILE", fileId) };
+        const place = row ? await placeOf(ctx.db, row) : null;
+        const waiting =
+          !row ? "file-not-on-this-device" : place?.space !== "personal" ? "project-file-link-not-supported" : (await confirmed(ctx.db, "FILE", row)) ? null : "file-not-uploaded";
+        return { fields, ...(waiting ? { waiting } : { requires: [{ type: "TASK", localId: taskId }, { type: "FILE", localId: fileId }] }) };
+      }
+      if (await deletedHere(ctx.db, localId, "task-file-link")) {
+        // Detached, file kept: a project file's task is fixed on the server.
+        if (await ctx.db.table("projectTasks").get(taskId)) return (await files(ctx.db).get(fileId)) ? { fields: null, waiting: "detach-not-supported" } : null;
+        return { fields: null };
+      }
+      const record = await recordOf(ctx.db, "FILE_LINK", localId);
+      if (!liveUnapplied(record)) return null;
+      // Nothing to write onto yet: keep the server's link until the task and the bytes are here.
+      const ready = (await files(ctx.db).get(fileId)) && (await ctx.db.table("tasks").get(taskId));
+      return ready ? null : { fields: null, waiting: "file-not-downloaded" };
+    },
+    async localIdOf(ctx, _serverId, data) {
+      const link = data as LinkFields | null;
+      return link ? `${await ctx.localId("TASK", link.taskId)}:${await ctx.localId("FILE", link.fileId)}` : null;
+    },
+    toFields: (_ctx, data) => ({ taskId: (data as LinkFields).taskId, fileId: (data as LinkFields).fileId }),
+    async command(ctx, { localId, desired, server }) {
+      if (!desired) return server && (await deletedHere(ctx.db, localId, "task-file-link")) ? { operation: "FILE_LINK_DELETE", body: {} } : null;
+      return server ? null : { operation: "FILE_LINK_CREATE", resourceId: null, baseRevision: 0, body: desired };
+    },
+    async write(ctx, { localId, data }) {
+      const { taskId, fileId } = splitLink(localId);
+      if (!(await files(ctx.db).get(fileId)) || !(await ctx.db.table("tasks").get(taskId))) return false;
+      if (await links(ctx.db).get(localId)) return;
+      await links(ctx.db).put({ id: localId, taskId, fileId, attachedAt: Date.parse((data as { attachedAt?: string }).attachedAt ?? "") || ctx.now(), rev: 1 });
+      await ctx.db.tombstones.delete(localId);
+    },
+    async remove(ctx, localId) {
+      await links(ctx.db).delete(localId);
+    },
+    async prepare(ctx) {
+      await lift(ctx, fileLink);
+    },
+  };
+
+  type FolderFields = { name: string };
+  const folder: EntityAdapter<FolderFields> = {
+    type: "PROJECT_FILE_FOLDER",
+    // Before PROJECT: on a first upload its folders must be created before the Project is archived.
+    order: 55,
+    space: "project",
+    tables: ["projects", "localFileFolders", "localFiles", "tombstones"],
+    important: ["name"],
+    text: [],
+    outbox: { "file-folder": (op) => [op.entityId] },
+    async listLocal(ctx) {
+      const out: string[] = [];
+      for (const row of await folders(ctx.db).toArray()) {
+        const project = await projectOf(ctx.db, row.projectId);
+        if (project && project.deletedAt === undefined && !project.held) out.push(row.id);
+      }
+      return out;
+    },
+    async read(ctx, localId) {
+      const row = await folders(ctx.db).get(localId);
+      const record = await recordOf(ctx.db, "PROJECT_FILE_FOLDER", localId);
+      const serverProject = record ? (dataOf(record) as { projectId?: string } | null)?.projectId : undefined;
+      const projectId = row?.projectId ?? (serverProject ? await ctx.localId("PROJECT", serverProject) : undefined);
+      const project = projectId ? await projectOf(ctx.db, projectId) : undefined;
+      if (project?.serverDeleted) return null;
+      if (row)
+        return {
+          fields: { name: row.name },
+          projectLocalId: row.projectId,
+          requires: [{ type: "PROJECT", localId: row.projectId }],
+          ...(project?.deletedAt !== undefined ? { waiting: "project-delete-needs-password" } : {}),
+        };
+      if (await deletedHere(ctx.db, localId, "file-folder")) {
+        const waiting =
+          project && project.deletedAt !== undefined ? "project-delete-needs-password" : (await heldDelete(ctx.db, "PROJECT_FILE_FOLDER", localId, [["PROJECT_FILE", "folderId"]])) ? "folder-not-empty-on-server" : null;
+        return { fields: null, ...(projectId ? { projectLocalId: projectId } : {}), ...(waiting ? { waiting } : {}) };
+      }
+      return liveUnapplied(record) && !project ? { fields: null, waiting: "project-not-here" } : null;
+    },
+    toFields: (_ctx, data) => ({ name: (data as { title: string }).title }),
+    async command(ctx, { localId, id, desired, server, serverData, rev }) {
+      const projectId = (serverData as { projectId?: string } | null)?.projectId;
+      if (!desired) {
+        if (!server || !projectId || !(await deletedHere(ctx.db, localId, "file-folder"))) return null;
+        return once({ operation: "PROJECT_FILE_FOLDER_DELETE", account: true, body: { projectId } }, id, rev);
+      }
+      if (!server) {
+        const row = await folders(ctx.db).get(localId);
+        if (!row) return null;
+        return { operation: "PROJECT_FILE_FOLDER_CREATE", account: true, baseRevision: 0, body: { projectId: await ctx.serverId("PROJECT", row.projectId), title: desired.name, parentId: null } };
+      }
+      return desired.name === server.name ? null : { operation: "PROJECT_FILE_FOLDER_PATCH", account: true, body: { projectId, title: desired.name } };
+    },
+    async write(ctx, { localId, fields, data }) {
+      const stored = await folders(ctx.db).get(localId);
+      const projectId = stored?.projectId ?? (await ctx.localId("PROJECT", (data as { projectId: string }).projectId));
+      if (!(await projectOf(ctx.db, projectId))) return false;
+      const now = ctx.now();
+      await folders(ctx.db).put({
+        ...(stored ?? { id: localId, projectId, rev: 0, createdAt: Date.parse((data as { createdAt?: string }).createdAt ?? "") || now }),
+        name: fields.name,
+        nameKey: fields.name.normalize("NFC").toLowerCase(),
+        rev: (stored?.rev ?? 0) + 1,
+        updatedAt: now,
+      });
+      await ctx.db.tombstones.delete(localId);
+    },
+    async remove(ctx, localId) {
+      // A folder made from here has no Project feed yet: a restart of the personal feed does not list it, and that
+      // is not a deletion.
+      if ((await recordOf(ctx.db, "PROJECT_FILE_FOLDER", localId))?.scope === "") return;
+      // Files only this device has stay, at the top level of the library.
+      await files(ctx.db).where("folderId").equals(localId).modify({ folderId: null });
+      await folders(ctx.db).delete(localId);
+    },
+    async prepare(ctx) {
+      await lift(ctx, folder);
+    },
+  };
+
+  type ProjectFileFields = { filename: string; folderId: string | null };
+  const projectFile: EntityAdapter<ProjectFileFields> = {
+    type: "PROJECT_FILE",
+    order: 80,
+    space: "project",
+    tables: ["projects", "tasks", "projectTasks", "projectTaskTombstones", "localFiles", "localFileBlobs", "localFileFolders", "localTaskFileLinks", "localVoiceCaptures", "tombstones", "meta"],
+    important: ["filename", "folderId"],
+    text: [],
+    outbox: {
+      async file(op, db) {
+        const row = (await files(db).get(op.entityId)) ?? (op.payload as Partial<LocalFileRow> | null);
+        if (!row?.ownerType || !row.ownerId) return [];
+        return (await placeOf(db, row as LocalFileRow))?.space === "project" ? [op.entityId] : [];
+      },
+    },
+    async listLocal(ctx) {
+      const out: string[] = [];
+      for (const row of await files(ctx.db).toArray()) {
+        const place = await placeOf(ctx.db, row);
+        if (place?.space !== "project") continue;
+        const project = await projectOf(ctx.db, place.projectId);
+        if (project && project.deletedAt === undefined && !project.held) out.push(row.id);
+      }
+      return out;
+    },
+    async read(ctx, localId) {
+      const row = await files(ctx.db).get(localId);
+      const record = await recordOf(ctx.db, "PROJECT_FILE", localId);
+      if (row) {
+        const place = await placeOf(ctx.db, row);
+        if (place?.space !== "project") return null;
+        const project = await projectOf(ctx.db, place.projectId);
+        if (project?.serverDeleted) return null;
+        const waiting = !project || project.deletedAt !== undefined ? "project-delete-needs-password" : await notSendable(ctx.db, "PROJECT_FILE", row);
+        return {
+          fields: { filename: row.name, folderId: row.folderId ? await ctx.serverId("PROJECT_FILE_FOLDER", row.folderId) : null },
+          projectLocalId: place.projectId,
+          requires: [{ type: "PROJECT", localId: place.projectId }, ...(row.folderId ? [{ type: "PROJECT_FILE_FOLDER", localId: row.folderId }] : [])],
+          ...(waiting ? { waiting } : {}),
+        };
+      }
+      const data = record ? (dataOf(record) as ProjectFileData | null) : null;
+      if (await deletedHere(ctx.db, localId, "file")) {
+        const project = data ? await projectOf(ctx.db, await ctx.localId("PROJECT", data.projectId)) : undefined;
+        if (project?.serverDeleted) return null;
+        return { fields: null, ...(project && project.deletedAt !== undefined ? { waiting: "project-delete-needs-password" } : {}) };
+      }
+      if (!liveUnapplied(record)) return null;
+      const target = (record!.shadow!.data as ProjectFileData).target.kind;
+      return { fields: null, waiting: target === "PROJECT" || target === "TASK" ? unappliedReason(record!.shadow!.data as FileData) : "target-not-supported" };
+    },
+    toFields: (_ctx, data) => ({ filename: (data as ProjectFileData).filename, folderId: (data as ProjectFileData).folderId }),
+    async command(ctx, { localId, id, desired, server, serverData, rev }) {
+      const projectId = (serverData as ProjectFileData | null)?.projectId;
+      if (!desired) {
+        if (!server || !projectId || !(await deletedHere(ctx.db, localId, "file"))) return null;
+        return once({ operation: "PROJECT_FILE_DELETE", account: true, body: { projectId } }, id, rev);
+      }
+      if (!server) return null;
+      // One command at a time: the name first, then the folder.
+      if (desired.filename !== server.filename) return { operation: "PROJECT_FILE_RENAME", account: true, body: { projectId, filename: desired.filename } };
+      return desired.folderId === server.folderId ? null : { operation: "PROJECT_FILE_MOVE", account: true, body: { projectId, folderId: desired.folderId } };
+    },
+    async write(ctx, { localId, fields }) {
+      const row = await files(ctx.db).get(localId);
+      if (!row) return false;
+      const folderId = fields.folderId ? await ctx.localId("PROJECT_FILE_FOLDER", fields.folderId) : null;
+      if (folderId && !(await folders(ctx.db).get(folderId))) return false;
+      if (row.name === fields.filename && row.folderId === folderId) return;
+      const versions = row.versions.map((v, i) => (i === 0 ? { ...v, name: fields.filename } : v));
+      await files(ctx.db).put({ ...row, name: fields.filename, folderId, versions, rev: row.rev + 1, updatedAt: ctx.now() });
+    },
+    remove: (ctx, localId) => removeBytes(ctx.db, "PROJECT_FILE", localId),
+    async prepare(ctx, assertAccount) {
+      const { db } = ctx;
+      if (bytes) {
+        let budget = TRANSFERS;
+        const scopes = (await stateTable(db).toArray()) as ScopeRow[];
+        for (const row of await inTurn(db, await files(db).toArray())) {
+          if (!budget) break;
+          const place = await placeOf(db, row);
+          if (place?.space !== "project" || row.removed || row.versions.length > 1 || (await confirmed(db, "PROJECT_FILE", row))) continue;
+          const project = await projectOf(db, place.projectId);
+          if (!project || project.deletedAt !== undefined || project.held || project.status === "archived" || !(await ctx.rev("PROJECT", place.projectId))) continue;
+          const projectId = await ctx.serverId("PROJECT", place.projectId);
+          // The upload route has no individual-project rule of its own: only a feed we may write to is used.
+          if (!scopes.some((s) => s.projectId === projectId && s.status === "ACTIVE" && s.mode === "READ_WRITE")) continue;
+          if (row.folderId && !(await ctx.rev("PROJECT_FILE_FOLDER", row.folderId))) continue;
+          if (place.taskId && !(await ctx.rev("PROJECT_TASK", place.taskId))) continue;
+          const target: ProjectTarget = place.taskId ? { kind: "TASK", id: await ctx.serverId("PROJECT_TASK", place.taskId) } : { kind: "PROJECT", id: projectId };
+          const body = async () => ({
+            id: await ctx.serverId("PROJECT_FILE", row.id),
+            filename: row.name,
+            mimeType: row.mime,
+            expectedSize: row.sizeBytes,
+            sha256: row.sha256,
+            target,
+            folderId: row.folderId ? await ctx.serverId("PROJECT_FILE_FOLDER", row.folderId) : null,
+          });
+          const done = await upload(ctx, "PROJECT_FILE", row, assertAccount, body, (b, key) => bytes.initiateProject(projectId, b, key), (id, blob) => bytes.completeProject(projectId, target, id, blob));
+          if (done.requested) budget -= 1;
+          if (done.stop) break;
+        }
+        budget = TRANSFERS;
+        for (const { record, data } of fairly(await wanted<ProjectFileData>(db, "PROJECT_FILE"))) {
+          if (!budget) break;
+          const projectId = await ctx.localId("PROJECT", data.projectId);
+          if (!(await projectOf(db, projectId)) || (data.target.kind !== "PROJECT" && data.target.kind !== "TASK")) continue;
+          const taskId = data.target.kind === "TASK" ? await ctx.localId("PROJECT_TASK", data.target.id) : null;
+          if (taskId && !(await db.table("projectTasks").get(taskId))) continue;
+          const folderId = data.folderId ? await ctx.localId("PROJECT_FILE_FOLDER", data.folderId) : null;
+          if (folderId && !(await folders(db).get(folderId))) continue;
+          budget -= 1;
+          const attach = async () => {
+            if (taskId) await links(db).put({ id: `${taskId}:${record.localId}`, taskId, fileId: record.localId, attachedAt: Date.parse(data.createdAt) || ctx.now(), rev: 1 });
+          };
+          const owner = taskId ? { ownerType: "task" as const, ownerId: taskId, folderId: null } : { ownerType: "project" as const, ownerId: projectId, folderId };
+          if (!(await download(ctx, data, assertAccount, () => bytes.downloadProject(data.projectId, data.id), record.localId, owner, attach, failed(record.key)))) break;
+        }
+      }
+      await seedBase(db, "PROJECT_FILE");
+      await lift(ctx, projectFile);
+    },
+  };
+
+  return [file, fileLink, folder, projectFile];
+}
