@@ -1,6 +1,8 @@
 /* Coverage gap: the subtasks of a Project task (server tasks with parentTaskId). */
 import { describe, expect, it } from "vitest";
-import { createAccount, createDevice, type Device } from "./device"; // first: it installs IndexedDB
+import { createAccount, createDevice, rest, type Account, type Device } from "./device"; // first: it installs IndexedDB
+import { purgeExpiredProjects } from "@/local/repos/projects/core/purge";
+import { makeRepoContext } from "@/local/repos/shared/context";
 
 const settle = async (...devices: Device[]) => {
   for (let round = 0; round < 4; round++) for (const device of devices) await device.run();
@@ -10,7 +12,7 @@ const subtasks = async (device: Device, task: string) =>
 const tasks = async (device: Device) => ((await device.db.table("projectTasks").toArray()) as { title: string }[]).map((t) => t.title).sort();
 const clean = async (device: Device) => {
   const status = await device.engine.status();
-  expect([status.held, status.refused, status.conflicts, status.waiting]).toEqual([[], [], 0, []]);
+  expect([status.held, status.refused, status.conflicts, status.waiting], JSON.stringify(status.refused)).toEqual([[], [], 0, []]);
 };
 
 describe("subtasks", () => {
@@ -54,5 +56,43 @@ describe("subtasks", () => {
     expect((await subtasks(b, task.id)).map((s) => s.title)).toEqual(["one", "three"]);
     expect(await subtasks(b, task.id)).toEqual(await subtasks(a, task.id));
     expect(await tasks(a)).toEqual(["Parent"]);
+  });
+
+  const withSubtask = async (account: Account, key: string) => {
+    const a = await createDevice(account);
+    const project = await a.repos.projectCreate.create({ name: key, key, template: "blank", startDate: "2026-12-01", endDate: "2027-03-01" });
+    const phase = (await a.repos.milestones.listPhases(project.id))[0]!;
+    const task = await a.repos.projectTasks.create(project.id, { title: "Parent", phaseId: phase.id });
+    await a.repos.taskDetails.addSubtask(project.id, task.id, "child");
+    await a.turnOn();
+    await settle(a);
+    return { a, pid: project.id, task };
+  };
+  const serverTitles = async (device: Device, account: Account) => {
+    const scopeId = (await device.engine.status()).scopes.find((scope) => scope.scopeId)!.scopeId;
+    const list = (await rest(account, "GET", `projects/${scopeId}/tasks`)) as unknown as { items: { title: string }[] };
+    return list.items.map((t) => t.title).sort();
+  };
+
+  it("sends no deletion for the subtasks of a purged Project", async () => {
+    const account = await createAccount();
+    const { a, pid } = await withSubtask(account, "PRG");
+    await a.repos.settings.remove(pid, { name: "PRG", password: "" });
+    await purgeExpiredProjects(a.db, { ...makeRepoContext(), clock: () => Date.now() + 8 * 86_400_000 });
+    await settle(a);
+    expect(a.pushes.join("").match(/_DELETE/g)).toBeNull();
+  });
+
+  it("deleting a parent task with subtasks reaches the server and the other device", async () => {
+    const account = await createAccount();
+    const { a, pid, task } = await withSubtask(account, "DEL");
+    const b = await createDevice(account);
+    await b.turnOn();
+    await settle(b);
+    await a.repos.projectTasks.remove(pid, [task.id]);
+    await settle(a, b);
+    await clean(a);
+    expect(await serverTitles(a, account)).toEqual([]);
+    expect(await tasks(b)).toEqual([]);
   });
 });

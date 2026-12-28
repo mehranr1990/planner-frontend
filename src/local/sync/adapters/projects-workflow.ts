@@ -13,6 +13,7 @@ import { same } from "../merge";
 import { idsTable, recordsTable } from "../tables";
 import type { AdapterCtx, AnyAdapter, Command, EntityAdapter } from "../types";
 import { gate, TABLES } from "./projects-shared";
+import { KEPT } from "./projects-work";
 
 type ServerStatus = "OPEN" | "IN_PROGRESS" | "DONE" | "CANCELED";
 type State = { id: string; label: string; status: ServerStatus };
@@ -52,7 +53,7 @@ const workflow: EntityAdapter<Fields> = {
     const found = await recordsTable(ctx.db).where("localKey").equals(joinKey(TYPE, localId)).first();
     const ids = new Map<string, string>();
     const states: State[] = [];
-    for (const status of row.workflow.statuses) {
+    for (const status of row.workflow.statuses.filter((s) => !s.id.startsWith(KEPT))) {
       const id = await stateId(ctx, projectId, status.id);
       ids.set(status.id, id);
       states.push({ id, label: status.name.trim(), status: STATUS[status.category] });
@@ -98,7 +99,7 @@ const workflow: EntityAdapter<Fields> = {
     // A second board of a Project (see `localIdOf`) has no home here and waits, as does one whose Project is not here.
     if (!project || !row) return false;
     const old = row.workflow;
-    const free = new Map(old.statuses.map((status) => [status.id, status]));
+    const free = new Map(old.statuses.filter((status) => !status.id.startsWith(KEPT)).map((status) => [status.id, status]));
     const ids = new Map<string, string>();
     const statuses: WorkflowStatus[] = [];
     // The columns already known by id first, then by name (a new device's board was seeded with the same ones).
@@ -133,6 +134,26 @@ const workflow: EntityAdapter<Fields> = {
       const [from, to] = pair.split(">") as [string, string];
       if (ids.has(from) && ids.has(to)) transitions[ids.get(from)!]!.push(ids.get(to)!);
     }
+    // A task keeps its server status through a board change: it moves to a column of the same one, and where the new
+    // board has none its column stays, on this device only.
+    const tasks = await taskRows(ctx.db).where("projectId").equals(localId).toArray();
+    const moves = new Map<string, string>();
+    for (const task of tasks) {
+      if (statuses.some((s) => s.id === task.statusId) || moves.has(task.statusId)) continue;
+      const was = old.statuses.find((s) => s.id === task.statusId);
+      if (!was) {
+        moves.set(task.statusId, initialStatusId({ ...old, statuses }));
+        continue;
+      }
+      const same = statuses.find((s) => s.category === was.category) ?? statuses.find((s) => STATUS[s.category] === STATUS[was.category]);
+      if (same) moves.set(was.id, same.id);
+      else {
+        const kept = { ...was, id: was.id.startsWith(KEPT) ? was.id : `${KEPT}${was.id}` };
+        statuses.push(kept);
+        transitions[kept.id] = statuses[0] ? [statuses[0].id] : [];
+        moves.set(was.id, kept.id);
+      }
+    }
     const next: ProjectWorkflow = {
       ...old,
       statuses,
@@ -141,11 +162,9 @@ const workflow: EntityAdapter<Fields> = {
     };
     if (same(next, old)) return;
     await workflowsTable(ctx.db).put({ ...row, workflow: { ...next, version: old.version + 1 }, rev: row.rev + 1, updatedAt: ctx.now() });
-    // A task in a column that is gone moves to the first one of the same kind.
-    for (const task of await taskRows(ctx.db).where("projectId").equals(localId).toArray()) {
-      if (statuses.some((s) => s.id === task.statusId)) continue;
-      const was = old.statuses.find((s) => s.id === task.statusId)?.category;
-      await taskRows(ctx.db).put({ ...task, statusId: statuses.find((s) => s.category === was)?.id ?? initialStatusId(next), rev: task.rev + 1, updatedAt: ctx.now() });
+    for (const task of tasks) {
+      const statusId = moves.get(task.statusId);
+      if (statusId && statusId !== task.statusId) await taskRows(ctx.db).put({ ...task, statusId, rev: task.rev + 1, updatedAt: ctx.now() });
     }
   },
   async remove() {},

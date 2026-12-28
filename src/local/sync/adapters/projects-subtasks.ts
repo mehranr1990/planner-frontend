@@ -2,7 +2,7 @@
  * A subtask is a title and a done mark inside its parent's detail row here, and a Project task with a parent on the
  * server. It is carried by the PROJECT_TASK adapter; whatever else the server holds for it is left as it is.
  */
-import { detailRows, type ProjectTaskDetailRow } from "../../repos/projects/tasks/rows";
+import { detailRows, taskRows, taskTombstones, type ProjectTaskDetailRow } from "../../repos/projects/tasks/rows";
 import type { AdapterCtx, LocalRecord } from "../types";
 import { gate, record } from "./projects-shared";
 import type { TaskFields } from "./projects-work";
@@ -23,8 +23,10 @@ export const subtaskIds = async (ctx: AdapterCtx) => (await detailRows(ctx.db).t
 export async function readSubtask(ctx: AdapterCtx, id: string): Promise<LocalRecord<TaskFields> | null | undefined> {
   const found = await findSubtask(ctx, id);
   const base = (await record(ctx, "PROJECT_TASK", id))?.base as TaskFields | null | undefined;
-  if (!found) return base?.parentId ? { fields: null, projectLocalId: await projectOfParent(ctx, base.parentId) } : undefined;
+  if (!found) return base?.parentId ? goneSubtask(ctx, base) : undefined;
   const { detail, item, index } = found;
+  // Its detail row outlives a deleted parent: the subtask went with it.
+  if (!(await taskRows(ctx.db).get(detail.id)) && (await taskTombstones(ctx.db).get(detail.id))?.reason === "task") return base?.parentId ? goneSubtask(ctx, base) : null;
   const stop = await gate<TaskFields>(ctx, detail.projectId);
   if (stop !== undefined) return stop;
   const status = item.done ? "DONE" : base && base.status !== "DONE" ? base.status : "OPEN";
@@ -41,8 +43,20 @@ export async function readSubtask(ctx: AdapterCtx, id: string): Promise<LocalRec
   };
 }
 
-async function projectOfParent(ctx: AdapterCtx, parentId: string): Promise<string | null> {
-  return (await detailRows(ctx.db).get(await ctx.localId("PROJECT_TASK", parentId)))?.projectId ?? null;
+/**
+ * No detail row lists it. That is a deletion only when the person took it off a parent that is still here, or deleted
+ * the parent task itself; rows purged, or gone with their Project, read as the server has them.
+ */
+async function goneSubtask(ctx: AdapterCtx, base: TaskFields): Promise<LocalRecord<TaskFields>> {
+  const parentId = await ctx.localId("PROJECT_TASK", base.parentId!);
+  const parent = await taskRows(ctx.db).get(parentId);
+  const gone = parent ? undefined : await taskTombstones(ctx.db).get(parentId);
+  const projectId = parent?.projectId ?? gone?.projectId;
+  if (!projectId) return { fields: base };
+  const stop = await gate<TaskFields>(ctx, projectId);
+  if (stop) return stop;
+  const deleted = parent ? !!(await detailRows(ctx.db).get(parentId)) : gone!.reason === "task";
+  return stop === null || !deleted ? { fields: base } : { fields: null, projectLocalId: projectId };
 }
 
 export async function writeSubtask(ctx: AdapterCtx, localId: string, fields: TaskFields, projectId: string, parentLocalId: string): Promise<void> {

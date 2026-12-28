@@ -54,6 +54,10 @@ const sendableTime = (personal: TaskRow | undefined, row: ProjectTaskRow) => {
   return time && time !== START_TIME && time !== DUE_TIME && row.start === null && (!row.due || personal!.date! <= row.due) ? time : null;
 };
 
+/** A column with this prefix shows something the server's board has no column for: it is never sent. */
+export const KEPT = "kept:";
+const CANCELLED_HERE = `${KEPT}canceled`;
+
 /**
  * A task cancelled elsewhere on a board without a cancelled column gets the column. The row's revision stays: the
  * column only shows what the server already holds, it is no change of the workflow to send.
@@ -63,8 +67,8 @@ async function withCancelledColumn(ctx: AdapterCtx, projectId: string) {
   if (!row || row.workflow.statuses.some((s) => s.category === "canceled")) return row?.workflow;
   const workflow = {
     ...row.workflow,
-    statuses: [...row.workflow.statuses, { id: "canceled", name: "Canceled", key: "canceled" as const, category: "canceled" as const }],
-    transitions: { ...row.workflow.transitions, canceled: [initialStatusId(row.workflow)] },
+    statuses: [...row.workflow.statuses, { id: CANCELLED_HERE, name: "Canceled", key: "canceled" as const, category: "canceled" as const }],
+    transitions: { ...row.workflow.transitions, [CANCELLED_HERE]: [initialStatusId(row.workflow)] },
   };
   await workflowsTable(ctx.db).put({ ...row, workflow, updatedAt: ctx.now() });
   return workflow;
@@ -185,6 +189,11 @@ async function waitsForLink(ctx: AdapterCtx, localId: string, fields: TaskFields
   return [];
 }
 
+async function childrenOf(db: LocalDb, parentLocalId: string) {
+  const parent = (await idsTable(db).get(joinKey("PROJECT_TASK", parentLocalId)))?.server.slice("PROJECT_TASK|".length) ?? parentLocalId;
+  return recordsTable(db).where("type").equals("PROJECT_TASK").filter((r) => !r.deleted && r.base?.parentId === parent).toArray();
+}
+
 const projectTask: EntityAdapter<TaskFields> = {
   type: "PROJECT_TASK",
   version: 3,
@@ -194,7 +203,8 @@ const projectTask: EntityAdapter<TaskFields> = {
   important: ["title", "status", "priority", "due", "start", "date", "time"],
   text: ["description"],
   outbox: {
-    projectTask: (op) => [op.entityId],
+    // A removed parent takes its subtasks along, so they are looked at too.
+    projectTask: async (op, db) => [op.entityId, ...(await childrenOf(db, op.entityId)).map((child) => child.localId)],
     // A change of the detail row may add, edit or take away any of its subtasks.
     projectTaskDetail: async (op, db) => {
       const parent = (await idsTable(db).get(joinKey("PROJECT_TASK", op.entityId)))?.server.slice("PROJECT_TASK|".length) ?? op.entityId;
@@ -263,6 +273,8 @@ const projectTask: EntityAdapter<TaskFields> = {
   async command(ctx, { localId, desired, server, serverData }): Promise<Command | null> {
     if (!desired) {
       if (!server) return null;
+      // The server keeps a parent while it has live subtasks: they are deleted first.
+      if ((await childrenOf(ctx.db, localId)).length) return null;
       // A deleted task keeps its place on the server and would block deleting its phase: it leaves the section first.
       return server.phaseId ? { operation: "PROJECT_TASK_PATCH", body: { sectionId: null } } : { operation: "PROJECT_TASK_DELETE", body: {} };
     }
