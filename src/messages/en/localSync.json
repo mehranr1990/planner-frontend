@@ -124,7 +124,7 @@
     "delete-in-undo-window": "The deletion can still be undone; it is sent afterwards.",
     "versions-not-synced": "Files with several versions are not synced.",
     "upload-pending": "The file is waiting to be uploaded.",
-    "upload-blocked": "The server did not accept this file upload (size, type or a limit).",
+    "upload-blocked": "The server did not accept this file upload (size, type, a limit or the security scan).",
     "upload-not-finished": "The file has not finished uploading from the other device.",
     "server-rejected-upload": "The server rejected this file.",
     "not-downloaded": "The file is not downloaded yet.",

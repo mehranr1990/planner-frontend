@@ -42,7 +42,8 @@ Object.assign(process.env, {
   SHARED_CONTROL_KEYS: keep("shared-keys", () => JSON.stringify({ k1: randomBytes(48).toString("base64url") })),
   SHARED_CONTROL_ACTIVE_KEY_ID: "k1",
   SHARED_SECURITY_ACCEPTANCE_REFERENCE: "SYNTHETIC-P18-ONLY",
-  MALWARE_SCANNER: "disabled",
+  // SYNC_LIVE_SCANNER=clamav (a real clamd on 127.0.0.1:3310) is needed by scanner.live.ts only.
+  MALWARE_SCANNER: process.env.SYNC_LIVE_SCANNER ?? "disabled",
 });
 
 const load = (file) => import(pathToFileURL(path.join(backend, "apps/api/dist", file)).href);
