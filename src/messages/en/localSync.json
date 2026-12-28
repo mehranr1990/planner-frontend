@@ -76,7 +76,8 @@
     "differs": "Different here and in the cloud",
     "unsupported": "In the cloud, and this version cannot show it",
     "stays": "Only on this device (Sync does not carry it yet)",
-    "acknowledged": "Left on this device by your choice"
+    "acknowledged": "Left on this device by your choice",
+    "cloudOnly": "Written online (read only here)"
   },
   "moreConflicts": "Items in conflict: {count}",
   "itemTitle": "{type}: {name}",
@@ -314,5 +315,12 @@
     "body": "An expense of {amount} {currency} will be added, dated the day you ticked it. If you already entered it by hand, choose to keep the tick only on this device instead, or it will be counted twice.",
     "record": "Record the expense"
   },
-  "askAgain": "Ask me again"
+  "askAgain": "Ask me again",
+  "cloudKind": {
+    "PROJECT": "Comment on project",
+    "GOAL": "Comment on goal",
+    "DOCUMENT": "Comment on document",
+    "MORNING": "Morning review",
+    "EVENING": "Evening review"
+  }
 }

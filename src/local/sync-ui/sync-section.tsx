@@ -511,6 +511,20 @@ function OnBody({ sync, overview }: { sync: SyncContextValue; overview: SyncOver
           ))}
         </Group>
       ) : null}
+      {data.cloudOnly.length ? (
+        <Group testId="cloud-only" title={t("section.cloudOnly")}>
+          {data.cloudOnly.map((item) => (
+            <li key={item.key} className={row}>
+              <span className="font-semibold" dir="auto">
+                {t("itemTitle", { type: t(`cloudKind.${item.kind}`), name: item.about || t("unnamed") })}
+              </span>
+              <p className="whitespace-pre-wrap break-words" dir="auto">
+                {item.text}
+              </p>
+            </li>
+          ))}
+        </Group>
+      ) : null}
       {copies.length ? (
         <Group testId="recovery" title={t("section.recovery")}>
           {copies.map((entry) => (

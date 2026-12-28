@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { subscribeLocalChanges, type LocalDb } from "../db";
 import { createAdapterCtx } from "../sync/ctx";
 import { BILL_MARK, billMark, type BillMark } from "../sync/bill-marks";
+import { readCloudOnly, type CloudOnlyItem } from "../sync/cloud-only";
 import { createSyncRegistry } from "../sync/registry";
 import { recordsTable } from "../sync/tables";
 import type { RecoveryRow } from "../sync/types";
@@ -22,6 +23,8 @@ export interface SyncData {
   status: EngineStatus | null;
   recovery: RecoveryRow[];
   names: Record<string, ItemName>;
+  /** Cloud data this app has no screen for, shown read only. */
+  cloudOnly: CloudOnlyItem[];
 }
 
 const NAME_FIELDS = ["title", "name", "filename", "text", "body", "weekStartDate", "localDate", "date"];
@@ -55,7 +58,7 @@ export async function namesOf(db: LocalDb, keys: string[]): Promise<Record<strin
   return out;
 }
 
-const EMPTY: SyncData = { status: null, recovery: [], names: {} };
+const EMPTY: SyncData = { status: null, recovery: [], names: {}, cloudOnly: [] };
 
 export function useSyncData(sync: SyncContextValue | null, revision: number): SyncData {
   const [data, setData] = useState<SyncData>(EMPTY);
@@ -70,7 +73,8 @@ export function useSyncData(sync: SyncContextValue | null, revision: number): Sy
       const keys = new Set([...status.held, ...status.refused, ...status.waiting].map((x) => x.record).concat(status.keptLocal, status.unapplied ?? [], status.differs ?? [], (status.acknowledged ?? []).map((x) => x.record), recovery.map((r) => r.recordKey)));
       // The lists are only shown while Sync is on.
       const names = isOn(status) ? await namesOf(sync.db, [...keys]) : {};
-      if (alive && mine === sequence) setData({ status, recovery, names });
+      const cloudOnly = isOn(status) ? await readCloudOnly(sync.db) : [];
+      if (alive && mine === sequence) setData({ status, recovery, names, cloudOnly });
     };
     const reload = () => {
       clearTimeout(timer);

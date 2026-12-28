@@ -102,11 +102,9 @@ export const GAPS = gapList({
   // ── no field of their own (BEHAVIOUR_GAPS) ──
   "file-target": ["files", "client", "Files of a project goal, document or register item are not shown"],
   "saved-filters": ["tasks", "wire", "Saved task filters (server has them; no sync type, no local store)"],
-  "comment-targets": ["projects", "client", "Comments on a project, goal or document are not shown"],
   "milestone-other-phase": ["projects", "server", "A task in one phase with a milestone of another"],
   "routine-time-zone": ["habits", "server", "A routine in a time zone other than the account's"],
   "reminder-deleted-task": ["habits", "server", "A reminder whose task was deleted before the first upload"],
-  "planning-review-daily": ["calendar", "client", "Morning and evening reviews made online are not shown"],
   "project-order": ["projects", "server", "Order of custom fields"],
   "project-field-extras": ["projects", "server", "URL type, required flag, applies-to of custom fields"],
   "project-dependency-type": ["projects", "server", "Changing a dependency type; milestone dependencies"],
@@ -927,8 +925,8 @@ export const PLANNER_COVERAGE = fields<PlannerSettings>()({
 
 /** Things a field map cannot show. They count as gaps until they are implemented. */
 export const BEHAVIOUR_GAPS: readonly GapId[] = [
-  "file-target", "saved-filters", "comment-targets", "milestone-other-phase", "routine-time-zone",
-  "reminder-deleted-task", "planning-review-daily",
+  "file-target", "saved-filters", "milestone-other-phase", "routine-time-zone",
+  "reminder-deleted-task",
 ];
 
 /**

@@ -184,8 +184,6 @@ export const SHOWN_PER_ITEM: Readonly<Record<string, string>> = {
   "focus-task-link": "waiting",
   "file-project-link": "waiting",
   "file-target": "waiting: target-not-supported (downloads)",
-  "comment-targets": "unapplied",
-  "planning-review-daily": "unapplied",
   "saved-filters": "no local store; nothing on this device",
   "settings-timezone": "no local setting; nothing on this device",
   "milestone-other-phase": "waiting",
