@@ -72,3 +72,86 @@ describe("keeping this device's version of a conflict", () => {
     expect((await snapshot(b)).tasks).toEqual((await snapshot(a)).tasks);
   });
 });
+
+const rowOn = async (device: Device, id: string) => (await device.db.table("tasks").get(id)) as { title: string; status: string } | undefined;
+
+describe("a change that repeats an earlier command", () => {
+  it("ticking again after both devices unticked is kept", async () => {
+    const { a, b } = await pair();
+    const task = await a.repos.tasks.create({ title: "tick me" });
+    await start(a, b);
+    await b.repos.tasks.setDone(task.id, true);
+    expect((await b.run()).state).toBe("synced");
+    await a.run();
+    await a.repos.tasks.setDone(task.id, false);
+    await a.run();
+    await b.repos.tasks.setDone(task.id, false); // the same untick, made before B heard of A's
+    await b.run();
+    await b.repos.tasks.setDone(task.id, true);
+    expect((await b.run()).state).toBe("synced");
+    await a.run();
+    expect([(await rowOn(a, task.id))!.status, (await rowOn(b, task.id))!.status]).toEqual(["done", "done"]);
+  });
+});
+
+describe("delete, undo and concurrent edit", () => {
+  it("undo of a delete that was already pushed brings the task back on both", async () => {
+    const { a, b } = await pair();
+    const task = await a.repos.tasks.create({ title: "undo me" });
+    await start(a, b);
+    const removed = await a.repos.tasks.remove([task.id]);
+    await a.run();
+    await b.run();
+    expect(await rowOn(b, task.id)).toBeUndefined();
+    await a.repos.tasks.restore(removed.restore);
+    expect((await a.run()).state).toBe("synced");
+    await b.run();
+    expect((await rowOn(b, task.id))?.title).toBe("undo me");
+  });
+
+  it("an edit of a task deleted elsewhere is kept in recovery", async () => {
+    const { a, b } = await pair();
+    const task = await a.repos.tasks.create({ title: "edited while deleted" });
+    await start(a, b);
+    await a.repos.tasks.remove([task.id]);
+    await a.run();
+    await b.repos.tasks.update(task.id, { description: "written on B" });
+    await b.run();
+    expect(JSON.stringify(await b.engine.listRecovery())).toContain("written on B");
+  });
+
+  it("a delete of a task edited elsewhere keeps the other version visible", async () => {
+    const { a, b } = await pair();
+    const task = await a.repos.tasks.create({ title: "deleted while edited" });
+    await start(a, b);
+    await a.repos.tasks.update(task.id, { description: "written on A" });
+    await a.run();
+    await b.repos.tasks.remove([task.id]);
+    await b.run();
+    expect(JSON.stringify(await b.engine.listRecovery())).toContain("written on A");
+  });
+});
+
+describe("a crash while a page is applied", () => {
+  it("leaves cursor and rows together, and the next cycle finishes", async () => {
+    const { a, b } = await pair();
+    await a.repos.tasks.create({ title: "before" });
+    await start(a, b);
+    await a.repos.tasks.create({ title: "one" });
+    await a.repos.tasks.create({ title: "two" });
+    await a.run();
+    let calls = 0;
+    const crash = () => {
+      if (++calls === 2) throw new Error("crash");
+    };
+    b.db.table("tasks").hook("creating", crash);
+    const cursor = (await b.db.table("syncState").get("scope:")).cursor;
+    await expect(b.run()).rejects.toThrow();
+    b.db.table("tasks").hook("creating").unsubscribe(crash);
+    expect(await b.db.table("tasks").count()).toBe(1);
+    expect((await b.db.table("syncState").get("scope:")).cursor).toBe(cursor);
+    b.restart();
+    expect((await b.run()).state).toBe("synced");
+    expect((await snapshot(b)).tasks).toEqual((await snapshot(a)).tasks);
+  });
+});

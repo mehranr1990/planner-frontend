@@ -224,6 +224,8 @@ export async function evaluate(core: Core, record: RecordRow, createdSeq: number
       return null;
     }
     desired = merged.fields;
+    // The cloud moved on: repeating the last accepted command (tick again) is a new intent, not the loop guarded below.
+    if (record.shadow && remote.rev > record.rev) delete record.lastCommand;
     // Also when no field differs: a newer state carries data outside the fields (e.g. that a task now repeats).
     if (record.shadow || !same(desired, localFields)) {
       // Only fields without a local edit take the server value.
