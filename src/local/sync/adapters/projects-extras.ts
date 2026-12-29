@@ -32,10 +32,8 @@ const targetLocal = (kind: ExtraKind, id: string) => (kind === "WORKFLOW" ? `boa
 export const extraId = (kind: ExtraKind, id: string) => `${kind}:${id}`;
 const split = (localId: string) => ({ kind: localId.slice(0, localId.indexOf(":")) as ExtraKind, id: localId.slice(localId.indexOf(":") + 1) });
 
-const iso = (value: unknown): string | null => {
-  const at = typeof value === "number" ? value : Date.parse(String(value ?? ""));
-  return Number.isFinite(at) ? new Date(at).toISOString() : null;
-};
+/** An instant as stored: text stays as written (both devices then hold the same string), a number becomes text. */
+const iso = (value: unknown): string | null => (typeof value === "number" ? new Date(value).toISOString() : typeof value === "string" && value ? value : null);
 
 interface Local {
   projectId: string;
@@ -494,6 +492,11 @@ const extra: EntityAdapter<Fields> = {
     }
     const stop = await gate<Fields>(ctx, local.projectId);
     if (stop !== undefined) return stop;
+    // The same moment written in another offset is the server's stamp too.
+    for (const key of STAMPS) {
+      const mine = local.values[key], theirs = local.implied[key];
+      if (typeof mine === "string" && typeof theirs === "string" && Date.parse(mine) === Date.parse(theirs)) local.implied[key] = mine;
+    }
     if (!base && same(local.values, local.implied)) return null;
     const values = { ...local.values };
     for (const key of STAMPS) if (base && values[key] !== null && values[key] !== undefined && same(values[key], local.implied[key])) values[key] = base[key] ?? null;
@@ -515,7 +518,7 @@ const extra: EntityAdapter<Fields> = {
     for (const [key, empty] of Object.entries(EMPTY[d.kind])) {
       const value = d.data[key];
       // `date`: absent follows the task, null means the person cleared the day.
-      values[key] = value === undefined ? structuredClone(empty) : key.endsWith("At") ? iso(value) : value;
+      values[key] = value === undefined ? structuredClone(empty) : value;
     }
     return { kind: d.kind, targetId: d.targetId, ...values };
   },

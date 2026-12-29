@@ -3,6 +3,7 @@ import { joinKey, UUID } from "../ctx";
 import { idsTable, opsTable, recordsTable, scopeKey, stateTable } from "../tables";
 import type { AdapterCtx, Fields, LocalRecord, Ref, ScopeRow } from "../types";
 import { projectsTable } from "../../repos/projects/core/rows";
+import { taskTombstones } from "../../repos/projects/tasks/rows";
 
 /** Every local table that holds rows of a Project. */
 export const PROJECT_TABLES = [
@@ -101,6 +102,11 @@ export async function taskRevision(ctx: AdapterCtx, taskLocalId: string): Promis
 export async function servedRevision(ctx: AdapterCtx, documentLocalId: string): Promise<number> {
   const found = await record(ctx, "PROJECT_DOCUMENT", documentLocalId);
   return found && !found.deleted ? Math.max(found.rev, found.shadow?.rev ?? 0) : 0;
+}
+
+/** A deleted task keeps what hangs under it here, for Undo: the server reports it all again on a restore. */
+export async function keptForUndo(ctx: AdapterCtx, taskId: string): Promise<boolean> {
+  return (await taskTombstones(ctx.db).get(taskId))?.reason === "task";
 }
 
 /** The primary owner's seat (capacity, assignment and risk-owner commands name it). */

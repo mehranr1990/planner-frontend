@@ -22,7 +22,7 @@ import { idsTable, recordsTable } from "../tables";
 import type { AdapterCtx, AnyAdapter, Command, EntityAdapter, LocalRecord } from "../types";
 import { readSubtask, removeSubtask, subtaskIds, writeSubtask } from "./projects-subtasks";
 import { UNPLACED } from "./projects-unplaced";
-import { busy, checklistChange, gate, missing, record, sectionOf, serverDataOf, TABLES, taskRevision, WAIT_DELETE } from "./projects-shared";
+import { busy, checklistChange, keptForUndo, gate, missing, record, sectionOf, serverDataOf, TABLES, taskRevision, WAIT_DELETE } from "./projects-shared";
 
 export type TaskFields = {
   title: string;
@@ -225,6 +225,9 @@ const projectTask: EntityAdapter<TaskFields> = {
       const sub = await readSubtask(ctx, localId);
       if (sub !== undefined) return sub;
       const gone = await taskTombstones(ctx.db).get(localId);
+      // Gone on the server too and agreed: the copy kept for Undo is no deletion waiting to be sent.
+      const agreed = gone ? await record(ctx, "PROJECT_TASK", localId) : undefined;
+      if (agreed?.deleted && !agreed.base) return null;
       // Synced but never written here is not a deletion.
       if (!gone) {
         const base = (await record(ctx, "PROJECT_TASK", localId))?.base as TaskFields | null | undefined;
@@ -233,6 +236,8 @@ const projectTask: EntityAdapter<TaskFields> = {
       // Tasks that went with their Project are not task deletions: the server keeps them until the Project goes.
       const project = await projectsTable(ctx.db).get(gone.projectId);
       if (project?.serverDeleted) return null;
+      // The Project came back from the server: its tasks are written again.
+      if (gone.reason === "project" && project && project.deletedAt === undefined) return null;
       const withProject = gone.reason === "project" || project?.deletedAt !== undefined;
       return { fields: null, projectLocalId: gone.projectId, ...(withProject ? { waiting: WAIT_DELETE } : {}) };
     }
@@ -431,7 +436,7 @@ const checklist: EntityAdapter<ChecklistFields> = {
     await checklistRows(ctx.db).put({ id: localId, projectId: task.projectId, items, rev: (stored?.rev ?? 0) + 1, updatedAt: ctx.now() });
   },
   async remove(ctx, localId) {
-    await checklistRows(ctx.db).delete(localId);
+    if (!(await keptForUndo(ctx, localId))) await checklistRows(ctx.db).delete(localId);
   },
 };
 
@@ -491,7 +496,8 @@ const workLog: EntityAdapter<LogFields> = {
     await workLogRows(ctx.db).put(row);
   },
   async remove(ctx, localId) {
-    await workLogRows(ctx.db).delete(localId);
+    const row = await workLogRows(ctx.db).get(localId);
+    if (row && !(await keptForUndo(ctx, row.taskId))) await workLogRows(ctx.db).delete(localId);
   },
 };
 
@@ -689,7 +695,7 @@ const fieldValue: EntityAdapter<ValueFields> = {
     }
   },
   async remove(ctx, localId) {
-    await fieldValueRows(ctx.db).where("taskId").equals(localId).delete();
+    if (!(await keptForUndo(ctx, localId))) await fieldValueRows(ctx.db).where("taskId").equals(localId).delete();
   },
 };
 

@@ -40,6 +40,8 @@ const assignment: EntityAdapter<AssignmentFields> = {
   order: 82,
   space: "project",
   tables: TABLES,
+  // Bookkeeping of the planned time: there is nothing for the person to decide.
+  untouched: () => true,
   important: [],
   text: [],
   outbox: {
@@ -149,7 +151,11 @@ const allocation: EntityAdapter<AllocationFields> = {
     const filed = (serverData as AllocationData | null)?.assignmentId;
     const moved = !!server && (filed !== assignmentId || server.date !== desired.date || server.timezone !== desired.timezone);
     if (server && !moved && server.plannedMinutes === desired.plannedMinutes && (await usable(ctx, row.taskId, row.projectId))) return null;
-    // The server never moves a record to another assignment or day: a new one takes its place.
+    // The server never moves a record to another assignment or day: a new one takes its place. On another day under the
+    // same assignment the old record is emptied first, or it would go on counting there.
+    if (server && moved && filed === assignmentId && server.plannedMinutes) {
+      return { operation: "PROJECT_ALLOCATION_SET", body: { assignmentId, ...server, plannedMinutes: 0 } };
+    }
     const fresh = moved || serverDeleted;
     return {
       operation: "PROJECT_ALLOCATION_SET",
@@ -159,6 +165,8 @@ const allocation: EntityAdapter<AllocationFields> = {
     };
   },
   async write(ctx, { localId, fields, data }) {
+    // An older record this device already replaced.
+    if (localId.startsWith("retired:")) return;
     const a = data as AllocationData;
     const under = await serverDataOf<AssignmentData>(ctx, ASSIGNMENT, a.assignmentId);
     if (!under) return false;

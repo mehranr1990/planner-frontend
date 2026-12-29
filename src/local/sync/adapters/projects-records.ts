@@ -15,7 +15,7 @@ import { riskProbabilityLevel } from "@/data/project-domain";
 import { same } from "../merge";
 import { recordsTable } from "../tables";
 import type { AdapterCtx, AnyAdapter, Command, EntityAdapter, LocalRecord } from "../types";
-import { authorOf, busy, checklistChange, gate, missing, ownerMember, phaseOfSection, record, sectionOf, serverDataOf, servedRevision, TABLES } from "./projects-shared";
+import { authorOf, busy, checklistChange, gate, missing, ownerMember, phaseOfSection, record, sectionOf, serverDataOf, servedRevision, TABLES, keptForUndo } from "./projects-shared";
 import { changed } from "./goals";
 import { extraId, planExtra } from "./projects-extras";
 import { retiredId } from "./projects-retired";
@@ -270,6 +270,8 @@ const dependencyBase = rowAdapter<DependencyFields, ProjectTaskDepRow>({
     const successorId = await ctx.localId("PROJECT_TASK", fields.successorId);
     const task = await taskRows(ctx.db).get(successorId);
     if (!task) return false;
+    // One link per pair here: a record sent again (with its task, or with a new type) takes the old row's place.
+    await depRows(ctx.db).filter((row) => row.id !== localId && row.predecessorId === predecessorId && row.successorId === successorId).delete();
     await put(ctx, depRows(ctx.db), stored, {
       ...(stored ?? { id: localId, projectId: task.projectId, rev: 0, updatedAt: 0 }),
       predecessorId,
@@ -513,6 +515,12 @@ const comment: EntityAdapter<CommentFields> = {
     await put(ctx, riskCommentsTable(ctx.db), stored, { ...(stored ?? { id: localId, projectId: risk.projectId, riskId, authorId: await authorOf(ctx, risk.projectId, (data as { createdByActorId?: string }).createdByActorId, LOCAL_PERSON.id), at: created, rev: 0, updatedAt: 0 }), body: fields.body });
   },
   async remove(ctx, localId) {
+    // Its history and instant go with it: forgotten, so that a comment restored with its task gets them again.
+    const serverId = await ctx.serverId("PROJECT_COMMENT", localId);
+    await recordsTable(ctx.db).where("localKey").equals(joinKey("PROJECT_EXTRA", extraId("COMMENT", localId))).delete();
+    await recordsTable(ctx.db).where("type").equals("PROJECT_COMMENT_VERSION").filter((r) => (r.baseData as VersionData | null)?.commentId === serverId).delete();
+    const row = await commentRows(ctx.db).get(localId);
+    if (row && (await keptForUndo(ctx, row.taskId))) return;
     await commentRows(ctx.db).delete(localId);
     await riskCommentsTable(ctx.db).delete(localId);
   },
@@ -529,7 +537,6 @@ const document = rowAdapter<DocumentFields, DocumentRow>({
   outbox: "projectDocument",
   important: ["title"],
   text: ["body"],
-  // (version 2: the saves are sent one by one)
   fields: async (_ctx, row) =>
     row.retiredAt !== null ? { fields: null } : { fields: { title: row.title.trim(), body: row.body }, requires: [{ type: "PROJECT", localId: row.projectId }] },
   toFields(_ctx, data) {
