@@ -213,6 +213,8 @@ describe("recording a bill payment", () => {
         await slots().bills.recordPayment(rent, DUE);
         const [mine] = await rows("financeTransactions");
         const [mark] = await rows("financeBillPayments");
+        // As after Sync: nothing of the new tick is waiting to be sent any more.
+        await db.table("outbox").clear();
         const plan = await planRestore(db, paid, mode);
         expect(plan.blockers).toEqual([]);
         await executeRestore(db, plan);

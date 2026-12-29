@@ -339,6 +339,11 @@ export async function planRestore(db: LocalDb, inspection: BackupInspection, mod
         const mine = loc.get(key);
         const carried = backupOpen.has(key);
         // A bill occurrence is paid once: a payment made here since wins over the one the backup holds.
+        // Nor does the backup's mark replace the one that names the payment recorded here.
+        if (t === "financeBillPayments" && mine?.transactionId && row.transactionId !== mine.transactionId) {
+          counts(t).skipped++;
+          continue;
+        }
         if (!mine && paidAgainHere(row)) {
           if (chain) markRejectedChain(chain);
           conflict({ table: t, id: key, kind: "finance-chain", message: `${t}/${key}: this bill occurrence was recorded again on this device; the payment in the backup is not added.` });
