@@ -126,7 +126,7 @@ const entryKind: RecordKind = {
   tables: ["timeEntry", "tasks", "projectTasks", "syncRecords", "syncIds"],
   shape: ENTRY_SHAPE,
   important: [],
-  outbox: {},
+  outbox: { timeEntry: (op) => [op.entityId] },
   pristine: async () => true,
   keys: async (ctx) => spoken(ctx, entryKind, (await timeEntryTable(ctx.db).toCollection().primaryKeys()) as string[]),
   key: (ctx, target) => ctx.serverId("TIME_ENTRY", target),

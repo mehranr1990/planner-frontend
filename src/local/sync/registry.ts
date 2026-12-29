@@ -29,8 +29,9 @@ export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileB
       if (options.saturdayWeek && ((await ctx.db.table("planWeeks").count()) || (await ctx.db.table("reviewWeekly").count()))) await options.saturdayWeek(assertAccount);
     },
   };
+  const extras = [...createSettingsKinds(options), ...habitKinds, ...reminderKinds, ...writingKinds, ...financeKinds, ...focusKinds, ...fileKinds];
   // Kinds whose changes leave no outbox row (browser storage, rows written directly): compared every cycle.
-  const noticed = [...createSettingsKinds(options), ...habitKinds, ...reminderKinds, ...writingKinds, ...financeKinds, ...focusKinds, ...fileKinds];
+  const noticed = extras.filter((kind) => !Object.keys(kind.outbox).length);
   return {
     adapters: [
       ...createSettingsAdapters(options),
@@ -45,7 +46,7 @@ export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileB
       ...habitAdapters,
       ...reminderAdapters,
       ...writingAdapters,
-      withNotice(createClientRecordAdapter([...taskRecordKinds, ...noticed]), noticed),
+      withNotice(createClientRecordAdapter([...taskRecordKinds, ...extras]), noticed),
     ],
     projects: project.projects,
   };

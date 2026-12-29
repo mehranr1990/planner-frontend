@@ -1387,7 +1387,7 @@ const stampKind: RecordKind = {
   tables: [...STAMPED.flatMap(([, names]) => [...names]), TABLES.savingsVersions, "syncRecords"],
   shape: ["createdAt"],
   important: [],
-  outbox: {},
+  outbox: Object.fromEntries(["finance-account", "finance-transaction", "finance-ledger-entry", "finance-budget", "finance-savings-goal"].map((entity) => [entity, (op: { entityId: string }) => [op.entityId]])),
   pristine: async () => true,
   async keys(ctx) {
     const ids: string[] = [];
