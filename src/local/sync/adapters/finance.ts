@@ -405,6 +405,8 @@ async function paymentOf(ctx: AdapterCtx, entry: Entry): Promise<BillPaymentRow 
   return mark?.transactionId === id ? mark : undefined;
 }
 
+const CHAIN_FIELDS = ["originalId", "replacesId", "restoredFromId", "rootId", "reversalId", "replacementId"] as const;
+
 type Linked = { id: string; originalId?: string; replacesId?: string; restoredFromId?: string; billId?: string; rootId?: string };
 
 /** The entry and everything made from it here (reversals, restored copies, replacements). */
@@ -629,7 +631,11 @@ async function correctKept(ctx: AdapterCtx): Promise<void> {
 async function detachOrphanedPayments(ctx: AdapterCtx): Promise<void> {
   const { db } = ctx;
   const orphaned = async (mark: BillPaymentRow) => {
-    if (!mark.transactionId || !(await unsent(ctx, mark.transactionId)) || (await queued(ctx, mark.transactionId))) return false;
+    if (!mark.transactionId || !(await unsent(ctx, mark.transactionId))) return false;
+    const record = await recordOf(ctx, TX, mark.transactionId);
+    // Kept on this device by the person, or a send still awaiting its answer. A refused one is what this is for.
+    if (record?.keptLocal) return false;
+    if (record && (await opsTable(db).where("recordKey").equals(record.key).filter((op) => op.state !== "rejected").count())) return false;
     const entry = await entryOf(db, mark.transactionId);
     if (!entry || !(await paymentOf(ctx, entry))) return false;
     const sides = await billSides(ctx, mark.billId);
@@ -650,27 +656,32 @@ async function detachOrphanedPayments(ctx: AdapterCtx): Promise<void> {
       });
       if (linked) return dropOwnPayment(ctx, mark, linked.localId);
       const twin = await entryOf(db, sharedId);
-      // The other device's ordinary entry of this occurrence is already here.
-      if (twin && twin.kind !== "history" && (twin.row as Partial<TxHistoryRow>).state !== "REVERSED") return dropOwnPayment(ctx, mark, sharedId);
-      const chain = await chainFrom(db, mark.transactionId);
-      const rename = !twin && chain.length === 1;
-      for (const { table: name, row } of chain) {
+      // The other device's ordinary entry of this occurrence is already here, posted or since corrected. Only one that
+      // was deleted there leaves this device's expense to stand.
+      if (twin && ((twin.row as Partial<TxHistoryRow>).state !== "REVERSED" || (twin.row as Partial<TxHistoryRow>).replacementId)) return dropOwnPayment(ctx, mark, sharedId);
+      const original = mark.transactionId;
+      const rename = !twin;
+      for (const { table: name, row } of await chainFrom(db, original)) {
         const { billId: _bill, occurrenceKey: _key, ...rest } = row as Linked & { occurrenceKey?: string };
+        const next = rest as Record<string, unknown>;
+        // The entry takes the shared id and everything made from it here follows.
+        if (rename) for (const field of CHAIN_FIELDS) if (next[field] === original) next[field] = sharedId;
+        const renamed = rename && row.id === original;
         const record = await recordOf(ctx, TX, row.id);
         if (record) {
           await opsTable(db).where("recordKey").equals(record.key).delete();
           await db.table("syncRecovery").delete(`${record.key}|refused`);
-          if (rename) await recordsTable(db).delete(record.key);
+          if (renamed) await recordsTable(db).delete(record.key);
           else {
             delete record.blocked;
             delete record.lastCommand;
             await recordsTable(db).put({ ...record, planned: 1 });
           }
         }
-        if (rename) await db.table(name).delete(row.id);
-        await db.table(name).put(rename ? { ...rest, id: sharedId } : rest);
-        if (rename) await payments(db).put({ ...mark, transactionId: sharedId });
+        if (renamed) await db.table(name).delete(row.id);
+        await db.table(name).put(renamed ? { ...next, id: sharedId } : next);
       }
+      if (rename) await payments(db).put({ ...mark, transactionId: sharedId });
     });
   }
 }

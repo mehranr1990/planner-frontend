@@ -97,6 +97,49 @@ describe("review: a payment whose bill was archived elsewhere", () => {
 });
 
 describe("review: two ordinary entries for one orphaned occurrence", () => {
+  const archiveOnline = async (user: Account) => {
+    const [bill] = ((await rest(user, "GET", "finance/bills?limit=100")) as unknown as { items: { id: string; revision: number }[] }).items;
+    await rest(user, "PATCH", `finance/bills/${bill!.id}`, { effectiveFrom: today, archived: true }, { ...key(), ...match(bill!.revision) });
+  };
+
+  it("a queued payment whose bill was archived unpaid in the meantime is not stranded", async () => {
+    const { user, a, b } = await pair();
+    await pay(b);
+    b.state.fault = "fail-before-push";
+    await b.run();
+    await archive(a);
+    await settle(a);
+    b.restart();
+    await agreed(user, [b, a], ["-700.00"], "9300.00");
+  });
+
+  it("a refused payment the person keeps here is never posted afterwards", async () => {
+    const { user, a, b } = await pair();
+    await pay(b);
+    b.state.fault = "fail-before-push";
+    await b.run();
+    await archive(a);
+    await settle(a);
+    b.restart();
+    await b.run();
+    const refused = (await b.engine.listRecovery()).filter((entry) => entry.kind === "refused");
+    for (const entry of refused) await b.engine.resolve(entry.id, "theirs");
+    const posted = (await server(user)).amounts.length;
+    await settle(b, a);
+    expect((await server(user)).amounts.length).toBe(posted);
+    if (refused.length) expect(posted).toBe(0);
+  });
+
+  for (const first of ["the correcting device", "the other device"] as const)
+    it(`both paid, one corrected, the bill archived online, ${first} syncs first: only the corrected amount`, async () => {
+      const { user, a, b } = await pair();
+      await pay(a);
+      await pay(b);
+      await b.repos.finance.updateTransaction(String((await rows(b, "financeTransactions"))[0]!.id), { amountToman: 65 });
+      await archiveOnline(user);
+      await agreed(user, first === "the correcting device" ? [b, a] : [a, b], ["-650.00"], "9350.00");
+    });
+
   it("both detached, the second one's send queued before the first one's landed: one expense", async () => {
     const { user, a, b } = await pair();
     await pay(a);
