@@ -81,6 +81,39 @@ const stamps =
     return counted.size;
   };
 
+/** The cloud's copy of one record, as this device last saw it. */
+async function cloudCopy(db: LocalDb, type: string, id: unknown): Promise<Row | null> {
+  const record = await recordsTable(db).where("localKey").equals(joinKey(type, String(id))).first();
+  return record?.rev && !record.deleted ? ((record.baseData ?? {}) as Row) : null;
+}
+
+/** A review written here keeps its own time and figures; other devices show the server's. */
+const reviewFigures: Probe = async (db) => {
+  let count = 0;
+  for (const row of await rows(db, "captureGoalLog")) {
+    if (row.kind !== "REVIEW") continue;
+    const theirs = await cloudCopy(db, "GOAL_REVIEW", row.id);
+    if (!theirs) continue;
+    const percentage = Number((theirs.snapshot as Row | undefined)?.percentage ?? 0);
+    if (!(Math.abs(instant(row.createdAt) - instant(theirs.createdAt)) < 1000) || Number(row.percentage) !== Number(percentage.toFixed(2))) count += 1;
+  }
+  return count;
+};
+
+/** The cloud keeps a status note's text only: when it was written stays here. */
+const noteInstants: Probe = async (db) => {
+  let count = 0;
+  for (const row of await rows(db, "projects")) if (row.statusNote && (await cloudCopy(db, "PROJECT", row.id))) count += 1;
+  return count;
+};
+
+/** Links arrive in id order elsewhere (record-tasks.ts): a list in another order is this device's own. */
+const linkOrder = where("tasks", (task) => {
+  if (task.scope === "project") return false;
+  const ids = list(task.links).map((link) => String(link.id));
+  return ids.some((id, i) => i > 0 && id.localeCompare(ids[i - 1]!) < 0);
+});
+
 const nested = (key: string) => (row: Row) => (row[key] ?? {}) as Row;
 
 function stored(storage: Storage, key: string): Row | null {
@@ -112,23 +145,9 @@ const appSettings: Probe = async (_db, storage) => {
 };
 
 export const PROBES: Readonly<Record<string, Probe>> = {
-  "task-order": ordered("tasks"),
-  "task-notes": has("tasks", "notes"),
-  "task-activity": has("tasks", "activity"),
-  "task-links": has("tasks", "links"),
-  "task-area": has("tasks", "area", "project"),
-  "task-stamps": stamps(["tasks", ["TASK"], self, "createdAt", "completedAt"]),
-  "task-goal-link": where("tasks", (task) => filled(task.goalId) && (filled(task.recurrenceSeriesId) || filled(task.projectTaskId))),
-  "block-energy": has("planBlocks", "energy"),
-  "block-done": where("planBlocks", (block) => block.done === true && !block.taskId),
-  "block-routine-break": where("planBlocks", (block) => block.kind === "routine" || block.kind === "break"),
-  "capture-details": async (db) =>
-    (await rows(db, "captureInbox")).filter((row) => filled(row.audioSeconds)).length + (await stamps(["captureInbox", ["CAPTURE", "VOICE_CAPTURE"], self, "capturedAt"])(db, null)),
-  "goal-history": where("captureGoalLog", (row) => row.kind !== "review" || filled(row.targetText)),
-  "goal-order": ordered("captureGoals"),
-  "goal-metric-primary": where("captureGoals", (goal) => list(goal.metrics).some((metric) => metric.primary === true)),
-  "goal-next-action": where("captureGoals", (goal) => list(goal.milestones).some((milestone) => filled(milestone.nextAction))),
-  "goal-stamps": where("captureGoals", (goal) => filled(goal.completedDay) || list(goal.milestones).some((milestone) => filled(milestone.doneDay))),
+  "task-link-order": linkOrder,
+  "goal-review-stamps": reviewFigures,
+  "project-note-instant": noteInstants,
   "habit-pinned": has("habits", "pinned"),
   "habit-order": ordered("habits", "habitRoutines"),
   "habit-history": has("habitEntryRevisions", "id"),
@@ -173,20 +192,6 @@ export const PROBES: Readonly<Record<string, Probe>> = {
     }
     return count;
   },
-  "project-workflow-extras": where("projectWorkflows", (row) => filled(Object.keys(nested("workflow")(row).wipLimits ?? {})) || filled(Object.keys(nested("workflow")(row).transitionRoles ?? {}))),
-  "project-settings": has("projects", "health", "capacityHours", "initials", "template"),
-  "project-task-restore": has("projectTaskTombstones", "row"),
-  "project-task-extras": has("projectTasks", "startedAt"),
-  "project-order": ordered("projectFields"),
-  "project-comment-history": has("projectTaskComments", "versions"),
-  "project-stamps": stamps(
-    ["projects", ["PROJECT"], self, "createdAt"],
-    ["projectTasks", ["PROJECT_TASK"], self, "createdAt", "completedAt"],
-    ["projectTaskComments", ["PROJECT_COMMENT"], self, "at"],
-    ["projectRiskComments", ["PROJECT_COMMENT"], self, "at"],
-    ["projectGoals", ["PROJECT_GOAL"], self, "createdAt"],
-    ["projectDocuments", ["PROJECT_DOCUMENT"], self, "createdAt"],
-  ),
   // A risk's raised time has another name on the server: every risk written here counts.
   "project-risk-history": where("projectRiskHistory", (row) => !String(row.id).includes(":")),
 };
@@ -206,14 +211,9 @@ export const SHOWN_PER_ITEM: Readonly<Record<string, string>> = {
   "file-target": "waiting: target-not-supported (downloads)",
   "saved-filters": "no local store; nothing on this device",
   "settings-timezone": "no local setting; nothing on this device",
-  "milestone-other-phase": "waiting",
   "routine-time-zone": "waiting",
   "reminder-deleted-task": "waiting",
   "project-delete-restore": "waiting",
-  "project-task-milestone": "waiting",
-  "project-field-extras": "waiting",
-  "project-dependency-type": "waiting",
-  "project-risk-extras": "waiting",
   "project-activity": "waiting",
   "project-allocation": "waiting",
   "project-goal-delete": "differs",

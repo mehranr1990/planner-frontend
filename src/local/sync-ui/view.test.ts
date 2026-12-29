@@ -55,6 +55,9 @@ describe("reasons and labels", () => {
       expect(types.filter((type) => !(type in messages.types))).toEqual([]);
       expect(REASON_KEYS.filter((key) => !(key in messages.reasons))).toEqual([]);
       expect(Object.keys(PROBES).filter((gap) => !(gap in messages.gaps))).toEqual([]);
+      // Every part a "not-synced:" reason can name (projects-device.ts, projects-allocations.ts).
+      const parts = ["review-or-blocked-status", "notes", "links", "area", "order", "activity", "older-versions", "workflow-draft", "risk-history", "activity-log", "allocation"];
+      expect(parts.filter((part) => !(part in messages.notSyncedParts))).toEqual([]);
     }
   });
 });

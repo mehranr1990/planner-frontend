@@ -123,7 +123,7 @@
     "seriesStart": "The start of an existing repeating event cannot be moved by Sync.",
     "seriesSplit": "A repeating event that was already split cannot be edited by Sync.",
     "seriesPast": "A repeating event cannot be ended at a past occurrence.",
-    "captureSorting": "Sorting a captured item is not synced; the cloud copy stays as it was.",
+    "captureSorting": "Undoing the sorting of a capture, or sorting it into something deleted, is not synced; the cloud copy stays as it was.",
     "timeUnlinked": "The task is closed or repeating; the cloud keeps this time without the task link.",
     "timerEntry": "A timer entry cannot be changed by Sync.",
     "dayPlanProjectTask": "A day plan with a project task stays on this device.",
@@ -168,7 +168,12 @@
     "CONFLICT": "It collides with something in the cloud (for example a key already in use).",
     "RECURRENCE_MASTER": "A repeating task's template cannot be changed this way.",
     "NOT_FOUND": "It no longer exists in the cloud.",
-    "FORBIDDEN": "You are not allowed to change this in the cloud."
+    "FORBIDDEN": "You are not allowed to change this in the cloud.",
+    "habitUnit": "A habit's type and unit cannot be changed in the cloud.",
+    "noteProjectTask": "A note linked to a project task is not synced yet.",
+    "reminderProjectTask": "A reminder of a project task is not synced yet.",
+    "reminderTaskDeleted": "The task of this reminder was deleted.",
+    "routineTimeZone": "The routine's time zone differs from the account's."
   },
   "types": {
     "other": "Other data",
@@ -242,7 +247,9 @@
     "financeBudgets": "Older budget data",
     "focusPending": "Focus time not yet recorded",
     "focusDay": "Focus day summaries",
-    "settingsNotifications": "Notification settings of this device"
+    "settingsNotifications": "Notification settings of this device",
+    "CLIENT_RECORD": "Extra details",
+    "GOAL_TARGET": "Goal target history"
   },
   "fields": {
     "other": "Another detail",
@@ -271,22 +278,6 @@
   },
   "unsent": "{count} changes made here are not sent.",
   "gaps": {
-    "task-order": "Order of tasks",
-    "task-notes": "Task notes",
-    "task-activity": "Task history",
-    "task-links": "Task links",
-    "task-area": "Area or project name of tasks",
-    "task-stamps": "Creation and completion times of tasks",
-    "task-goal-link": "Goal link of repeating or Project tasks",
-    "block-energy": "Energy of time blocks",
-    "block-done": "Done mark of blocks without a task",
-    "block-routine-break": "Routine and break blocks",
-    "capture-details": "Capture time and recording length",
-    "goal-history": "Goal progress history",
-    "goal-order": "Order of goals",
-    "goal-metric-primary": "Primary metric of goals",
-    "goal-next-action": "Next action of milestones",
-    "goal-stamps": "Completion days of goals and milestones",
     "habit-pinned": "Pinned habits",
     "habit-order": "Order of habits and routines",
     "habit-history": "Edit history of habit entries",
@@ -301,17 +292,13 @@
     "file-version-notes": "Notes on file versions",
     "file-stamps": "Creation times of files",
     "project-workflow": "Unpublished board drafts",
-    "project-workflow-extras": "Column limits and move roles",
-    "project-settings": "Health, initials, template and hours of projects",
-    "project-task-restore": "Undo of deleted project tasks",
-    "project-task-extras": "Start time of project tasks",
-    "project-order": "Order of custom fields",
-    "project-comment-history": "Edit history of comments",
-    "project-stamps": "Creation and change times in projects",
     "project-risk-history": "Risk history written on this device",
     "file-owner-unknown": "Files whose task is no longer here",
     "unchecked": "Could not check everything on this device",
-    "other": "Other data"
+    "other": "Other data",
+    "task-link-order": "Order of the links of a task",
+    "goal-review-stamps": "Time and figures of goal reviews written on this device",
+    "project-note-instant": "When a project status note was written"
   },
   "billMark": {
     "detail": "Ticked on {day}: {amount} {currency}, with no expense recorded.",
@@ -326,5 +313,19 @@
     "DOCUMENT": "Comment on document",
     "MORNING": "Morning review",
     "EVENING": "Evening review"
-  }
+  },
+  "notSyncedParts": {
+    "review-or-blocked-status": "in-review or blocked status",
+    "notes": "notes",
+    "links": "links",
+    "area": "area",
+    "order": "manual order",
+    "activity": "activity history",
+    "older-versions": "earlier page versions",
+    "workflow-draft": "unpublished board draft",
+    "risk-history": "risk history",
+    "activity-log": "activity log",
+    "allocation": "planned time"
+  },
+  "notSynced": "Only on this device: {parts}."
 }

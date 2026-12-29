@@ -211,7 +211,8 @@ export const taskLinkKind = listKind<TaskLink>({
     }
     return item as TaskLink;
   },
-  insert: (items, item) => [...items, item],
+  // One order on every device: links carry no instant or position of their own (stays.ts names a list in another order).
+  insert: (items, item) => [...items, item].sort((a, b) => a.id.localeCompare(b.id)),
 });
 
 export const taskRecordKinds: readonly RecordKind[] = [taskRecordKind, taskNoteKind, taskActivityKind, taskLinkKind];

@@ -67,6 +67,12 @@ const REASONS: Record<string, string> = {
   "The task is closed or repeats: the cloud keeps this time without the task link.": "timeUnlinked",
   "A timer entry cannot be changed by Sync.": "timerEntry",
   "A day plan with a Project task stays on this device": "dayPlanProjectTask",
+  "A habit's type and unit can not be changed in the cloud": "habitUnit",
+  "A note linked to a Project task is not synced yet": "noteProjectTask",
+  "A reminder of a Project task is not synced yet": "reminderProjectTask",
+  "The task of this reminder was deleted": "reminderTaskDeleted",
+  "The routine's time zone differs from the account's": "routineTimeZone",
+  "Sorting a capture cannot be undone or sent to a deleted destination by Sync: the cloud copy stays as it was.": "captureSorting",
 };
 const CODES = new Set([
   "bill-mark-only", "delete-in-undo-window", "versions-not-synced", "upload-pending", "upload-blocked", "upload-not-finished", "server-rejected-upload", "not-downloaded",
@@ -83,9 +89,13 @@ export const REASON_KEYS: readonly string[] = [...new Set(["unknown", "scope", .
 
 export function reasonKey(reason: string | undefined): string {
   if (!reason) return "unknown";
-  const known = REASONS[reason];
+  // The routine's time zone sentence ends with the zone itself.
+  const known = REASONS[reason.replace(/ \([^()]*\)$/, "")];
   if (known) return known;
   if (reason.startsWith("SCOPE_")) return "scope";
   const code = reason.split(":")[0]!;
   return CODES.has(code) ? code : "unknown";
 }
+
+/** The parts named by a "not-synced:<a>,<b>" reason (LocalSync.notSyncedParts). */
+export const notSyncedParts = (reason: string | undefined): string[] => (reason?.startsWith("not-synced:") ? reason.slice("not-synced:".length).split(",") : []);

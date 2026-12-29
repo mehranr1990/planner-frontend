@@ -18,7 +18,7 @@ import type { RecoveryRow } from "../sync/types";
 import { rememberMode, useRunnerState, type SyncContextValue } from "./context";
 import type { RunnerState } from "./runner";
 import { useSyncData, type ItemName, type SyncData } from "./use-sync-data";
-import { headlineOf, headlineTone, isOn, reasonKey, unreadScopes, type Headline } from "./view";
+import { headlineOf, headlineTone, isOn, notSyncedParts, reasonKey, unreadScopes, type Headline } from "./view";
 
 export interface SyncOverview {
   run: RunnerState;
@@ -270,7 +270,12 @@ function OnBody({ sync, overview }: { sync: SyncContextValue; overview: SyncOver
       </span>
     );
   };
-  const reason = (value: string | undefined) => <span className={mutedClass}>{pick(t, "reasons", reasonKey(value), "unknown")}</span>;
+  // What stays on this device is named part by part.
+  const reasonText = (value: string | undefined) => {
+    const parts = notSyncedParts(value);
+    return parts.length ? t("notSynced", { parts: format.list(parts.map((part) => pick(t, "notSyncedParts", part, part))) }) : pick(t, "reasons", reasonKey(value), "unknown");
+  };
+  const reason = (value: string | undefined) => <span className={mutedClass}>{reasonText(value)}</span>;
 
   const act = async (work: () => Promise<void>) => {
     setBusy(true);
