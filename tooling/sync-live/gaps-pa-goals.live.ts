@@ -74,4 +74,29 @@ describe("goal records", () => {
     expect(await a.engine.listRecovery()).toEqual([]);
     expect(await b.engine.listRecovery()).toEqual([]);
   });
+
+  it("keeps the link of a Project task on a device that downloads the goal before the Project", async () => {
+    const account = await createAccount();
+    const a = await createDevice(account);
+    const b = await createDevice(account);
+    const project = await a.repos.projectCreate.create({ name: "P", key: "GOALP", template: "kanban", startDate: "", endDate: "" });
+    const phase = (await a.db.table("projectPhases").where("projectId").equals(project.id).first())!.id as string;
+    const work = await a.repos.projectTasks.create(project.id, { title: "Project work", phaseId: phase });
+    const goal = await a.repos.goals.create({ title: "Ship" });
+    // The Personal copy the goal link sits on.
+    await a.repos.tasks.update(work.id, { goalId: goal.id });
+    await a.turnOn();
+    await upload(a);
+    await b.turnOn();
+    await upload(b);
+    await upload(b);
+    expect((await b.db.table("tasks").get(work.id))?.goalId).toBe(goal.id);
+    await b.repos.goals.update(goal.id, { title: "Ship it" });
+    await upload(b);
+    await upload(a);
+    expect((await a.db.table("captureGoals").get(goal.id)).title).toBe("Ship it");
+    expect((await a.db.table("tasks").get(work.id)).goalId).toBe(goal.id);
+    expect((await b.db.table("tasks").get(work.id)).goalId).toBe(goal.id);
+    expect([...(await a.engine.listRecovery()), ...(await b.engine.listRecovery())]).toEqual([]);
+  });
 });

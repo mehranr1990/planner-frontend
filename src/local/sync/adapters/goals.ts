@@ -385,10 +385,14 @@ export const goalAdapter: EntityAdapter<GoalFields> = {
     const incoming = new Map<string, Milestone>();
     for (const m of [...fields.milestones].sort((a, b) => a.position - b.position)) incoming.set(await ctx.localId("GOAL_MILESTONE", m.id), m);
     const known = new Map((goal.milestones ?? []).map((m) => [m.id, m]));
+    const agreed = (await recordsTable(ctx.db).where("localKey").equals(joinKey("GOAL", localId)).first())?.baseData as ServerGoal | null | undefined;
     const milestones: GoalMilestoneRow[] = [...incoming].map(([id, m]) => {
       const before = known.get(id);
       const completedAt = server.milestones?.find((theirs) => theirs.id === m.id)?.completedAt;
-      const row: GoalMilestoneRow = { ...before, id, title: m.title, dueDay: m.targetDate, doneDay: m.done ? (before?.doneDay ?? (completedAt ? dayOfInstant(completedAt) : day)) : null };
+      // A day that was only the server's follows it (reopened and reached again elsewhere).
+      const was = agreed?.milestones?.find((theirs) => theirs.id === m.id)?.completedAt;
+      const kept = completedAt && was && before?.doneDay === dayOfInstant(was) ? null : before?.doneDay;
+      const row: GoalMilestoneRow = { ...before, id, title: m.title, dueDay: m.targetDate, doneDay: m.done ? (kept ?? (completedAt ? dayOfInstant(completedAt) : day)) : null };
       if (row.contributes !== undefined || !m.contributes) row.contributes = m.contributes;
       if (row.weight !== undefined || m.weight !== "1") row.weight = m.weight;
       return row;

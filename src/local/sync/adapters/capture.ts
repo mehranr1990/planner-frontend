@@ -75,6 +75,7 @@ function captureAdapter(type: "CAPTURE" | "VOICE_CAPTURE", order: number): Entit
   const voice = type === "VOICE_CAPTURE";
   return {
     type,
+    version: 2,
     order,
     space: "personal",
     tables: [...new Set([...EXPENSE_TABLES, "syncRecords", ...Object.values(DESTINATIONS).map(([, , table]) => table)])],

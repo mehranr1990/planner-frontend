@@ -81,6 +81,7 @@ type DayFields = { localDate: string; items: DayItem[] };
 
 export const dailyPlanAdapter: EntityAdapter<DayFields> = {
   type: "DAILY_PLAN",
+  version: 2,
   order: 72,
   space: "personal",
   tables: ["planDays", "tasks", "projectTasks", "projectTaskTombstones", "syncOps"],
@@ -193,6 +194,7 @@ async function blockLocalId(ctx: AdapterCtx, serverId: string): Promise<string> 
 
 export const prioritiesAdapter: EntityAdapter<PriorityFields> = {
   type: "DAY_PRIORITIES",
+  version: 2,
   order: 80,
   space: "personal",
   tables: ["planPriorities", "planBlocks", "tasks", "projectTasks", "projectTaskTombstones"],

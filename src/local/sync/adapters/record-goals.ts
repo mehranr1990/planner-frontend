@@ -49,6 +49,13 @@ async function linkedRows(ctx: AdapterCtx, row: GoalRow): Promise<TaskRow[]> {
 async function localTask(ctx: AdapterCtx, link: Link): Promise<TaskRow | undefined> {
   return tasksTable(ctx.db).get(await ctx.localId(link.projectId ? "PROJECT_TASK" : "TASK", link.taskId));
 }
+/** The task of a link is gone for good (as opposed to not arrived yet). */
+async function deletedTask(ctx: AdapterCtx, link: Link): Promise<boolean> {
+  const type = link.projectId ? "PROJECT_TASK" : "TASK";
+  const local = await ctx.localId(type, link.taskId);
+  if (await ctx.db.table(link.projectId ? "projectTaskTombstones" : "tombstones").get(local)) return true;
+  return !!(await recordsTable(ctx.db).get(joinKey(type, link.taskId)))?.deleted;
+}
 
 const GOAL = ["order", "completedDay", "primaryMetricId", "metricOrder", "milestones", "taskLinks"] as const;
 
@@ -139,18 +146,19 @@ export const goalRecordKind: RecordKind = {
       if (goal.lifecycle === "completed") goal.completedDay = fields.completedDay;
     }
     const entries = (fields.milestones ?? []) as Milestone[];
-    let found = 0;
+    const known = new Set<string>();
     for (const m of goal.milestones ?? []) {
       const id = await ctx.serverId("GOAL_MILESTONE", m.id);
       const entry = entries.find((other) => other.id === id);
-      if (entry) found += 1;
+      known.add(id);
       if (entry?.nextAction) m.nextAction = entry.nextAction;
       else delete m.nextAction;
       if (!entry?.doneDay || m.doneDay === null) continue;
       const stamp = server?.milestones?.find((theirs) => theirs.id === id)?.completedAt;
       if (!entry.serverDoneDay || (stamp && entry.serverDoneDay === dayOfInstant(stamp))) m.doneDay = entry.doneDay;
     }
-    if (found < entries.length) return false;
+    // Wait only for a milestone the server still has: one removed online leaves a stale entry behind.
+    if (entries.some((entry) => !known.has(entry.id) && server?.milestones?.some((theirs) => theirs.id === entry.id))) return false;
     if (goal.metrics) {
       const order = (fields.metricOrder ?? []) as string[];
       const ids = new Map<string, string>();
@@ -170,6 +178,8 @@ export const goalRecordKind: RecordKind = {
     for (const link of (fields.taskLinks ?? []) as Link[]) {
       const task = await localTask(ctx, link);
       if (task) wanted.set(task.id, { task, link });
+      // Projects are pulled after this record: writing without the link would later unlink it everywhere.
+      else if (!(await deletedTask(ctx, link))) return false;
     }
     const now = new Date(ctx.now()).toISOString();
     for (const task of await linkedRows(ctx, stored)) {

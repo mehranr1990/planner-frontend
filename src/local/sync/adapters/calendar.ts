@@ -62,6 +62,8 @@ type BlockFields = { title: string; schedule: CalendarScheduleValue; taskId: str
 
 export const timeBlockAdapter: EntityAdapter<BlockFields> = {
   type: "TIME_BLOCK",
+  // Rows that used to be skipped or waiting are planned again.
+  version: 2,
   order: 62,
   space: "personal",
   tables: ["planBlocks", "planTombstones", "tasks", "projectTasks", "projectTaskTombstones", "syncOps"],
@@ -178,6 +180,8 @@ const eventBody = (fields: EventFields) => ({
 
 export const calendarEventAdapter: EntityAdapter<EventFields> = {
   type: "CALENDAR_EVENT",
+  // Rows that used to be skipped or waiting are planned again.
+  version: 2,
   order: 60,
   space: "personal",
   tables: ["planBlocks", "planTombstones", "syncOps"],

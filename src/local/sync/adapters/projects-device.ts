@@ -45,7 +45,7 @@ async function taskReasons(ctx: AdapterCtx, row: ProjectTaskRow): Promise<string
   if (!personal.date && row.due) out.push("cleared-date");
   if (personal.durationMinutes !== null && personal.durationMinutes !== fields.estimatedMinutes) out.push("duration");
   const own = personal as unknown as Row;
-  for (const key of ["energy", "context", "notes", "checklist", "labels", "links", "category", "goalId"]) if (filled(own[key])) out.push(key);
+  for (const key of ["energy", "context", "notes", "checklist", "labels", "links", "category"]) if (filled(own[key])) out.push(key);
   return out;
 }
 
