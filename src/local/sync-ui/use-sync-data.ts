@@ -37,7 +37,8 @@ export function nameIn(fields: unknown): string | undefined {
   return undefined;
 }
 
-export async function namesOf(db: LocalDb, keys: string[]): Promise<Record<string, ItemName>> {
+/** `setAsideCopies` name what no longer exists here (deleted, then changed on another device). */
+export async function namesOf(db: LocalDb, keys: string[], setAsideCopies: RecoveryRow[] = []): Promise<Record<string, ItemName>> {
   const registry = createSyncRegistry({ retentionPolicyVersion: async () => "" });
   const ctx = createAdapterCtx(db, Date.now);
   const out: Record<string, ItemName> = {};
@@ -52,6 +53,8 @@ export async function namesOf(db: LocalDb, keys: string[]): Promise<Record<strin
       const local = await db.transaction("rw", tables, () => adapter.read(ctx, record.localId)).catch(() => null);
       name = nameIn(local?.fields) ?? name;
     }
+    const copy = setAsideCopies.find((entry) => entry.recordKey === key);
+    name ??= nameIn(copy?.local) ?? nameIn(copy?.remote);
     const mark = type === "FINANCE_TRANSACTION" && record?.waiting === BILL_MARK ? await billMark(db, record.localId) : null;
     out[key] = { type, ...(name ? { name } : {}), ...(mark ? { mark, name: mark.name } : {}) };
   }
@@ -72,7 +75,7 @@ export function useSyncData(sync: SyncContextValue | null, revision: number): Sy
       const [status, recovery] = await Promise.all([sync.engine.status(), sync.engine.listRecovery()]);
       const keys = new Set([...status.held, ...status.refused, ...status.waiting].map((x) => x.record).concat(status.keptLocal, status.unapplied ?? [], status.differs ?? [], (status.acknowledged ?? []).map((x) => x.record), recovery.map((r) => r.recordKey)));
       // The lists are only shown while Sync is on.
-      const names = isOn(status) ? await namesOf(sync.db, [...keys]) : {};
+      const names = isOn(status) ? await namesOf(sync.db, [...keys], recovery) : {};
       const cloudOnly = isOn(status) ? await readCloudOnly(sync.db) : [];
       if (alive && mine === sequence) setData({ status, recovery, names, cloudOnly });
     };
