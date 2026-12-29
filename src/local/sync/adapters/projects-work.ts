@@ -22,6 +22,7 @@ import { idsTable, recordsTable } from "../tables";
 import type { AdapterCtx, AnyAdapter, Command, EntityAdapter, LocalRecord } from "../types";
 import { readSubtask, removeSubtask, subtaskIds, writeSubtask } from "./projects-subtasks";
 import { UNPLACED } from "./projects-unplaced";
+import { clientValue } from "./client-record-b";
 import { busy, checklistChange, keptForUndo, gate, missing, record, sectionOf, serverDataOf, TABLES, taskRevision, WAIT_DELETE } from "./projects-shared";
 
 export type TaskFields = {
@@ -332,10 +333,14 @@ const projectTask: EntityAdapter<TaskFields> = {
     const at = new Date(now).toISOString();
     const categories = { DONE: ["done"], CANCELED: ["canceled"], OPEN: ["todo"], IN_PROGRESS: ["active", "review", "blocked"] }[fields.status];
     const current = stored ? workflow.statuses.find((s) => s.id === stored.statusId)?.category : undefined;
+    // The column the owner's other device named (PROJECT_TASK_COLUMN) may have arrived before this status did.
+    const named = (await clientValue(ctx, "PROJECT_TASK_COLUMN", localId))?.statusId;
+    const namedId = typeof named === "string" ? (await ctx.localId("PROJECT_STATUS", named)).replace(`${projectId}/`, "") : undefined;
+    const column = workflow.statuses.find((s) => s.id === namedId && categories.includes(s.category));
     const statusId =
       current && categories.includes(current)
         ? stored!.statusId
-        : (categories.map((c) => workflow.statuses.find((s) => s.category === c)).find(Boolean)?.id ?? initialStatusId(workflow));
+        : (column?.id ?? categories.map((c) => workflow.statuses.find((s) => s.category === c)).find(Boolean)?.id ?? initialStatusId(workflow));
     const phaseId = fields.phaseId ? await ctx.localId("PHASE", fields.phaseId) : null;
     const before = stored ? await taskFields(ctx, stored, kept) : null;
     const { fromSync: _mark, ...base } = (stored ?? {}) as ProjectTaskRow & { fromSync?: boolean };

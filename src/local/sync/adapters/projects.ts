@@ -20,7 +20,8 @@ import { same } from "../merge";
 import type { Command, EntityAdapter, ProjectScopeAdapter, AnyAdapter } from "../types";
 import { changed } from "./goals";
 import { DEVICE_ONLY, deviceOnlyAdapter, forgetDeviceOnly } from "./projects-device";
-import { arrivedNote } from "./record-projects";
+import { arrivedNote, digest } from "./record-projects";
+import { clientValue } from "./client-record-b";
 import { extraAdapters, extrasOfRow } from "./projects-extras";
 import { recordAdapters } from "./projects-records";
 import { dropUploadedFile } from "./files";
@@ -134,15 +135,19 @@ export function createProjectAdapters(options: ProjectSyncOptions): { adapters: 
       row.manualStatus = manualLocal(fields.manualStatus);
       row.status = fields.state === "ARCHIVED" ? "archived" : "active";
       if ((row.statusNote?.text.trim() || null) !== fields.statusNote) {
-        row.statusNote = fields.statusNote ? { text: fields.statusNote, at: new Date(ctx.now()).toISOString() } : null;
-        // Not a time of this device's own (record-projects.ts).
-        if (row.statusNote) await ctx.db.meta.put({ key: arrivedNote(localId), value: row.statusNote.at });
+        // The writer's own time of these words, where its private record is here already (record-projects.ts).
+        const told = fields.statusNote ? await clientValue(ctx, "PROJECT_NOTE", localId) : null;
+        const own = told && told.noteDigest === digest(fields.statusNote!) ? (told.statusNoteAt as string) : null;
+        row.statusNote = fields.statusNote ? { text: fields.statusNote, at: own ?? new Date(ctx.now()).toISOString() } : null;
+        if (row.statusNote && !own) await ctx.db.meta.put({ key: arrivedNote(localId), value: row.statusNote.at });
       }
       if (colorOf(row) !== fields.color) {
         const tint = (Object.keys(TINT_COLOR) as ProjectRow["tint"][]).find((k) => TINT_COLOR[k] === fields.color?.toUpperCase());
         if (tint) row.tint = tint;
         row.syncColor = { raw: fields.color, tint: row.tint };
       }
+      // A Project that is here again: the revision of its old deletion says nothing about the next one.
+      if (stored?.deletedAt !== undefined || stored?.serverDeleted) await ctx.db.meta.delete(`syncProjectDeleted:${localId}`);
       delete row.deletedAt;
       delete row.serverDeleted;
       row.rev = (stored?.rev ?? 0) + 1;

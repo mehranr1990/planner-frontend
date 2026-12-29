@@ -106,6 +106,25 @@ describe("never an unqualified synced", () => {
     expect(await headline(engine, await engine.runOnce())).toBe("synced");
   });
 
+  it("a ledger record a fresh bootstrap leaves out is kept and named, not dropped", async () => {
+    const db = await openLocalDb(`honesty-${randomUUID()}`);
+    await db.table("syncState").put({ key: "link", accountId: "a", status: "linked", watermark: 0, consent: { textVersion: "p18-1", at: 1 }, catalog: [] });
+    const id = randomUUID();
+    const key = `FINANCE_TRANSACTION|${id}`;
+    await db.table("syncRecords").put({ key, localKey: key, type: "FINANCE_TRANSACTION", localId: id, id, scope: "", rev: 1, base: {}, baseData: {}, deleted: false, gen: 0, planned: 0 });
+    const transport: SyncTransport = {
+      status: async () => ({ epoch: "e1", entities: [], operations: [] }),
+      scopes: async () => [],
+      // A bootstrap from the start that does not name the transaction.
+      pull: async () => ({ status: "ACTIVE", scopeId: null, phase: "INCREMENTAL", reset: true, epoch: "e1", cursor: "c1", hasMore: false, items: [] }),
+      push: async () => [],
+    };
+    const engine = createSyncEngine({ db, registry: { adapters: [notes()] }, transport, sessionAccountId: async () => "a", storage: null });
+    expect(await headline(engine, await engine.runOnce())).toBe("attention");
+    expect((await db.table("syncRecords").get(key)).deleted).toBe(false);
+    expect((await engine.status()).differs).toEqual([key]);
+  });
+
   it("local data sync cannot place is named, not called synced", async () => {
     const { db, engine } = await world([]);
     await db.table("localFiles").put({ id: "f", ownerType: "task", ownerId: "nowhere", name: "a.txt", versions: [] });

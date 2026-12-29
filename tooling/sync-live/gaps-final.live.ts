@@ -1,6 +1,6 @@
 /* The last coverage gaps, two devices against the real server: the device-only history, board, log and link data. */
 // Keep first: it installs IndexedDB before any module loads Dexie.
-import { createAccount, createDevice, ORIGIN, PASSWORD, type Device } from "./device";
+import { createAccount, createDevice, ORIGIN, PASSWORD, rest, type Device } from "./device";
 import { describe, expect, it } from "vitest";
 import { getPlannerToday } from "@/data/clock";
 import { createProjectLifecycle } from "@/local/sync/project-lifecycle";
@@ -200,5 +200,103 @@ describe("closed gaps", () => {
     expect((await one(b, "projects", pid)).deletedAt).toBeUndefined();
     await clean(a);
     await clean(b);
+    // The device that deleted it before deletes it again: a delete, not a stale restore.
+    await a.repos.settings.remove(pid, { name: "Board", password: PASSWORD });
+    await settle(a);
+    expect(await lifecycle(a).pending()).toEqual([{ projectId: pid, name: "Board", action: "delete" }]);
+    await lifecycle(a).remove(pid, PASSWORD);
+    await settle(a, b);
+    expect((await one(b, "projects", pid)).deletedAt).toBeDefined();
+  });
+
+  it("keeps a column of the same status, a column order, the column beside an online completion, a colliding save and draft edits", async () => {
+    const account = await createAccount();
+    const a = await createDevice(account);
+    const project = await a.repos.projectCreate.create({ name: "Cols", key: "COL", template: "kanban", startDate: "2026-12-01", endDate: "2027-03-01" });
+    const pid = project.id;
+    const phase = (await a.repos.milestones.listPhases(pid))[0]!;
+    const task = await a.repos.projectTasks.create(pid, { title: "in qa", phaseId: phase.id });
+    type Board = { statuses: { id: string; name: string; category: string }[]; transitions: Record<string, string[]> };
+    const board = async (device: Device) => (await one(device, "projectWorkflows", pid)).workflow as Board;
+    const now = await board(a);
+    await a.repos.workflowDrafts.saveDraft(pid, { statuses: [...now.statuses, { id: "qa", name: "QA", category: "active" }] as never, transitions: { ...now.transitions, qa: [] } });
+    await a.repos.workflowDrafts.publish(pid, {});
+    const qa = (await board(a)).statuses.find((s) => s.name === "QA")!;
+    // Column order and the task's column, written as the board screen's rows.
+    const row = await one(a, "projectWorkflows", pid);
+    const ordered = [qa, ...(await board(a)).statuses.filter((s) => s.id !== qa.id)];
+    await a.db.table("projectWorkflows").put({ ...row, workflow: { ...(row.workflow as object), statuses: ordered }, rev: (row.rev as number) + 1 });
+    await a.db.table("projectTasks").update(task.id, { statusId: qa.id });
+    const doc = await a.repos.projectWork.createDocument(pid, { title: "Page", body: "one" });
+    await a.turnOn();
+    await settle(a);
+    const b = await second(account);
+    await settle(a, b);
+    await clean(a);
+    await clean(b);
+    const names = async (device: Device) => (await board(device)).statuses.map((s) => s.name);
+    const column = async (device: Device) => {
+      const statusId = (await one(device, "projectTasks", task.id)).statusId;
+      return (await board(device)).statuses.find((s) => s.id === statusId)!.name;
+    };
+    expect(await names(b)).toEqual(await names(a));
+    expect(await column(b)).toBe("QA");
+
+    // A save made offline on each side: the number one device used is taken by the other's text.
+    const rev = async (device: Device) => (await one(device, "projectDocuments", doc.id)).rev as number;
+    await a.repos.projectWork.saveDocument(pid, doc.id, { title: "Page", body: "from a" }, await rev(a));
+    await b.repos.projectWork.saveDocument(pid, doc.id, { title: "Page", body: "from b" }, await rev(b));
+    await settle(a, b);
+    await settle(a, b);
+    for (const entry of await b.engine.listRecovery()) await b.engine.resolve(entry.id, "theirs");
+    await settle(b, a);
+
+    // A second status note, and the board draft edited on both sides with a lost response.
+    await a.repos.projects.setStatus(pid, { health: "at-risk", note: "first note" });
+    await settle(a, b);
+    await a.repos.projects.setStatus(pid, { health: "at-risk", note: "second note" });
+    const written = (await one(a, "projects", pid)).statusNote as { at: string };
+    await settle(a, b);
+    expect((await one(b, "projects", pid)).statusNote).toMatchObject({ text: "second note", at: written.at });
+    const base = await board(a);
+    const draft = (name: string) => ({ statuses: [...base.statuses, { id: `x-${name}`, name, category: "todo" }] as never, transitions: { ...base.transitions, [`x-${name}`]: [] } });
+    await a.repos.workflowDrafts.saveDraft(pid, draft("from a"));
+    a.state.fault = "drop-push-response";
+    await a.run();
+    await settle(a);
+    await b.repos.workflowDrafts.saveDraft(pid, draft("from b"));
+    await settle(b);
+    const differences = (await b.engine.listRecovery()).filter((entry) => entry.kind === "conflict");
+    for (const entry of differences) await b.engine.resolve(entry.id, "mine");
+    await settle(b, a);
+    await settle(a, b);
+    const draftNames = async (device: Device) => ((await one(device, "projectWorkflowDrafts", pid)).draft as Board).statuses.map((s) => s.name);
+    expect(await draftNames(a)).toEqual(await draftNames(b));
+    expect(await draftNames(a)).toContain("from b");
+
+    // Completed online: an older "QA" must not reopen it, on a fresh device either.
+    const scopeId = (await a.engine.status()).scopes.find((scope) => scope.scopeId)!.scopeId;
+    const online = async () => (await rest(account, "GET", `projects/${scopeId}/tasks/${task.id}`)) as unknown as { revision: number; status: string };
+    await rest(account, "PATCH", `projects/${scopeId}/tasks/${task.id}`, { status: "DONE" }, { "If-Match": `"${(await online()).revision}"`, "Idempotency-Key": crypto.randomUUID() });
+    const c = await second(account);
+    await settle(c, a, b);
+    for (const device of [c, a, b]) expect(await column(device)).toBe("Done");
+    expect((await online()).status).toBe("DONE");
+  });
+
+  it("does not let a capture that became an expense be sorted a second time", async () => {
+    const account = await createAccount();
+    const a = await createDevice(account);
+    const item = await a.repos.inbox.capture({ text: "coffee 50000" });
+    await a.turnOn();
+    await settle(a);
+    await a.repos.finance.addTransaction({ kind: "expense", amountToman: 50000, category: "food", title: "coffee", day: today, time: "10:00", note: "", sourceCaptureId: item.id } as never);
+    await a.repos.inbox.process(item.id, { to: "journal" } as never).catch(() => undefined);
+    await settle(a);
+    await a.repos.inbox.restore([item.id]);
+    await settle(a);
+    const server = (await rest(account, "GET", "finance/transactions?limit=50")) as unknown as { items: { type: string }[] };
+    expect(server.items.filter((t) => t.type === "EXPENSE")).toHaveLength(1);
+    expect((await a.engine.status()).waiting.length + (await a.engine.status()).refused.length + ((await a.engine.status()).differs?.length ?? 0) + (await a.engine.listRecovery()).length).toBeGreaterThan(0);
   });
 });

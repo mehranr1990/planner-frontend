@@ -229,6 +229,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
     }, true);
   }
 
+  const LEDGER = "FINANCE_TRANSACTION";
   /** Records a finished bootstrap did not deliver were deleted on the server. Unsent local edits are kept. */
   async function sweep(scope: ScopeRow, kept: ReadonlySet<string>): Promise<void> {
     const stale = await recordsTable(db)
@@ -242,7 +243,13 @@ export function createSyncEngine(options: SyncEngineOptions) {
       .equals(scope.scopeId)
       .filter((r) => r.gen < scope.gen && !!r.shadow && (r.rev === 0 || !byType.has(r.type)) && !r.planned)
       .delete();
-    for (const record of stale.sort((a, b) => byType.get(b.type)!.order - byType.get(a.type)!.order)) {
+    // The ledger is never hard-deleted on the server: a transaction it did not deliver is kept here and named, not
+    // dropped (the server leaves out a row it cannot read).
+    for (const record of await recordsTable(db).where("scope").equals(scope.scopeId).filter((r) => r.type === LEDGER && (r.undelivered === true || r.gen < scope.gen)).toArray()) {
+      const missing = record.gen < scope.gen && record.rev > 0 && !record.deleted;
+      if (missing !== !!record.undelivered) await recordsTable(db).put({ ...record, undelivered: missing || undefined, differs: missing || undefined });
+    }
+    for (const record of stale.filter((r) => r.type !== LEDGER).sort((a, b) => byType.get(b.type)!.order - byType.get(a.type)!.order)) {
       record.shadow = { rev: record.rev, deleted: true, data: null };
       await recordsTable(db).put(record);
       await settle(core, record);

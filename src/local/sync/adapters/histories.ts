@@ -365,22 +365,31 @@ const snapshotSlot = (row: JournalRevisionRow) => safe(`${row.at}:${digest(snaps
 const ofRef = (ctx: AdapterCtx, ref: string) => journalRevisionsTable(ctx.db).where("ref").equals(ref).toArray();
 
 /** Puts another device's snapshot into the list: by time, equal neighbours folded, what is current now stays last. */
-async function mergeSnapshot(ctx: AdapterCtx, ref: string, incoming: Omit<JournalRevisionRow, "id" | "rev">): Promise<void> {
+async function mergeSnapshot(ctx: AdapterCtx, ref: string, incoming: Omit<JournalRevisionRow, "id">): Promise<void> {
   const table = journalRevisionsTable(ctx.db);
   const stored = await ofRef(ctx, ref);
   if (stored.some((row) => row.at === incoming.at && snapshotContent(row) === snapshotContent(incoming))) return;
   // What sync itself wrote with the same words is this edit's echo here (or the step before its mood arrived).
   const words = (row: Pick<JournalRevisionRow, "deleted" | "entry" | "free">) => JSON.stringify(row.entry ? [row.deleted, row.entry.wentWell, row.entry.text] : [row.deleted, row.free?.content]);
-  const sorted = [...stored.filter((row) => !row.arrived || words(row) !== words(incoming)), { ...incoming, id: "", rev: 0 }].sort((a, b) => a.at - b.at || a.rev - b.rev);
-  const list: JournalRevisionRow[] = [];
-  for (const row of sorted) if (!list.length || snapshotContent(list.at(-1)!) !== snapshotContent(row)) list.push(row);
   const day = DAY.test(ref) ? await journalTable(ctx.db).get(ref) : undefined;
   const free = DAY.test(ref) ? undefined : await journalRecordsTable(ctx.db).get(ref);
   const tombstone = DAY.test(ref) && !day ? await tombstoneTable(ctx.db).get(ref) : undefined;
-  const now = day ? snapshotContent({ deleted: false, entry: day.entry }) : free ? snapshotContent({ deleted: free.deleted, free: { ...free, localDate: free.day } }) : null;
-  const at = now === null ? -1 : list.findLastIndex((row) => snapshotContent(row) === now);
+  const current = day
+    ? { deleted: false, entry: day.entry, at: day.updatedAt }
+    : free
+      ? { deleted: free.deleted, free: { title: free.title, content: free.content, localDate: free.day, timezone: free.timezone, deleted: free.deleted }, at: free.updatedAt }
+      : null;
+  // What is current now is part of the list even where no snapshot of it was taken.
+  const known = current && [...stored, incoming].some((row) => snapshotContent(row) === snapshotContent(current));
+  const extra = current && !known ? [{ ...current, ref, id: "", rev: 0, arrived: true }] : [];
+  const sorted = [...extra, ...stored.filter((row) => !row.arrived || words(row) !== words(incoming)), { ...incoming, id: "" }].sort((a, b) => a.at - b.at || a.rev - b.rev);
+  const list: JournalRevisionRow[] = [];
+  for (const row of sorted) if (!list.length || snapshotContent(list.at(-1)!) !== snapshotContent(row)) list.push(row);
+  const at = current ? list.findLastIndex((row) => snapshotContent(row) === snapshotContent(current)) : -1;
   if (at >= 0) list.push(...list.splice(at, 1));
-  let rev = 0;
+  // Screens hold the current number: it is never lowered.
+  const numbered = list.filter((row) => !(row.entry && row.deleted)).length;
+  let rev = Math.max(0, (day?.rev ?? free?.rev ?? tombstone?.rev ?? 0) - numbered);
   const next = list.map((row) => {
     // A day's removal keeps the number of the snapshot it removed.
     const removal = !!row.entry && row.deleted;
@@ -431,7 +440,8 @@ const journalRevisionKind: RecordKind = {
     // The entry itself is still on its way.
     if (!here) return false;
     await mergeSnapshot(ctx, target, {
-      ref: target, at: Date.parse(fields.at as string), deleted: fields.deleted as boolean,
+      // Saves of one instant keep the order their numbers gave them.
+      ref: target, at: Date.parse(fields.at as string), rev: fields.rev as number, deleted: fields.deleted as boolean,
       ...(fields.entry ? { entry: fields.entry as JournalRevisionRow["entry"] } : { free: fields.free as JournalRevisionRow["free"] }),
     });
   },

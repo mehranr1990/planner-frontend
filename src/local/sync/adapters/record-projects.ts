@@ -23,7 +23,7 @@ import type { AdapterCtx, Fields, Ref } from "../types";
 import type { RecordKind } from "./client-record";
 import { agreedOnly, recordOf } from "./client-record-b";
 import { servedRevision } from "./projects-shared";
-import { workflowOf } from "./projects-work";
+import { KEPT, workflowOf } from "./projects-work";
 
 const TABLES = ["meta", "projects", "projectWorkflows", "projectWorkflowDrafts", "projectTasks", "projectRisks", "projectActivity", "projectRiskHistory", "projectDocuments", "projectDocumentVersions"];
 
@@ -103,6 +103,13 @@ async function mapDraft(draft: WorkflowDraft, map: (id: string) => Promise<strin
   return { ...draft, statuses, transitions, ...(approvals ? { approvals } : {}) };
 }
 
+/** The columns of the cloud's board as last seen. */
+async function publishedStates(ctx: AdapterCtx, projectId: string): Promise<Set<string>> {
+  const record = await recordOf(ctx, "PROJECT_WORKFLOW", `board:${projectId}`);
+  const data = (record?.shadow?.data ?? record?.baseData) as { definition?: { states: { id: string }[] } } | null | undefined;
+  return new Set(data?.definition?.states.map((state) => state.id) ?? []);
+}
+
 const BOARD = ["columnOrder", "draft"] as const;
 const boardKind: RecordKind = {
   ...ofProject,
@@ -120,7 +127,8 @@ const boardKind: RecordKind = {
     // A board nobody changed has no order of its own to tell.
     if (board && (board.rev > 1 || base?.columnOrder)) {
       columnOrder = [];
-      for (const status of board.workflow.statuses) columnOrder.push(await statusServer(ctx, target, status.id));
+      // A column kept only for tasks here (its board dropped it) is this device's own.
+      for (const status of board.workflow.statuses) if (!status.id.startsWith(KEPT)) columnOrder.push(await statusServer(ctx, target, status.id));
     }
     const value = draft ? await mapDraft(draft.draft, (id) => statusServer(ctx, target, id)) : null;
     if (!base && !columnOrder && !value) return null;
@@ -136,8 +144,11 @@ const boardKind: RecordKind = {
         const index = order.indexOf(await statusServer(ctx, target, status.id));
         at.set(status.id, index < 0 ? order.length : index);
       }
-      // The columns themselves arrive with PROJECT_WORKFLOW: wait for one the order names and this board has not yet.
-      if (order.length > board.workflow.statuses.length) return false;
+      // The columns themselves arrive with PROJECT_WORKFLOW: wait for one the cloud's board has and this one not yet.
+      const here = new Set<string>();
+      for (const status of board.workflow.statuses) here.add(await statusServer(ctx, target, status.id));
+      const published = await publishedStates(ctx, target);
+      if (order.some((id) => !here.has(id) && published.has(id))) return false;
       const statuses = [...board.workflow.statuses].sort((a, b) => at.get(a.id)! - at.get(b.id)!);
       if (statuses.some((s, i) => s.id !== board.workflow.statuses[i]!.id)) await workflowsTable(ctx.db).put({ ...board, workflow: { ...board.workflow, statuses }, rev: board.rev + 1, updatedAt: ctx.now() });
     }
@@ -167,9 +178,10 @@ const columnKind: RecordKind = {
     if (!task || !(await writable(ctx.db, task.projectId))) return agreedOnly(base);
     const statuses = (await workflowsTable(ctx.db).get(task.projectId))?.workflow.statuses ?? [];
     const column = statuses.find((s) => s.id === task.statusId);
-    if (!column) return agreedOnly(base);
-    const first = statuses.find((s) => serverStatus(s.category) === serverStatus(column.category));
-    const needed = column.category === "review" || column.category === "blocked" || first?.id !== column.id;
+    if (!column || column.id.startsWith(KEPT)) return agreedOnly(base);
+    // Which column it is must be said as soon as the server status fits more than one (another device may order them differently).
+    const shared = statuses.filter((s) => serverStatus(s.category) === serverStatus(column.category)).length > 1;
+    const needed = column.category === "review" || column.category === "blocked" || shared;
     if (!needed && !base) return null;
     return { fields: { statusId: await statusServer(ctx, task.projectId, column.id) }, requires: [{ type: "PROJECT_TASK", localId: target }] };
   },
@@ -180,8 +192,8 @@ const columnKind: RecordKind = {
     const statusId = await statusLocal(ctx, task.projectId, fields.statusId);
     const statuses = (await workflowsTable(ctx.db).get(task.projectId))?.workflow.statuses ?? [];
     const column = statuses.find((s) => s.id === statusId);
-    // The column is not here yet: the board is on its way.
-    if (!column) return false;
+    // The column is not here yet: the board is on its way. One the cloud's board no longer has says nothing.
+    if (!column) return (await publishedStates(ctx, task.projectId)).has(fields.statusId) ? false : undefined;
     // The task's status changed since (completed online, say): the status wins over an older column.
     const now = statuses.find((s) => s.id === task.statusId);
     if (now && serverStatus(now.category) !== serverStatus(column.category)) return;
@@ -257,7 +269,7 @@ const riskKind: RecordKind = {
 type Save = { version: number; title: string; body: string; at: string };
 /** Meta key: the time sync gave a status note that arrived from the cloud. */
 export const arrivedNote = (projectId: string) => `syncNoteArrived:${projectId}`;
-const digest = (text: string) => {
+export const digest = (text: string) => {
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
   return (hash >>> 0).toString(36);
