@@ -8,7 +8,7 @@ import { profileIdForAccount } from "../db/registry";
 import type { LocalDb, ProfileId } from "../db";
 import { createAdapterCtx, joinKey } from "./ctx";
 import { safeLocalStorage } from "../boot/prefs";
-import { same } from "./merge";
+import { merge3, same } from "./merge";
 import { scanStays, type Stays } from "./stays";
 import { adoptServerId, commit, ensureRecord, evaluate, getRecord, ingest, recordByLocal, setAside, settle, type Core } from "./records";
 import { idsTable, opsTable, readLink, readScopes, recordsTable, recoveryTable, scopeKey, stateTable } from "./tables";
@@ -880,6 +880,11 @@ export function createSyncEngine(options: SyncEngineOptions) {
         if (choice === "theirs") {
           if (fields) await adapter.write(ctx, { localId: record.localId, fields, data: state.data, scopeId: record.scope });
           else await adapter.remove(ctx, record.localId);
+        } else {
+          // "Mine" wins where this device changed something. What only the other device changed is taken in (never sent
+          // back stale), and so is what the state carries outside the fields.
+          const own = (await adapter.read(ctx, record.localId))?.fields;
+          if (own && fields) await adapter.write(ctx, { localId: record.localId, fields: merge3(record.base, own, fields, []).fields, data: state.data, scopeId: record.scope });
         }
         commit(record, { rev: state.rev, fields, data: state.data, deleted: state.deleted });
         delete record.blocked;

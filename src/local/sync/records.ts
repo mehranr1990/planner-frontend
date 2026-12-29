@@ -109,6 +109,7 @@ export async function settle(core: Core, record: RecordRow): Promise<void> {
     } else if (fields && remote.fields && (await adapter.pristine?.(core.ctx, record.localId))) {
       if (!(await write())) return;
     } else if (!(fields && remote.fields && same(fields, remote.fields))) return; // two sides, no common base: the push phase decides
+    else if (!(await write())) return; // equal fields, but the state also carries data the row lacks (e.g. a repeat)
   } else if (fields && same(fields, record.base)) {
     if (remote.deleted) await adapter.remove(core.ctx, record.localId, record.shadow.removed);
     else if (!(await write())) return;
@@ -223,7 +224,8 @@ export async function evaluate(core: Core, record: RecordRow, createdSeq: number
       return null;
     }
     desired = merged.fields;
-    if (!same(desired, localFields)) {
+    // Also when no field differs: a newer state carries data outside the fields (e.g. that a task now repeats).
+    if (record.shadow || !same(desired, localFields)) {
       // Only fields without a local edit take the server value.
       const written = await adapter.write(core.ctx, { localId: record.localId, fields: desired, data: remote.data, scopeId: record.scope });
       if (written === false) return null;
