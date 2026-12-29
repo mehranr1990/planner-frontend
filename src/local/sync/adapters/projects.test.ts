@@ -48,6 +48,21 @@ const SERVER: Record<string, (f: F) => unknown> = {
 };
 
 describe("Project adapters", () => {
+  it("writes a task's own instants to the Personal copy too", async () => {
+    const db = await openLocalDb("sync-unit-task-stamps");
+    const r = createLocalRepositories(db);
+    const project = await r.projectCreate.create({ name: "Unit", key: "STMP", template: "blank", startDate: "", endDate: "" });
+    const phase = (await r.milestones.listPhases(project.id))[0]!;
+    const task = await r.projectTasks.create(project.id, { title: "T", phaseId: phase.id });
+    const { workflow } = (await db.table("projectWorkflows").get(project.id))!;
+    await db.table("projectTasks").update(task.id, { statusId: workflow.statuses.find((s: { category: string }) => s.category === "done").id });
+    const extra = adapter("PROJECT_EXTRA");
+    const createdAt = "2026-01-02T03:04:05.000Z";
+    const completedAt = "2026-01-03T03:04:05.000Z";
+    await extra.write(createAdapterCtx(db, Date.now), { localId: `TASK:${task.id}`, fields: { createdAt, startedAt: null, completedAt, showInCalendar: true } } as never);
+    for (const table of ["projectTasks", "tasks"]) expect(await db.table(table).get(task.id), table).toMatchObject({ createdAt, completedAt });
+  });
+
   it("satisfy the adapter contract on rows made through the repositories", async () => {
     const db = await openLocalDb("sync-unit-projects");
     const r = createLocalRepositories(db);

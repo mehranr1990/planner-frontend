@@ -95,7 +95,8 @@ const reviewFigures: Probe = async (db) => {
     const theirs = await cloudCopy(db, "GOAL_REVIEW", row.id);
     if (!theirs) continue;
     const percentage = Number((theirs.snapshot as Row | undefined)?.percentage ?? 0);
-    if (!(Math.abs(instant(row.createdAt) - instant(theirs.createdAt)) < 1000) || Number(row.percentage) !== Number(percentage.toFixed(2))) count += 1;
+    const revision = (theirs.snapshot as Row | undefined)?.goalRevision;
+    if (!(Math.abs(instant(row.createdAt) - instant(theirs.createdAt)) < 1000) || Number(row.percentage) !== Number(percentage.toFixed(2)) || (revision !== undefined && row.goalRevision !== revision)) count += 1;
   }
   return count;
 };

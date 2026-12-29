@@ -282,6 +282,10 @@ async function write(ctx: AdapterCtx, kind: ExtraKind, id: string, v: Record<str
         // An open task keeps none, whatever an earlier completion left behind.
         completedAt: done ? (instant("completedAt") ?? row.completedAt) : undefined,
       });
+      // The Personal copy shows the same instants; no other record carries them there.
+      const stored = await taskRows(ctx.db).get(id);
+      const personal = await tasksTable(ctx.db).get(id);
+      if (stored && personal) await put(tasksTable(ctx.db), personal, { createdAt: stored.createdAt, ...(done ? { completedAt: stored.completedAt } : {}) });
       const detail = await detailRows(ctx.db).get(id);
       if (detail) await put(detailRows(ctx.db), detail, { showInCalendar: !!v.showInCalendar });
       else if (!v.showInCalendar) await detailRows(ctx.db).put({ id, projectId: row.projectId, subtasks: [], showInCalendar: false, rev: 1, updatedAt: now });
