@@ -25,7 +25,7 @@ import { agreedOnly, recordOf } from "./client-record-b";
 import { servedRevision } from "./projects-shared";
 import { workflowOf } from "./projects-work";
 
-const TABLES = ["projects", "projectWorkflows", "projectWorkflowDrafts", "projectTasks", "projectRisks", "projectActivity", "projectRiskHistory", "projectDocuments", "projectDocumentVersions"];
+const TABLES = ["meta", "projects", "projectWorkflows", "projectWorkflowDrafts", "projectTasks", "projectRisks", "projectActivity", "projectRiskHistory", "projectDocuments", "projectDocumentVersions"];
 
 /** The Project can be written to from here: it is this person's, and not deleted. */
 async function writable(db: LocalDb, projectId: string): Promise<boolean> {
@@ -49,29 +49,27 @@ const noteKind: RecordKind = {
   ...ofProject,
   kind: "PROJECT_NOTE",
   tables: TABLES,
-  shape: ["statusNoteAt"],
+  shape: ["statusNoteAt", "noteDigest"],
   important: [],
   outbox: { project: (op) => [op.entityId] },
   keys: async (ctx) => (await projectsTable(ctx.db).toArray()).filter((p) => p.statusNote).map((p) => p.id),
   async read(ctx, { target, base }) {
     if (!(await writable(ctx.db, target))) return agreedOnly(base);
-    const at = (await projectsTable(ctx.db).get(target))!.statusNote?.at;
-    // A note that only arrived from the cloud carries the time it was received: the agreed one stays.
-    if (!at || base?.statusNoteAt) return base && at && base.statusNoteAt !== at && (await edited(ctx, target)) ? { fields: { statusNoteAt: at }, requires: inProject(target) } : agreedOnly(base);
-    return { fields: { statusNoteAt: at }, requires: inProject(target) };
+    const note = (await projectsTable(ctx.db).get(target))!.statusNote;
+    // A note that only arrived from the cloud carries the time it was received, which says nothing.
+    if (!note || (await ctx.db.meta.get(arrivedNote(target)))?.value === note.at) return agreedOnly(base);
+    return { fields: { statusNoteAt: note.at, noteDigest: digest(note.text) }, requires: inProject(target) };
   },
   async write(ctx, { target }, fields) {
     const project = await projectsTable(ctx.db).get(target);
     if (!project) return false;
     if (!project.statusNote || typeof fields.statusNoteAt !== "string" || project.statusNote.at === fields.statusNoteAt) return;
+    // The time of other words than the note has now.
+    if (digest(project.statusNote.text) !== fields.noteDigest) return;
     await projectsTable(ctx.db).put({ ...project, statusNote: { ...project.statusNote, at: fields.statusNoteAt } });
   },
   remove: async () => {},
 };
-/** The person changed the note here since the cloud's copy was taken. */
-async function edited(ctx: AdapterCtx, projectId: string): Promise<boolean> {
-  return !!(await ctx.db.table("outbox").filter((op: OutboxRecord) => op.entityType === "project" && op.entityId === projectId).count());
-}
 
 // ── board ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -181,8 +179,12 @@ const columnKind: RecordKind = {
     if (typeof fields.statusId !== "string") return;
     const statusId = await statusLocal(ctx, task.projectId, fields.statusId);
     const statuses = (await workflowsTable(ctx.db).get(task.projectId))?.workflow.statuses ?? [];
+    const column = statuses.find((s) => s.id === statusId);
     // The column is not here yet: the board is on its way.
-    if (!statuses.some((s) => s.id === statusId)) return false;
+    if (!column) return false;
+    // The task's status changed since (completed online, say): the status wins over an older column.
+    const now = statuses.find((s) => s.id === task.statusId);
+    if (now && serverStatus(now.category) !== serverStatus(column.category)) return;
     if (statusId !== task.statusId) await taskRows(ctx.db).put({ ...task, statusId, rev: task.rev + 1, updatedAt: ctx.now() });
   },
   remove: async () => {},
@@ -253,6 +255,8 @@ const riskKind: RecordKind = {
 };
 
 type Save = { version: number; title: string; body: string; at: string };
+/** Meta key: the time sync gave a status note that arrived from the cloud. */
+export const arrivedNote = (projectId: string) => `syncNoteArrived:${projectId}`;
 const digest = (text: string) => {
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
@@ -320,8 +324,9 @@ const planKind: RecordKind = {
   async read(ctx, { target, slot, base }) {
     const row = await allocationsTable(ctx.db).get(slot);
     const task = await taskRows(ctx.db).get(target);
-    // Once the server has it (the task was reopened) its own record carries it.
-    if (!task || !(await writable(ctx.db, task.projectId)) || (await taken(ctx, slot))) return agreedOnly(base);
+    if (!task || !(await writable(ctx.db, task.projectId))) return agreedOnly(base);
+    // Once the server has it (the task was reopened) its own record carries it, and this one goes.
+    if (await taken(ctx, slot)) return base ? { fields: null } : null;
     if (!row) return base ? { fields: null } : null;
     if (!base && !(await closedTask(ctx, target))) return null;
     return { fields: { date: row.date, plannedMinutes: row.plannedMinutes }, requires: [{ type: "PROJECT_TASK", localId: target }] };

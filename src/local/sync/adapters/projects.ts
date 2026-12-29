@@ -20,6 +20,7 @@ import { same } from "../merge";
 import type { Command, EntityAdapter, ProjectScopeAdapter, AnyAdapter } from "../types";
 import { changed } from "./goals";
 import { DEVICE_ONLY, deviceOnlyAdapter, forgetDeviceOnly } from "./projects-device";
+import { arrivedNote } from "./record-projects";
 import { extraAdapters, extrasOfRow } from "./projects-extras";
 import { recordAdapters } from "./projects-records";
 import { dropUploadedFile } from "./files";
@@ -61,7 +62,7 @@ export function createProjectAdapters(options: ProjectSyncOptions): { adapters: 
     version: 2,
     order: 60,
     space: "project",
-    tables: TABLES,
+    tables: [...TABLES, "meta"],
     important: ["title", "key", "startDate", "endDate", "state", "manualStatus"],
     text: ["description", "statusNote"],
     outbox: { project: (op) => [op.entityId] },
@@ -132,7 +133,11 @@ export function createProjectAdapters(options: ProjectSyncOptions): { adapters: 
       row.endDate = fields.endDate;
       row.manualStatus = manualLocal(fields.manualStatus);
       row.status = fields.state === "ARCHIVED" ? "archived" : "active";
-      if ((row.statusNote?.text.trim() || null) !== fields.statusNote) row.statusNote = fields.statusNote ? { text: fields.statusNote, at: new Date(ctx.now()).toISOString() } : null;
+      if ((row.statusNote?.text.trim() || null) !== fields.statusNote) {
+        row.statusNote = fields.statusNote ? { text: fields.statusNote, at: new Date(ctx.now()).toISOString() } : null;
+        // Not a time of this device's own (record-projects.ts).
+        if (row.statusNote) await ctx.db.meta.put({ key: arrivedNote(localId), value: row.statusNote.at });
+      }
       if (colorOf(row) !== fields.color) {
         const tint = (Object.keys(TINT_COLOR) as ProjectRow["tint"][]).find((k) => TINT_COLOR[k] === fields.color?.toUpperCase());
         if (tint) row.tint = tint;

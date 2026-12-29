@@ -49,10 +49,11 @@ export function createProjectLifecycle(options: { db: LocalDb; engine: Pick<Sync
     async pending(): Promise<{ projectId: string; name: string; action: "delete" | "restore" }[]> {
       const out: { projectId: string; name: string; action: "delete" | "restore" }[] = [];
       for (const project of await projectsTable(db).toArray()) {
-        const known = await db.meta.get(revisionKey(project.id));
-        if (project.deletedAt === undefined) {
-          if (known) out.push({ projectId: project.id, name: project.name, action: "restore" });
-        } else if (!known && (await projectRecord(project.id))?.rev && !project.serverDeleted) out.push({ projectId: project.id, name: project.name, action: "delete" });
+        if (project.deletedAt === undefined) continue;
+        // Gone from the cloud: restoring it there is the only way back (the app's own recovery refuses).
+        const gone = project.serverDeleted || !!(await db.meta.get(revisionKey(project.id)));
+        if (gone) out.push({ projectId: project.id, name: project.name, action: "restore" });
+        else if ((await projectRecord(project.id))?.rev) out.push({ projectId: project.id, name: project.name, action: "delete" });
       }
       return out;
     },
@@ -69,7 +70,8 @@ export function createProjectLifecycle(options: { db: LocalDb; engine: Pick<Sync
     async restore(projectLocalId: string, password: string, revision?: number): Promise<void> {
       const mapped = await idsTable(db).get(joinKey("PROJECT", projectLocalId));
       const serverId = mapped ? mapped.server.slice("PROJECT|".length) : projectLocalId;
-      const known = revision ?? ((await db.meta.get(revisionKey(projectLocalId)))?.value as number | undefined);
+      const record = await projectRecord(projectLocalId);
+      const known = revision ?? ((await db.meta.get(revisionKey(projectLocalId)))?.value as number | undefined) ?? record?.shadow?.rev ?? record?.rev;
       if (known === undefined) throw new ProjectLifecycleError("REVISION_UNKNOWN");
       const result = await send("PROJECT_RESTORE", serverId, known, password);
       await db.meta.delete(revisionKey(projectLocalId));

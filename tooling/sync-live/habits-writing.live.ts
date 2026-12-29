@@ -599,7 +599,7 @@ describe("changes that must not damage the cloud or get stuck", () => {
     expect((await reasons(a)).some((r) => r.startsWith("HABIT_ENTRY"))).toBe(true);
   });
 
-  it("uploads a note whose linked task was deleted, and says why a reminder of it cannot go", async () => {
+  it("uploads a note whose linked task was deleted, and carries a reminder of it to another device", async () => {
     const account = await createAccount();
     const a = await createDevice(account);
     const task = await a.repos.tasks.create({ title: "Temp", date: addDaysToDay(today, 3), time: "10:00" } as never);
@@ -609,7 +609,13 @@ describe("changes that must not damage the cloud or get stuck", () => {
     await a.turnOn();
     await synced(a);
     expect((await items(account, "notes")).map((n) => n.id)).toEqual([note.id]);
-    expect(await reasons(a)).toEqual(["REMINDER: A reminder counted from a Project or deleted task is not synced yet"]);
+    // The cloud cannot hold such a reminder: its private record carries it, and nothing is scheduled online.
+    expect(await reasons(a)).toEqual([]);
+    expect(await items(account, "reminders")).toEqual([]);
+    const b = await createDevice(account);
+    await b.turnOn();
+    await synced(b);
+    expect((await b.db.table("habitReminders").toArray()).map((r) => [r.title, r.taskId])).toEqual([["About task", task.id]]);
     expect((await a.db.table("notesNotes").get(note.id))!.note.taskId).toBe(task.id);
   });
 

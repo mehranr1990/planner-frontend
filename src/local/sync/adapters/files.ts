@@ -12,8 +12,8 @@
  *
  * A Personal file attached to an individual-Project task travels as a copy on the task (file-copies.ts).
  *
- * Not synced (listed as waiting): Project files with more than one version, a project library file linked to a task,
- * detaching a task's own file, project files attached to goals / documents / register items. Folder nesting and
+ * Not synced (listed as waiting): Project files with more than one version and project files attached to goals /
+ * documents / register items. Folder nesting and
  * version notes stay where they are. A voice capture's own metadata belongs to the capture adapter.
  */
 import { sha256Hex } from "../../files/bytes";
@@ -713,8 +713,9 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
         const row = await files(ctx.db).get(fileId);
         const fields = { taskId: await ctx.serverId("TASK", taskId), fileId: await ctx.serverId("FILE", fileId) };
         const place = row ? await placeOf(ctx.db, row) : null;
-        const waiting =
-          !row ? "file-not-on-this-device" : place?.space !== "personal" ? "project-file-link-not-supported" : (await allConfirmed(ctx.db, "FILE", row)) ? null : "file-not-uploaded";
+        // A library file of a Project linked to a task: the server has no such link (TASK_FILE_STATE carries it).
+        if (place?.space === "project") return null;
+        const waiting = !row ? "file-not-on-this-device" : (await allConfirmed(ctx.db, "FILE", row)) ? null : "file-not-uploaded";
         return { fields, ...(waiting ? { waiting } : { requires: [{ type: "TASK", localId: taskId }, { type: "FILE", localId: fileId }] }) };
       }
       if (await deletedHere(ctx.db, localId, "task-file-link")) {
@@ -722,7 +723,8 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
         if (await ctx.db.table("projectTasks").get(taskId)) {
           // A library file's copy is taken off by PROJECT_FILE_DETACH.
           if (await libraryLink(ctx.db, taskId, fileId)) return null;
-          return (await files(ctx.db).get(fileId)) ? { fields: null, waiting: "detach-not-supported" } : null;
+          // A task's own file taken off it: told by TASK_FILE_STATE.
+          return null;
         }
         return { fields: null };
       }

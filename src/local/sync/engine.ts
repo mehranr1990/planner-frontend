@@ -296,6 +296,10 @@ export function createSyncEngine(options: SyncEngineOptions) {
     const records = await recordsTable(db).where("scope").equals(scopeId).toArray();
     const link = (await readLink(db))!;
     const gone = new Set<string>([projectLocalId]);
+    // A restore names the deleted revision: one past the last seen, unless this device deleted it and was told.
+    const project = await recordsTable(db).where("localKey").equals(joinKey("PROJECT", projectLocalId)).first();
+    const revisionKey = `syncProjectDeleted:${projectLocalId}`;
+    if (project?.rev && !(await db.meta.get(revisionKey))) await db.meta.put({ key: revisionKey, value: Math.max(project.rev, project.shadow?.rev ?? 0) + 1 });
     for (const record of records) {
       gone.add(record.localId);
       const local = await byType.get(record.type)?.read(ctx, record.localId);

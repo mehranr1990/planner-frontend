@@ -63,7 +63,7 @@
   },
   "lastSynced": "Last fully synced: {time}",
   "retryAt": "Next attempt: {time}",
-  "alwaysLocal": "These never sync and stay only on this device, even when the status says synced: app and Focus settings, manual ordering, pinned habits, task notes and links, block energy, project board layouts and templates, sorting of captured items, and resource allocations.",
+  "alwaysLocal": "These are not synced yet and stay marked until they are: a habit changed to another type or unit, adding or removing the repeat rule of a saved calendar event, the checklist and dates of a repeating task's main entry, several versions of a project file, and files on a project goal or document.",
   "section": {
     "conflicts": "Changed in two places: your decision",
     "refused": "Refused by the server",
@@ -293,7 +293,7 @@
     "delete": "Delete in the cloud",
     "restore": "Restore in the cloud",
     "deleteHint": "Deleted on this device. The cloud asks for your password before it deletes it.",
-    "restoreHint": "Restored on this device. The cloud asks for your password before it restores it.",
+    "restoreHint": "Deleted in the cloud. It can be restored there with your password while the recovery time lasts.",
     "failed": "That did not work. Check the password and the connection, then try again."
   },
   "unsent": "{count} changes made here are not sent.",

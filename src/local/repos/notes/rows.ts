@@ -113,6 +113,8 @@ export interface JournalRevisionRow {
   deleted: boolean;
   entry?: JournalEntry;
   free?: FreeformSnapshot;
+  /** Written by sync while applying the cloud's state: an echo of another device's edit, or one made online. */
+  arrived?: boolean;
 }
 
 export const journalTable = (db: LocalDb): Table<JournalRow, string> => db.table("notesJournal");

@@ -29,9 +29,9 @@ export const SHOWN_PER_ITEM: Readonly<Record<string, string>> = {
   "calendar-recurrence-edit": "waiting",
   "reminder-task-rule": "waiting",
   "habit-unit": "waiting",
-  "file-project-link": "waiting",
   "file-versions": "waiting: versions-not-synced (Project files)",
   "file-target": "waiting: target-not-supported (downloads)",
+  "web-writing-history": "cloud only; nothing on this device",
 };
 
 export const openGaps = (): string[] => [...new Set(knownGaps().map((entry) => entry.slice(entry.lastIndexOf(":") + 1)))];

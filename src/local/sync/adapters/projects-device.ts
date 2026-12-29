@@ -18,10 +18,6 @@ type Row = Record<string, unknown>;
 /** table -> what of one row stays here. Tables not listed are carried completely (or are reported elsewhere). */
 export const DEVICE_ONLY: Record<string, (ctx: AdapterCtx, row: never) => Promise<string[]>> = {};
 
-const OUTBOX: Record<string, string> = {
-  projectTask: "projectTasks",
-};
-
 const table = (db: LocalDb, name: string) => db.table<Row, string>(name);
 const local = (name: string, id: string) => `${name}:${id}`;
 
@@ -34,9 +30,7 @@ export const deviceOnlyAdapter: EntityAdapter<Record<string, never>> = {
   tables: TABLES,
   important: [],
   text: [],
-  outbox: {
-    ...Object.fromEntries(Object.entries(OUTBOX).map(([entity, name]) => [entity, (op) => [local(name, op.entityId)]])),
-  },
+  outbox: {},
   async listLocal(ctx) {
     const ids: string[] = [];
     for (const [name, reasons] of Object.entries(DEVICE_ONLY)) {
@@ -51,7 +45,7 @@ export const deviceOnlyAdapter: EntityAdapter<Record<string, never>> = {
     const row = await table(ctx.db, name)?.get(localId.slice(split + 1));
     if (!row) return null;
     if ((await projectsTable(ctx.db).get(String(row.projectId ?? row.id)))?.deletedAt !== undefined) return null;
-    const reasons = await DEVICE_ONLY[name]!(ctx, row as never);
+    const reasons = (await DEVICE_ONLY[name]?.(ctx, row as never)) ?? [];
     return reasons.length ? { fields: {}, waiting: `not-synced:${reasons.join(",")}` } : null;
   },
   toFields: () => ({}),

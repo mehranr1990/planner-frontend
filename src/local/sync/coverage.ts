@@ -57,7 +57,7 @@ export const GAPS = gapList({
   "calendar-recurrence-edit": ["calendar", "server", "Adding or removing the repeat rule of an existing event, moving a series start, editing a split series"],
   "habit-unit": ["habits", "server", "Change of a habit's type or unit"],
   "file-versions": ["files", "server", "Project files with more than one version (no version command for them; Personal files are carried)"],
-  "file-project-link": ["files", "wire", "A project library file linked to a task; detaching a task's own file (a Personal file on a Project task is carried)"],
+  "web-writing-history": ["writing", "client", "Intermediate journal and mood versions made online stay in the cloud history; they are not listed here"],
   "file-target": ["files", "client", "Files of a project goal, document or register item are not shown"],
   "reminder-task-rule": ["habits", "server", "A reminder counted from the dates of a Project task or of a deleted task"],
 });
@@ -524,7 +524,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   notesJournalRevisions: table(
     fields<JournalRevisionRow>()({
       id: sync("CLIENT_RECORD"), ref: sync("CLIENT_RECORD"), rev: sync("CLIENT_RECORD"), at: sync("CLIENT_RECORD"),
-      deleted: sync("CLIENT_RECORD"), entry: sync("CLIENT_RECORD"), free: sync("CLIENT_RECORD"),
+      deleted: sync("CLIENT_RECORD"), entry: sync("CLIENT_RECORD"), free: sync("CLIENT_RECORD"), arrived: device("marks a snapshot sync itself wrote"),
     }),
   ),
 
@@ -708,9 +708,8 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   ),
   localTaskFileLinks: table(
     fields<LocalTaskFileLinkRow>()({
-      id: derived("task and file"), taskId: sync("FILE_LINK", "file-project-link"), fileId: sync("FILE_LINK", "file-project-link"), attachedAt: sync("CLIENT_RECORD"), rev,
+      id: derived("task and file"), taskId: sync("FILE_LINK"), fileId: sync("FILE_LINK"), attachedAt: sync("CLIENT_RECORD"), rev,
     }),
-    "file-project-link",
   ),
   localVoiceCaptures: table(
     fields<LocalVoiceCaptureRow>()({
@@ -866,7 +865,7 @@ export const PLANNER_COVERAGE = fields<PlannerSettings>()({
 
 /** Things a field map cannot show. They count as gaps until they are implemented. */
 export const BEHAVIOUR_GAPS: readonly GapId[] = [
-  "file-target",
+  "file-target", "web-writing-history",
 ];
 
 /**
@@ -895,8 +894,6 @@ export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   "file-still-used": "transient",
   "folder-not-empty-on-server": "transient",
   "delete-in-undo-window": "transient",
-  "detach-not-supported": "file-project-link",
-  "project-file-link-not-supported": "file-project-link",
   "target-not-supported": "file-target",
   // adapters/projects-device.ts
   // The file on this device is damaged (nothing to send), and the scan mark of local files (not a reason).

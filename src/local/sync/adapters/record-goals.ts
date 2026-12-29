@@ -215,7 +215,8 @@ type ServerReview = { createdAt?: string; snapshot?: { percentage?: string; goal
 async function ownFigures(ctx: AdapterCtx, row: GoalLogRow): Promise<boolean> {
   const record = await recordOf(ctx.db, "GOAL_REVIEW", row.id);
   const theirs = (record?.shadow && !record.shadow.deleted ? record.shadow.data : record?.baseData) as ServerReview;
-  if (!record?.rev || !theirs) return false;
+  // Not on the server yet: told once it is.
+  if (!record?.rev || !theirs) return true;
   const percentage = Number(theirs.snapshot?.percentage ?? 0).toFixed(2);
   const revision = theirs.snapshot?.goalRevision;
   return !(Math.abs(Date.parse(row.createdAt) - Date.parse(theirs.createdAt ?? "")) < 1000) || row.percentage !== percentage || (revision !== undefined && row.goalRevision !== revision);
@@ -253,7 +254,7 @@ export const goalLogRecordKind: RecordKind = {
     if (!(await ownHistory(ctx, row))) return base ? { fields: base } : null;
     return {
       fields: { kind: row.kind, reflection: row.reflection, percentage: row.percentage, goalRevision: row.goalRevision, sources: row.sources ?? null, targetText: row.targetText, createdAt: row.createdAt },
-      requires: [{ type: "GOAL", localId: target }],
+      requires: [{ type: "GOAL", localId: target }, ...(row.kind === "REVIEW" ? [{ type: "GOAL_REVIEW", localId: row.id }] : [])],
     };
   },
   // The server wants the empty texts named.

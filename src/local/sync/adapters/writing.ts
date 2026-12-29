@@ -241,14 +241,14 @@ async function forget(ctx: AdapterCtx, type: string, localId: string, key: strin
   await idsTable(ctx.db).delete(joinKey(type, localId));
 }
 
-async function snapshotDay(ctx: AdapterCtx, day: string, rev: number, entry: JournalEntry, deleted = false): Promise<void> {
-  await journalRevisionsTable(ctx.db).put({ id: deleted ? `${day}:${rev}:d` : `${day}:${rev}`, ref: day, rev, at: ctx.now(), deleted, entry: structuredClone(entry) });
+async function snapshotDay(ctx: AdapterCtx, day: string, rev: number, entry: JournalEntry, deleted = false, arrived = true): Promise<void> {
+  await journalRevisionsTable(ctx.db).put({ id: deleted ? `${day}:${rev}:d` : `${day}:${rev}`, ref: day, rev, at: ctx.now(), deleted, entry: structuredClone(entry), ...(arrived ? { arrived } : {}) });
 }
 
 /** Writes the day with its history, as the repository does. */
 async function putDay(ctx: AdapterCtx, day: string, next: JournalEntry): Promise<void> {
   const row = await journalTable(ctx.db).get(day);
-  if (row && !(await journalRevisionsTable(ctx.db).get(`${day}:${row.rev}`))) await snapshotDay(ctx, day, row.rev, row.entry);
+  if (row && !(await journalRevisionsTable(ctx.db).get(`${day}:${row.rev}`))) await snapshotDay(ctx, day, row.rev, row.entry, false, false);
   const history = await journalRevisionsTable(ctx.db).where("ref").equals(day).toArray();
   const rev = Math.max(row?.rev ?? 0, (await tombstoneTable(ctx.db).get(day))?.rev ?? 0, ...history.map((h) => h.rev)) + 1;
   await journalTable(ctx.db).put({ id: day, rev, updatedAt: ctx.now(), entry: next });
@@ -274,6 +274,7 @@ async function putRecord(ctx: AdapterCtx, row: JournalRecordRow): Promise<void> 
     at: row.updatedAt,
     deleted: row.deleted,
     free: { title: row.title, content: row.content, localDate: row.day, timezone: row.timezone, deleted: row.deleted },
+    arrived: true,
   });
 }
 

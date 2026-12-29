@@ -369,7 +369,9 @@ async function mergeSnapshot(ctx: AdapterCtx, ref: string, incoming: Omit<Journa
   const table = journalRevisionsTable(ctx.db);
   const stored = await ofRef(ctx, ref);
   if (stored.some((row) => row.at === incoming.at && snapshotContent(row) === snapshotContent(incoming))) return;
-  const sorted = [...stored, { ...incoming, id: "", rev: 0 }].sort((a, b) => a.at - b.at || a.rev - b.rev);
+  // What sync itself wrote with the same words is this edit's echo here (or the step before its mood arrived).
+  const words = (row: Pick<JournalRevisionRow, "deleted" | "entry" | "free">) => JSON.stringify(row.entry ? [row.deleted, row.entry.wentWell, row.entry.text] : [row.deleted, row.free?.content]);
+  const sorted = [...stored.filter((row) => !row.arrived || words(row) !== words(incoming)), { ...incoming, id: "", rev: 0 }].sort((a, b) => a.at - b.at || a.rev - b.rev);
   const list: JournalRevisionRow[] = [];
   for (const row of sorted) if (!list.length || snapshotContent(list.at(-1)!) !== snapshotContent(row)) list.push(row);
   const day = DAY.test(ref) ? await journalTable(ctx.db).get(ref) : undefined;
@@ -398,11 +400,11 @@ const journalRevisionKind: RecordKind = {
   list: true,
   important: [],
   outbox: {
-    journal: async (op, db) => (await journalRevisionsTable(db).where("ref").equals(op.entityId).toArray()).map((row) => `${row.ref}/${snapshotSlot(row)}`),
-    journalRecord: async (op, db) => (await journalRevisionsTable(db).where("ref").equals(op.entityId).toArray()).map((row) => `${row.ref}/${snapshotSlot(row)}`),
+    journal: async (op, db) => (await journalRevisionsTable(db).where("ref").equals(op.entityId).toArray()).filter((row) => !row.arrived).map((row) => `${row.ref}/${snapshotSlot(row)}`),
+    journalRecord: async (op, db) => (await journalRevisionsTable(db).where("ref").equals(op.entityId).toArray()).filter((row) => !row.arrived).map((row) => `${row.ref}/${snapshotSlot(row)}`),
   },
   pristine: async () => true,
-  keys: async (ctx) => (await journalRevisionsTable(ctx.db).toArray()).map((row) => `${row.ref}/${snapshotSlot(row)}`),
+  keys: async (ctx) => (await journalRevisionsTable(ctx.db).toArray()).filter((row) => !row.arrived).map((row) => `${row.ref}/${snapshotSlot(row)}`),
   key: async (ctx, target) => (DAY.test(target) ? target : ctx.serverId("JOURNAL", target)),
   target: async (ctx, key) => (DAY.test(key) ? key : ctx.localId("JOURNAL", key)),
   async read(ctx, { target, slot, base }) {

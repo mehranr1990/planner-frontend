@@ -1,5 +1,6 @@
 [
   "behaviour:file-target",
+  "behaviour:web-writing-history",
   "habitReminders.taskId:reminder-task-rule",
   "habits.target:habit-unit",
   "localFiles.version:file-versions",
@@ -7,9 +8,6 @@
   "localFiles.versions[].note:file-versions",
   "localFiles.versions[].restoredFrom:file-versions",
   "localFiles.versions[].version:file-versions",
-  "localTaskFileLinks.fileId:file-project-link",
-  "localTaskFileLinks.taskId:file-project-link",
-  "localTaskFileLinks:file-project-link",
   "planBlocks.calendar.recurrence:calendar-recurrence-edit",
   "tasks:recurrence-master-edit"
 ]

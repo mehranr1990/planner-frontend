@@ -108,7 +108,7 @@ describe("sync coverage registry", () => {
       }
     }
     // The scan itself works: reasons get fewer as gaps close, so this is only a floor.
-    expect(found.length).toBeGreaterThan(30);
+    expect(found.length).toBeGreaterThan(25);
     expect(found.filter((reason) => !Object.keys(WAITING_REASONS).some((known) => reason === known || (known.includes(" ") && reason.includes(known))))).toEqual([]);
   });
 
