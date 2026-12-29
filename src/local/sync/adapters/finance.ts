@@ -39,6 +39,8 @@ import {
   type TxHistoryRow,
 } from "../../repos/finance/rows";
 import { joinKey } from "../ctx";
+import type { RecordKind } from "./client-record";
+import { agreedOnly, known, ownStamp, say, spoken } from "./client-record-b";
 import { blankRecord } from "../records";
 import { same } from "../merge";
 import { idsTable, opsTable, recordsTable } from "../tables";
@@ -1288,4 +1290,179 @@ const savingsAdapter: EntityAdapter<SavingsFields> = {
   remove: async (ctx, localId) => void (await savings(ctx.db).delete(localId)),
 };
 
+// ── savings history ──────────────────────────────────────────────────────────────────────────────────────────
+
+type ServerVersion = { id: string; goalId: string; revision: number; name: string; currency: string; target: string; mode: string; accountId: string | null; manualAmount: string | null; archived: boolean; createdAt: string };
+const VERSION = "SAVINGS_GOAL_VERSION";
+const contentOf = (v: SavingsVersionRow) => JSON.stringify([v.name, v.currency, v.target, v.mode, v.accountId, v.manualAmount, v.archived]);
+const isServerVersion = async (ctx: AdapterCtx, localId: string) => !!(await recordsTable(ctx.db).where("localKey").equals(joinKey(VERSION, localId)).first());
+
+/** Versions of one goal made here and not yet paired with a server version of the same content. */
+async function unsentVersions(ctx: AdapterCtx, goalId: string): Promise<{ mine: SavingsVersionRow[]; twins: [SavingsVersionRow, SavingsVersionRow][] }> {
+  const rows = await savingsVersions(ctx.db).where("goalId").equals(goalId).toArray();
+  const server: SavingsVersionRow[] = [];
+  const local: SavingsVersionRow[] = [];
+  for (const row of rows) (((await isServerVersion(ctx, row.id)) ? server : local) as SavingsVersionRow[]).push(row);
+  const mine: SavingsVersionRow[] = [];
+  const twins: [SavingsVersionRow, SavingsVersionRow][] = [];
+  const free = [...server];
+  for (const row of local) {
+    const at = free.findIndex((v) => contentOf(v) === contentOf(row));
+    // A version another device told about is not paired away: only rows with a local revision id are.
+    if (at >= 0 && !(await recordsTable(ctx.db).where("localKey").equals(joinKey("CLIENT_RECORD", `SAVINGS_VERSION/${goalId}/${row.id}`)).first())) twins.push([row, free.splice(at, 1)[0]!]);
+    else mine.push(row);
+  }
+  return { mine, twins };
+}
+
+/** Pull only: one record per version the server keeps. */
+export const savingsHistoryAdapter: EntityAdapter<Record<string, never>> = {
+  type: VERSION,
+  order: 109,
+  space: "personal",
+  tables: [TABLES.savings, TABLES.savingsVersions, "syncRecords"],
+  important: [],
+  text: [],
+  outbox: {},
+  listLocal: async () => [],
+  async read(ctx, localId) {
+    if (await savingsVersions(ctx.db).get(localId)) return { fields: {} };
+    return (await recordsTable(ctx.db).where("localKey").equals(joinKey(VERSION, localId)).first())?.base ? { fields: {} } : null;
+  },
+  toFields: () => ({}),
+  command: () => null,
+  async write(ctx, { localId, data }) {
+    const v = data as ServerVersion;
+    const goalId = (await lid(ctx, SAVINGS, v.goalId))!;
+    const goal = await savings(ctx.db).get(goalId);
+    if (!goal) return false;
+    if (await savingsVersions(ctx.db).get(localId)) return;
+    await savingsVersions(ctx.db).put({
+      id: localId, goalId, revisionId: localId, name: v.name, currency: v.currency as SavingsVersionRow["currency"], scale: currencyScale(v.currency), target: v.target,
+      mode: v.mode as SavingsVersionRow["mode"], accountId: (await lid(ctx, ACCOUNT, v.accountId)) ?? null, manualAmount: v.manualAmount, archived: v.archived,
+      createdAt: goal.createdAt, rev: v.revision, updatedAt: ctx.now(),
+    });
+  },
+  async remove(ctx, localId) {
+    await savingsVersions(ctx.db).delete(localId);
+  },
+  /** A version made here that the server now holds under its own id is shown once. */
+  async prepare(ctx) {
+    await ctx.db.transaction("rw", [savings(ctx.db), savingsVersions(ctx.db), recordsTable(ctx.db)], async () => {
+      for (const goal of await savings(ctx.db).toArray())
+        for (const [local, server] of (await unsentVersions(ctx, goal.id)).twins) {
+          if (goal.revisionId === local.id) await savings(ctx.db).put({ ...goal, revisionId: server.id });
+          await savingsVersions(ctx.db).delete(local.id);
+        }
+    });
+  },
+};
+
 export const financeAdapters: readonly AnyAdapter[] = [txAdapter, periodAdapter, budgetAdapter, billAdapter, savingsAdapter, categoryAdapter, accountAdapter];
+
+// ── CLIENT_RECORD kinds: creation instants, and savings versions the server never saw ─────────────────────────
+
+const STAMPED = [
+  ["FINANCE_TRANSACTION", [TABLES.transactions, TABLES.history, TABLES.ledger]],
+  [ACCOUNT, [TABLES.accounts]],
+  ["FINANCE_BUDGET", [TABLES.budgetDefs]],
+  [SAVINGS, [TABLES.savings]],
+] as const;
+
+type Stamped = { type: string; rows: { table: string; row: { id: string; createdAt?: number } }[] };
+async function stampedRows(ctx: AdapterCtx, id: string): Promise<Stamped | null> {
+  for (const [type, names] of STAMPED) {
+    const rows: Stamped["rows"] = [];
+    for (const table of names) {
+      const row = (await ctx.db.table(table).get(id)) as { id: string; createdAt?: number } | undefined;
+      if (row) rows.push({ table, row });
+    }
+    if (rows.length) return { type, rows };
+  }
+  return null;
+}
+
+const stampKind: RecordKind = {
+  kind: "FINANCE",
+  tables: [...STAMPED.flatMap(([, names]) => [...names]), TABLES.savingsVersions, "syncRecords"],
+  shape: ["createdAt"],
+  important: [],
+  outbox: {},
+  pristine: async () => true,
+  async keys(ctx) {
+    const ids: string[] = [];
+    for (const [, names] of STAMPED) for (const table of names) ids.push(...((await ctx.db.table(table).toCollection().primaryKeys()) as string[]));
+    return spoken(ctx, stampKind, [...new Set(ids)]);
+  },
+  async key(ctx, target) {
+    return ctx.serverId((await stampedRows(ctx, target))?.type ?? "FINANCE_TRANSACTION", target);
+  },
+  async target(ctx, key) {
+    for (const [type] of STAMPED) {
+      const record = await recordsTable(ctx.db).get(`${type}|${key}`);
+      if (record) return record.localId;
+    }
+    return key;
+  },
+  async read(ctx, { target, base }) {
+    const found = await stampedRows(ctx, target);
+    if (!found) return agreedOnly(base);
+    const server = await known<{ createdAt?: string }>(ctx, found.type, target);
+    const createdAt = ownStamp(found.rows[0]!.row.createdAt, server?.createdAt);
+    return say(["createdAt"], base, createdAt ? { createdAt } : {}, [{ type: found.type, localId: target }]);
+  },
+  async write(ctx, { target }, fields) {
+    const found = await stampedRows(ctx, target);
+    if (!found) return false;
+    if (typeof fields.createdAt !== "string") return;
+    const createdAt = Date.parse(fields.createdAt);
+    for (const { table, row } of found.rows) if (row.createdAt !== createdAt) await ctx.db.table(table).put({ ...row, createdAt });
+    if (found.type === SAVINGS) await savingsVersions(ctx.db).where("goalId").equals(target).modify({ createdAt });
+  },
+};
+
+const VERSION_FIELDS = ["name", "currency", "target", "mode", "accountId", "manualAmount", "archived", "createdAt"] as const;
+
+const versionKind: RecordKind = {
+  kind: "SAVINGS_VERSION",
+  tables: [TABLES.savings, TABLES.savingsVersions, TABLES.accounts, "syncRecords", "syncIds"],
+  list: true,
+  important: [],
+  outbox: {},
+  pristine: async () => true,
+  async keys(ctx) {
+    const out: string[] = [];
+    for (const goal of await savings(ctx.db).toArray()) {
+      // Only once the server's own versions are here can one be told apart from them.
+      if (!(await recordsTable(ctx.db).where("localKey").equals(joinKey(VERSION, goal.revisionId)).first())) continue;
+      for (const row of (await unsentVersions(ctx, goal.id)).mine) if (row.id !== goal.revisionId) out.push(`${goal.id}/${row.id}`);
+    }
+    return out;
+  },
+  key: (ctx, target) => ctx.serverId(SAVINGS, target),
+  target: (ctx, key) => ctx.localId(SAVINGS, key),
+  async read(ctx, { target, slot, base }) {
+    const row = await savingsVersions(ctx.db).get(slot);
+    if (!row) return agreedOnly(base);
+    return {
+      fields: {
+        name: row.name, currency: row.currency, target: row.target, mode: row.mode, accountId: await sid(ctx, ACCOUNT, row.accountId),
+        manualAmount: row.manualAmount, archived: row.archived, createdAt: new Date(row.createdAt).toISOString(),
+      },
+      requires: [{ type: SAVINGS, localId: target }],
+    };
+  },
+  value: (fields) => Object.fromEntries(VERSION_FIELDS.map((name) => [name, fields[name] ?? null])),
+  async write(ctx, { target, slot }, fields) {
+    if (!(await savings(ctx.db).get(target))) return false;
+    if (await savingsVersions(ctx.db).get(slot)) return;
+    const f = fields as unknown as ServerVersion;
+    await savingsVersions(ctx.db).put({
+      id: slot, goalId: target, revisionId: slot, name: f.name, currency: f.currency as SavingsVersionRow["currency"], scale: currencyScale(f.currency), target: f.target,
+      mode: f.mode as SavingsVersionRow["mode"], accountId: (await lid(ctx, ACCOUNT, f.accountId)) ?? null, manualAmount: f.manualAmount, archived: f.archived,
+      createdAt: Date.parse(f.createdAt), rev: 1, updatedAt: ctx.now(),
+    });
+  },
+};
+
+export const financeKinds: readonly RecordKind[] = [stampKind, versionKind];

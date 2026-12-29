@@ -29,9 +29,9 @@ import { createClientRecordAdapter } from "./adapters/client-record";
 import { taskRecordKinds } from "./adapters/record-tasks";
 import { calendarEventAdapter, timeBlockAdapter } from "./adapters/calendar";
 import { brainDumpAdapter, textCaptureAdapter } from "./adapters/capture";
-import { createFileAdapters } from "./adapters/files";
-import { financeAdapters } from "./adapters/finance";
-import { timeEntryAdapter } from "./adapters/focus";
+import { createFileAdapters, fileKinds } from "./adapters/files";
+import { financeAdapters, financeKinds } from "./adapters/finance";
+import { focusKinds, timeEntryAdapter } from "./adapters/focus";
 import { goalAdapter, goalReviewAdapter, lifeAreaAdapter } from "./adapters/goals";
 import { habitAdapter, habitEntryAdapter, habitKinds, routineAdapter, routineRunAdapter } from "./adapters/habits";
 import { dailyPlanAdapter, planningReviewAdapter, prioritiesAdapter, workingHoursAdapter } from "./adapters/planning";
@@ -785,6 +785,90 @@ describe("synced fields travel", () => {
     for (const field of fields) proven.add(`${table}.${field}`);
     if (table === "notesNotes") for (const field of ["createdAt", "taskId"]) proven.add(`notesNotes.note.${field}`);
     if (table === "notesJournal") proven.add("notesJournal.entry.checkedInAt");
+  });
+
+  // Finance, focus and file extras.
+  const entryRow: Row = { id: id(21), opId: id(22), day, days: [day], startAt: "2026-10-05T05:00:00.000Z", endAt: "2026-10-05T05:25:00.000Z", startMs: 0, endMs: 1, durationMs: 1, timezone: "Asia/Tehran", cycle: 1, taskId: null, source: "focus", ...bits };
+  const fileRow: Row = { id: id(67), ownerType: "task", ownerId: id(10), folderId: null, name: "a.txt", mime: "text/plain", sizeBytes: 1, sha256: "s", version: 1, versions: [{ version: 1, blobId: "b", sizeBytes: 1, sha256: "s", mime: "text/plain", name: "a.txt", at: 1 }], scan: "not-scanned-local", createdAt: 1, ...bits };
+  const folderRow2: Row = { id: id(68), projectId: id(1), name: "F", nameKey: "f", createdAt: 1, ...bits };
+  const linkRow: Row = { id: `${id(10)}:${id(67)}`, taskId: id(10), fileId: id(67), attachedAt: 1, rev: 1 };
+  const voiceRow: Row = { id: id(67), fileId: id(67), durationMs: 1, sampleRate: 1, createdAt: 1, updatedAt: 1, rev: 1 };
+  const at = Date.parse(later);
+
+  it.each([
+    ["financeAccounts", account, {}],
+    ["financeTransactions", txRows.financeTransactions[0] as Row, {}],
+    ["financeLedger", ledgerRow, {}],
+    ["financeBudgetDefs", budgetRow, {}],
+    ["financeSavings", { id: id(73), revisionId: id(74), name: "S", currency: "IRR", scale: 0, target: "100", mode: "MANUAL", accountId: null, manualAmount: "0", archived: false, createdAt: 1, ...bits }, {}],
+  ] as [string, Row, Record<string, Row[]>][])("CLIENT_RECORD %s.createdAt", async (table, row, beside) => {
+    const adapter = createClientRecordAdapter(financeKinds) as AnyAdapter;
+    const [mine, other] = [await open(), await open()];
+    for (const db of [mine, other]) {
+      for (const [name, rows] of Object.entries(beside)) await db.table(name).bulkPut(structuredClone(rows));
+      await db.table(table).put(structuredClone(row));
+    }
+    await mine.table(table).put({ ...structuredClone(row), createdAt: at });
+    await travels(adapter, adapter, mine, other, `FINANCE/${String(row.id)}`);
+    expect(((await other.table(table).get(String(row.id))) as Row).createdAt).toBe(at);
+    proven.add(`${table}.createdAt`);
+    if (table === "financeTransactions") proven.add("financeTxHistory.createdAt");
+  });
+
+  it("CLIENT_RECORD a savings version the server never saw", async () => {
+    const adapter = createClientRecordAdapter(financeKinds) as AnyAdapter;
+    const [mine, other] = [await open(), await open()];
+    const goal: Row = { id: id(73), revisionId: id(74), name: "S", currency: "IRR", scale: 0, target: "200", mode: "MANUAL", accountId: null, manualAmount: "0", archived: false, createdAt: 1, ...bits };
+    const version: Row = { ...goal, id: id(69), goalId: id(73), revisionId: id(69), target: "100" };
+    await mine.table("financeSavings").put(goal);
+    await other.table("financeSavings").put(goal);
+    await mine.table("financeSavingsVersions").put(version);
+    await travels(adapter, adapter, mine, other, `SAVINGS_VERSION/${id(73)}/${id(69)}`);
+    expect(await other.table("financeSavingsVersions").get(id(69))).toMatchObject({ goalId: id(73), target: "100", name: "S" });
+  });
+
+  it.each([
+    ["timeEntry", `TIME_ENTRY/${id(21)}`, entryRow, { cycle: 3 }, {}, ["cycle"]],
+    ["localFiles", `FILE/${id(67)}`, fileRow, { createdAt: at, versions: [{ ...(fileRow.versions as Row[])[0], at, note: "n", restoredFrom: 1 }] }, { tasks: [taskRow(10)] }, ["createdAt"]],
+    ["localFileFolders", `FILE_FOLDER/${id(68)}`, folderRow2, { createdAt: at }, {}, ["createdAt"]],
+    ["localTaskFileLinks", `TASK_FILE/${id(10)}/${id(67)}`, linkRow, { attachedAt: at }, {}, ["attachedAt"]],
+  ] as [string, string, Row, Row, Record<string, Row[]>, string[]][])("CLIENT_RECORD %s fields", async (table, localId, row, change, beside, fields) => {
+    const adapter = createClientRecordAdapter([...focusKinds, ...fileKinds]) as AnyAdapter;
+    const [mine, other] = [await open(), await open()];
+    for (const db of [mine, other]) {
+      for (const [name, rows] of Object.entries(beside)) await db.table(name).bulkPut(structuredClone(rows));
+      await db.table(table).put(structuredClone(row));
+    }
+    await mine.table(table).put({ ...structuredClone(row), ...structuredClone(change) });
+    await travels(adapter, adapter, mine, other, localId);
+    expect((await other.table(table).get(String(row.id))) as Row).toMatchObject(change);
+    for (const field of fields) proven.add(`${table}.${field}`);
+    if (table === "localFiles") for (const field of ["at", "note", "restoredFrom"]) proven.add(`localFiles.versions[].${field}`);
+    if (table === "localFiles") {
+      await other.table("localVoiceCaptures").put(voiceRow);
+      await inside(other, adapter, () => adapter.write(createAdapterCtx(other, Date.now), { localId, fields: { createdAt: later, versions: null } as never, data: { value: {} }, scopeId: "" }));
+      expect(((await other.table("localVoiceCaptures").get(id(67))) as Row).createdAt).toBe(at);
+      proven.add("localVoiceCaptures.createdAt");
+    }
+  });
+
+  it("CLIENT_RECORD count-only focus sessions", async () => {
+    const adapter = createClientRecordAdapter(focusKinds) as AnyAdapter;
+    const [mine, other] = [await open(), await open()];
+    await mine.table("focusDay").put({ day, cycle: 2, extra: 2, ...bits });
+    await inside(mine, adapter, async () => void (await focusKinds[1]!.allocate!(createAdapterCtx(mine, Date.now))));
+    const ids = await inside(mine, adapter, () => adapter.listLocal(createAdapterCtx(mine, Date.now)));
+    expect(ids).toHaveLength(2);
+    for (const localId of ids) {
+      const fields = (await inside(mine, adapter, () => adapter.read(createAdapterCtx(mine, Date.now), localId)))!.fields!;
+      const command = await inside(mine, adapter, () => adapter.command(createAdapterCtx(mine, Date.now), { localId, id: id(66), desired: fields, server: null, serverData: null, rev: 0, serverDeleted: false }));
+      const data = command!.body as Row;
+      expect(data.value).toEqual({ count: 1 });
+      await inside(other, adapter, () => adapter.write(createAdapterCtx(other, Date.now), { localId, fields, data, scopeId: "" }));
+    }
+    expect(((await other.table("focusDay").get(day)) as Row).extra).toBe(2);
+    proven.add("focusDay.day");
+    proven.add("focusDay.extra");
   });
 
   it("lists every synced field that has no proof", () => {

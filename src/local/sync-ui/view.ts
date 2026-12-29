@@ -49,9 +49,9 @@ const REASONS: Record<string, string> = {
   "The server can not edit a series that was already split": "seriesSplit",
   "The server can not end a series at a past occurrence": "seriesPast",
   "Sorting a capture is not carried by Sync: the cloud copy stays as it was.": "captureSorting",
+  "A reminder counted from a Project or deleted task is not synced yet": "reminderTaskRule",
   "The task is closed or repeats: the cloud keeps this time without the task link.": "timeUnlinked",
   "A timer entry cannot be changed by Sync.": "timerEntry",
-  "A reminder counted from a Project or deleted task is not synced yet": "reminderTaskRule",
   "A day plan with a Project task stays on this device": "dayPlanProjectTask",
 };
 const CODES = new Set([

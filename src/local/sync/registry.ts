@@ -4,9 +4,9 @@ import { brainDumpAdapter, textCaptureAdapter, voiceCaptureAdapter } from "./ada
 import { createClientRecordAdapter } from "./adapters/client-record";
 import { withNotice } from "./adapters/client-record-b";
 import type { FileBytes } from "./adapters/file-bytes";
-import { createFileAdapters } from "./adapters/files";
-import { financeAdapters } from "./adapters/finance";
-import { timeEntryAdapter } from "./adapters/focus";
+import { createFileAdapters, fileKinds } from "./adapters/files";
+import { financeAdapters, financeKinds, savingsHistoryAdapter } from "./adapters/finance";
+import { focusKinds, timeEntryAdapter } from "./adapters/focus";
 import { goalAdapter, goalReviewAdapter, lifeAreaAdapter } from "./adapters/goals";
 import { habitAdapters, habitKinds } from "./adapters/habits";
 import { createProjectAdapters, type ProjectSyncOptions } from "./adapters/projects";
@@ -30,7 +30,7 @@ export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileB
     },
   };
   // Kinds whose changes leave no outbox row (browser storage, rows written directly): compared every cycle.
-  const noticed = [...createSettingsKinds(options), ...habitKinds, ...reminderKinds, ...writingKinds];
+  const noticed = [...createSettingsKinds(options), ...habitKinds, ...reminderKinds, ...writingKinds, ...financeKinds, ...focusKinds, ...fileKinds];
   return {
     adapters: [
       ...createSettingsAdapters(options),
@@ -41,6 +41,7 @@ export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileB
       ...createFileAdapters(options),
       textCaptureAdapter, voiceCaptureAdapter, brainDumpAdapter, timeEntryAdapter,
       ...financeAdapters,
+      savingsHistoryAdapter,
       ...habitAdapters,
       ...reminderAdapters,
       ...writingAdapters,

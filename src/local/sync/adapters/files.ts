@@ -16,6 +16,8 @@ import { readWavInfo } from "../../files/voice/wav";
 import type { LocalFileBlobRow, LocalFileFolderRow, LocalFileRow, LocalTaskFileLinkRow, LocalVoiceCaptureRow } from "../../files/types";
 import { classifyStorageError, type LocalDb } from "../../db";
 import { joinKey } from "../ctx";
+import type { RecordKind } from "./client-record";
+import { agreedOnly, known, ownStamp, say, spoken } from "./client-record-b";
 import { idsTable, recordsTable, stateTable } from "../tables";
 import { SyncHttpError, SyncNetworkError } from "../transport";
 import type { AdapterCtx, AnyAdapter, Command, EntityAdapter, LocalRecord, RecordRow, ScopeRow } from "../types";
@@ -731,3 +733,123 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
 
   return [file, fileLink, folder, projectFile];
 }
+
+// ── CLIENT_RECORD kinds: own creation instants, version notes and restore marks, attach instants ──────────────
+
+const FILE_TYPES = ["FILE", "PROJECT_FILE"] as const;
+async function fileType(ctx: AdapterCtx, row: LocalFileRow | undefined, localId: string): Promise<(typeof FILE_TYPES)[number]> {
+  for (const type of FILE_TYPES) if (await recordOf(ctx.db, type, localId)) return type;
+  return row && (await placeOf(ctx.db, row))?.space === "project" ? "PROJECT_FILE" : "FILE";
+}
+type VersionNote = { version: number; at?: string; note?: string | null; restoredFrom?: number | null };
+const FILE_SHAPE = ["createdAt", "versions"] as const;
+
+const fileKind: RecordKind = {
+  kind: "FILE",
+  tables: ["localFiles", "localVoiceCaptures", "tasks", "projectTasks", "projectTaskTombstones", "tombstones", "syncRecords"],
+  shape: FILE_SHAPE,
+  important: [],
+  outbox: {},
+  pristine: async () => true,
+  keys: async (ctx) => spoken(ctx, fileKind, (await files(ctx.db).toCollection().primaryKeys()) as string[]),
+  async key(ctx, target) {
+    return ctx.serverId(await fileType(ctx, await files(ctx.db).get(target), target), target);
+  },
+  async target(ctx, key) {
+    for (const type of FILE_TYPES) {
+      const record = await recordsTable(ctx.db).get(`${type}|${key}`);
+      if (record) return record.localId;
+    }
+    return key;
+  },
+  async read(ctx, { target, base }) {
+    const row = await files(ctx.db).get(target);
+    if (!row) return agreedOnly(base);
+    const type = await fileType(ctx, row, target);
+    const server = await known<FileData>(ctx, type, target);
+    const createdAt = ownStamp(row.createdAt, server?.createdAt);
+    const marked = row.versions.some((v) => v.note !== undefined || v.restoredFrom !== undefined || (v.at !== row.createdAt && row.versions.length > 1));
+    const versions = marked ? row.versions.map((v) => ({ version: v.version, at: new Date(v.at).toISOString(), note: v.note ?? null, restoredFrom: v.restoredFrom ?? null })) : null;
+    return say(FILE_SHAPE, base, { ...(createdAt ? { createdAt } : {}), ...(versions ? { versions } : {}) }, [{ type, localId: target }]);
+  },
+  async write(ctx, { target }, fields) {
+    const row = await files(ctx.db).get(target);
+    if (!row) return false;
+    const next = structuredClone(row);
+    const said = new Map(((fields.versions as VersionNote[] | null) ?? []).map((v) => [v.version, v]));
+    if (typeof fields.createdAt === "string") {
+      next.createdAt = Date.parse(fields.createdAt);
+      if (next.versions.length === 1) next.versions[0]!.at = next.createdAt;
+      await voices(ctx.db).where("fileId").equals(target).modify({ createdAt: next.createdAt });
+    }
+    for (const version of next.versions) {
+      const theirs = said.get(version.version);
+      if (!theirs) continue;
+      if (theirs.at) version.at = Date.parse(theirs.at);
+      if (typeof theirs.note === "string") version.note = theirs.note;
+      if (typeof theirs.restoredFrom === "number") version.restoredFrom = theirs.restoredFrom;
+    }
+    await files(ctx.db).put(next);
+  },
+};
+
+const folderKind: RecordKind = {
+  kind: "FILE_FOLDER",
+  tables: ["localFileFolders", "syncRecords"],
+  shape: ["createdAt"],
+  important: [],
+  outbox: {},
+  pristine: async () => true,
+  keys: async (ctx) => spoken(ctx, folderKind, (await folders(ctx.db).toCollection().primaryKeys()) as string[]),
+  key: (ctx, target) => ctx.serverId("PROJECT_FILE_FOLDER", target),
+  target: (ctx, key) => ctx.localId("PROJECT_FILE_FOLDER", key),
+  async read(ctx, { target, base }) {
+    const row = await folders(ctx.db).get(target);
+    if (!row) return agreedOnly(base);
+    const createdAt = ownStamp(row.createdAt, (await known<{ createdAt?: string }>(ctx, "PROJECT_FILE_FOLDER", target))?.createdAt);
+    return say(["createdAt"], base, createdAt ? { createdAt } : {}, [{ type: "PROJECT_FILE_FOLDER", localId: target }]);
+  },
+  async write(ctx, { target }, fields) {
+    const row = await folders(ctx.db).get(target);
+    if (!row) return false;
+    if (typeof fields.createdAt === "string") await folders(ctx.db).put({ ...row, createdAt: Date.parse(fields.createdAt) });
+  },
+};
+
+/** When a library file was attached to a Personal task (the link itself is FILE_LINK). Slot: the file's server id. */
+const taskFileKind: RecordKind = {
+  kind: "TASK_FILE",
+  tables: ["localTaskFileLinks", "syncRecords", "syncIds"],
+  list: true,
+  important: [],
+  outbox: {},
+  pristine: async () => true,
+  async keys(ctx) {
+    const out: string[] = [];
+    for (const link of await links(ctx.db).toArray()) {
+      const slot = await ctx.serverId("FILE", link.fileId);
+      if ((await taskFileKind.read(ctx, { target: link.taskId, slot, base: null }))?.fields) out.push(`${link.taskId}/${slot}`);
+    }
+    return out;
+  },
+  key: (ctx, target) => ctx.serverId("TASK", target),
+  target: (ctx, key) => ctx.localId("TASK", key),
+  async read(ctx, { target, slot, base }) {
+    const id = `${target}:${await ctx.localId("FILE", slot)}`;
+    const link = await links(ctx.db).get(id);
+    if (!link) return base ? { fields: null } : null;
+    const attachedAt = ownStamp(link.attachedAt, (await known<{ attachedAt?: string }>(ctx, "FILE_LINK", id))?.attachedAt);
+    if (!attachedAt) return agreedOnly(base);
+    return { fields: { fileId: slot, projectId: null, attachedAt, detached: false }, requires: [{ type: "FILE_LINK", localId: id }] };
+  },
+  value: (fields) => ({ fileId: fields.fileId, projectId: fields.projectId ?? null, attachedAt: fields.attachedAt, detached: fields.detached ?? false }),
+  async write(ctx, { target, slot }, fields) {
+    const link = await links(ctx.db).get(`${target}:${await ctx.localId("FILE", slot)}`);
+    if (!link) return false;
+    if (typeof fields.attachedAt === "string") await links(ctx.db).put({ ...link, attachedAt: Date.parse(fields.attachedAt) });
+  },
+  // A removed stamp changes nothing here: FILE_LINK says whether the file is attached.
+  remove: async () => {},
+};
+
+export const fileKinds: readonly RecordKind[] = [fileKind, folderKind, taskFileKind];

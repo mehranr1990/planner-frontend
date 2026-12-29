@@ -71,16 +71,9 @@ export const GAPS = gapList({
   "habit-unit": ["habits", "server", "Change of a habit's type or unit"],
   "habit-history": ["habits", "wire", "Revision history of habit entries"],
   "writing-history": ["writing", "wire", "Note and journal revision history"],
-  "finance-savings-history": ["finance", "wire", "Earlier versions of a savings goal"],
-  "finance-stamps": ["finance", "server", "Creation instants are re-stamped"],
-  "finance-bill-backdate": ["finance", "server", "Bill changes dated before today are refused"],
-  "focus-count-only": ["focus", "server", "Count-only focus sessions and cycle number"],
-  "focus-task-link": ["focus", "server", "Task link of time on a closed or repeating task"],
   "settings-timezone": ["settings", "client", "The account time zone is not applied here (there is no local time zone setting)"],
   "file-versions": ["files", "client", "Files with more than one version (FILE_VERSION_ADD exists)"],
-  "file-version-notes": ["files", "server", "Version notes and restore marks"],
   "file-project-link": ["files", "wire", "Library file attached to a Project task; detaching a Project task file"],
-  "file-stamps": ["files", "server", "File and folder creation instants"],
   "project-workflow": ["projects", "client", "Unpublished workflow drafts; column order; which of two columns with one server status a task is in"],
   "project-workflow-extras": ["projects", "server", "Status categories, WIP limits, transition roles"],
   "project-settings": ["projects", "server", "Health, initials, template, weekly hours"],
@@ -401,7 +394,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       time: sync("FINANCE_TRANSACTION"),
       note: sync("FINANCE_TRANSACTION"),
       amountRial: sync("FINANCE_TRANSACTION"),
-      createdAt: gap("finance-stamps"),
+      createdAt: sync("CLIENT_RECORD"),
       accountId: sync("FINANCE_TRANSACTION"),
       categoryId: sync("FINANCE_TRANSACTION"),
       sourceCaptureId: sync("FINANCE_TRANSACTION"),
@@ -419,7 +412,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
     fields<TxHistoryRow>()({
       id: sync("FINANCE_TRANSACTION"), kind: sync("FINANCE_TRANSACTION"), amountToman: derived("from amountRial"), category: sync("FINANCE_TRANSACTION"),
       title: sync("FINANCE_TRANSACTION"), day: sync("FINANCE_TRANSACTION"), time: sync("FINANCE_TRANSACTION"), note: sync("FINANCE_TRANSACTION"),
-      amountRial: sync("FINANCE_TRANSACTION"), createdAt: gap("finance-stamps"), accountId: sync("FINANCE_TRANSACTION"), categoryId: sync("FINANCE_TRANSACTION"),
+      amountRial: sync("FINANCE_TRANSACTION"), createdAt: sync("CLIENT_RECORD"), accountId: sync("FINANCE_TRANSACTION"), categoryId: sync("FINANCE_TRANSACTION"),
       sourceCaptureId: sync("FINANCE_TRANSACTION"), idem: device("double-submit guard of this device"), replacesId: sync("FINANCE_TRANSACTION"),
       rootId: derived("first entry of the chain"), restoredFromId: sync("FINANCE_TRANSACTION"), effect: sync("FINANCE_TRANSACTION"),
       state: sync("FINANCE_TRANSACTION"), originalId: sync("FINANCE_TRANSACTION"), reversalId: sync("FINANCE_TRANSACTION"),
@@ -430,7 +423,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
     fields<LedgerRow & LedgerChain>()({
       id: sync("FINANCE_TRANSACTION"), type: sync("FINANCE_TRANSACTION"), occurredAt: sync("FINANCE_TRANSACTION"), localDate: sync("FINANCE_TRANSACTION"),
       timezone: sync("FINANCE_TRANSACTION"), note: sync("FINANCE_TRANSACTION"), sourceCaptureId: sync("FINANCE_TRANSACTION"),
-      postings: sync("FINANCE_TRANSACTION"), exchangeRate: sync("FINANCE_TRANSACTION"), createdAt: gap("finance-stamps"),
+      postings: sync("FINANCE_TRANSACTION"), exchangeRate: sync("FINANCE_TRANSACTION"), createdAt: sync("CLIENT_RECORD"),
       idem: device("double-submit guard of this device"), rev, updatedAt, effect: sync("FINANCE_TRANSACTION"), state: sync("FINANCE_TRANSACTION"),
       originalId: sync("FINANCE_TRANSACTION"), replacesId: sync("FINANCE_TRANSACTION"), reversalId: sync("FINANCE_TRANSACTION"),
       replacementId: sync("FINANCE_TRANSACTION"), restoredFromId: sync("FINANCE_TRANSACTION"), billId: sync("FINANCE_TRANSACTION"), occurrenceKey: sync("FINANCE_TRANSACTION"), 
@@ -442,8 +435,8 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   financeBills: table(
     fields<BillRow & BillExtras>()({
       id: sync("FINANCE_BILL"), revision: derived("number of versions"), name: sync("FINANCE_BILL"), kind: sync("FINANCE_BILL"), amount: sync("FINANCE_BILL"),
-      currency: sync("FINANCE_BILL"), dueDay: sync("FINANCE_BILL"), repeat: sync("FINANCE_BILL"), archived: sync("FINANCE_BILL", "finance-bill-backdate"),
-      effectiveFrom: sync("FINANCE_BILL", "finance-bill-backdate"), rev, updatedAt, accountId: sync("FINANCE_BILL"), timezone: sync("FINANCE_BILL"),
+      currency: sync("FINANCE_BILL"), dueDay: sync("FINANCE_BILL"), repeat: sync("FINANCE_BILL"), archived: sync("FINANCE_BILL"),
+      effectiveFrom: sync("FINANCE_BILL"), rev, updatedAt, accountId: sync("FINANCE_BILL"), timezone: sync("FINANCE_BILL"),
     }),
   ),
   financeBillVersions: table(
@@ -462,7 +455,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   financeAccounts: table(
     fields<AccountRow>()({
       id: sync("FINANCE_ACCOUNT"), name: sync("FINANCE_ACCOUNT"), currency: sync("FINANCE_ACCOUNT"), scale: derived("of the currency"),
-      archived: sync("FINANCE_ACCOUNT"), createdAt: gap("finance-stamps"), idem: device("double-submit guard of this device"), rev, updatedAt,
+      archived: sync("FINANCE_ACCOUNT"), createdAt: sync("CLIENT_RECORD"), idem: device("double-submit guard of this device"), rev, updatedAt,
     }),
   ),
   financeCategories: table(
@@ -475,7 +468,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
     fields<BudgetDefRow>()({
       id: sync("FINANCE_BUDGET"), name: sync("FINANCE_BUDGET"), currency: sync("FINANCE_BUDGET"), scale: derived("of the currency"),
       limit: sync("FINANCE_BUDGET"), categoryId: sync("FINANCE_BUDGET"), period: sync("FINANCE_BUDGET"), timezone: sync("FINANCE_BUDGET"),
-      calendar: sync("FINANCE_BUDGET"), firstDayOfWeek: sync("FINANCE_BUDGET"), archived: sync("FINANCE_BUDGET"), createdAt: gap("finance-stamps"),
+      calendar: sync("FINANCE_BUDGET"), firstDayOfWeek: sync("FINANCE_BUDGET"), archived: sync("FINANCE_BUDGET"), createdAt: sync("CLIENT_RECORD"),
       idem: device("double-submit guard of this device"), rev, updatedAt,
     }),
   ),
@@ -493,7 +486,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       id: sync("FINANCE_SAVINGS_GOAL"), revisionId: derived("server revision id"), name: sync("FINANCE_SAVINGS_GOAL"),
       currency: sync("FINANCE_SAVINGS_GOAL"), scale: derived("of the currency"), target: sync("FINANCE_SAVINGS_GOAL"),
       mode: sync("FINANCE_SAVINGS_GOAL"), accountId: sync("FINANCE_SAVINGS_GOAL"),
-      manualAmount: sync("FINANCE_SAVINGS_GOAL"), archived: sync("FINANCE_SAVINGS_GOAL"), createdAt: gap("finance-stamps"),
+      manualAmount: sync("FINANCE_SAVINGS_GOAL"), archived: sync("FINANCE_SAVINGS_GOAL"), createdAt: sync("CLIENT_RECORD"),
       idem: device("double-submit guard of this device"), rev, updatedAt,
     }),
   ),
@@ -504,7 +497,6 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       mode: sync("FINANCE_SAVINGS_GOAL"), accountId: sync("FINANCE_SAVINGS_GOAL"), manualAmount: sync("FINANCE_SAVINGS_GOAL"),
       archived: sync("FINANCE_SAVINGS_GOAL"), createdAt: derived("of the goal"), rev, updatedAt,
     }),
-    "finance-savings-history",
   ),
 
   // ── habits, routines, reminders ─────────────────────────────────────────────────────────────────────────────
@@ -582,14 +574,14 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   focusSession: local("the running timer of this device"),
   focusPending: local("this device's queue of cycles not yet recorded; each becomes a synced time entry"),
   focusDay: table(
-    fields<FocusDayRow>()({ day: gap("focus-count-only"), cycle: device("Pomodoro position of this device's timer"), extra: gap("focus-count-only"), rev, updatedAt }),
+    fields<FocusDayRow>()({ day: sync("CLIENT_RECORD"), cycle: device("Pomodoro position of this device's timer"), extra: sync("CLIENT_RECORD"), rev, updatedAt }),
   ),
   timeEntry: table(
     fields<TimeEntryRow>()({
       id: sync("TIME_ENTRY"), opId: sync("TIME_ENTRY"), day: derived("from the end instant"), days: derived("from the span"),
       startAt: sync("TIME_ENTRY"), endAt: sync("TIME_ENTRY"), startMs: derived("= startAt"), endMs: derived("= endAt"),
-      durationMs: derived("end - start"), timezone: sync("TIME_ENTRY"), cycle: gap("focus-count-only"),
-      taskId: sync("TIME_ENTRY", "focus-task-link"), source: derived("constant"), rev, updatedAt,
+      durationMs: derived("end - start"), timezone: sync("TIME_ENTRY"), cycle: sync("CLIENT_RECORD"),
+      taskId: sync("TIME_ENTRY"), source: derived("constant"), rev, updatedAt,
     }),
   ),
   focusMeta: local("import / adoption marks of this device"),
@@ -746,7 +738,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
     fields<LocalFileRow>()({
       id: sync("FILE"), ownerType: sync("FILE_LINK"), ownerId: sync("FILE_LINK"), folderId: sync("PROJECT_FILE"), name: sync("FILE"),
       mime: sync("FILE"), sizeBytes: sync("FILE"), sha256: sync("FILE"), version: sync("FILE", "file-versions"), versions: sync("FILE", "file-versions"),
-      scan: device("local files are not scanned"), rev, createdAt: gap("file-stamps"), updatedAt,
+      scan: device("local files are not scanned"), rev, createdAt: sync("CLIENT_RECORD"), updatedAt,
       removed: device("10 second undo window"), removedUntil: device("10 second undo window"),
     }),
   ),
@@ -754,19 +746,19 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   localFileFolders: table(
     fields<LocalFileFolderRow>()({
       id: sync("PROJECT_FILE_FOLDER"), projectId: sync("PROJECT_FILE_FOLDER"), name: sync("PROJECT_FILE_FOLDER"), nameKey: derived("lower-cased name"),
-      rev, createdAt: gap("file-stamps"), updatedAt,
+      rev, createdAt: sync("CLIENT_RECORD"), updatedAt,
     }),
   ),
   localTaskFileLinks: table(
     fields<LocalTaskFileLinkRow>()({
-      id: derived("task and file"), taskId: sync("FILE_LINK", "file-project-link"), fileId: sync("FILE_LINK", "file-project-link"), attachedAt: gap("file-stamps"), rev,
+      id: derived("task and file"), taskId: sync("FILE_LINK", "file-project-link"), fileId: sync("FILE_LINK", "file-project-link"), attachedAt: sync("CLIENT_RECORD"), rev,
     }),
     "file-project-link",
   ),
   localVoiceCaptures: table(
     fields<LocalVoiceCaptureRow>()({
       id: derived("new per device"), fileId: sync("FILE"), durationMs: derived("read from the WAV bytes"), sampleRate: derived("read from the WAV bytes"),
-      createdAt: gap("file-stamps"), updatedAt, rev,
+      createdAt: sync("CLIENT_RECORD"), updatedAt, rev,
     }),
   ),
 
@@ -841,7 +833,7 @@ export const NESTED_COVERAGE: Readonly<Record<string, FieldMap>> = {
   }),
   "localFiles.versions[]": fields<LocalFileVersion>()({
     version: gap("file-versions"), blobId: derived("new per device"), sizeBytes: sync("FILE"), sha256: sync("FILE"), mime: sync("FILE"),
-    name: sync("FILE"), at: gap("file-stamps"), note: gap("file-version-notes"), restoredFrom: gap("file-version-notes"),
+    name: sync("FILE"), at: sync("CLIENT_RECORD"), note: sync("CLIENT_RECORD", "file-versions"), restoredFrom: sync("CLIENT_RECORD", "file-versions"),
   }),
   "financeLedger.postings[]": fields<PostingRow>()({
     id: derived("server posting id"), accountId: sync("FINANCE_TRANSACTION"), currency: sync("FINANCE_TRANSACTION"), scale: derived("of the currency"),
@@ -936,8 +928,6 @@ export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   "takes no edit of a past occurrence": "calendar-recurrence-edit",
   "A habit's type and unit": "habit-unit",
   "Sorting a capture": "capture-triage",
-  "the cloud keeps this time without the task link": "focus-task-link",
-  "A timer entry cannot be changed": "focus-task-link",
   "project-delete-needs-password": "project-delete-restore",
   "project-not-here": "transient",
   "versions-not-synced": "file-versions",

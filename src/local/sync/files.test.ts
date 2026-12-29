@@ -102,6 +102,8 @@ function fakeServer() {
       // A task's private record (its order and own creation instant).
       case "CLIENT_RECORD_PUT":
         return { resource: put("", "CLIENT_RECORD", id, { id, slot: "", ...body }) };
+      case "CLIENT_RECORD_DELETE":
+        return { resource: put("", "CLIENT_RECORD", id, null) };
       case "FILE_LINK_CREATE":
         return { resource: put("", "FILE_LINK", id, { id, taskId: body.taskId, fileId: body.fileId, attachedAt: at() }) };
       case "FILE_LINK_DELETE":
