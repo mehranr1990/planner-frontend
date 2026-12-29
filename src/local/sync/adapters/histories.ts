@@ -13,7 +13,7 @@ import { revisionId } from "../../repos/habits/entry-revisions";
 import { entryRevisionsTable, habitsTable, type EntryRevisionRow } from "../../repos/habits/rows";
 import { notesTable, revisionsTable, type NoteDto, type NoteRevisionRow } from "../../repos/notes/rows";
 import { same } from "../merge";
-import { recordsTable } from "../tables";
+import { readLink, recordsTable } from "../tables";
 import type { AdapterCtx, EntityAdapter, Fields } from "../types";
 import type { RecordKind } from "./client-record";
 import { agreedOnly, recordOf } from "./client-record-b";
@@ -30,11 +30,19 @@ async function versions<T>(ctx: AdapterCtx, type: string): Promise<T[]> {
   return records.map((r) => (r.shadow ? r.shadow.data : r.baseData) as T | null).filter((data): data is T => !!data);
 }
 const at = (iso: string) => Date.parse(iso);
+/** Two versions recorded in the same instant keep the order their revision numbers gave them. */
+const number = (row: unknown) => (row as { revision?: number; rev?: number }).revision ?? (row as { rev?: number }).rev ?? 0;
+const byTime = <T,>(time: (row: T) => number) => (a: T, b: T) => time(a) - time(b) || number(a) - number(b);
+/** The versions devices recorded that the server never saw, as last pulled. */
+async function revisions<T>(ctx: AdapterCtx, kind: string): Promise<{ key: string; value: T }[]> {
+  const records = await recordsTable(ctx.db).where("localKey").startsWith(`CLIENT_RECORD|${kind}/`).toArray();
+  return records.map((r) => (r.shadow ? r.shadow.data : r.baseData) as { key: string; value: T } | null).filter((data): data is { key: string; value: T } => !!data);
+}
 
 /** Adds `added` to `rows`, pairing each with an unstamped row of equal content (newest first). */
 export function pair<T>(rows: readonly T[], added: readonly T[], time: (row: T) => number, content: (row: T) => string, server: ReadonlySet<number>, retime: (row: T, from: T) => T): T[] {
-  const out = [...rows].sort((a, b) => time(a) - time(b));
-  for (const next of [...added].sort((a, b) => time(b) - time(a))) {
+  const out = [...rows].sort(byTime(time));
+  for (const next of [...added].sort(byTime(time)).reverse()) {
     if (out.some((row) => time(row) === time(next) && content(row) === content(next))) continue;
     const twin = out.findLastIndex((row) => content(row) === content(next) && !server.has(time(row)));
     if (twin >= 0) out[twin] = retime(out[twin]!, next);
@@ -46,7 +54,7 @@ export function pair<T>(rows: readonly T[], added: readonly T[], time: (row: T) 
 /** Orders by time and folds equal neighbours, keeping the one the server stamped. */
 export function fold<T>(rows: readonly T[], time: (row: T) => number, content: (row: T) => string, server: ReadonlySet<number>): T[] {
   const out: T[] = [];
-  for (const row of [...rows].sort((a, b) => time(a) - time(b))) {
+  for (const row of [...rows].sort(byTime(time))) {
     const last = out.at(-1);
     if (last !== undefined && content(last) === content(row)) {
       if (!server.has(time(last)) && server.has(time(row))) out[out.length - 1] = row;
@@ -55,18 +63,41 @@ export function fold<T>(rows: readonly T[], time: (row: T) => number, content: (
   return out;
 }
 
+/** Records with local changes still on their way: their newest rows are not "never sent" yet. */
+async function unsent(ctx: AdapterCtx): Promise<Set<string>> {
+  const link = await readLink(ctx.db);
+  return new Set((await ctx.db.outbox.where(":id").above(link?.watermark ?? 0).toArray()).map((row) => row.entityId));
+}
+
+/** Of rows the server did not stamp, those beyond what its versions of the same content account for (earliest first). */
+export function neverSent<T>(rows: readonly T[], server: readonly { at: number; content: string }[], time: (row: T) => number, content: (row: T) => string): T[] {
+  const stamped = new Set(server.map((v) => v.at));
+  const loose = rows.filter((row) => !stamped.has(time(row))).sort(byTime(time));
+  const covered = new Map<string, number>();
+  for (const v of server) covered.set(v.content, (covered.get(v.content) ?? 0) + 1);
+  for (const row of rows) if (stamped.has(time(row))) covered.set(content(row), (covered.get(content(row)) ?? 0) - 1);
+  const out: T[] = [];
+  // The latest rows of a content are the ones the server's versions stand for.
+  for (const row of [...loose].reverse()) {
+    const left = covered.get(content(row)) ?? 0;
+    if (left > 0) covered.set(content(row), left - 1);
+    else out.push(row);
+  }
+  return out.reverse();
+}
+
 // ── habit entries ────────────────────────────────────────────────────────────────────────────────────────────
 
 const valueText = (value: string | null) => (value === null ? "" : decimalText(Number(value)));
 const habitContent = (row: Pick<EntryRevisionRow, "kind" | "state" | "value">) => `${row.kind}|${row.state}|${valueText(row.value)}`;
 const dayRows = (ctx: AdapterCtx, habitId: string, day: string) => entryRevisionsTable(ctx.db).where("[habitId+localDate]").equals([habitId, day]).toArray();
-type HabitAdded = Omit<EntryRevisionRow, "id" | "rev">;
+type HabitAdded = Omit<EntryRevisionRow, "id" | "rev"> & { rev?: number };
 
 /** Rewrites one habit day when `added` or folding changes it. `rows` = the day as stored, `server` = its server instants. */
 async function mergeHabitDay(ctx: AdapterCtx, habitId: string, day: string, rows: EntryRevisionRow[], added: readonly HabitAdded[], server: ReadonlySet<number>): Promise<void> {
   const stored = [...rows].sort((a, b) => a.rev - b.rev);
   const time = (r: HabitAdded) => at(r.recordedAt);
-  const fresh = added.map((r) => ({ ...r, id: "", rev: 0 }));
+  const fresh = added.map((r) => ({ ...r, id: "", rev: r.rev ?? 0 }));
   const paired = pair(stored, fresh, time, habitContent, server, (row, from) => ({ ...row, recordedAt: from.recordedAt }));
   const next = fold(paired, time, habitContent, server).map((row, index) => ({ ...row, id: revisionId(habitId, day, index + 1), rev: index + 1 }));
   if (same(next, stored)) return;
@@ -97,6 +128,12 @@ const habitHistoryAdapter: EntityAdapter<Record<string, never>> = {
         const key = `${await ctx.localId("HABIT", v.habitId)}|${v.localDate}`;
         days.set(key, [...(days.get(key) ?? []), v]);
       }
+      const sent = new Map<string, HabitVersion[]>();
+      for (const { key: serverId, value } of await revisions<HabitVersion & { rev: number }>(ctx, "HABIT_REVISION")) {
+        const key = `${await ctx.localId("HABIT", serverId)}|${value.localDate}`;
+        sent.set(key, [...(sent.get(key) ?? []), value]);
+        if (!days.has(key)) days.set(key, []);
+      }
       const rows = new Map<string, EntryRevisionRow[]>();
       for (const row of await entryRevisionsTable(ctx.db).toArray()) {
         const key = `${row.habitId}|${row.localDate}`;
@@ -106,7 +143,9 @@ const habitHistoryAdapter: EntityAdapter<Record<string, never>> = {
       for (const [key, list] of days) {
         const [habitId, day] = key.split("|") as [string, string];
         if (!habits.has(habitId)) continue;
-        const added = list.map((v) => ({ habitId, localDate: day, kind: v.kind, state: v.state, value: v.value === null ? null : valueText(v.value), recordedAt: v.recordedAt }));
+        const added = [...list.map((v) => ({ ...v, rev: 0 })), ...((sent.get(key) ?? []) as (HabitVersion & { rev: number })[])].map((v) => ({
+          habitId, localDate: day, kind: v.kind, state: v.state, value: v.value === null ? null : valueText(v.value), recordedAt: v.recordedAt, rev: v.rev,
+        }));
         await mergeHabitDay(ctx, habitId, day, rows.get(key) ?? [], added, new Set(list.map((v) => at(v.recordedAt))));
       }
     });
@@ -125,7 +164,7 @@ const noteSlot = (n: NoteDto) => safe(`${n.recordedAt}:${digest(noteContent(n))}
 
 const habitRevisionKind: RecordKind = {
   kind: "HABIT_REVISION",
-  tables: ["habits", "habitEntryRevisions", "syncRecords", "syncIds"],
+  tables: ["habits", "habitEntryRevisions", "outbox", "syncState", "syncRecords", "syncIds"],
   list: true,
   important: [],
   outbox: {},
@@ -134,15 +173,17 @@ const habitRevisionKind: RecordKind = {
     const out: string[] = [];
     const known = await versions<HabitVersion>(ctx, HABIT_VERSION);
     const rows = await entryRevisionsTable(ctx.db).toArray();
+    const pending = await unsent(ctx);
     for (const habit of new Set(rows.map((r) => r.habitId))) {
+      if (pending.has(habit)) continue;
       const serverHabit = await ctx.serverId("HABIT", habit);
-      const times = new Set(known.filter((v) => v.habitId === serverHabit).map((v) => `${v.localDate}|${at(v.recordedAt)}`));
       const mine = rows.filter((r) => r.habitId === habit);
       for (const day of new Set(mine.map((r) => r.localDate))) {
-        const list = mine.filter((r) => r.localDate === day).sort((a, b) => a.rev - b.rev);
-        // Only once the day's current state is a server version can an earlier row be told from one still to be sent.
-        if (!times.has(`${day}|${at(list.at(-1)!.recordedAt)}`)) continue;
-        for (const row of list) if (!times.has(`${day}|${at(row.recordedAt)}`)) out.push(`${habit}/${habitSlot(row)}`);
+        const server = known.filter((v) => v.habitId === serverHabit && v.localDate === day).map((v) => ({ at: at(v.recordedAt), content: habitContent(v) }));
+        // Only once the server's versions of the day are here can an earlier row be told from one of them.
+        if (!server.length) continue;
+        const list = mine.filter((r) => r.localDate === day);
+        for (const row of neverSent(list, server, (r) => at(r.recordedAt), habitContent)) out.push(`${habit}/${habitSlot(row)}`);
       }
     }
     return out;
@@ -160,14 +201,8 @@ const habitRevisionKind: RecordKind = {
     };
   },
   value: (fields) => ({ localDate: fields.localDate, rev: fields.rev, kind: fields.kind, state: fields.state, value: fields.value ?? null, recordedAt: fields.recordedAt }),
-  async write(ctx, { target }, fields) {
-    if (!(await habitsTable(ctx.db).get(target))) return false;
-    const v = fields as unknown as HabitVersion;
-    const habit = await ctx.serverId("HABIT", target);
-    const server = new Set((await versions<HabitVersion>(ctx, HABIT_VERSION)).filter((x) => x.habitId === habit && x.localDate === v.localDate).map((x) => at(x.recordedAt)));
-    const rows = await entryRevisionsTable(ctx.db).where("[habitId+localDate]").equals([target, v.localDate]).toArray();
-    await mergeHabitDay(ctx, target, v.localDate, rows, [{ habitId: target, localDate: v.localDate, kind: v.kind, state: v.state, value: v.value, recordedAt: v.recordedAt }], server);
-  },
+  /** Merged with the server's versions in one pass (habit history adapter). */
+  write: async () => {},
   remove: async () => {},
 };
 
@@ -223,6 +258,7 @@ async function noteOf(ctx: AdapterCtx, noteId: string, v: Omit<NoteVersion, "not
     goalId: await link("GOAL", v.goalId),
     createdAt: row.note.createdAt,
     recordedAt: v.recordedAt,
+    revision: (v as { revision?: number }).revision ?? 0,
     current: false,
   };
 }
@@ -244,16 +280,19 @@ const noteHistoryAdapter: EntityAdapter<Record<string, never>> = {
   async remove() {},
   async prepare(ctx) {
     await ctx.db.transaction("rw", this.tables.map((name) => ctx.db.table(name)), async () => {
-      const notes = new Map<string, NoteVersion[]>();
-      for (const v of await versions<NoteVersion>(ctx, NOTE_VERSION)) notes.set(v.noteId, [...(notes.get(v.noteId) ?? []), v]);
-      for (const [serverId, list] of notes) {
+      type Sent = Omit<NoteVersion, "noteId"> & { revision?: number };
+      const notes = new Map<string, { server: NoteVersion[]; sent: Sent[] }>();
+      const of = (id: string) => notes.get(id) ?? notes.set(id, { server: [], sent: [] }).get(id)!;
+      for (const v of await versions<NoteVersion>(ctx, NOTE_VERSION)) of(v.noteId).server.push(v);
+      for (const { key, value } of await revisions<Sent>(ctx, "NOTE_REVISION")) of(key).sent.push(value);
+      for (const [serverId, { server, sent }] of notes) {
         const noteId = await ctx.localId("NOTE", serverId);
         const added: NoteDto[] = [];
-        for (const v of list) {
+        for (const v of [...server, ...sent]) {
           const note = await noteOf(ctx, noteId, v, linked(ctx));
           if (note) added.push(note);
         }
-        await mergeNote(ctx, noteId, added, new Set(list.map((v) => at(v.recordedAt))));
+        await mergeNote(ctx, noteId, added, new Set(server.map((v) => at(v.recordedAt))));
       }
     });
   },
@@ -261,7 +300,7 @@ const noteHistoryAdapter: EntityAdapter<Record<string, never>> = {
 
 const noteRevisionKind: RecordKind = {
   kind: "NOTE_REVISION",
-  tables: ["notesNotes", "notesRevisions", "tasks", "syncRecords", "syncIds"],
+  tables: ["notesNotes", "notesRevisions", "tasks", "outbox", "syncState", "syncRecords", "syncIds"],
   list: true,
   important: [],
   outbox: {},
@@ -269,12 +308,18 @@ const noteRevisionKind: RecordKind = {
   async keys(ctx) {
     const out: string[] = [];
     const known = await versions<NoteVersion>(ctx, NOTE_VERSION);
+    const pending = await unsent(ctx);
     for (const row of await notesTable(ctx.db).toArray()) {
+      if (pending.has(row.id)) continue;
       const serverNote = await ctx.serverId("NOTE", row.id);
-      const times = new Set(known.filter((v) => v.noteId === serverNote).map((v) => at(v.recordedAt)));
-      if (!times.has(at(row.note.recordedAt))) continue;
-      for (const old of await revisionsTable(ctx.db).where("noteId").equals(row.id).toArray())
-        if (!times.has(at(old.note.recordedAt))) out.push(`${row.id}/${noteSlot(old.note)}`);
+      const server: { at: number; content: string }[] = [];
+      for (const v of known.filter((x) => x.noteId === serverNote)) {
+        const note = await noteOf(ctx, row.id, v, linked(ctx));
+        if (note) server.push({ at: at(v.recordedAt), content: noteContent(note) });
+      }
+      if (!server.length) continue;
+      const all = [...(await revisionsTable(ctx.db).where("noteId").equals(row.id).toArray()).map((r) => r.note), row.note];
+      for (const note of neverSent(all, server, (n) => at(n.recordedAt), noteContent)) if (!note.current) out.push(`${row.id}/${noteSlot(note)}`);
     }
     return out;
   },
@@ -299,11 +344,7 @@ const noteRevisionKind: RecordKind = {
     revision: fields.revision, title: fields.title, content: fields.content, folderId: fields.folderId ?? null, taskId: fields.taskId ?? null,
     goalId: fields.goalId ?? null, state: fields.state, createdAt: fields.createdAt, recordedAt: fields.recordedAt,
   }),
-  async write(ctx, { target }, fields) {
-    const note = await noteOf(ctx, target, fields as unknown as NoteVersion, linked(ctx));
-    if (!note) return false;
-    await mergeNote(ctx, target, [note], await noteTimes(ctx, await ctx.serverId("NOTE", target)));
-  },
+  write: async () => {},
   remove: async () => {},
 };
 export const historyAdapters = [habitHistoryAdapter, noteHistoryAdapter];
