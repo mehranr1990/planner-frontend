@@ -271,17 +271,8 @@ export function createSyncEngine(options: SyncEngineOptions) {
       await db.outbox.where(":id").above(link.watermark).filter((row) => ids.has(row.entityId) || row.entityId === projectLocalId).delete();
       // Everything that was only here is set aside (file bytes stay in their own tables, listed by the entry).
       if (Object.keys(unsent).length) {
-        await recoveryTable(db).put({
-          id: `${joinKey("PROJECT", scope.projectId)}|access-revoked`,
-          recordKey: joinKey("PROJECT", scope.projectId),
-          kind: "access-revoked",
-          type: "PROJECT",
-          localId: projectLocalId,
-          at: now(),
-          local: unsent,
-          remote: null,
-          base: null,
-        });
+        const project = { key: joinKey("PROJECT", scope.projectId), type: "PROJECT", localId: projectLocalId, base: null } as RecordRow;
+        await setAside(core, project, "access-revoked", unsent, null);
       }
       for (const record of records) {
         for (const op of await opsTable(db).where("recordKey").equals(record.key).toArray()) await opsTable(db).delete(op.opId);

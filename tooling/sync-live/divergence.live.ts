@@ -258,3 +258,20 @@ describe("a decision while the other device edited the same occurrence", () => {
     if (!open.length) expect([mine, theirs]).toEqual(["SKIPPED", "SKIPPED"]);
   });
 });
+
+describe("an open conflict while the cloud moves on", () => {
+  it("shows the newest cloud version before the person decides", async () => {
+    const { a, b } = await pair();
+    const task = await a.repos.tasks.create({ title: "start" });
+    await start(a, b);
+    await a.repos.tasks.update(task.id, { title: "first from A" });
+    await a.run();
+    await b.repos.tasks.update(task.id, { title: "from B" });
+    await b.run();
+    await a.repos.tasks.update(task.id, { title: "second from A" });
+    await a.run();
+    await b.run();
+    const entry = (await b.engine.listRecovery()).find((e) => e.kind === "conflict")!;
+    expect((entry.remote as { title: string }).title).toBe("second from A");
+  });
+});

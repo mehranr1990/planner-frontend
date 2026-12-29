@@ -82,7 +82,7 @@ async function setAside(core: Core, record: RecordRow, kind: RecoveryRow["kind"]
   // One open question per record and kind: a repeated pull refreshes it instead of piling up.
   let id = `${record.key}|${kind}`;
   // A saved copy is the only place those words are: one with other content is added beside it, never over it.
-  if (kind === "deleted-elsewhere" || kind === "delete-kept-remote") {
+  if (kind === "deleted-elsewhere" || kind === "delete-kept-remote" || kind === "access-revoked") {
     const found = await recoveryTable(core.db).get(id);
     if (found && !(same(found.local, local) && same(found.remote, remote))) id = `${id}|${core.ctx.now()}`;
   }
@@ -100,6 +100,11 @@ async function remoteOf(core: Core, adapter: AnyAdapter, record: RecordRow) {
 /** Applies a waiting server state when the local row has no pending edit. Never builds a command. */
 export async function settle(core: Core, record: RecordRow): Promise<void> {
   const adapter = core.byType.get(record.type);
+  // An open question shows the cloud's version as it is now: the person never overwrites one they have not seen.
+  if (adapter && record.blocked === "conflict" && record.shadow) {
+    const entry = await recoveryTable(core.db).get(`${record.key}|conflict`);
+    if (entry) await recoveryTable(core.db).put({ ...entry, remote: (await remoteOf(core, adapter, record))!.fields });
+  }
   if (!adapter || !record.shadow || record.blocked || (await opFor(core, record.key))) return;
   const local = await adapter.read(core.ctx, record.localId);
   if (local?.waiting) return;
