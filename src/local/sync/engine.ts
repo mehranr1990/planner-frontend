@@ -915,11 +915,18 @@ export function createSyncEngine(options: SyncEngineOptions) {
   /** Undo of "keep only on this device": the item is offered to the server again. */
   async function shareAgain(recordKey: string): Promise<void> {
     await write(async () => {
-      const record = await getRecord(core, recordKey);
-      if (!record?.keptLocal) return;
-      delete record.keptLocal;
-      record.planned = 1;
-      await recordsTable(db).put(record);
+      if (!(await getRecord(core, recordKey))?.keptLocal) return;
+      const all = await recordsTable(db).toArray();
+      const share = [recordKey];
+      for (const key of share) {
+        const record = all.find((r) => r.key === key)!;
+        delete record.keptLocal;
+        delete record.keptWith;
+        record.planned = 1;
+        await recordsTable(db).put(record);
+        // What was kept only because of it goes back with it.
+        share.push(...all.filter((r) => r.keptWith === key).map((r) => r.key));
+      }
     });
   }
 

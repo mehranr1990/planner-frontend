@@ -4,6 +4,7 @@ import { createAccount, createDevice, snapshot, type Device } from "./device";
 import { getPlannerToday } from "@/data/clock";
 import { createBackup, executeRestore, inspectBackup, planRestore } from "@/local/backup";
 import { profileOf } from "@/local/backup/test-fixtures";
+import { taskAdapter } from "@/local/sync/adapters/tasks";
 
 const daily = () => ({ version: 1 as const, startDate: getPlannerToday(), endDate: null, localTime: "09:00", timezone: "Asia/Tehran", rule: { kind: "DAILY" as const, interval: 1 }, exclusionDates: [] });
 
@@ -290,5 +291,51 @@ describe("\"mine\" when only the contested field differs", () => {
     expect((await b.run()).state).toBe("synced");
     await a.run();
     expect((await snapshot(b)).tasks).toEqual((await snapshot(a)).tasks);
+  });
+});
+
+describe("data still owed to a row when the write could not happen", () => {
+  it("is written by a later cycle, and is not called synced before that", async () => {
+    const { a, b } = await pair();
+    const task = await a.repos.tasks.create({ title: "owed" });
+    await start(a, b);
+    await a.recurrences.create({ taskId: task.id, definition: daily() });
+    await a.run();
+    await b.repos.tasks.update(task.id, { priority: "urgent" });
+    const real = taskAdapter.write;
+    let refused = 0;
+    taskAdapter.write = async (ctx, input) => (input.localId === task.id && !refused++ ? false : real.call(taskAdapter, ctx, input));
+    try {
+      const report = await b.run();
+      expect(refused).toBeGreaterThan(0);
+      if (report.state === "synced") expect((await rowOn(b, task.id))!).toHaveProperty("recurrenceSeriesId");
+      await b.run();
+    } finally {
+      taskAdapter.write = real;
+    }
+    await a.run();
+    expect((await snapshot(b)).tasks).toEqual((await snapshot(a)).tasks);
+  });
+});
+
+describe("a repeat the person keeps on this device", () => {
+  it("does not leave its occurrences pending for ever, names them, and shares them together again", async () => {
+    const { a, b } = await pair();
+    const task = await a.repos.tasks.create({ title: "kept repeat" });
+    await start(a, b);
+    await a.recurrences.create({ taskId: task.id, definition: daily() });
+    const id = (await a.recurrences.list()).items[0]!.id;
+    const key = `RECURRENCE|${id}`;
+    // The state `resolve(..., "theirs")` leaves a refused new repeat in.
+    await a.db.table("syncRecords").put({ key, localKey: key, type: "RECURRENCE", id, localId: id, scope: "", rev: 0, base: null, baseData: null, deleted: false, gen: 0, planned: 0, keptLocal: true });
+    let report = await a.run();
+    for (let i = 0; i < 3 && report.state !== "synced"; i++) report = await a.run();
+    expect(report.state).toBe("synced");
+    expect((await a.engine.status()).keptLocal.filter((k) => k.startsWith("TASK_OCCURRENCE|")).length).toBeGreaterThan(0);
+    await a.engine.shareAgain(key);
+    for (let i = 0; i < 4; i++) await a.run(), await b.run();
+    expect((await a.engine.status()).keptLocal).toEqual([]);
+    expect((await snapshot(b)).tasks).toEqual((await snapshot(a)).tasks);
+    expect((await snapshot(b)).series).toEqual((await snapshot(a)).series);
   });
 });

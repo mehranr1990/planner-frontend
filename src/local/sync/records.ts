@@ -160,6 +160,9 @@ export async function ingest(core: Core, item: ServerItem, scopeId: string, gen:
   await settle(core, record);
 }
 
+const KEPT_WITH_PARENT = new Set(["TASK", "TASK_OCCURRENCE", "CHECKLIST"]);
+const KEPT_PARENTS = new Set(["TASK", "TASK_OCCURRENCE", "RECURRENCE"]);
+
 /** Builds (and persists the bytes of) the next command of a record, if local and server differ. */
 export async function evaluate(core: Core, record: RecordRow, createdSeq: number, deferred?: { key: string; seq: number }[]): Promise<OpRow | null> {
   const adapter = core.byType.get(record.type);
@@ -178,6 +181,18 @@ export async function evaluate(core: Core, record: RecordRow, createdSeq: number
     delete record.waiting;
   }
   const localFields = local?.fields ?? null;
+  // What hangs on an item the person keeps here (a kept repeat's occurrences and their tasks) can never be sent
+  // either: it is kept with it and named, instead of pending for ever.
+  if (!record.rev && KEPT_WITH_PARENT.has(record.type) && localFields) {
+    for (const ref of local?.requires ?? []) {
+      if (!KEPT_PARENTS.has(ref.type)) continue;
+      const parent = await recordByLocal(core, ref.type, ref.localId);
+      if (!parent?.keptLocal || parent.rev) continue;
+      Object.assign(record, { keptLocal: true, keptWith: parent.key, planned: 0 });
+      await recordsTable(core.db).put(record);
+      return null;
+    }
+  }
   const existing = await opFor(core, record.key);
   if (existing) {
     if (existing.state !== "rejected" || same(existing.snapshot, localFields)) return null;
