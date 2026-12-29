@@ -94,17 +94,18 @@ describe("CAPTURE", () => {
     expect(await rows(b, "captureInbox", INBOX_LOCAL)).toEqual(await rows(a, "captureInbox", INBOX_LOCAL));
   });
 
-  it("uploads a sorted capture but lists its sorting as waiting, never as synced", async () => {
+  it("sends the sorting of a capture, so the other device shows it sorted to the same task", async () => {
     const { a, b } = await pair();
     const item = await a.repos.inbox.capture({ text: "write report" });
     await a.turnOn();
     await a.run();
     await a.repos.inbox.atomicConvert!(item.id, { to: "task", title: "write report" });
     await upload(a);
-    expect((await a.engine.status()).waiting.map((w) => w.record.split("|")[0])).toEqual(["CAPTURE"]);
+    expect((await a.engine.status()).waiting).toEqual([]);
     await b.turnOn();
-    await b.run();
-    expect((await b.db.table("captureInbox").get(item.id)).state).toBe("untriaged");
+    await upload(b);
+    expect((await b.db.table("captureInbox").get(item.id)).state).toBe("processed");
+    expect(await rows(b, "captureInbox", INBOX_LOCAL)).toEqual(await rows(a, "captureInbox", INBOX_LOCAL));
   });
 });
 

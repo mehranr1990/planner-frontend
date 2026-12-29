@@ -26,6 +26,7 @@ import { createLocalTaskRecurrences } from "../repos/tasks/recurrence-repo";
 import { createLocalNotesRepository } from "../repos/notes/notes-repo";
 import { createLocalJournalRecords } from "../repos/notes/journal-records";
 import { createClientRecordAdapter } from "./adapters/client-record";
+import { captureRecordKinds } from "./adapters/record-capture";
 import { planRecordKinds } from "./adapters/record-plan";
 import { taskRecordKinds } from "./adapters/record-tasks";
 import { calendarEventAdapter, timeBlockAdapter } from "./adapters/calendar";
@@ -490,6 +491,12 @@ CASES.push(
   { adapter: planRecords, table: "planPriorities", localId: `DAY/${day}`, rows: { planPriorities: [{ day, refs: [], ...bits }], ...projectWork }, change: { refs: [{ kind: "task", id: id(40) }] } },
 );
 
+// Capture: the sorting itself travels with the item, the rest with its private record.
+const captureRecords = createClientRecordAdapter(captureRecordKinds) as AnyAdapter;
+const inboxRow: Row = { id: id(19), text: "a", source: "quick-add", capturedAt: AT, state: "untriaged", seq: 1, ...bits };
+for (const change of [{ capturedAt: "2026-09-01T00:00:00.000Z" }, { audioSeconds: 12 }, { destinationDay: "2026-10-06" }, { processedTo: "journal" }] as Row[])
+  CASES.push({ adapter: captureRecords, table: "captureInbox", localId: `CAPTURE/${id(19)}`, rows: { captureInbox: [{ ...inboxRow, state: "processed" }] }, change });
+
 /** Table-level fields that travel inside a nested object are proven through that object. */
 const proven = new Set<string>();
 
@@ -642,6 +649,28 @@ describe("synced fields travel", () => {
     await inside(other, adapterFor(there), () => adapterFor(there).write(createAdapterCtx(other, Date.now), { localId: "x", fields: next, data: {}, scopeId: "" }));
     const written = JSON.parse(there.getItem(key)!) as Row;
     expect(written).toMatchObject(type === "SETTINGS" ? changed : { focus: (changed as { focus: Row }).focus });
+  });
+
+  // Sorting is one command: the state and the destination travel together.
+  it.each([
+    ["task", "taskId", "TASK", "targetTaskId", "tasks", taskRow(10)],
+    ["note", "destinationId", "NOTE", "targetNoteId", "notesNotes", { id: id(27) }],
+  ] as [string, string, string, string, string, Row][])("CAPTURE sorted into a %s", async (kind, field, to, column, table, target) => {
+    const row: Row = { id: id(19), text: "a", source: "quick-add", capturedAt: AT, state: "untriaged", seq: 1, ...bits };
+    const [mine, other] = [await open(), await open()];
+    for (const db of [mine, other]) {
+      await db.table(table).put(structuredClone(target));
+      await db.table("captureInbox").put(row);
+    }
+    const read = async () => (await inside(mine, textCaptureAdapter, () => textCaptureAdapter.read(createAdapterCtx(mine, Date.now), id(19))))!.fields!;
+    const before = await read();
+    await mine.table("captureInbox").put({ ...row, state: "processed", processedTo: kind, [field]: target.id });
+    const next = await read();
+    const command = await inside(mine, textCaptureAdapter, () => textCaptureAdapter.command(createAdapterCtx(mine, Date.now), { localId: id(19), id: id(19), desired: next, server: before, serverData: null, rev: 1, serverDeleted: false }));
+    expect([command!.operation, command!.body]).toEqual(["CAPTURE_TRIAGE", { to, targetId: target.id }]);
+    await inside(other, textCaptureAdapter, () => textCaptureAdapter.write(createAdapterCtx(other, Date.now), { localId: id(19), fields: next, data: { state: "TRIAGED", [column]: target.id }, scopeId: "" }));
+    expect(await other.table("captureInbox").get(id(19))).toMatchObject({ state: "processed", processedTo: kind, [field]: target.id });
+    for (const name of ["state", field]) proven.add(`captureInbox.${name}`);
   });
 
   // Pull only: what arrives on the other device is the proof.
