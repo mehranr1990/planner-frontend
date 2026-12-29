@@ -1,6 +1,6 @@
 /*
- * LIFE_AREA, GOAL (milestones, metrics, task and habit links) and GOAL_REVIEW. Not synced: progress snapshots and the
- * target-text history (the server computes them), the "primary" mark of a metric on a weighted goal.
+ * LIFE_AREA, GOAL (milestones, metrics, task and habit links) and GOAL_REVIEW. Order, own days, next actions, history
+ * and the links the server refuses are the goal's private records (record-goals.ts).
  */
 import { dayOfInstant } from "@/lib/dates/clock-time";
 import { makeRepoContext } from "../../repos/shared/context";
@@ -8,6 +8,7 @@ import { finalizeGoal } from "../../repos/capture/goals-store";
 import { goalLogTable, goalsTable, lifeAreasTable, type GoalLogRow, type GoalMetricRow, type GoalMilestoneRow, type GoalRow, type LifeAreaRow } from "../../repos/capture/rows";
 import { tasksTable } from "../../repos/shared/task-rows";
 import { joinKey } from "../ctx";
+import { isPrivateLink } from "./record-goals";
 import { same } from "../merge";
 import { idsTable, opsTable, recordsTable } from "../tables";
 import type { AdapterCtx, Command, EntityAdapter } from "../types";
@@ -157,10 +158,10 @@ function childStep<T>(mine: T[], theirs: T[], key: (item: T) => string): { add?:
 
 export const goalAdapter: EntityAdapter<GoalFields> = {
   type: "GOAL",
-  version: 2,
+  version: 3,
   order: 20,
   space: "personal",
-  tables: ["captureGoals", "tasks", "captureGoalLog", "captureLifeAreas", "habits", "taskRecurrences"],
+  tables: ["captureGoals", "tasks", "captureGoalLog", "captureLifeAreas", "habits", "taskRecurrences", "projectTasks", "projectTaskTombstones"],
   important: ["title", "status", "targetDate", "targetText", "mode", "metricId", "milestones", "metrics", "taskLinks", "habitLinks"],
   text: ["description"],
   outbox: {
@@ -208,6 +209,7 @@ export const goalAdapter: EntityAdapter<GoalFields> = {
     const taskLinks: TaskLink[] = [];
     const sources: { type: string; localId: string }[] = [];
     for (const task of await goalTaskRows(ctx, row)) {
+      if (await isPrivateLink(ctx, localId, task)) continue;
       const meta = row.taskLinks?.[task.id];
       taskLinks.push({ taskId: await ctx.serverId("TASK", task.id), contributes: meta?.contributes ?? false, weight: decimal(meta?.weight ?? "1") });
       sources.push({ type: "TASK", localId: task.id });
@@ -331,21 +333,17 @@ export const goalAdapter: EntityAdapter<GoalFields> = {
       const { habitId, ...rest } = habits.patch;
       return child("GOAL_HABIT_LINK_PATCH", habitLinkId(habitId), rest);
     }
-    // The server refuses a repeating task and an empty or over-a-year habit range. Those are sent last and show up
-    // as refused, after every link it does accept.
+    // The server refuses an empty or over-a-year habit range. Those are sent last and show up as refused, after every
+    // link it does accept.
     const theirTasks = new Set(server.taskLinks.map((l) => l.taskId));
     const theirHabits = new Set(server.habitLinks.map((l) => l.habitId));
     const addTask = async (link: TaskLink) => child("GOAL_TASK_LINK_ADD", null, { ...link, sourceRevision: await revision("TASK", link.taskId) });
     const addHabit = async (link: HabitLink) => child("GOAL_HABIT_LINK_ADD", null, { ...link, sourceRevision: await revision("HABIT", link.habitId) });
-    const refused: TaskLink[] = [];
-    for (const link of desired.taskLinks.filter((l) => !theirTasks.has(l.taskId))) {
-      if (!(await ctx.db.table("taskRecurrences").where("taskId").equals(await ctx.localId("TASK", link.taskId)).first())) return addTask(link);
-      refused.push(link);
-    }
+    const link = desired.taskLinks.find((l) => !theirTasks.has(l.taskId));
+    if (link) return addTask(link);
     const habitAdds = desired.habitLinks.filter((l) => !theirHabits.has(l.habitId));
     const accepted = habitAdds.find((l) => l.to > l.from && Date.parse(l.to) - Date.parse(l.from) <= 366 * 86_400_000);
     if (accepted) return addHabit(accepted);
-    if (refused[0]) return addTask(refused[0]);
     return habitAdds[0] ? addHabit(habitAdds[0]) : null;
   },
   async write(ctx, { localId, fields, data }) {
@@ -433,6 +431,11 @@ export const goalAdapter: EntityAdapter<GoalFields> = {
         contributes: link.contributes,
       };
     }
+    // The weighting of a privately linked task is not the server's to drop.
+    for (const [taskId, before] of Object.entries(goal.taskLinks ?? {})) {
+      const task = meta[taskId] ? undefined : await tasksTable(ctx.db).get(taskId);
+      if (task?.goalId === localId && (await isPrivateLink(ctx, localId, task))) meta[taskId] = before;
+    }
     if (Object.keys(meta).length) goal.taskLinks = meta;
     else delete goal.taskLinks;
 
@@ -460,6 +463,9 @@ export const goalAdapter: EntityAdapter<GoalFields> = {
     // The link itself is the task row.
     for (const task of await linkedTasks(ctx, localId))
       if (!tasks.has(task.id)) {
+        if (await isPrivateLink(ctx, localId, task)) {
+          continue;
+        }
         delete task.goalId;
         delete task.goalTitle;
         await tasksTable(ctx.db).put(task);

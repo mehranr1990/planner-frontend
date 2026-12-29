@@ -119,7 +119,10 @@ describe("faults", () => {
     expect(await a.db.table("syncOps").count()).toBe(1); // applied on the server, unknown here
     a.restart();
     expect((await a.run()).state).toBe("synced");
-    expect(a.pushes.at(-1)).toBe(a.pushes.at(-2));
+    // The resend is byte for byte; what depends on the task (its private record) follows in a later push.
+    const lost = a.pushes.findIndex((body) => body.includes("TASK_CREATE"));
+    expect(a.pushes[lost + 1]).toBe(a.pushes[lost]);
+    expect(a.pushes.filter((body) => body.includes("TASK_CREATE"))).toHaveLength(2);
 
     await a.repos.tasks.update(one.id, { title: "Killed before send" });
     a.state.fault = "fail-before-push";

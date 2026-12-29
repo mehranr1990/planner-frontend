@@ -27,6 +27,7 @@ import { createLocalNotesRepository } from "../repos/notes/notes-repo";
 import { createLocalJournalRecords } from "../repos/notes/journal-records";
 import { createClientRecordAdapter } from "./adapters/client-record";
 import { captureRecordKinds } from "./adapters/record-capture";
+import { goalRecordKinds } from "./adapters/record-goals";
 import { planRecordKinds } from "./adapters/record-plan";
 import { taskRecordKinds } from "./adapters/record-tasks";
 import { calendarEventAdapter, timeBlockAdapter } from "./adapters/calendar";
@@ -496,6 +497,28 @@ const captureRecords = createClientRecordAdapter(captureRecordKinds) as AnyAdapt
 const inboxRow: Row = { id: id(19), text: "a", source: "quick-add", capturedAt: AT, state: "untriaged", seq: 1, ...bits };
 for (const change of [{ capturedAt: "2026-09-01T00:00:00.000Z" }, { audioSeconds: 12 }, { destinationDay: "2026-10-06" }, { processedTo: "journal" }] as Row[])
   CASES.push({ adapter: captureRecords, table: "captureInbox", localId: `CAPTURE/${id(19)}`, rows: { captureInbox: [{ ...inboxRow, state: "processed" }] }, change });
+
+const goalRecords = createClientRecordAdapter(goalRecordKinds) as AnyAdapter;
+const metric = (n: number): Row => ({ id: id(n), title: "km", unit: "km", baseline: "0", target: "10", current: "1", contributes: true, weight: "1", createdAt: AT, updatedAt: AT });
+const stored: Row = { id: id(3), title: "Goal", progress: 0, status: "on-track", nextStep: null, nextStepDay: null, lifecycle: "completed", order: 1, managed: true, milestones: [{ id: id(4), title: "m", dueDay: null, doneDay: "2026-10-02" }], metrics: [metric(5), metric(6)], ...bits };
+const link = { sourceRevision: 1, createdAt: AT, updatedAt: AT, weight: "1", contributes: false };
+const goalRecordRows: Record<string, Row[]> = { captureGoals: [{ ...stored, taskLinks: { [id(40)]: link } }], tasks: [taskRow(40, { scope: id(1), projectTaskId: id(40), goalId: id(3) })], ...projectWork };
+for (const change of [
+  { order: 5 },
+  { completedDay: "2026-10-03" },
+  { milestones: [{ id: id(4), title: "m", dueDay: null, doneDay: "2026-10-04", nextAction: "call" }] },
+  { metrics: [metric(5), { ...metric(6), primary: true }] },
+  { taskLinks: { [id(40)]: { ...link, weight: "3", contributes: true } } },
+] as Row[])
+  CASES.push({ adapter: goalRecords, table: "captureGoals", localId: `GOAL/${id(3)}`, rows: goalRecordRows, change });
+CASES.push({
+  adapter: goalRecords,
+  table: "captureGoalLog",
+  localId: `GOAL_LOG/${id(3)}/${id(52)}`,
+  rows: { captureGoals: [stored], captureGoalLog: [{ id: id(52), goalId: id(3), kind: "SNAPSHOT", reflection: null, percentage: "10.00", goalRevision: 1, targetText: null, createdAt: AT, ...bits }] },
+  change: {},
+  created: { kind: "TARGET", percentage: "20.00", goalRevision: 2, sources: [{ id: "s", sourceId: id(4), kind: "MILESTONE", weight: 1, raw: 1, numerator: 1, denominator: 1 }], targetText: "aim", createdAt: "2026-09-01T00:00:00.000Z", reflection: "r" },
+});
 
 /** Table-level fields that travel inside a nested object are proven through that object. */
 const proven = new Set<string>();
