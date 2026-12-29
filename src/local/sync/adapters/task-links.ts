@@ -166,7 +166,7 @@ export const labelAdapter: EntityAdapter<LabelFields> = {
     // A label named on a task may exist nowhere else yet.
     task: async (op, db) => {
       const task = await tasksTable(db).get(op.entityId);
-      if (!task || (await isProjectTask(db, task.id, task))) return [];
+      if (!task) return [];
       return Promise.all((task.labels ?? []).map((name) => labelLocalId(db, name)));
     },
   },
@@ -174,7 +174,6 @@ export const labelAdapter: EntityAdapter<LabelFields> = {
     const ids = new Set<string>();
     for (const row of await labels(ctx.db).toArray()) ids.add(await labelLocalId(ctx.db, row.name));
     for (const task of await tasksTable(ctx.db).toArray()) {
-      if (await isProjectTask(ctx.db, task.id, task)) continue;
       for (const name of task.labels ?? []) ids.add(await labelLocalId(ctx.db, name));
     }
     return [...ids];

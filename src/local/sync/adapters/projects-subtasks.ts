@@ -39,7 +39,8 @@ export async function readSubtask(ctx: AdapterCtx, id: string): Promise<LocalRec
       parentId: await ctx.serverId("PROJECT_TASK", detail.id),
     },
     projectLocalId: detail.projectId,
-    requires: [{ type: "PROJECT_TASK", localId: detail.id }],
+    // An Undo restores the parent first: the server refuses a subtask under a deleted one.
+    requires: [{ type: "PROJECT_TASK", localId: detail.id }, ...((await record(ctx, "PROJECT_TASK", detail.id))?.deleted ? [{ type: "BUSY", localId: id }] : [])],
   };
 }
 

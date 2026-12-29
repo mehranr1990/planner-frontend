@@ -31,3 +31,4 @@ export function createAppSyncEngine(options: { db: LocalDb; profileId: ProfileId
     },
   });
 }
+export { createProjectLifecycle, ProjectLifecycleError } from "./project-lifecycle";

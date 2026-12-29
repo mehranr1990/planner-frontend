@@ -446,11 +446,50 @@ CASES.push(
     data: txData,
   },
   { adapter: byType("FINANCE_BILL"), table: "financeBillVersions", localId: id(80), rows: billRows, change: { name: "Water", amount: "200", dueDay: "2026-10-09", archived: true, effectiveFrom: "2026-10-07", repeat: { frequency: "monthly", interval: 1, weekdays: [], until: null, count: null } }, data: { timezone: "Asia/Tehran" } },
-  { adapter: byType("PROJECT_TASK"), table: "projectTasks", rows: { ...inProject, projectPhases: [phaseRow], projectMilestones: [{ id: id(31), projectId: id(1), title: "M", due: null, phaseId: null, done: false, ...bits }], projectTasks: [pTask(40)] }, change: { title: "U", priority: "high", estimateHours: 2, order: 3, due: day, start: day, statusId: seedWorkflow("blank", AT).statuses.at(-1)!.id }, created: { milestoneId: id(31) }, data: (fields) => ({ projectId: id(1), sectionId: null, milestoneId: fields.milestoneId, position: fields.position }) },
+  { adapter: byType("PROJECT_TASK"), table: "projectTasks", rows: { ...inProject, projectPhases: [phaseRow], projectMilestones: [{ id: id(31), projectId: id(1), title: "M", due: null, phaseId: null, done: false, ...bits }], projectTasks: [pTask(40)] }, change: { title: "U", priority: "high", estimateHours: 2, order: 3, due: day, start: day, statusId: seedWorkflow("blank", AT).statuses.at(-1)!.id, milestoneId: id(31) }, data: (fields) => ({ projectId: id(1), sectionId: null, milestoneId: fields.milestoneId, position: fields.position }) },
   { adapter: byType("PROJECT_CHECKLIST"), table: "projectTaskChecklists", rows: { ...inProject, projectTasks: [pTask(40)], projectTaskChecklists: [{ id: id(40), projectId: id(1), items: [], ...bits }] }, change: { items: [{ id: id(41), title: "s", completed: true }] } },
   { adapter: byType("PROJECT_COMMENT"), table: "projectTaskComments", rows: { ...inProject, projectTasks: [pTask(40)], projectTaskComments: [{ id: id(42), projectId: id(1), taskId: id(40), authorId: "me", at: AT, body: "a", versions: [], ...bits }] }, change: { body: "b" }, data: { createdAt: AT } },
   { adapter: byType("PROJECT_WORK_LOG"), table: "projectTaskWorkLogs", rows: { ...inProject, projectTasks: [pTask(40)], projectTaskWorkLogs: [{ id: id(43), projectId: id(1), taskId: id(40), startedAt: "2026-10-05T05:00:00.000Z", endedAt: "2026-10-05T06:00:00.000Z", seconds: 3600, voided: false, ...bits }] }, change: { voided: true }, created: { startedAt: "2026-10-05T04:00:00.000Z", endedAt: "2026-10-05T07:00:00.000Z" } },
   { adapter: byType("PROJECT_DEPENDENCY"), table: "projectTaskDeps", rows: { ...inProject, projectTasks: [pTask(40), pTask(44), pTask(45)], projectTaskDeps: [{ id: id(46), projectId: id(1), predecessorId: id(40), successorId: id(44), type: "FS", lagDays: 0, ...bits }] }, change: { lagDays: 2 }, created: { predecessorId: id(45), successorId: id(45), type: "SS" } },
+);
+
+// What only this client has of a Project record travels as PROJECT_EXTRA.
+const extraCase = (kind: string, target: number, table: string, rows: Record<string, Row[]>, change: Row): Case => ({ adapter: byType("PROJECT_EXTRA"), table, localId: `${kind}:${id(target)}`, rows, change });
+const doneTask = pTask(40, { statusId: seedWorkflow("blank", AT).statuses.find((s) => s.category === "done")!.id });
+const riskRow: Row = { id: id(32), projectId: id(1), seq: 1, kind: "risk", title: "R", severity: "medium", status: "open", ownerId: "me", raisedById: "me", raisedAt: AT, checklist: [{ id: id(33), text: "c", done: false }], ...bits };
+const fieldRow: Row = { id: id(52), projectId: id(1), position: 0, field: { id: id(52), name: "F", type: "text", appliesTo: ["tasks"], required: false }, ...bits };
+const milestoneRow: Row = { id: id(31), projectId: id(1), title: "M", due: null, phaseId: null, done: false, ...bits };
+const later = "2026-09-01T00:00:00.000Z";
+const withWorkflow = seedWorkflow("blank", AT);
+CASES.push(
+  extraCase("PROJECT", 1, "projects", { projects: [projectRow] }, { health: "at-risk", initials: "XY", template: "kanban", capacityHours: 12, createdAt: Date.parse(later), lifecycleAt: later }),
+  extraCase("TASK", 40, "projectTasks", { ...inProject, projectTasks: [doneTask] }, { createdAt: later, startedAt: later, completedAt: later }),
+  extraCase("TASK", 40, "projectTaskDetails", { ...inProject, projectTasks: [pTask(40)], projectTaskDetails: [{ id: id(40), projectId: id(1), subtasks: [], showInCalendar: true, ...bits }] }, { showInCalendar: false }),
+  extraCase("COMMENT", 42, "projectTaskComments", { ...inProject, projectTasks: [pTask(40)], projectTaskComments: [{ id: id(42), projectId: id(1), taskId: id(40), authorId: "me", at: AT, body: "a", versions: [], ...bits }] }, { at: later }),
+  extraCase("COMMENT", 53, "projectRiskComments", { projects: [projectRow], projectRiskComments: [{ id: id(53), projectId: id(1), riskId: id(32), authorId: "me", at: AT, body: "a", ...bits }] }, { at: later }),
+  extraCase("DOCUMENT", 34, "projectDocuments", { projects: [projectRow], projectDocuments: [{ id: id(34), projectId: id(1), title: "D", body: "a", createdAt: AT, retiredAt: null, version: 1, ...bits }] }, { createdAt: later }),
+  extraCase("GOAL", 35, "projectGoals", { projects: [projectRow], projectGoals: [{ id: id(35), projectId: id(1), createdAt: 1, title: "G", horizon: "SHORT_TERM", description: null, status: "ACTIVE", progress: 0, milestoneId: null, ...bits }] }, { createdAt: Date.parse(later) }),
+  extraCase("RISK", 32, "projectRisks", { ...inProject, projectTasks: [pTask(40)], projectMilestones: [milestoneRow], projectRisks: [riskRow] }, {
+    status: "watching", reviewBy: day, trigger: "t", milestoneId: id(31), taskIds: [id(40)], raisedAt: later,
+  }),
+  ...([{ person: { id: "me", name: "Me", initials: "ME" } }, { doneOn: day }, { due: day }, { taskId: id(40) }] as Row[]).map((extra) =>
+    extraCase("RISK", 32, "projectRisks", { ...inProject, projectTasks: [pTask(40)], projectRisks: [riskRow] }, { checklist: [{ id: id(33), text: "c", done: false, ...extra }] })),
+  extraCase("FIELD", 52, "projectFields", { projects: [projectRow], projectFields: [fieldRow] }, { position: 3 }),
+  ...([{ required: true }, { appliesTo: ["tasks", "risks"] }, { type: "url" }] as Row[]).map((change) =>
+    extraCase("FIELD", 52, "projectFields", { projects: [projectRow], projectFields: [fieldRow] }, { field: { ...(fieldRow.field as Row), ...change } })),
+  ...([{ wipLimits: { [withWorkflow.statuses[0]!.id]: 3 } }, { transitionRoles: { [withWorkflow.statuses[0]!.id]: "manager" } }] as Row[]).map((change) =>
+    extraCase("WORKFLOW", 1, "projectWorkflows", { ...inProject, syncIds: withWorkflow.statuses.map((status, n) => ({ key: `PROJECT_STATUS|${id(1)}/${status.id}`, server: `PROJECT_STATUS|${id(80 + n)}` })).concat({ key: `PROJECT_WORKFLOW|board:${id(1)}`, server: `PROJECT_WORKFLOW|${id(89)}` }) }, { workflow: { ...withWorkflow, ...change } })),
+  {
+    adapter: byType("PROJECT_ALLOCATION"),
+    table: "projectAllocations",
+    rows: {
+      ...inProject, projectTasks: [pTask(40)], projectAllocations: [{ id: id(54), projectId: id(1), taskId: id(40), personId: "me", date: day, plannedMinutes: 30, ...bits }],
+      syncRecords: [{ key: `PROJECT_TASK_ASSIGNMENT|${id(55)}`, localKey: `PROJECT_TASK_ASSIGNMENT|assign:${id(40)}`, type: "PROJECT_TASK_ASSIGNMENT", id: id(55), localId: `assign:${id(40)}`, scope: "", rev: 1, base: null, baseData: { endedAt: null }, deleted: false, gen: 0, planned: 0 }],
+      syncIds: [{ key: `PROJECT_TASK_ASSIGNMENT|assign:${id(40)}`, server: `PROJECT_TASK_ASSIGNMENT|${id(55)}` }],
+    },
+    change: { date: "2026-10-07", plannedMinutes: 90 },
+    data: { assignmentId: id(55), taskId: id(40), member: { accessId: "x" } },
+  },
 );
 
 const budgetRow: Row = { id: id(72), name: "B", currency: "IRR", scale: 0, limit: "100", categoryId: null, period: "MONTHLY", timezone: "Asia/Tehran", calendar: "JALALI", firstDayOfWeek: 6, archived: false, createdAt: 1, ...bits };
@@ -577,6 +616,27 @@ describe("synced fields travel", () => {
       });
     }
   }
+
+  it("PROJECT_COMMENT_VERSION and PROJECT_ALLOCATION from the server", async () => {
+    const other = await open();
+    await other.table("projects").put(projectRow);
+    await other.table("projectWorkflows").put({ projectId: id(1), ...bits, workflow: seedWorkflow("blank", AT) });
+    await other.table("projectTasks").put(pTask(40));
+    await other.table("projectTaskComments").put({ id: id(42), projectId: id(1), taskId: id(40), authorId: "me", at: AT, body: "b", versions: [], ...bits });
+    const ctx = createAdapterCtx(other, Date.now);
+    const versions = byType("PROJECT_COMMENT_VERSION");
+    for (const [revision, body] of [[1, "a"], [2, "b"]] as const) {
+      await inside(other, versions, () => versions.write(ctx, { localId: id(60 + revision), fields: {}, data: { commentId: id(42), revision, body, createdAt: AT }, scopeId: "" }));
+    }
+    expect(((await other.table("projectTaskComments").get(id(42))) as { versions: Row[] }).versions.map((v) => [v.revision, v.body])).toEqual([[1, "a"], [2, "b"]]);
+    proven.add("projectTaskComments.versions");
+    const assignments = byType("PROJECT_TASK_ASSIGNMENT");
+    await other.table("syncRecords").put({ key: `PROJECT_TASK_ASSIGNMENT|${id(55)}`, localKey: `PROJECT_TASK_ASSIGNMENT|${id(55)}`, type: assignments.type, id: id(55), localId: id(55), scope: "", rev: 1, base: null, baseData: { endedAt: null }, deleted: false, gen: 0, planned: 0 });
+    const allocation = byType("PROJECT_ALLOCATION");
+    await inside(other, allocation, () => allocation.write(ctx, { localId: id(54), fields: { date: day, timezone: "Asia/Tehran", plannedMinutes: 45 }, data: { assignmentId: id(55), taskId: id(40), member: { accessId: "x" } }, scopeId: "" }));
+    expect(await other.table("projectAllocations").get(id(54))).toMatchObject({ projectId: id(1), taskId: id(40), date: day, plannedMinutes: 45 });
+    proven.add("projectAllocations.taskId");
+  });
 
   // One record per habit and day: its own shape, so its own cases.
   for (const [field, family, value, target] of [
