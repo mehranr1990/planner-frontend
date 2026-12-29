@@ -239,8 +239,9 @@ export async function evaluate(core: Core, record: RecordRow, createdSeq: number
     if (record.shadow && remote.rev > record.rev) delete record.lastCommand;
     // A newer state also carries data outside the fields (e.g. that a task now repeats). Some writes read the server's
     // own state from it, so with an edit still to be sent it is owed until the answer to that edit (engine.ts).
-    const write = !same(desired, localFields) || (!!record.shadow && same(desired, remote.fields));
-    const owed = !write && !!record.shadow;
+    const fresh = !!record.shadow || !!record.unwritten;
+    const write = !same(desired, localFields) || (fresh && same(desired, remote.fields));
+    const owed = !write && fresh;
     if (write) {
       // Only fields without a local edit take the server value.
       const written = await adapter.write(core.ctx, { localId: record.localId, fields: desired, data: remote.data, scopeId: record.scope });

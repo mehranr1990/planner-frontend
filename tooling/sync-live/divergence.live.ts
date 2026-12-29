@@ -275,3 +275,20 @@ describe("an open conflict while the cloud moves on", () => {
     expect((entry.remote as { title: string }).title).toBe("second from A");
   });
 });
+
+describe("\"mine\" when only the contested field differs", () => {
+  it("still learns that the task repeats", async () => {
+    const { a, b } = await pair();
+    const task = await a.repos.tasks.create({ title: "start" });
+    await start(a, b);
+    await a.repos.tasks.update(task.id, { title: "title from A" });
+    await a.recurrences.create({ taskId: task.id, definition: daily() });
+    await a.run();
+    await b.repos.tasks.update(task.id, { title: "title from B" });
+    await b.run();
+    await b.engine.resolve((await b.engine.listRecovery()).find((e) => e.kind === "conflict")!.id, "mine");
+    expect((await b.run()).state).toBe("synced");
+    await a.run();
+    expect((await snapshot(b)).tasks).toEqual((await snapshot(a)).tasks);
+  });
+});
