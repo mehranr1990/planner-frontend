@@ -78,8 +78,13 @@ export function commit(record: RecordRow, state: { rev: number; fields: Fields |
 }
 
 async function setAside(core: Core, record: RecordRow, kind: RecoveryRow["kind"], local: unknown, remote: unknown, code?: string): Promise<void> {
-  // One open entry per record and kind: a repeated pull refreshes it instead of piling up.
-  const id = `${record.key}|${kind}`;
+  // One open question per record and kind: a repeated pull refreshes it instead of piling up.
+  let id = `${record.key}|${kind}`;
+  // A saved copy is the only place those words are: one with other content is added beside it, never over it.
+  if (kind === "deleted-elsewhere" || kind === "delete-kept-remote") {
+    const found = await recoveryTable(core.db).get(id);
+    if (found && !(same(found.local, local) && same(found.remote, remote))) id = `${id}|${core.ctx.now()}`;
+  }
   await recoveryTable(core.db).put({ id, recordKey: record.key, kind, type: record.type, localId: record.localId, at: core.ctx.now(), local, remote, base: record.base, ...(code ? { code } : {}) });
 }
 export { setAside };

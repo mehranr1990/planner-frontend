@@ -191,3 +191,25 @@ describe("restore of an older backup, then Sync again", () => {
     expect((await snapshot(a)).tasks.map((t) => t.title).sort()).toEqual(["made after the backup", "newer title"]);
   });
 });
+
+describe("copies set aside", () => {
+  it("a second copy of the same item does not replace one the person has not looked at", async () => {
+    const { a, b } = await pair();
+    const task = await a.repos.tasks.create({ title: "twice deleted" });
+    await start(a, b);
+    let removed = await a.repos.tasks.remove([task.id]);
+    await a.run();
+    await b.repos.tasks.update(task.id, { description: "first words on B" });
+    await b.run();
+    await a.repos.tasks.restore(removed.restore);
+    await a.run();
+    await b.run();
+    removed = await a.repos.tasks.remove([task.id]);
+    await a.run();
+    await b.repos.tasks.update(task.id, { description: "second words on B" });
+    await b.run();
+    const copies = JSON.stringify(await b.engine.listRecovery());
+    expect(copies).toContain("first words on B");
+    expect(copies).toContain("second words on B");
+  });
+});
