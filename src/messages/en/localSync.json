@@ -170,7 +170,17 @@
     "RECURRENCE_MASTER": "A repeating task's template cannot be changed this way.",
     "NOT_FOUND": "It no longer exists in the cloud.",
     "FORBIDDEN": "You are not allowed to change this in the cloud.",
-    "habitUnit": "A habit's type and unit cannot be changed in the cloud."
+    "habitUnit": "A habit's type and unit cannot be changed in the cloud.",
+    "FILE_SOURCE_UNREADABLE": "The server could not read the original file (it may be damaged or refused by the security scan).",
+    "FILE_TYPE_NOT_ATTACHABLE": "This kind of file cannot be attached to a project task.",
+    "FILE_CONTENT_REFUSED": "The security scan refused the file.",
+    "UNSCANNED_FILES_BLOCKED": "The server has no scanner now, so it takes no files.",
+    "FILE_ATTACH_FAILED": "Attaching the file did not finish; it is tried again.",
+    "FILE_ATTACH_IN_PROGRESS": "The file is still being attached.",
+    "LIBRARY_FILE_MISSING": "The original file is gone, so the copy on the task was not removed.",
+    "LIBRARY_FILE_DIFFERS": "The original file has changed, so the copy on the task was not removed.",
+    "FILE_HAS_PROJECT_VERSIONS": "The file on the task has newer versions, so it was not removed.",
+    "RESOURCE_UNAVAILABLE": "The file, task or project is not available in the cloud."
   },
   "types": {
     "other": "Other data",

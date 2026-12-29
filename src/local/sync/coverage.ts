@@ -63,7 +63,7 @@ export const GAPS = gapList({
   "writing-history": ["writing", "wire", "Journal (and mood) revision history"],
   "settings-timezone": ["settings", "client", "The account time zone is not applied here (there is no local time zone setting)"],
   "file-versions": ["files", "server", "Project files with more than one version (no version command for them; Personal files are carried)"],
-  "file-project-link": ["files", "wire", "Library file attached to a Project task; detaching a Project task file"],
+  "file-project-link": ["files", "wire", "A project library file linked to a task; detaching a task's own file (a Personal file on a Project task is carried)"],
   "project-workflow": ["projects", "client", "Unpublished workflow drafts and which of two columns with one server status a task is in (both have commands); column order (the server orders states by id)"],
   "project-note-instant": ["projects", "server", "The instant of a Project status note"],
   "project-delete-restore": ["projects", "client", "Deleting and restoring a Project needs the password online; no screen calls that action yet"],

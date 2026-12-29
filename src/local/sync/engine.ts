@@ -23,7 +23,10 @@ const BATCH_BYTES = 120 * 1024;
 const RETRYABLE = new Set([
   "ACCOUNT_SUSPENDED", "WORKSPACE_READ_ONLY", "COMMERCIAL_ENTITLEMENT_REQUIRED", "FEATURE_KILLED", "FEATURE_DISABLED",
   "NOTIFICATIONS_PAUSED", "SHARED_ACTIVATION_GATED", "PROJECT_NOT_INDIVIDUAL", "FUTURE_DATE", "ACCOUNT_ARCHIVED", "BUDGET_ARCHIVED",
+  "FILE_ATTACH_IN_PROGRESS",
 ]);
+/** Worth a few more tries, then shown: the server cannot tell an infected source file from a busy scanner. */
+const RETRY_LIMITS: Record<string, number> = { FILE_SOURCE_UNREADABLE: 5 };
 const WRITABLE = new Set(["ACTIVE"]);
 const WITH_DATA = new Set(["ACTIVE", "ARCHIVED"]);
 /** What the feed of an archived Project stops showing without deleting it (no file grant exists there). */
@@ -516,7 +519,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
       await opsTable(db).delete(op.opId);
       return false;
     }
-    if (RETRYABLE.has(code) || code.startsWith("SCOPE_")) {
+    if (RETRYABLE.has(code) || code.startsWith("SCOPE_") || op.attempts + 1 < (RETRY_LIMITS[code] ?? 0)) {
       await opsTable(db).put({ ...op, state: "held", error: code, attempts: op.attempts + 1 });
     } else {
       // Refused: the item stays local and usable, shown with its reason; never marked as synced.

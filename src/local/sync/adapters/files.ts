@@ -10,8 +10,10 @@
  * Versions of a Personal file: each is a server file of its own. The first one is "the file" (its id names the group);
  * a later one has the local id `<fileId>:v<number>` and is added to the group with FILE_VERSION_ADD, oldest first.
  *
- * Not synced (listed as waiting): Project files with more than one version, library file <-> task links, detaching an
- * individual-Project task file, project files attached to goals / documents / register items. Folder nesting and
+ * A Personal file attached to an individual-Project task travels as a copy on the task (file-copies.ts).
+ *
+ * Not synced (listed as waiting): Project files with more than one version, a project library file linked to a task,
+ * detaching a task's own file, project files attached to goals / documents / register items. Folder nesting and
  * version notes stay where they are. A voice capture's own metadata belongs to the capture adapter.
  */
 import { sha256Hex } from "../../files/bytes";
@@ -21,6 +23,8 @@ import { classifyStorageError, type LocalDb } from "../../db";
 import { joinKey } from "../ctx";
 import { blankRecord } from "../records";
 import type { RecordKind } from "./client-record";
+import { allCopies, copyOf, dropCopy, saveCopy, type CopyEntry } from "./file-copies";
+import { planRecord } from "../plan-record";
 import { agreedOnly, known, ownStamp, say, spoken } from "./client-record-b";
 import { idsTable, recordsTable, stateTable } from "../tables";
 import { SyncHttpError, SyncNetworkError } from "../transport";
@@ -190,6 +194,56 @@ async function lift(ctx: AdapterCtx, adapter: AnyAdapter): Promise<void> {
       r.planned = 1;
     });
   }
+}
+
+/** A link of an individual-Project task to one of the person's own (library) files: sent as a copy. */
+async function libraryLink(db: LocalDb, taskId: string, fileId: string): Promise<boolean> {
+  if (!(await db.table("projectTasks").get(taskId))) return false;
+  const row = await files(db).get(fileId);
+  return !!row && row.ownerId !== taskId && (await placeOf(db, row))?.space === "personal";
+}
+
+/** The newest version of a file: the one an attach copies. */
+const currentMember = async (db: LocalDb, row: LocalFileRow) => (await members(db, row)).reduce((a, b) => (b.version.version > a.version.version ? b : a));
+
+async function liveCopy(db: LocalDb, copyId: string): Promise<CopyEntry | null> {
+  const entry = await copyOf(db, copyId);
+  return entry && !entry.gone ? entry : null;
+}
+
+/** New library links get the id of their copy; a copy whose library file is gone is shown as an ordinary file. */
+async function planCopies(ctx: AdapterCtx): Promise<void> {
+  const { db } = ctx;
+  const taken = new Set<string>();
+  for (const [copyId, entry] of await allCopies(db)) {
+    if (entry.gone) continue;
+    const link = `${entry.taskId}:${entry.fileId}`;
+    const record = await recordOf(db, "PROJECT_FILE", copyId);
+    const root = await recordOf(db, "FILE", entry.fileId);
+    const op = record ? await db.table("syncOps").where("recordKey").equals(record.key).first() : undefined;
+    // A copy that was taken off, or one the server can no longer finish: a new attach needs a new id.
+    if ((record?.deleted && (await links(db).get(link))) || (op as { error?: string } | undefined)?.error === "FILE_ATTACH_FAILED") {
+      if (op) await db.table("syncOps").delete((op as { opId: string }).opId);
+      if (record) await recordsTable(db).delete(record.key);
+      await dropCopy(db, copyId);
+      continue;
+    }
+    taken.add(link);
+    if (!(await files(db).get(entry.fileId)) && (root?.deleted || root?.shadow?.deleted || (await deletedHere(db, entry.fileId, "file")))) {
+      await saveCopy(db, copyId, { ...entry, gone: true });
+      // Read it again as a file of the task, so its bytes are brought down.
+      if (record?.rev && !record.deleted) await recordsTable(db).put({ ...record, base: null, baseData: null, shadow: record.shadow ?? { rev: record.rev, deleted: false, data: record.baseData } });
+    }
+  }
+  for (const link of await links(db).toArray())
+    if (!taken.has(link.id) && (await libraryLink(db, link.taskId, link.fileId))) await saveCopy(db, crypto.randomUUID(), { taskId: link.taskId, fileId: link.fileId });
+}
+
+/** True when a TASK_FILE record says this project file is the copy of a library file that is still there. */
+async function namedCopy(db: LocalDb, copyId: string): Promise<boolean> {
+  if (await copyOf(db, copyId)) return !!(await liveCopy(db, copyId));
+  const records = await recordsTable(db).where("localKey").startsWith(joinKey("CLIENT_RECORD", "TASK_FILE/")).filter((r) => r.localId.endsWith(`/${copyId}`) && !r.deleted && !r.shadow?.deleted).toArray();
+  return records.some((r) => !!(dataOf(r) as { value?: { projectId?: string | null } } | null)?.value?.projectId);
 }
 
 /** A failure of one file must not stop sync; a signed-out or outdated client must. Returns false to stop transferring. */
@@ -623,6 +677,7 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
   /** The attachment an individual-Project task file has by its server target: not a link of its own. */
   const implied = async (db: LocalDb, taskId: string, fileId: string) => {
     const row = await files(db).get(fileId);
+    if (await libraryLink(db, taskId, fileId)) return true;
     return !!row && row.ownerType === "task" && row.ownerId === taskId && (await placeOf(db, row))?.space === "project";
   };
 
@@ -659,7 +714,11 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
       }
       if (await deletedHere(ctx.db, localId, "task-file-link")) {
         // Detached, file kept: a project file's task is fixed on the server.
-        if (await ctx.db.table("projectTasks").get(taskId)) return (await files(ctx.db).get(fileId)) ? { fields: null, waiting: "detach-not-supported" } : null;
+        if (await ctx.db.table("projectTasks").get(taskId)) {
+          // A library file's copy is taken off by PROJECT_FILE_DETACH.
+          if (await libraryLink(ctx.db, taskId, fileId)) return null;
+          return (await files(ctx.db).get(fileId)) ? { fields: null, waiting: "detach-not-supported" } : null;
+        }
         return { fields: null };
       }
       const record = await recordOf(ctx.db, "FILE_LINK", localId);
@@ -786,6 +845,10 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
         if (!row?.ownerType || !row.ownerId) return [];
         return (await placeOf(db, row as LocalFileRow))?.space === "project" ? [op.entityId] : [];
       },
+      async "task-file-link"(op, db) {
+        const { taskId, fileId } = splitLink(op.entityId);
+        return (await allCopies(db)).filter(([, entry]) => !entry.gone && entry.taskId === taskId && entry.fileId === fileId).map(([copyId]) => copyId);
+      },
     },
     async listLocal(ctx) {
       const out: string[] = [];
@@ -795,11 +858,14 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
         const project = await projectOf(ctx.db, place.projectId);
         if (project && project.deletedAt === undefined && !project.held) out.push(row.id);
       }
+      for (const [copyId, entry] of await allCopies(ctx.db)) if (!entry.gone && (await links(ctx.db).get(`${entry.taskId}:${entry.fileId}`))) out.push(copyId);
       return out;
     },
     async read(ctx, localId) {
       const row = await files(ctx.db).get(localId);
       const record = await recordOf(ctx.db, "PROJECT_FILE", localId);
+      const copy = await liveCopy(ctx.db, localId);
+      if (copy) return readCopy(ctx, copy, record);
       if (row) {
         const place = await placeOf(ctx.db, row);
         if (place?.space !== "project") return null;
@@ -826,6 +892,8 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
     toFields: (_ctx, data) => ({ filename: (data as ProjectFileData).filename, folderId: (data as ProjectFileData).folderId }),
     async command(ctx, { localId, id, desired, server, serverData, rev }) {
       const projectId = (serverData as ProjectFileData | null)?.projectId;
+      const copy = await liveCopy(ctx.db, localId);
+      if (copy) return copyCommand(ctx, copy, { localId, id, desired, server, rev, projectId });
       if (!desired) {
         if (!server || !projectId || !(await deletedHere(ctx.db, localId, "file"))) return null;
         return once({ operation: "PROJECT_FILE_DELETE", account: true, body: { projectId } }, id, rev);
@@ -836,6 +904,8 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
       return desired.folderId === server.folderId ? null : { operation: "PROJECT_FILE_MOVE", account: true, body: { projectId, folderId: desired.folderId } };
     },
     async write(ctx, { localId, fields }) {
+      // A copy is shown as the library file itself.
+      if (await liveCopy(ctx.db, localId)) return;
       const row = await files(ctx.db).get(localId);
       if (!row) return false;
       const folderId = fields.folderId ? await ctx.localId("PROJECT_FILE_FOLDER", fields.folderId) : null;
@@ -844,9 +914,16 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
       const versions = row.versions.map((v, i) => (i === 0 ? { ...v, name: fields.filename } : v));
       await files(ctx.db).put({ ...row, name: fields.filename, folderId, versions, rev: row.rev + 1, updatedAt: ctx.now() });
     },
-    remove: (ctx, localId) => removeBytes(ctx.db, "PROJECT_FILE", localId),
+    async remove(ctx, localId) {
+      const copy = await liveCopy(ctx.db, localId);
+      if (!copy) return removeBytes(ctx.db, "PROJECT_FILE", localId);
+      // Taken off elsewhere: the library file stays.
+      await links(ctx.db).delete(`${copy.taskId}:${copy.fileId}`);
+      await dropCopy(ctx.db, localId);
+    },
     async prepare(ctx, assertAccount) {
       const { db } = ctx;
+      await planCopies(ctx);
       if (bytes) {
         let budget = TRANSFERS;
         const scopes = (await stateTable(db).toArray()) as ScopeRow[];
@@ -879,7 +956,7 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
         for (const { record, data } of fairly(await wanted<ProjectFileData>(db, "PROJECT_FILE"))) {
           if (!budget) break;
           const projectId = await ctx.localId("PROJECT", data.projectId);
-          if (!(await projectOf(db, projectId)) || (data.target.kind !== "PROJECT" && data.target.kind !== "TASK")) continue;
+          if (!(await projectOf(db, projectId)) || (data.target.kind !== "PROJECT" && data.target.kind !== "TASK") || (await namedCopy(db, record.localId))) continue;
           const taskId = data.target.kind === "TASK" ? await ctx.localId("PROJECT_TASK", data.target.id) : null;
           if (taskId && !(await db.table("projectTasks").get(taskId))) continue;
           const folderId = data.folderId ? await ctx.localId("PROJECT_FILE_FOLDER", data.folderId) : null;
@@ -896,6 +973,49 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
       await lift(ctx, projectFile);
     },
   };
+
+  async function readCopy(ctx: AdapterCtx, copy: CopyEntry, record: RecordRow | undefined): Promise<LocalRecord<ProjectFileFields> | null> {
+    const task = (await ctx.db.table("projectTasks").get(copy.taskId)) as { projectId: string } | undefined;
+    if (!task) return null;
+    const project = await projectOf(ctx.db, task.projectId);
+    if (!project || project.serverDeleted) return null;
+    const server = record ? (dataOf(record) as ProjectFileData | null) : null;
+    const linkId = `${copy.taskId}:${copy.fileId}`;
+    if (!(await links(ctx.db).get(linkId))) return (await deletedHere(ctx.db, linkId, "task-file-link")) ? { fields: null, projectLocalId: task.projectId } : null;
+    // Once on the server the copy keeps its own name: a later rename of the library file does not reach it.
+    if (server) return { fields: { filename: server.filename, folderId: server.folderId }, projectLocalId: task.projectId };
+    const row = await files(ctx.db).get(copy.fileId);
+    if (!row) return null;
+    const member = await currentMember(ctx.db, row);
+    const waiting = project.deletedAt !== undefined ? "project-delete-needs-password" : await notSendable(ctx.db, "FILE", row);
+    return {
+      fields: { filename: member.version.name, folderId: null },
+      projectLocalId: task.projectId,
+      requires: [{ type: "PROJECT", localId: task.projectId }, { type: "PROJECT_TASK", localId: copy.taskId }, { type: "FILE", localId: member.id }],
+      ...(waiting ? { waiting } : {}),
+    };
+  }
+
+  async function copyCommand(
+    ctx: AdapterCtx,
+    copy: CopyEntry,
+    input: { localId: string; id: string; desired: ProjectFileFields | null; server: ProjectFileFields | null; rev: number; projectId: string | undefined },
+  ): Promise<Command | null> {
+    const { localId, id, desired, server, rev } = input;
+    if (!desired) return server && copy.libraryId ? once({ operation: "PROJECT_FILE_DETACH", account: true, body: { projectId: input.projectId, libraryFileId: copy.libraryId } }, id, rev) : null;
+    if (server) return null;
+    const row = await files(ctx.db).get(copy.fileId);
+    const task = (await ctx.db.table("projectTasks").get(copy.taskId)) as { projectId: string } | undefined;
+    if (!row || !task) return null;
+    const libraryId = await ctx.serverId("FILE", (await currentMember(ctx.db, row)).id);
+    await saveCopy(ctx.db, localId, { ...copy, libraryId });
+    return {
+      operation: "PROJECT_FILE_ATTACH",
+      account: true,
+      baseRevision: 0,
+      body: { projectId: await ctx.serverId("PROJECT", task.projectId), taskId: await ctx.serverId("PROJECT_TASK", copy.taskId), libraryFileId: libraryId },
+    };
+  }
 
   return [file, fileLink, folder, projectFile];
 }
@@ -982,18 +1102,45 @@ const folderKind: RecordKind = {
   },
 };
 
-/** When a library file was attached to a Personal task (the link itself is FILE_LINK). Slot: the file's server id. */
+/** The library file another device attached to a Project task: linked here, and its copy is not shown beside it. */
+async function writeCopy(ctx: AdapterCtx, taskId: string, copyId: string, fields: { fileId: string; attachedAt: string }): Promise<boolean> {
+  const { db } = ctx;
+  const known = await copyOf(db, copyId);
+  if (known?.gone) return true;
+  const fileId = (await ctx.localId("FILE", fields.fileId)).replace(CHILD, "$1");
+  if (!(await db.table("projectTasks").get(taskId)) || !(await files(db).get(fileId))) return false;
+  await saveCopy(db, copyId, { taskId, fileId, libraryId: fields.fileId });
+  const id = `${taskId}:${fileId}`;
+  if (!(await links(db).get(id))) await links(db).put({ id, taskId, fileId, attachedAt: Date.parse(fields.attachedAt) || ctx.now(), rev: 1 });
+  await db.tombstones.delete(id);
+  // The copy's bytes came down before this was known: the server holds them, and the library file is here.
+  if (await files(db).get(copyId)) {
+    await blobs(db).where("fileId").equals(copyId).delete();
+    await links(db).where("fileId").equals(copyId).delete();
+    await files(db).delete(copyId);
+    await db.table("meta").delete(journalKey(copyId));
+  }
+  await planRecord(db, "PROJECT_FILE", copyId);
+  return true;
+}
+
+/**
+ * Who has a file on which task, and since when. A Personal task's link is FILE_LINK (slot: the file's server id); a
+ * library file on a Project task is this record alone (slot: the copy's id, see file-copies.ts).
+ */
 const taskFileKind: RecordKind = {
   kind: "TASK_FILE",
-  tables: ["localTaskFileLinks", "localFiles", "projectTasks", "projectTaskTombstones", "tasks", "tombstones", "syncRecords", "syncIds"],
+  tables: ["localTaskFileLinks", "localFiles", "localFileBlobs", "projectTasks", "projectTaskTombstones", "tasks", "tombstones", "meta", "syncRecords", "syncIds"],
   list: true,
   important: [],
   outbox: {},
   pristine: async () => true,
   async keys(ctx) {
     const out: string[] = [];
+    for (const [copyId, entry] of await allCopies(ctx.db))
+      if (!entry.gone && (await recordOf(ctx.db, "PROJECT_FILE", copyId))?.rev && (await links(ctx.db).get(`${entry.taskId}:${entry.fileId}`))) out.push(`${entry.taskId}/${copyId}`);
     for (const link of await links(ctx.db).toArray()) {
-      // A Project task's link (implied by its file, or one the server cannot take) has no FILE_LINK record to stamp.
+      // A Project task's link (implied by its file, or a copy named above) has no FILE_LINK record to stamp.
       if (await ctx.db.table("projectTasks").get(link.taskId)) continue;
       // The slot is the file's server id: before the upload there is none, and a local id would never resolve elsewhere.
       if (!(await recordOf(ctx.db, "FILE", link.fileId))?.rev) continue;
@@ -1002,9 +1149,26 @@ const taskFileKind: RecordKind = {
     }
     return out;
   },
-  key: (ctx, target) => ctx.serverId("TASK", target),
-  target: (ctx, key) => ctx.localId("TASK", key),
+  async key(ctx, target) {
+    return ctx.serverId((await ctx.db.table("projectTasks").get(target)) ? "PROJECT_TASK" : "TASK", target);
+  },
+  async target(ctx, key) {
+    const project = await ctx.localId("PROJECT_TASK", key);
+    return (await ctx.db.table("projectTasks").get(project)) ? project : ctx.localId("TASK", key);
+  },
   async read(ctx, { target, slot, base }) {
+    const copy = await copyOf(ctx.db, slot);
+    if (copy) {
+      const link = copy.gone ? undefined : await links(ctx.db).get(`${copy.taskId}:${copy.fileId}`);
+      const task = (await ctx.db.table("projectTasks").get(copy.taskId)) as { projectId: string } | undefined;
+      if (!link || !task || !copy.libraryId) return base ? { fields: null } : null;
+      return {
+        fields: { fileId: copy.libraryId, projectId: await ctx.serverId("PROJECT", task.projectId), attachedAt: new Date(link.attachedAt).toISOString(), detached: false },
+        requires: [{ type: "PROJECT_FILE", localId: slot }],
+      };
+    }
+    // Told by another device; this one has not taken it in yet.
+    if (base?.projectId) return { fields: base };
     const id = `${target}:${await ctx.localId("FILE", slot)}`;
     const link = await links(ctx.db).get(id);
     if (!link) return base ? { fields: null } : null;
@@ -1014,6 +1178,7 @@ const taskFileKind: RecordKind = {
   },
   value: (fields) => ({ fileId: fields.fileId, projectId: fields.projectId ?? null, attachedAt: fields.attachedAt, detached: fields.detached ?? false }),
   async write(ctx, { target, slot }, fields) {
+    if (fields.projectId) return writeCopy(ctx, target, slot, fields as { fileId: string; attachedAt: string });
     const link = await links(ctx.db).get(`${target}:${await ctx.localId("FILE", slot)}`);
     if (!link) return false;
     if (typeof fields.attachedAt === "string") await links(ctx.db).put({ ...link, attachedAt: Date.parse(fields.attachedAt) });
