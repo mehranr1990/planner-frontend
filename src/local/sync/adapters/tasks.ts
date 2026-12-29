@@ -282,9 +282,9 @@ export const taskAdapter: EntityAdapter<TaskFields> = {
         task.subtasks = { done: items.filter((i) => i.done).length, total: items.length };
       }
     }
-    // A stamp that was only the server's follows it (reopened and completed again elsewhere).
+    // A new server stamp means reopened and completed again elsewhere: the old one, refined or not, is over.
     const agreed = (await recordOf(ctx.db, "TASK", localId))?.baseData as { completedAt?: string | null } | null | undefined;
-    if (server.completedAt && task.completedAt === agreed?.completedAt) delete task.completedAt;
+    if (server.completedAt && agreed?.completedAt && agreed.completedAt !== server.completedAt) delete task.completedAt;
     if (fields.status === "done") task.completedAt ??= server.completedAt ?? new Date(ctx.now()).toISOString();
     else delete task.completedAt;
     if (server.recurrence) {

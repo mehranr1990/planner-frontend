@@ -389,9 +389,9 @@ export const goalAdapter: EntityAdapter<GoalFields> = {
     const milestones: GoalMilestoneRow[] = [...incoming].map(([id, m]) => {
       const before = known.get(id);
       const completedAt = server.milestones?.find((theirs) => theirs.id === m.id)?.completedAt;
-      // A day that was only the server's follows it (reopened and reached again elsewhere).
+      // A new server stamp means reopened and reached again elsewhere: the old day is over.
       const was = agreed?.milestones?.find((theirs) => theirs.id === m.id)?.completedAt;
-      const kept = completedAt && was && before?.doneDay === dayOfInstant(was) ? null : before?.doneDay;
+      const kept = completedAt && was && was !== completedAt ? null : before?.doneDay;
       const row: GoalMilestoneRow = { ...before, id, title: m.title, dueDay: m.targetDate, doneDay: m.done ? (kept ?? (completedAt ? dayOfInstant(completedAt) : day)) : null };
       if (row.contributes !== undefined || !m.contributes) row.contributes = m.contributes;
       if (row.weight !== undefined || m.weight !== "1") row.weight = m.weight;

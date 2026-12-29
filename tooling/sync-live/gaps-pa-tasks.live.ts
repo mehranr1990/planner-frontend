@@ -3,7 +3,7 @@
 import "fake-indexeddb/auto";
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { createAccount, createDevice, type Device } from "./device";
+import { createAccount, createDevice, rest, type Device } from "./device";
 
 const upload = async (device: Device) => {
   let report = await device.run();
@@ -120,5 +120,30 @@ describe("task records", () => {
     expect((await a.db.table("tasks").get(master.id)) as object).toMatchObject({ energy: "low", labels: ["series"] });
     expect(await a.engine.listRecovery()).toEqual([]);
     expect(await b.engine.listRecovery()).toEqual([]);
+  });
+
+  it("drops its own completion time once the task was reopened and completed again online", async () => {
+    const { account, a, b } = await pair();
+    const task = await a.repos.tasks.create({ title: "Again" });
+    await a.repos.tasks.setDone(task.id, true);
+    await a.turnOn();
+    expect((await upload(a)).state).toBe("synced");
+    const local = (await a.db.table("tasks").get(task.id)).completedAt as string;
+    const online = async (action: "reopen" | "complete") => {
+      const current = (await rest(account, "GET", `tasks/${task.id}`)) as unknown as { revision: number; completedAt: string | null };
+      await rest(account, "POST", `tasks/${task.id}/${action}`, {}, { "If-Match": `"${current.revision}"` });
+    };
+    await online("reopen");
+    await online("complete");
+    const stamp = ((await rest(account, "GET", `tasks/${task.id}`)) as unknown as { completedAt: string }).completedAt;
+    expect(stamp).not.toBe(local);
+    await upload(a);
+    await a.repos.tasks.update(task.id, { title: "Again, renamed" });
+    expect((await upload(a)).state).toBe("synced");
+    await upload(a);
+    await b.turnOn();
+    await upload(b);
+    for (const device of [a, b]) expect((await device.db.table("tasks").get(task.id)).completedAt).toBe(stamp);
+    expect(await a.engine.listRecovery()).toEqual([]);
   });
 });
