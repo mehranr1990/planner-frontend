@@ -69,7 +69,6 @@ const noteInstants: Probe = async (db) => {
 
 /** Links arrive in id order elsewhere (record-tasks.ts): a list in another order is this device's own. */
 const linkOrder = where("tasks", (task) => {
-  if (task.scope === "project") return false;
   const ids = list(task.links).map((link) => String(link.id));
   return ids.some((id, i) => i > 0 && id.localeCompare(ids[i - 1]!) < 0);
 });
@@ -105,7 +104,6 @@ export const PROBES: Readonly<Record<string, Probe>> = {
 
 /** Gaps a person sees item by item, or for which this device can hold nothing. */
 export const SHOWN_PER_ITEM: Readonly<Record<string, string>> = {
-  "task-project-copy": "waiting: not-synced:<field>",
   "recurrence-master-edit": "refused: RECURRENCE_MASTER",
   "calendar-recurrence-edit": "waiting",
   "reminder-task-rule": "waiting",

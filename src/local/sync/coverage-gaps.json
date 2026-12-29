@@ -57,11 +57,6 @@
   "projects.deletedAt:project-delete-restore",
   "projects.statusNote:project-note-instant",
   "storage.planexa.local.prefs:settings-timezone",
-  "tasks.activity:task-project-copy",
-  "tasks.area:task-project-copy",
   "tasks.links:task-link-order",
-  "tasks.links:task-project-copy",
-  "tasks.notes:task-project-copy",
-  "tasks.order:task-project-copy",
   "tasks:recurrence-master-edit"
 ]

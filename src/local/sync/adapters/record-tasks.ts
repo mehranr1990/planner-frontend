@@ -1,6 +1,6 @@
 /*
  * The CLIENT_RECORD kinds of a Personal task: TASK (area, project name, manual order, own creation and completion
- * instants), TASK_NOTE, TASK_ACTIVITY and TASK_LINK. Personal copies of Project tasks are not covered here.
+ * instants), TASK_NOTE, TASK_ACTIVITY and TASK_LINK. A Project task's Personal copy (same id) carries them too; its instants are PROJECT_EXTRA's.
  */
 import type { Task, TaskActivity, TaskLink, TaskNote } from "@/data/domain";
 import type { LocalDb, OutboxRecord } from "../../db";
@@ -12,23 +12,25 @@ import { WAIT, isProjectTask, putSyncedTask, recordOf } from "./task-links";
 const TABLES = ["tasks", "tombstones", "projectTasks", "projectTaskTombstones"];
 const task = {
   tables: TABLES,
-  key: (ctx: AdapterCtx, target: string) => ctx.serverId("TASK", target),
-  target: (ctx: AdapterCtx, key: string) => ctx.localId("TASK", key),
+  key: async (ctx: AdapterCtx, target: string) => ctx.serverId((await typeOf(ctx.db, target)), target),
+  target: async (ctx: AdapterCtx, key: string) => {
+    const project = await ctx.localId("PROJECT_TASK", key);
+    return (await ctx.db.table("projectTasks").get(project)) ? project : ctx.localId("TASK", key);
+  },
 };
+/** The server record the task row is. */
+const typeOf = async (db: LocalDb, id: string) => ((await isProjectTask(db, id, await tasksTable(db).get(id))) ? "PROJECT_TASK" : "TASK");
 const outbox = (ids: (row: TaskRow) => string[]) => ({
   task: async (op: OutboxRecord, db: LocalDb) => {
     const row = await tasksTable(db).get(op.entityId);
-    return !row || (await isProjectTask(db, row.id, row)) ? [] : ids(row);
+    return row ? ids(row) : [];
   },
 });
-const personalRows = async (ctx: AdapterCtx) => {
-  const out: TaskRow[] = [];
-  for (const row of await tasksTable(ctx.db).toArray()) if (!(await isProjectTask(ctx.db, row.id, row))) out.push(row);
-  return out;
-};
-const requiresTask = (target: string): Ref[] => [{ type: "TASK", localId: target }];
+const taskList = async (ctx: AdapterCtx) => tasksTable(ctx.db).toArray();
+const requiresTask = async (db: LocalDb, target: string): Promise<Ref[]> => [{ type: await typeOf(db, target), localId: target }];
 /** The task row is not here: deleted (nothing to write) or not arrived yet (wait). */
-const absent = async (ctx: AdapterCtx, target: string) => !!(await recordOf(ctx.db, "TASK", target))?.deleted || !!(await ctx.db.table("tombstones").get(target));
+const absent = async (ctx: AdapterCtx, target: string) =>
+  !!(await recordOf(ctx.db, "TASK", target))?.deleted || !!(await ctx.db.table("tombstones").get(target)) || !!(await ctx.db.table("projectTaskTombstones").get(target));
 
 type ServerTask = { createdAt?: string; completedAt?: string | null } | null;
 async function serverTask(ctx: AdapterCtx, target: string): Promise<ServerTask> {
@@ -44,23 +46,23 @@ export const taskRecordKind: RecordKind = {
   shape: SHAPE,
   important: ["area", "project", "order", "completedAt"],
   outbox: outbox((row) => [row.id]),
-  keys: async (ctx) => (await personalRows(ctx)).map((row) => row.id),
+  keys: async (ctx) => (await taskList(ctx)).map((row) => row.id),
   async read(ctx, { target, base }) {
     const row = await tasksTable(ctx.db).get(target);
     if (!row) return base ? { fields: base } : null;
-    if (await isProjectTask(ctx.db, target, row)) return null;
+    const project = await isProjectTask(ctx.db, target, row);
     const server = await serverTask(ctx, target);
-    const requires = requiresTask(target);
+    const requires = await requiresTask(ctx.db, target);
     const fields: Fields = {
       area: row.area ? JSON.stringify([row.area.id, row.area.name]) : null,
       project: row.project ?? null,
       order: row.order ?? null,
       // Only a stamp that differs from the server's own is this device's to tell.
-      createdAt: row.createdAt && row.createdAt !== server?.createdAt ? row.createdAt : null,
+      createdAt: !project && row.createdAt && row.createdAt !== server?.createdAt ? row.createdAt : null,
       completedAt: null,
       serverCompletedAt: null,
     };
-    const done = row.status === "done" ? row.completedAt : undefined;
+    const done = !project && row.status === "done" ? row.completedAt : undefined;
     // Reopened and completed again elsewhere: the old refinement is over.
     const stale = !!done && base?.completedAt === done && !!base.serverCompletedAt && !!server?.completedAt && base.serverCompletedAt !== server.completedAt;
     if (done && done !== server?.completedAt && !stale) {
@@ -123,22 +125,21 @@ function listKind<T extends { id: string }>(input: {
     outbox: {
       task: async (op, db) => {
         const row = await tasksTable(db).get(op.entityId);
-        if (!row || (await isProjectTask(db, row.id, row))) return [];
+        if (!row) return [];
         const slots = new Set([...(input.items(row) ?? []).map((item) => item.id), ...(await knownSlots(db, input.kind, row.id))]);
         return [...slots].map((slot) => `${row.id}/${slot}`);
       },
     },
     async keys(ctx) {
-      return (await personalRows(ctx)).flatMap((row) => (input.items(row) ?? []).map((item) => `${row.id}/${item.id}`));
+      return (await taskList(ctx)).flatMap((row) => (input.items(row) ?? []).map((item) => `${row.id}/${item.id}`));
     },
     async read(ctx, { target, slot, base }) {
       const row = await tasksTable(ctx.db).get(target);
       if (!row) return base ? { fields: base } : null;
-      if (await isProjectTask(ctx.db, target, row)) return null;
       const item = input.items(row)?.find((entry) => entry.id === slot);
       if (!item) return base ? { fields: null } : null;
       const out = await input.toFields(ctx, item);
-      return { fields: out.fields, requires: [...requiresTask(target), ...(out.requires ?? [])] };
+      return { fields: out.fields, requires: [...(await requiresTask(ctx.db, target)), ...(out.requires ?? [])] };
     },
     async write(ctx, { target, slot }, fields) {
       const item = await input.toItem(ctx, slot, fields);

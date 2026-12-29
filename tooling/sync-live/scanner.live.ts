@@ -4,7 +4,8 @@
  * server that refuses uploads).
  */
 import { describe, expect, it } from "vitest";
-import { createAccount, createDevice, ORIGIN, type Device } from "./device"; // first: it installs IndexedDB
+import { createAccount, createDevice, ORIGIN, rest, type Device } from "./device"; // first: it installs IndexedDB
+import { createFileStore } from "@/local/files/file-store";
 import { createVoiceStore } from "@/local/files/voice/voice-store";
 import { encodeWav } from "@/local/files/voice/wav";
 import { makeRepoContext } from "@/local/repos/shared/context";
@@ -61,6 +62,86 @@ describe.skipIf(!process.env.SYNC_LIVE_WITH_SCANNER)("file bytes with a real sca
     const engineB = await turnOn(b);
     for (let cycle = 0; cycle < 3; cycle++) await engineB.runOnce();
     expect(await contents(b)).toEqual(sent);
+  });
+
+  /** Runs until the device says synced (or the cycles run out) and returns what is left. */
+  const drain = async (engine: ReturnType<typeof withFiles>) => {
+    let state = "";
+    for (let cycle = 0; cycle < 6; cycle++) state = (await engine.runOnce()).state;
+    const status = await engine.status();
+    return { state, waiting: status.waiting, refused: status.refused, unapplied: status.unapplied };
+  };
+  const DONE = { state: "synced", waiting: [], refused: [], unapplied: [] };
+  const versionsOf = async (device: Device) => {
+    const out: string[] = [];
+    const [file] = (await device.db.table("localFiles").toArray()) as { versions: { blobId: string; version: number }[] }[];
+    for (const v of file?.versions ?? []) {
+      const row = (await device.db.table("localFileBlobs").get(v.blobId)) as { bytes: Blob | ArrayBuffer };
+      out.push(`${v.version}:${Buffer.from(row.bytes instanceof Blob ? await row.bytes.arrayBuffer() : row.bytes).toString()}`);
+    }
+    return out;
+  };
+  const txt = (content: string) => new File([content], "notes.txt", { type: "text/plain" });
+
+  it("brings every version of a Personal file to a second device, and a version added there back", { timeout: 300_000 }, async () => {
+    const account = await createAccount();
+    const a = await createDevice(account);
+    const task = await a.repos.tasks.create({ title: "Versions" });
+    await a.repos.taskFiles.upload(task.id, txt("version one"));
+    const store = createFileStore(a.db, makeRepoContext());
+    const scope = { ownerType: "task" as const, ownerId: task.id };
+    const fileId = String(((await a.db.table("localFiles").toArray()) as { id: string }[])[0]!.id);
+    await store.put({ scope, name: "notes.txt", blob: txt("version two"), asNewVersionOf: fileId });
+    const engineA = await turnOn(a);
+    expect(await drain(engineA)).toEqual(DONE);
+    await store.put({ scope, name: "notes.txt", blob: txt("version three"), asNewVersionOf: fileId });
+    expect(await drain(engineA)).toEqual(DONE);
+
+    const b = await createDevice(account);
+    const engineB = await turnOn(b);
+    expect(await drain(engineB)).toEqual(DONE);
+    expect(await versionsOf(b)).toEqual(["3:version three", "2:version two", "1:version one"]);
+
+    const [there] = (await b.db.table("localFiles").toArray()) as { id: string; ownerId: string }[];
+    await createFileStore(b.db, makeRepoContext()).put({ scope: { ownerType: "task", ownerId: there!.ownerId }, name: "notes.txt", blob: txt("version four"), asNewVersionOf: there!.id });
+    expect(await drain(engineB)).toEqual(DONE);
+    expect(await drain(engineA)).toEqual(DONE);
+    expect(await versionsOf(a)).toEqual(["4:version four", "3:version three", "2:version two", "1:version one"]);
+  });
+
+  it("attaches a library file to a Project task, shows it once on a second device and takes it off again", { timeout: 300_000 }, async () => {
+    const account = await createAccount();
+    const a = await createDevice(account);
+    const made = await a.repos.projectCreate.create({ name: "Attach", key: "ATCH", template: "kanban", startDate: "", endDate: "" });
+    const phase = (await a.repos.milestones.listPhases(made.id))[0]!;
+    const work = await a.repos.projectTasks.create(made.id, { title: "Gets a file", phaseId: phase.id });
+    const own = await a.repos.tasks.create({ title: "Library" });
+    await a.repos.taskFiles.upload(own.id, txt("library bytes"));
+    const fileId = String(((await a.db.table("localFiles").toArray()) as { id: string }[])[0]!.id);
+    await createFileStore(a.db, makeRepoContext()).attach({ ownerType: "task", ownerId: own.id }, work.id, fileId);
+
+    const engineA = await turnOn(a);
+    expect(await drain(engineA)).toEqual(DONE);
+    const onServer = async () =>
+      ((await rest(account, "GET", `projects/${made.id}/content/TASK/${work.id}/files?limit=50`)) as unknown as { items: { filename: string; status?: string }[] }).items.filter((f) => f.status !== "DELETED");
+    expect(await onServer()).toHaveLength(1);
+
+    const b = await createDevice(account);
+    const engineB = await turnOn(b);
+    expect(await drain(engineB)).toEqual(DONE);
+    const linksOf = async (device: Device) => ((await device.db.table("localTaskFileLinks").toArray()) as { taskId: string }[]).filter((l) => l.taskId === work.id);
+    expect(await b.db.table("localFiles").count()).toBe(1);
+    expect(await linksOf(b)).toHaveLength(1);
+
+    const [there] = (await b.db.table("localFiles").toArray()) as { id: string; ownerId: string }[];
+    await createFileStore(b.db, makeRepoContext()).detach({ ownerType: "task", ownerId: there!.ownerId }, work.id, there!.id);
+    expect(await drain(engineB)).toEqual(DONE);
+    expect(await onServer()).toHaveLength(0);
+    expect(await drain(engineA)).toEqual(DONE);
+    expect(await linksOf(a)).toHaveLength(0);
+    // The library file itself stays on both.
+    expect(await a.db.table("localFiles").count()).toBe(1);
+    expect(await b.db.table("localFiles").count()).toBe(1);
   });
 
   it("never reports an infected file as synced and never hands it to another device", { timeout: 300_000 }, async () => {

@@ -23,7 +23,7 @@ const BATCH_BYTES = 120 * 1024;
 const RETRYABLE = new Set([
   "ACCOUNT_SUSPENDED", "WORKSPACE_READ_ONLY", "COMMERCIAL_ENTITLEMENT_REQUIRED", "FEATURE_KILLED", "FEATURE_DISABLED",
   "NOTIFICATIONS_PAUSED", "SHARED_ACTIVATION_GATED", "PROJECT_NOT_INDIVIDUAL", "FUTURE_DATE", "ACCOUNT_ARCHIVED", "BUDGET_ARCHIVED",
-  "FILE_ATTACH_IN_PROGRESS",
+  "FILE_ATTACH_IN_PROGRESS", "RATE_LIMITED",
 ]);
 /** Worth a few more tries, then shown: the server cannot tell an infected source file from a busy scanner. */
 const RETRY_LIMITS: Record<string, number> = { FILE_SOURCE_UNREADABLE: 5 };
@@ -519,6 +519,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
       await opsTable(db).delete(op.opId);
       return false;
     }
+    if (code === "RATE_LIMITED") limited = true;
     if (RETRYABLE.has(code) || code.startsWith("SCOPE_") || op.attempts + 1 < (RETRY_LIMITS[code] ?? 0)) {
       await opsTable(db).put({ ...op, state: "held", error: code, attempts: op.attempts + 1 });
     } else {
@@ -662,6 +663,9 @@ export function createSyncEngine(options: SyncEngineOptions) {
     await write(async () => stateTable(db).put({ key: "stays", items: stays } as unknown as ScopeRow), true);
   }
 
+  /** A command was answered RATE_LIMITED: its op is kept and sent again after a pause. */
+  let limited = false;
+
   async function cycle(): Promise<CycleReport> {
     const report: CycleReport = { state: "off", applied: 0, pushed: 0 };
     const link = await read(() => readLink(db));
@@ -684,6 +688,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
       report.applied += await pullAll(errors);
       for (const adapter of registry.adapters) await adapter.prepare?.(ctx, assertAccount);
       const sentHeld = new Set<string>();
+      limited = false;
       for (let round = 0; round < 40; round++) {
         const built = await build();
         const acked = await send(sentHeld);
@@ -698,6 +703,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
       await setLink({ status: "linked", pausedReason: undefined });
       const waiting = await read(() => recordsTable(db).filter((r) => !!r.waiting && !r.acknowledged).count());
       if (waiting) report.waiting = waiting;
+      if (limited) return { ...report, state: "backoff", reason: "rate-limited", retryAfterSeconds: 60 };
       return { ...report, state: pending || waiting ? "pending" : "synced" };
     } catch (error) {
       if (error instanceof LeaseLost) return { ...report, state: "busy" };

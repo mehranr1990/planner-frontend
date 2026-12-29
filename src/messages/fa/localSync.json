@@ -259,7 +259,8 @@
     "focusPending": "زمان تمرکز ثبت‌نشده",
     "focusDay": "خلاصهٔ روزانهٔ تمرکز",
     "settingsNotifications": "تنظیمات اعلان این دستگاه",
-    "GOAL_TARGET": "تاریخچهٔ مقصد هدف"
+    "GOAL_TARGET": "تاریخچهٔ مقصد هدف",
+    "PROJECT_ACTIVITY": "گزارش فعالیت پروژه (سرور)"
   },
   "fields": {
     "other": "جزئیات دیگر",

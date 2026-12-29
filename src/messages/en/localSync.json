@@ -259,7 +259,8 @@
     "focusPending": "Focus time not yet recorded",
     "focusDay": "Focus day summaries",
     "settingsNotifications": "Notification settings of this device",
-    "GOAL_TARGET": "Goal target history"
+    "GOAL_TARGET": "Goal target history",
+    "PROJECT_ACTIVITY": "Project activity (server log)"
   },
   "fields": {
     "other": "Another detail",

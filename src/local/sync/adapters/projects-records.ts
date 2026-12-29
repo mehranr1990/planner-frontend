@@ -702,6 +702,23 @@ const riskHistory: EntityAdapter<Record<string, never>> = {
 
 /* Pull only: the server keeps each text of a comment. */
 type VersionData = { commentId: string; revision: number; body: string | null; createdAt: string };
+/* Pull only: the server's own audit trail. Kept in its sync record; this app writes its own activity entries. */
+const activity: EntityAdapter<Record<string, never>> = {
+  type: "PROJECT_ACTIVITY",
+  order: 78,
+  space: "project",
+  tables: TABLES,
+  important: [],
+  text: [],
+  outbox: {},
+  listLocal: async () => [],
+  read: async (ctx, localId) => ((await record(ctx, "PROJECT_ACTIVITY", localId))?.base ? { fields: {} } : null),
+  toFields: () => ({}),
+  command: () => null,
+  async write() {},
+  async remove() {},
+};
+
 const commentVersion: EntityAdapter<Record<string, never>> = {
   type: "PROJECT_COMMENT_VERSION",
   order: 77,
@@ -718,6 +735,10 @@ const commentVersion: EntityAdapter<Record<string, never>> = {
     const v = data as VersionData;
     const commentId = await ctx.localId("PROJECT_COMMENT", v.commentId);
     const row = await commentRows(ctx.db).get(commentId);
+    // Comments on a Project, goal or document have no row here (cloud-only.ts shows them).
+    const comment = await record(ctx, "PROJECT_COMMENT", commentId);
+    const target = ((comment?.shadow?.data ?? comment?.baseData) as { target?: { kind: string } } | undefined)?.target?.kind;
+    if (target && target !== "TASK") return;
     // A register comment has no history here; a task comment may still be on its way.
     if (!row) return (await riskCommentsTable(ctx.db).get(commentId)) || v.body === null ? undefined : false;
     if (v.body === null) return;
@@ -890,4 +911,4 @@ const assignment = rowAdapter<AssignmentFields, MemberAssignmentRow>({
   },
 });
 
-export const recordAdapters = [phase, milestone, section, dependency, riskBase, riskHistory, comment, commentVersion, document, documentVersion, goal, capacity, assignment] as AnyAdapter[];
+export const recordAdapters = [phase, milestone, section, dependency, riskBase, riskHistory, comment, commentVersion, activity, document, documentVersion, goal, capacity, assignment] as AnyAdapter[];

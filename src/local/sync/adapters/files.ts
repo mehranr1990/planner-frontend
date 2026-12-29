@@ -236,7 +236,12 @@ async function planCopies(ctx: AdapterCtx): Promise<void> {
     }
   }
   for (const link of await links(db).toArray())
-    if (!taken.has(link.id) && (await libraryLink(db, link.taskId, link.fileId))) await saveCopy(db, crypto.randomUUID(), { taskId: link.taskId, fileId: link.fileId });
+    if (!taken.has(link.id) && (await libraryLink(db, link.taskId, link.fileId))) {
+      const copyId = crypto.randomUUID();
+      await saveCopy(db, copyId, { taskId: link.taskId, fileId: link.fileId });
+      // Nothing else brings a new copy up: its record is planned here.
+      await recordsTable(db).put({ ...blankRecord("PROJECT_FILE", copyId, copyId), planned: 1 });
+    }
 }
 
 /** True when a TASK_FILE record says this project file is the copy of a library file that is still there. */

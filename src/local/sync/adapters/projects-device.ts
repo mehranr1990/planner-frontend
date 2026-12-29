@@ -7,7 +7,6 @@ import type { LocalDb } from "../../db";
 import { projectsTable } from "../../repos/projects/core/rows";
 import { documentVersionsTable } from "../../repos/projects/documents/rows";
 import { taskRows, type ProjectTaskRow } from "../../repos/projects/tasks/rows";
-import { tasksTable } from "../../repos/shared/task-rows";
 import { joinKey } from "../ctx";
 import { recordsTable } from "../tables";
 import type { AdapterCtx, EntityAdapter } from "../types";
@@ -15,16 +14,13 @@ import { servedRevision, TABLES } from "./projects-shared";
 import { workflowOf } from "./projects-work";
 
 type Row = Record<string, unknown>;
-const filled = (value: unknown) => (Array.isArray(value) ? value.length > 0 : value !== null && value !== undefined && value !== "" && value !== false);
 
-/** Planning on a Project task (or its Personal copy) that the server has no place for. */
+/** Planning on a Project task that the server has no place for. */
 async function taskReasons(ctx: AdapterCtx, row: ProjectTaskRow): Promise<string[]> {
   const out: string[] = [];
   const workflow = await workflowOf(ctx.db, row.projectId);
   const category = workflow?.statuses.find((s) => s.id === row.statusId)?.category;
   if (category === "review" || category === "blocked") out.push("review-or-blocked-status");
-  const own = (await tasksTable(ctx.db).get(row.id)) as unknown as Row | undefined;
-  for (const key of ["notes", "links", "area", "order", "activity"]) if (filled(own?.[key])) out.push(key);
   return out;
 }
 
@@ -57,7 +53,7 @@ const local = (name: string, id: string) => `${name}:${id}`;
 export const deviceOnlyAdapter: EntityAdapter<Record<string, never>> = {
   type: "PROJECT_DEVICE_ONLY",
   deviceOnly: true,
-  version: 3,
+  version: 4,
   order: 99,
   space: "project",
   tables: TABLES,
@@ -67,8 +63,6 @@ export const deviceOnlyAdapter: EntityAdapter<Record<string, never>> = {
     ...Object.fromEntries(Object.entries(OUTBOX).map(([entity, name]) => [entity, (op) => [local(name, op.entityId)]])),
     // A workflow draft is keyed by its Project.
     projectWorkflowDraft: (op) => [local("projectWorkflowDrafts", op.entityId)],
-    // Personal-only planning is written to the Personal copy (same id as the Project task).
-    task: async (op, db) => ((await taskRows(db).get(op.entityId)) ? [local("projectTasks", op.entityId)] : []),
   },
   async listLocal(ctx) {
     const ids: string[] = [];

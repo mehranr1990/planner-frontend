@@ -145,6 +145,32 @@ describe("never an unqualified synced", () => {
     expect(await PROBES["goal-review-stamps"]!(db, null)).toBe(1);
   });
 
+  it("a rate limited command is kept and sent again after a pause, never set aside", async () => {
+    const db = await openLocalDb(`honesty-${randomUUID()}`);
+    await db.table("syncState").put({ key: "link", accountId: "a", status: "linked", watermark: 0, consent: { textVersion: "p18-1", at: 1 }, catalog: [] });
+    await db.table("drafts").put({ key: "n", value: { id: "n", title: "mine" }, updatedAt: 1 });
+    await db.outbox.add({ opId: randomUUID(), entityType: "note", entityId: "n", op: "create", payload: {}, status: "pending", createdAt: 1, attempts: 0 });
+    const sent: string[] = [];
+    const transport: SyncTransport = {
+      status: async () => ({ epoch: "e1", entities: [], operations: [] }),
+      scopes: async () => [],
+      pull: async () => ({ status: "ACTIVE", scopeId: null, phase: "INCREMENTAL", reset: false, epoch: "e1", cursor: "c1", hasMore: false, items: [] }),
+      push: async (body) => {
+        sent.push(body);
+        const { operations } = JSON.parse(body) as { operations: { clientMutationId: string }[] };
+        return operations.map((op) => ({ clientMutationId: op.clientMutationId, status: "REJECTED", error: { code: "RATE_LIMITED" } })) as never;
+      },
+    };
+    const adapter = { ...notes(), command: () => ({ operation: "NOTE_CREATE", baseRevision: 0, body: {} }) } as AnyAdapter;
+    const engine = createSyncEngine({ db, registry: { adapters: [adapter] }, transport, sessionAccountId: async () => "a", storage: null });
+    for (let round = 0; round < 7; round++) expect(await engine.runOnce()).toMatchObject({ state: "backoff", reason: "rate-limited" });
+    expect(sent.length).toBe(7);
+    expect(new Set(sent).size).toBe(1);
+    expect((await db.table("syncOps").toArray()).map((op) => op.state)).toEqual(["held"]);
+    expect(await engine.listRecovery()).toEqual([]);
+    expect((await engine.status()).refused).toEqual([]);
+  });
+
   it("every open gap is counted or shown item by item", () => {
     expect(openGaps().filter((gap) => !PROBES[gap] && !SHOWN_PER_ITEM[gap])).toEqual([]);
   });
