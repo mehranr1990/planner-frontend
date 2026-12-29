@@ -2,6 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { createAccount, createDevice, snapshot, type Device } from "./device";
 import { getPlannerToday } from "@/data/clock";
+import { createBackup, executeRestore, inspectBackup, planRestore } from "@/local/backup";
+import { profileOf } from "@/local/backup/test-fixtures";
 
 const daily = () => ({ version: 1 as const, startDate: getPlannerToday(), endDate: null, localTime: "09:00", timezone: "Asia/Tehran", rule: { kind: "DAILY" as const, interval: 1 }, exclusionDates: [] });
 
@@ -153,5 +155,39 @@ describe("a crash while a page is applied", () => {
     b.restart();
     expect((await b.run()).state).toBe("synced");
     expect((await snapshot(b)).tasks).toEqual((await snapshot(a)).tasks);
+  });
+});
+
+describe("restore of an older backup, then Sync again", () => {
+  it("asks before replacing newer cloud values and duplicates nothing", async () => {
+    const { a, b } = await pair();
+    const kept = await a.repos.tasks.create({ title: "old title" });
+    const gone = await a.repos.tasks.create({ title: "deleted after the backup" });
+    await start(a, b);
+    const { blob } = await createBackup(a.db, { id: profileOf(a.db), mode: "no-account" });
+    await a.repos.tasks.update(kept.id, { title: "newer title" });
+    await a.repos.tasks.remove([gone.id]);
+    await a.repos.tasks.create({ title: "made after the backup" });
+    await a.run();
+    await b.run();
+    const plan = await planRestore(a.db, await inspectBackup(blob), "replace");
+    await executeRestore(a.db, plan, { confirmDestructive: "REPLACE" });
+    a.restart();
+    expect((await a.run()).state).toBe("off");
+    await a.turnOn();
+    await a.run();
+    await b.run();
+    // Nothing decided yet: the cloud and the other device keep the newer state.
+    expect((await rowOn(b, kept.id))!.title).toBe("newer title");
+    expect(await rowOn(b, gone.id)).toBeUndefined();
+    expect((await a.run()).state).not.toBe("synced");
+    const open = await a.engine.listRecovery();
+    expect(JSON.stringify(open)).toContain("old title");
+    expect(JSON.stringify(open)).toContain("deleted after the backup");
+    for (const entry of open) if (entry.kind === "conflict") await a.engine.resolve(entry.id, "theirs");
+    expect((await a.run()).state).toBe("synced");
+    await b.run();
+    expect((await snapshot(a)).tasks).toEqual((await snapshot(b)).tasks);
+    expect((await snapshot(a)).tasks.map((t) => t.title).sort()).toEqual(["made after the backup", "newer title"]);
   });
 });
