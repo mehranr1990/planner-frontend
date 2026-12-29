@@ -19,6 +19,7 @@ import type { Bill } from "@/data/personal-services";
 import { instantAtTime } from "@/lib/dates/clock-time";
 import { getPlannerTimeZone } from "@/lib/dates/zone";
 import type { LocalDb } from "../../db";
+import { derivedUuid } from "../../backup/codec";
 import { commitFinance } from "../../repos/finance/atomic";
 import { billOccurrences } from "../../repos/finance/bills-core";
 import { expenseCategoryIds } from "../../repos/finance/ledger-core";
@@ -361,6 +362,16 @@ function dueIn(billId: string, versions: BillVersionFields[], key: string) {
   return billOccurrences(list, key, key)[0];
 }
 
+/*
+ * How many of this device's versions the server already holds, in order. Not a common prefix: after two devices changed
+ * one bill, the server also has the other one's version in between.
+ */
+function held(server: BillVersionFields[], local: BillVersionFields[]): number {
+  let found = 0;
+  for (const version of server) if (same(version, local[found])) found++;
+  return found;
+}
+
 /** The bill as this device has it and as the server last agreed to it; null while it is not on the server. */
 async function billSides(ctx: AdapterCtx, billId: string) {
   const record = await recordOf(ctx, BILL, billId);
@@ -611,31 +622,57 @@ async function correctKept(ctx: AdapterCtx): Promise<void> {
 /*
  * A payment not yet sent whose occurrence the synced bill no longer has (archived or moved on another device): the
  * server would refuse BILL_PAY for ever, and the money would stay here only. It goes as an ordinary entry, with its
- * title; the mark still shows it paid on this device.
+ * title, under an id made from the bill and the occurrence, so that two devices that both paid it make one entry. The
+ * mark still shows it paid on this device. A payment already queued is left to the server's answer (it may have the
+ * occurrence as paid), and one the server is known to hold wins.
  */
 async function detachOrphanedPayments(ctx: AdapterCtx): Promise<void> {
   const { db } = ctx;
+  const orphaned = async (mark: BillPaymentRow) => {
+    if (!mark.transactionId || !(await unsent(ctx, mark.transactionId)) || (await queued(ctx, mark.transactionId))) return false;
+    const entry = await entryOf(db, mark.transactionId);
+    if (!entry || !(await paymentOf(ctx, entry))) return false;
+    const sides = await billSides(ctx, mark.billId);
+    return !!sides && !sides.unsent && !dueIn(mark.billId, sides.base, mark.key);
+  };
   const names = [...new Set([...txAdapter.tables, "syncRecovery"])];
-  await db.transaction("rw", names.map((name) => db.table(name)), async () => {
-    for (const mark of await payments(db).toArray()) {
-      if (!mark.transactionId || !(await unsent(ctx, mark.transactionId))) continue;
-      const entry = await entryOf(db, mark.transactionId);
-      if (!entry || !(await paymentOf(ctx, entry))) continue;
-      const sides = await billSides(ctx, mark.billId);
-      if (!sides || sides.unsent || dueIn(mark.billId, sides.base, mark.key)) continue;
-      for (const { table: name, row } of await chainFrom(db, mark.transactionId)) {
+  for (const found of await payments(db).toArray()) {
+    if (!(await orphaned(found))) continue;
+    const billId = await ctx.serverId(BILL, found.billId);
+    // Made outside the transaction: hashing would end it.
+    const sharedId = await derivedUuid(`bill-payment:${billId}:${found.key}`);
+    await db.transaction("rw", names.map((name) => db.table(name)), async () => {
+      const mark = await payments(db).get(found.id);
+      if (!mark?.transactionId || !(await orphaned(mark))) return;
+      const linked = (await recordsTable(db).where("type").equals(TX).toArray()).find((record) => {
+        const data = (record.shadow?.data ?? record.baseData) as ServerTx | null | undefined;
+        return data?.billId === billId && data.occurrenceKey === mark.key && data.effect === "POSTED" && !withdrawn(data);
+      });
+      if (linked) return dropOwnPayment(ctx, mark, linked.localId);
+      const twin = await entryOf(db, sharedId);
+      // The other device's ordinary entry of this occurrence is already here.
+      if (twin && twin.kind !== "history" && (twin.row as Partial<TxHistoryRow>).state !== "REVERSED") return dropOwnPayment(ctx, mark, sharedId);
+      const chain = await chainFrom(db, mark.transactionId);
+      const rename = !twin && chain.length === 1;
+      for (const { table: name, row } of chain) {
         const { billId: _bill, occurrenceKey: _key, ...rest } = row as Linked & { occurrenceKey?: string };
-        await db.table(name).put(rest);
         const record = await recordOf(ctx, TX, row.id);
-        if (!record) continue;
-        await opsTable(db).where("recordKey").equals(record.key).delete();
-        await db.table("syncRecovery").delete(`${record.key}|refused`);
-        delete record.blocked;
-        delete record.lastCommand;
-        await recordsTable(db).put({ ...record, planned: 1 });
+        if (record) {
+          await opsTable(db).where("recordKey").equals(record.key).delete();
+          await db.table("syncRecovery").delete(`${record.key}|refused`);
+          if (rename) await recordsTable(db).delete(record.key);
+          else {
+            delete record.blocked;
+            delete record.lastCommand;
+            await recordsTable(db).put({ ...record, planned: 1 });
+          }
+        }
+        if (rename) await db.table(name).delete(row.id);
+        await db.table(name).put(rename ? { ...rest, id: sharedId } : rest);
+        if (rename) await payments(db).put({ ...mark, transactionId: sharedId });
       }
-    }
-  });
+    });
+  }
 }
 
 /*
@@ -682,7 +719,7 @@ const txAdapter: EntityAdapter<TxFields> = {
       const content = (f: TxFields) => ({ ...f, state: null, postings: f.postings.map((p) => ({ ...p, categoryId: null })) });
       if (mine && same(content(mine), content(other))) return true;
     }
-    return !!(await paymentOf(ctx, entry)) && !withdrawn(theirs);
+    return !!(await payments(ctx.db).filter((mark) => mark.transactionId === localId).count()) && !withdrawn(theirs);
   },
   localIdOf: (ctx, serverId, data) => (data ? twinOf(ctx, serverId, data as ServerTx) : null),
   merge: mergeRefused,
@@ -1173,15 +1210,17 @@ const versionFields = (v: BillVersionFields, currency: string): BillVersionField
 
 /** Payments that must reach the server before the next version does: that version would change what they post. */
 async function unsentPayments(ctx: AdapterCtx, billId: string, versions: BillVersionRow[]): Promise<Ref[]> {
-  const record = await recordOf(ctx, BILL, billId);
-  const sent = (record?.base as { versions?: unknown[] } | null | undefined)?.versions?.length ?? 0;
+  const sides = await billSides(ctx, billId);
+  if (!sides) return [];
+  const sent = held(sides.base, sides.local);
   const next = versions[sent];
-  if (!record?.rev || !next) return [];
+  if (!next) return [];
   const out: Ref[] = [];
   for (const mark of await payments(ctx.db).where("billId").equals(billId).toArray()) {
     if (!mark.transactionId || next.effectiveFrom > mark.key || (mark.versionSeq ?? 0) > sent) continue;
-    const held = await recordOf(ctx, TX, mark.transactionId);
-    if (held?.blocked || held?.keptLocal) continue;
+    const paid = await recordOf(ctx, TX, mark.transactionId);
+    // A payment that cannot go yet must not hold back the version it is waiting for.
+    if (paid?.blocked || paid?.keptLocal || !(await billReady(ctx, mark))) continue;
     if ((await entryOf(ctx.db, mark.transactionId)) && (await unsent(ctx, mark.transactionId))) out.push({ type: TX, localId: mark.transactionId });
   }
   return out;
@@ -1245,17 +1284,12 @@ const billAdapter: EntityAdapter<BillFields> = {
       };
     }
     // One version per command, in the order made here. A date the server refuses (before the previous version, or with a payment on or after it) stays refused.
-    let shared = 0;
-    while (shared < server.versions.length && same(server.versions[shared], desired.versions[shared])) shared++;
-    const next = desired.versions[shared];
+    const sent = held(server.versions, desired.versions);
+    const next = desired.versions[sent];
     const last = server.versions.at(-1)!;
-    if (!next) return null;
-    // Both devices had changed the bill and this one's version has landed: nothing made here is missing on the server,
-    // only the other device's versions are missing here. Sending it again would add the same version twice.
-    let found = 0;
-    for (const version of server.versions) if (same(version, desired.versions[found])) found++;
-    if (found === desired.versions.length && same(last, desired.versions.at(-1))) {
-      await billAdapter.write(ctx, { localId, fields: server, data: serverData, scopeId: "" });
+    if (!next) {
+      // Everything made here is on the server, which also has another device's versions: they are taken in.
+      if (server.versions.length > sent) await billAdapter.write(ctx, { localId, fields: server, data: serverData, scopeId: "" });
       return null;
     }
     const body: Record<string, unknown> = { effectiveFrom: next.effectiveFrom };
