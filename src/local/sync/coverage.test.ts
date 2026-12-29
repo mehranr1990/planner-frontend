@@ -25,6 +25,11 @@ import { createLocalTaskLabels } from "../repos/tasks/labels-repo";
 import { createLocalTaskRecurrences } from "../repos/tasks/recurrence-repo";
 import { createLocalNotesRepository } from "../repos/notes/notes-repo";
 import { createLocalJournalRecords } from "../repos/notes/journal-records";
+import { createClientRecordAdapter } from "./adapters/client-record";
+import { captureRecordKinds } from "./adapters/record-capture";
+import { goalRecordKinds } from "./adapters/record-goals";
+import { planRecordKinds } from "./adapters/record-plan";
+import { taskRecordKinds } from "./adapters/record-tasks";
 import { calendarEventAdapter, timeBlockAdapter } from "./adapters/calendar";
 import { brainDumpAdapter, textCaptureAdapter } from "./adapters/capture";
 import { createFileAdapters } from "./adapters/files";
@@ -463,6 +468,58 @@ CASES.push(
   { adapter: goalReviewAdapter, table: "captureGoalLog", rows: { captureGoals: [goalRow(3)], captureGoalLog: [reviewRow] }, change: {}, created: { reflection: "b" }, data: { kind: "REVIEW" } },
 );
 
+// Private records (CLIENT_RECORD): one case per field, each on the record that carries it.
+const taskRecords = createClientRecordAdapter(taskRecordKinds) as AnyAdapter;
+for (const [kind, field, value, slot] of [
+  ["TASK", "area", { id: "health", name: "Health" }, ""],
+  ["TASK", "project", "Side", ""],
+  ["TASK", "order", 7, ""],
+  ["TASK", "createdAt", "2026-09-01T00:00:00.000Z", ""],
+  ["TASK", "completedAt", "2026-10-02T00:00:00.000Z", ""],
+  ["TASK_NOTE", "notes", [{ id: "n1", body: "note", createdAt: AT }], "n1"],
+  ["TASK_ACTIVITY", "activity", [{ id: "a1", at: AT, kind: "completed" }], "a1"],
+  ["TASK_LINK", "links", [{ id: "l1", kind: "url", label: "u", url: "https://example.test" }], "l1"],
+] as [string, string, unknown, string][])
+  CASES.push({ adapter: taskRecords, table: "tasks", localId: `${kind}/${id(10)}${slot ? `/${slot}` : ""}`, rows: { tasks: [taskRow(10, field === "completedAt" ? { status: "done", done: 1 } : {})] }, change: { [field]: value } });
+
+const planRecords = createClientRecordAdapter(planRecordKinds) as AnyAdapter;
+const blockRow: Row = { id: id(17), title: "Block", start: "2026-10-05T05:30:00.000Z", end: "2026-10-05T06:30:00.000Z", scope: "personal", kind: "event", calendarKind: "TIME_BLOCK", ...bits };
+const projectWork: Record<string, Row[]> = { projects: [{ id: id(1), name: "P", ...bits }], projectTasks: [{ id: id(40), projectId: id(1), title: "T", ...bits }] };
+for (const change of [{ energy: "low" }, { done: true }, { kind: "break" }, { taskId: id(40) }] as Row[])
+  CASES.push({ adapter: planRecords, table: "planBlocks", localId: `BLOCK/${id(17)}`, rows: { planBlocks: [blockRow], ...projectWork }, change });
+CASES.push(
+  { adapter: planRecords, table: "planDays", localId: `DAY/${day}`, rows: { planDays: [{ date: day, id: id(15), createdAt: 1, items: [], ...bits }], ...projectWork }, change: { items: [{ id: id(16), taskId: id(40), selectedTaskRevision: 1, plannedMinutes: 30, createdAt: 1, ...bits }] } },
+  { adapter: planRecords, table: "planPriorities", localId: `DAY/${day}`, rows: { planPriorities: [{ day, refs: [], ...bits }], ...projectWork }, change: { refs: [{ kind: "task", id: id(40) }] } },
+);
+
+// Capture: the sorting itself travels with the item, the rest with its private record.
+const captureRecords = createClientRecordAdapter(captureRecordKinds) as AnyAdapter;
+const inboxRow: Row = { id: id(19), text: "a", source: "quick-add", capturedAt: AT, state: "untriaged", seq: 1, ...bits };
+for (const change of [{ capturedAt: "2026-09-01T00:00:00.000Z" }, { audioSeconds: 12 }, { destinationDay: "2026-10-06" }, { processedTo: "journal" }] as Row[])
+  CASES.push({ adapter: captureRecords, table: "captureInbox", localId: `CAPTURE/${id(19)}`, rows: { captureInbox: [{ ...inboxRow, state: "processed" }] }, change });
+
+const goalRecords = createClientRecordAdapter(goalRecordKinds) as AnyAdapter;
+const metric = (n: number): Row => ({ id: id(n), title: "km", unit: "km", baseline: "0", target: "10", current: "1", contributes: true, weight: "1", createdAt: AT, updatedAt: AT });
+const stored: Row = { id: id(3), title: "Goal", progress: 0, status: "on-track", nextStep: null, nextStepDay: null, lifecycle: "completed", order: 1, managed: true, milestones: [{ id: id(4), title: "m", dueDay: null, doneDay: "2026-10-02" }], metrics: [metric(5), metric(6)], ...bits };
+const link = { sourceRevision: 1, createdAt: AT, updatedAt: AT, weight: "1", contributes: false };
+const goalRecordRows: Record<string, Row[]> = { captureGoals: [{ ...stored, taskLinks: { [id(40)]: link } }], tasks: [taskRow(40, { scope: id(1), projectTaskId: id(40), goalId: id(3) })], ...projectWork };
+for (const change of [
+  { order: 5 },
+  { completedDay: "2026-10-03" },
+  { milestones: [{ id: id(4), title: "m", dueDay: null, doneDay: "2026-10-04", nextAction: "call" }] },
+  { metrics: [metric(5), { ...metric(6), primary: true }] },
+  { taskLinks: { [id(40)]: { ...link, weight: "3", contributes: true } } },
+] as Row[])
+  CASES.push({ adapter: goalRecords, table: "captureGoals", localId: `GOAL/${id(3)}`, rows: goalRecordRows, change });
+CASES.push({
+  adapter: goalRecords,
+  table: "captureGoalLog",
+  localId: `GOAL_LOG/${id(3)}/${id(52)}`,
+  rows: { captureGoals: [stored], captureGoalLog: [{ id: id(52), goalId: id(3), kind: "SNAPSHOT", reflection: null, percentage: "10.00", goalRevision: 1, targetText: null, createdAt: AT, ...bits }] },
+  change: {},
+  created: { kind: "TARGET", percentage: "20.00", goalRevision: 2, sources: [{ id: "s", sourceId: id(4), kind: "MILESTONE", weight: 1, raw: 1, numerator: 1, denominator: 1 }], targetText: "aim", createdAt: "2026-09-01T00:00:00.000Z", reflection: "r" },
+});
+
 /** Table-level fields that travel inside a nested object are proven through that object. */
 const proven = new Set<string>();
 
@@ -615,6 +672,28 @@ describe("synced fields travel", () => {
     await inside(other, adapterFor(there), () => adapterFor(there).write(createAdapterCtx(other, Date.now), { localId: "x", fields: next, data: {}, scopeId: "" }));
     const written = JSON.parse(there.getItem(key)!) as Row;
     expect(written).toMatchObject(type === "SETTINGS" ? changed : { focus: (changed as { focus: Row }).focus });
+  });
+
+  // Sorting is one command: the state and the destination travel together.
+  it.each([
+    ["task", "taskId", "TASK", "targetTaskId", "tasks", taskRow(10)],
+    ["note", "destinationId", "NOTE", "targetNoteId", "notesNotes", { id: id(27) }],
+  ] as [string, string, string, string, string, Row][])("CAPTURE sorted into a %s", async (kind, field, to, column, table, target) => {
+    const row: Row = { id: id(19), text: "a", source: "quick-add", capturedAt: AT, state: "untriaged", seq: 1, ...bits };
+    const [mine, other] = [await open(), await open()];
+    for (const db of [mine, other]) {
+      await db.table(table).put(structuredClone(target));
+      await db.table("captureInbox").put(row);
+    }
+    const read = async () => (await inside(mine, textCaptureAdapter, () => textCaptureAdapter.read(createAdapterCtx(mine, Date.now), id(19))))!.fields!;
+    const before = await read();
+    await mine.table("captureInbox").put({ ...row, state: "processed", processedTo: kind, [field]: target.id });
+    const next = await read();
+    const command = await inside(mine, textCaptureAdapter, () => textCaptureAdapter.command(createAdapterCtx(mine, Date.now), { localId: id(19), id: id(19), desired: next, server: before, serverData: null, rev: 1, serverDeleted: false }));
+    expect([command!.operation, command!.body]).toEqual(["CAPTURE_TRIAGE", { to, targetId: target.id }]);
+    await inside(other, textCaptureAdapter, () => textCaptureAdapter.write(createAdapterCtx(other, Date.now), { localId: id(19), fields: next, data: { state: "TRIAGED", [column]: target.id }, scopeId: "" }));
+    expect(await other.table("captureInbox").get(id(19))).toMatchObject({ state: "processed", processedTo: kind, [field]: target.id });
+    for (const name of ["state", field]) proven.add(`captureInbox.${name}`);
   });
 
   // Pull only: what arrives on the other device is the proof.

@@ -436,7 +436,7 @@ describe("lost responses on edits and deletes, and two-sided edits", () => {
 });
 
 describe("edges found in review", () => {
-  it("a day plan naming a Project task is listed as waiting and holds nothing else back", async () => {
+  it("a day plan and priorities naming a Project task arrive on the other device", async () => {
     const account = await createAccount();
     const a = await createDevice(account);
     const project = await a.repos.projectCreate.create({ name: "P", key: "PLAN", template: "kanban", startDate: "", endDate: "" });
@@ -456,10 +456,16 @@ describe("edges found in review", () => {
     await a.turnOn();
     for (let i = 0; i < 4; i++) await a.run();
     const status = await a.engine.status();
-    expect(status.waiting.map((w) => w.record.split("|")[0]).sort()).toEqual(["DAILY_PLAN", "DAY_PRIORITIES"]);
+    expect(status.waiting).toEqual([]);
     expect(status.refused).toEqual([]);
     const b = await pair(account, a);
     expect((await b.db.table("tasks").get(personal.id)).status).toBe("done");
+    const day = async (d: Device) => ({
+      items: ((await d.db.table("planDays").get(today)).items as { taskId: string; plannedMinutes: number | null }[]).map((i) => [i.taskId, i.plannedMinutes]),
+      refs: (await d.db.table("planPriorities").get(today)).refs,
+    });
+    expect((await day(a)).items).toHaveLength(2);
+    expect(await day(b)).toEqual(await day(a));
   });
 
   it("creating a label whose name was synced as free text keeps the new label", async () => {
@@ -542,7 +548,9 @@ describe("edges found in review", () => {
     const there = await rows(b);
     expect(there.map((r) => r.title).sort()).toEqual(["Future", "Future after", "Past", "Past after"]);
     const row = (id: string) => there.find((r) => r.id === id)!;
-    expect(row(past).calendar!.recurrence!.endDate).toBe(at(-3));
+    // The server takes a split in the past: the other device holds the same split, not a shortened rule.
+    expect(row(past).calendar!.splitBefore).toBe(`${at(-2)}T08:00`);
+    expect(there.find((r) => r.title === "Past after")!.calendar!.previousSeriesId).toBe(past);
     expect(row(future).calendar!.splitBefore).toBe(`${at(5)}T08:00`);
     expect(there.find((r) => r.title === "Future after")!.calendar!.previousSeriesId).toBe(future);
     // The device that split them keeps its own form.

@@ -1,7 +1,7 @@
 /*
  * CAPTURE (text Inbox items), VOICE_CAPTURE (captures with a recording; the bytes are the FILE adapter's) and
- * BRAIN_DUMP. Not synced: the capture time (the server stamps its own), recording length, transcript state, and the
- * act of sorting a capture (there is no sync command for it: such an item is listed as waiting).
+ * BRAIN_DUMP. Capture time, recording length and the local destination are the item's private record
+ * (record-capture.ts). Sorting is CAPTURE_TRIAGE once the destination is on the server; un-sorting has no command.
  */
 import type { BrainDumpLine, InboxItem, InboxSource, InboxState } from "@/data/domain";
 import { brainDumpTable, inboxTable, type BrainDumpRow, type InboxRow } from "../../repos/capture/rows";
@@ -13,7 +13,8 @@ import { EXPENSE_TABLES, linkingExpense } from "./capture-expense";
 import type { AdapterCtx, Command, EntityAdapter, Ref } from "../types";
 
 type ServerState = "INBOX" | "SNOOZED" | "ARCHIVED" | "DROPPED" | "TRIAGED";
-type CaptureFields = { text: string; origin: string | null; state: ServerState; snoozedUntil: string | null; voiceFileId?: string | null };
+/** `target` of a sorted item: "<CAPTURE_TRIAGE to>:<server id>" (the day for a Brain Dump page). */
+type CaptureFields = { text: string; origin: string | null; state: ServerState; snoozedUntil: string | null; target: string | null; voiceFileId?: string | null };
 
 type ServerCapture = {
   text: string;
@@ -32,19 +33,53 @@ type ServerCapture = {
 
 const TO_SERVER: Record<InboxState, ServerState> = { untriaged: "INBOX", snoozed: "SNOOZED", archived: "ARCHIVED", dropped: "DROPPED", processed: "TRIAGED" };
 const TO_LOCAL: Record<ServerState, InboxState> = { INBOX: "untriaged", SNOOZED: "snoozed", ARCHIVED: "archived", DROPPED: "dropped", TRIAGED: "processed" };
-const SORTING = "Sorting a capture is not carried by Sync: the cloud copy stays as it was.";
+const SORTING = "Sorting a capture cannot be undone or sent to a deleted destination by Sync: the cloud copy stays as it was.";
+
+/** Destination kind -> [CAPTURE_TRIAGE `to`, sync type, local table]. */
+const DESTINATIONS = {
+  task: ["TASK", "TASK", "tasks"],
+  note: ["NOTE", "NOTE", "notesNotes"],
+  journal: ["JOURNAL", "JOURNAL", "notesJournal"],
+  event: ["EVENT", "CALENDAR_EVENT", "planBlocks"],
+  reminder: ["REMINDER", "REMINDER", "habitReminders"],
+  "brain-dump": ["BRAIN_DUMP", "BRAIN_DUMP", "captureBrainDump"],
+} as const;
+
+/** Where a sorted item went, and what must be on the server first. null = nowhere the server can name. */
+async function destinationOf(ctx: AdapterCtx, row: InboxRow): Promise<{ target: string; ref: Ref } | null> {
+  if (row.state !== "processed" || !row.processedTo) return null;
+  const [to, type, table] = DESTINATIONS[row.processedTo];
+  const localId = row.processedTo === "task" ? row.taskId : row.processedTo === "brain-dump" ? row.destinationDay : row.processedTo === "journal" ? (row.destinationDay ?? row.destinationId) : row.destinationId;
+  if (!localId || (!(await ctx.db.table(table).get(localId)) && !(await ctx.rev(type, localId)))) return null;
+  return { target: `${to}:${to === "BRAIN_DUMP" ? localId : await ctx.serverId(type, localId)}`, ref: { type, localId } };
+}
 
 /** A recording detached after the upload leaves the server's item a voice capture. */
 const isVoice = async (ctx: AdapterCtx, row: InboxRow) => !!row.voiceFileId || (await ctx.rev("VOICE_CAPTURE", row.id)) > 0;
+
+function targetOf(capture: ServerCapture): string | null {
+  const found = (
+    [
+      ["TASK", capture.targetTaskId],
+      ["NOTE", capture.targetNoteId],
+      ["JOURNAL", capture.targetJournalId],
+      ["EVENT", capture.targetEventId],
+      ["REMINDER", capture.targetReminderId],
+      ["BRAIN_DUMP", capture.targetBrainDumpDay],
+    ] as const
+  ).find(([, id]) => !!id);
+  return found ? `${found[0]}:${found[1]}` : null;
+}
 
 function captureAdapter(type: "CAPTURE" | "VOICE_CAPTURE", order: number): EntityAdapter<CaptureFields> {
   const voice = type === "VOICE_CAPTURE";
   return {
     type,
+    version: 2,
     order,
     space: "personal",
-    tables: [...EXPENSE_TABLES, "syncRecords"],
-    important: voice ? ["state", "snoozedUntil", "voiceFileId"] : ["state", "snoozedUntil"],
+    tables: [...new Set([...EXPENSE_TABLES, "syncRecords", ...Object.values(DESTINATIONS).map(([, , table]) => table)])],
+    important: voice ? ["state", "snoozedUntil", "target", "voiceFileId"] : ["state", "snoozedUntil", "target"],
     text: ["text"],
     // The other class reads as absent, so no record or command comes of it.
     outbox: { inboxItem: (op) => [op.entityId] },
@@ -65,8 +100,13 @@ function captureAdapter(type: "CAPTURE" | "VOICE_CAPTURE", order: number): Entit
         state = "INBOX";
         snoozedUntil = null;
       }
-      const fields: CaptureFields = { text: row.text, origin: row.origin !== undefined ? row.origin : row.source, state, snoozedUntil };
+      // Once the server has it sorted, its destination stands.
+      const settled = state === "TRIAGED" && base?.state === "TRIAGED";
+      const destination = state === "TRIAGED" && !settled ? await destinationOf(ctx, row) : null;
+      const fields: CaptureFields = { text: row.text, origin: row.origin !== undefined ? row.origin : row.source, state, snoozedUntil, target: settled ? (base.target ?? null) : (destination?.target ?? null) };
       const requires: Ref[] = [];
+      // The create never waits for the destination; the sorting does.
+      if (destination && record?.rev) requires.push(destination.ref);
       if (voice) {
         fields.voiceFileId = row.voiceFileId ? await ctx.serverId("FILE", row.voiceFileId) : null;
         if (row.voiceFileId && !base?.voiceFileId) requires.push({ type: "FILE", localId: row.voiceFileId });
@@ -75,7 +115,7 @@ function captureAdapter(type: "CAPTURE" | "VOICE_CAPTURE", order: number): Entit
       const shadow = record?.shadow ? (record.shadow.data as ServerCapture | null)?.state : undefined;
       const stuck =
         state === "TRIAGED"
-          ? !!record?.rev && base?.state !== "TRIAGED" && shadow !== "TRIAGED"
+          ? !destination && !!record?.rev && base?.state !== "TRIAGED" && shadow !== "TRIAGED"
           : base?.state === "TRIAGED" && (shadow === undefined || shadow === "TRIAGED");
       // An expense made from it sorts the cloud copy itself (see `fromCapture`).
       const linking = state === "TRIAGED" && (await linkingExpense(ctx, localId));
@@ -88,6 +128,7 @@ function captureAdapter(type: "CAPTURE" | "VOICE_CAPTURE", order: number): Entit
         origin: capture.origin ?? null,
         state: capture.state,
         snoozedUntil: capture.state === "SNOOZED" ? (capture.snoozedUntil ?? null) : null,
+        target: capture.state === "TRIAGED" ? targetOf(capture) : null,
         ...(voice ? { voiceFileId: capture.voiceFileId } : {}),
       };
     },
@@ -103,12 +144,20 @@ function captureAdapter(type: "CAPTURE" | "VOICE_CAPTURE", order: number): Entit
       const patch = (body: Record<string, unknown>): Command => ({ operation: voice ? "VOICE_CAPTURE_PATCH" : "CAPTURE_PATCH", body });
       if (voice && server.voiceFileId && !desired.voiceFileId) return patch({ voiceFileId: null });
       if (expense && server.state === "INBOX" && (serverData as { type?: string } | null)?.type !== "EXPENSE") return patch({ type: "EXPENSE" });
-      if (server.state === "TRIAGED" || desired.state === "TRIAGED") return null;
+      if (server.state === "TRIAGED") return null;
       const textDiffers = desired.text !== server.text;
       // Archived and dropped items take no edit: bring them back first, then apply.
       if (server.state === "ARCHIVED" && (desired.state !== "ARCHIVED" || textDiffers)) return patch({ archive: false });
       if (server.state === "DROPPED" && (desired.state !== "DROPPED" || textDiffers)) return patch({ dropped: false });
       if (textDiffers) return patch({ text: desired.text });
+      if (desired.state === "TRIAGED") {
+        // An expense sorts the cloud copy itself (finance).
+        if (expense || !desired.target) return null;
+        const at = desired.target.indexOf(":");
+        const to = desired.target.slice(0, at);
+        const id = desired.target.slice(at + 1);
+        return { operation: "CAPTURE_TRIAGE", body: { to, targetId: to === "BRAIN_DUMP" ? await ctx.serverId("BRAIN_DUMP", id) : id } };
+      }
       if (desired.state === server.state && desired.snoozedUntil === server.snoozedUntil) return null;
       if (desired.state === "ARCHIVED") return patch({ archive: true });
       if (desired.state === "DROPPED") return patch({ dropped: true });
@@ -148,9 +197,11 @@ function captureAdapter(type: "CAPTURE" | "VOICE_CAPTURE", order: number): Entit
         if (found) {
           const [kind, target] = found;
           row.processedTo = kind;
+          const [, type] = DESTINATIONS[kind];
           if (kind === "task") row.taskId = await ctx.localId("TASK", target!);
           else if (kind === "brain-dump") row.destinationDay = target!;
-          else row.destinationId = target!;
+          // A journal entry is named by its day here; the private record of the item carries that day.
+          else if (kind !== "journal") row.destinationId = await ctx.localId(type, target!);
         }
       } else if (state !== "processed") {
         delete row.processedTo;
