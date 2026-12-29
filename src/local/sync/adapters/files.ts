@@ -819,7 +819,7 @@ const folderKind: RecordKind = {
 /** When a library file was attached to a Personal task (the link itself is FILE_LINK). Slot: the file's server id. */
 const taskFileKind: RecordKind = {
   kind: "TASK_FILE",
-  tables: ["localTaskFileLinks", "syncRecords", "syncIds"],
+  tables: ["localTaskFileLinks", "localFiles", "projectTasks", "projectTaskTombstones", "tasks", "tombstones", "syncRecords", "syncIds"],
   list: true,
   important: [],
   outbox: {},
@@ -827,6 +827,8 @@ const taskFileKind: RecordKind = {
   async keys(ctx) {
     const out: string[] = [];
     for (const link of await links(ctx.db).toArray()) {
+      // A Project task's link (implied by its file, or one the server cannot take) has no FILE_LINK record to stamp.
+      if (await ctx.db.table("projectTasks").get(link.taskId)) continue;
       const slot = await ctx.serverId("FILE", link.fileId);
       if ((await taskFileKind.read(ctx, { target: link.taskId, slot, base: null }))?.fields) out.push(`${link.taskId}/${slot}`);
     }

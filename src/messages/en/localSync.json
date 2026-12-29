@@ -190,6 +190,8 @@
     "PROJECT_COMMENT": "Project comments",
     "PROJECT_DOCUMENT": "Project documents",
     "SAVINGS_GOAL_VERSION": "Savings goal history",
+    "HABIT_ENTRY_VERSION": "Habit history",
+    "NOTE_VERSION": "Note history",
     "CLIENT_RECORD": "Extra details and settings",
     "PROJECT_RISK_HISTORY": "Risk history",
     "PROJECT_WORKFLOW": "Project boards",

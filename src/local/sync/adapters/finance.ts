@@ -1176,7 +1176,7 @@ const billAdapter: EntityAdapter<BillFields> = {
         },
       };
     }
-    // One version per command, in the order made here. A refused date (the server takes none before today) stays refused.
+    // One version per command, in the order made here. A date the server refuses (before the previous version, or with a payment on or after it) stays refused.
     let shared = 0;
     while (shared < server.versions.length && same(server.versions[shared], desired.versions[shared])) shared++;
     const next = desired.versions[shared];
@@ -1387,7 +1387,10 @@ const stampKind: RecordKind = {
   tables: [...STAMPED.flatMap(([, names]) => [...names]), TABLES.savingsVersions, "syncRecords"],
   shape: ["createdAt"],
   important: [],
-  outbox: Object.fromEntries(["finance-account", "finance-transaction", "finance-ledger-entry", "finance-budget", "finance-savings-goal"].map((entity) => [entity, (op: { entityId: string }) => [op.entityId]])),
+  outbox: Object.fromEntries([
+    ...["finance-account", "finance-transaction", "finance-ledger-entry", "finance-budget", "finance-savings-goal"].map((entity) => [entity, (op: { entityId: string }) => [op.entityId]] as const),
+    ["finance-bill-payment", (op: { entityId: string; payload?: unknown }) => [(op.payload as { transactionId?: string } | undefined)?.transactionId ?? op.entityId]] as const,
+  ]),
   pristine: async () => true,
   async keys(ctx) {
     const ids: string[] = [];

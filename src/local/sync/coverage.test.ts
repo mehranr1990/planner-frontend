@@ -31,6 +31,7 @@ import { calendarEventAdapter, timeBlockAdapter } from "./adapters/calendar";
 import { brainDumpAdapter, textCaptureAdapter } from "./adapters/capture";
 import { createFileAdapters, fileKinds } from "./adapters/files";
 import { financeAdapters, financeKinds } from "./adapters/finance";
+import { historyAdapters } from "./adapters/histories";
 import { focusKinds, timeEntryAdapter } from "./adapters/focus";
 import { goalAdapter, goalReviewAdapter, lifeAreaAdapter } from "./adapters/goals";
 import { habitAdapter, habitEntryAdapter, habitKinds, routineAdapter, routineRunAdapter } from "./adapters/habits";
@@ -812,7 +813,6 @@ describe("synced fields travel", () => {
     await travels(adapter, adapter, mine, other, `FINANCE/${String(row.id)}`);
     expect(((await other.table(table).get(String(row.id))) as Row).createdAt).toBe(at);
     proven.add(`${table}.createdAt`);
-    if (table === "financeTransactions") proven.add("financeTxHistory.createdAt");
   });
 
   it("CLIENT_RECORD a savings version the server never saw", async () => {
@@ -869,6 +869,68 @@ describe("synced fields travel", () => {
     expect(((await other.table("focusDay").get(day)) as Row).extra).toBe(2);
     proven.add("focusDay.day");
     proven.add("focusDay.extra");
+  });
+
+  // Histories: pull only, merged after the pull; what arrives on the other device is the proof.
+  const versionRecord = (type: string, n: number, data: Row) => ({ key: `${type}|${id(n)}`, localKey: `${type}|${id(n)}`, type, id: id(n), localId: id(n), scope: "", rev: 1, base: {}, baseData: data, deleted: false, gen: 0, planned: 0 });
+  const run = (db: LocalDb, type: string) => historyAdapters.find((a) => a.type === type)!.prepare!(createAdapterCtx(db, Date.now), async () => {});
+
+  it("HABIT_ENTRY_VERSION builds the history once, in order", async () => {
+    const other = await open();
+    await other.table("habits").put({ id: id(23), title: "H", pinned: false, doneDays: [day], restWeekdays: [], rank: 0, reminderArmedAt: 0, ...bits });
+    // The row the app itself added when the entry arrived: the latest version seen a second time.
+    await other.table("habitEntryRevisions").put({ id: `${id(23)}|${day}|1`, habitId: id(23), localDate: day, rev: 1, kind: "QUANTITY", state: "RECORDED", value: "3", recordedAt: "2026-10-05T12:00:00.000Z" });
+    const version = (value: string, at: string) => ({ entryId: id(90), habitId: id(23), kind: "QUANTITY", state: "RECORDED", localDate: day, value, recordedAt: at });
+    await other.table("syncRecords").bulkPut([versionRecord("HABIT_ENTRY_VERSION", 91, version("1", "2026-10-05T08:00:00.000Z")), versionRecord("HABIT_ENTRY_VERSION", 92, version("3", "2026-10-05T09:00:00.000Z"))]);
+    await run(other, "HABIT_ENTRY_VERSION");
+    await run(other, "HABIT_ENTRY_VERSION");
+    const rows = ((await other.table("habitEntryRevisions").toArray()) as Row[]).sort((a, b) => Number(a.rev) - Number(b.rev));
+    expect(rows.map((r) => [r.habitId, r.localDate, r.rev, r.kind, r.state, r.value, r.recordedAt])).toEqual([
+      [id(23), day, 1, "QUANTITY", "RECORDED", "1", "2026-10-05T08:00:00.000Z"],
+      [id(23), day, 2, "QUANTITY", "RECORDED", "3", "2026-10-05T09:00:00.000Z"],
+    ]);
+    for (const field of ["habitId", "localDate", "kind", "state", "value", "recordedAt"]) proven.add(`habitEntryRevisions.${field}`);
+  });
+
+  it("NOTE_VERSION builds the history below the current note", async () => {
+    const other = await open();
+    const note = { id: id(27), title: "B", content: { format: "MARKDOWN", version: 1, content: "two" }, folderId: null, taskId: null, goalId: null, state: "ACTIVE", revision: 1, revisionId: `${id(27)}:1`, previousRevisionId: null, current: true, createdAt: AT, recordedAt: "2026-10-05T12:00:00.000Z" };
+    await other.table("notesNotes").put({ id: id(27), rev: 1, updatedAt: 1, note });
+    const version = (title: string, content: string, at: string) => ({ noteId: id(27), title, content, folderId: null, taskId: null, goalId: null, state: "ACTIVE", createdAt: AT, recordedAt: at });
+    await other.table("syncRecords").bulkPut([versionRecord("NOTE_VERSION", 93, version("A", "one", "2026-10-05T08:00:00.000Z")), versionRecord("NOTE_VERSION", 94, version("B", "two", "2026-10-05T09:00:00.000Z"))]);
+    await run(other, "NOTE_VERSION");
+    await run(other, "NOTE_VERSION");
+    const rows = (await other.table("notesRevisions").toArray()) as { id: string; noteId: string; note: Row }[];
+    expect(rows.map((r) => [r.noteId, r.note.revision, r.note.title, r.note.current])).toEqual([[id(27), 1, "A", false]]);
+    expect(((await other.table("notesNotes").get(id(27))) as { rev: number; note: Row }).note).toMatchObject({ revision: 2, title: "B", current: true });
+    proven.add("notesRevisions.noteId");
+    proven.add("notesRevisions.note");
+  });
+
+  it("CLIENT_RECORD finance history rows keep their own creation instant", async () => {
+    const adapter = createClientRecordAdapter(financeKinds) as AnyAdapter;
+    const [mine, other] = [await open(), await open()];
+    const row: Row = { ...(txRows.financeTransactions[0] as Row), effect: "POSTED", state: "REVERSED", rootId: id(77) };
+    await mine.table("financeTxHistory").put({ ...row, createdAt: at });
+    await other.table("financeTxHistory").put(structuredClone(row));
+    await travels(adapter, adapter, mine, other, `FINANCE/${String(row.id)}`);
+    expect(((await other.table("financeTxHistory").get(String(row.id))) as Row).createdAt).toBe(at);
+    proven.add("financeTxHistory.createdAt");
+  });
+
+  it("HABIT a changed target amount is sent and arrives", async () => {
+    const habit: Row = { id: id(23), title: "H", pinned: false, doneDays: [], restWeekdays: [], startDay: "2026-10-01", rank: 0, reminderArmedAt: 0, target: { amount: 8, unit: "count", label: null }, ...bits };
+    const [mine, other] = [await open(), await open()];
+    await mine.table("habits").put({ ...habit, target: { amount: 10, unit: "count", label: null } });
+    await other.table("habits").put(habit);
+    const read = async (db: LocalDb) => (await inside(db, habitAdapter, () => habitAdapter.read(createAdapterCtx(db, Date.now), id(23))))!.fields!;
+    const [old, next] = [await read(other), await read(mine)];
+    const data = { schedules: [{ revision: 1, effectiveFrom: "2026-10-01", target: "8", status: "ACTIVE", schedule: { startDate: "2026-10-01", rule: { kind: "DAILY" } } }] };
+    const command = await inside(mine, habitAdapter, () => habitAdapter.command(createAdapterCtx(mine, Date.now), { localId: id(23), id: id(23), desired: next, server: old, serverData: data, rev: 1, serverDeleted: false }));
+    expect((command!.body as Row).target).toBe("10");
+    await inside(other, habitAdapter, () => habitAdapter.write(createAdapterCtx(other, Date.now), { localId: id(23), fields: next, data: {}, scopeId: "" }));
+    expect((await other.table("habits").get(id(23))) as Row).toMatchObject({ target: { amount: 10 } });
+    proven.add("habits.target");
   });
 
   it("lists every synced field that has no proof", () => {

@@ -9,6 +9,7 @@ import { financeAdapters, financeKinds, savingsHistoryAdapter } from "./adapters
 import { focusKinds, timeEntryAdapter } from "./adapters/focus";
 import { goalAdapter, goalReviewAdapter, lifeAreaAdapter } from "./adapters/goals";
 import { habitAdapters, habitKinds } from "./adapters/habits";
+import { historyAdapters, historyKinds } from "./adapters/histories";
 import { createProjectAdapters, type ProjectSyncOptions } from "./adapters/projects";
 import { dailyPlanAdapter, planningReviewAdapter, prioritiesAdapter, weeklyPlanAdapter, workingHoursAdapter } from "./adapters/planning";
 import { taskRecordKinds } from "./adapters/record-tasks";
@@ -29,7 +30,7 @@ export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileB
       if (options.saturdayWeek && ((await ctx.db.table("planWeeks").count()) || (await ctx.db.table("reviewWeekly").count()))) await options.saturdayWeek(assertAccount);
     },
   };
-  const extras = [...createSettingsKinds(options), ...habitKinds, ...reminderKinds, ...writingKinds, ...financeKinds, ...focusKinds, ...fileKinds];
+  const extras = [...createSettingsKinds(options), ...habitKinds, ...reminderKinds, ...writingKinds, ...financeKinds, ...focusKinds, ...fileKinds, ...historyKinds];
   // Kinds whose changes leave no outbox row (browser storage, rows written directly): compared every cycle.
   const noticed = extras.filter((kind) => !Object.keys(kind.outbox).length);
   return {
@@ -43,6 +44,7 @@ export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileB
       textCaptureAdapter, voiceCaptureAdapter, brainDumpAdapter, timeEntryAdapter,
       ...financeAdapters,
       savingsHistoryAdapter,
+      ...historyAdapters,
       ...habitAdapters,
       ...reminderAdapters,
       ...writingAdapters,

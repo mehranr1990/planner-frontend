@@ -134,7 +134,7 @@ const entryKind: RecordKind = {
   async read(ctx, { target, base }) {
     const row = await timeEntryTable(ctx.db).get(target);
     if (!row) return agreedOnly(base);
-    const value: Fields = {};
+    const value: Fields = { taskId: null, projectTask: null };
     const requires: Ref[] = [{ type: "TIME_ENTRY", localId: target }];
     if (base || row.cycle !== 1 || !(await arrived(ctx, "TIME_ENTRY", target))) value.cycle = row.cycle;
     const inProject = row.taskId ? await ctx.db.table("projectTasks").get(row.taskId) : undefined;
@@ -150,11 +150,14 @@ const entryKind: RecordKind = {
     }
     return say(ENTRY_SHAPE, base, value, requires);
   },
-  async write(ctx, { target }, fields) {
+  async write(ctx, ref, fields) {
+    const { target } = ref;
     const row = await timeEntryTable(ctx.db).get(target);
     if (!row) return false;
     const next = { ...row };
     if (typeof fields.cycle === "number") next.cycle = fields.cycle;
+    // A link another device took away: only one the server entry does not hold itself.
+    if (!fields.taskId && !fields.projectTask && ref.base && (ref.base.taskId || ref.base.projectTask)) next.taskId = null;
     const link = typeof fields.taskId === "string" ? (["TASK", "tasks", fields.taskId] as const) : fields.projectTask ? (["PROJECT_TASK", "projectTasks", (fields.projectTask as { taskId: string }).taskId] as const) : null;
     if (link) {
       const taskId = await ctx.localId(link[0], link[2]);

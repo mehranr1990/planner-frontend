@@ -412,6 +412,8 @@ describe("individual Project files (fake server)", () => {
     expect(server.calls.filter((c) => c === "complete bytes PROJECT_FILE")).toHaveLength(2);
     expect(server.calls.filter((c) => c === "FILE_LINK_CREATE")).toEqual([]);
     expect(await waiting(a)).toEqual([]);
+    // Nothing about the Project task's attached file stays pending.
+    expect((await a.engine.runOnce()).state).toBe("synced");
 
     const b = await device(server);
     await b.on();

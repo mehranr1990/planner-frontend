@@ -119,7 +119,10 @@ describe("faults", () => {
     expect(await a.db.table("syncOps").count()).toBe(1); // applied on the server, unknown here
     a.restart();
     expect((await a.run()).state).toBe("synced");
-    expect(a.pushes.at(-1)).toBe(a.pushes.at(-2));
+    // The request of the task itself went twice, byte for byte, and no third time.
+    const creates = a.pushes.filter((body) => body.includes("TASK_CREATE"));
+    expect(creates).toHaveLength(2);
+    expect(creates[1]).toBe(creates[0]);
 
     await a.repos.tasks.update(one.id, { title: "Killed before send" });
     a.state.fault = "fail-before-push";

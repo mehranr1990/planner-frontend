@@ -69,8 +69,7 @@ export const GAPS = gapList({
   "goal-next-action": ["goals", "server", "Next action of a milestone"],
   "goal-stamps": ["goals", "server", "Completion day of goals and milestones is re-stamped"],
   "habit-unit": ["habits", "server", "Change of a habit's type or unit"],
-  "habit-history": ["habits", "wire", "Revision history of habit entries"],
-  "writing-history": ["writing", "wire", "Note and journal revision history"],
+  "writing-history": ["writing", "wire", "Journal (and mood) revision history"],
   "settings-timezone": ["settings", "client", "The account time zone is not applied here (there is no local time zone setting)"],
   "file-versions": ["files", "client", "Files with more than one version (FILE_VERSION_ADD exists)"],
   "file-project-link": ["files", "wire", "Library file attached to a Project task; detaching a Project task file"],
@@ -546,8 +545,8 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   habitReminderFires: local("which reminders this device has already shown"),
   habitEntryRevisions: table(
     fields<EntryRevisionRow>()({
-      id: gap("habit-history"), habitId: gap("habit-history"), localDate: gap("habit-history"), rev: gap("habit-history"),
-      kind: gap("habit-history"), state: gap("habit-history"), value: gap("habit-history"), recordedAt: gap("habit-history"),
+      id: derived("habit, day and number"), habitId: sync("HABIT_ENTRY_VERSION"), localDate: sync("HABIT_ENTRY_VERSION"), rev: derived("order of the versions"),
+      kind: sync("HABIT_ENTRY_VERSION"), state: sync("HABIT_ENTRY_VERSION"), value: sync("HABIT_ENTRY_VERSION"), recordedAt: sync("HABIT_ENTRY_VERSION"),
     }),
   ),
 
@@ -556,7 +555,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   notesTombstones: local("deletion marks; the deletions themselves are sent"),
   notesNotes: table(fields<NoteRow>()({ id: sync("NOTE"), rev, updatedAt, note: sync("NOTE") })),
   notesFolders: table(fields<FolderRow>()({ id: sync("NOTE_FOLDER"), rev, updatedAt, folder: sync("NOTE_FOLDER") })),
-  notesRevisions: table(fields<NoteRevisionRow>()({ id: gap("writing-history"), noteId: gap("writing-history"), note: gap("writing-history") })),
+  notesRevisions: table(fields<NoteRevisionRow>()({ id: derived("note and number"), noteId: sync("NOTE_VERSION"), note: sync("NOTE_VERSION") })),
   notesJournalRecords: table(
     fields<JournalRecordRow>()({
       id: sync("JOURNAL"), day: sync("JOURNAL"), rev, updatedAt, createdAt: sync("CLIENT_RECORD"), recordedAt: derived("server save time"),
