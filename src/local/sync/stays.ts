@@ -28,13 +28,10 @@ export const SHOWN_PER_ITEM: Readonly<Record<string, string>> = {
   "recurrence-master-edit": "refused: RECURRENCE_MASTER",
   "calendar-recurrence-edit": "waiting",
   "reminder-task-rule": "waiting",
-  "capture-triage": "waiting",
   "habit-unit": "waiting",
   "file-project-link": "waiting",
   "file-versions": "waiting: versions-not-synced (Project files)",
   "file-target": "waiting: target-not-supported (downloads)",
-  "project-delete-restore": "waiting",
-  "project-allocation": "waiting",
 };
 
 export const openGaps = (): string[] => [...new Set(knownGaps().map((entry) => entry.slice(entry.lastIndexOf(":") + 1)))];

@@ -55,14 +55,11 @@ const gapList = <const T extends Record<string, readonly [Domain, Missing, strin
 export const GAPS = gapList({
   "recurrence-master-edit": ["tasks", "server", "Checklist, dates, status and parent of a series master task are refused"],
   "calendar-recurrence-edit": ["calendar", "server", "Adding or removing the repeat rule of an existing event, moving a series start, editing a split series"],
-  "capture-triage": ["capture", "server", "Un-sorting a capture, or sorting it into something deleted before it was sent"],
   "habit-unit": ["habits", "server", "Change of a habit's type or unit"],
   "file-versions": ["files", "server", "Project files with more than one version (no version command for them; Personal files are carried)"],
   "file-project-link": ["files", "wire", "A project library file linked to a task; detaching a task's own file (a Personal file on a Project task is carried)"],
-  "project-delete-restore": ["projects", "client", "Deleting and restoring a Project needs the password online; no screen calls that action yet"],
   "file-target": ["files", "client", "Files of a project goal, document or register item are not shown"],
   "reminder-task-rule": ["habits", "server", "A reminder counted from the dates of a Project task or of a deleted task"],
-  "project-allocation": ["projects", "server", "Planned time of a closed task that was never synced"],
 });
 
 export type GapId = keyof typeof GAPS;
@@ -281,7 +278,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       text: sync("CAPTURE"),
       source: sync("CAPTURE"),
       capturedAt: sync("CLIENT_RECORD"),
-      state: sync("CAPTURE", "capture-triage"),
+      state: sync("CAPTURE"),
       snoozedUntil: sync("CAPTURE"),
       suggested: unused("no local repository writes it"),
       backFromSnooze: derived("from the snooze time"),
@@ -563,7 +560,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       id: sync("PROJECT"), rev, updatedAt,
       status: sync("PROJECT"),
       held: derived("from the server membership"),
-      deletedAt: gap("project-delete-restore"),
+      deletedAt: derived("local deletion mark; the deletion itself is confirmed with the password on the Sync screen"),
       name: sync("PROJECT"), key: sync("PROJECT"), initials: sync("PROJECT_EXTRA"), tint: sync("PROJECT"), description: sync("PROJECT"),
       template: sync("PROJECT_EXTRA"), startDate: sync("PROJECT"), endDate: sync("PROJECT"), health: sync("PROJECT_EXTRA"),
       statusNote: sync("PROJECT"), manualStatus: sync("PROJECT"), capacityHours: sync("PROJECT_EXTRA"), createdAt: sync("PROJECT_EXTRA"),
@@ -670,7 +667,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   projectAllocations: table(
     fields<AllocationRow>()({
       id: sync("PROJECT_ALLOCATION"), projectId, taskId: sync("PROJECT_ALLOCATION"), personId: derived("the one local person"), date: sync("PROJECT_ALLOCATION"),
-      plannedMinutes: sync("PROJECT_ALLOCATION", "project-allocation"), rev, updatedAt,
+      plannedMinutes: sync("PROJECT_ALLOCATION"), rev, updatedAt,
     }),
   ),
   projectMemberAssignments: table(
@@ -883,8 +880,8 @@ export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   "move the start of an existing series": "calendar-recurrence-edit",
   "edit a series that was already split": "calendar-recurrence-edit",
   "A habit's type and unit": "habit-unit",
-  "Sorting a capture": "capture-triage",
-  "project-delete-needs-password": "project-delete-restore",
+  // The person confirms it with the password on the Sync screen.
+  "project-delete-needs-password": "transient",
   "project-not-here": "transient",
   "versions-not-synced": "file-versions",
   "upload-blocked:": "transient",
@@ -902,7 +899,6 @@ export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   "project-file-link-not-supported": "file-project-link",
   "target-not-supported": "file-target",
   // adapters/projects-device.ts
-  "not-synced:allocation": "project-allocation",
   // The file on this device is damaged (nothing to send), and the scan mark of local files (not a reason).
   "damaged-bytes": "transient",
   "missing-bytes": "transient",

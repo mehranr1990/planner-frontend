@@ -7,7 +7,7 @@ import { catalogVersion } from "@/data/api/api-retention";
 import type { LocalDb, ProfileId } from "../db";
 import { createHttpFileBytes } from "./adapters/file-bytes";
 import { probeLocalSession } from "../account/probe";
-import { createSyncEngine } from "./engine";
+import { createSyncEngine, type SyncEngine } from "./engine";
 import { createSyncRegistry } from "./registry";
 import { createSaturdayWeek } from "./week-start";
 import { createHttpTransport } from "./transport";
@@ -31,4 +31,18 @@ export function createAppSyncEngine(options: { db: LocalDb; profileId: ProfileId
     },
   });
 }
+import { createProjectLifecycle } from "./project-lifecycle";
+
 export { createProjectLifecycle, ProjectLifecycleError } from "./project-lifecycle";
+
+export function createAppProjectLifecycle(options: { db: LocalDb; engine: Pick<SyncEngine, "runOnce">; client: ApiClient; apiOrigin: string }) {
+  return createProjectLifecycle({
+    db: options.db,
+    engine: options.engine,
+    transport: createHttpTransport({ baseUrl: options.apiOrigin }),
+    sessionAccountId: async () => {
+      const probe = await probeLocalSession(options.client);
+      return probe.kind === "signed-in" ? probe.userId : null;
+    },
+  });
+}

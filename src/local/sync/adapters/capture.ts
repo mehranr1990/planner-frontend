@@ -33,7 +33,6 @@ type ServerCapture = {
 
 const TO_SERVER: Record<InboxState, ServerState> = { untriaged: "INBOX", snoozed: "SNOOZED", archived: "ARCHIVED", dropped: "DROPPED", processed: "TRIAGED" };
 const TO_LOCAL: Record<ServerState, InboxState> = { INBOX: "untriaged", SNOOZED: "snoozed", ARCHIVED: "archived", DROPPED: "dropped", TRIAGED: "processed" };
-const SORTING = "Sorting a capture cannot be undone or sent to a deleted destination by Sync: the cloud copy stays as it was.";
 
 /** Destination kind -> [CAPTURE_TRIAGE `to`, sync type, local table]. */
 const DESTINATIONS = {
@@ -111,15 +110,11 @@ function captureAdapter(type: "CAPTURE" | "VOICE_CAPTURE", order: number): Entit
         fields.voiceFileId = row.voiceFileId ? await ctx.serverId("FILE", row.voiceFileId) : null;
         if (row.voiceFileId && !base?.voiceFileId) requires.push({ type: "FILE", localId: row.voiceFileId });
       }
-      // Sorted (or un-sorted) here, and the cloud copy cannot follow.
+      // Sorted into something deleted before it could be sent: the cloud cannot name it, so the item leaves the Inbox
+      // as archived. An expense made from it sorts the cloud copy itself (see `fromCapture`).
       const shadow = record?.shadow ? (record.shadow.data as ServerCapture | null)?.state : undefined;
-      const stuck =
-        state === "TRIAGED"
-          ? !destination && !!record?.rev && base?.state !== "TRIAGED" && shadow !== "TRIAGED"
-          : base?.state === "TRIAGED" && (shadow === undefined || shadow === "TRIAGED");
-      // An expense made from it sorts the cloud copy itself (see `fromCapture`).
-      const linking = state === "TRIAGED" && (await linkingExpense(ctx, localId));
-      return { fields, requires, ...(stuck && !linking ? { waiting: SORTING } : {}) };
+      if (state === "TRIAGED" && row.processedTo && !destination && base?.state !== "TRIAGED" && shadow !== "TRIAGED" && !(await linkingExpense(ctx, localId))) fields.state = "ARCHIVED";
+      return { fields, requires };
     },
     toFields(_ctx, data) {
       const capture = data as ServerCapture;
@@ -144,7 +139,8 @@ function captureAdapter(type: "CAPTURE" | "VOICE_CAPTURE", order: number): Entit
       const patch = (body: Record<string, unknown>): Command => ({ operation: voice ? "VOICE_CAPTURE_PATCH" : "CAPTURE_PATCH", body });
       if (voice && server.voiceFileId && !desired.voiceFileId) return patch({ voiceFileId: null });
       if (expense && server.state === "INBOX" && (serverData as { type?: string } | null)?.type !== "EXPENSE") return patch({ type: "EXPENSE" });
-      if (server.state === "TRIAGED") return null;
+      // Sorting undone here: back to the Inbox first; what it was sorted into stays.
+      if (server.state === "TRIAGED") return desired.state === "TRIAGED" ? null : { operation: "CAPTURE_TRIAGE", body: { to: "INBOX", targetId: null } };
       const textDiffers = desired.text !== server.text;
       // Archived and dropped items take no edit: bring them back first, then apply.
       if (server.state === "ARCHIVED" && (desired.state !== "ARCHIVED" || textDiffers)) return patch({ archive: false });

@@ -5,6 +5,7 @@
 import type { LocalDb } from "../db";
 import { joinKey } from "./ctx";
 import type { SyncEngine } from "./engine";
+import { projectsTable } from "../repos/projects/core/rows";
 import { idsTable, readLink, recordsTable, scopeKey, stateTable } from "./tables";
 import type { PushResult, SyncTransport } from "./transport";
 import type { ScopeRow } from "./types";
@@ -44,6 +45,17 @@ export function createProjectLifecycle(options: { db: LocalDb; engine: Pick<Sync
   const projectRecord = (projectLocalId: string) => recordsTable(db).where("localKey").equals(joinKey("PROJECT", projectLocalId)).first();
 
   return {
+    /** Projects whose deletion or restoration here still has to be confirmed in the cloud with the password. */
+    async pending(): Promise<{ projectId: string; name: string; action: "delete" | "restore" }[]> {
+      const out: { projectId: string; name: string; action: "delete" | "restore" }[] = [];
+      for (const project of await projectsTable(db).toArray()) {
+        const known = await db.meta.get(revisionKey(project.id));
+        if (project.deletedAt === undefined) {
+          if (known) out.push({ projectId: project.id, name: project.name, action: "restore" });
+        } else if (!known && (await projectRecord(project.id))?.rev && !project.serverDeleted) out.push({ projectId: project.id, name: project.name, action: "delete" });
+      }
+      return out;
+    },
     /** Unsent work goes first: nothing of a deleted Project can be sent. */
     async remove(projectLocalId: string, password: string): Promise<void> {
       await engine.runOnce();

@@ -158,6 +158,8 @@ export const reminderAdapter: EntityAdapter<ReminderFields> = {
       urgent: row.urgent,
       state: row.state,
     };
+    // A reminder the cloud never had is carried whole by its private record (REMINDER_LOCAL).
+    if (unnamed && row.schedule.kind === "task" && !(await recordOf(ctx, "REMINDER", localId))?.rev) return null;
     if (unnamed && row.schedule.kind === "task") return { fields, waiting: "A reminder counted from a Project or deleted task is not synced yet" };
     return { fields, requires: taskId ? [{ type: "TASK", localId: row.taskId! }] : [] };
   },
@@ -328,4 +330,70 @@ const reminderKind: RecordKind = {
   },
 };
 
-export const reminderKinds: readonly RecordKind[] = [reminderKind];
+/** A reminder counted from a task the cloud cannot name: the cloud holds no reminder, only this private copy. */
+async function localOnly(ctx: AdapterCtx, row: ReminderRow): Promise<boolean> {
+  if (row.schedule.kind !== "task" || !row.taskId) return false;
+  if ((await recordOf(ctx, "REMINDER", row.id))?.rev) return false;
+  return !!(await ctx.db.table("projectTasks").get(row.taskId)) || !(await ctx.db.table("tasks").get(row.taskId));
+}
+
+const localKind: RecordKind = {
+  kind: "REMINDER_LOCAL",
+  tables: ["habitReminders", "projectTasks", "tasks", "syncRecords"],
+  shape: ["title", "body", "rule", "channels", "urgent", "state", "projectTask", "taskId"],
+  important: ["title", "rule", "state"],
+  outbox: { reminder: (op) => [op.entityId] },
+  keys: async (ctx) => {
+    const out: string[] = [];
+    for (const row of await remindersTable(ctx.db).toArray()) if (await localOnly(ctx, row)) out.push(row.id);
+    return out;
+  },
+  key: (ctx, target) => ctx.serverId("REMINDER", target),
+  target: (ctx, key) => ctx.localId("REMINDER", key),
+  async read(ctx, { target, base }) {
+    const row = await remindersTable(ctx.db).get(target);
+    if (!row) return base ? { fields: null } : null;
+    if (!(await localOnly(ctx, row))) return agreedOnly(base);
+    const task = row.taskId ? ((await ctx.db.table("projectTasks").get(row.taskId)) as { projectId: string } | undefined) : undefined;
+    const fields: Fields = {
+      title: row.title,
+      body: row.body,
+      rule: ruleOf(row.schedule),
+      channels: row.channels.map((c) => CHANNEL[c]!).sort(),
+      urgent: row.urgent,
+      state: row.state,
+      projectTask: task ? { projectId: await ctx.serverId("PROJECT", task.projectId), taskId: await ctx.serverId("PROJECT_TASK", row.taskId!) } : null,
+      // A task deleted here keeps its id, so the reminder stays the same everywhere.
+      taskId: task ? null : row.taskId,
+    };
+    return { fields, requires: task ? [{ type: "PROJECT_TASK", localId: row.taskId! }] : [] };
+  },
+  async write(ctx, { target }, value) {
+    const table = remindersTable(ctx.db);
+    const stored = await table.get(target);
+    const link = value.projectTask as { taskId: string } | null | undefined;
+    const taskId = link ? await ctx.localId("PROJECT_TASK", link.taskId) : ((value.taskId as string | null | undefined) ?? null);
+    if (link && !(await ctx.db.table("projectTasks").get(taskId!))) return false;
+    if (typeof value.title !== "string") return;
+    const schedule = scheduleOf(value.rule as Rule);
+    const channels = (value.channels as string[]).map((c) => Object.keys(CHANNEL).find((key) => CHANNEL[key] === c)!) as ReminderRow["channels"];
+    const next = {
+      id: target,
+      title: value.title,
+      body: (value.body as string | null | undefined) ?? null,
+      taskId,
+      schedule,
+      channels,
+      urgent: value.urgent === true,
+      state: value.state as ReminderRow["state"],
+    };
+    if (stored && same(next, Object.fromEntries(Object.keys(next).map((key) => [key, (stored as unknown as Fields)[key]])))) return;
+    // A reminder that arrives fires from now on, never for occurrences already past.
+    await table.put({ ...stored, ...next, nextAt: stored?.nextAt ?? null, armedAt: stored?.armedAt ?? ctx.now(), rev: (stored?.rev ?? 0) + 1, updatedAt: ctx.now() });
+  },
+  async remove(ctx, { target }) {
+    await remindersTable(ctx.db).delete(target);
+  },
+};
+
+export const reminderKinds: readonly RecordKind[] = [reminderKind, localKind];

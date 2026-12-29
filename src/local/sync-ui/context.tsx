@@ -7,7 +7,7 @@ import { getApiClient, isLiveApi } from "@/api/runtime";
 import { useOptionalLocalAccount } from "../account/provider";
 import { setProfileMode, subscribeLocalChanges, type LocalDb, type ProfileId } from "../db";
 import { useLocalProfile } from "../repos/provider";
-import { createAppSyncEngine } from "../sync";
+import { createAppProjectLifecycle, createAppSyncEngine } from "../sync";
 import type { SyncEngine } from "../sync/engine";
 import { readLink } from "../sync/tables";
 import { createSyncRunner, type RunnerState, type SyncRunner } from "./runner";
@@ -17,6 +17,8 @@ export interface SyncContextValue {
   profileId: ProfileId;
   engine: SyncEngine;
   runner: SyncRunner;
+  /** Absent in tests that build no transport. */
+  projects?: ReturnType<typeof createAppProjectLifecycle>;
 }
 
 export const SyncContext = createContext<SyncContextValue | null>(null);
@@ -55,7 +57,11 @@ export function SyncProvider({ db, children }: { db: LocalDb; children: ReactNod
   // The provider is remounted with every database; the id is the one that belongs to this one.
   const [profileId] = useState(profile);
   const value = useMemo(
-    () => (syncAvailable() ? createSyncContext(db, profileId, createAppSyncEngine({ db, profileId, client: getApiClient(), apiOrigin: apiOrigin() })) : null),
+    () => {
+      if (!syncAvailable()) return null;
+      const context = createSyncContext(db, profileId, createAppSyncEngine({ db, profileId, client: getApiClient(), apiOrigin: apiOrigin() }));
+      return { ...context, projects: createAppProjectLifecycle({ db, engine: context.engine, client: getApiClient(), apiOrigin: apiOrigin() }) };
+    },
     [db, profileId],
   );
   useEffect(() => {

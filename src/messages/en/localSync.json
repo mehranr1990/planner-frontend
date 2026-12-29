@@ -287,6 +287,15 @@
   "strip": {
     "on": "On"
   },
+  "cloudProjects": {
+    "title": "Projects to confirm in the cloud",
+    "password": "Account password",
+    "delete": "Delete in the cloud",
+    "restore": "Restore in the cloud",
+    "deleteHint": "Deleted on this device. The cloud asks for your password before it deletes it.",
+    "restoreHint": "Restored on this device. The cloud asks for your password before it restores it.",
+    "failed": "That did not work. Check the password and the connection, then try again."
+  },
   "unsent": "{count} changes made here are not sent.",
   "gaps": {
     "file-versions": "Files with several versions",

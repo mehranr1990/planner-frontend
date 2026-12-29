@@ -7,13 +7,15 @@
  *  PROJECT_ACTIVITY_LOCAL  activity entries written by a device (the server writes its own, of other kinds)
  *  PROJECT_RISK_LOCAL      risk history lines written by a device
  *  PROJECT_DOCUMENT_SAVE   a document save whose number the server used for another text
+ *  PROJECT_PLAN_LOCAL      planned time of a closed task the server never took
  * The log kinds only ever add: a row that is gone here (a purge) is never deleted from the account through them.
  */
 import type { WorkflowDraft } from "@/data/project-domain";
 import type { LocalDb, OutboxRecord } from "../../db";
-import { projectsTable, draftsTable, workflowsTable } from "../../repos/projects/core/rows";
+import { draftsTable, LOCAL_PERSON, projectsTable, workflowsTable } from "../../repos/projects/core/rows";
 import { documentVersionsTable } from "../../repos/projects/documents/rows";
-import { activityTable, riskHistoryTable, risksTable, type ActivityRow, type RiskHistoryRow } from "../../repos/projects/extras/rows";
+import { activityTable, allocationsTable, riskHistoryTable, risksTable, type ActivityRow, type RiskHistoryRow } from "../../repos/projects/extras/rows";
+import { isDoneStatus } from "../../repos/projects/tasks/kit";
 import { taskRows } from "../../repos/projects/tasks/rows";
 import { joinKey } from "../ctx";
 import { idsTable, recordsTable } from "../tables";
@@ -21,6 +23,7 @@ import type { AdapterCtx, Fields, Ref } from "../types";
 import type { RecordKind } from "./client-record";
 import { agreedOnly, recordOf } from "./client-record-b";
 import { servedRevision } from "./projects-shared";
+import { workflowOf } from "./projects-work";
 
 const TABLES = ["projects", "projectWorkflows", "projectWorkflowDrafts", "projectTasks", "projectRisks", "projectActivity", "projectRiskHistory", "projectDocuments", "projectDocumentVersions"];
 
@@ -29,6 +32,11 @@ async function writable(db: LocalDb, projectId: string): Promise<boolean> {
   const project = await projectsTable(db).get(projectId);
   return !!project && !project.serverDeleted && project.deletedAt === undefined;
 }
+const closedTask = async (ctx: AdapterCtx, taskId: string): Promise<boolean> => {
+  const task = await taskRows(ctx.db).get(taskId);
+  const workflow = task ? await workflowOf(ctx.db, task.projectId) : null;
+  return !!workflow && isDoneStatus(workflow, task!.statusId);
+};
 const inProject = (localId: string): Ref[] => [{ type: "PROJECT", localId }];
 const ofProject = {
   key: (ctx: AdapterCtx, target: string) => ctx.serverId("PROJECT", target),
@@ -294,4 +302,44 @@ const saveKind: RecordKind = {
   remove: async () => {},
 };
 
-export const projectRecordKinds: readonly RecordKind[] = [noteKind, boardKind, columnKind, activityKind, riskKind, saveKind];
+const taken = async (ctx: AdapterCtx, id: string) => !!(await recordOf(ctx, "PROJECT_ALLOCATION", id))?.rev;
+
+const planKind: RecordKind = {
+  kind: "PROJECT_PLAN_LOCAL",
+  tables: [...TABLES, "projectAllocations"],
+  list: true,
+  important: ["plannedMinutes"],
+  outbox: { projectAllocation: async (op, db) => { const row = await allocationsTable(db).get(op.entityId); return row ? [`${row.taskId}/${row.id}`] : []; } },
+  keys: async (ctx) => {
+    const out: string[] = [];
+    for (const row of await allocationsTable(ctx.db).toArray()) if (!(await taken(ctx, row.id)) && (await closedTask(ctx, row.taskId))) out.push(`${row.taskId}/${row.id}`);
+    return out;
+  },
+  key: (ctx, target) => ctx.serverId("PROJECT_TASK", target),
+  target: (ctx, key) => ctx.localId("PROJECT_TASK", key),
+  async read(ctx, { target, slot, base }) {
+    const row = await allocationsTable(ctx.db).get(slot);
+    const task = await taskRows(ctx.db).get(target);
+    // Once the server has it (the task was reopened) its own record carries it.
+    if (!task || !(await writable(ctx.db, task.projectId)) || (await taken(ctx, slot))) return agreedOnly(base);
+    if (!row) return base ? { fields: null } : null;
+    if (!base && !(await closedTask(ctx, target))) return null;
+    return { fields: { date: row.date, plannedMinutes: row.plannedMinutes }, requires: [{ type: "PROJECT_TASK", localId: target }] };
+  },
+  async write(ctx, { target, slot }, fields) {
+    const task = await taskRows(ctx.db).get(target);
+    if (!task) return !!(await ctx.db.table("projectTaskTombstones").get(target));
+    if (await taken(ctx, slot)) return;
+    const table = allocationsTable(ctx.db);
+    const stored = await table.get(slot);
+    const date = fields.date as string;
+    const plannedMinutes = fields.plannedMinutes as number;
+    if (stored?.date === date && stored.plannedMinutes === plannedMinutes) return;
+    await table.put({ id: slot, projectId: task.projectId, taskId: target, personId: LOCAL_PERSON.id, date, plannedMinutes, rev: (stored?.rev ?? 0) + 1, updatedAt: ctx.now() });
+  },
+  async remove(ctx, { slot }) {
+    if (!(await taken(ctx, slot))) await allocationsTable(ctx.db).delete(slot);
+  },
+};
+
+export const projectRecordKinds: readonly RecordKind[] = [noteKind, boardKind, columnKind, activityKind, riskKind, saveKind, planKind];

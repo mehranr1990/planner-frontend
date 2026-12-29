@@ -131,8 +131,8 @@ const allocation: EntityAdapter<AllocationFields> = {
       timezone: (found?.base as AllocationFields | null | undefined)?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
       plannedMinutes: row.plannedMinutes,
     };
-    // The server takes planned time only for an open task.
-    if (!found?.rev && (await closed(ctx, task.projectId, task.statusId))) return { fields, projectLocalId: row.projectId, waiting: "not-synced:allocation" };
+    // The server takes planned time only for an open task: until then the owner's private record carries it.
+    if (!found?.rev && (await closed(ctx, task.projectId, task.statusId))) return null;
     return {
       fields,
       projectLocalId: row.projectId,

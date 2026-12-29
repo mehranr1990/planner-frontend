@@ -5,7 +5,7 @@
  * asks for; turning on needs that preview and an explicit agreement.
  */
 import { useFormatter, useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useLocalAccount } from "../account/provider";
@@ -253,6 +253,79 @@ function Sides({ entry }: { entry: RecoveryRow }) {
   );
 }
 
+type Pending = { projectId: string; name: string; action: "delete" | "restore" };
+
+/* Deleting or restoring a Project in the cloud needs the password: asked here, sent once, kept nowhere. */
+function CloudProjects({ sync, revision }: { sync: SyncContextValue; revision: number }) {
+  const t = useTranslations("LocalSync");
+  const [items, setItems] = useState<Pending[]>([]);
+  const [password, setPassword] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
+  useEffect(() => {
+    let live = true;
+    void sync.projects?.pending().then((next) => live && setItems(next));
+    return () => {
+      live = false;
+    };
+  }, [sync, revision, round]);
+  if (!items.length) return null;
+  const send = async (item: Pending) => {
+    const secret = password[item.projectId] ?? "";
+    setBusy(true);
+    setFailed(null);
+    setPassword({});
+    try {
+      await (item.action === "delete" ? sync.projects!.remove(item.projectId, secret) : sync.projects!.restore(item.projectId, secret));
+      void sync.runner.syncNow();
+    } catch {
+      setFailed(item.projectId);
+    } finally {
+      setBusy(false);
+      setRound((n) => n + 1);
+    }
+  };
+  return (
+    <Group testId="projects" title={t("cloudProjects.title")}>
+      {items.map((item) => (
+        <li key={item.projectId} className={row}>
+          <span className="font-semibold" dir="auto">
+            {item.name}
+          </span>
+          <span className={mutedClass}>{t(`cloudProjects.${item.action}Hint`)}</span>
+          {failed === item.projectId ? (
+            <p role="alert" className="text-danger-text">
+              {t("cloudProjects.failed")}
+            </p>
+          ) : null}
+          <form
+            className="flex flex-wrap gap-2"
+            method="post"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void send(item);
+            }}
+          >
+            <input
+              type="password"
+              autoComplete="current-password"
+              className="min-w-0 rounded-md border border-outline bg-transparent px-3 py-1"
+              aria-label={t("cloudProjects.password")}
+              placeholder={t("cloudProjects.password")}
+              value={password[item.projectId] ?? ""}
+              onChange={(event) => setPassword({ ...password, [item.projectId]: event.target.value })}
+            />
+            <Button size="sm" type="submit" variant="outline" disabled={busy || !password[item.projectId]}>
+              {t(`cloudProjects.${item.action}`)}
+            </Button>
+          </form>
+        </li>
+      ))}
+    </Group>
+  );
+}
+
 function OnBody({ sync, overview }: { sync: SyncContextValue; overview: SyncOverview }) {
   const t = useTranslations("LocalSync");
   const format = useFormatter();
@@ -374,6 +447,8 @@ function OnBody({ sync, overview }: { sync: SyncContextValue; overview: SyncOver
           }
         />
       </div>
+
+      <CloudProjects sync={sync} revision={run.revision} />
 
       {run.report?.scopeErrors?.length ? <p data-sync-list="scopes">{t("section.scopes")}</p> : null}
       {status.conflicts > conflicts.length ? <p>{t("moreConflicts", { count: format.number(status.conflicts) })}</p> : null}

@@ -1,6 +1,5 @@
 [
   "behaviour:file-target",
-  "captureInbox.state:capture-triage",
   "habitReminders.taskId:reminder-task-rule",
   "habits.target:habit-unit",
   "localFiles.version:file-versions",
@@ -12,7 +11,5 @@
   "localTaskFileLinks.taskId:file-project-link",
   "localTaskFileLinks:file-project-link",
   "planBlocks.calendar.recurrence:calendar-recurrence-edit",
-  "projectAllocations.plannedMinutes:project-allocation",
-  "projects.deletedAt:project-delete-restore",
   "tasks:recurrence-master-edit"
 ]
