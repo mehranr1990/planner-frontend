@@ -214,4 +214,30 @@ describe("recording a bill payment", () => {
     await expect(slots(target).bills.recordPayment(restoredBill, DUE)).rejects.toMatchObject({ code: "conflict" });
     expect((await slots(target).finance.month("2026-09-23")).spentToman).toBe(1_200_000);
   });
+
+  for (const mode of ["merge", "import-as-new"] as const)
+    for (const old of [false, true])
+      it(`${mode} of a Backup whose ${old ? "recorded old tick" : "tick"} of an occurrence was made again since adds no second expense`, async () => {
+        const rent = await bill();
+        const profile = db.name.replace(/^planexa-local-/, "");
+        const backup = async () => inspectBackup((await createBackup(db, { id: profile, mode: "no-account" })).blob);
+        const unpaid = await backup();
+        await slots().bills.recordPayment(rent, DUE);
+        // As a recorded old tick leaves it: the mark one revision further.
+        if (old) await db.table("financeBillPayments").toCollection().modify({ rev: 2 });
+        const paid = await backup();
+        // Back to before the tick, which is then made again: another entry for the same occurrence.
+        await executeRestore(db, await planRestore(db, unpaid, "replace"), { confirmDestructive: "REPLACE" });
+        await slots().bills.recordPayment(rent, DUE);
+        const [mine] = await rows("financeTransactions");
+        const [mark] = await rows("financeBillPayments");
+        // As after Sync: nothing of the new tick is waiting to be sent any more.
+        await db.table("outbox").clear();
+        const plan = await planRestore(db, paid, mode);
+        expect(plan.blockers).toEqual([]);
+        await executeRestore(db, plan);
+        expect(await rows("financeTransactions")).toEqual([mine]);
+        expect(await rows("financeBillPayments")).toEqual([mark]);
+        expect((await slots().finance.month("2026-09-23")).spentToman).toBe(1_200_000);
+      });
 });

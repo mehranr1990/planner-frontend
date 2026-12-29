@@ -66,8 +66,10 @@ export async function reversedKeys(db: LocalDb, payments: readonly BillPaymentRo
   const out = new Set<string>();
   const linked = payments.filter((payment) => payment.transactionId);
   if (!linked.length) return out;
-  const live = await db.table<TransactionRow, string>(TABLES.transactions).toArray();
-  const old = await db.table<TxHistoryRow, string>(TABLES.history).toArray();
+  // A payment in another currency is a ledger entry, which keeps its chain marks in place.
+  const ledger = (await db.table(TABLES.ledger).toArray()) as TxHistoryRow[];
+  const live = [...(await db.table<TransactionRow, string>(TABLES.transactions).toArray()), ...ledger] as TransactionRow[];
+  const old = [...(await db.table<TxHistoryRow, string>(TABLES.history).toArray()), ...ledger.filter((row) => row.state === "REVERSED")];
   for (const payment of linked) {
     let id = payment.transactionId!;
     for (let depth = 0; depth < 1000; depth++) {

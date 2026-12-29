@@ -223,6 +223,8 @@ export interface RecordRow {
   keptLocal?: boolean;
   /** Local and cloud still differ and no command can express it: never reported as synced. */
   differs?: boolean;
+  /** Cloud data outside the fields is still to be written here (an edit was pending when it arrived). */
+  unwritten?: boolean;
   /** Waiting for a person's decision. */
   blocked?: "conflict" | "refused";
   lastCommand?: string;

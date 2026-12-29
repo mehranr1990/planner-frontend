@@ -75,11 +75,17 @@ export function commit(record: RecordRow, state: { rev: number; fields: Fields |
   record.deleted = state.deleted;
   delete record.shadow;
   delete record.differs;
+  delete record.unwritten;
 }
 
 async function setAside(core: Core, record: RecordRow, kind: RecoveryRow["kind"], local: unknown, remote: unknown, code?: string): Promise<void> {
-  // One open entry per record and kind: a repeated pull refreshes it instead of piling up.
-  const id = `${record.key}|${kind}`;
+  // One open question per record and kind: a repeated pull refreshes it instead of piling up.
+  let id = `${record.key}|${kind}`;
+  // A saved copy is the only place those words are: one with other content is added beside it, never over it.
+  if (kind === "deleted-elsewhere" || kind === "delete-kept-remote" || kind === "access-revoked") {
+    const found = await recoveryTable(core.db).get(id);
+    if (found && !(same(found.local, local) && same(found.remote, remote))) id = `${id}|${core.ctx.now()}`;
+  }
   await recoveryTable(core.db).put({ id, recordKey: record.key, kind, type: record.type, localId: record.localId, at: core.ctx.now(), local, remote, base: record.base, ...(code ? { code } : {}) });
 }
 export { setAside };
@@ -94,6 +100,11 @@ async function remoteOf(core: Core, adapter: AnyAdapter, record: RecordRow) {
 /** Applies a waiting server state when the local row has no pending edit. Never builds a command. */
 export async function settle(core: Core, record: RecordRow): Promise<void> {
   const adapter = core.byType.get(record.type);
+  // An open question shows the cloud's version as it is now: the person never overwrites one they have not seen.
+  if (adapter && record.blocked === "conflict" && record.shadow) {
+    const entry = await recoveryTable(core.db).get(`${record.key}|conflict`);
+    if (entry) await recoveryTable(core.db).put({ ...entry, remote: (await remoteOf(core, adapter, record))!.fields });
+  }
   if (!adapter || !record.shadow || record.blocked || (await opFor(core, record.key))) return;
   const local = await adapter.read(core.ctx, record.localId);
   if (local?.waiting) return;
@@ -109,6 +120,7 @@ export async function settle(core: Core, record: RecordRow): Promise<void> {
     } else if (fields && remote.fields && (await adapter.pristine?.(core.ctx, record.localId))) {
       if (!(await write())) return;
     } else if (!(fields && remote.fields && same(fields, remote.fields))) return; // two sides, no common base: the push phase decides
+    else if (!(await write())) return; // equal fields, but the state also carries data the row lacks (e.g. a repeat)
   } else if (fields && same(fields, record.base)) {
     if (remote.deleted) await adapter.remove(core.ctx, record.localId, record.shadow.removed);
     else if (!(await write())) return;
@@ -223,12 +235,20 @@ export async function evaluate(core: Core, record: RecordRow, createdSeq: number
       return null;
     }
     desired = merged.fields;
-    if (!same(desired, localFields)) {
+    // The cloud moved on: repeating the last accepted command (tick again) is a new intent, not the loop guarded below.
+    if (record.shadow && remote.rev > record.rev) delete record.lastCommand;
+    // A newer state also carries data outside the fields (e.g. that a task now repeats). Some writes read the server's
+    // own state from it, so with an edit still to be sent it is owed until the answer to that edit (engine.ts).
+    const fresh = !!record.shadow || !!record.unwritten;
+    const write = !same(desired, localFields) || (fresh && same(desired, remote.fields));
+    const owed = !write && fresh;
+    if (write) {
       // Only fields without a local edit take the server value.
       const written = await adapter.write(core.ctx, { localId: record.localId, fields: desired, data: remote.data, scopeId: record.scope });
       if (written === false) return null;
     }
     commit(record, { rev: remote.rev, fields: remote.fields, data: remote.data, deleted: false });
+    if (owed) record.unwritten = true;
   }
 
   const command = await adapter.command(core.ctx, {

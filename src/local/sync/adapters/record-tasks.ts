@@ -237,8 +237,9 @@ export const taskLinkKind = listKind<TaskLink>({
     }
     return item as TaskLink;
   },
-  // Links carry no instant or position of their own: id order, unless the task record names the person's order.
-  insert: (items, item) => [...items, item].sort((a, b) => a.id.localeCompare(b.id)),
+  // Links carry no instant or position of their own: a list in id order stays in it, another order is never
+  // rearranged, and the task record names the person's order to the other devices.
+  insert: (items, item) => (items.every((entry, i) => !i || items[i - 1]!.id.localeCompare(entry.id) < 0) ? [...items, item].sort((a, b) => a.id.localeCompare(b.id)) : [...items, item]),
   arrange: async (ctx, target, items) => inOrder(items, (await clientValue(ctx, "TASK", target))?.linkOrder),
 });
 
