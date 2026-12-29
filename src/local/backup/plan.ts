@@ -339,13 +339,10 @@ export async function planRestore(db: LocalDb, inspection: BackupInspection, mod
         const mine = loc.get(key);
         const carried = backupOpen.has(key);
         // A bill occurrence is paid once: a payment made here since wins over the one the backup holds.
-        if (chain && !mine && row.billId) {
-          const paidHere = local.rows.financeBillPayments?.get(`${String(row.billId)}:${String(row.occurrenceKey)}`)?.transactionId;
-          if (paidHere && paidHere !== row.id) {
-            markRejectedChain(chain);
-            conflict({ table: t, id: key, kind: "finance-chain", message: `${t}/${key}: this bill occurrence was recorded again on this device; the payment in the backup is not added.` });
-            continue;
-          }
+        if (!mine && paidAgainHere(row)) {
+          if (chain) markRejectedChain(chain);
+          conflict({ table: t, id: key, kind: "finance-chain", message: `${t}/${key}: this bill occurrence was recorded again on this device; the payment in the backup is not added.` });
+          continue;
         }
         const put = (kindCount: "insert" | "update") => {
           push(t, { kind: "put", key, row, expect: mine ? fingerprint(mine) : null, ...(blobId ? { blobId } : {}), ...(carried ? { carried } : {}), ...(chain ? { chain } : {}) });
@@ -457,6 +454,13 @@ export async function planRestore(db: LocalDb, inspection: BackupInspection, mod
     applyRejectedChains();
   }
 
+  /** A bill occurrence is paid once: this row is a payment of one that this device has recorded again since. */
+  function paidAgainHere(row: Row): boolean {
+    if (!row.billId || !row.occurrenceKey) return false;
+    const paidHere = local.rows.financeBillPayments?.get(`${String(row.billId)}:${String(row.occurrenceKey)}`)?.transactionId;
+    return !!paidHere && paidHere !== row.id;
+  }
+
   function markRejectedChain(chain: string): void {
     rejectedChains.add(chain);
   }
@@ -498,7 +502,7 @@ export async function planRestore(db: LocalDb, inspection: BackupInspection, mod
           ? mine.table === t && rowsEqual(row, mine.row)
             ? "same"
             : "differ"
-          : isChain && localFinTombstones.has(key)
+          : paidAgainHere(row) || (isChain && localFinTombstones.has(key))
             ? "differ"
             : "absent";
         const chain = isChain ? `chain:${chainOf(row)}` : `row:${t}:${key}`;
