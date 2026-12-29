@@ -92,6 +92,7 @@ export const GAPS = gapList({
   "file-project-link": ["files", "wire", "Library file attached to a Project task; detaching a Project task file"],
   "file-stamps": ["files", "server", "File and folder creation instants"],
   "project-workflow": ["projects", "client", "Unpublished workflow drafts; column order; which of two columns with one server status a task is in"],
+  "project-note-instant": ["projects", "server", "The instant of a Project status note"],
   "project-delete-restore": ["projects", "client", "Deleting and restoring a Project needs the password online; no screen calls that action yet"],
   // ── no field of their own (BEHAVIOUR_GAPS) ──
   "file-target": ["files", "client", "Files of a project goal, document or register item are not shown"],
@@ -612,7 +613,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       deletedAt: gap("project-delete-restore"),
       name: sync("PROJECT"), key: sync("PROJECT"), initials: sync("PROJECT_EXTRA"), tint: sync("PROJECT"), description: sync("PROJECT"),
       template: sync("PROJECT_EXTRA"), startDate: sync("PROJECT"), endDate: sync("PROJECT"), health: sync("PROJECT_EXTRA"),
-      statusNote: sync("PROJECT"), manualStatus: sync("PROJECT"), capacityHours: sync("PROJECT_EXTRA"), createdAt: sync("PROJECT_EXTRA"),
+      statusNote: sync("PROJECT", "project-note-instant"), manualStatus: sync("PROJECT"), capacityHours: sync("PROJECT_EXTRA"), createdAt: sync("PROJECT_EXTRA"),
       lifecycleAt: sync("PROJECT_EXTRA"), openedAt: device("recently opened on this device"),
       serverDeleted: derived("server state"), remote: device("cache of the server membership"),
       syncColor: device("server colour behind the local tint"),

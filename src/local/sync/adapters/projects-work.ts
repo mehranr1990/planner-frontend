@@ -338,8 +338,9 @@ const projectTask: EntityAdapter<TaskFields> = {
         : (categories.map((c) => workflow.statuses.find((s) => s.category === c)).find(Boolean)?.id ?? initialStatusId(workflow));
     const phaseId = fields.phaseId ? await ctx.localId("PHASE", fields.phaseId) : null;
     const before = stored ? await taskFields(ctx, stored, kept) : null;
+    const { fromSync: _mark, ...base } = (stored ?? {}) as ProjectTaskRow & { fromSync?: boolean };
     const row: ProjectTaskRow = {
-      ...(stored ?? {
+      ...(stored ? (base as ProjectTaskRow) : {
         id: localId, projectId, phaseId: null, milestoneId: null, assignees: selfAssignees(), due: null, start: null,
         order: fields.position, createdAt: server.createdAt ?? at,
       }),
@@ -382,7 +383,7 @@ const projectTask: EntityAdapter<TaskFields> = {
     const personal = await tasksTable(ctx.db).get(localId);
     const { rev: _rev, updatedAt: _u, done: _d, ...task } = personal ?? ({} as NonNullable<typeof personal>);
     await taskTombstones(ctx.db).put({
-      id: localId, projectId: row.projectId, deletedAt: ctx.now(), reason: "task", row, personal: personal ? task : null,
+      id: localId, projectId: row.projectId, deletedAt: ctx.now(), reason: "task", row: { ...row, fromSync: true } as ProjectTaskRow, personal: personal ? task : null,
       personalRev: personal?.rev ?? 0, blocks: [], rev: row.rev, updatedAt: ctx.now(),
     });
     await taskRows(ctx.db).delete(localId);

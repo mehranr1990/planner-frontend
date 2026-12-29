@@ -13,8 +13,8 @@ import { goalsTable, milestonesTable, riskCommentsTable, risksTable, type RiskRo
 import { tasksTable, type TaskRow } from "../../repos/shared/task-rows";
 import { joinKey } from "../ctx";
 import { same } from "../merge";
-import { recordsTable } from "../tables";
-import type { AdapterCtx, AnyAdapter, Command, EntityAdapter, Fields, LocalRecord, Ref } from "../types";
+import { recordsTable, scopeKey, stateTable } from "../tables";
+import type { AdapterCtx, AnyAdapter, Command, EntityAdapter, Fields, LocalRecord, Ref, ScopeRow } from "../types";
 import { UNPLACED } from "./projects-unplaced";
 import { gate, missing, record, serverDataOf, TABLES } from "./projects-shared";
 import { taskFields, workflowOf } from "./projects-work";
@@ -53,6 +53,14 @@ const createdAt = async (ctx: AdapterCtx, kind: ExtraKind, id: string, projectId
   values: { createdAt: iso(at) },
   implied: { createdAt: iso((await served(ctx, kind, id))?.createdAt) },
 });
+
+/** Not seen on the server yet counts as the person's own: it was made here. */
+async function ownProject(ctx: AdapterCtx, projectId: string): Promise<boolean> {
+  const scope = (await record(ctx, "PROJECT", projectId))?.scope;
+  if (!scope) return true;
+  const row = (await stateTable(ctx.db).get(scopeKey(scope))) as ScopeRow | undefined;
+  return !row || !!row.own;
+}
 
 const derivedInitials = (name: string) => Array.from(name.trim()).slice(0, 2).join("").toLocaleUpperCase();
 
@@ -498,6 +506,8 @@ const extra: EntityAdapter<Fields> = {
       if (typeof mine === "string" && typeof theirs === "string" && Date.parse(mine) === Date.parse(theirs)) local.implied[key] = mine;
     }
     if (!base && same(local.values, local.implied)) return null;
+    // A Project shared with this person (never writable here): only the owner keeps extras, so there is none to send.
+    if (!base && !(await ownProject(ctx, local.projectId))) return null;
     const values = { ...local.values };
     for (const key of STAMPS) if (base && values[key] !== null && values[key] !== undefined && same(values[key], local.implied[key])) values[key] = base[key] ?? null;
     return {

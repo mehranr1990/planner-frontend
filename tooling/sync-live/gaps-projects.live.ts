@@ -181,6 +181,28 @@ describe("Project gaps against the real server", () => {
     await same(a, c);
   });
 
+  it("sends every text of a comment edited between two syncs", async () => {
+    const s = await seeded("HIST");
+    const { a, pid } = s;
+    await a.repos.comments.add(pid, s.one.id, "first");
+    const id = (await a.db.table("projectTaskComments").toArray())[0]!.id as string;
+    await a.repos.projectWork.editComment(pid, s.one.id, id, "second");
+    await a.turnOn();
+    await settle(a);
+    await a.repos.projectWork.editComment(pid, s.one.id, id, "third");
+    await a.repos.projectWork.editComment(pid, s.one.id, id, "fourth");
+    await settle(a);
+    await clean(a);
+    const b = await join(s.account);
+    await settle(a, b);
+    await clean(b);
+    for (const device of [a, b]) {
+      const row = (await device.db.table("projectTaskComments").get(id)) as { body: string; versions: { revision: number; body: string }[] };
+      expect(row.body).toBe("fourth");
+      expect(row.versions.map((v) => `${v.revision}:${v.body}`)).toEqual(["1:first", "2:second", "3:third", "4:fourth"]);
+    }
+  });
+
   it("deletes and restores a Project with the password, which is stored nowhere", async () => {
     const s = await seeded("DELP");
     const { a, pid } = s;

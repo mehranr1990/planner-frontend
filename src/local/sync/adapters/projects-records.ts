@@ -9,7 +9,7 @@ import {
   assignmentsTable, capacityTable, goalsTable, milestonesTable, phasesTable, riskCommentsTable, riskHistoryTable, risksTable, type RiskHistoryRow,
   type CapacityRow, type GoalRow, type MemberAssignmentRow, type MilestoneRow, type PhaseRow, type RiskRow,
 } from "../../repos/projects/extras/rows";
-import { commentRows, depRows, taskRows, taskTombstones, type ProjectTaskDepRow } from "../../repos/projects/tasks/rows";
+import { commentRows, depRows, taskRows, type ProjectTaskDepRow } from "../../repos/projects/tasks/rows";
 import { LOCAL_PERSON } from "../../repos/projects/core/rows";
 import { riskProbabilityLevel } from "@/data/project-domain";
 import { same } from "../merge";
@@ -213,7 +213,7 @@ type DependencyFields = { predecessorId: string; successorId: string; kind: stri
 
 /** An end task was deleted on its own: the link is kept here for Undo. */
 async function endDeleted(ctx: AdapterCtx, row: { predecessorId: string; successorId: string }): Promise<boolean> {
-  for (const id of [row.predecessorId, row.successorId]) if ((await taskTombstones(ctx.db).get(id))?.reason === "task") return true;
+  for (const id of [row.predecessorId, row.successorId]) if (await keptForUndo(ctx, id)) return true;
   return false;
 }
 
@@ -486,10 +486,20 @@ const comment: EntityAdapter<CommentFields> = {
     const c = data as { target: { kind: string; id: string }; body: string };
     return { targetKind: c.target.kind, targetId: c.target.id, body: c.body };
   },
-  command(_ctx, { desired, server: there }): Command | null {
+  async command(ctx, { localId, desired, server: there, rev }): Promise<Command | null> {
     if (!desired) return there ? { operation: "PROJECT_COMMENT_DELETE", body: {} } : null;
-    if (!there) return { operation: "PROJECT_COMMENT_CREATE", baseRevision: 0, body: { body: desired.body, target: { kind: desired.targetKind, id: desired.targetId } } };
-    return desired.body !== there.body ? { operation: "PROJECT_COMMENT_PATCH", body: { body: desired.body } } : null;
+    // Every text written here reaches the server in turn, so its history is the same.
+    const saves = [...((await commentRows(ctx.db).get(localId))?.versions ?? [])].sort((a, b) => a.revision - b.revision).map((v) => ({ revision: v.revision, body: v.body.trim() }));
+    let body = desired.body;
+    if (saves.at(-1)?.body === desired.body) {
+      if (!there) body = saves[0]!.body;
+      else {
+        const at = saves.findIndex((v) => v.revision >= rev && v.body === there.body);
+        if (at >= 0) body = saves.slice(at + 1).find((v) => v.body !== there.body)?.body ?? desired.body;
+      }
+    }
+    if (!there) return { operation: "PROJECT_COMMENT_CREATE", baseRevision: 0, body: { body, target: { kind: desired.targetKind, id: desired.targetId } } };
+    return body !== there.body ? { operation: "PROJECT_COMMENT_PATCH", body: { body } } : null;
   },
   async write(ctx, { localId, fields, data }) {
     // Comments on the Project, a goal or a page have no place on this device: the sync record keeps them.

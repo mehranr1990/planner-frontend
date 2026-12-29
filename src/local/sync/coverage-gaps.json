@@ -131,6 +131,7 @@
  "projectWorkflows.workflow.statuses:project-workflow",
  "projectWorkflows.workflow:project-workflow",
  "projects.deletedAt:project-delete-restore",
+ "projects.statusNote:project-note-instant",
  "storage.planexa.local.planner:settings-app",
  "storage.planexa.local.prefs:settings-app",
  "storage.planexa.local.prefs:settings-timezone",

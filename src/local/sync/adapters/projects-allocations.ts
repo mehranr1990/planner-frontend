@@ -6,10 +6,10 @@
  */
 import { LOCAL_PERSON } from "../../repos/projects/core/rows";
 import { allocationsTable, type AllocationRow } from "../../repos/projects/extras/rows";
-import { taskRows, taskTombstones } from "../../repos/projects/tasks/rows";
+import { taskRows } from "../../repos/projects/tasks/rows";
 import { isDoneStatus } from "../../repos/projects/tasks/kit";
 import type { AdapterCtx, AnyAdapter, Command, EntityAdapter } from "../types";
-import { gate, missing, ownerMember, record, serverDataOf, TABLES } from "./projects-shared";
+import { gate, keptForUndo, missing, ownerMember, record, serverDataOf, TABLES } from "./projects-shared";
 import { retiredId } from "./projects-retired";
 import { workflowOf } from "./projects-work";
 
@@ -186,7 +186,7 @@ const allocation: EntityAdapter<AllocationFields> = {
   async remove(ctx, localId) {
     const row = await allocationsTable(ctx.db).get(localId);
     // A deleted task keeps its planned time for Undo.
-    if (row && !(await taskTombstones(ctx.db).get(row.taskId))) await allocationsTable(ctx.db).delete(localId);
+    if (row && !(await keptForUndo(ctx, row.taskId))) await allocationsTable(ctx.db).delete(localId);
   },
 };
 

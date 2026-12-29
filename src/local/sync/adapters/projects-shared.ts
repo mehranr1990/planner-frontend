@@ -106,7 +106,9 @@ export async function servedRevision(ctx: AdapterCtx, documentLocalId: string): 
 
 /** A deleted task keeps what hangs under it here, for Undo: the server reports it all again on a restore. */
 export async function keptForUndo(ctx: AdapterCtx, taskId: string): Promise<boolean> {
-  return (await taskTombstones(ctx.db).get(taskId))?.reason === "task";
+  const kept = await taskTombstones(ctx.db).get(taskId);
+  // Only where the person deleted it: a device that just followed the server mirrors it and gets it all again.
+  return kept?.reason === "task" && !(kept.row as { fromSync?: boolean }).fromSync;
 }
 
 /** The primary owner's seat (capacity, assignment and risk-owner commands name it). */

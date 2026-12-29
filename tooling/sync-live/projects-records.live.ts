@@ -36,8 +36,11 @@ const UNCARRIED: Record<string, string[]> = {
 
 async function view(device: Device) {
   const out: Record<string, unknown[]> = {};
+  // The device that deleted a task keeps what hung under it for Undo; nothing shows it, and the others never had it.
+  const deleted = new Set((await all(device, "projectTaskTombstones")).map((row) => row.id));
   for (const [name, skip] of Object.entries(UNCARRIED)) {
     out[name] = (await all(device, name))
+      .filter((row) => !deleted.has(row.taskId))
       .map((row) => {
         const clean = Object.fromEntries(Object.entries(row).filter(([key, value]) => !["rev", "updatedAt", ...skip].includes(key) && value !== undefined));
         if (name === "projects" && clean.statusNote) clean.statusNote = (clean.statusNote as { text: string }).text;
@@ -169,6 +172,8 @@ describe("every Project record type against the real server", () => {
     await a.repos.milestones.deleteMilestone(pid, extraMilestone.id);
     await settle(a, b);
     expect(await clean(a)).toEqual(NOTHING);
+    const logsOfDeleted = async (device: Device) => (await all(device, "projectTaskWorkLogs")).filter((log) => log.taskId === made.id).length;
+    expect([await logsOfDeleted(a), await logsOfDeleted(b)]).toEqual([1, 0]);
 
     // Deletes on A.
     const q = a.repos;
@@ -218,7 +223,7 @@ describe("every Project record type against the real server", () => {
     expect((await all(b, "projectPhases")).map((p) => p.id)).not.toContain(extra.id);
   });
 
-  it("syncs edits made through the Personal copy and reports what it can not send", async () => {
+  it("syncs edits made through the Personal copy, also what only this client has", async () => {
     const account = await createAccount();
     const a = await createDevice(account);
     const b = await createDevice(account);
@@ -248,17 +253,17 @@ describe("every Project record type against the real server", () => {
     expect((await personal(a)).description).toBeUndefined();
     expect(await about(a)).toEqual([]);
 
-    // What the server can not hold is listed, never shown as synced, and the rest still syncs.
+    // The planning only this client has travels as a PROJECT_EXTRA, with the rest.
     await edit(a, { energy: "high", durationMinutes: 25, description: "still goes" });
     await settle(a, b);
-    expect(await about(a)).toEqual([expect.objectContaining({ reason: "not-synced:duration,energy" })]);
-    expect((await personal(b)).description).toBe("still goes");
-    expect((await personal(b)).energy ?? null).toBeNull();
-    expect((await personal(a)).energy).toBe("high");
+    expect(await about(a)).toEqual([]);
+    expect(await personal(b)).toMatchObject({ description: "still goes", energy: "high", durationMinutes: 25 });
 
     await edit(a, { energy: null, durationMinutes: null });
-    await settle(a);
+    await settle(a, b);
     expect(await about(a)).toEqual([]);
+    expect((await personal(b)).energy ?? null).toBeNull();
+    expect((await personal(b)).durationMinutes ?? null).toBeNull();
   });
 
   it("edits every type on both sides: nothing is lost without a decision, and both devices converge", async () => {
@@ -412,13 +417,15 @@ describe("every Project record type against the real server", () => {
     await settle(a);
     expect((await clean(a)).refused.map((r) => `${r.record.split("|")[0]}:${r.code}`)).toEqual(["MILESTONE:RESOURCE_IN_USE"]);
 
-    // Two separate edits of something that stays on the device.
+    // Two separate edits of something only this client has: the later one arrives.
     const energy = async (value: string) => a.repos.tasks.update(one.id, { energy: value } as never);
     await energy("high");
     await a.run();
     await energy("low");
     await a.run();
-    expect((await a.engine.status()).waiting.map((w) => w.reason).sort()).toEqual(["not-synced:energy"]);
+    await settle(a, b);
+    expect((await a.engine.status()).waiting).toEqual([]);
+    expect((await b.db.table("tasks").get(one.id))!.energy).toBe("low");
   });
 
   it("sends no deletion for a deleted Project, also after its local recovery window has passed", async () => {
@@ -450,7 +457,7 @@ describe("every Project record type against the real server", () => {
     for (const name of Object.keys(UNCARRIED).filter((n) => n !== "tasks")) expect(now[name]!.length, name).toBe(before[name]!.length);
   });
 
-  it("lists page history saved before Sync was on, syncs a same-day chain, and shows an Undo the server can not do", async () => {
+  it("lists page history saved before Sync was on, syncs a same-day chain, and sends an Undo as a restore", async () => {
     const account = await createAccount();
     const a = await createDevice(account);
     const b = await createDevice(account);
@@ -467,10 +474,12 @@ describe("every Project record type against the real server", () => {
     await a.repos.projectWork.saveDocument(pid, doc.id, { title: "History", body: "v3" }, await rev(a, "projectDocuments", doc.id));
     await a.turnOn();
     await settle(a);
-    expect((await a.engine.status()).waiting.map((w) => w.reason)).toEqual(["not-synced:older-versions"]);
+    expect((await a.engine.status()).waiting).toEqual([]);
     expect(await clean(a)).toEqual(NOTHING);
     await b.turnOn();
     await settle(b);
+    // Every save made before Sync was on reached the server as its own version.
+    expect((await all(b, "projectDocumentVersions")).map((v) => `${String(v.version)}:${String(v.body)}`).sort()).toEqual(["1:v1", "2:v2", "3:v3"]);
 
     const preview = await a.repos.schedule.preview(pid, { itemId: one.id, start: "2027-01-09", end: "2027-01-09" }, "cascade");
     expect(preview.moves.map((m) => m.to)).toEqual([{ start: "2027-01-09", end: "2027-01-09" }, { start: "2027-01-09", end: "2027-01-09" }]);
@@ -482,10 +491,14 @@ describe("every Project record type against the real server", () => {
     await a.repos.projectTasks.remove(pid, [two.id]);
     await settle(a);
     await restoreRemovedProjectTasks(a.db, makeRepoContext(), pid, [two.id]);
-    const report = await a.run();
-    expect(report.state).not.toBe("synced");
-    expect((await a.engine.status()).refused.map((r) => r.record.split("|")[0])).toContain("PROJECT_TASK");
-    expect(await a.db.table("projectTasks").get(two.id)).toBeTruthy();
+    await settle(a, b);
+    await settle(a, b);
+    expect(await clean(a)).toEqual(NOTHING);
+    expect(await clean(b)).toEqual(NOTHING);
+    for (const device of [a, b]) {
+      expect(await device.db.table("projectTasks").get(two.id)).toMatchObject({ title: "two" });
+      expect(await device.db.table("projectTaskDeps").count()).toBe(1);
+    }
   });
 });
 
