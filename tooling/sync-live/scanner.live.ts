@@ -164,4 +164,31 @@ describe.skipIf(!process.env.SYNC_LIVE_WITH_SCANNER)("file bytes with a real sca
     for (let cycle = 0; cycle < 3; cycle++) await engineB.runOnce();
     expect(await b.db.table("localFileBlobs").count()).toBe(0);
   });
+
+  it("links a library file of a Project to a task, takes a task's own file off, on both devices", { timeout: 300_000 }, async () => {
+    const account = await createAccount();
+    const a = await createDevice(account);
+    const project = await a.repos.projectCreate.create({ name: "Links", key: "LNK", template: "kanban", startDate: "", endDate: "" });
+    const phase = (await a.repos.milestones.listPhases(project.id))[0]!;
+    const task = await a.repos.projectTasks.create(project.id, { title: "with files", phaseId: phase.id });
+    const own = await createFileStore(a.db, makeRepoContext()).put({ scope: { ownerType: "task", ownerId: task.id }, name: "own.txt", blob: new Blob(["own bytes"], { type: "text/plain" }), attachToTaskId: task.id } as never);
+    const library = await createFileStore(a.db, makeRepoContext()).put({ scope: { ownerType: "project", ownerId: project.id }, name: "lib.txt", blob: new Blob(["library bytes"], { type: "text/plain" }) } as never);
+    const engineA = await turnOn(a);
+    expect(await drain(engineA)).toEqual(DONE);
+    const b = await createDevice(account);
+    const engineB = await turnOn(b);
+    expect(await drain(engineB)).toEqual(DONE);
+
+    const linked = async (device: Device) => ((await device.db.table("localTaskFileLinks").toArray()) as { fileId: string }[]).map((l) => l.fileId).sort();
+    await a.db.table("localTaskFileLinks").put({ id: `${task.id}:${library.id}`, taskId: task.id, fileId: library.id, attachedAt: Date.now(), rev: 1 });
+    await a.db.table("localTaskFileLinks").delete(`${task.id}:${own.id}`);
+    await a.db.tombstones.put({ id: `${task.id}:${own.id}`, entityType: "task-file-link", rev: 1, updatedAt: Date.now() });
+    await a.db.table("outbox").add({ opId: crypto.randomUUID(), entityType: "task-file-link", entityId: `${task.id}:${own.id}`, op: "delete", payload: {}, status: "pending", createdAt: Date.now(), attempts: 0 } as never);
+    expect(await drain(engineA)).toEqual(DONE);
+    expect(await drain(engineB)).toEqual(DONE);
+    expect(await linked(a)).toEqual([library.id]);
+    expect(await linked(b)).toEqual([library.id]);
+    // The file taken off is still there.
+    expect(await b.db.table("localFiles").count()).toBe(2);
+  });
 });
