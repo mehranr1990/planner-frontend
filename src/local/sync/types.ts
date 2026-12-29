@@ -221,6 +221,8 @@ export interface RecordRow {
   acknowledged?: boolean;
   /** The person chose "keep only on this device": never sent until they share it again. */
   keptLocal?: boolean;
+  /** Kept only because this record (its parent) is: shared again together with it. */
+  keptWith?: string;
   /** Local and cloud still differ and no command can express it: never reported as synced. */
   differs?: boolean;
   /** Cloud data outside the fields is still to be written here (an edit was pending when it arrived). */
