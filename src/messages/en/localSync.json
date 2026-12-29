@@ -289,16 +289,10 @@
   },
   "unsent": "{count} changes made here are not sent.",
   "gaps": {
-    "writing-history": "Earlier versions of notes and journal",
     "file-versions": "Files with several versions",
-    "project-workflow": "Unpublished board drafts, the order of board columns, and which of two similar columns a task is in",
-    "project-risk-history": "Risk history written on this device",
     "file-owner-unknown": "Files whose task is no longer here",
     "unchecked": "Could not check everything on this device",
-    "other": "Other data",
-    "task-link-order": "Order of the links of a task",
-    "goal-review-stamps": "Time and figures of goal reviews written on this device",
-    "project-note-instant": "When a project status note was written"
+    "other": "Other data"
   },
   "billMark": {
     "detail": "Ticked on {day}: {amount} {currency}, with no expense recorded.",

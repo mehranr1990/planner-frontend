@@ -28,13 +28,14 @@ import { createLocalJournalRecords } from "../repos/notes/journal-records";
 import { createClientRecordAdapter } from "./adapters/client-record";
 import { captureRecordKinds } from "./adapters/record-capture";
 import { goalRecordKinds } from "./adapters/record-goals";
+import { projectRecordKinds } from "./adapters/record-projects";
 import { planRecordKinds } from "./adapters/record-plan";
 import { taskRecordKinds } from "./adapters/record-tasks";
 import { calendarEventAdapter, timeBlockAdapter } from "./adapters/calendar";
 import { brainDumpAdapter, textCaptureAdapter } from "./adapters/capture";
 import { createFileAdapters, fileKinds } from "./adapters/files";
 import { financeAdapters, financeKinds } from "./adapters/finance";
-import { historyAdapters } from "./adapters/histories";
+import { historyAdapters, historyKinds } from "./adapters/histories";
 import { focusKinds, timeEntryAdapter } from "./adapters/focus";
 import { goalAdapter, goalReviewAdapter, lifeAreaAdapter } from "./adapters/goals";
 import { habitAdapter, habitEntryAdapter, habitKinds, routineAdapter, routineRunAdapter } from "./adapters/habits";
@@ -993,6 +994,64 @@ describe("synced fields travel", () => {
     expect(((await other.table("focusDay").get(day)) as Row).extra).toBe(2);
     proven.add("focusDay.day");
     proven.add("focusDay.extra");
+  });
+
+  it("CLIENT_RECORD what a Project keeps beside the server's: activity, board draft, note time, risk line", async () => {
+    const adapter = createClientRecordAdapter(projectRecordKinds) as AnyAdapter;
+    const [mine, other] = [await open(), await open()];
+    const project: Row = { id: id(1), name: "P", status: "active", statusNote: { text: "on plan", at: AT }, ...bits };
+    const draft = { version: 2, basedOn: 1, statuses: [{ id: "todo", name: "Todo", category: "todo" }, { id: "done", name: "Done", category: "done" }], transitions: { todo: ["done"] }, approvals: { "todo>done": ["me"] } };
+    const risk: Row = { id: id(42), projectId: id(1), title: "r", ...bits };
+    const activity: Row = { id: id(60), projectId: id(1), at: AT, actorId: "me", kind: "status", health: "at-risk", note: "late", ...bits };
+    const moved: Row = { id: id(61), projectId: id(1), at: AT, actorId: "me", kind: "moved", task: "T", status: "Done", ...bits };
+    const manual: Row = { id: id(62), projectId: id(1), at: AT, actorId: "me", kind: "manual-status", from: "active", to: "completed", ...bits };
+    const milestone: Row = { id: id(63), projectId: id(1), at: AT, actorId: "me", kind: "milestone", title: "M", due: day, ...bits };
+    const line: Row = { id: id(64), projectId: id(1), riskId: id(42), at: AT, actorId: "me", field: "status", from: "open", to: "mitigating", ...bits };
+    for (const db of [mine, other]) {
+      await db.table("projects").put(structuredClone(project));
+      await db.table("projectRisks").put(structuredClone(risk));
+    }
+    await other.table("projects").put({ ...project, statusNote: { text: "on plan", at: "2026-12-01T00:00:00.000Z" } });
+    await mine.table("projectWorkflowDrafts").put({ projectId: id(1), draft, ...bits });
+    for (const row of [activity, moved, manual, milestone]) await mine.table("projectActivity").put(row);
+    await mine.table("projectRiskHistory").put(line);
+
+    await travels(adapter, adapter, mine, other, `PROJECT_NOTE/${id(1)}`);
+    await travels(adapter, adapter, mine, other, `PROJECT_BOARD/${id(1)}`);
+    for (const row of [activity, moved, manual, milestone]) await travels(adapter, adapter, mine, other, `PROJECT_ACTIVITY_LOCAL/${id(1)}/${String(row.id)}`);
+    await travels(adapter, adapter, mine, other, `PROJECT_RISK_LOCAL/${id(42)}/${id(64)}`);
+
+    expect(((await other.table("projects").get(id(1))) as Row).statusNote).toEqual(project.statusNote);
+    // Columns a board has not published keep the ids the server gave them there.
+    const arrived = ((await other.table("projectWorkflowDrafts").get(id(1))) as { draft: typeof draft }).draft;
+    expect([arrived.version, arrived.basedOn, arrived.statuses.map((s) => [s.name, s.category])]).toEqual([2, 1, [["Todo", "todo"], ["Done", "done"]]]);
+    expect(arrived.transitions).toEqual({ [arrived.statuses[0]!.id]: [arrived.statuses[1]!.id] });
+    expect(arrived.approvals).toEqual({ [`${arrived.statuses[0]!.id}>${arrived.statuses[1]!.id}`]: ["me"] });
+    const strip = (row: Row) => ({ ...row, rev: 0, updatedAt: 0 });
+    for (const row of [activity, moved, manual, milestone]) expect(strip((await other.table("projectActivity").get(String(row.id))) as Row)).toEqual(strip(row));
+    expect(strip((await other.table("projectRiskHistory").get(id(64))) as Row)).toEqual(strip(line));
+    for (const field of ["at", "actorId", "kind", "health", "note", "task", "status", "from", "to", "title", "due", "projectId"]) proven.add(`projectActivity.${field}`);
+    for (const field of ["projectId", "draft"]) proven.add(`projectWorkflowDrafts.${field}`);
+    for (const field of ["statuses", "transitions", "approvals"]) proven.add(`projectWorkflowDrafts.draft.${field}`);
+  });
+
+  it("CLIENT_RECORD journal history snapshots, of a day and of a freeform record", async () => {
+    const adapter = createClientRecordAdapter(historyKinds) as AnyAdapter;
+    const [mine, other] = [await open(), await open()];
+    const entry = (text: string) => ({ day, mood: 3, energy: null, checkedInAt: AT, wentWell: "", text, prompts: [], tags: [], updatedAt: AT });
+    const free = (content: string) => ({ title: "t", content, localDate: day, timezone: "Asia/Tehran", deleted: false });
+    for (const db of [mine, other]) {
+      await db.table("notesJournal").put({ id: day, ...bits, entry: entry("now") });
+      await db.table("notesJournalRecords").put({ id: id(28), day, createdAt: AT, recordedAt: AT, deleted: false, title: "t", content: "now", timezone: "Asia/Tehran", ...bits });
+    }
+    const rows: Row[] = [
+      { id: `${day}:1`, ref: day, rev: 1, at: 1000, deleted: false, entry: entry("first") },
+      { id: `${id(28)}:1`, ref: id(28), rev: 1, at: 1000, deleted: false, free: free("first") },
+    ];
+    for (const row of rows) await mine.table("notesJournalRevisions").put(row);
+    for (const localId of await inside(mine, adapter, () => adapter.listLocal(createAdapterCtx(mine, Date.now)))) await travels(adapter, adapter, mine, other, localId);
+    for (const row of rows) expect(await other.table("notesJournalRevisions").get(String(row.id))).toEqual(row);
+    for (const field of ["ref", "rev", "at", "deleted", "entry", "free"]) proven.add(`notesJournalRevisions.${field}`);
   });
 
   // Histories: pull only, merged after the pull; what arrives on the other device is the proof.

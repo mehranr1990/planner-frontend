@@ -128,7 +128,7 @@ describe("Project adapters", () => {
     expect(server).toEqual(desired);
   });
 
-  it("lists what stays on this device and forgets it once it is gone", async () => {
+  it("lists nothing as staying on this device: a board draft, the activity log and risk history are carried", async () => {
     const db = await openLocalDb("sync-unit-device-only");
     const r = createLocalRepositories(db);
     const project = await r.projectCreate.create({ name: "Unit", key: "ONLY", template: "blank", startDate: "", endDate: "" });
@@ -137,8 +137,7 @@ describe("Project adapters", () => {
     const local = `projectWorkflowDrafts:${project.id}`;
     expect((await only.listLocal(ctx)).includes(local)).toBe(false);
     await db.table("projectWorkflowDrafts").put({ projectId: project.id });
-    expect((await only.listLocal(ctx)).includes(local)).toBe(true);
-    expect(await only.read(ctx, local)).toMatchObject({ waiting: "not-synced:workflow-draft" });
+    expect((await only.listLocal(ctx)).includes(local)).toBe(false);
     await db.table("projectWorkflowDrafts").delete(project.id);
     expect(await only.read(ctx, local)).toBeNull();
     expect(await recordsTable(db).count()).toBe(0);

@@ -106,43 +106,11 @@ describe("never an unqualified synced", () => {
     expect(await headline(engine, await engine.runOnce())).toBe("synced");
   });
 
-  it("local data under an open gap is named, not called synced", async () => {
+  it("local data sync cannot place is named, not called synced", async () => {
     const { db, engine } = await world([]);
-    const links = ["b", "a"].map((id) => ({ id, kind: "url", label: id, url: id }));
-    await db.table("tasks").put({ id: "t", title: "t", scope: "personal", links, status: "open", done: 0 });
+    await db.table("localFiles").put({ id: "f", ownerType: "task", ownerId: "nowhere", name: "a.txt", versions: [] });
     expect(await headline(engine, await engine.runOnce())).toBe("partial");
-    expect((await engine.status()).stays).toContainEqual({ gap: "task-link-order", count: 1 });
-  });
-
-  it("a second column of one server status, and a board in its own order, are named", async () => {
-    const { db, engine } = await world([]);
-    const statuses = [{ id: "done", category: "done" }, { id: "active", category: "active" }, { id: "doing-too", category: "active" }];
-    await db.table("projectWorkflows").put({ projectId: "p", workflow: { statuses, transitions: {} } });
-    await db.table("projectTasks").put({ id: "t", projectId: "p", statusId: "doing-too", title: "t" });
-    expect(await headline(engine, await engine.runOnce())).toBe("partial");
-    expect((await engine.status()).stays).toContainEqual({ gap: "project-workflow", count: 2 });
-  });
-
-  it("links in an order of their own, and a status note or review with its own time, are named", async () => {
-    const { db } = await world([]);
-    const links = (...ids: string[]) => ids.map((id) => ({ id, kind: "url", label: id, url: id }));
-    await db.table("tasks").put({ id: "sorted", scope: "personal", links: links("a", "b"), status: "open", done: 0 });
-    expect(await PROBES["task-link-order"]!(db, null)).toBe(0);
-    await db.table("tasks").put({ id: "own", scope: "personal", links: links("b", "a"), status: "open", done: 0 });
-    expect(await PROBES["task-link-order"]!(db, null)).toBe(1);
-
-    await db.table("projects").put({ id: "p", name: "p", statusNote: { text: "on plan", at: "2026-01-01T00:00:00.000Z" } });
-    await db.table("captureGoalLog").put({ id: "r", goalId: "g", kind: "REVIEW", percentage: "10.00", createdAt: "2026-01-01T00:00:00.000Z" });
-    // Not sent yet: pending on its own, not counted here.
-    expect(await PROBES["project-note-instant"]!(db, null)).toBe(0);
-    expect(await PROBES["goal-review-stamps"]!(db, null)).toBe(0);
-    const served = (type: string, id: string, baseData: object) => db.table("syncRecords").put({ key: `${type}|${id}`, localKey: `${type}|${id}`, type, localId: id, id, rev: 1, baseData });
-    await served("PROJECT", "p", {});
-    await served("GOAL_REVIEW", "r", { createdAt: "2026-01-01T00:00:00.000Z", snapshot: { percentage: "10" } });
-    expect(await PROBES["project-note-instant"]!(db, null)).toBe(1);
-    expect(await PROBES["goal-review-stamps"]!(db, null)).toBe(0);
-    await served("GOAL_REVIEW", "r", { createdAt: "2026-01-02T00:00:00.000Z", snapshot: { percentage: "10" } });
-    expect(await PROBES["goal-review-stamps"]!(db, null)).toBe(1);
+    expect((await engine.status()).stays).toContainEqual({ gap: "file-owner-unknown", count: 1 });
   });
 
   it("a rate limited command is kept and sent again after a pause, never set aside", async () => {

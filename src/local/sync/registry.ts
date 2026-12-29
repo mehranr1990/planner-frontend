@@ -15,6 +15,7 @@ import { dailyPlanAdapter, planningReviewAdapter, prioritiesAdapter, weeklyPlanA
 import { captureRecordKinds } from "./adapters/record-capture";
 import { goalRecordKinds, goalTargetAdapter } from "./adapters/record-goals";
 import { planRecordKinds } from "./adapters/record-plan";
+import { projectRecordKinds } from "./adapters/record-projects";
 import { taskRecordKinds } from "./adapters/record-tasks";
 import { reminderAdapters, reminderKinds } from "./adapters/reminders";
 import { createSettingsAdapters, createSettingsKinds, type SettingsStorage } from "./adapters/settings";
@@ -51,7 +52,7 @@ export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileB
       ...habitAdapters,
       ...reminderAdapters,
       ...writingAdapters,
-      withNotice(createClientRecordAdapter([...taskRecordKinds, ...planRecordKinds, ...captureRecordKinds, ...goalRecordKinds, ...extras]), noticed),
+      withNotice(createClientRecordAdapter([...taskRecordKinds, ...planRecordKinds, ...captureRecordKinds, ...goalRecordKinds, ...projectRecordKinds, ...extras]), noticed),
       goalTargetAdapter,
     ],
     projects: project.projects,

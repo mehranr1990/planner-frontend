@@ -2,6 +2,8 @@
  * LIFE_AREA, GOAL (milestones, metrics, task and habit links) and GOAL_REVIEW. Order, own days, next actions, history
  * and the links the server refuses are the goal's private records (record-goals.ts).
  */
+import { refillRecords } from "./client-record";
+import { goalLogRecordKind } from "./record-goals";
 import { dayOfInstant } from "@/lib/dates/clock-time";
 import { makeRepoContext } from "../../repos/shared/context";
 import { finalizeGoal } from "../../repos/capture/goals-store";
@@ -570,6 +572,8 @@ export const goalReviewAdapter: EntityAdapter<ReviewFields> = {
           updatedAt: Date.parse(review.createdAt),
         };
     await goalLogTable(ctx.db).put(row);
+    // The time and figures a device recorded for this review go back over the server's.
+    if (!stored) await refillRecords(ctx, [goalLogRecordKind], goalId);
   },
   async remove(ctx, localId) {
     await goalLogTable(ctx.db).delete(localId);

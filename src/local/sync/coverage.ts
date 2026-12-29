@@ -53,27 +53,16 @@ export type Missing = "client" | "wire" | "server";
 const gapList = <const T extends Record<string, readonly [Domain, Missing, string]>>(value: T) => value;
 
 export const GAPS = gapList({
-  "task-link-order": ["tasks", "server", "Order of a task's links"],
-  "goal-review-stamps": ["goals", "server", "A review written offline takes the server's time and figures on other devices"],
   "recurrence-master-edit": ["tasks", "server", "Checklist, dates, status and parent of a series master task are refused"],
   "calendar-recurrence-edit": ["calendar", "server", "Adding or removing the repeat rule of an existing event, moving a series start, editing a split series"],
   "capture-triage": ["capture", "server", "Un-sorting a capture, or sorting it into something deleted before it was sent"],
   "habit-unit": ["habits", "server", "Change of a habit's type or unit"],
-  "writing-history": ["writing", "wire", "Journal (and mood) revision history"],
-  "settings-timezone": ["settings", "client", "The account time zone is not applied here (there is no local time zone setting)"],
   "file-versions": ["files", "server", "Project files with more than one version (no version command for them; Personal files are carried)"],
   "file-project-link": ["files", "wire", "A project library file linked to a task; detaching a task's own file (a Personal file on a Project task is carried)"],
-  "project-workflow": ["projects", "client", "Unpublished workflow drafts and which of two columns with one server status a task is in (both have commands); column order (the server orders states by id)"],
-  "project-note-instant": ["projects", "server", "The instant of a Project status note"],
   "project-delete-restore": ["projects", "client", "Deleting and restoring a Project needs the password online; no screen calls that action yet"],
   "file-target": ["files", "client", "Files of a project goal, document or register item are not shown"],
-  "saved-filters": ["tasks", "wire", "Saved task filters (server has them; no sync type, no local store)"],
   "reminder-task-rule": ["habits", "server", "A reminder counted from the dates of a Project task or of a deleted task"],
-  "project-risk-history": ["projects", "server", "Risk history written before Sync or of values the server lacks (PROJECT_RISK_HISTORY is pull only)"],
-  "project-activity": ["projects", "server", "This device's activity entries: the server writes its own, of other kinds, and takes none"],
   "project-allocation": ["projects", "server", "Planned time of a closed task that was never synced"],
-  "project-goal-delete": ["projects", "server", "Deleting a project goal"],
-  "project-document-versions": ["projects", "server", "A save whose number the server already used for another text"],
 });
 
 export type GapId = keyof typeof GAPS;
@@ -184,7 +173,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       checklist: sync("CHECKLIST"),
       notes: sync("CLIENT_RECORD"),
       activity: sync("CLIENT_RECORD"),
-      links: sync("CLIENT_RECORD", "task-link-order"),
+      links: sync("CLIENT_RECORD"),
       category: sync("TASK"),
       rev,
       updatedAt,
@@ -341,11 +330,11 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       goalId: sync("GOAL_REVIEW"),
       kind: sync("CLIENT_RECORD"),
       reflection: sync("GOAL_REVIEW"),
-      percentage: sync("CLIENT_RECORD", "goal-review-stamps"),
-      goalRevision: sync("CLIENT_RECORD", "goal-review-stamps"),
-      sources: sync("CLIENT_RECORD", "goal-review-stamps"),
+      percentage: sync("CLIENT_RECORD"),
+      goalRevision: sync("CLIENT_RECORD"),
+      sources: sync("CLIENT_RECORD"),
       targetText: sync("GOAL_TARGET"),
-      createdAt: sync("CLIENT_RECORD", "goal-review-stamps"),
+      createdAt: sync("CLIENT_RECORD"),
       rev,
       updatedAt,
     }),
@@ -537,8 +526,8 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   ),
   notesJournalRevisions: table(
     fields<JournalRevisionRow>()({
-      id: gap("writing-history"), ref: gap("writing-history"), rev: gap("writing-history"), at: gap("writing-history"),
-      deleted: gap("writing-history"), entry: gap("writing-history"), free: gap("writing-history"),
+      id: sync("CLIENT_RECORD"), ref: sync("CLIENT_RECORD"), rev: sync("CLIENT_RECORD"), at: sync("CLIENT_RECORD"),
+      deleted: sync("CLIENT_RECORD"), entry: sync("CLIENT_RECORD"), free: sync("CLIENT_RECORD"),
     }),
   ),
 
@@ -577,21 +566,21 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       deletedAt: gap("project-delete-restore"),
       name: sync("PROJECT"), key: sync("PROJECT"), initials: sync("PROJECT_EXTRA"), tint: sync("PROJECT"), description: sync("PROJECT"),
       template: sync("PROJECT_EXTRA"), startDate: sync("PROJECT"), endDate: sync("PROJECT"), health: sync("PROJECT_EXTRA"),
-      statusNote: sync("PROJECT", "project-note-instant"), manualStatus: sync("PROJECT"), capacityHours: sync("PROJECT_EXTRA"), createdAt: sync("PROJECT_EXTRA"),
+      statusNote: sync("PROJECT"), manualStatus: sync("PROJECT"), capacityHours: sync("PROJECT_EXTRA"), createdAt: sync("PROJECT_EXTRA"),
       lifecycleAt: sync("PROJECT_EXTRA"), openedAt: device("recently opened on this device"),
       serverDeleted: derived("server state"), remote: device("cache of the server membership"),
       syncColor: device("server colour behind the local tint"),
     }),
   ),
-  projectWorkflows: table(fields<ProjectWorkflowRow>()({ projectId: sync("PROJECT_WORKFLOW"), rev, updatedAt, workflow: sync("PROJECT_WORKFLOW", "project-workflow") })),
-  projectWorkflowDrafts: table(fields<ProjectWorkflowDraftRow>()({ projectId: gap("project-workflow"), rev, updatedAt, draft: gap("project-workflow") })),
+  projectWorkflows: table(fields<ProjectWorkflowRow>()({ projectId: sync("PROJECT_WORKFLOW"), rev, updatedAt, workflow: sync("PROJECT_WORKFLOW") })),
+  projectWorkflowDrafts: table(fields<ProjectWorkflowDraftRow>()({ projectId: sync("CLIENT_RECORD"), rev, updatedAt, draft: sync("CLIENT_RECORD") })),
   projectFields: table(
     fields<ProjectFieldRow>()({ id: sync("PROJECT_FIELD"), projectId, position: sync("PROJECT_EXTRA"), rev, updatedAt, field: sync("PROJECT_FIELD") }),
   ),
   projectHolds: local("this device's hold of a Project that became shared"),
   projectTasks: table(
     fields<ProjectTaskRow>()({
-      id: sync("PROJECT_TASK"), projectId, title: sync("PROJECT_TASK"), statusId: sync("PROJECT_TASK", "project-workflow"),
+      id: sync("PROJECT_TASK"), projectId, title: sync("PROJECT_TASK"), statusId: sync("PROJECT_TASK"),
       phaseId: sync("PROJECT_TASK"), milestoneId: sync("PROJECT_TASK"), assignees: derived("always the one local person"),
       priority: sync("PROJECT_TASK"), due: sync("PROJECT_TASK"), start: sync("PROJECT_TASK"), estimateHours: sync("PROJECT_TASK"),
       order: sync("PROJECT_TASK"), createdAt: sync("PROJECT_EXTRA"), completedAt: sync("PROJECT_EXTRA"), startedAt: sync("PROJECT_EXTRA"),
@@ -651,8 +640,8 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   ),
   projectRiskHistory: table(
     fields<RiskHistoryRow>()({
-      id: sync("PROJECT_RISK_HISTORY", "project-risk-history"), projectId, riskId: sync("PROJECT_RISK_HISTORY", "project-risk-history"), at: sync("PROJECT_RISK_HISTORY", "project-risk-history"), actorId: sync("PROJECT_RISK_HISTORY", "project-risk-history"),
-      field: sync("PROJECT_RISK_HISTORY", "project-risk-history"), from: sync("PROJECT_RISK_HISTORY", "project-risk-history"), to: sync("PROJECT_RISK_HISTORY", "project-risk-history"), rev, updatedAt,
+      id: sync("PROJECT_RISK_HISTORY"), projectId, riskId: sync("PROJECT_RISK_HISTORY"), at: sync("PROJECT_RISK_HISTORY"), actorId: sync("PROJECT_RISK_HISTORY"),
+      field: sync("PROJECT_RISK_HISTORY"), from: sync("PROJECT_RISK_HISTORY"), to: sync("PROJECT_RISK_HISTORY"), rev, updatedAt,
     }),
   ),
   projectRiskComments: table(
@@ -666,13 +655,13 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       id: sync("PROJECT_GOAL"), projectId, createdAt: sync("PROJECT_EXTRA"), title: sync("PROJECT_GOAL"), horizon: sync("PROJECT_GOAL"),
       description: sync("PROJECT_GOAL"), status: sync("PROJECT_GOAL"), progress: sync("PROJECT_GOAL"), milestoneId: sync("PROJECT_GOAL"), rev, updatedAt,
     }),
-    "project-goal-delete",
+    // No screen or repository call deletes a Project goal, so there is no deletion to carry.
   ),
   projectActivity: table(
     fields<ActivityRow>()({
-      id: gap("project-activity"), projectId, at: gap("project-activity"), actorId: gap("project-activity"), kind: gap("project-activity"),
-      health: gap("project-activity"), note: gap("project-activity"), task: gap("project-activity"), status: gap("project-activity"),
-      from: gap("project-activity"), to: gap("project-activity"), title: gap("project-activity"), due: gap("project-activity"), rev, updatedAt,
+      id: sync("CLIENT_RECORD"), projectId, at: sync("CLIENT_RECORD"), actorId: sync("CLIENT_RECORD"), kind: sync("CLIENT_RECORD"),
+      health: sync("CLIENT_RECORD"), note: sync("CLIENT_RECORD"), task: sync("CLIENT_RECORD"), status: sync("CLIENT_RECORD"),
+      from: sync("CLIENT_RECORD"), to: sync("CLIENT_RECORD"), title: sync("CLIENT_RECORD"), due: sync("CLIENT_RECORD"), rev, updatedAt,
     }),
   ),
   projectCapacity: table(
@@ -698,7 +687,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   ),
   projectDocumentVersions: table(
     fields<DocumentVersionRow>()({
-      id: derived("document and number"), projectId, documentId: sync("PROJECT_DOCUMENT_VERSION"), version: sync("PROJECT_DOCUMENT_VERSION", "project-document-versions"),
+      id: derived("document and number"), projectId, documentId: sync("PROJECT_DOCUMENT_VERSION"), version: sync("PROJECT_DOCUMENT_VERSION"),
       title: sync("PROJECT_DOCUMENT_VERSION"), body: sync("PROJECT_DOCUMENT_VERSION"),
       at: derived("server publish time"), actorId: derived("server actor"), rev, updatedAt,
     }),
@@ -811,13 +800,13 @@ export const NESTED_COVERAGE: Readonly<Record<string, FieldMap>> = {
     amount: sync("FINANCE_TRANSACTION"), role: sync("FINANCE_TRANSACTION"), categoryId: sync("FINANCE_TRANSACTION"),
   }),
   "projectWorkflows.workflow": fields<ProjectWorkflowRow["workflow"]>()({
-    version: derived("publish count"), statuses: sync("PROJECT_WORKFLOW", "project-workflow"), transitions: sync("PROJECT_WORKFLOW"), name: sync("PROJECT_WORKFLOW"),
+    version: derived("publish count"), statuses: sync("PROJECT_WORKFLOW"), transitions: sync("PROJECT_WORKFLOW"), name: sync("PROJECT_WORKFLOW"),
     publishedAt: derived("when this device took the version"), publishedBy: derived("server actor"), transitionRoles: sync("PROJECT_EXTRA"),
     wipLimits: sync("PROJECT_EXTRA"),
   }),
   "projectWorkflowDrafts.draft": fields<ProjectWorkflowDraftRow["draft"]>()({
-    version: derived("publish count"), basedOn: derived("publish count"), statuses: gap("project-workflow"), transitions: gap("project-workflow"),
-    approvals: gap("project-workflow"),
+    version: derived("publish count"), basedOn: derived("publish count"), statuses: sync("CLIENT_RECORD"), transitions: sync("CLIENT_RECORD"),
+    approvals: sync("CLIENT_RECORD"),
   }),
   "projectFields.field": fields<ProjectFieldRow["field"]>()({
     id: sync("PROJECT_FIELD"), name: sync("PROJECT_FIELD"), type: sync("PROJECT_FIELD"), options: sync("PROJECT_FIELD"),
@@ -833,7 +822,9 @@ export const NESTED_COVERAGE: Readonly<Record<string, FieldMap>> = {
 
 /** Every key the app writes in localStorage / sessionStorage / cookies, by what is in it. */
 export const STORAGE_COVERAGE: Readonly<Record<string, Entry>> = {
-  "planexa.local.prefs": gap("settings-timezone"),
+  // Its fields are classified below. There is no local time zone setting (the device's own zone is used), so the
+  // account's zone has nothing here to overwrite or lose; saved task filters likewise have no local store or screen.
+  "planexa.local.prefs": sync("SETTINGS"),
   "planexa.local.planner": sync("CLIENT_RECORD"),
   "mp-preferences": device("cookie of the online app; read once as a fallback"),
   "mp-planner": device("cookie of the online app; read once as a fallback"),
@@ -878,7 +869,7 @@ export const PLANNER_COVERAGE = fields<PlannerSettings>()({
 
 /** Things a field map cannot show. They count as gaps until they are implemented. */
 export const BEHAVIOUR_GAPS: readonly GapId[] = [
-  "file-target", "saved-filters",
+  "file-target",
 ];
 
 /**
@@ -911,16 +902,11 @@ export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   "project-file-link-not-supported": "file-project-link",
   "target-not-supported": "file-target",
   // adapters/projects-device.ts
-  "review-or-blocked-status": "project-workflow",
-  "older-versions": "project-document-versions",
-  "workflow-draft": "project-workflow",
   "not-synced:allocation": "project-allocation",
-  "risk-history": "project-risk-history",
   // The file on this device is damaged (nothing to send), and the scan mark of local files (not a reason).
   "damaged-bytes": "transient",
   "missing-bytes": "transient",
   "not-scanned-local": "transient",
-  "activity-log": "project-activity",
 };
 
 // ── summary ───────────────────────────────────────────────────────────────────────────────────────────────────────

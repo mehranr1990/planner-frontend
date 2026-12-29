@@ -185,7 +185,9 @@ export function createProjectAdapters(options: ProjectSyncOptions): { adapters: 
       for (const row of await taskRows(ctx.db).where("projectId").equals(projectId).toArray()) {
         const personal = await tasksTable(ctx.db).get(row.id);
         if (!personal || !workflow || !synced("PROJECT_TASK", row.id)) continue;
-        if (!(await DEVICE_ONLY.projectTasks!(ctx, row as never)).length && !(await extrasUnsent("tasks", row as never))) untouched.add(row.id);
+        // A column the server cannot name is this device's own planning.
+        const category = workflow.statuses.find((s) => s.id === row.statusId)?.category;
+        if (category !== "review" && category !== "blocked" && !(await extrasUnsent("tasks", row as never))) untouched.add(row.id);
       }
       /** Nothing here that the server lacks. */
       const onServer = async (table: string, row: Row): Promise<boolean> => {

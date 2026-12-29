@@ -210,16 +210,26 @@ async function fromServer(db: LocalDb, id: string): Promise<boolean> {
   const record = await recordOf(db, "GOAL_TARGET", id);
   return !!record && record.id === id;
 }
-/** Snapshots and target texts made on a device; written reviews are GOAL_REVIEW's. */
+type ServerReview = { createdAt?: string; snapshot?: { percentage?: string; goalRevision?: number } } | null | undefined;
+/** The server's review carries its own time and figures: this device's differ. */
+async function ownFigures(ctx: AdapterCtx, row: GoalLogRow): Promise<boolean> {
+  const record = await recordOf(ctx.db, "GOAL_REVIEW", row.id);
+  const theirs = (record?.shadow && !record.shadow.deleted ? record.shadow.data : record?.baseData) as ServerReview;
+  if (!record?.rev || !theirs) return false;
+  const percentage = Number(theirs.snapshot?.percentage ?? 0).toFixed(2);
+  const revision = theirs.snapshot?.goalRevision;
+  return !(Math.abs(Date.parse(row.createdAt) - Date.parse(theirs.createdAt ?? "")) < 1000) || row.percentage !== percentage || (revision !== undefined && row.goalRevision !== revision);
+}
+/** Snapshots and target texts made on a device; a written review itself is GOAL_REVIEW's, its own time and figures are told here. */
 async function ownHistory(ctx: AdapterCtx, row: GoalLogRow): Promise<boolean> {
-  if (row.kind === "REVIEW") return false;
+  if (row.kind === "REVIEW") return ownFigures(ctx, row);
   if (row.kind === "SNAPSHOT") return !(await ctx.rev("GOAL_REVIEW", row.id));
   return !(await fromServer(ctx.db, row.id));
 }
 
 export const goalLogRecordKind: RecordKind = {
   kind: "GOAL_LOG",
-  tables: ["captureGoalLog", "captureGoals"],
+  tables: ["captureGoalLog", "captureGoals", "syncRecords", "syncIds"],
   list: true,
   shape: LOG,
   important: [],
@@ -231,13 +241,14 @@ export const goalLogRecordKind: RecordKind = {
   },
   async keys(ctx) {
     const out: string[] = [];
-    for (const row of await goalLogTable(ctx.db).toArray()) if (await ownHistory(ctx, row)) out.push(`${row.goalId}/${row.id}`);
+    // A review is named by the server's id of it, so both devices name one record.
+    for (const row of await goalLogTable(ctx.db).toArray()) if (await ownHistory(ctx, row)) out.push(`${row.goalId}/${row.kind === "REVIEW" ? await ctx.serverId("GOAL_REVIEW", row.id) : row.id}`);
     return out;
   },
   key: (ctx, target) => ctx.serverId("GOAL", target),
   target: (ctx, key) => ctx.localId("GOAL", key),
   async read(ctx, { target, slot, base }) {
-    const row = await goalLogTable(ctx.db).get(slot);
+    const row = (await goalLogTable(ctx.db).get(slot)) ?? (await goalLogTable(ctx.db).get(await ctx.localId("GOAL_REVIEW", slot)));
     if (!row) return base ? { fields: base } : null;
     if (!(await ownHistory(ctx, row))) return base ? { fields: base } : null;
     return {
@@ -250,6 +261,15 @@ export const goalLogRecordKind: RecordKind = {
   async write(ctx, { target, slot }, fields) {
     if (!(await goalsTable(ctx.db).get(target))) return false;
     const table = goalLogTable(ctx.db);
+    if (fields.kind === "REVIEW") {
+      const row = await table.get(await ctx.localId("GOAL_REVIEW", slot));
+      // The review itself has not arrived yet.
+      if (!row) return false;
+      const { createdAt, percentage, goalRevision, sources } = fields as unknown as GoalLogRow;
+      const next = { ...row, createdAt, percentage, goalRevision, ...(sources ? { sources } : {}) };
+      if (!same(next, row)) await table.put(next);
+      return;
+    }
     if (await table.get(slot)) return;
     if (fields.kind === "TARGET") {
       // The server's copy of this very text arrived first: the device's own row takes its place.
@@ -265,7 +285,10 @@ export const goalLogRecordKind: RecordKind = {
     const { sources, ...rest } = fields;
     await table.put({ ...(rest as unknown as GoalLogRow), ...(sources ? { sources: sources as GoalLogRow["sources"] } : {}), id: slot, goalId: target, rev: 1, updatedAt: Date.parse(fields.createdAt as string) });
   },
-  remove: async (ctx, { slot }) => void (await goalLogTable(ctx.db).delete(slot)),
+  // Removing what was told about a review leaves the review.
+  remove: async (ctx, { slot }) => {
+    if ((await goalLogTable(ctx.db).get(slot))?.kind !== "REVIEW") await goalLogTable(ctx.db).delete(slot);
+  },
 };
 
 type ServerTarget = { goalId: string; revision: number; targetText: string | null; createdAt: string };

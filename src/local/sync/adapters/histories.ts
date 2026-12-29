@@ -11,7 +11,7 @@
 import { decimalText } from "../../repos/habits/entries";
 import { revisionId } from "../../repos/habits/entry-revisions";
 import { entryRevisionsTable, habitsTable, type EntryRevisionRow } from "../../repos/habits/rows";
-import { notesTable, revisionsTable, type NoteDto, type NoteRevisionRow } from "../../repos/notes/rows";
+import { journalRecordsTable, journalRevisionsTable, journalTable, notesTable, revisionsTable, tombstoneTable, type JournalRevisionRow, type NoteDto, type NoteRevisionRow } from "../../repos/notes/rows";
 import { same } from "../merge";
 import { readLink, recordsTable } from "../tables";
 import type { AdapterCtx, EntityAdapter, Fields } from "../types";
@@ -347,5 +347,94 @@ const noteRevisionKind: RecordKind = {
   write: async () => {},
   remove: async () => {},
 };
+// ── journal and mood ─────────────────────────────────────────────────────────────────────────────────────────
+
+/*
+ * The local journal history is one list per day (or freeform record) of whole snapshots, mood included. The server's
+ * version lists are split in two and carry only what each online edit changed, so the devices' own snapshots travel:
+ * JOURNAL_REVISION (CLIENT_RECORD), one per snapshot.
+ */
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const snapshotContent = (row: Pick<JournalRevisionRow, "deleted" | "entry" | "free">) =>
+  JSON.stringify(
+    row.entry
+      ? [row.deleted, row.entry.mood, row.entry.energy, row.entry.wentWell, row.entry.text, row.entry.prompts, row.entry.tags]
+      : [row.deleted, row.free?.title, row.free?.content, row.free?.localDate],
+  );
+const snapshotSlot = (row: JournalRevisionRow) => safe(`${row.at}:${digest(snapshotContent(row))}`);
+const ofRef = (ctx: AdapterCtx, ref: string) => journalRevisionsTable(ctx.db).where("ref").equals(ref).toArray();
+
+/** Puts another device's snapshot into the list: by time, equal neighbours folded, what is current now stays last. */
+async function mergeSnapshot(ctx: AdapterCtx, ref: string, incoming: Omit<JournalRevisionRow, "id" | "rev">): Promise<void> {
+  const table = journalRevisionsTable(ctx.db);
+  const stored = await ofRef(ctx, ref);
+  if (stored.some((row) => row.at === incoming.at && snapshotContent(row) === snapshotContent(incoming))) return;
+  const sorted = [...stored, { ...incoming, id: "", rev: 0 }].sort((a, b) => a.at - b.at || a.rev - b.rev);
+  const list: JournalRevisionRow[] = [];
+  for (const row of sorted) if (!list.length || snapshotContent(list.at(-1)!) !== snapshotContent(row)) list.push(row);
+  const day = DAY.test(ref) ? await journalTable(ctx.db).get(ref) : undefined;
+  const free = DAY.test(ref) ? undefined : await journalRecordsTable(ctx.db).get(ref);
+  const tombstone = DAY.test(ref) && !day ? await tombstoneTable(ctx.db).get(ref) : undefined;
+  const now = day ? snapshotContent({ deleted: false, entry: day.entry }) : free ? snapshotContent({ deleted: free.deleted, free: { ...free, localDate: free.day } }) : null;
+  const at = now === null ? -1 : list.findLastIndex((row) => snapshotContent(row) === now);
+  if (at >= 0) list.push(...list.splice(at, 1));
+  let rev = 0;
+  const next = list.map((row) => {
+    // A day's removal keeps the number of the snapshot it removed.
+    const removal = !!row.entry && row.deleted;
+    if (!removal || !rev) rev += 1;
+    return { ...row, rev, id: removal ? `${ref}:${rev}:d` : `${ref}:${rev}` };
+  });
+  await table.bulkDelete(stored.map((row) => row.id));
+  await table.bulkPut(next);
+  if (day) await journalTable(ctx.db).put({ ...day, rev });
+  if (free) await journalRecordsTable(ctx.db).put({ ...free, rev });
+  if (tombstone) await tombstoneTable(ctx.db).put({ ...tombstone, rev });
+}
+
+const journalRevisionKind: RecordKind = {
+  kind: "JOURNAL_REVISION",
+  tables: ["notesJournal", "notesJournalRecords", "notesJournalRevisions", "notesTombstones", "syncRecords", "syncIds"],
+  list: true,
+  important: [],
+  outbox: {
+    journal: async (op, db) => (await journalRevisionsTable(db).where("ref").equals(op.entityId).toArray()).map((row) => `${row.ref}/${snapshotSlot(row)}`),
+    journalRecord: async (op, db) => (await journalRevisionsTable(db).where("ref").equals(op.entityId).toArray()).map((row) => `${row.ref}/${snapshotSlot(row)}`),
+  },
+  pristine: async () => true,
+  keys: async (ctx) => (await journalRevisionsTable(ctx.db).toArray()).map((row) => `${row.ref}/${snapshotSlot(row)}`),
+  key: async (ctx, target) => (DAY.test(target) ? target : ctx.serverId("JOURNAL", target)),
+  target: async (ctx, key) => (DAY.test(key) ? key : ctx.localId("JOURNAL", key)),
+  async read(ctx, { target, slot, base }) {
+    if (base) return { fields: base };
+    const row = (await ofRef(ctx, target)).find((item) => snapshotSlot(item) === slot);
+    if (!row) return null;
+    const entry = row.entry
+      ? {
+          day: row.entry.day, mood: row.entry.mood, energy: row.entry.energy, checkedInAt: row.entry.checkedInAt, wentWell: row.entry.wentWell,
+          text: row.entry.text, prompts: row.entry.prompts, tags: row.entry.tags, updatedAt: row.entry.updatedAt,
+        }
+      : undefined;
+    return {
+      fields: { rev: row.rev, at: new Date(row.at).toISOString(), deleted: row.deleted, ...(entry ? { entry } : { free: row.free }) },
+      // A day with a mood only has no journal record: nothing to wait for then.
+      ...(DAY.test(target) ? {} : { requires: [{ type: "JOURNAL", localId: target }] }),
+    };
+  },
+  value: (fields) => ({ rev: fields.rev, at: fields.at, deleted: fields.deleted, ...(fields.entry ? { entry: fields.entry } : { free: fields.free }) }),
+  async write(ctx, { target }, fields) {
+    const here = DAY.test(target)
+      ? (await journalTable(ctx.db).get(target)) ?? (await tombstoneTable(ctx.db).get(target))
+      : await journalRecordsTable(ctx.db).get(target);
+    // The entry itself is still on its way.
+    if (!here) return false;
+    await mergeSnapshot(ctx, target, {
+      ref: target, at: Date.parse(fields.at as string), deleted: fields.deleted as boolean,
+      ...(fields.entry ? { entry: fields.entry as JournalRevisionRow["entry"] } : { free: fields.free as JournalRevisionRow["free"] }),
+    });
+  },
+  remove: async () => {},
+};
+
 export const historyAdapters = [habitHistoryAdapter, noteHistoryAdapter];
-export const historyKinds: readonly RecordKind[] = [habitRevisionKind, noteRevisionKind];
+export const historyKinds: readonly RecordKind[] = [habitRevisionKind, noteRevisionKind, journalRevisionKind];

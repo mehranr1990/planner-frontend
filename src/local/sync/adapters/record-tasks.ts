@@ -7,6 +7,7 @@ import type { LocalDb, OutboxRecord } from "../../db";
 import { tasksTable, type TaskRow } from "../../repos/shared/task-rows";
 import type { AdapterCtx, Fields, Ref } from "../types";
 import { knownSlots, type RecordKind } from "./client-record";
+import { clientValue } from "./client-record-b";
 import { WAIT, isProjectTask, putSyncedTask, recordOf } from "./task-links";
 
 const TABLES = ["tasks", "tombstones", "projectTasks", "projectTaskTombstones"];
@@ -38,7 +39,7 @@ async function serverTask(ctx: AdapterCtx, target: string): Promise<ServerTask> 
   return (record?.shadow && !record.shadow.deleted ? record.shadow.data : record?.baseData) as ServerTask;
 }
 
-const SHAPE = ["area", "project", "order", "createdAt", "completedAt", "serverCompletedAt"] as const;
+const SHAPE = ["area", "project", "order", "createdAt", "completedAt", "serverCompletedAt", "linkOrder"] as const;
 
 export const taskRecordKind: RecordKind = {
   ...task,
@@ -61,7 +62,17 @@ export const taskRecordKind: RecordKind = {
       createdAt: !project && row.createdAt && row.createdAt !== server?.createdAt ? row.createdAt : null,
       completedAt: null,
       serverCompletedAt: null,
+      // Links arrive in id order; only another order is worth telling.
+      linkOrder: null,
     };
+    const links: string[] = [];
+    for (const link of row.links ?? []) links.push(link.id);
+    if (links.some((id, i) => i > 0 && id.localeCompare(links[i - 1]!) < 0) || base?.linkOrder) {
+      const agreed = (base?.linkOrder ?? []) as string[];
+      // Links still on their way are not a change of order.
+      const same = agreed.filter((id) => links.includes(id)).join() === links.join();
+      fields.linkOrder = same ? agreed : links.length ? links : null;
+    }
     const done = !project && row.status === "done" ? row.completedAt : undefined;
     // Reopened and completed again elsewhere: the old refinement is over.
     const stale = !!done && base?.completedAt === done && !!base.serverCompletedAt && !!server?.completedAt && base.serverCompletedAt !== server.completedAt;
@@ -92,9 +103,20 @@ export const taskRecordKind: RecordKind = {
       if (next.status !== "done" && server?.completedAt) return false;
       if (next.status === "done" && (!fields.serverCompletedAt || fields.serverCompletedAt === server?.completedAt)) next.completedAt = fields.completedAt;
     }
+    if (next.links) next.links = inOrder(next.links, fields.linkOrder);
     await putSyncedTask(ctx, stored, next);
   },
 };
+
+/** The order chosen on a device; a link it does not name keeps its place after those it does. */
+function inOrder<T extends { id: string }>(items: T[], order: unknown): T[] {
+  if (!Array.isArray(order)) return items;
+  const at = (id: string) => {
+    const index = order.indexOf(id);
+    return index < 0 ? order.length : index;
+  };
+  return [...items].sort((a, b) => at(a.id) - at(b.id));
+}
 
 /** One list kind over an array of the task row. */
 function listKind<T extends { id: string }>(input: {
@@ -107,12 +129,15 @@ function listKind<T extends { id: string }>(input: {
   toItem: (ctx: AdapterCtx, slot: string, fields: Fields) => Promise<T>;
   /** Puts a new item where the app would have. */
   insert: (items: T[], item: T) => T[];
+  /** The order recorded for the task, where the list has one of the person's own. */
+  arrange?: (ctx: AdapterCtx, target: string, items: T[]) => Promise<T[]>;
 }): RecordKind {
   const change = async (ctx: AdapterCtx, target: string, next: (items: T[]) => T[]) => {
     const stored = await tasksTable(ctx.db).get(target);
     if (!stored) return absent(ctx, target);
     const row = structuredClone(stored);
-    input.set(row, next(input.items(row) ?? []));
+    const items = next(input.items(row) ?? []);
+    input.set(row, input.arrange ? await input.arrange(ctx, target, items) : items);
     await putSyncedTask(ctx, stored, row);
     return true;
   };
@@ -212,8 +237,9 @@ export const taskLinkKind = listKind<TaskLink>({
     }
     return item as TaskLink;
   },
-  // One order on every device: links carry no instant or position of their own (stays.ts names a list in another order).
+  // Links carry no instant or position of their own: id order, unless the task record names the person's order.
   insert: (items, item) => [...items, item].sort((a, b) => a.id.localeCompare(b.id)),
+  arrange: async (ctx, target, items) => inOrder(items, (await clientValue(ctx, "TASK", target))?.linkOrder),
 });
 
 export const taskRecordKinds: readonly RecordKind[] = [taskRecordKind, taskNoteKind, taskActivityKind, taskLinkKind];
