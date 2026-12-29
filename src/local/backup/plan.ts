@@ -338,6 +338,15 @@ export async function planRestore(db: LocalDb, inspection: BackupInspection, mod
         }
         const mine = loc.get(key);
         const carried = backupOpen.has(key);
+        // A bill occurrence is paid once: a payment made here since wins over the one the backup holds.
+        if (chain && !mine && row.billId) {
+          const paidHere = local.rows.financeBillPayments?.get(`${String(row.billId)}:${String(row.occurrenceKey)}`)?.transactionId;
+          if (paidHere && paidHere !== row.id) {
+            markRejectedChain(chain);
+            conflict({ table: t, id: key, kind: "finance-chain", message: `${t}/${key}: this bill occurrence was recorded again on this device; the payment in the backup is not added.` });
+            continue;
+          }
+        }
         const put = (kindCount: "insert" | "update") => {
           push(t, { kind: "put", key, row, expect: mine ? fingerprint(mine) : null, ...(blobId ? { blobId } : {}), ...(carried ? { carried } : {}), ...(chain ? { chain } : {}) });
           counts(t)[kindCount]++;

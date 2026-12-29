@@ -196,4 +196,22 @@ describe("recording a bill payment", () => {
     await expect(slots(target).bills.recordPayment(restoredBill, DUE)).rejects.toMatchObject({ code: "conflict" });
     expect((await slots(target).finance.month("2026-09-23")).spentToman).toBe(1_200_000);
   });
+
+  it("merging a Backup whose tick of an occurrence was made again since adds no second expense", async () => {
+    const rent = await bill();
+    const profile = db.name.replace(/^planexa-local-/, "");
+    const backup = async () => inspectBackup((await createBackup(db, { id: profile, mode: "no-account" })).blob);
+    const unpaid = await backup();
+    await slots().bills.recordPayment(rent, DUE);
+    const paid = await backup();
+    // Back to before the tick, which is then made again: another entry for the same occurrence.
+    await executeRestore(db, await planRestore(db, unpaid, "replace"), { confirmDestructive: "REPLACE" });
+    await slots().bills.recordPayment(rent, DUE);
+    const [mine] = await rows("financeTransactions");
+    const plan = await planRestore(db, paid, "merge");
+    expect(plan.blockers).toEqual([]);
+    await executeRestore(db, plan);
+    expect(await rows("financeTransactions")).toEqual([mine]);
+    expect((await slots().finance.month("2026-09-23")).spentToman).toBe(1_200_000);
+  });
 });
