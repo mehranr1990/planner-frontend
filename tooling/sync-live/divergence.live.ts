@@ -213,3 +213,48 @@ describe("copies set aside", () => {
     expect(copies).toContain("second words on B");
   });
 });
+
+describe("a decision made here while the cloud's copy moved on", () => {
+  it("skipping an occurrence the other device completed is never silently replaced", async () => {
+    const { a, b } = await pair();
+    const task = await a.repos.tasks.create({ title: "daily thing" });
+    await a.recurrences.create({ taskId: task.id, definition: daily() });
+    await start(a, b);
+    await a.run();
+    await b.run();
+    const series = (await a.recurrences.list()).items[0]!;
+    const first = (await a.recurrences.listOccurrences(series.id)).items.filter((o) => o.state === "PENDING")[0]!;
+    await a.recurrences.act(first.id, "complete");
+    await a.run();
+    await b.recurrences.act(first.id, "skip");
+    const report = await b.run();
+    // The server refuses to skip what is already done: the skip stays here and is named, never silently replaced.
+    expect((await b.db.table("taskRecurrenceOccurrences").get(first.id))!.state).toBe("SKIPPED");
+    expect(report.state).not.toBe("synced");
+    expect((await b.engine.listRecovery()).map((e) => `${e.kind} ${e.type}`)).toContain("refused TASK_OCCURRENCE");
+  });
+});
+
+describe("a decision while the other device edited the same occurrence", () => {
+  it("stays a skip on the device that made it, or the person is asked", async () => {
+    const { a, b } = await pair();
+    const task = await a.repos.tasks.create({ title: "moved and skipped" });
+    await a.recurrences.create({ taskId: task.id, definition: daily() });
+    await start(a, b);
+    await a.run();
+    await b.run();
+    const series = (await a.recurrences.list()).items[0]!;
+    const first = (await a.recurrences.listOccurrences(series.id)).items.filter((o) => o.state === "PENDING")[0]!;
+    const own = (await a.db.table("taskRecurrenceOccurrences").get(first.id))!.taskId as string;
+    await a.repos.tasks.update(own, { title: "renamed on A", date: "2030-01-05" });
+    await a.run();
+    await b.recurrences.act(first.id, "skip");
+    const report = await b.run();
+    const open = await b.engine.listRecovery();
+    await a.run();
+    const mine = (await b.db.table("taskRecurrenceOccurrences").get(first.id))!.state;
+    const theirs = (await a.db.table("taskRecurrenceOccurrences").get(first.id))!.state;
+    if (report.state === "synced") expect(mine).toBe(theirs);
+    if (!open.length) expect([mine, theirs]).toEqual(["SKIPPED", "SKIPPED"]);
+  });
+});

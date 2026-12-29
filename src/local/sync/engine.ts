@@ -469,8 +469,13 @@ export function createSyncEngine(options: SyncEngineOptions) {
         const deleted = resource.deleted || resource.data === null;
         // A replayed result (DUPLICATE) can be older than what a pull already brought: that state still has to apply.
         const newer = record.shadow && record.shadow.rev > resource.revision ? record.shadow : undefined;
+        const owed = record.unwritten;
         commit(record, { rev: resource.revision, fields: deleted ? null : await adapter.toFields(ctx, resource.data), data: resource.data, deleted });
         if (newer) record.shadow = newer;
+        else if (owed && !deleted) {
+          const local = (await adapter.read(ctx, record.localId))?.fields;
+          if (!local || !same(local, record.base) || (await adapter.write(ctx, { localId: record.localId, fields: local, data: resource.data, scopeId: record.scope })) === false) record.unwritten = true;
+        }
         record.lastCommand = op.signature;
         record.conflicts = 0;
         record.gen = (await scopeRow(record.scope)).gen;
@@ -877,16 +882,25 @@ export function createSyncEngine(options: SyncEngineOptions) {
         const adapter = byType.get(record.type)!;
         const state = record.shadow ?? { rev: record.rev, deleted: record.deleted, data: record.baseData };
         const fields: Fields | null = state.deleted ? null : await adapter.toFields(ctx, state.data);
+        // A write that cannot happen yet keeps the question open: going on would send the other choice.
+        const write = async (values: Fields) => (await adapter.write(ctx, { localId: record.localId, fields: values, data: state.data, scopeId: record.scope })) !== false;
+        let owed = false;
         if (choice === "theirs") {
-          if (fields) await adapter.write(ctx, { localId: record.localId, fields, data: state.data, scopeId: record.scope });
-          else await adapter.remove(ctx, record.localId);
+          if (!fields) await adapter.remove(ctx, record.localId);
+          else if (!(await write(fields))) return;
         } else {
-          // "Mine" wins where this device changed something. What only the other device changed is taken in (never sent
-          // back stale), and so is what the state carries outside the fields.
+          // "Mine" wins where this device changed something. What only the other device changed is taken in, never sent
+          // back stale.
           const own = (await adapter.read(ctx, record.localId))?.fields;
-          if (own && fields) await adapter.write(ctx, { localId: record.localId, fields: merge3(record.base, own, fields, []).fields, data: state.data, scopeId: record.scope });
+          if (own && fields) {
+            const merged = merge3(record.base, own, fields, []).fields;
+            if (!same(merged, own) || same(merged, fields)) {
+              if (!(await write(merged))) return;
+            } else owed = true;
+          }
         }
         commit(record, { rev: state.rev, fields, data: state.data, deleted: state.deleted });
+        if (owed) record.unwritten = true;
         delete record.blocked;
         delete record.lastCommand;
         record.planned = 1;

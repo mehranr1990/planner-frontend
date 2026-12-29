@@ -75,6 +75,7 @@ export function commit(record: RecordRow, state: { rev: number; fields: Fields |
   record.deleted = state.deleted;
   delete record.shadow;
   delete record.differs;
+  delete record.unwritten;
 }
 
 async function setAside(core: Core, record: RecordRow, kind: RecoveryRow["kind"], local: unknown, remote: unknown, code?: string): Promise<void> {
@@ -231,13 +232,17 @@ export async function evaluate(core: Core, record: RecordRow, createdSeq: number
     desired = merged.fields;
     // The cloud moved on: repeating the last accepted command (tick again) is a new intent, not the loop guarded below.
     if (record.shadow && remote.rev > record.rev) delete record.lastCommand;
-    // Also when no field differs: a newer state carries data outside the fields (e.g. that a task now repeats).
-    if (record.shadow || !same(desired, localFields)) {
+    // A newer state also carries data outside the fields (e.g. that a task now repeats). Some writes read the server's
+    // own state from it, so with an edit still to be sent it is owed until the answer to that edit (engine.ts).
+    const write = !same(desired, localFields) || (!!record.shadow && same(desired, remote.fields));
+    const owed = !write && !!record.shadow;
+    if (write) {
       // Only fields without a local edit take the server value.
       const written = await adapter.write(core.ctx, { localId: record.localId, fields: desired, data: remote.data, scopeId: record.scope });
       if (written === false) return null;
     }
     commit(record, { rev: remote.rev, fields: remote.fields, data: remote.data, deleted: false });
+    if (owed) record.unwritten = true;
   }
 
   const command = await adapter.command(core.ctx, {
