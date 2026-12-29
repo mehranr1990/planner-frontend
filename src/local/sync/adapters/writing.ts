@@ -1,8 +1,9 @@
 /*
  * NOTE_FOLDER, NOTE, JOURNAL (day entries = CHECK_IN, records = FREEFORM) and MOOD.
  * Journal and mood text is private: nothing here logs.
- * Not carried: revision histories (each device keeps its own), createdAt / recordedAt / check-in instants of the
- * other side, a mood's `note` (kept on the server, the app has no field), and further moods of a day made online.
+ * Creation and check-in instants and a note's Project-task link travel as CLIENT_RECORD (kinds below).
+ * Not carried: revision histories (each device keeps its own), a mood's `note` (kept on the server, the app has no
+ * field), and further moods of a day made online.
  */
 import { decodeJournalContent, encodeJournalContent } from "@/data/api/api-journal-repository";
 import { normalizeJournalTags, type EnergyLevel, type JournalEntry, type MoodLevel } from "@/data/domain";
@@ -23,8 +24,10 @@ import {
 import { joinKey } from "../ctx";
 import { same } from "../merge";
 import { idsTable, opsTable, recordsTable } from "../tables";
-import type { AdapterCtx, Command, EntityAdapter, Ref } from "../types";
+import type { AdapterCtx, Command, EntityAdapter, Fields, Ref } from "../types";
 import { changed } from "./goals";
+import type { RecordKind } from "./client-record";
+import { agreedOnly, clientValue, known, ownStamp, say, spoken } from "./client-record-b";
 
 const recordOf = (ctx: AdapterCtx, type: string, localId: string) => recordsTable(ctx.db).where("localKey").equals(joinKey(type, localId)).first();
 const markdown = (content: string) => ({ format: "MARKDOWN" as const, version: 1 as const, content });
@@ -150,8 +153,10 @@ export const noteAdapter: EntityAdapter<NoteFields> = {
     const requires: Ref[] = [];
     for (const [key, type] of REFS) {
       const id = note[key];
+      // A Project task is not the server note's task: the link travels beside it (NOTE kind).
+      if (id && key === "taskId" && (await ctx.db.table("projectTasks").get(id))) continue;
       // A link to a task that was deleted stays on this device; what the server already has is left.
-      if (id && key === "taskId" && !(await ctx.db.table("tasks").get(id)) && !(await ctx.db.table("projectTasks").get(id))) {
+      if (id && key === "taskId" && !(await ctx.db.table("tasks").get(id))) {
         const agreed = ((await recordOf(ctx, "NOTE", localId))?.base as NoteFields | null | undefined)?.taskId;
         fields.taskId = agreed ?? null;
         continue;
@@ -160,7 +165,6 @@ export const noteAdapter: EntityAdapter<NoteFields> = {
       fields[key] = await ctx.serverId(type, id);
       requires.push({ type, localId: id });
     }
-    if (note.taskId && (await ctx.db.table("projectTasks").get(note.taskId))) return { fields, waiting: "A note linked to a Project task is not synced yet" };
     return { fields, requires };
   },
   toFields(_ctx, data) {
@@ -469,7 +473,8 @@ export const moodAdapter: EntityAdapter<MoodFields> = {
     const row = await journalTable(ctx.db).get(localId);
     if (row && row.entry.mood === fields.mood && row.entry.energy === fields.energy) return;
     const before = row?.entry ?? blankEntry(localId, at);
-    await putDay(ctx, localId, { ...before, mood: fields.mood as MoodLevel, energy: fields.energy, checkedInAt: at, updatedAt: at });
+    const checkedInAt = ((await clientValue(ctx, "JOURNAL", localId))?.checkedInAt as string | undefined) ?? at;
+    await putDay(ctx, localId, { ...before, mood: fields.mood as MoodLevel, energy: fields.energy, checkedInAt, updatedAt: at });
   },
   async remove(ctx, localId) {
     if (!DAY.test(localId)) return;
@@ -483,3 +488,90 @@ export const moodAdapter: EntityAdapter<MoodFields> = {
 };
 
 export const writingAdapters = [noteFolderAdapter, noteAdapter, journalAdapter, moodAdapter];
+
+// ── CLIENT_RECORD kinds ──────────────────────────────────────────────────────────────────────────────────────
+
+const NOTE_SHAPE = ["createdAt", "projectTask"] as const;
+
+const noteKind: RecordKind = {
+  kind: "NOTE",
+  tables: ["notesNotes", "projectTasks", "syncRecords"],
+  shape: NOTE_SHAPE,
+  important: [],
+  outbox: {},
+  pristine: async () => true,
+  keys: async (ctx) => spoken(ctx, noteKind, (await notesTable(ctx.db).toCollection().primaryKeys()) as string[]),
+  key: (ctx, target) => ctx.serverId("NOTE", target),
+  target: (ctx, key) => ctx.localId("NOTE", key),
+  async read(ctx, { target, base }) {
+    const row = await notesTable(ctx.db).get(target);
+    if (!row || row.note.state === "DELETED") return agreedOnly(base);
+    const value: Fields = { projectTask: null };
+    const requires: Ref[] = [{ type: "NOTE", localId: target }];
+    const createdAt = ownStamp(row.note.createdAt, (await known<{ createdAt?: string }>(ctx, "NOTE", target))?.createdAt);
+    if (createdAt) value.createdAt = createdAt;
+    const task = row.note.taskId ? await ctx.db.table("projectTasks").get(row.note.taskId) : undefined;
+    if (task) {
+      value.projectTask = { projectId: await ctx.serverId("PROJECT", (task as { projectId: string }).projectId), taskId: await ctx.serverId("PROJECT_TASK", row.note.taskId!) };
+      requires.push({ type: "PROJECT_TASK", localId: row.note.taskId! });
+    }
+    return say(NOTE_SHAPE, base, value, requires);
+  },
+  async write(ctx, { target }, value) {
+    const row = await notesTable(ctx.db).get(target);
+    if (!row) return false;
+    const note = { ...row.note };
+    if (typeof value.createdAt === "string") note.createdAt = value.createdAt;
+    const link = value.projectTask as { taskId: string } | null | undefined;
+    if (link) {
+      const taskId = await ctx.localId("PROJECT_TASK", link.taskId);
+      if (!(await ctx.db.table("projectTasks").get(taskId))) return false;
+      note.taskId = taskId;
+    } else if (note.taskId && (await ctx.db.table("projectTasks").get(note.taskId))) note.taskId = null;
+    if (!same(note, row.note)) await notesTable(ctx.db).put({ ...row, note });
+  },
+};
+
+/** Target: the day of a day entry, or the id of a freeform record. */
+const JOURNAL_SHAPE = ["createdAt", "checkedInAt"] as const;
+
+const journalKind: RecordKind = {
+  kind: "JOURNAL",
+  tables: ["notesJournal", "notesJournalRecords", "syncRecords"],
+  shape: JOURNAL_SHAPE,
+  important: [],
+  outbox: {},
+  pristine: async () => true,
+  keys: async (ctx) =>
+    spoken(ctx, journalKind, [...((await journalTable(ctx.db).toCollection().primaryKeys()) as string[]), ...((await journalRecordsTable(ctx.db).toCollection().primaryKeys()) as string[])]),
+  key: async (ctx, target) => (DAY.test(target) ? target : ctx.serverId("JOURNAL", target)),
+  target: async (ctx, key) => (DAY.test(key) ? key : ctx.localId("JOURNAL", key)),
+  async read(ctx, { target, base }) {
+    const value: Fields = {};
+    if (DAY.test(target)) {
+      const entry = (await journalTable(ctx.db).get(target))?.entry;
+      if (!entry) return agreedOnly(base);
+      const at = ownStamp(entry.checkedInAt, (await known<{ recordedAt?: string }>(ctx, "MOOD", target))?.recordedAt);
+      if (at) value.checkedInAt = at;
+      return say(JOURNAL_SHAPE, base, value, [{ type: entry.mood === null ? "JOURNAL" : "MOOD", localId: target }]);
+    }
+    const row = await journalRecordsTable(ctx.db).get(target);
+    if (!row || row.deleted) return agreedOnly(base);
+    const createdAt = ownStamp(row.createdAt, (await known<{ createdAt?: string }>(ctx, "JOURNAL", target))?.createdAt);
+    if (createdAt) value.createdAt = createdAt;
+    return say(JOURNAL_SHAPE, base, value, [{ type: "JOURNAL", localId: target }]);
+  },
+  async write(ctx, { target }, value) {
+    if (DAY.test(target)) {
+      const row = await journalTable(ctx.db).get(target);
+      if (!row) return false;
+      if (typeof value.checkedInAt === "string" && row.entry.checkedInAt !== value.checkedInAt) await journalTable(ctx.db).put({ ...row, entry: { ...row.entry, checkedInAt: value.checkedInAt } });
+      return;
+    }
+    const row = await journalRecordsTable(ctx.db).get(target);
+    if (!row) return false;
+    if (typeof value.createdAt === "string" && row.createdAt !== value.createdAt) await journalRecordsTable(ctx.db).put({ ...row, createdAt: value.createdAt });
+  },
+};
+
+export const writingKinds: readonly RecordKind[] = [noteKind, journalKind];

@@ -57,35 +57,19 @@ export const GAPS = gapList({
   "goal-review-stamps": ["goals", "server", "A review written offline takes the server's time and figures on other devices"],
   "task-project-copy": ["projects", "wire", "Notes, links, area, order and activity of the Personal copy of a Project task"],
   "recurrence-master-edit": ["tasks", "server", "Checklist, dates, status and parent of a series master task are refused"],
-  "project-task-planning": ["calendar", "wire", "Notes and reminders naming a Project task"],
   "calendar-recurrence-edit": ["calendar", "server", "Adding or removing the repeat rule of an existing event, moving a series start, editing a split series"],
   "capture-triage": ["capture", "server", "Un-sorting a capture, or sorting it into something deleted before it was sent"],
-  "habit-pinned": ["habits", "server", "Pinned habit"],
-  "habit-order": ["habits", "server", "Order of habits and routines"],
-  "habit-unit": ["habits", "server", "Unit spelling; type/unit change; later start day"],
-  "habit-history": ["habits", "wire", "Revision history of habit entries"],
-  "routine-times": ["habits", "server", "Routine run and creation times"],
-  "writing-history": ["writing", "wire", "Note and journal revision history"],
-  "writing-stamps": ["writing", "server", "Creation / check-in instants are re-stamped"],
-  "finance-savings-history": ["finance", "wire", "Earlier versions of a savings goal"],
-  "finance-stamps": ["finance", "server", "Creation instants are re-stamped"],
-  "finance-bill-backdate": ["finance", "server", "Bill changes dated before today are refused"],
-  "focus-count-only": ["focus", "server", "Count-only focus sessions and cycle number"],
-  "focus-task-link": ["focus", "server", "Task link of time on a closed or repeating task"],
+  "habit-unit": ["habits", "server", "Change of a habit's type or unit"],
+  "writing-history": ["writing", "wire", "Journal (and mood) revision history"],
   "settings-timezone": ["settings", "client", "The account time zone is not applied here (there is no local time zone setting)"],
-  "settings-app": ["settings", "server", "Digits, currency, modules, week, work hours, planning, review, privacy, insights"],
   "file-versions": ["files", "server", "Project files with more than one version (no version command for them; Personal files are carried)"],
-  "file-version-notes": ["files", "server", "Version notes and restore marks"],
   "file-project-link": ["files", "wire", "Library file attached to a Project task; detaching a Project task file"],
-  "file-stamps": ["files", "server", "File and folder creation instants"],
   "project-workflow": ["projects", "client", "Unpublished workflow drafts and which of two columns with one server status a task is in (both have commands); column order (the server orders states by id)"],
   "project-note-instant": ["projects", "server", "The instant of a Project status note"],
   "project-delete-restore": ["projects", "client", "Deleting and restoring a Project needs the password online; no screen calls that action yet"],
-  // ── no field of their own (BEHAVIOUR_GAPS) ──
   "file-target": ["files", "client", "Files of a project goal, document or register item are not shown"],
   "saved-filters": ["tasks", "wire", "Saved task filters (server has them; no sync type, no local store)"],
-  "routine-time-zone": ["habits", "server", "A routine in a time zone other than the account's"],
-  "reminder-deleted-task": ["habits", "server", "A reminder whose task was deleted before the first upload"],
+  "reminder-task-rule": ["habits", "server", "A reminder counted from the dates of a Project task or of a deleted task"],
   "project-risk-history": ["projects", "server", "Risk history written before Sync or of values the server lacks (PROJECT_RISK_HISTORY is pull only)"],
   "project-activity": ["projects", "server", "This device's activity entries: the server writes its own, of other kinds, and takes none"],
   "project-allocation": ["projects", "server", "Planned time of a closed task that was never synced"],
@@ -383,7 +367,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       time: sync("FINANCE_TRANSACTION"),
       note: sync("FINANCE_TRANSACTION"),
       amountRial: sync("FINANCE_TRANSACTION"),
-      createdAt: gap("finance-stamps"),
+      createdAt: sync("CLIENT_RECORD"),
       accountId: sync("FINANCE_TRANSACTION"),
       categoryId: sync("FINANCE_TRANSACTION"),
       sourceCaptureId: sync("FINANCE_TRANSACTION"),
@@ -401,7 +385,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
     fields<TxHistoryRow>()({
       id: sync("FINANCE_TRANSACTION"), kind: sync("FINANCE_TRANSACTION"), amountToman: derived("from amountRial"), category: sync("FINANCE_TRANSACTION"),
       title: sync("FINANCE_TRANSACTION"), day: sync("FINANCE_TRANSACTION"), time: sync("FINANCE_TRANSACTION"), note: sync("FINANCE_TRANSACTION"),
-      amountRial: sync("FINANCE_TRANSACTION"), createdAt: gap("finance-stamps"), accountId: sync("FINANCE_TRANSACTION"), categoryId: sync("FINANCE_TRANSACTION"),
+      amountRial: sync("FINANCE_TRANSACTION"), createdAt: sync("CLIENT_RECORD"), accountId: sync("FINANCE_TRANSACTION"), categoryId: sync("FINANCE_TRANSACTION"),
       sourceCaptureId: sync("FINANCE_TRANSACTION"), idem: device("double-submit guard of this device"), replacesId: sync("FINANCE_TRANSACTION"),
       rootId: derived("first entry of the chain"), restoredFromId: sync("FINANCE_TRANSACTION"), effect: sync("FINANCE_TRANSACTION"),
       state: sync("FINANCE_TRANSACTION"), originalId: sync("FINANCE_TRANSACTION"), reversalId: sync("FINANCE_TRANSACTION"),
@@ -412,7 +396,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
     fields<LedgerRow & LedgerChain>()({
       id: sync("FINANCE_TRANSACTION"), type: sync("FINANCE_TRANSACTION"), occurredAt: sync("FINANCE_TRANSACTION"), localDate: sync("FINANCE_TRANSACTION"),
       timezone: sync("FINANCE_TRANSACTION"), note: sync("FINANCE_TRANSACTION"), sourceCaptureId: sync("FINANCE_TRANSACTION"),
-      postings: sync("FINANCE_TRANSACTION"), exchangeRate: sync("FINANCE_TRANSACTION"), createdAt: gap("finance-stamps"),
+      postings: sync("FINANCE_TRANSACTION"), exchangeRate: sync("FINANCE_TRANSACTION"), createdAt: sync("CLIENT_RECORD"),
       idem: device("double-submit guard of this device"), rev, updatedAt, effect: sync("FINANCE_TRANSACTION"), state: sync("FINANCE_TRANSACTION"),
       originalId: sync("FINANCE_TRANSACTION"), replacesId: sync("FINANCE_TRANSACTION"), reversalId: sync("FINANCE_TRANSACTION"),
       replacementId: sync("FINANCE_TRANSACTION"), restoredFromId: sync("FINANCE_TRANSACTION"), billId: sync("FINANCE_TRANSACTION"), occurrenceKey: sync("FINANCE_TRANSACTION"), 
@@ -424,8 +408,8 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   financeBills: table(
     fields<BillRow & BillExtras>()({
       id: sync("FINANCE_BILL"), revision: derived("number of versions"), name: sync("FINANCE_BILL"), kind: sync("FINANCE_BILL"), amount: sync("FINANCE_BILL"),
-      currency: sync("FINANCE_BILL"), dueDay: sync("FINANCE_BILL"), repeat: sync("FINANCE_BILL"), archived: sync("FINANCE_BILL", "finance-bill-backdate"),
-      effectiveFrom: sync("FINANCE_BILL", "finance-bill-backdate"), rev, updatedAt, accountId: sync("FINANCE_BILL"), timezone: sync("FINANCE_BILL"),
+      currency: sync("FINANCE_BILL"), dueDay: sync("FINANCE_BILL"), repeat: sync("FINANCE_BILL"), archived: sync("FINANCE_BILL"),
+      effectiveFrom: sync("FINANCE_BILL"), rev, updatedAt, accountId: sync("FINANCE_BILL"), timezone: sync("FINANCE_BILL"),
     }),
   ),
   financeBillVersions: table(
@@ -444,7 +428,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   financeAccounts: table(
     fields<AccountRow>()({
       id: sync("FINANCE_ACCOUNT"), name: sync("FINANCE_ACCOUNT"), currency: sync("FINANCE_ACCOUNT"), scale: derived("of the currency"),
-      archived: sync("FINANCE_ACCOUNT"), createdAt: gap("finance-stamps"), idem: device("double-submit guard of this device"), rev, updatedAt,
+      archived: sync("FINANCE_ACCOUNT"), createdAt: sync("CLIENT_RECORD"), idem: device("double-submit guard of this device"), rev, updatedAt,
     }),
   ),
   financeCategories: table(
@@ -457,7 +441,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
     fields<BudgetDefRow>()({
       id: sync("FINANCE_BUDGET"), name: sync("FINANCE_BUDGET"), currency: sync("FINANCE_BUDGET"), scale: derived("of the currency"),
       limit: sync("FINANCE_BUDGET"), categoryId: sync("FINANCE_BUDGET"), period: sync("FINANCE_BUDGET"), timezone: sync("FINANCE_BUDGET"),
-      calendar: sync("FINANCE_BUDGET"), firstDayOfWeek: sync("FINANCE_BUDGET"), archived: sync("FINANCE_BUDGET"), createdAt: gap("finance-stamps"),
+      calendar: sync("FINANCE_BUDGET"), firstDayOfWeek: sync("FINANCE_BUDGET"), archived: sync("FINANCE_BUDGET"), createdAt: sync("CLIENT_RECORD"),
       idem: device("double-submit guard of this device"), rev, updatedAt,
     }),
   ),
@@ -475,7 +459,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       id: sync("FINANCE_SAVINGS_GOAL"), revisionId: derived("server revision id"), name: sync("FINANCE_SAVINGS_GOAL"),
       currency: sync("FINANCE_SAVINGS_GOAL"), scale: derived("of the currency"), target: sync("FINANCE_SAVINGS_GOAL"),
       mode: sync("FINANCE_SAVINGS_GOAL"), accountId: sync("FINANCE_SAVINGS_GOAL"),
-      manualAmount: sync("FINANCE_SAVINGS_GOAL"), archived: sync("FINANCE_SAVINGS_GOAL"), createdAt: gap("finance-stamps"),
+      manualAmount: sync("FINANCE_SAVINGS_GOAL"), archived: sync("FINANCE_SAVINGS_GOAL"), createdAt: sync("CLIENT_RECORD"),
       idem: device("double-submit guard of this device"), rev, updatedAt,
     }),
   ),
@@ -486,7 +470,6 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       mode: sync("FINANCE_SAVINGS_GOAL"), accountId: sync("FINANCE_SAVINGS_GOAL"), manualAmount: sync("FINANCE_SAVINGS_GOAL"),
       archived: sync("FINANCE_SAVINGS_GOAL"), createdAt: derived("of the goal"), rev, updatedAt,
     }),
-    "finance-savings-history",
   ),
 
   // ── habits, routines, reminders ─────────────────────────────────────────────────────────────────────────────
@@ -494,12 +477,12 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
     fields<HabitRow>()({
       id: sync("HABIT"),
       title: sync("HABIT"),
-      pinned: gap("habit-pinned"),
+      pinned: sync("CLIENT_RECORD"),
       doneDays: sync("HABIT_ENTRY"),
       restWeekdays: sync("HABIT"),
       icon: sync("HABIT"),
       area: sync("HABIT"),
-      startDay: sync("HABIT", "habit-unit"),
+      startDay: sync("HABIT"),
       skippedDays: sync("HABIT_ENTRY"),
       restDays: sync("HABIT_ENTRY"),
       target: sync("HABIT", "habit-unit"),
@@ -510,25 +493,25 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       archived: sync("HABIT"),
       rev,
       updatedAt,
-      rank: gap("habit-order"),
+      rank: sync("CLIENT_RECORD"),
       reminderArmedAt: device("when this device's reminder may fire"),
     }),
   ),
   habitRoutines: table(
     fields<RoutineRow>()({
-      id: sync("ROUTINE"), rev, updatedAt, createdAt: gap("habit-order", "routine-times"), title: sync("ROUTINE"), habitIds: sync("ROUTINE"),
+      id: sync("ROUTINE"), rev, updatedAt, createdAt: sync("CLIENT_RECORD"), title: sync("ROUTINE"), habitIds: sync("ROUTINE"),
       archived: sync("ROUTINE"), schedule: sync("ROUTINE"),
     }),
   ),
   habitRoutineDays: table(
     fields<RoutineDayRow>()({
       id: derived("routine and day"), routineId: sync("ROUTINE_RUN"), date: sync("ROUTINE_RUN"), rev, updatedAt, state: sync("ROUTINE_RUN"),
-      revision: derived("server run revision"), scheduledAt: gap("routine-times"), startedAt: gap("routine-times"), completedAt: gap("routine-times"),
+      revision: derived("server run revision"), scheduledAt: sync("CLIENT_RECORD"), startedAt: sync("CLIENT_RECORD"), completedAt: sync("CLIENT_RECORD"),
     }),
   ),
   habitReminders: table(
     fields<ReminderRow>()({
-      id: sync("REMINDER"), title: sync("REMINDER"), body: sync("REMINDER"), taskId: sync("REMINDER", "project-task-planning"),
+      id: sync("REMINDER"), title: sync("REMINDER"), body: sync("REMINDER"), taskId: sync("REMINDER", "reminder-task-rule"),
       schedule: sync("REMINDER"), channels: sync("REMINDER"), urgent: sync("REMINDER"), state: sync("REMINDER"), rev, updatedAt,
       nextAt: derived("computed from the schedule"), armedAt: device("when this device may fire it"),
     }),
@@ -536,8 +519,8 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   habitReminderFires: local("which reminders this device has already shown"),
   habitEntryRevisions: table(
     fields<EntryRevisionRow>()({
-      id: gap("habit-history"), habitId: gap("habit-history"), localDate: gap("habit-history"), rev: gap("habit-history"),
-      kind: gap("habit-history"), state: gap("habit-history"), value: gap("habit-history"), recordedAt: gap("habit-history"),
+      id: derived("habit, day and number"), habitId: sync("HABIT_ENTRY_VERSION"), localDate: sync("HABIT_ENTRY_VERSION"), rev: derived("order of the versions"),
+      kind: sync("HABIT_ENTRY_VERSION"), state: sync("HABIT_ENTRY_VERSION"), value: sync("HABIT_ENTRY_VERSION"), recordedAt: sync("HABIT_ENTRY_VERSION"),
     }),
   ),
 
@@ -546,10 +529,10 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   notesTombstones: local("deletion marks; the deletions themselves are sent"),
   notesNotes: table(fields<NoteRow>()({ id: sync("NOTE"), rev, updatedAt, note: sync("NOTE") })),
   notesFolders: table(fields<FolderRow>()({ id: sync("NOTE_FOLDER"), rev, updatedAt, folder: sync("NOTE_FOLDER") })),
-  notesRevisions: table(fields<NoteRevisionRow>()({ id: gap("writing-history"), noteId: gap("writing-history"), note: gap("writing-history") })),
+  notesRevisions: table(fields<NoteRevisionRow>()({ id: derived("note and number"), noteId: sync("NOTE_VERSION"), note: sync("NOTE_VERSION") })),
   notesJournalRecords: table(
     fields<JournalRecordRow>()({
-      id: sync("JOURNAL"), day: sync("JOURNAL"), rev, updatedAt, createdAt: gap("writing-stamps"), recordedAt: derived("server save time"),
+      id: sync("JOURNAL"), day: sync("JOURNAL"), rev, updatedAt, createdAt: sync("CLIENT_RECORD"), recordedAt: derived("server save time"),
       deleted: sync("JOURNAL"), title: sync("JOURNAL"), content: sync("JOURNAL"), timezone: sync("JOURNAL"),
     }),
   ),
@@ -564,14 +547,14 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   focusSession: local("the running timer of this device"),
   focusPending: local("this device's queue of cycles not yet recorded; each becomes a synced time entry"),
   focusDay: table(
-    fields<FocusDayRow>()({ day: gap("focus-count-only"), cycle: device("Pomodoro position of this device's timer"), extra: gap("focus-count-only"), rev, updatedAt }),
+    fields<FocusDayRow>()({ day: sync("CLIENT_RECORD"), cycle: device("Pomodoro position of this device's timer"), extra: sync("CLIENT_RECORD"), rev, updatedAt }),
   ),
   timeEntry: table(
     fields<TimeEntryRow>()({
       id: sync("TIME_ENTRY"), opId: sync("TIME_ENTRY"), day: derived("from the end instant"), days: derived("from the span"),
       startAt: sync("TIME_ENTRY"), endAt: sync("TIME_ENTRY"), startMs: derived("= startAt"), endMs: derived("= endAt"),
-      durationMs: derived("end - start"), timezone: sync("TIME_ENTRY"), cycle: gap("focus-count-only"),
-      taskId: sync("TIME_ENTRY", "focus-task-link"), source: derived("constant"), rev, updatedAt,
+      durationMs: derived("end - start"), timezone: sync("TIME_ENTRY"), cycle: sync("CLIENT_RECORD"),
+      taskId: sync("TIME_ENTRY"), source: derived("constant"), rev, updatedAt,
     }),
   ),
   focusMeta: local("import / adoption marks of this device"),
@@ -727,7 +710,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
     fields<LocalFileRow>()({
       id: sync("FILE"), ownerType: sync("FILE_LINK"), ownerId: sync("FILE_LINK"), folderId: sync("PROJECT_FILE"), name: sync("FILE"),
       mime: sync("FILE"), sizeBytes: sync("FILE"), sha256: sync("FILE"), version: sync("FILE", "file-versions"), versions: sync("FILE", "file-versions"),
-      scan: device("local files are not scanned"), rev, createdAt: gap("file-stamps"), updatedAt,
+      scan: device("local files are not scanned"), rev, createdAt: sync("CLIENT_RECORD"), updatedAt,
       removed: device("10 second undo window"), removedUntil: device("10 second undo window"),
     }),
   ),
@@ -735,19 +718,19 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   localFileFolders: table(
     fields<LocalFileFolderRow>()({
       id: sync("PROJECT_FILE_FOLDER"), projectId: sync("PROJECT_FILE_FOLDER"), name: sync("PROJECT_FILE_FOLDER"), nameKey: derived("lower-cased name"),
-      rev, createdAt: gap("file-stamps"), updatedAt,
+      rev, createdAt: sync("CLIENT_RECORD"), updatedAt,
     }),
   ),
   localTaskFileLinks: table(
     fields<LocalTaskFileLinkRow>()({
-      id: derived("task and file"), taskId: sync("FILE_LINK", "file-project-link"), fileId: sync("FILE_LINK", "file-project-link"), attachedAt: gap("file-stamps"), rev,
+      id: derived("task and file"), taskId: sync("FILE_LINK", "file-project-link"), fileId: sync("FILE_LINK", "file-project-link"), attachedAt: sync("CLIENT_RECORD"), rev,
     }),
     "file-project-link",
   ),
   localVoiceCaptures: table(
     fields<LocalVoiceCaptureRow>()({
       id: derived("new per device"), fileId: sync("FILE"), durationMs: derived("read from the WAV bytes"), sampleRate: derived("read from the WAV bytes"),
-      createdAt: gap("file-stamps"), updatedAt, rev,
+      createdAt: sync("CLIENT_RECORD"), updatedAt, rev,
     }),
   ),
 
@@ -806,14 +789,14 @@ export const NESTED_COVERAGE: Readonly<Record<string, FieldMap>> = {
     completedAt: sync("PLANNING_REVIEW"), updatedAt: derived("server save time"),
   }),
   "notesJournal.entry": fields<JournalRow["entry"]>()({
-    day: sync("JOURNAL"), mood: sync("MOOD"), energy: sync("MOOD"), checkedInAt: gap("writing-stamps"), wentWell: sync("JOURNAL"),
+    day: sync("JOURNAL"), mood: sync("MOOD"), energy: sync("MOOD"), checkedInAt: sync("CLIENT_RECORD"), wentWell: sync("JOURNAL"),
     text: sync("JOURNAL"), prompts: sync("JOURNAL"), tags: sync("JOURNAL"), updatedAt: derived("server save time"),
   }),
   "notesNotes.note": fields<NoteDto>()({
     id: sync("NOTE"), revisionId: derived("local revision"), previousRevisionId: derived("local history"), spaceId: derived("local constant"),
-    createdByUserId: derived("local constant"), revision: rev, current: derived("local history"), createdAt: gap("writing-stamps"),
+    createdByUserId: derived("local constant"), revision: rev, current: derived("local history"), createdAt: sync("CLIENT_RECORD"),
     recordedAt: derived("local save time"), title: sync("NOTE"), content: sync("NOTE"), folderId: sync("NOTE"),
-    taskId: sync("NOTE", "project-task-planning"), goalId: sync("NOTE"), state: sync("NOTE"),
+    taskId: sync("NOTE"), goalId: sync("NOTE"), state: sync("NOTE"),
   }),
   "notesFolders.folder": fields<FolderDto>()({
     id: sync("NOTE_FOLDER"), spaceId: derived("local constant"), createdByUserId: derived("local constant"), revision: rev,
@@ -822,7 +805,7 @@ export const NESTED_COVERAGE: Readonly<Record<string, FieldMap>> = {
   }),
   "localFiles.versions[]": fields<LocalFileVersion>()({
     version: gap("file-versions"), blobId: derived("new per device"), sizeBytes: sync("FILE"), sha256: sync("FILE"), mime: sync("FILE"),
-    name: sync("FILE"), at: gap("file-stamps"), note: gap("file-version-notes"), restoredFrom: gap("file-version-notes"),
+    name: sync("FILE"), at: sync("CLIENT_RECORD"), note: sync("CLIENT_RECORD", "file-versions"), restoredFrom: sync("CLIENT_RECORD", "file-versions"),
   }),
   "financeLedger.postings[]": fields<PostingRow>()({
     id: derived("server posting id"), accountId: sync("FINANCE_TRANSACTION"), currency: sync("FINANCE_TRANSACTION"), scale: derived("of the currency"),
@@ -851,8 +834,8 @@ export const NESTED_COVERAGE: Readonly<Record<string, FieldMap>> = {
 
 /** Every key the app writes in localStorage / sessionStorage / cookies, by what is in it. */
 export const STORAGE_COVERAGE: Readonly<Record<string, Entry>> = {
-  "planexa.local.prefs": gap("settings-app", "settings-timezone"),
-  "planexa.local.planner": gap("settings-app"),
+  "planexa.local.prefs": gap("settings-timezone"),
+  "planexa.local.planner": sync("CLIENT_RECORD"),
   "mp-preferences": device("cookie of the online app; read once as a fallback"),
   "mp-planner": device("cookie of the online app; read once as a fallback"),
   "planexa.local.theme": device("light or dark on this screen"),
@@ -881,23 +864,22 @@ export const STORAGE_COVERAGE: Readonly<Record<string, Entry>> = {
 
 /** `Preferences` (planexa.local.prefs). */
 export const PREFERENCES_COVERAGE = fields<Preferences>()({
-  locale: sync("SETTINGS"), direction: derived("from the language"), digits: gap("settings-app"),
-  currency: gap("settings-app"), calendar: sync("SETTINGS"),
+  locale: sync("SETTINGS"), direction: derived("from the language"), digits: sync("CLIENT_RECORD"),
+  currency: sync("CLIENT_RECORD"), calendar: sync("SETTINGS"),
 });
 
 /** `PlannerSettings` (planexa.local.planner). */
 export const PLANNER_COVERAGE = fields<PlannerSettings>()({
-  version: derived("format version"), modules: gap("settings-app"), week: gap("settings-app"), workHours: gap("settings-app"),
-  planning: gap("settings-app"), weeklyReview: gap("settings-app"), focus: sync("FOCUS_SETTINGS"), privacy: gap("settings-app"),
-  insights: gap("settings-app"),
+  version: derived("format version"), modules: sync("CLIENT_RECORD"), week: sync("CLIENT_RECORD"), workHours: sync("CLIENT_RECORD"),
+  planning: sync("CLIENT_RECORD"), weeklyReview: sync("CLIENT_RECORD"), focus: sync("FOCUS_SETTINGS"), privacy: sync("CLIENT_RECORD"),
+  insights: sync("CLIENT_RECORD"),
 });
 
 // ── gaps that are behaviour, not a field ────────────────────────────────────────────────────────────────────────
 
 /** Things a field map cannot show. They count as gaps until they are implemented. */
 export const BEHAVIOUR_GAPS: readonly GapId[] = [
-  "file-target", "saved-filters", "routine-time-zone",
-  "reminder-deleted-task",
+  "file-target", "saved-filters",
 ];
 
 /**
@@ -906,17 +888,12 @@ export const BEHAVIOUR_GAPS: readonly GapId[] = [
  * reason that is not here.
  */
 export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
-  "A reminder of a Project task": "project-task-planning",
-  "A note linked to a Project task": "project-task-planning",
-  "The task of this reminder was deleted": "reminder-deleted-task",
+  "A reminder counted from a Project or deleted task": "reminder-task-rule",
   "add or remove the repeat rule": "calendar-recurrence-edit",
   "move the start of an existing series": "calendar-recurrence-edit",
   "edit a series that was already split": "calendar-recurrence-edit",
   "A habit's type and unit": "habit-unit",
-  "The routine's time zone differs": "routine-time-zone",
   "Sorting a capture": "capture-triage",
-  "the cloud keeps this time without the task link": "focus-task-link",
-  "A timer entry cannot be changed": "focus-task-link",
   "project-delete-needs-password": "project-delete-restore",
   "project-not-here": "transient",
   "versions-not-synced": "file-versions",

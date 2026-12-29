@@ -32,19 +32,22 @@ import { planRecordKinds } from "./adapters/record-plan";
 import { taskRecordKinds } from "./adapters/record-tasks";
 import { calendarEventAdapter, timeBlockAdapter } from "./adapters/calendar";
 import { brainDumpAdapter, textCaptureAdapter } from "./adapters/capture";
-import { createFileAdapters } from "./adapters/files";
-import { financeAdapters } from "./adapters/finance";
-import { timeEntryAdapter } from "./adapters/focus";
+import { createFileAdapters, fileKinds } from "./adapters/files";
+import { financeAdapters, financeKinds } from "./adapters/finance";
+import { historyAdapters } from "./adapters/histories";
+import { focusKinds, timeEntryAdapter } from "./adapters/focus";
 import { goalAdapter, goalReviewAdapter, lifeAreaAdapter } from "./adapters/goals";
-import { habitAdapter, habitEntryAdapter, routineAdapter, routineRunAdapter } from "./adapters/habits";
+import { habitAdapter, habitEntryAdapter, habitKinds, routineAdapter, routineRunAdapter } from "./adapters/habits";
 import { dailyPlanAdapter, planningReviewAdapter, prioritiesAdapter, workingHoursAdapter } from "./adapters/planning";
 import { createProjectAdapters } from "./adapters/projects";
 import { seedWorkflow } from "../repos/projects/core/seed";
-import { notificationPreferenceAdapter, reminderAdapter } from "./adapters/reminders";
+import { notificationPreferenceAdapter, reminderAdapter, reminderKinds } from "./adapters/reminders";
 import { checklistAdapter, labelAdapter } from "./adapters/task-links";
 import { recurrenceAdapter, taskAdapter } from "./adapters/tasks";
-import { createSettingsAdapters } from "./adapters/settings";
-import { journalAdapter, moodAdapter, noteAdapter, noteFolderAdapter } from "./adapters/writing";
+import { createSettingsAdapters, createSettingsKinds } from "./adapters/settings";
+import { defaultPreferences } from "@/features/preferences/preferences-store";
+import { DEFAULT_PLANNER_SETTINGS, type PlannerSettings } from "@/features/planner-settings/planner-settings";
+import { journalAdapter, moodAdapter, noteAdapter, noteFolderAdapter, writingKinds } from "./adapters/writing";
 import { GAPS, knownGaps, NESTED_COVERAGE, PLANNER_COVERAGE, PREFERENCES_COVERAGE, STORAGE_COVERAGE, TABLE_COVERAGE, WAITING_REASONS, type FieldMap } from "./coverage";
 import { createSyncRegistry } from "./registry";
 import { createAdapterCtx } from "./ctx";
@@ -103,7 +106,8 @@ describe("sync coverage registry", () => {
         for (const match of source.matchAll(/for \(const key of \[([^\]]+)\]/g)) found.push(...[...match[1]!.matchAll(/"(\w+)"/g)].map((m) => m[1]!));
       }
     }
-    expect(found.length).toBeGreaterThan(40);
+    // The scan itself works: reasons get fewer as gaps close, so this is only a floor.
+    expect(found.length).toBeGreaterThan(30);
     expect(found.filter((reason) => !Object.keys(WAITING_REASONS).some((known) => reason === known || (known.includes(" ") && reason.includes(known))))).toEqual([]);
   });
 
@@ -507,6 +511,22 @@ CASES.push(
   { adapter: goalReviewAdapter, table: "captureGoalLog", rows: { captureGoals: [goalRow(3)], captureGoalLog: [reviewRow] }, change: {}, created: { reflection: "b" }, data: { kind: "REVIEW" } },
 );
 
+/** One CLIENT_RECORD: read here, sent as a new record, written on the other device, read there the same. */
+async function travels(from: AnyAdapter, to: AnyAdapter, mine: LocalDb, other: LocalDb, localId: string): Promise<Row> {
+  const local = await inside(mine, from, () => from.read(createAdapterCtx(mine, Date.now), localId));
+  const next = local?.fields as Row;
+  expect(next, `${localId} is read`).toBeTruthy();
+  const command = await inside(mine, from, () => from.command(createAdapterCtx(mine, Date.now), { localId, id: id(66), desired: next, server: null, serverData: null, rev: 0, serverDeleted: false }));
+  expect(command?.operation, `${localId} is sent`).toBe("CLIENT_RECORD_PUT");
+  const body = command!.body as { kind: string; key: string; slot?: string; value: Row };
+  const data = { ...body, slot: body.slot ?? "" };
+  const fields = await inside(other, to, () => to.toFields(createAdapterCtx(other, Date.now), data));
+  const arrivedAs = await inside(other, to, () => to.localIdOf!(createAdapterCtx(other, Date.now), id(66), data));
+  await inside(other, to, () => to.write(createAdapterCtx(other, Date.now), { localId: arrivedAs!, fields: fields as never, data, scopeId: "" }));
+  const there = (await inside(other, to, () => to.read(createAdapterCtx(other, Date.now), arrivedAs!)))?.fields as Row;
+  expect(canonical(there), `${localId} arrives`).toBe(canonical(next));
+  return next;
+}
 // Private records (CLIENT_RECORD): one case per field, each on the record that carries it.
 const taskRecords = createClientRecordAdapter(taskRecordKinds) as AnyAdapter;
 for (const [kind, field, value, slot] of [
@@ -823,6 +843,218 @@ describe("synced fields travel", () => {
     const added = written.statuses.find((s) => s.name === "Waiting")!;
     expect(written.transitions[added.id]).toEqual(["todo"]);
     for (const field of ["projectWorkflows.projectId", "projectWorkflows.workflow", "projectWorkflows.workflow.statuses", "projectWorkflows.workflow.transitions", "projectWorkflows.workflow.name"]) proven.add(field);
+  });
+
+  // Settings sections: one CLIENT_RECORD each, from one browser storage to another.
+  it("CLIENT_RECORD settings sections", async () => {
+    const memory = () => {
+      const map = new Map<string, string>([
+        ["planexa.local.planner", JSON.stringify(DEFAULT_PLANNER_SETTINGS)],
+        ["planexa.local.prefs", JSON.stringify(defaultPreferences)],
+      ]);
+      return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v) };
+    };
+    const [here, there] = [memory(), memory()];
+    const [mine, other] = [await open(), await open()];
+    const planner = JSON.parse(here.getItem("planexa.local.planner")!) as PlannerSettings;
+    const changed = {
+      modules: { ...planner.modules, [Object.keys(planner.modules)[0]!]: false },
+      week: { weekStartsOn: 0, workDays: [0], halfDays: [1], weekendDays: [5] },
+      workHours: { start: "08:00", end: "12:00" },
+      planning: { rollover: "keep", defaultDurationMinutes: 45, defaultEnergy: "high" },
+      weeklyReview: { weekday: 1, time: "10:00" },
+      privacy: { journalLock: true, financeLock: true },
+      insights: { protectedFocus: { start: "09:00", end: "10:00" }, estimateBuffers: { design: 20 } },
+    };
+    here.setItem("planexa.local.planner", JSON.stringify({ ...planner, ...changed }));
+    here.setItem("planexa.local.prefs", JSON.stringify({ ...defaultPreferences, digits: "latn", currency: "rial" }));
+    const adapterFor = (settings: typeof here) => createClientRecordAdapter(createSettingsKinds({ settings })) as AnyAdapter;
+    for (const section of [...Object.keys(changed), "digits", "currency"]) {
+      await travels(adapterFor(here), adapterFor(there), mine, other, `SETTING/${section}`);
+    }
+    expect(JSON.parse(there.getItem("planexa.local.planner")!)).toMatchObject(changed);
+    expect(JSON.parse(there.getItem("planexa.local.prefs")!)).toMatchObject({ digits: "latn", currency: "rial" });
+  });
+
+  // Fields that travel as CLIENT_RECORD: the other device has the record itself, without them.
+  const projectRows = { projectTasks: [pTask(40)] };
+  const reminderRow: Row = { id: id(25), title: "R", body: null, taskId: null, schedule: { kind: "at", at: "2027-01-01T09:00:00.000Z" }, channels: ["inApp"], urgent: false, state: "active", nextAt: null, armedAt: 0, ...bits };
+  const noteRow: Row = { id: id(27), ...bits, note: { id: id(27), title: "N", content: { format: "MARKDOWN", version: 1, content: "a" }, folderId: null, taskId: null, goalId: null, state: "ACTIVE", revisionId: "x", createdAt: AT } };
+  const dayRow: Row = { id: day, ...bits, entry: { day, mood: 3, energy: null, checkedInAt: AT, wentWell: "", text: "a", prompts: [], tags: [], updatedAt: AT } };
+  const recordRow: Row = { id: id(28), day, createdAt: AT, recordedAt: AT, deleted: false, title: "a", content: "a", timezone: "Asia/Tehran", ...bits };
+  const later = "2026-09-01T03:00:00.000Z";
+  const habitRow: Row = { id: id(23), title: "H", pinned: false, doneDays: [], restWeekdays: [], startDay: "2026-10-01", rank: 0, reminderArmedAt: 0, target: { amount: 8, unit: "count", label: null }, ...bits };
+  const routineRow: Row = { id: id(24), title: "R", habitIds: [], archived: false, schedule: null, createdAt: 1, ...bits };
+  const runRow: Row = { id: `${id(24)}:${day}`, routineId: id(24), date: day, state: "RUNNING", revision: 1, scheduledAt: null, startedAt: null, completedAt: null, ...bits };
+
+  it.each([
+    ["habits", "habits", `HABIT/${id(23)}`, habitRow, { pinned: true, rank: 7, startDay: "2026-10-03", target: { amount: 8, unit: "Count", label: null } }, {}, ["pinned", "rank", "startDay", "target"]],
+    ["habitRoutines", "habitRoutines", `ROUTINE/${id(24)}`, routineRow, { createdAt: Date.parse(later) }, {}, ["createdAt"]],
+    ["habitRoutineDays", "habitRoutineDays", `ROUTINE_RUN/${id(24)}:${day}`, runRow, { scheduledAt: later, startedAt: later, completedAt: later }, { habitRoutines: [routineRow] }, ["scheduledAt", "startedAt", "completedAt"]],
+    ["habitReminders", "habitReminders", `REMINDER/${id(25)}`, reminderRow, { taskId: id(40) }, projectRows, ["taskId"]],
+    ["notesNotes", "notesNotes", `NOTE/${id(27)}`, noteRow, { note: { ...(noteRow.note as Row), createdAt: later, taskId: id(40) } }, projectRows, []],
+    ["notesJournal", "notesJournal", `JOURNAL/${day}`, dayRow, { entry: { ...(dayRow.entry as Row), checkedInAt: later } }, {}, []],
+    ["notesJournalRecords", "notesJournalRecords", `JOURNAL/${id(28)}`, recordRow, { createdAt: later }, {}, ["createdAt"]],
+  ] as [string, string, string, Row, Row, Record<string, Row[]>, string[]][])("CLIENT_RECORD %s fields", async (_name, table, localId, row, change, beside, fields) => {
+    const adapter = createClientRecordAdapter([...habitKinds, ...reminderKinds, ...writingKinds]) as AnyAdapter;
+    const [mine, other] = [await open(), await open()];
+    for (const db of [mine, other]) {
+      for (const [name, rows] of Object.entries(beside)) await db.table(name).bulkPut(structuredClone(rows));
+      await db.table(table).put(structuredClone(row));
+    }
+    await mine.table(table).put({ ...structuredClone(row), ...structuredClone(change) });
+    await travels(adapter, adapter, mine, other, localId);
+    const written = (await other.table(table).get(String(row.id))) as Row;
+    expect(written).toMatchObject(change);
+    expect((await unregistered(other)).unknown).toEqual([]);
+    for (const field of fields) proven.add(`${table}.${field}`);
+    if (table === "notesNotes") for (const field of ["createdAt", "taskId"]) proven.add(`notesNotes.note.${field}`);
+    if (table === "notesJournal") proven.add("notesJournal.entry.checkedInAt");
+  });
+
+  // Finance, focus and file extras.
+  const entryRow: Row = { id: id(21), opId: id(22), day, days: [day], startAt: "2026-10-05T05:00:00.000Z", endAt: "2026-10-05T05:25:00.000Z", startMs: 0, endMs: 1, durationMs: 1, timezone: "Asia/Tehran", cycle: 1, taskId: null, source: "focus", ...bits };
+  const fileRow: Row = { id: id(67), ownerType: "task", ownerId: id(10), folderId: null, name: "a.txt", mime: "text/plain", sizeBytes: 1, sha256: "s", version: 1, versions: [{ version: 1, blobId: "b", sizeBytes: 1, sha256: "s", mime: "text/plain", name: "a.txt", at: 1 }], scan: "not-scanned-local", createdAt: 1, ...bits };
+  const folderRow2: Row = { id: id(68), projectId: id(1), name: "F", nameKey: "f", createdAt: 1, ...bits };
+  const linkRow: Row = { id: `${id(10)}:${id(67)}`, taskId: id(10), fileId: id(67), attachedAt: 1, rev: 1 };
+  const voiceRow: Row = { id: id(67), fileId: id(67), durationMs: 1, sampleRate: 1, createdAt: 1, updatedAt: 1, rev: 1 };
+  const at = Date.parse(later);
+
+  it.each([
+    ["financeAccounts", account, {}],
+    ["financeTransactions", txRows.financeTransactions[0] as Row, {}],
+    ["financeLedger", ledgerRow, {}],
+    ["financeBudgetDefs", budgetRow, {}],
+    ["financeSavings", { id: id(73), revisionId: id(74), name: "S", currency: "IRR", scale: 0, target: "100", mode: "MANUAL", accountId: null, manualAmount: "0", archived: false, createdAt: 1, ...bits }, {}],
+  ] as [string, Row, Record<string, Row[]>][])("CLIENT_RECORD %s.createdAt", async (table, row, beside) => {
+    const adapter = createClientRecordAdapter(financeKinds) as AnyAdapter;
+    const [mine, other] = [await open(), await open()];
+    for (const db of [mine, other]) {
+      for (const [name, rows] of Object.entries(beside)) await db.table(name).bulkPut(structuredClone(rows));
+      await db.table(table).put(structuredClone(row));
+    }
+    await mine.table(table).put({ ...structuredClone(row), createdAt: at });
+    await travels(adapter, adapter, mine, other, `FINANCE/${String(row.id)}`);
+    expect(((await other.table(table).get(String(row.id))) as Row).createdAt).toBe(at);
+    proven.add(`${table}.createdAt`);
+  });
+
+  it("CLIENT_RECORD a savings version the server never saw", async () => {
+    const adapter = createClientRecordAdapter(financeKinds) as AnyAdapter;
+    const [mine, other] = [await open(), await open()];
+    const goal: Row = { id: id(73), revisionId: id(74), name: "S", currency: "IRR", scale: 0, target: "200", mode: "MANUAL", accountId: null, manualAmount: "0", archived: false, createdAt: 1, ...bits };
+    const version: Row = { ...goal, id: id(69), goalId: id(73), revisionId: id(69), target: "100" };
+    await mine.table("financeSavings").put(goal);
+    await other.table("financeSavings").put(goal);
+    await mine.table("financeSavingsVersions").put(version);
+    await travels(adapter, adapter, mine, other, `SAVINGS_VERSION/${id(73)}/${id(69)}`);
+    expect(await other.table("financeSavingsVersions").get(id(69))).toMatchObject({ goalId: id(73), target: "100", name: "S" });
+  });
+
+  it.each([
+    ["timeEntry", `TIME_ENTRY/${id(21)}`, entryRow, { cycle: 3 }, {}, ["cycle"]],
+    ["localFiles", `FILE/${id(67)}`, fileRow, { createdAt: at, versions: [{ ...(fileRow.versions as Row[])[0], at, note: "n", restoredFrom: 1 }] }, { tasks: [taskRow(10)] }, ["createdAt"]],
+    ["localFileFolders", `FILE_FOLDER/${id(68)}`, folderRow2, { createdAt: at }, {}, ["createdAt"]],
+    ["localTaskFileLinks", `TASK_FILE/${id(10)}/${id(67)}`, linkRow, { attachedAt: at }, {}, ["attachedAt"]],
+  ] as [string, string, Row, Row, Record<string, Row[]>, string[]][])("CLIENT_RECORD %s fields", async (table, localId, row, change, beside, fields) => {
+    const adapter = createClientRecordAdapter([...focusKinds, ...fileKinds]) as AnyAdapter;
+    const [mine, other] = [await open(), await open()];
+    for (const db of [mine, other]) {
+      for (const [name, rows] of Object.entries(beside)) await db.table(name).bulkPut(structuredClone(rows));
+      await db.table(table).put(structuredClone(row));
+    }
+    await mine.table(table).put({ ...structuredClone(row), ...structuredClone(change) });
+    await travels(adapter, adapter, mine, other, localId);
+    expect((await other.table(table).get(String(row.id))) as Row).toMatchObject(change);
+    for (const field of fields) proven.add(`${table}.${field}`);
+    if (table === "localFiles") for (const field of ["at", "note", "restoredFrom"]) proven.add(`localFiles.versions[].${field}`);
+    if (table === "localFiles") {
+      await other.table("localVoiceCaptures").put(voiceRow);
+      await inside(other, adapter, () => adapter.write(createAdapterCtx(other, Date.now), { localId, fields: { createdAt: later, versions: null } as never, data: { value: {} }, scopeId: "" }));
+      expect(((await other.table("localVoiceCaptures").get(id(67))) as Row).createdAt).toBe(at);
+      proven.add("localVoiceCaptures.createdAt");
+    }
+  });
+
+  it("CLIENT_RECORD count-only focus sessions", async () => {
+    const adapter = createClientRecordAdapter(focusKinds) as AnyAdapter;
+    const [mine, other] = [await open(), await open()];
+    await mine.table("focusDay").put({ day, cycle: 2, extra: 2, ...bits });
+    await inside(mine, adapter, async () => void (await focusKinds[1]!.allocate!(createAdapterCtx(mine, Date.now))));
+    const ids = await inside(mine, adapter, () => adapter.listLocal(createAdapterCtx(mine, Date.now)));
+    expect(ids).toHaveLength(2);
+    for (const localId of ids) {
+      const fields = (await inside(mine, adapter, () => adapter.read(createAdapterCtx(mine, Date.now), localId)))!.fields!;
+      const command = await inside(mine, adapter, () => adapter.command(createAdapterCtx(mine, Date.now), { localId, id: id(66), desired: fields, server: null, serverData: null, rev: 0, serverDeleted: false }));
+      const data = command!.body as Row;
+      expect(data.value).toEqual({ count: 1 });
+      await inside(other, adapter, () => adapter.write(createAdapterCtx(other, Date.now), { localId, fields, data, scopeId: "" }));
+    }
+    expect(((await other.table("focusDay").get(day)) as Row).extra).toBe(2);
+    proven.add("focusDay.day");
+    proven.add("focusDay.extra");
+  });
+
+  // Histories: pull only, merged after the pull; what arrives on the other device is the proof.
+  const versionRecord = (type: string, n: number, data: Row) => ({ key: `${type}|${id(n)}`, localKey: `${type}|${id(n)}`, type, id: id(n), localId: id(n), scope: "", rev: 1, base: {}, baseData: data, deleted: false, gen: 0, planned: 0 });
+  const run = (db: LocalDb, type: string) => historyAdapters.find((a) => a.type === type)!.prepare!(createAdapterCtx(db, Date.now), async () => {});
+
+  it("HABIT_ENTRY_VERSION builds the history once, in order", async () => {
+    const other = await open();
+    await other.table("habits").put({ id: id(23), title: "H", pinned: false, doneDays: [day], restWeekdays: [], rank: 0, reminderArmedAt: 0, ...bits });
+    // The row the app itself added when the entry arrived: the latest version seen a second time.
+    await other.table("habitEntryRevisions").put({ id: `${id(23)}|${day}|1`, habitId: id(23), localDate: day, rev: 1, kind: "QUANTITY", state: "RECORDED", value: "3", recordedAt: "2026-10-05T12:00:00.000Z" });
+    const version = (value: string, at: string) => ({ entryId: id(90), habitId: id(23), kind: "QUANTITY", state: "RECORDED", localDate: day, value, recordedAt: at });
+    await other.table("syncRecords").bulkPut([versionRecord("HABIT_ENTRY_VERSION", 91, version("1", "2026-10-05T08:00:00.000Z")), versionRecord("HABIT_ENTRY_VERSION", 92, version("3", "2026-10-05T09:00:00.000Z"))]);
+    await run(other, "HABIT_ENTRY_VERSION");
+    await run(other, "HABIT_ENTRY_VERSION");
+    const rows = ((await other.table("habitEntryRevisions").toArray()) as Row[]).sort((a, b) => Number(a.rev) - Number(b.rev));
+    expect(rows.map((r) => [r.habitId, r.localDate, r.rev, r.kind, r.state, r.value, r.recordedAt])).toEqual([
+      [id(23), day, 1, "QUANTITY", "RECORDED", "1", "2026-10-05T08:00:00.000Z"],
+      [id(23), day, 2, "QUANTITY", "RECORDED", "3", "2026-10-05T09:00:00.000Z"],
+    ]);
+    for (const field of ["habitId", "localDate", "kind", "state", "value", "recordedAt"]) proven.add(`habitEntryRevisions.${field}`);
+  });
+
+  it("NOTE_VERSION builds the history below the current note", async () => {
+    const other = await open();
+    const note = { id: id(27), title: "B", content: { format: "MARKDOWN", version: 1, content: "two" }, folderId: null, taskId: null, goalId: null, state: "ACTIVE", revision: 1, revisionId: `${id(27)}:1`, previousRevisionId: null, current: true, createdAt: AT, recordedAt: "2026-10-05T12:00:00.000Z" };
+    await other.table("notesNotes").put({ id: id(27), rev: 1, updatedAt: 1, note });
+    const version = (title: string, content: string, at: string) => ({ noteId: id(27), title, content, folderId: null, taskId: null, goalId: null, state: "ACTIVE", createdAt: AT, recordedAt: at });
+    await other.table("syncRecords").bulkPut([versionRecord("NOTE_VERSION", 93, version("A", "one", "2026-10-05T08:00:00.000Z")), versionRecord("NOTE_VERSION", 94, version("B", "two", "2026-10-05T09:00:00.000Z"))]);
+    await run(other, "NOTE_VERSION");
+    await run(other, "NOTE_VERSION");
+    const rows = (await other.table("notesRevisions").toArray()) as { id: string; noteId: string; note: Row }[];
+    expect(rows.map((r) => [r.noteId, r.note.revision, r.note.title, r.note.current])).toEqual([[id(27), 1, "A", false]]);
+    expect(((await other.table("notesNotes").get(id(27))) as { rev: number; note: Row }).note).toMatchObject({ revision: 2, title: "B", current: true });
+    proven.add("notesRevisions.noteId");
+    proven.add("notesRevisions.note");
+  });
+
+  it("CLIENT_RECORD finance history rows keep their own creation instant", async () => {
+    const adapter = createClientRecordAdapter(financeKinds) as AnyAdapter;
+    const [mine, other] = [await open(), await open()];
+    const row: Row = { ...(txRows.financeTransactions[0] as Row), effect: "POSTED", state: "REVERSED", rootId: id(77) };
+    await mine.table("financeTxHistory").put({ ...row, createdAt: at });
+    await other.table("financeTxHistory").put(structuredClone(row));
+    await travels(adapter, adapter, mine, other, `FINANCE/${String(row.id)}`);
+    expect(((await other.table("financeTxHistory").get(String(row.id))) as Row).createdAt).toBe(at);
+    proven.add("financeTxHistory.createdAt");
+  });
+
+  it("HABIT a changed target amount is sent and arrives", async () => {
+    const habit: Row = { id: id(23), title: "H", pinned: false, doneDays: [], restWeekdays: [], startDay: "2026-10-01", rank: 0, reminderArmedAt: 0, target: { amount: 8, unit: "count", label: null }, ...bits };
+    const [mine, other] = [await open(), await open()];
+    await mine.table("habits").put({ ...habit, target: { amount: 10, unit: "count", label: null } });
+    await other.table("habits").put(habit);
+    const read = async (db: LocalDb) => (await inside(db, habitAdapter, () => habitAdapter.read(createAdapterCtx(db, Date.now), id(23))))!.fields!;
+    const [old, next] = [await read(other), await read(mine)];
+    const data = { schedules: [{ revision: 1, effectiveFrom: "2026-10-01", target: "8", status: "ACTIVE", schedule: { startDate: "2026-10-01", rule: { kind: "DAILY" } } }] };
+    const command = await inside(mine, habitAdapter, () => habitAdapter.command(createAdapterCtx(mine, Date.now), { localId: id(23), id: id(23), desired: next, server: old, serverData: data, rev: 1, serverDeleted: false }));
+    expect((command!.body as Row).target).toBe("10");
+    await inside(other, habitAdapter, () => habitAdapter.write(createAdapterCtx(other, Date.now), { localId: id(23), fields: next, data: {}, scopeId: "" }));
+    expect((await other.table("habits").get(id(23))) as Row).toMatchObject({ target: { amount: 10 } });
+    proven.add("habits.target");
   });
 
   it("lists every synced field that has no proof", () => {

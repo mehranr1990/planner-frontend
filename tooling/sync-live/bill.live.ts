@@ -216,19 +216,20 @@ describe("bill payments against the real server", () => {
     expect(cloudBill).toEqual([expect.objectContaining({ archived: true })]);
   });
 
-  it("a payment of a version the server refuses (dated before today) stays here and is never called synced", async () => {
+  it("a payment of a version dated before today: the server takes both, the expense exists once on every device", async () => {
     // Due monthly since a month ago, so a version dated yesterday rules today's occurrence.
-    const { user, a } = await pair({ dueDay: addDaysToDay(today, -31) });
+    const { user, a, b } = await pair({ dueDay: addDaysToDay(today, -31) });
     const due = (await a.repos.bills.preview((await theBill(a)).id, addDaysToDay(today, -1), addDaysToDay(today, 31)))[0]!.key;
     await a.repos.bills.update(await theBill(a), { amountRial: "800" }, addDaysToDay(today, -1));
     await a.repos.bills.recordPayment(await theBill(a), due);
-    for (let round = 0; round < 3; round++) await a.run();
-    expect(await serverPayments(user)).toHaveLength(0);
-    expect((await entries(a)).map((e) => e.amountRial)).toEqual(["800.00"]);
-    expect(await balances(a)).toEqual(["Bank=9200.00"]);
-    const status = await a.engine.status();
-    expect(status.refused.length).toBeGreaterThan(0);
-    expect((await a.run()).state).not.toBe("synced");
+    await settle(a, b);
+    expect(await serverPayments(user)).toHaveLength(1);
+    for (const d of [a, b]) {
+      expect((await entries(d)).map((e) => e.amountRial)).toEqual(["800.00"]);
+      expect(await balances(d)).toEqual(["Bank=9200.00"]);
+      expect((await d.engine.status()).refused).toEqual([]);
+    }
+    expect((await a.run()).state).toBe("synced");
   });
 
   it("an income bill records income once", async () => {

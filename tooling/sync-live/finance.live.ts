@@ -163,7 +163,10 @@ describe("finance against the real server", () => {
     expect(cloud.live.filter((t) => t.billId)).toHaveLength(1); // the payment is posted once
     expect((await rows(b, "financeTransactions")).map((r) => String(r.title)).sort()).toEqual(["Water", "legacy", "lunch", "salary", "undone"]);
     expect(Object.keys(await localBalances(b)).sort()).toEqual(["Bank", "Cash", "Old"]);
-    expect((await rows(b, "financeSavingsVersions")).length).toBe(2); // earlier versions stay on the device that made them
+    // The history travels too: the same versions on both devices, none twice.
+    const history = async (d: Device) => (await rows(d, "financeSavingsVersions")).map((v) => JSON.stringify([v.name, v.target, v.mode, v.manualAmount, v.archived])).sort();
+    expect(await history(b)).toHaveLength(3);
+    expect(await history(b)).toEqual(await history(a));
     const monthA = await a.repos.finance.month(today);
     expect(await b.repos.finance.month(today)).toEqual(monthA);
     // Nothing is created twice by further cycles.
@@ -334,15 +337,15 @@ describe("finance against the real server", () => {
     expect(await cloud.list("finance/bills?limit=100&archived=true")).toHaveLength(1);
   });
 
-  it("reports a bill version dated before today as refused, never as synced", async () => {
+  it("sends a bill version dated before today", async () => {
     const { a } = await pair();
     const past = addDaysToDay(today, -40);
     const bill = await a.repos.bills.create({ name: "Old rent", kind: "expense", amountRial: "1", dueDay: past, repeat: { frequency: "monthly", interval: 1, weekdays: [], until: null, count: null } });
     await a.repos.bills.update(bill, { amountRial: "2" }, addDaysToDay(today, -10));
     await a.turnOn();
     await settle(a);
-    expect((await a.engine.status()).refused).toHaveLength(1);
-    expect((await a.run()).state).toBe("pending");
+    expect((await a.engine.status()).refused).toEqual([]);
+    expect((await a.run()).state).toBe("synced");
     expect((await rows(a, "financeBillVersions")).length).toBe(2);
   });
 

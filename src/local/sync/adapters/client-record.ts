@@ -41,6 +41,8 @@ export interface RecordKind {
   /** false = the target is not here yet. */
   write(ctx: AdapterCtx, ref: RecordRef, fields: Fields): Promise<boolean | void>;
   remove?(ctx: AdapterCtx, ref: RecordRef): Promise<void>;
+  /** Overrides the adapter's rule for a first contact with a differing value (true = take the cloud's). */
+  pristine?(ctx: AdapterCtx, ref: RecordRef): Promise<boolean>;
   /** Server `key` of a local target, and back. */
   key(ctx: AdapterCtx, target: string): Promise<string>;
   target(ctx: AdapterCtx, key: string): Promise<string>;
@@ -113,7 +115,8 @@ export function createClientRecordAdapter(kinds: readonly RecordKind[]): EntityA
     outbox,
     /** A target this device never wrote to (it arrived by sync) takes the cloud's values on first contact. */
     async pristine(ctx, localId) {
-      const { ref, record } = await at(ctx, localId);
+      const { handler, ref, record } = await at(ctx, localId);
+      if (handler?.pristine) return handler.pristine(ctx, ref);
       return !record?.planned && !(await ctx.db.table("outbox").filter((row: OutboxRecord) => row.entityId === ref.target).count());
     },
     async listLocal(ctx) {

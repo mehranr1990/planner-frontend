@@ -108,9 +108,10 @@ describe("never an unqualified synced", () => {
 
   it("local data under an open gap is named, not called synced", async () => {
     const { db, engine } = await world([]);
-    await db.table("habits").put({ id: "h", title: "h", pinned: true });
+    const links = ["b", "a"].map((id) => ({ id, kind: "url", label: id, url: id }));
+    await db.table("tasks").put({ id: "t", title: "t", scope: "personal", links, status: "open", done: 0 });
     expect(await headline(engine, await engine.runOnce())).toBe("partial");
-    expect((await engine.status()).stays).toContainEqual({ gap: "habit-pinned", count: 1 });
+    expect((await engine.status()).stays).toContainEqual({ gap: "task-link-order", count: 1 });
   });
 
   it("a second column of one server status, and a board in its own order, are named", async () => {

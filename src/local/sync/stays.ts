@@ -4,13 +4,9 @@
  * adapter already reports item by item (status().waiting / refused) are in `SHOWN_PER_ITEM`; stays.test.ts fails on a
  * gap that is in neither list.
  */
-import { PLANNER_KEY, PREFS_KEY } from "../boot/prefs";
-import { DEFAULT_PLANNER_SETTINGS, parsePlannerSettings } from "@/features/planner-settings/planner-settings";
-import { parsePreferences, preferencesForLocale } from "@/features/preferences/preferences-store";
 import type { LocalDb } from "../db";
 import { joinKey } from "./ctx";
 import { knownGaps } from "./coverage";
-import { same } from "./merge";
 import { recordsTable } from "./tables";
 
 export interface Stays {
@@ -24,25 +20,12 @@ type Storage = Pick<globalThis.Storage, "getItem"> | null;
 type Probe = (db: LocalDb, storage: Storage) => Promise<number>;
 
 const rows = async (db: LocalDb, name: string): Promise<Row[]> => (db.tables.some((t) => t.name === name) ? ((await db.table(name).toArray()) as Row[]) : []);
-const filled = (value: unknown) => (Array.isArray(value) ? value.length > 0 : value !== null && value !== undefined && value !== "" && value !== false && value !== 0);
 const list = (value: unknown) => (Array.isArray(value) ? (value as Row[]) : []);
 
 const where =
   (name: string, test: (row: Row) => boolean): Probe =>
   async (db) =>
     (await rows(db, name)).filter(test).length;
-const has = (name: string, ...fields: string[]): Probe => where(name, (row) => fields.some((field) => filled(row[field])));
-/** Order is data only once there are two items to put in order. */
-const ordered =
-  (...names: string[]): Probe =>
-  async (db) => {
-    let total = 0;
-    for (const name of names) {
-      const n = (await rows(db, name)).length;
-      if (n > 1) total += n;
-    }
-    return total;
-  };
 const extraRevisions =
   (name: string, group: (row: Row) => unknown): Probe =>
   async (db) => {
@@ -56,30 +39,6 @@ const COLUMN_ORDER = ["todo", "active", "review", "done", "blocked", "canceled"]
 const serverStatus = (category: unknown) => (category === "review" || category === "blocked" ? "active" : category);
 
 const instant = (value: unknown) => (typeof value === "number" ? value : typeof value === "string" ? Date.parse(value) : NaN);
-
-/**
- * Creation and similar instants: an item counts when the cloud holds it with another instant (or none). Items not sent
- * yet are pending on their own and are not counted here.
- */
-type Stamp = [table: string, types: string[], read: (row: Row) => Row, ...fields: string[]];
-const self = (row: Row) => row;
-const stamps =
-  (...specs: Stamp[]): Probe =>
-  async (db) => {
-    const counted = new Set<string>();
-    for (const [name, types, read, ...fields] of specs) {
-      for (const row of await rows(db, name)) {
-        const value = read(row);
-        for (const type of types) {
-          const record = await recordsTable(db).where("localKey").equals(joinKey(type, String(row.id))).first();
-          if (!record?.rev || record.deleted) continue;
-          const theirs = (record.baseData ?? {}) as Row;
-          if (fields.some((field) => filled(value[field]) && !(Math.abs(instant(value[field]) - instant(theirs[field])) < 1000))) counted.add(`${name}|${String(row.id)}`);
-        }
-      }
-    }
-    return counted.size;
-  };
 
 /** The cloud's copy of one record, as this device last saw it. */
 async function cloudCopy(db: LocalDb, type: string, id: unknown): Promise<Row | null> {
@@ -117,65 +76,12 @@ const linkOrder = where("tasks", (task) => {
 
 const nested = (key: string) => (row: Row) => (row[key] ?? {}) as Row;
 
-function stored(storage: Storage, key: string): Row | null {
-  try {
-    const value = JSON.parse(storage?.getItem(key) ?? "null") as unknown;
-    return value && typeof value === "object" ? (value as Row) : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Settings changed away from what a device starts with. */
-const appSettings: Probe = async (_db, storage) => {
-  let count = 0;
-  const prefs = stored(storage, PREFS_KEY);
-  if (prefs) {
-    const mine = parsePreferences(prefs);
-    const usual = { ...preferencesForLocale(mine.locale), currency: "toman" };
-    for (const key of ["digits", "currency"] as const) if (mine[key] !== usual[key]) count += 1;
-  }
-  const planner = stored(storage, PLANNER_KEY);
-  if (planner) {
-    const mine = parsePlannerSettings(planner) as unknown as Row;
-    const usual = DEFAULT_PLANNER_SETTINGS as unknown as Row;
-    // `focus` has a sync type of its own.
-    for (const key of Object.keys(usual)) if (key !== "version" && key !== "focus" && !same(mine[key], usual[key])) count += 1;
-  }
-  return count;
-};
-
 export const PROBES: Readonly<Record<string, Probe>> = {
   "task-link-order": linkOrder,
   "goal-review-stamps": reviewFigures,
   "project-note-instant": noteInstants,
-  "habit-pinned": has("habits", "pinned"),
-  "habit-order": ordered("habits", "habitRoutines"),
-  "habit-history": has("habitEntryRevisions", "id"),
-  "routine-times": async (db) =>
-    (await has("habitRoutineDays", "scheduledAt", "startedAt", "completedAt")(db, null)) + (await stamps(["habitRoutines", ["ROUTINE"], self, "createdAt"])(db, null)),
-  "writing-history": async (db) =>
-    (await extraRevisions("notesRevisions", (row) => row.noteId)(db, null)) + (await extraRevisions("notesJournalRevisions", (row) => row.ref)(db, null)),
-  "writing-stamps": stamps(
-    ["notesNotes", ["NOTE"], nested("note"), "createdAt"],
-    ["notesJournalRecords", ["JOURNAL"], self, "createdAt"],
-    ["notesJournal", ["MOOD"], nested("entry"), "checkedInAt"],
-  ),
-  "finance-savings-history": extraRevisions("financeSavingsVersions", (row) => row.goalId),
-  "finance-stamps": stamps(
-    ...["financeTransactions", "financeTxHistory", "financeLedger"].map((name): Stamp => [name, ["FINANCE_TRANSACTION"], self, "createdAt"]),
-    ["financeAccounts", ["FINANCE_ACCOUNT"], self, "createdAt"],
-    ["financeBudgetDefs", ["FINANCE_BUDGET"], self, "createdAt"],
-    ["financeSavings", ["FINANCE_SAVINGS_GOAL"], self, "createdAt"],
-  ),
-  "focus-count-only": async (db) => (await has("focusDay", "extra")(db, null)) + (await has("timeEntry", "cycle")(db, null)),
-  "settings-app": appSettings,
-  "file-version-notes": where("localFiles", (file) => list(file.versions).some((v) => filled(v.note) || filled(v.restoredFrom))),
-  "file-stamps": stamps(
-    ["localFiles", ["FILE", "PROJECT_FILE"], self, "createdAt"],
-    ["localFileFolders", ["PROJECT_FILE_FOLDER"], self, "createdAt"],
-    ["localTaskFileLinks", ["FILE_LINK"], self, "attachedAt"],
-  ),
+  // Note revisions are carried; journal and mood ones are not.
+  "writing-history": extraRevisions("notesJournalRevisions", (row) => row.ref),
   // Drafts, a task in a column that is not the first of its server status, and a board laid out in another order.
   "project-workflow": async (db) => {
     let count = (await rows(db, "projectWorkflowDrafts")).length;
@@ -201,19 +107,15 @@ export const PROBES: Readonly<Record<string, Probe>> = {
 export const SHOWN_PER_ITEM: Readonly<Record<string, string>> = {
   "task-project-copy": "waiting: not-synced:<field>",
   "recurrence-master-edit": "refused: RECURRENCE_MASTER",
-  "project-task-planning": "waiting",
   "calendar-recurrence-edit": "waiting",
+  "reminder-task-rule": "waiting",
   "capture-triage": "waiting",
   "habit-unit": "waiting",
-  "finance-bill-backdate": "refused",
-  "focus-task-link": "waiting",
   "file-project-link": "waiting",
   "file-versions": "waiting: versions-not-synced (Project files)",
   "file-target": "waiting: target-not-supported (downloads)",
   "saved-filters": "no local store; nothing on this device",
   "settings-timezone": "no local setting; nothing on this device",
-  "routine-time-zone": "waiting",
-  "reminder-deleted-task": "waiting",
   "project-delete-restore": "waiting",
   "project-activity": "waiting",
   "project-allocation": "waiting",

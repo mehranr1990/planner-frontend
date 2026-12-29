@@ -500,10 +500,9 @@ describe("archiving together with other pending work", () => {
     const b = await second(account);
     expect(await routines(b)).toEqual(await routines(a));
     expect(await runs(b)).toEqual(await runs(a));
-    // Uncarried: a day logged before the start day moves the cloud's start back; this device keeps its own.
-    const shared = async (d: Device) => (await habits(d)).map(({ startDay: _own, ...h }) => h);
-    expect(await shared(b)).toEqual(await shared(a));
-    expect((await b.db.table("habits").get(habit.id))).toMatchObject({ archived: true, title: "Floss daily", doneDays: [ago(1)], startDay: ago(1) });
+    // A day logged before the start moves the cloud's start back; the other device still gets this device's own.
+    expect(await habits(b)).toEqual(await habits(a));
+    expect((await b.db.table("habits").get(habit.id))).toMatchObject({ archived: true, title: "Floss daily", doneDays: [ago(1)], startDay: today });
   });
 });
 
@@ -610,7 +609,7 @@ describe("changes that must not damage the cloud or get stuck", () => {
     await a.turnOn();
     await synced(a);
     expect((await items(account, "notes")).map((n) => n.id)).toEqual([note.id]);
-    expect(await reasons(a)).toEqual(["REMINDER: The task of this reminder was deleted"]);
+    expect(await reasons(a)).toEqual(["REMINDER: A reminder counted from a Project or deleted task is not synced yet"]);
     expect((await a.db.table("notesNotes").get(note.id))!.note.taskId).toBe(task.id);
   });
 
@@ -669,7 +668,7 @@ describe("changes that must not damage the cloud or get stuck", () => {
     expect((await b.db.table("notesFolders").get(folder.id))!.folder.state).toBe("ARCHIVED");
   });
 
-  it("uses the app's own time zone for a routine on a new account, or says why it cannot", async () => {
+  it("sends a routine of the app's own time zone to an account in another one, and keeps that zone", async () => {
     const { account, a } = await linked();
     await rest(account, "PATCH", "me/settings", { timezone: "Europe/Berlin" }, ifMatch(1));
     await synced(a);
@@ -677,16 +676,13 @@ describe("changes that must not damage the cloud or get stuck", () => {
     const routine = await a.repos.routines.create({ title: "Zoned", habitIds: [habit.id] });
     await a.repos.routines.setSchedule(routine, { kind: "DAILY", startDate: ago(5), endDate: null, weekdays: [], startTime: "00:00", expectedMinutes: null, reminder: false, timezone: getPlannerTimeZone() });
     await a.repos.routines.execute((await a.repos.routines.occurrences(routine.id, ago(1), today))[0]!, "COMPLETE");
-    await a.run();
-    await a.run();
-    expect((await a.engine.status()).refused).toEqual([]);
-    expect((await reasons(a)).map((r) => r.split(":")[0])).toEqual(["ROUTINE", "ROUTINE_RUN"]);
-    // The account takes the app's zone (on another device, online): the schedule and the run then go.
-    await rest(account, "PATCH", "me/settings", { timezone: getPlannerTimeZone() }, ifMatch(2));
-    await a.run();
     await synced(a);
+    await synced(a);
+    expect((await a.engine.status()).refused).toEqual([]);
+    expect(await reasons(a)).toEqual([]);
     const b = await second(account);
     expect(await runs(b)).toEqual(await runs(a));
     expect(await routines(b)).toEqual(await routines(a));
+    expect(((await b.db.table("habitRoutines").get(routine.id))!.schedule as { timezone: string }).timezone).toBe(getPlannerTimeZone());
   });
 });

@@ -2,23 +2,25 @@
 import { calendarEventAdapter, timeBlockAdapter } from "./adapters/calendar";
 import { brainDumpAdapter, textCaptureAdapter, voiceCaptureAdapter } from "./adapters/capture";
 import { createClientRecordAdapter } from "./adapters/client-record";
+import { withNotice } from "./adapters/client-record-b";
 import type { FileBytes } from "./adapters/file-bytes";
-import { createFileAdapters } from "./adapters/files";
-import { financeAdapters } from "./adapters/finance";
-import { timeEntryAdapter } from "./adapters/focus";
+import { createFileAdapters, fileKinds } from "./adapters/files";
+import { financeAdapters, financeKinds, savingsHistoryAdapter } from "./adapters/finance";
+import { focusKinds, timeEntryAdapter } from "./adapters/focus";
 import { goalAdapter, goalReviewAdapter, lifeAreaAdapter } from "./adapters/goals";
-import { habitAdapters } from "./adapters/habits";
+import { habitAdapters, habitKinds } from "./adapters/habits";
+import { historyAdapters, historyKinds } from "./adapters/histories";
 import { createProjectAdapters, type ProjectSyncOptions } from "./adapters/projects";
 import { dailyPlanAdapter, planningReviewAdapter, prioritiesAdapter, weeklyPlanAdapter, workingHoursAdapter } from "./adapters/planning";
 import { captureRecordKinds } from "./adapters/record-capture";
 import { goalRecordKinds, goalTargetAdapter } from "./adapters/record-goals";
 import { planRecordKinds } from "./adapters/record-plan";
 import { taskRecordKinds } from "./adapters/record-tasks";
-import { reminderAdapters } from "./adapters/reminders";
-import { createSettingsAdapters, type SettingsStorage } from "./adapters/settings";
+import { reminderAdapters, reminderKinds } from "./adapters/reminders";
+import { createSettingsAdapters, createSettingsKinds, type SettingsStorage } from "./adapters/settings";
 import { checklistAdapter, labelAdapter } from "./adapters/task-links";
 import { occurrenceAdapter, recurrenceAdapter, taskAdapter } from "./adapters/tasks";
-import { writingAdapters } from "./adapters/writing";
+import { writingAdapters, writingKinds } from "./adapters/writing";
 import type { AnyAdapter, SyncRegistry } from "./types";
 import type { SaturdayWeek } from "./week-start";
 
@@ -31,6 +33,9 @@ export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileB
       if (options.saturdayWeek && ((await ctx.db.table("planWeeks").count()) || (await ctx.db.table("reviewWeekly").count()))) await options.saturdayWeek(assertAccount);
     },
   };
+  const extras = [...createSettingsKinds(options), ...habitKinds, ...reminderKinds, ...writingKinds, ...financeKinds, ...focusKinds, ...fileKinds, ...historyKinds];
+  // Kinds whose changes leave no outbox row (browser storage, rows written directly): compared every cycle.
+  const noticed = extras.filter((kind) => !Object.keys(kind.outbox).length);
   return {
     adapters: [
       ...createSettingsAdapters(options),
@@ -41,10 +46,12 @@ export function createSyncRegistry(options: ProjectSyncOptions & { files?: FileB
       ...createFileAdapters(options),
       textCaptureAdapter, voiceCaptureAdapter, brainDumpAdapter, timeEntryAdapter,
       ...financeAdapters,
+      savingsHistoryAdapter,
+      ...historyAdapters,
       ...habitAdapters,
       ...reminderAdapters,
       ...writingAdapters,
-      createClientRecordAdapter([...taskRecordKinds, ...planRecordKinds, ...captureRecordKinds, ...goalRecordKinds]),
+      withNotice(createClientRecordAdapter([...taskRecordKinds, ...planRecordKinds, ...captureRecordKinds, ...goalRecordKinds, ...extras]), noticed),
       goalTargetAdapter,
     ],
     projects: project.projects,

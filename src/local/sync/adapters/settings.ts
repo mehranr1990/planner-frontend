@@ -1,7 +1,9 @@
 /*
- * SETTINGS (language, calendar) and FOCUS_SETTINGS. Both live in browser storage, not in the profile database, so no
+ * SETTINGS (language, calendar), FOCUS_SETTINGS and, as one CLIENT_RECORD per section, every other app setting.
+ * Both live in browser storage, not in the profile database, so no
  * outbox row ever names them: `prepare` compares storage with the last agreed state each cycle. The time zone has no
- * local setting, and the first day of the week is handled by `week-start.ts`: neither is carried here.
+ * local setting, and the account's first day of the week is handled by `week-start.ts` (it stays Saturday). The lock
+ * switches travel; a PIN or biometric key has no place in any record.
  */
 import { PLANNER_KEY, PREFS_KEY, safeLocalStorage } from "../../boot/prefs";
 import { DEFAULT_PLANNER_SETTINGS, cyclesBeforeLongBreakOptions, focusMinuteOptions, longBreakMinuteOptions, parsePlannerSettings, shortBreakMinuteOptions, type PlannerSettings } from "@/features/planner-settings/planner-settings";
@@ -12,6 +14,8 @@ import { blankRecord } from "../records";
 import { same } from "../merge";
 import { recordsTable } from "../tables";
 import type { AdapterCtx, AnyAdapter, Command, EntityAdapter, Fields } from "../types";
+import type { RecordKind } from "./client-record";
+import { agreedOnly, known } from "./client-record-b";
 import { joinKey } from "../ctx";
 
 export type SettingsStorage = Pick<Storage, "getItem" | "setItem">;
@@ -161,4 +165,69 @@ export function createSettingsAdapters(options: { settings?: SettingsStorage | n
   };
 
   return [account, focus] as AnyAdapter[];
+}
+
+const PLANNER_SECTIONS = ["modules", "week", "workHours", "planning", "weeklyReview", "privacy", "insights"] as const;
+/** Sections whose value is stored as `{ value }` on the server. */
+const WRAPPED = new Set(["digits", "currency", "modules"]);
+
+export function createSettingsKinds(options: { settings?: SettingsStorage | null }): RecordKind[] {
+  const storage = () => (options.settings === undefined ? safeLocalStorage() : options.settings);
+
+  /** The section as this device holds it, and as the app would hold it with no choice made. */
+  function section(name: string): { value: unknown; initial: unknown } | null {
+    if (name === "digits" || name === "currency") {
+      const raw = stored(storage(), PREFS_KEY);
+      if (!raw) return null;
+      const prefs = parsePreferences(raw);
+      return { value: prefs[name], initial: name === "currency" ? defaultPreferences.currency : preferencesForLocale(prefs.locale).digits };
+    }
+    const raw = stored(storage(), PLANNER_KEY);
+    const key = name as (typeof PLANNER_SECTIONS)[number];
+    return raw ? { value: parsePlannerSettings(raw)[key], initial: DEFAULT_PLANNER_SETTINGS[key] } : null;
+  }
+
+  /** The fields of a section are the server's value itself. */
+  const shaped = (name: string, value: unknown) => (WRAPPED.has(name) ? { value } : (value as Fields));
+  const kind: RecordKind = {
+    kind: "SETTING",
+    tables: [],
+    important: ["value", "weekStartsOn", "workDays", "halfDays", "weekendDays", "start", "end", "rollover", "defaultDurationMinutes", "defaultEnergy", "weekday", "time", "journalLock", "financeLock", "protectedFocus", "estimateBuffers"],
+    outbox: {},
+    // A choice made on this device is never given up silently.
+    pristine: async () => false,
+    async keys() {
+      return ["digits", "currency", ...PLANNER_SECTIONS].filter((name) => {
+        const found = section(name);
+        return !!found && !same(found.value, found.initial);
+      });
+    },
+    key: async (_ctx, target) => target,
+    target: async (_ctx, key) => key,
+    async read(_ctx, { target, base }) {
+      const found = section(target);
+      if (!found || (!base && same(found.value, found.initial))) return agreedOnly(base);
+      return { fields: shaped(target, found.value) };
+    },
+    value: (fields) => fields,
+    decode: (_ctx, value) => value,
+    async write(ctx, { target: name }, fields) {
+      const next = WRAPPED.has(name) ? fields.value : fields;
+      if (name === "digits" || name === "currency") {
+        let raw = stored(storage(), PREFS_KEY);
+        if (!raw) {
+          // A device that stored nothing yet: the account's language first, or the other adapter would see a default.
+          const theirs = await known<{ locale?: string; preferredCalendar?: string }>(ctx, "SETTINGS", ACCOUNT);
+          const locale = theirs?.locale?.split(/[-_]/)[0]!.toLowerCase();
+          if (!locale || !isLocale(locale)) return false;
+          raw = { ...preferencesForLocale(locale), currency: defaultPreferences.currency, calendar: theirs!.preferredCalendar?.toLowerCase() };
+        }
+        save(storage(), PREFS_KEY, "mp-preferences", { ...parsePreferences(raw), [name]: next });
+        return;
+      }
+      const settings = parsePlannerSettings(stored(storage(), PLANNER_KEY) ?? DEFAULT_PLANNER_SETTINGS);
+      save(storage(), PLANNER_KEY, "mp-planner", parsePlannerSettings({ ...settings, [name]: next }));
+    },
+  };
+  return [kind];
 }

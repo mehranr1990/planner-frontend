@@ -103,6 +103,8 @@ function fakeServer() {
       // A task's private record (its order and own creation instant).
       case "CLIENT_RECORD_PUT":
         return { resource: put("", "CLIENT_RECORD", id, { id, slot: "", ...body }) };
+      case "CLIENT_RECORD_DELETE":
+        return { resource: put("", "CLIENT_RECORD", id, null) };
       case "FILE_LINK_CREATE":
         return { resource: put("", "FILE_LINK", id, { id, taskId: body.taskId, fileId: body.fileId, attachedAt: at() }) };
       case "FILE_LINK_DELETE":
@@ -574,6 +576,8 @@ describe("individual Project files (fake server)", () => {
     expect(server.calls.filter((c) => c === "complete bytes PROJECT_FILE")).toHaveLength(2);
     expect(server.calls.filter((c) => c === "FILE_LINK_CREATE")).toEqual([]);
     expect(await waiting(a)).toEqual([]);
+    // Nothing about the Project task's attached file stays pending.
+    expect((await a.engine.runOnce()).state).toBe("synced");
 
     const b = await device(server);
     await b.on();

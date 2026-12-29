@@ -210,7 +210,7 @@ describe("TIME_ENTRY", () => {
     expect(await b.db.table("timeEntry").count()).toBe(2);
   });
 
-  it("keeps a finished task's link on the device and says so", async () => {
+  it("carries a finished task's link beside the time entry", async () => {
     const { a, b } = await pair();
     const task = await a.repos.tasks.create({ title: "done already" });
     await a.repos.tasks.setDone(task.id, true);
@@ -218,11 +218,12 @@ describe("TIME_ENTRY", () => {
     await a.run();
     await record(a, 100_000, task.id);
     await upload(a);
-    expect((await a.engine.status()).waiting.map((w) => w.record.split("|")[0])).toEqual(["TIME_ENTRY"]);
+    expect((await a.engine.status()).waiting).toEqual([]);
     expect((await a.db.table("timeEntry").toArray())[0].taskId).toBe(task.id);
     await b.turnOn();
     await b.run();
-    expect((await b.db.table("timeEntry").toArray())[0].taskId).toBeNull();
+    await b.run();
+    expect((await b.db.table("timeEntry").toArray())[0].taskId).toBe(task.id);
   });
 });
 
