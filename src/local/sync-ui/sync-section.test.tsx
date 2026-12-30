@@ -176,7 +176,7 @@ describe("Sync settings", () => {
     // One button: not for money, not for a copy already used.
     await user.click(screen.getByRole("button", { name: "بازیابی به‌عنوان مورد تازه" }));
     expect(engine.recoverAsNew).toHaveBeenCalledWith("t");
-    expect(await screen.findByRole("alert")).toHaveTextContent("اول آن را بازیابی کنید");
+    expect(await screen.findByRole("alert")).toHaveTextContent("اول همان را بازیابی کنید");
   });
 
   it("turns off after a confirmation and keeps to Persian without raw English reasons", async () => {

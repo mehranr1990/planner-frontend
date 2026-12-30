@@ -40,6 +40,8 @@ async function pair(seed: (a: Device) => Promise<void>) {
 }
 const copies = async (d: Device) => (await d.engine.listRecovery()).filter((e) => e.kind !== "conflict" && e.kind !== "refused");
 const clean = async (d: Device) => {
+  // Nothing left planned or queued either.
+  expect((await d.run()).state).toBe("synced");
   const s = await d.engine.status();
   expect({ held: s.held, refused: s.refused, waiting: s.waiting, differs: s.differs, unapplied: s.unapplied, conflicts: s.conflicts }).toEqual({ held: [], refused: [], waiting: [], differs: [], unapplied: [], conflicts: 0 });
 };

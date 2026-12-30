@@ -33,6 +33,8 @@ const only = async (d: Device) => {
   return all[0]!;
 };
 const clean = async (d: Device) => {
+  // Nothing left planned or queued either.
+  expect((await d.run()).state).toBe("synced");
   const s = await d.engine.status();
   expect({ held: s.held, refused: s.refused, waiting: s.waiting, differs: s.differs, unapplied: s.unapplied, conflicts: s.conflicts }).toEqual({ held: [], refused: [], waiting: [], differs: [], unapplied: [], conflicts: 0 });
 };

@@ -120,7 +120,7 @@
       "useRestore": "A deleted project is brought back with Restore, not from a copy.",
       "time": "Recorded time is not recreated, so it is never counted twice.",
       "revoked": "Access to the project was removed, so it cannot be recreated there.",
-      "parent": "What it belonged to no longer exists. Recover that first.",
+      "parent": "What it belonged to no longer exists. If a copy of it is listed here, recover that first; otherwise download this copy.",
       "project": "Its project is deleted or cannot be written to. Restore the project first.",
       "sameName": "A label with this name already exists.",
       "noCopy": "This copy does not hold enough to recreate the item.",
