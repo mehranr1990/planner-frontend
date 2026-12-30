@@ -231,10 +231,13 @@ const needsReplace = (desired: EventFields, server: EventFields) =>
 /** The rule has `day`; false for anything that is not a rule. */
 const ruleHas = (rule: unknown, day: string) => !!rule && matchesDate(rule as RecurrenceDefinition, day);
 
-/** An edit never sent, on a day this device's rule no longer has but the cloud's still does: it must go first. */
+/** An edit not sent yet, on a day this device's rule no longer has but the cloud's still does: it must go first. */
 async function editsLeftBehind(ctx: AdapterCtx, id: string, desired: unknown, server: unknown): Promise<boolean> {
-  for (const key of Object.keys((await blocksTable(ctx.db).get(id))?.calendar?.exceptions ?? {}))
-    if (!ruleHas(desired, key.slice(0, 10)) && ruleHas(server, key.slice(0, 10)) && !(await recordOf(ctx.db, "CALENDAR_EVENT", `${id}/${key}`))?.base) return true;
+  for (const key of Object.keys((await blocksTable(ctx.db).get(id))?.calendar?.exceptions ?? {})) {
+    if (ruleHas(desired, key.slice(0, 10)) || !ruleHas(server, key.slice(0, 10))) continue;
+    const base = (await recordOf(ctx.db, "CALENDAR_EVENT", `${id}/${key}`))?.base;
+    if (!base || !same((await calendarEventAdapter.read(ctx, `${id}/${key}`))?.fields, base)) return true;
+  }
   return false;
 }
 
@@ -302,6 +305,10 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
       const date = key.slice(0, 10);
       const offRule = !base && !ruleHas(row.calendar!.recurrence, date) && !ruleHas(((await recordOf(ctx.db, "CALENDAR_EVENT", id))?.base as EventFields | null | undefined)?.recurrence, date);
       if (offRule && occurrence.status === "CANCELED") return null;
+      // Canceled here and never sent, on a day past a split: the cloud is told nothing. Sent, it would also make the
+      // split leave that day out of the series that continues this one.
+      const { splitBefore } = row.calendar!;
+      if (!base && occurrence.status === "CANCELED" && splitBefore && key >= splitBefore && (await blocksTable(ctx.db).toArray()).some((r) => r.calendar?.previousSeriesId === id)) return null;
       const fields: EventFields = {
         title: occurrence.title,
         description: occurrence.description,

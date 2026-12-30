@@ -35,7 +35,7 @@ export function expectRepaired(rows: BlockRow[]): void {
   const by = Object.fromEntries(rows.map((r) => [r.id, r.calendar!]));
   const statuses = (id: string) => Object.fromEntries(Object.entries(by[id]!.exceptions).map(([key, e]) => [key.slice(8, 10), e.status ?? "ACTIVE"]));
   // Each edited day is shown once: the edit where the successor can leave that day out, else nothing extra.
-  expect(by.next!.recurrence!.exclusionDates).toEqual(["2026-10-17"]);
+  expect(by.next!.recurrence!.exclusionDates).toEqual(["2026-10-17", "2026-10-21"]);
   expect(by.last!.recurrence!.exclusionDates).toEqual(["2026-10-21"]);
   expect(statuses("old")).toEqual({ "14": "ACTIVE", "17": "ACTIVE", "18": "CANCELED", "19": "CANCELED", "21": "ACTIVE" });
   expect(statuses("next")).toEqual({ "19": "ACTIVE" });

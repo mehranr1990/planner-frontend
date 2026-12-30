@@ -181,6 +181,22 @@ export const reminderAdapter: EntityAdapter<ReminderFields> = {
   gone: (data) => (data as ServerReminder).state === "CANCELED",
   outbox: { reminder: (op) => [op.entityId] },
   listLocal: async (ctx) => (await remindersTable(ctx.db).toCollection().primaryKeys()) as string[],
+  /** A row that is only what a private copy says (it arrived before the reminder itself) gives way to the cloud's. */
+  async pristine(ctx, localId) {
+    const row = await remindersTable(ctx.db).get(localId);
+    const copy = (await recordOf(ctx, "CLIENT_RECORD", `REMINDER_LOCAL/${localId}`))?.base;
+    return !!row && !!copy && same(await privateFields(ctx, row), copy);
+  },
+  /** A private copy left beside a reminder the cloud holds itself is compared again, so that it gets removed. */
+  async prepare(ctx) {
+    await ctx.db.transaction("rw", this.tables.map((name) => ctx.db.table(name)), async () => {
+      for (const record of await recordsTable(ctx.db).where("localKey").startsWith(joinKey("CLIENT_RECORD", "REMINDER_LOCAL/")).toArray()) {
+        if (!record.base || record.deleted || record.blocked || record.planned) continue;
+        const own = await recordOf(ctx, "REMINDER", record.localId.slice("REMINDER_LOCAL/".length));
+        if (own?.rev && !own.shadow && !movedData(own.baseData)) await recordsTable(ctx.db).put({ ...record, planned: 1 });
+      }
+    });
+  },
   async read(ctx, localId) {
     const row = await remindersTable(ctx.db).get(localId);
     if (!row) {

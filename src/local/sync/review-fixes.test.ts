@@ -6,6 +6,8 @@ import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import { openLocalDb, type LocalDb } from "../db";
 import { createLocalRepositories } from "../repos/create";
+import { hideSplitEdits } from "../repos/plan/series-exceptions";
+import { splitBeforeUpgrade } from "../repos/plan/split-fixtures";
 import { createLocalCalendarGap } from "../repos/plan/calendar-gap";
 import { createLocalInboxRepository } from "../repos/capture/inbox-repo";
 import { makeRepoContext } from "../repos/shared/context";
@@ -218,6 +220,43 @@ describe("calendar", () => {
     expect(await titlesOn(b, 3)).toEqual([]);
   });
 
+  it("an already sent edit, changed again before a rule change, also goes first", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const { call, edit } = await standup(a.db);
+    await edit(2, "One-off");
+    await a.on();
+    await a.run();
+    await call({ scope: "THIS_OCCURRENCE", recurrenceKey: `${addDaysToDay(day, 2)}T09:00`, exceptionRevision: 1, patch: { title: "Changed again" } });
+    await call(weekly());
+    await a.run();
+    await expectSettled(a);
+    expect(await titlesOn(a, 2)).toEqual(["Changed again"]);
+    expect(server.sent.slice(-2).map((op) => op.body.scope)).toEqual(["THIS_OCCURRENCE", "ENTIRE_SERIES"]);
+  });
+
+  it("series repaired by the upgrade upload and arrive elsewhere looking the same", async () => {
+    const server = fakeServer();
+    const [a, b] = [await device(server), await device(server)];
+    const rows = splitBeforeUpgrade();
+    hideSplitEdits(rows);
+    await a.db.table("planBlocks").bulkPut(rows);
+    const shown = async (d: Device) => {
+      const out: string[] = [];
+      for (let i = 13; i <= 23; i++) out.push(`${i}: ${(await d.repos.blocks.listCalendarForDay!(`2026-10-${i}`)).map((x) => x.title).sort().join(", ")}`);
+      return out;
+    };
+    const before = await shown(a);
+    await a.on();
+    await a.run(6);
+    await expectSettled(a);
+    expect(await shown(a)).toEqual(before);
+    expect(server.operations()).not.toContain("CALENDAR_EVENT_SERIES_REPLACE");
+    await b.on();
+    await b.run(6);
+    expect(await shown(b)).toEqual(before);
+  });
+
   it("cancel this and following sends the canceled edits before the cut", async () => {
     const server = fakeServer();
     const a = await device(server);
@@ -317,7 +356,7 @@ describe("reminders", () => {
     expect(await b.db.table("habitReminders").get(reminder.id)).toMatchObject({ title: "Newer, from the other device" });
   });
 
-  it("a stale private copy already in the cloud does not overwrite the live reminder", async () => {
+  it("a stale private copy already in the cloud does not overwrite the live reminder, and is removed", async () => {
     const server = fakeServer();
     const a = await device(server);
     const reminder = await a.repos.reminders.create({ title: "Current", body: null, taskId: null, channels: ["inApp"], urgent: false, schedule: { kind: "local", day: addDaysToDay(day, 3), time: "08:00", repeat: null } });
@@ -327,7 +366,23 @@ describe("reminders", () => {
     await server.transport.push(JSON.stringify({ operations: [{ clientMutationId: uuid(), operation: "CLIENT_RECORD_PUT", resourceId: uuid(), baseRevision: 0, body: { kind: "REMINDER_LOCAL", key: reminder.id, value: { title: "Stale", rule, channels: ["IN_APP"], urgent: false, state: "active" } } }] }));
     await a.run();
     expect(await a.db.table("habitReminders").get(reminder.id)).toMatchObject({ title: "Current" });
+    expect(server.all("CLIENT_RECORD").filter((i) => (i.data as Data).kind === "REMINDER_LOCAL")).toHaveLength(0);
     await expectSettled(a);
+  });
+
+  it("a new device that gets the stale copy before the reminder keeps the live one", async () => {
+    const server = fakeServer();
+    const id = uuid();
+    const rule = (offset: number) => ({ version: 1, kind: "LOCAL", startDate: addDaysToDay(day, offset), time: "10:00", recurrence: null });
+    const send = (operation: string, resourceId: string, body: Data) => server.transport.push(JSON.stringify({ operations: [{ clientMutationId: uuid(), operation, resourceId, baseRevision: 0, body }] }));
+    await send("CLIENT_RECORD_PUT", uuid(), { kind: "REMINDER_LOCAL", key: id, value: { title: "Stale", rule: rule(9), channels: ["IN_APP"], urgent: false, state: "active" } });
+    await send("REMINDER_CREATE", id, { title: "Current", body: null, rule: rule(3), channels: ["IN_APP"], urgent: false });
+    const b = await device(server);
+    await b.on();
+    await b.run();
+    expect((await b.db.table("habitReminders").toArray()).map((r) => r.title)).toEqual(["Current"]);
+    expect(server.all("CLIENT_RECORD").filter((i) => (i.data as Data).kind === "REMINDER_LOCAL")).toHaveLength(0);
+    await expectSettled(b);
   });
 });
 

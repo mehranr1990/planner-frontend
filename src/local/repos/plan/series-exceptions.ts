@@ -37,17 +37,19 @@ export function hideSplitEdits(rows: BlockRow[]): BlockRow[] {
   }
   const startOf = (row: BlockRow) => (row.calendar!.fromKey ?? row.calendar!.recurrence?.startDate ?? "").slice(0, 10);
   const endedOn = (row: BlockRow, date: string) => !!row.calendar!.splitBefore && date >= row.calendar!.splitBefore.slice(0, 10);
-  /** The series that continues `row` on `date`, if any. */
-  const covering = (row: BlockRow, date: string): BlockRow | null => {
+  /** The series that continues `row` on `date` (last of the path), with those before it. */
+  const covering = (row: BlockRow, date: string): BlockRow[] | null => {
     let found = row;
+    const path: BlockRow[] = [];
     const seen = new Set<string>([row.id]);
     while (endedOn(found, date)) {
       const successor: BlockRow | undefined = (next.get(found.id) ?? []).filter((r) => !seen.has(r.id) && startOf(r) <= date).sort((a, b) => startOf(b).localeCompare(startOf(a)))[0];
       if (!successor) return null;
       seen.add(successor.id);
+      path.push(successor);
       found = successor;
     }
-    return found;
+    return path;
   };
   const changed = new Set<BlockRow>();
   for (const row of rows) {
@@ -56,10 +58,13 @@ export function hideSplitEdits(rows: BlockRow[]): BlockRow[] {
     for (const [key, exception] of Object.entries(extras.exceptions)) {
       if (key < extras.splitBefore || exception.status === "CANCELED") continue;
       const date = key.slice(0, 10);
-      const successor = covering(row, date);
-      const rule = successor?.calendar!.recurrence;
-      if (successor && successor !== row && rule && successor.calendar!.status !== "CANCELED" && !Object.keys(successor.calendar!.exceptions).some((at) => at.startsWith(date))) {
-        if (!rule.exclusionDates.includes(date)) {
+      const path = covering(row, date);
+      const last = path?.at(-1)?.calendar;
+      if (last?.recurrence && last.status !== "CANCELED" && !Object.keys(last.exceptions).some((at) => at.startsWith(date))) {
+        // Every series on the way leaves it out too, as the Backend's split does.
+        for (const successor of path!) {
+          const rule = successor.calendar!.recurrence;
+          if (!rule || rule.exclusionDates.includes(date)) continue;
           successor.calendar!.recurrence = { ...rule, exclusionDates: [...rule.exclusionDates, date].sort() };
           changed.add(successor);
         }
