@@ -184,11 +184,14 @@ export async function ingest(core: Core, item: ServerItem, scopeId: string, gen:
   record.scope = scopeId;
   record.gen = gen;
   const deleted = item.deleted || item.removed === true;
+  // What our own command deleted is gone now, whatever revision comes with it: the server answers 1 for a row it no
+  // longer has. Kept at the known revision, so a late older copy does not bring it back.
+  const revision = own && deleted ? Math.max(item.revision, record.rev) : item.revision;
   // A replayed or late item must not replace a newer one. During a reset the server may legitimately be older.
-  const older = !resetting && item.revision < Math.max(record.rev, record.shadow?.rev ?? 0);
-  const echo = !record.shadow && record.rev === item.revision && record.deleted === deleted && same(record.baseData, item.data);
+  const older = !resetting && revision < Math.max(record.rev, record.shadow?.rev ?? 0);
+  const echo = !record.shadow && record.rev === revision && record.deleted === deleted && same(record.baseData, item.data);
   if (!older && !echo) {
-    record.shadow = { rev: item.revision, deleted, data: item.data, ...(item.removed ? { removed: true } : {}) };
+    record.shadow = { rev: revision, deleted, data: item.data, ...(item.removed ? { removed: true } : {}) };
     // The effect of our own command on a record the server created for us: local holds the newer intent.
     if (own && record.base === null && adapter && !deleted) {
       const fields = await adapter.toFields(core.ctx, item.data);

@@ -128,6 +128,15 @@ function fakeServer() {
         return { resource: put("REMINDER", id, { ...body, taskId: body.taskId ?? null, state: "ACTIVE", habitId: null, routineId: null }) };
       case "REMINDER_PATCH":
         return { resource: put("REMINDER", id, { ...data("REMINDER", id), ...body }) };
+      case "REMINDER_MOVE": {
+        const record = put("CLIENT_RECORD", body.recordId as string, { id: body.recordId, slot: "", kind: "REMINDER_LOCAL", key: id, value: body.value });
+        return { resource: put("REMINDER", id, { ...data("REMINDER", id), state: "CANCELED", reason: "MOVED" }), affected: [record] };
+      }
+      case "REMINDER_RETURN": {
+        const resource = put("REMINDER", id, { ...data("REMINDER", id), ...(body.patch as Data), state: body.state, reason: null });
+        // The server answers revision 1 for a row it no longer has; the feed carries the real one.
+        return { resource, affected: [{ ...put("CLIENT_RECORD", body.recordId as string, null), revision: 1 }] };
+      }
       case "CLIENT_RECORD_PUT":
         return { resource: put("CLIENT_RECORD", id, { id, slot: "", ...body }) };
       case "CLIENT_RECORD_DELETE":
@@ -423,6 +432,54 @@ describe("reminders", () => {
     await a.run();
     expect(await a.db.table("habitReminders").get(reminder.id)).toMatchObject({ title: "Newer, from the other device" });
     expect(await b.db.table("habitReminders").get(reminder.id)).toMatchObject({ title: "Newer, from the other device" });
+  });
+
+  const plain = { title: "Call", body: null, taskId: null, channels: ["inApp" as const], urgent: false, schedule: { kind: "local" as const, day: addDaysToDay(day, 3), time: "08:00", repeat: null } };
+  /** Counted from a task the cloud cannot name: the next sync moves the cloud's reminder to a private record. */
+  async function moveAway(d: Device, id: string) {
+    await d.db.table("habitReminders").update(id, { taskId: uuid(), schedule: { kind: "task", field: "due", offsetMinutes: 0, time: null } });
+    await d.db.table("outbox").add({ entityType: "reminder", entityId: id, op: "update", payload: { id }, createdAt: new Date().toISOString() } as never);
+  }
+  const copies = (server: ReturnType<typeof fakeServer>) => server.all("CLIENT_RECORD").filter((i) => (i.data as Data).kind === "REMINDER_LOCAL");
+
+  it("a reminder moved back leaves nothing to delete a second time", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const reminder = await a.repos.reminders.create(plain);
+    await a.on();
+    await a.run();
+    await moveAway(a, reminder.id);
+    await a.run();
+    // Edited while moved: the record's revision passes the 1 that comes back with its deletion.
+    await a.db.table("habitReminders").update(reminder.id, { title: "Call again" });
+    await a.db.table("outbox").add({ entityType: "reminder", entityId: reminder.id, op: "update", payload: { id: reminder.id }, createdAt: new Date().toISOString() } as never);
+    await a.run();
+    expect(copies(server).map((i) => i.revision)).toEqual([2]);
+    const moved = (await a.repos.reminders.list())[0]!;
+    await a.repos.reminders.update(moved, plain);
+    await a.run();
+    await expectSettled(a);
+    expect(server.operations()).toContain("REMINDER_RETURN");
+    expect(server.operations()).not.toContain("CLIENT_RECORD_DELETE");
+    expect(await a.engine.listRecovery()).toEqual([]);
+  });
+
+  it("an edit made while the other device moved the reminder is a question, and the private record stays", async () => {
+    const server = fakeServer();
+    const [a, b] = [await device(server), await device(server)];
+    const reminder = await a.repos.reminders.create(plain);
+    await a.on();
+    await a.run();
+    await b.on();
+    await b.run();
+    await moveAway(a, reminder.id);
+    await a.run();
+    await b.repos.reminders.update((await b.repos.reminders.list())[0]!, { ...plain, title: "Call from B" });
+    await b.run();
+    expect((await b.engine.status()).conflicts).toBe(1);
+    expect((await b.db.table("habitReminders").get(reminder.id))!.title).toBe("Call from B");
+    expect(copies(server)).toHaveLength(1);
+    expect(server.operations()).not.toContain("CLIENT_RECORD_DELETE");
   });
 
   it("a stale private copy already in the cloud does not overwrite the live reminder, and is removed", async () => {

@@ -178,7 +178,8 @@ export const reminderAdapter: EntityAdapter<ReminderFields> = {
   important: ["title", "rule", "taskId", "state"],
   text: ["body"],
   // Cancelling is this entity's deletion: an edit made on the other side is kept as a copy, not merged into it.
-  gone: (data) => (data as ServerReminder).state === "CANCELED",
+  // A move is not a cancel: the reminder lives on in its private record, so an edit made meanwhile is a question.
+  gone: (data) => (data as ServerReminder).state === "CANCELED" && !movedData(data),
   outbox: { reminder: (op) => [op.entityId] },
   listLocal: async (ctx) => (await remindersTable(ctx.db).toCollection().primaryKeys()) as string[],
   /** A row that is only what a private copy says (it arrived before the reminder itself) gives way to the cloud's. */
@@ -205,7 +206,8 @@ export const reminderAdapter: EntityAdapter<ReminderFields> = {
       if (base && managed(record!.baseData)) return { fields: base };
       if ((await tombstonesTable(ctx.db).get(localId))?.entityType === "reminder") {
         const remote = (record?.shadow?.data ?? record?.baseData) as ServerReminder | null | undefined;
-        return { fields: null };
+        // Deleted here while moved: both sides hold no schedule, so there is nothing to ask.
+        return { fields: movedData(remote) ? CANCELED : null };
       }
       return null;
     }
