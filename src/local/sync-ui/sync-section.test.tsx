@@ -153,6 +153,13 @@ describe("Sync settings", () => {
     await waitFor(async () => expect(await db.table("financeTransactions").toArray()).toEqual([expect.objectContaining({ title: "Rent", amountRial: "700.00", day: "2026-10-01" })]));
   });
 
+  it("does not tell people that changes Sync now carries stay on the device", async () => {
+    const { sync } = await setup({ status: { ...linked } });
+    renderWithProviders(<Harness sync={sync} />);
+    await waitFor(() => expect(statusLine()).toBe("synced"));
+    expect(screen.queryByText(/not synced yet/i)).not.toBeInTheDocument();
+  });
+
   it("shows no 'last fully synced' while something is kept local", async () => {
     const { sync, engine } = await setup({ status: { ...linked, keptLocal: ["TASK|k"] } });
     renderWithProviders(<Harness sync={sync} />);

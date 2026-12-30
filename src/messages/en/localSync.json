@@ -63,7 +63,6 @@
   },
   "lastSynced": "Last fully synced: {time}",
   "retryAt": "Next attempt: {time}",
-  "alwaysLocal": "These are not synced yet and stay marked until they are: a habit changed to another type or unit, adding or removing the repeat rule of a saved calendar event, and the checklist and dates of a repeating task's main entry.",
   "section": {
     "conflicts": "Changed in two places: your decision",
     "refused": "Refused by the server",

@@ -467,7 +467,6 @@ function OnBody({ sync, overview }: { sync: SyncContextValue; overview: SyncOver
           {run.retryAt !== null ? <p className={mutedClass}>{t("retryAt", { time: time(run.retryAt) })}</p> : null}
         </div>
       </div>
-      <p className={mutedClass}>{t("alwaysLocal")}</p>
       {error ? (
         <p role="alert" className="text-danger-text">
           {pick(t, "error", error, "unknown")}
