@@ -147,3 +147,20 @@ describe("habits outbox and atomicity", () => {
     db2.close();
   });
 });
+
+describe("a change of type or unit keeps what logged days meant (Sync off)", () => {
+  it("checkbox to an amount with a blank unit and back; a cleared day takes the current measure", async () => {
+    const h = habits();
+    const habit = await h.create({ title: "Read" });
+    await h.setDone(habit.id, TODAY, true);
+    const amount = await h.update(habit.id, { target: { amount: 20, unit: "" } });
+    expect(amount.pastTargets).toEqual({ [TODAY]: null });
+    const day = "2026-10-12";
+    await h.logAmount(habit.id, day, 7);
+    const back = await h.update(habit.id, { target: null });
+    expect(back.pastTargets).toMatchObject({ [TODAY]: null, [day]: { amount: 20, unit: "" } });
+    expect(back.amounts).toEqual({ [day]: 7 });
+    const cleared = await h.setDone(habit.id, day, false);
+    expect(cleared.pastTargets).toEqual({ [TODAY]: null });
+  });
+});

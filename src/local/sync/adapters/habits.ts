@@ -207,7 +207,13 @@ export const habitAdapter: EntityAdapter<HabitFields> = {
     const row = await habitsTable(ctx.db).get(localId);
     if (remeasured(desired, server, row)) {
       // Changed before days kept their measure: what the cloud already holds was logged under the cloud's.
-      if (row && !row.pastTargets) await stampAgreed(ctx, row, server);
+      if (row) {
+        const before = structuredClone(row);
+        if (!row.pastTargets) await stampAgreed(ctx, row, server);
+        const since = (serverData as ServerHabit).measureRevision ?? 0;
+        await asAgreed(ctx, row, (serverData as ServerHabit).schedules.filter((v) => v.revision >= since));
+        if (!same(before, row)) await habitsTable(ctx.db).put(row);
+      }
       return {
         operation: "HABIT_MEASURE_SET",
         body: {
@@ -267,8 +273,10 @@ export const habitAdapter: EntityAdapter<HabitFields> = {
     if (fields.timeOfDay !== "anytime" || row.timeOfDay) row.timeOfDay = fields.timeOfDay as HabitTimeOfDay;
     row.preferredTime = fields.preferredTime;
     // Changed elsewhere: what is logged here keeps its measure.
-    if (stored && (changes !== known || measureKey(stored.target) !== measureKey(row.target))) keepPast(toHabit(stored), row);
-    else if (changes) row.pastTargets ??= {};
+    if (stored && (changes !== known || measureKey(stored.target) !== measureKey(row.target))) {
+      keepPast(toHabit(stored), row);
+      if (changes !== known) await asAgreed(ctx, row, (data as ServerHabit).schedules.filter((v) => v.revision >= known && v.revision < changes));
+    } else if (changes) row.pastTargets ??= {};
     if (before && !same(before.reminder, fields.reminder)) row.reminderArmedAt = ctx.now();
     row.reminder = fields.reminder;
     row.rev = (stored?.rev ?? 0) + 1;
@@ -304,15 +312,42 @@ async function members(ctx: AdapterCtx, base: string) {
   return rows.filter((r) => r.localKey === key || r.localKey.startsWith(`${key}|`)).sort((a, b) => a.localKey.localeCompare(b.localKey));
 }
 
-/** The target that applied on that day, so a later target change never rewrites what was logged. */
+/**
+ * The target that applied on that day, so a later target change never rewrites what was logged. The cloud's schedule
+ * is only asked while it counts in that day's measure.
+ */
 async function targetOfDay(ctx: AdapterCtx, habit: HabitRow, day: string, counted: HabitTarget): Promise<number> {
-  // Once the measure has changed, older schedule versions count in another one.
-  if (habit.pastTargets) return counted.amount;
   const server = (await recordOf(ctx, "HABIT", habit.id))?.baseData as ServerHabit | null | undefined;
-  return Number((server && scheduleOn(server.schedules, day)?.target) ?? counted.amount);
+  if (!server) return counted.amount;
+  if (habit.pastTargets?.[day] !== undefined) {
+    // The cloud's entry says what it was counted against.
+    const agreed = ((await recordOf(ctx, "HABIT_ENTRY", `${habit.id}|${day}|LOG`))?.baseData as ServerEntry | null | undefined)?.measure;
+    if (agreed) return Number(agreed.target);
+  }
+  const mine = unitParts(counted);
+  // Two units the codes cannot spell are both COUNT: then the label tells them apart.
+  if (habit.pastTargets && (server.type === "CHECKBOX" || server.unit !== mine.unit || (mine.unit === "COUNT" && (server.unitLabel ?? null) !== mine.unitLabel))) return counted.amount;
+  // Versions before a change of measure count in another one; a day before them is judged by the first (server `targetAt`).
+  const since = server.measureRevision;
+  const versions = since ? server.schedules.filter((v) => v.revision >= since).sort((a, b) => a.revision - b.revision) : server.schedules;
+  return Number((scheduleOn(versions, day) ?? (since ? versions[0] : undefined))?.target ?? counted.amount);
 }
 
-/** Days the cloud holds, marked with the cloud's measure (the one they were agreed in). */
+/**
+ * At a change of measure, days the cloud already holds are marked with what they were counted against there: this
+ * device only knows the latest target. `versions` are the cloud's schedules of the measure being left.
+ */
+async function asAgreed(ctx: AdapterCtx, row: HabitRow, versions: ServerSchedule[]): Promise<void> {
+  for (const record of await recordsTable(ctx.db).where("localKey").startsWith(joinKey("HABIT_ENTRY", `${row.id}|`)).toArray()) {
+    const [, day, family] = record.localId.split("|");
+    const stamp = family === "LOG" && record.base ? row.pastTargets?.[day!] : null;
+    if (!stamp || (record.baseData as ServerEntry | null)?.measure) continue;
+    const version = scheduleOn(versions, day!);
+    if (version) row.pastTargets![day!] = { ...stamp, amount: Number(version.target) };
+  }
+}
+
+/** Days of a habit left unsent by an earlier version (no per-day targets): what the cloud holds was counted as the cloud says. */
 async function stampAgreed(ctx: AdapterCtx, row: HabitRow, server: HabitFields): Promise<void> {
   const past = server.targetAmount === null ? null : targetOfMeasure({ type: "QUANTITY", unit: server.unit!, unitLabel: server.unitLabel, target: server.targetAmount });
   const stamps: Record<string, HabitTarget | null> = {};
@@ -320,7 +355,7 @@ async function stampAgreed(ctx: AdapterCtx, row: HabitRow, server: HabitFields):
     const [, day, family] = record.localId.split("|");
     if (family === "LOG" && record.base) stamps[day!] = past;
   }
-  await habitsTable(ctx.db).put({ ...row, pastTargets: stamps });
+  row.pastTargets = stamps;
 }
 
 /** The day's value of one family in the habit row, or undefined when the day has none. */

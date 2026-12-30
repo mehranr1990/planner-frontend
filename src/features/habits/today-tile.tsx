@@ -148,7 +148,7 @@ export function TodayTile({ habit, today, selected, actions }: { habit: Habit; t
         >
           {skipped ? null : <DropdownMenuItem onSelect={() => actions.onMark(habit, "skip")}>{t("skip")}</DropdownMenuItem>}
           {rest || scheduledRest ? null : <DropdownMenuItem onSelect={() => actions.onMark(habit, "rest")}>{t("restToday")}</DropdownMenuItem>}
-          {habit.target ? <DropdownMenuItem onSelect={() => setLogging(true)}>{t("log")}</DropdownMenuItem> : null}
+          {target ? <DropdownMenuItem onSelect={() => setLogging(true)}>{t("log")}</DropdownMenuItem> : null}
           {skipped || (rest && !scheduledRest) ? <DropdownMenuItem onSelect={() => actions.onMark(habit, null)}>{t("clear")}</DropdownMenuItem> : null}
         </DropdownMenuContent>
       </DropdownMenu>

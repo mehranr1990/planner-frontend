@@ -44,8 +44,8 @@ export const targetText = (habit: Habit): string => (habit.target ? decimalText(
 
 export { targetOn };
 
-/** What tells one measure from another: checkbox or not, and the unit's spelling. */
-export const measureKey = (target: HabitTarget | null | undefined): string => (target ? target.unit.trim().toLowerCase() : "");
+/** What tells one measure from another: checkbox (empty) or the unit's spelling; a blank unit counts ("count"). */
+export const measureKey = (target: HabitTarget | null | undefined): string => (target ? target.unit.trim().toLowerCase() || "count" : "");
 
 const numeric = (entry: EntryState | null): boolean => entry?.kind === "CHECKBOX" || entry?.kind === "QUANTITY";
 
