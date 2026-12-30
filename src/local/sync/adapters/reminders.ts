@@ -435,7 +435,13 @@ const localKind: RecordKind = {
   async read(ctx, { target, base }) {
     const row = await remindersTable(ctx.db).get(target);
     if (!row) return base ? { fields: null } : null;
-    if (!(await localOnly(ctx, row))) return agreedOnly(base);
+    if (!(await localOnly(ctx, row))) {
+      // The cloud holds the reminder itself again (or for the first time): a private copy left over would later
+      // overwrite it, so it is removed.
+      const own = await recordOf(ctx, "REMINDER", target);
+      if (base && own?.rev && !own.shadow && !movedData(own.baseData) && !(await unnamedRule(ctx, row, (own.base as ReminderFields | null)?.taskId))) return { fields: null };
+      return agreedOnly(base);
+    }
     const fields = await privateFields(ctx, row);
     return { fields, requires: fields.projectTask ? [{ type: "PROJECT_TASK", localId: row.taskId! }] : [] };
   },
@@ -444,6 +450,8 @@ const localKind: RecordKind = {
     // While the reminder itself still has something to settle (or a question for the person), its row is not replaced.
     const own = await recordOf(ctx, "REMINDER", target);
     if (own && (own.shadow || own.blocked || own.planned || (await opsTable(ctx.db).where("recordKey").equals(own.key).count()))) return false;
+    // The cloud's own reminder counts while it is not moved: what a private copy says about it is stale.
+    if (own?.rev && !movedData(own.baseData)) return;
     const stored = await table.get(target);
     const link = value.projectTask as { taskId: string } | null | undefined;
     const taskId = link ? await ctx.localId("PROJECT_TASK", link.taskId) : ((value.taskId as string | null | undefined) ?? null);
