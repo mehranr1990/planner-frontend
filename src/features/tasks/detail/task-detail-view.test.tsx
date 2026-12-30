@@ -42,3 +42,25 @@ describe("TaskDetailView · category", () => {
     expect(screen.queryByRole("button", { name: /Category/ })).not.toBeInTheDocument();
   });
 });
+
+describe("TaskDetailView · repeating series", () => {
+  it.each([
+    ["the series task", undefined, 0],
+    ["an occurrence", "s1@2026-10-01", 1],
+  ])("offers Reschedule only where it can work: %s", async (_name, recurrenceOccurrenceId, buttons) => {
+    const repositories = createMockRepositories();
+    const get = repositories.tasks.get.bind(repositories.tasks);
+    repositories.tasks.get = async (id) => {
+      const task = await get(id);
+      return task && { ...task, recurrenceSeriesId: "s1", recurrenceOccurrenceId };
+    };
+    renderWithProviders(
+      <DataProvider repositories={repositories}>
+        <TaskDetailView id="t-read-30-pages" variant="page" closeControl={null} onDismiss={() => {}} />
+      </DataProvider>,
+    );
+    await screen.findByRole("region", { name: "Properties" });
+    expect(screen.queryAllByRole("button", { name: "Reschedule" })).toHaveLength(buttons);
+    expect(screen.queryAllByRole("button", { name: /^Schedule/ })).toHaveLength(buttons);
+  });
+});

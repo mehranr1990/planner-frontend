@@ -126,8 +126,11 @@ function TaskDetailContent({ task, variant, closeControl, onDismiss }: TaskDetai
 
   const [phase, setPhase] = useState<Phase>("idle");
   const [reschedule, setReschedule] = useState<RescheduleRequest | null>(null);
-  const openReschedule = (anchor: HTMLElement | null) =>
-    setReschedule({ target: { kind: "task", id: task.id }, anchor });
+  // A series master is hidden from the task lists Reschedule reads: its days belong to its occurrences.
+  const seriesMaster = Boolean(task.recurrenceSeriesId) && !task.recurrenceOccurrenceId;
+  const openReschedule = (anchor: HTMLElement | null) => {
+    if (!seriesMaster) setReschedule({ target: { kind: "task", id: task.id }, anchor });
+  };
   const [confirmDelete, setConfirmDelete] = useState(false);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(holdTimer.current), []);
@@ -285,17 +288,19 @@ function TaskDetailContent({ task, variant, closeControl, onDismiss }: TaskDetai
               </Link>
             </Button>
           )}
-          <Button
-            size="sm"
-            variant="outline"
-            className="gap-2 bg-surface"
-            aria-keyshortcuts="D"
-            aria-haspopup="dialog"
-            onClick={(event) => openReschedule(event.currentTarget)}
-          >
-            <CalendarClock aria-hidden="true" size={15} />
-            {t("reschedule")}
-          </Button>
+          {seriesMaster ? null : (
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-2 bg-surface"
+              aria-keyshortcuts="D"
+              aria-haspopup="dialog"
+              onClick={(event) => openReschedule(event.currentTarget)}
+            >
+              <CalendarClock aria-hidden="true" size={15} />
+              {t("reschedule")}
+            </Button>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button size="sm" variant="outline" className="gap-2 bg-surface" disabled={!support.area}>
@@ -391,7 +396,7 @@ function TaskDetailContent({ task, variant, closeControl, onDismiss }: TaskDetai
             label={t("schedule")}
             value={task.date ? <When label={format.dateHeader(task.date)} range={range} /> : tEdit("noDate")}
             hint={task.date === today && task.time ? t("inMyDay") : undefined}
-            onActivate={openReschedule}
+            onActivate={seriesMaster ? undefined : openReschedule}
           />
           <PropertyRow
             icon={Clock}
