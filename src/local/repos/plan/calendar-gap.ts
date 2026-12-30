@@ -425,7 +425,10 @@ export function createLocalCalendarGap(db: LocalDb, ctx: LocalRepoContext) {
         }
 
         // THIS_AND_FUTURE: the old series stops before the occurrence, a new one (same owner) starts from it.
-        const def = normalizeRecurrence(eventBody!.recurrence ?? extras.recurrence, schedule!);
+        const rule = normalizeRecurrence(eventBody!.recurrence ?? extras.recurrence, schedule!);
+        // As the Backend: a day with its own edit stays with the old series, the new one leaves it out.
+        const edited = Object.keys(extras.exceptions).filter((at) => at >= key).map((at) => at.slice(0, 10));
+        const def = edited.length ? { ...rule, exclusionDates: [...new Set([...rule.exclusionDates, ...edited])].sort() } : rule;
         const successorId = ctx.newId();
         const successorBase: TimeBlock = { id: successorId, title: title!, start: "", end: "", scope: master.scope, kind: "event", calendarKind: "EVENT", calendarResourceId: successorId };
         if (master.energy) successorBase.energy = master.energy;

@@ -3,7 +3,7 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import { addDaysToDay } from "@/lib/dates/clock-time";
-import { occurrenceAt } from "@/local/repos/plan/calendar-expansion";
+import { expandSeries, occurrenceAt } from "@/local/repos/plan/calendar-expansion";
 import { createLocalCalendarGap } from "@/local/repos/plan/calendar-gap";
 import { makeRepoContext } from "@/local/repos/shared/context";
 import { createAccount, createDevice, rest, type Account, type Device } from "./device";
@@ -280,4 +280,59 @@ describe("calendar recurrence", () => {
     expect((await server(account, between)).splitBefore).toBeNull();
     for (const event of [id, between]) expect(await facts(b, event)).toEqual(await facts(a, event));
   });
+
+  /** What a device shows on each day, in the form of the server's view. */
+  const local = async (d: Device, from: string, days: number) => {
+    const rows = (await d.db.table("planBlocks").toArray()) as never[];
+    const seen = new Set<string>();
+    for (let n = 0; n < days; n++) for (const r of rows) for (const block of expandSeries(r, addDaysToDay(from, n))) seen.add(`${block.recurrenceKey} ${block.title} ACTIVE`);
+    return [...seen].sort();
+  };
+  const same = async (account: Account, a: Device, b: Device, ids: string[], from: string, days: number) => {
+    const c = await createDevice(account);
+    await c.turnOn();
+    await synced(c);
+    for (const id of ids) {
+      expect(await facts(b, id)).toEqual(await facts(a, id));
+      expect(await facts(c, id)).toEqual(await facts(a, id));
+    }
+    const view = await shown(account, from, addDaysToDay(from, days));
+    for (const d of [a, b, c]) expect(await local(d, from, days)).toEqual(view);
+    return view.map((k) => k.replace("T08:00", ""));
+  };
+
+  it("keeps a sent occurrence edit when the rule is removed and re-added before syncing", async () => {
+    for (const changedRule of [false, true]) {
+      const day = at(3);
+      const { account, a, b, id } = await start(rule(day), day);
+      await occurrence(a, id, `${at(5)}T08:00`, { title: "Sent" });
+      await settle(a, b);
+      await entire(a, id, "Standup", day, null);
+      await gap(a).updateEventsById({ path: { id }, header: { "If-Match": `"${(await row(a, id)).rev}"` }, body: { ...(changedRule ? { title: "Changed" } : {}), recurrence: rule(day) } } as never);
+      await settle(a, b);
+      expect(await same(account, a, b, [id], day, 4)).toContain(`${at(5)} Sent ACTIVE`);
+    }
+  });
+
+  it("keeps a sent occurrence edit when the rule no longer has its day", async () => {
+    const day = at(3);
+    const { account, a, b, id } = await start(rule(day), day);
+    await occurrence(a, id, `${at(5)}T08:00`, { title: "Sent" });
+    await settle(a, b);
+    await entire(a, id, "Standup", day, rule(day, "WEEKLY"));
+    await settle(a, b);
+    expect(await same(account, a, b, [id], day, 9)).toEqual([`${day} Standup ACTIVE`, `${at(10)} Standup ACTIVE`, `${at(5)} Sent ACTIVE`].sort());
+  });
+
+  for (const sent of [true, false])
+    it(`splits after an ${sent ? "already sent" : "unsent"} occurrence edit past the split point`, async () => {
+      const day = at(3);
+      const { account, a, b, id } = await start(rule(day), day);
+      await occurrence(a, id, `${at(7)}T08:00`, { title: "Edited" });
+      if (sent) await settle(a, b);
+      await series(a, id, { scope: "THIS_AND_FUTURE", recurrenceKey: `${at(6)}T08:00`, event: { title: "Second", description: null, schedule: timed(at(6)), recurrence: rule(at(6)) } });
+      await settle(a, b);
+      const second = ((await a.db.table("planBlocks").toArray()) as EventRow[]).find((r) => r.calendar.previousSeriesId === id)!.id;
+      expect(await same(account, a, b, [id, second], at(5), 4)).toEqual([`${at(5)} Standup ACTIVE`, `${at(6)} Second ACTIVE`, `${at(7)} Edited ACTIVE`, `${at(8)} Second ACTIVE`]);
+    });
 });

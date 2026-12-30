@@ -174,6 +174,25 @@ async function alignKeys(ctx: AdapterCtx, id: string, time: string): Promise<str
   if (row && next) await putBlock(ctx, row, { ...row, calendar: next });
   return (next || row?.calendar)?.splitBefore ?? null;
 }
+/**
+ * An edit of a whole series drops occurrence edits here (removing and re-adding the rule, a day the rule no longer
+ * has) that only the replace command drops on the server: the sent ones come back, so every device holds the same.
+ */
+async function restoreSent(ctx: AdapterCtx, id: string): Promise<void> {
+  const row = await blocksTable(ctx.db).get(id);
+  if (!row?.calendar?.recurrence) return;
+  const exceptions = { ...row.calendar.exceptions };
+  let restored = false;
+  for (const record of await recordsUnder(ctx.db, "CALENDAR_EVENT", `${id}/`)) {
+    const key = splitEvent(record.localId).key!;
+    const sent = record.base as EventFields | null;
+    if (!sent || record.deleted || record.shadow?.deleted || exceptions[key]) continue;
+    exceptions[key] = { rev: 1, title: sent.title, description: sent.description, status: sent.status, schedule: sent.schedule };
+    restored = true;
+  }
+  if (restored) await putBlock(ctx, row, { ...row, calendar: { ...row.calendar, exceptions } });
+}
+
 /** A series the server does not hold yet is keyed by its own time of day. */
 async function alignNew(ctx: AdapterCtx, id: string): Promise<void> {
   const rule = (await blocksTable(ctx.db).get(id))?.calendar?.recurrence;
@@ -347,11 +366,12 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
       await alignNew(ctx, id);
       return { operation: "CALENDAR_EVENT_CREATE", ...freshIfDeleted(serverDeleted), baseRevision: 0, body: eventBody(desired) };
     }
+    const content = (f: EventFields) => [f.title, f.description, f.status, f.schedule, f.recurrence];
     // A series the server holds keeps its identity time; a rule it does not have yet gets the event's own.
     const identity = server.recurrence ? (serverData as { versions?: { identityTime: string }[] } | null)?.versions?.at(-1)?.identityTime : (eventBody(desired).recurrence as { localTime: string } | undefined)?.localTime;
     const splitBefore = identity ? await alignKeys(ctx, id, identity) : desired.splitBefore;
+    if (server.recurrence && desired.recurrence && !(needsReplace(desired, server) && !same(content(desired), content(server)))) await restoreSent(ctx, id);
     if (same(desired, server)) return null;
-    const content = (f: EventFields) => [f.title, f.description, f.status, f.schedule, f.recurrence];
     if (needsReplace(desired, server) && !same(content(desired), content(server))) return { operation: "CALENDAR_EVENT_SERIES_REPLACE", body: { event: eventBody(desired), status: desired.status } };
     if (!server.recurrence) {
       const body: Record<string, unknown> = {};
@@ -366,7 +386,9 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
         await alignNew(ctx, successor.id);
         successor = (await blocksTable(ctx.db).get(successor.id))!;
         const extras = extrasOf(successor, "");
+        // Occurrence edits never sent go first: the server takes none past the split.
         return {
+          afterChildren: true,
           operation: "CALENDAR_EVENT_SERIES_EDIT",
           clientEntryId: await ctx.serverId("CALENDAR_EVENT", successor.id),
           body: {
@@ -376,7 +398,7 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
           },
         };
       }
-      return { operation: "CALENDAR_EVENT_SERIES_EDIT", body: { scope: "CANCEL_FUTURE", recurrenceKey: splitBefore } };
+      return { afterChildren: true, operation: "CALENDAR_EVENT_SERIES_EDIT", body: { scope: "CANCEL_FUTURE", recurrenceKey: splitBefore } };
     }
     return null;
   },

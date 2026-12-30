@@ -9,7 +9,7 @@ import { overlapsDay, type BlockRow, type CalendarScheduleValue } from "./rows";
  * the outbox). Same rules as the Backend (calendar/domain/expansion.ts) and the A2 recurrence rule:
  * - an occurrence's identity (recurrence key) is `YYYY-MM-DDTHH:mm`, the local date plus the definition's localTime;
  * - an exception (single-occurrence edit or cancel) replaces the generated occurrence with that key;
- * - a series stops before `splitBefore` (CANCEL_FUTURE / THIS_AND_FUTURE);
+ * - a series stops generating before `splitBefore` (CANCEL_FUTURE / THIS_AND_FUTURE); edited occurrences stay;
  * - an occurrence keeps the master's ELAPSED length; one whose wall time falls in a DST gap is skipped (the Backend
  *   reports it as SKIPPED/DST_GAP; the domain TimeBlock has no such status, so it simply does not appear);
  *   a repeated wall time (fold) takes the earlier instant.
@@ -102,7 +102,8 @@ export function expandSeries(master: BlockRow, day: string): TimeBlock[] {
   }
   for (const [key, exception] of Object.entries(extras.exceptions)) {
     const date = key.slice(0, 10);
-    if (stopped(key) || exception.status === "CANCELED" || !matchesDate(def, date)) continue;
+    // As the Backend: an edited occurrence is shown whatever the rule or a later split says about its day.
+    if (exception.status === "CANCELED") continue;
     const found = exception.schedule ? withInstants(exception.schedule) : occurrenceSchedule(master, def, date);
     const block = occurrenceBlock(master, key, found, exception.title ?? master.title, exception.rev);
     if (block && overlapsDay(block, day)) out.push(block);
@@ -117,8 +118,8 @@ export function occurrenceAt(master: BlockRow, key: string): { schedule: Calenda
   if (!extras || !def) return null;
   const date = key.slice(0, 10);
   if (key !== occurrenceKey(date, extras.identityTime ?? def.localTime) || !matchesDate(def, date)) return null;
-  if ((extras.splitBefore && key >= extras.splitBefore) || (extras.fromKey && key < extras.fromKey)) return null;
   const exception = extras.exceptions[key];
+  if ((extras.splitBefore && key >= extras.splitBefore && !exception) || (extras.fromKey && key < extras.fromKey)) return null;
   const found = exception?.schedule ? withInstants(exception.schedule) : occurrenceSchedule(master, def, date);
   if (!found) return null;
   return {
