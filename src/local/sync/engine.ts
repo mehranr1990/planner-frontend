@@ -517,7 +517,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
         // The stored result body expired: read the current state again instead of guessing it.
         await stateTable(db).put({ ...scope, cursor: undefined });
       }
-      for (const item of result.affected ?? []) await ingest(core, item, record.scope, (await scopeRow(record.scope)).gen, true);
+      for (const item of result.affected ?? []) await ingest(core, item, record.scope, (await scopeRow(record.scope)).gen, true, false, result.status !== "DUPLICATE");
       return true;
     }
     const code = result.error?.code ?? "UNKNOWN";

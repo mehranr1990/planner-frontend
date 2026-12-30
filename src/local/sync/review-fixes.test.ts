@@ -16,7 +16,7 @@ import { pageDayOf } from "@/features/brain-dump/domain/brain-dump";
 import { addDaysToDay } from "@/lib/dates/clock-time";
 import { createSyncEngine } from "./engine";
 import { createSyncRegistry } from "./registry";
-import type { PullPage, PushResult, SyncTransport } from "./transport";
+import { SyncNetworkError, type PullPage, type PushResult, type SyncTransport } from "./transport";
 import type { ServerItem } from "./types";
 
 type Data = Record<string, unknown>;
@@ -170,7 +170,24 @@ function fakeServer() {
       });
     },
   };
-  return { transport, sent, data, all, operations: () => sent.map((op) => op.operation) };
+  /** The next push holding this operation is applied, its answer lost; the resend is answered from what was stored. */
+  const answers = new Map<string, PushResult>();
+  let lost: string | undefined;
+  let between: ((results: PushResult[]) => void) | undefined;
+  const push = transport.push;
+  transport.push = async (raw) => {
+    const operations = (JSON.parse(raw) as { operations: Op[] }).operations;
+    const replay = operations.map((op) => answers.get(op.clientMutationId));
+    if (replay.every(Boolean)) return replay.map((r) => ({ ...r!, status: "DUPLICATE", originalStatus: r!.status }) as PushResult);
+    const results = await push(raw);
+    if (!operations.some((op) => op.operation === lost)) return results;
+    lost = undefined;
+    for (const result of results) answers.set(result.clientMutationId, result);
+    between?.(results);
+    throw new SyncNetworkError();
+  };
+  const lose = (operation: string, then?: (results: PushResult[]) => void) => void ((lost = operation), (between = then));
+  return { transport, sent, data, all, current: get, lose, operations: () => sent.map((op) => op.operation) };
 }
 
 async function device(server: ReturnType<typeof fakeServer>) {
@@ -462,6 +479,51 @@ describe("reminders", () => {
     expect(server.operations()).toContain("REMINDER_RETURN");
     expect(server.operations()).not.toContain("CLIENT_RECORD_DELETE");
     expect(await a.engine.listRecovery()).toEqual([]);
+  });
+
+  /** A reminder moved, edited while moved and about to be moved back. */
+  async function movedOnce(server: ReturnType<typeof fakeServer>, meanwhile?: (a: Device) => Promise<void>) {
+    const a = await device(server);
+    const reminder = await a.repos.reminders.create(plain);
+    await a.on();
+    await a.run();
+    await moveAway(a, reminder.id);
+    await a.run();
+    await a.db.table("habitReminders").update(reminder.id, { title: "Call again" });
+    await a.db.table("outbox").add({ entityType: "reminder", entityId: reminder.id, op: "update", payload: { id: reminder.id }, createdAt: new Date().toISOString() } as never);
+    await a.run();
+    await meanwhile?.(a);
+    await a.repos.reminders.update((await a.repos.reminders.list()).find((r) => r.id === reminder.id)!, plain);
+    return a;
+  }
+
+  it("a lost answer to moving back is replayed and still leaves nothing to delete", async () => {
+    const server = fakeServer();
+    const a = await movedOnce(server);
+    server.lose("REMINDER_RETURN");
+    await a.run();
+    await expectSettled(a);
+    expect(server.operations()).not.toContain("CLIENT_RECORD_DELETE");
+    expect(await a.engine.listRecovery()).toEqual([]);
+  });
+
+  it("a replayed deletion does not remove what is live again since", async () => {
+    const server = fakeServer();
+    let other = "";
+    const a = await movedOnce(server, async (d) => {
+      const made = await d.repos.reminders.create({ ...plain, title: "Other" });
+      await d.run();
+      await d.repos.reminders.update(made, { ...plain, title: "Other, edited" });
+      await d.run();
+      other = made.id;
+    });
+    // The stored answer also names a row as deleted that exists (again) by the time it is replayed.
+    server.lose("REMINDER_RETURN", (results) => {
+      results[0]!.affected!.push({ ...server.current("REMINDER", other), revision: 1, deleted: true, data: null });
+    });
+    await a.run();
+    expect((await a.db.table("habitReminders").toArray()).map((r) => r.title).sort()).toEqual(["Call", "Other, edited"]);
+    await expectSettled(a);
   });
 
   it("an edit made while the other device moved the reminder is a question, and the private record stays", async () => {

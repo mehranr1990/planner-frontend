@@ -171,7 +171,7 @@ async function keepOrphanEdit(core: Core, record: RecordRow, fields: Fields): Pr
 }
 
 /** Stores a server item (pull page or `affected`) and applies it if that is safe. */
-export async function ingest(core: Core, item: ServerItem, scopeId: string, gen: number, own = false, resetting = false): Promise<void> {
+export async function ingest(core: Core, item: ServerItem, scopeId: string, gen: number, own = false, resetting = false, first = false): Promise<void> {
   const adapter = core.byType.get(item.entity);
   const key = joinKey(item.entity, item.id);
   let record = await getRecord(core, key);
@@ -184,9 +184,9 @@ export async function ingest(core: Core, item: ServerItem, scopeId: string, gen:
   record.scope = scopeId;
   record.gen = gen;
   const deleted = item.deleted || item.removed === true;
-  // What our own command deleted is gone now, whatever revision comes with it: the server answers 1 for a row it no
-  // longer has. Kept at the known revision, so a late older copy does not bring it back.
-  const revision = own && deleted ? Math.max(item.revision, record.rev) : item.revision;
+  // What our own command just deleted (`first`: not a replayed answer) is gone now, whatever revision comes with it:
+  // the server answers 1 for a row it no longer has. Kept at the known revision, so an older copy does not return.
+  const revision = first && deleted ? Math.max(item.revision, record.rev) : item.revision;
   // A replayed or late item must not replace a newer one. During a reset the server may legitimately be older.
   const older = !resetting && revision < Math.max(record.rev, record.shadow?.rev ?? 0);
   const echo = !record.shadow && record.rev === revision && record.deleted === deleted && same(record.baseData, item.data);
