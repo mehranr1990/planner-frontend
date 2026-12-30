@@ -809,6 +809,14 @@ export function createSyncEngine(options: SyncEngineOptions) {
     const result: SyncPreview = { accountId, action: "nothing", localOnly: {}, cloudOnly: {}, matched: {}, differing: {}, unsupportedCloud: {}, onlyOnThisDevice: {} };
     const add = (into: Record<string, number>, key: string, count = 1) => void (into[key] = (into[key] ?? 0) + count);
     await read(async () => {
+      // Items whose content travels in a second record (cloud key -> data of that record), and the local ids of those.
+      const carried = new Map<string, unknown>();
+      const second = new Set<string>();
+      for (const adapter of registry.adapters) {
+        if (!adapter.previewCopy) continue;
+        const data = new Map(cloud);
+        for (const [key, copy] of adapter.previewCopy.fold(cloud)) carried.set(key, { key: copy, data: data.get(copy) });
+      }
       for (const adapter of registry.adapters) {
         if (adapter.deviceOnly) {
           const count = (await adapter.listLocal(ctx)).length;
@@ -816,13 +824,22 @@ export function createSyncEngine(options: SyncEngineOptions) {
           continue;
         }
         for (const localId of await adapter.listLocal(ctx)) {
+          if (second.has(joinKey(adapter.type, localId))) continue;
           const mapped = await idsTable(db).get(joinKey(adapter.type, localId));
           const key = mapped?.server ?? joinKey(adapter.type, localId.toLowerCase());
+          const copy = adapter.previewCopy;
+          if (copy) second.add(joinKey(copy.type, copy.id(localId)));
           if (!cloud.has(key)) add(result.localOnly, adapter.type);
           else {
             add(result.matched, adapter.type);
-            const local = await adapter.read(ctx, localId);
-            if (!same(local?.fields ?? null, await adapter.toFields(ctx, cloud.get(key)))) add(result.differing, adapter.type);
+            const other = carried.get(key) as { key: string; data: unknown } | undefined;
+            // Carried in a second record: that record is what there is to compare, when this device holds it.
+            const holder = other ? byType.get(copy!.type)! : adapter;
+            const id = other ? copy!.id(localId) : localId;
+            if (!other || (await idsTable(db).get(joinKey(holder.type, id)))?.server === other.key) {
+              const local = await holder.read(ctx, id);
+              if (!same(local?.fields ?? null, await holder.toFields(ctx, other ? other.data : cloud.get(key)))) add(result.differing, adapter.type);
+            }
             cloud.delete(key);
           }
         }

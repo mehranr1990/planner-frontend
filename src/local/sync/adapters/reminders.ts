@@ -134,6 +134,32 @@ async function unnamedRule(ctx: AdapterCtx, row: ReminderRow, agreedTaskId: stri
   return !(await ctx.db.table("tasks").get(row.taskId)) && (await ctx.serverId("TASK", row.taskId)) !== agreedTaskId;
 }
 
+/** The preview's side of the above: a reminder and its private copy are one reminder. */
+const previewCopy = {
+  type: "CLIENT_RECORD",
+  id: (localId: string) => `REMINDER_LOCAL/${localId}`,
+  fold(cloud: Map<string, unknown>): Map<string, string> {
+    const copies = new Map<string, string>();
+    for (const [key, data] of cloud) {
+      const record = data as { kind?: string; key?: string } | null;
+      if (!key.startsWith("CLIENT_RECORD|") || record?.kind !== "REMINDER_LOCAL") continue;
+      copies.set(joinKey("REMINDER", record.key!), key);
+    }
+    // Moved and then deleted: what is left of the schedule is no reminder.
+    for (const [key, data] of cloud) if (key.startsWith("REMINDER|") && movedData(data) && !copies.has(key)) cloud.delete(key);
+    const carried = new Map<string, string>();
+    for (const [key, copy] of copies) {
+      const data = cloud.get(copy);
+      cloud.delete(copy);
+      // A live cloud reminder counts itself; a copy left beside it says nothing.
+      if (cloud.has(key) && !movedData(cloud.get(key))) continue;
+      cloud.set(key, data);
+      carried.set(key, copy);
+    }
+    return carried;
+  },
+};
+
 /**
  * The private record of a moved reminder. A new one always gets a new id: a deleted id stays unavailable, and its
  * higher revision would make the new record look old on every device that saw it.
@@ -181,6 +207,7 @@ export const reminderAdapter: EntityAdapter<ReminderFields> = {
   // A move is not a cancel: the reminder lives on in its private record, so an edit made meanwhile is a question.
   gone: (data) => (data as ServerReminder).state === "CANCELED" && !movedData(data),
   outbox: { reminder: (op) => [op.entityId] },
+  previewCopy,
   listLocal: async (ctx) => (await remindersTable(ctx.db).toCollection().primaryKeys()) as string[],
   /** A row that is only what a private copy says (it arrived before the reminder itself) gives way to the cloud's. */
   async pristine(ctx, localId) {
