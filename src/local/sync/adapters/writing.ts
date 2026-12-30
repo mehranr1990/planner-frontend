@@ -2,7 +2,7 @@
  * NOTE_FOLDER, NOTE, JOURNAL (day entries = CHECK_IN, records = FREEFORM) and MOOD.
  * Journal and mood text is private: nothing here logs.
  * Creation and check-in instants and a note's Project-task link travel as CLIENT_RECORD (kinds below).
- * Not carried: revision histories (each device keeps its own), a mood's `note` (kept on the server, the app has no
+ * Version histories: histories.ts. Not carried: a mood's `note` (kept on the server, the app has no
  * field), and further moods of a day made online.
  */
 import { decodeJournalContent, encodeJournalContent } from "@/data/api/api-journal-repository";
@@ -222,7 +222,7 @@ type ServerJournal = {
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** A day entry as the server's one Markdown text reads back. */
-const dayFields = (day: string, entry: JournalEntry): JournalFields => ({
+export const dayFields = (day: string, entry: JournalEntry): JournalFields => ({
   kind: "CHECK_IN",
   day,
   title: null,
@@ -414,7 +414,7 @@ type MoodFields = { day: string; mood: number; energy: EnergyLevel | null };
 type ServerMood = { localDate: string; mood: number; energy: number | null; recordedAt: string };
 
 const SCORE: Record<EnergyLevel, number> = { low: 1, medium: 3, high: 5 };
-const levelOf = (n: number | null): EnergyLevel | null => (n === null ? null : n === 3 ? "medium" : n < 3 ? "low" : "high");
+export const levelOf = (n: number | null): EnergyLevel | null => (n === null ? null : n === 3 ? "medium" : n < 3 ? "low" : "high");
 
 export const moodAdapter: EntityAdapter<MoodFields> = {
   type: "MOOD",

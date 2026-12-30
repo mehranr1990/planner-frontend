@@ -57,7 +57,6 @@ export const GAPS = gapList({
   "calendar-recurrence-edit": ["calendar", "server", "Adding or removing the repeat rule of an existing event, moving a series start, editing a split series"],
   "habit-unit": ["habits", "server", "Change of a habit's type or unit"],
   "file-versions": ["files", "server", "Project files with more than one version: the server has version routes and reports them, this app does not yet send or bring down a Project version group (Personal files are carried)"],
-  "web-writing-history": ["writing", "client", "Intermediate journal and mood versions made online stay in the cloud history; they are not listed here"],
   "file-target": ["files", "client", "Files of a project goal, document or register item: this app has no screen for them, so they stay in the cloud"],
   "reminder-task-rule": ["habits", "server", "A reminder counted from the dates of a Project task or of a deleted task"],
 });
@@ -865,7 +864,7 @@ export const PLANNER_COVERAGE = fields<PlannerSettings>()({
 
 /** Things a field map cannot show. They count as gaps until they are implemented. */
 export const BEHAVIOUR_GAPS: readonly GapId[] = [
-  "file-target", "web-writing-history",
+  "file-target",
 ];
 
 /**

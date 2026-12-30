@@ -211,6 +211,8 @@
     "SAVINGS_GOAL_VERSION": "تاریخچهٔ هدف پس‌انداز",
     "HABIT_ENTRY_VERSION": "تاریخچهٔ عادت",
     "NOTE_VERSION": "تاریخچهٔ یادداشت",
+    "JOURNAL_VERSION": "تاریخچهٔ ژورنال",
+    "MOOD_VERSION": "تاریخچهٔ حال",
     "CLIENT_RECORD": "جزئیات تکمیلی",
     "PROJECT_RISK_HISTORY": "تاریخچهٔ ریسک",
     "PROJECT_WORKFLOW": "برد پروژه",
@@ -316,7 +318,8 @@
     "GOAL": "کامنت هدف",
     "DOCUMENT": "کامنت سند",
     "MORNING": "مرور صبح",
-    "EVENING": "مرور عصر"
+    "EVENING": "مرور عصر",
+    "MOOD": "یادداشتِ ثبت حال"
   },
   "notSyncedParts": {
     "review-or-blocked-status": "وضعیت «در بازبینی» یا «مسدود»",

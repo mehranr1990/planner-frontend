@@ -211,6 +211,8 @@
     "SAVINGS_GOAL_VERSION": "Savings goal history",
     "HABIT_ENTRY_VERSION": "Habit history",
     "NOTE_VERSION": "Note history",
+    "JOURNAL_VERSION": "Journal history",
+    "MOOD_VERSION": "Mood history",
     "CLIENT_RECORD": "Extra details",
     "PROJECT_RISK_HISTORY": "Risk history",
     "PROJECT_WORKFLOW": "Project boards",
@@ -316,7 +318,8 @@
     "GOAL": "Comment on goal",
     "DOCUMENT": "Comment on document",
     "MORNING": "Morning review",
-    "EVENING": "Evening review"
+    "EVENING": "Evening review",
+    "MOOD": "Note on a mood"
   },
   "notSyncedParts": {
     "review-or-blocked-status": "in-review or blocked status",
