@@ -223,7 +223,7 @@ describe("habit reminders through the delivery service", () => {
 });
 
 describe("a reminder's task", () => {
-  it("can be changed to a Project task, and a reminder of a deleted task stays editable and movable", async () => {
+  it("can be changed to a Project task; one whose task was deleted is edited only by giving it another", async () => {
     const r = repos().reminders;
     expect(r.moveTask).toBe(true);
     await putTask({ deadline: "2026-10-20" });
@@ -234,9 +234,9 @@ describe("a reminder's task", () => {
     expect(moved.taskId).toBe("p1");
 
     await db.table("tasks").delete("p1");
-    const renamed = await r.update(moved, { title: "Still here" });
-    expect(renamed).toMatchObject({ title: "Still here", taskId: "p1", nextAt: null });
-    await expect(r.update(renamed, { taskId: "nowhere" })).rejects.toMatchObject({ code: "not-found" });
-    expect((await r.update(renamed, { taskId: "t1" })).taskId).toBe("t1");
+    // The cloud refuses any change that still names a deleted task.
+    await expect(r.update(moved, { title: "Still here" })).rejects.toMatchObject({ code: "not-found" });
+    await expect(r.update(moved, { taskId: "nowhere" })).rejects.toMatchObject({ code: "not-found" });
+    expect(await r.update(moved, { taskId: "t1", title: "Still here" })).toMatchObject({ taskId: "t1", title: "Still here" });
   });
 });

@@ -118,7 +118,7 @@
     "task": "Task",
     "noTask": "No task",
     "taskGone": "Deleted task",
-    "taskGoneNote": "Its task was deleted, so a reminder counted from it does not show.",
+    "taskGoneNote": "Its task was deleted. Choose another task to save a change.",
     "projectTaskNote": "Counted from a Project task's date, so the server does not send it."
   },
   "repeat": {

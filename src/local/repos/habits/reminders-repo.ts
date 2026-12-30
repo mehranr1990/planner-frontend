@@ -176,8 +176,7 @@ export function createLocalRemindersRepository(db: LocalDb, ctx: LocalRepoContex
       const taskId = patch.taskId !== undefined ? patch.taskId : reminder.taskId;
       const schedule = patch.schedule ?? reminder.schedule;
       checkSchedule(schedule, taskId);
-      // Only a new link must exist: a reminder whose task was deleted can still be edited, or moved away.
-      const task = taskId === reminder.taskId ? await taskOf(taskId) : await requireTask(taskId);
+      const task = await requireTask(taskId);
       return writeDomain(db, [remindersTable(db)], async (_tx, emit) => {
         const before = await current(reminder);
         const scheduleChanged = patch.schedule !== undefined || patch.taskId !== undefined;

@@ -274,8 +274,8 @@ function TaskPicker({ value, initial, counted, onChange }: { value: string | nul
   const listed = tasks.data.filter((task) => task.status === "open" || task.id === initial);
   const gone = initial !== null && !listed.some((task) => task.id === initial) ? initial : null;
   const selected = listed.find((task) => task.id === value);
-  // Counted from a date the cloud does not hold: said, so nobody expects it from there.
-  const note = !counted || !value ? null : value === gone ? t("taskGoneNote") : selected?.scope === "project" ? t("projectTaskNote") : null;
+  // A deleted task takes no more changes; a date the cloud does not hold is one it never sends from.
+  const note = gone !== null && value === gone ? t("taskGoneNote") : counted && selected?.scope === "project" ? t("projectTaskNote") : null;
   return (
     <div className="flex flex-col gap-1.5">
       <span id={id} className="text-sm font-bold text-fg">
