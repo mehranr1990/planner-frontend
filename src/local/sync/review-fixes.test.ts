@@ -130,6 +130,8 @@ function fakeServer() {
       case "HABIT_CORRECT":
       case "HABIT_ENTRY_CORRECT_MEASURED":
         return { resource: body.void ? put("HABIT_ENTRY", id, null) : habitEntry(op.parentId!, id, body, data("HABIT_ENTRY", id)) };
+      case "TASK_CREATE":
+        return { resource: put("TASK", id, { title: body.title, description: null, priority: "NONE", energy: null, context: null, parentTaskId: null, scheduledDate: null, plannedStartAt: null, dueAt: body.dueAt ?? null, status: "TODO" }) };
       case "REMINDER_CREATE":
         return { resource: put("REMINDER", id, { ...body, taskId: body.taskId ?? null, state: "ACTIVE", habitId: null, routineId: null }) };
       case "REMINDER_PATCH":
@@ -519,6 +521,34 @@ describe("reminders", () => {
     await d.db.table("outbox").add({ entityType: "reminder", entityId: id, op: "update", payload: { id }, createdAt: new Date().toISOString() } as never);
   }
   const copies = (server: ReturnType<typeof fakeServer>) => server.all("CLIENT_RECORD").filter((i) => (i.data as Data).kind === "REMINDER_LOCAL");
+
+  it("the form's task change moves a task reminder to a Project task and back", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const personal = await a.repos.tasks.create({ title: "Mine", deadline: addDaysToDay(day, 6) });
+    const counted = { kind: "task" as const, field: "due" as const, offsetMinutes: 0, time: null };
+    const reminder = await a.repos.reminders.create({ ...plain, taskId: personal.id, schedule: counted });
+    await a.on();
+    await a.run();
+
+    // A Project task's rows as the Project repository leaves them (its Project itself is not under test).
+    const projectTask = uuid();
+    await a.db.table("projectTasks").put({ id: projectTask, projectId: uuid() });
+    const key = `PROJECT_TASK|${projectTask}`;
+    await a.db.table("syncRecords").put({ key, localKey: key, type: "PROJECT_TASK", id: projectTask, localId: projectTask, scope: "", rev: 1, base: null, baseData: null, deleted: false, gen: 1, planned: 0, conflicts: 0 });
+    await a.db.table("tasks").put({ ...(await a.db.table("tasks").get(personal.id)), id: projectTask, scope: "project", projectTaskId: projectTask });
+    await a.repos.reminders.update((await a.repos.reminders.list())[0]!, { taskId: projectTask });
+    await a.run();
+    expect(server.operations()).toContain("REMINDER_MOVE");
+
+    await a.repos.reminders.update((await a.repos.reminders.list())[0]!, { taskId: personal.id });
+    await a.run();
+    expect(server.operations()).toContain("REMINDER_RETURN");
+    await expectSettled(a);
+    expect((await a.db.table("habitReminders").get(reminder.id))!.taskId).toBe(personal.id);
+    expect(copies(server).filter((i) => !i.deleted)).toHaveLength(0);
+    expect(await a.engine.listRecovery()).toEqual([]);
+  });
 
   it("a reminder moved back leaves nothing to delete a second time", async () => {
     const server = fakeServer();

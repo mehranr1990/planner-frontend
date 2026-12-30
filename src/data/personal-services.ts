@@ -155,6 +155,8 @@ export interface ReminderDelivery {
 
 export interface RemindersRepository {
   /** Active and paused reminders (cancelled ones are deleted), optionally for one task. */
+  /** An existing reminder can be given another task, a Project task included. */
+  readonly moveTask?: true;
   list(filter?: { taskId?: string }): Promise<Reminder[]>;
   create(input: ReminderInput): Promise<Reminder>;
   update(reminder: Reminder, patch: Partial<ReminderInput>): Promise<Reminder>;

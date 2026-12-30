@@ -221,3 +221,22 @@ describe("habit reminders through the delivery service", () => {
     expect((await delivery.check()).map((item) => item.id)).toEqual([habit.id]);
   });
 });
+
+describe("a reminder's task", () => {
+  it("can be changed to a Project task, and a reminder of a deleted task stays editable and movable", async () => {
+    const r = repos().reminders;
+    expect(r.moveTask).toBe(true);
+    await putTask({ deadline: "2026-10-20" });
+    await putTask({ id: "p1", scope: "project", projectTaskId: "p1", deadline: "2026-10-22" });
+    const made = await r.create(input({ kind: "task", field: "due", offsetMinutes: 0, time: null }, { taskId: "t1" }));
+
+    const moved = await r.update(made, { taskId: "p1" });
+    expect(moved.taskId).toBe("p1");
+
+    await db.table("tasks").delete("p1");
+    const renamed = await r.update(moved, { title: "Still here" });
+    expect(renamed).toMatchObject({ title: "Still here", taskId: "p1", nextAt: null });
+    await expect(r.update(renamed, { taskId: "nowhere" })).rejects.toMatchObject({ code: "not-found" });
+    expect((await r.update(renamed, { taskId: "t1" })).taskId).toBe("t1");
+  });
+});

@@ -24,6 +24,8 @@ import {
   type TaskReminderField,
 } from "@/data/personal-services";
 import { useNotificationPreferences, useReminderWrite } from "@/data/personal-services-queries";
+import { useRepositories } from "@/data/provider";
+import { useTasks } from "@/data/queries";
 import { DayField } from "@/features/goals/goal-sheet";
 import { dayOfInstant, instantToClockTime, isClockTimeString } from "./reminder-model";
 import { RepeatFields } from "./repeat-fields";
@@ -43,6 +45,7 @@ type Mode = "once" | "repeat" | "task";
 const OFFSETS = [0, -5, -15, -30, -60, -1440] as const;
 
 interface Draft {
+  taskId: string | null;
   title: string;
   body: string;
   mode: Mode;
@@ -59,6 +62,7 @@ const DEFAULT_REPEAT: RepeatRule = { frequency: "daily", interval: 1, weekdays: 
 
 function draftOf(reminder: Reminder | undefined, defaultTitle: string, taskId: string | null): Draft {
   const base: Draft = {
+    taskId,
     title: reminder?.title ?? defaultTitle,
     body: reminder?.body ?? "",
     mode: taskId ? "task" : "once",
@@ -110,6 +114,7 @@ function ReminderForm({ taskId, reminder, defaultTitle, onDone }: { taskId: stri
   const ids = { title: useId(), body: useId(), time: useId(), field: useId(), offset: useId() };
   const initial = draftOf(reminder, defaultTitle, taskId);
   const [draft, setDraft] = useState<Draft>(initial);
+  const { reminders } = useRepositories();
   const [submitted, setSubmitted] = useState(false);
   const format = useServiceFormat();
   const preferences = useNotificationPreferences();
@@ -126,16 +131,20 @@ function ReminderForm({ taskId, reminder, defaultTitle, onDone }: { taskId: stri
     weekdays: draft.mode === "repeat" && draft.repeat.frequency === "weekdays" && draft.repeat.weekdays.length === 0 ? t("errors.weekdays") : null,
   };
   const valid = Object.values(errors).every((error) => error === null);
-  const modes: Mode[] = taskId ? ["once", "task"] : ["once", "repeat"];
+  const modes: Mode[] = draft.taskId ? ["once", "task"] : ["once", "repeat"];
+  // A task reminder cannot repeat, and only a task reminder can count from a task's date.
+  const move = (next: string | null) =>
+    set({ taskId: next, mode: next ? (draft.mode === "repeat" ? "once" : draft.mode) : draft.mode === "task" ? "once" : draft.mode });
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setSubmitted(true);
     if (!valid) return;
-    const input: ReminderInput = { title: draft.title.trim(), body: draft.body.trim() || null, taskId, schedule: scheduleOf(draft), channels: draft.channels, urgent: draft.urgent };
+    const input: ReminderInput = { title: draft.title.trim(), body: draft.body.trim() || null, taskId: draft.taskId, schedule: scheduleOf(draft), channels: draft.channels, urgent: draft.urgent };
     const changed = (key: keyof Draft) => JSON.stringify(draft[key]) !== JSON.stringify(initial[key]);
     const scheduleChanged = (["mode", "day", "time", "repeat", "field", "offset"] as const).some(changed);
     const patch: Partial<ReminderInput> = {
+      ...(changed("taskId") ? { taskId: input.taskId } : {}),
       ...(changed("title") ? { title: input.title } : {}),
       ...(changed("body") ? { body: input.body } : {}),
       ...(scheduleChanged ? { schedule: input.schedule } : {}),
@@ -168,6 +177,7 @@ function ReminderForm({ taskId, reminder, defaultTitle, onDone }: { taskId: stri
         </label>
         <Textarea id={ids.body} dir="auto" rows={2} maxLength={2000} value={draft.body} onChange={(event) => set({ body: event.target.value })} />
       </div>
+      {reminder && reminders.moveTask ? <TaskPicker value={draft.taskId} initial={initial.taskId} counted={draft.mode === "task"} onChange={move} /> : null}
       <Segmented<Mode> label={t("when")} value={draft.mode} onValueChange={(mode) => set({ mode })} options={modes.map((value) => ({ value, label: t(`modes.${value}`) }))} />
       {draft.mode === "task" ? (
         <div className="flex flex-wrap items-end gap-3">
@@ -250,5 +260,37 @@ function ReminderForm({ taskId, reminder, defaultTitle, onDone }: { taskId: stri
         </Button>
       </DialogFooter>
     </form>
+  );
+}
+
+const NO_TASK = "none";
+
+/** The reminder's task: the open ones (Project tasks included) and the one it has now, even when done or deleted. */
+function TaskPicker({ value, initial, counted, onChange }: { value: string | null; initial: string | null; counted: boolean; onChange(taskId: string | null): void }) {
+  const t = useTranslations("Services.reminders");
+  const id = useId();
+  const tasks = useTasks({ view: "all" });
+  if (!tasks.data) return null;
+  const listed = tasks.data.filter((task) => task.status === "open" || task.id === initial);
+  const gone = initial !== null && !listed.some((task) => task.id === initial) ? initial : null;
+  const selected = listed.find((task) => task.id === value);
+  // Counted from a date the cloud does not hold: said, so nobody expects it from there.
+  const note = !counted || !value ? null : value === gone ? t("taskGoneNote") : selected?.scope === "project" ? t("projectTaskNote") : null;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span id={id} className="text-sm font-bold text-fg">
+        {t("task")}
+      </span>
+      <Select aria-labelledby={id} value={value ?? NO_TASK} onValueChange={(next) => onChange(next === NO_TASK ? null : next)} className="w-full">
+        {initial === null ? <SelectItem value={NO_TASK}>{t("noTask")}</SelectItem> : null}
+        {gone ? <SelectItem value={gone}>{t("taskGone")}</SelectItem> : null}
+        {listed.map((task) => (
+          <SelectItem key={task.id} value={task.id}>
+            <bdi>{task.scope === "project" && task.project ? `${task.title} · ${task.project}` : task.title}</bdi>
+          </SelectItem>
+        ))}
+      </Select>
+      {note ? <p className="text-xs text-fg-muted">{note}</p> : null}
+    </div>
   );
 }

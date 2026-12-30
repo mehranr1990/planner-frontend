@@ -114,7 +114,12 @@
       "expired": "Expired",
       "failed": "Failed",
       "ambiguous": "Unconfirmed"
-    }
+    },
+    "task": "Task",
+    "noTask": "No task",
+    "taskGone": "Deleted task",
+    "taskGoneNote": "Its task was deleted, so a reminder counted from it does not show.",
+    "projectTaskNote": "Counted from a Project task's date, so the server does not send it."
   },
   "repeat": {
     "frequency": "Repeats",
