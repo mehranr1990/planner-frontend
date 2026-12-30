@@ -1,6 +1,7 @@
 import type { InboxItem, InboxState, TaskPriority } from "@/data/domain";
 import { RepositoryError, type InboxRepository } from "@/data/repositories";
 import type { LocalDb } from "../../db";
+import { pageDayOf } from "@/features/brain-dump/domain/brain-dump";
 import { LocalUnavailableError } from "../errors";
 import { appendJournalLineInTx, createNoteInTx, journalWriteTables, notesWriteTables, unwrapRepositoryError, validateJournalAppend, validateNewNote } from "../notes";
 import type { LocalRepoContext } from "../shared/context";
@@ -109,6 +110,9 @@ export function createLocalInboxRepository(db: LocalDb, ctx: LocalRepoContext): 
         view.state = "processed";
         view.processedTo = to;
         if (taskId) view.taskId = taskId;
+        // The screen wrote the line first; which day's entry or page it went to is what Sync names.
+        if (to === "journal") view.destinationDay = ctx.today();
+        if (to === "brain-dump") view.destinationDay = pageDayOf(ctx.now());
         delete view.snoozedUntil;
         return saveInbox(db, ctx, emit, stored, view);
       });

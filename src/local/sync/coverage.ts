@@ -868,6 +868,10 @@ export const BEHAVIOUR_GAPS: readonly GapId[] = [
 export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   // The person decides: the day the change was made for is gone.
   "this occurrence no longer exists": "transient",
+  // An occurrence edited here on a day the repeat no longer has: the cloud takes none there; the person decides.
+  "this edited occurrence stays on this device": "transient",
+  // The habit's change of unit goes first.
+  "Waiting for the habit's new unit": "transient",
   // The person confirms it with the password on the Sync screen.
   "project-delete-needs-password": "transient",
   "project-not-here": "transient",

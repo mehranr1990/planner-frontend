@@ -44,11 +44,15 @@ const DESTINATIONS = {
   "brain-dump": ["BRAIN_DUMP", "BRAIN_DUMP", "captureBrainDump"],
 } as const;
 
+/** The local id of what an item was sorted into, when that was recorded. */
+const recordedDestination = (row: InboxRow): string | undefined =>
+  row.processedTo === "task" ? row.taskId : row.processedTo === "brain-dump" ? row.destinationDay : row.processedTo === "journal" ? (row.destinationDay ?? row.destinationId) : row.destinationId;
+
 /** Where a sorted item went, and what must be on the server first. null = nowhere the server can name. */
 async function destinationOf(ctx: AdapterCtx, row: InboxRow): Promise<{ target: string; ref: Ref } | null> {
   if (row.state !== "processed" || !row.processedTo) return null;
   const [to, type, table] = DESTINATIONS[row.processedTo];
-  const localId = row.processedTo === "task" ? row.taskId : row.processedTo === "brain-dump" ? row.destinationDay : row.processedTo === "journal" ? (row.destinationDay ?? row.destinationId) : row.destinationId;
+  const localId = recordedDestination(row);
   if (!localId || (!(await ctx.db.table(table).get(localId)) && !(await ctx.rev(type, localId)))) return null;
   return { target: `${to}:${to === "BRAIN_DUMP" ? localId : await ctx.serverId(type, localId)}`, ref: { type, localId } };
 }
@@ -113,7 +117,8 @@ function captureAdapter(type: "CAPTURE" | "VOICE_CAPTURE", order: number): Entit
       // Sorted into something deleted before it could be sent: the cloud cannot name it, so the item leaves the Inbox
       // as archived. An expense made from it sorts the cloud copy itself (see `fromCapture`).
       const shadow = record?.shadow ? (record.shadow.data as ServerCapture | null)?.state : undefined;
-      if (state === "TRIAGED" && row.processedTo && !destination && base?.state !== "TRIAGED" && shadow !== "TRIAGED" && !(await linkingExpense(ctx, localId))) fields.state = "ARCHIVED";
+      // Sorted before the destination was recorded at all: not gone, only unnamed (it shows as differing).
+      if (state === "TRIAGED" && recordedDestination(row) && !destination && base?.state !== "TRIAGED" && shadow !== "TRIAGED" && !(await linkingExpense(ctx, localId))) fields.state = "ARCHIVED";
       return { fields, requires };
     },
     toFields(_ctx, data) {

@@ -1,0 +1,362 @@
+/*
+ * Regressions of the P18 review, run through whole sync cycles. The server here is a FAKE written for this file: it
+ * copies the Backend rules these cases depend on and proves the client's own logic only.
+ */
+import "fake-indexeddb/auto";
+import { describe, expect, it } from "vitest";
+import { openLocalDb, type LocalDb } from "../db";
+import { createLocalRepositories } from "../repos/create";
+import { createLocalCalendarGap } from "../repos/plan/calendar-gap";
+import { createLocalInboxRepository } from "../repos/capture/inbox-repo";
+import { makeRepoContext } from "../repos/shared/context";
+import { matchesDate, type RecurrenceDefinition } from "../rules/recurrence";
+import { pageDayOf } from "@/features/brain-dump/domain/brain-dump";
+import { addDaysToDay } from "@/lib/dates/clock-time";
+import { createSyncEngine } from "./engine";
+import { createSyncRegistry } from "./registry";
+import type { PullPage, PushResult, SyncTransport } from "./transport";
+import type { ServerItem } from "./types";
+
+type Data = Record<string, unknown>;
+type Op = { clientMutationId: string; operation: string; resourceId?: string; parentId?: string; clientEntryId?: string; baseRevision: number; body: Data };
+
+const AT = "2026-01-01T00:00:00.000Z";
+let seq = 0;
+const uuid = () => crypto.randomUUID();
+
+function fakeServer() {
+  const log: ServerItem[] = [];
+  const current = new Map<string, ServerItem>();
+  const sent: Op[] = [];
+  const get = (entity: string, id: string) => current.get(`${entity}|${id}`)!;
+  const data = (entity: string, id: string) => get(entity, id).data as Data;
+  const all = (entity: string) => [...current.values()].filter((i) => i.entity === entity && !i.deleted);
+  const put = (entity: string, id: string, value: Data | null, sameRevision = false) => {
+    const item: ServerItem = { entity, id, revision: (get(entity, id)?.revision ?? 0) + (sameRevision ? 0 : 1), deleted: value === null, data: value };
+    current.set(`${entity}|${id}`, item);
+    log.push(item);
+    return item;
+  };
+  const exceptionsOf = (id: string) => all("CALENDAR_EVENT").filter((i) => (i.data as Data).seriesId === id);
+  const event = (body: Data, extra: Data): Data => {
+    const recurrence = (body.recurrence ?? null) as RecurrenceDefinition | null;
+    return {
+      title: body.title, description: body.description ?? null, status: "ACTIVE", schedule: body.schedule, recurrence, splitBefore: null,
+      previousSeriesId: null, seriesId: null, recurrenceKey: null, createdAt: AT,
+      versions: recurrence ? [{ identityTime: recurrence.localTime, fromKey: `${recurrence.startDate}T${recurrence.localTime}` }] : [],
+      ...extra,
+    };
+  };
+
+  function series(op: Op): Partial<PushResult> {
+    const id = op.resourceId!;
+    const master = data("CALENDAR_EVENT", id);
+    const body = op.body as Data & { recurrenceKey: string; event: Data; patch: Data; scope: string };
+    if (body.scope === "ENTIRE_SERIES") return { resource: put("CALENDAR_EVENT", id, { ...master, ...body.event, description: body.event.description ?? null }) };
+    const key = body.recurrenceKey;
+    const own = exceptionsOf(id).find((i) => (i.data as Data).recurrenceKey === key);
+    const rule = master.recurrence as RecurrenceDefinition;
+    if (!matchesDate(rule, key.slice(0, 10)) || (master.splitBefore && key >= (master.splitBefore as string) && !own)) return { status: "REJECTED", error: { code: "NOT_FOUND" } as never };
+    if (body.scope === "THIS_OCCURRENCE") {
+      const made = put("CALENDAR_EVENT", own?.id ?? op.clientEntryId!, event({ ...body.patch }, { status: body.patch.status, seriesId: id, recurrenceKey: key }));
+      return { resource: made, affected: [put("CALENDAR_EVENT", id, master)] };
+    }
+    const updated = put("CALENDAR_EVENT", id, { ...master, splitBefore: key });
+    if (body.scope === "CANCEL_FUTURE") return { resource: updated };
+    const next = body.event.recurrence as RecurrenceDefinition;
+    const exclusionDates = [...new Set([...next.exclusionDates, ...exceptionsOf(id).map((i) => (i.data as Data).recurrenceKey as string).filter((k) => k >= key).map((k) => k.slice(0, 10))])].sort();
+    put("CALENDAR_EVENT", op.clientEntryId!, event({ ...body.event, recurrence: { ...next, exclusionDates } }, { previousSeriesId: id }));
+    return { resource: updated, affected: [get("CALENDAR_EVENT", op.clientEntryId!)] };
+  }
+
+  const habitEntry = (habitId: string, id: string, body: Data, before?: Data): ServerItem =>
+    put("HABIT_ENTRY", id, {
+      habitId,
+      localDate: body.localDate ?? before!.localDate,
+      kind: body.action === "LOG" || body.value !== undefined ? "QUANTITY" : before!.kind,
+      value: body.value ?? before?.value ?? null,
+      ...(body.measure ? { measure: body.measure } : before?.measure ? { measure: before.measure } : {}),
+    });
+
+  function apply(op: Op): Partial<PushResult> {
+    const { operation, body } = op;
+    const id = op.resourceId ?? uuid();
+    switch (operation) {
+      case "CALENDAR_EVENT_CREATE":
+        return { resource: put("CALENDAR_EVENT", id, event(body, {})) };
+      case "CALENDAR_EVENT_SERIES_EDIT":
+        return series(op);
+      case "HABIT_CREATE":
+        return {
+          resource: put("HABIT", id, {
+            title: body.title, icon: body.icon ?? "DEFAULT", category: body.category ?? null, unitLabel: body.unitLabel ?? null, timeOfDay: body.timeOfDay ?? "ANYTIME", preferredTime: body.preferredTime ?? null,
+            reminder: body.reminder ?? null, type: body.type, unit: body.unit,
+            schedules: [{ revision: 1, effectiveFrom: (body.schedule as Data | undefined)?.startDate ?? "2026-01-01", target: body.target, status: "ACTIVE", schedule: body.schedule }],
+          }),
+        };
+      case "HABIT_MEASURE_SET": {
+        const habit = data("HABIT", id);
+        const latest = (habit.schedules as Data[]).at(-1)!;
+        // Past entries keep what they were counted in: same revision, more data.
+        for (const entry of all("HABIT_ENTRY"))
+          if ((entry.data as Data).habitId === id && !(entry.data as Data).measure)
+            put("HABIT_ENTRY", entry.id, { ...(entry.data as Data), measure: { type: habit.type, unit: habit.unit, unitLabel: habit.unitLabel, target: latest.target } }, true);
+        const revision = get("HABIT", id).revision + 1;
+        return { resource: put("HABIT", id, { ...habit, type: body.type, unit: body.unit, unitLabel: body.unitLabel, measureRevision: revision, schedules: [{ ...latest, revision, target: body.target }] }) };
+      }
+      case "HABIT_LOG":
+      case "HABIT_ENTRY_LOG_MEASURED":
+        return { resource: habitEntry(op.parentId!, id, body) };
+      case "HABIT_CORRECT":
+      case "HABIT_ENTRY_CORRECT_MEASURED":
+        return { resource: body.void ? put("HABIT_ENTRY", id, null) : habitEntry(op.parentId!, id, body, data("HABIT_ENTRY", id)) };
+      case "REMINDER_CREATE":
+        return { resource: put("REMINDER", id, { ...body, taskId: body.taskId ?? null, state: "ACTIVE", habitId: null, routineId: null }) };
+      case "REMINDER_PATCH":
+        return { resource: put("REMINDER", id, { ...data("REMINDER", id), ...body }) };
+      case "CLIENT_RECORD_PUT":
+        return { resource: put("CLIENT_RECORD", id, { id, slot: "", ...body }) };
+      case "CLIENT_RECORD_DELETE":
+        return { resource: put("CLIENT_RECORD", id, null) };
+      case "CAPTURE_CREATE":
+        return { resource: put("CAPTURE", id, { text: body.text, origin: body.origin, state: "INBOX", type: body.type, createdAt: AT }) };
+      case "CAPTURE_PATCH":
+        return { resource: put("CAPTURE", id, { ...data("CAPTURE", id), ...(body.archive ? { state: "ARCHIVED" } : {}) }) };
+      case "CAPTURE_TRIAGE":
+        return { resource: put("CAPTURE", id, { ...data("CAPTURE", id), state: "TRIAGED", [body.to === "BRAIN_DUMP" ? "targetBrainDumpDay" : "targetJournalId"]: body.targetId }) };
+      case "JOURNAL_CREATE":
+        return { resource: put("JOURNAL", id, { ...body, createdAt: AT, recordedAt: AT }) };
+      case "BRAIN_DUMP_CREATE":
+        return { resource: put("BRAIN_DUMP", id, { day: body.day, savedAt: AT, lines: (body.lines as Data[]).map((l) => ({ ...l, sortedTo: null, sortedDay: null, targetId: null, struck: false })) }) };
+      default:
+        throw new Error(`fake server: ${operation}`);
+    }
+  }
+
+  const transport: SyncTransport = {
+    status: async () => ({ epoch: "e", entities: [], operations: [] }),
+    scopes: async () => [],
+    async pull({ cursor }) {
+      const from = cursor ? Number(cursor) : 0;
+      return { status: "ACTIVE", scopeId: null, phase: cursor ? "INCREMENTAL" : "BOOTSTRAP", reset: !cursor, epoch: "e", cursor: String(log.length), hasMore: false, items: log.slice(from) } satisfies PullPage;
+    },
+    async push(raw) {
+      return (JSON.parse(raw) as { operations: Op[] }).operations.map((op) => {
+        sent.push(op);
+        return { clientMutationId: op.clientMutationId, status: "APPLIED", originalStatus: null, resultExpired: false, error: null, resource: null, ...apply(op) } as PushResult;
+      });
+    },
+  };
+  return { transport, sent, data, all, operations: () => sent.map((op) => op.operation) };
+}
+
+async function device(server: ReturnType<typeof fakeServer>) {
+  const db = await openLocalDb(`sync-review-${++seq}`);
+  const engine = createSyncEngine({ db, registry: createSyncRegistry({ retentionPolicyVersion: async () => "v" }), transport: server.transport, sessionAccountId: async () => "u", storage: null });
+  return {
+    db,
+    engine,
+    repos: createLocalRepositories(db),
+    async on() {
+      const preview = await engine.preview("u");
+      await engine.enable({ accountId: "u", confirm: preview.action });
+    },
+    async run(times = 4) {
+      let report = await engine.runOnce();
+      for (let i = 1; i < times; i++) report = await engine.runOnce();
+      return report;
+    },
+  };
+}
+type Device = Awaited<ReturnType<typeof device>>;
+
+/** Everything has arrived: nothing queued, waiting, refused, asked about or only different. */
+async function expectSettled(d: Device) {
+  const status = await d.engine.status();
+  const { watermark } = (await d.db.table("syncState").get("link")) as { watermark: number };
+  expect({ waiting: status.waiting, refused: status.refused, conflicts: status.conflicts, differs: status.differs, outbox: await d.db.outbox.where(":id").above(watermark).count(), ops: await d.db.table("syncOps").count() }).toEqual({
+    waiting: [], refused: [], conflicts: 0, differs: [], outbox: 0, ops: 0,
+  });
+}
+
+const day = makeRepoContext().today();
+const TZ = "Asia/Tehran";
+const timed = (date: string, start: string, end: string) => ({ kind: "TIMED" as const, timezone: TZ, localStart: `${date}T${start}`, localEnd: `${date}T${end}` });
+const daily = (startDate: string, localTime = "09:00") => ({ version: 1 as const, startDate, endDate: null, localTime, timezone: TZ, rule: { kind: "DAILY" as const, interval: 1 }, exclusionDates: [] as string[] });
+const match = (revision: number) => ({ "If-Match": `"${revision}"` });
+
+async function standup(db: LocalDb) {
+  const calendar = createLocalCalendarGap(db, makeRepoContext()).calendar;
+  const series = await calendar.createEvents({ header: { "Idempotency-Key": "k" }, body: { title: "Standup", schedule: timed(day, "09:00", "10:00"), recurrence: daily(day) } });
+  const call = async (body: object) => {
+    const revision = ((await db.table("planBlocks").get(series.id)) as { rev: number }).rev;
+    return calendar.createEventsByIdSeries({ path: { id: series.id }, header: match(revision), body: body as never });
+  };
+  const edit = (offset: number, title: string) => call({ scope: "THIS_OCCURRENCE", recurrenceKey: `${addDaysToDay(day, offset)}T09:00`, exceptionRevision: 0, patch: { title } });
+  return { series, call, edit };
+}
+const titlesOn = async (d: Device, offset: number) => (await d.repos.blocks.listCalendarForDay!(addDaysToDay(day, offset))).map((b) => b.title);
+const weekly = () => ({ scope: "ENTIRE_SERIES", event: { title: "Standup", schedule: timed(day, "09:00", "10:00"), recurrence: { ...daily(day), rule: { kind: "WEEKLY", interval: 1 } } } });
+
+describe("calendar", () => {
+  it("an edit made off the rule by a later rule change travels like any other (same as with Sync off)", async () => {
+    const server = fakeServer();
+    const [a, b] = [await device(server), await device(server)];
+    const { call, edit } = await standup(a.db);
+    await a.on();
+    await a.run();
+    await edit(2, "One-off");
+    await call(weekly());
+    expect(await titlesOn(a, 2)).toEqual(["One-off"]);
+    await a.run();
+    await expectSettled(a);
+    expect(server.operations().slice(-2)).toEqual(["CALENDAR_EVENT_SERIES_EDIT", "CALENDAR_EVENT_SERIES_EDIT"]);
+    expect(server.sent.slice(-2).map((op) => op.body.scope)).toEqual(["THIS_OCCURRENCE", "ENTIRE_SERIES"]);
+    await b.on();
+    await b.run();
+    expect(await titlesOn(b, 2)).toEqual(["One-off"]);
+    expect(await titlesOn(b, 3)).toEqual([]);
+  });
+
+  it("cancel this and following sends the canceled edits before the cut", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const { call, edit } = await standup(a.db);
+    await edit(3, "Sent");
+    await a.on();
+    await a.run();
+    await edit(5, "Not sent yet");
+    await call({ scope: "CANCEL_FUTURE", recurrenceKey: `${addDaysToDay(day, 2)}T09:00` });
+    await a.run();
+    await expectSettled(a);
+    const exceptions = server.all("CALENDAR_EVENT").map((i) => i.data as Data).filter((d) => d.seriesId);
+    expect(exceptions.map((d) => d.status)).toEqual(["CANCELED", "CANCELED"]);
+    expect(await titlesOn(a, 3)).toEqual([]);
+  });
+
+  it("a split made before Sync, with an edit past it, uploads with that day left out", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const { call, edit } = await standup(a.db);
+    await edit(3, "One-off");
+    await call({ scope: "THIS_AND_FUTURE", recurrenceKey: `${addDaysToDay(day, 2)}T09:00`, event: { title: "v2", schedule: timed(addDaysToDay(day, 2), "09:00", "10:00"), recurrence: daily(addDaysToDay(day, 2)) } });
+    await a.on();
+    await a.run();
+    await expectSettled(a);
+    expect(await titlesOn(a, 3)).toEqual(["One-off"]);
+    expect(server.operations()).not.toContain("CALENDAR_EVENT_SERIES_REPLACE");
+  });
+
+  it("recovering a series whose time had changed does not show the edited day twice", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const gone = uuid();
+    const fields = (extra: Data) => ({ title: "Standup", description: null, status: "ACTIVE", previousSeriesId: null, seriesId: null, recurrenceKey: null, splitBefore: null, recurrence: null, ...extra });
+    await a.db.table("syncRecovery").put({
+      id: "r", recordKey: `CALENDAR_EVENT|${gone}`, kind: "deleted-elsewhere", type: "CALENDAR_EVENT", localId: gone, at: 1, remote: null, base: null,
+      local: fields({ schedule: timed(day, "11:00", "12:00"), recurrence: daily(day, "11:00") }),
+      children: [{ type: "CALENDAR_EVENT", localId: `${gone}/${addDaysToDay(day, 2)}T09:00`, fields: fields({ title: "One-off", schedule: timed(addDaysToDay(day, 2), "09:00", "10:00"), seriesId: gone, recurrenceKey: `${addDaysToDay(day, 2)}T09:00` }) }],
+    });
+    expect(await a.engine.recoverAsNew("r")).toMatchObject({ ok: true });
+    expect(await titlesOn(a, 2)).toEqual(["One-off"]);
+  });
+});
+
+describe("habits", () => {
+  it("the same number logged again in a new unit is sent with its unit", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const habit = await a.repos.habits.create({ title: "Read", target: { amount: 8, unit: "glasses" } });
+    await a.repos.habits.logAmount(habit.id, day, 8);
+    await a.on();
+    await a.run();
+    await expectSettled(a);
+    await a.repos.habits.update(habit.id, { target: { amount: 10, unit: "pages" } });
+    await a.repos.habits.setDone(habit.id, day, false);
+    await a.repos.habits.logAmount(habit.id, day, 8);
+    await a.run();
+    await expectSettled(a);
+    expect(server.operations()).toContain("HABIT_ENTRY_CORRECT_MEASURED");
+    expect(server.all("HABIT_ENTRY").map((i) => (i.data as { value: string; measure: { unit: string } }))).toEqual([expect.objectContaining({ value: "8", measure: expect.objectContaining({ unit: "PAGES" }) })]);
+    const row = (await a.db.table("habits").get(habit.id)) as { amounts: Record<string, number>; pastTargets?: Record<string, unknown> };
+    expect(row.amounts[day]).toBe(8);
+    expect(row.pastTargets?.[day]).toBeUndefined();
+    // Settled for good: nothing more is sent.
+    const count = server.sent.length;
+    await a.run();
+    expect(server.sent.length).toBe(count);
+  });
+});
+
+describe("reminders", () => {
+  it("a reminder taken off a deleted task leaves no private copy that could overwrite a later change", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const b = await device(server);
+    const task = uuid();
+    const reminder = await a.repos.reminders.create({ title: "Old", body: null, taskId: null, channels: ["inApp"], urgent: false, schedule: { kind: "local", day: addDaysToDay(day, 3), time: "08:00", repeat: null } });
+    await a.db.table("habitReminders").update(reminder.id, { taskId: task, schedule: { kind: "task", field: "due", offsetMinutes: 0, time: null } });
+    await a.on();
+    await a.run();
+    const copy = () => server.all("CLIENT_RECORD").filter((i) => (i.data as Data).kind === "REMINDER_LOCAL");
+    expect(copy()).toHaveLength(1);
+    expect(server.all("REMINDER")).toHaveLength(0);
+
+    await a.repos.reminders.update(reminder, { title: "Fixed time", body: null, taskId: null, channels: ["inApp"], urgent: false, schedule: { kind: "local", day: addDaysToDay(day, 4), time: "09:00", repeat: null } });
+    await a.run();
+    expect(server.all("REMINDER")).toHaveLength(1);
+    expect(copy()).toHaveLength(0);
+    expect(await a.db.table("habitReminders").get(reminder.id)).toMatchObject({ title: "Fixed time" });
+
+    await b.on();
+    await b.run();
+    await b.repos.reminders.update((await b.repos.reminders.list())[0]!, { title: "Newer, from the other device", body: null, taskId: null, channels: ["inApp"], urgent: false, schedule: { kind: "local", day: addDaysToDay(day, 5), time: "09:00", repeat: null } });
+    await b.run();
+    await a.run();
+    expect(await a.db.table("habitReminders").get(reminder.id)).toMatchObject({ title: "Newer, from the other device" });
+    expect(await b.db.table("habitReminders").get(reminder.id)).toMatchObject({ title: "Newer, from the other device" });
+  });
+
+  it("a stale private copy already in the cloud does not overwrite the live reminder", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const reminder = await a.repos.reminders.create({ title: "Current", body: null, taskId: null, channels: ["inApp"], urgent: false, schedule: { kind: "local", day: addDaysToDay(day, 3), time: "08:00", repeat: null } });
+    await a.on();
+    await a.run();
+    const rule = { version: 1, kind: "LOCAL", startDate: addDaysToDay(day, 9), time: "10:00", recurrence: null };
+    await server.transport.push(JSON.stringify({ operations: [{ clientMutationId: uuid(), operation: "CLIENT_RECORD_PUT", resourceId: uuid(), baseRevision: 0, body: { kind: "REMINDER_LOCAL", key: reminder.id, value: { title: "Stale", rule, channels: ["IN_APP"], urgent: false, state: "active" } } }] }));
+    await a.run();
+    expect(await a.db.table("habitReminders").get(reminder.id)).toMatchObject({ title: "Current" });
+    await expectSettled(a);
+  });
+});
+
+describe("inbox", () => {
+  for (const to of ["journal", "brain-dump"] as const) {
+    it(`a capture marked as sent to the ${to} is not uploaded as archived`, async () => {
+      const server = fakeServer();
+      const a = await device(server);
+      const ctx = makeRepoContext();
+      const inbox = createLocalInboxRepository(a.db, ctx);
+      const item = await inbox.capture({ text: "line" });
+      // As the Inbox screen does: write the destination, then mark the item.
+      if (to === "journal") await a.repos.journal.saveEntry(day, { text: "line" });
+      else await a.repos.brainDump.add(pageDayOf(ctx.now()), "line");
+      await inbox.process(item.id, { to });
+      await a.on();
+      await a.run();
+      expect(server.all("CAPTURE").map((i) => (i.data as Data).state)).toEqual(["TRIAGED"]);
+    });
+  }
+
+  it("an item sorted before its day was recorded stays named, never archived", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const item = await createLocalInboxRepository(a.db, makeRepoContext()).capture({ text: "old" });
+    await a.db.table("captureInbox").update(item.id, { state: "processed", processedTo: "journal" });
+    await a.on();
+    await a.run();
+    expect(server.all("CAPTURE").map((i) => (i.data as Data).state)).toEqual(["INBOX"]);
+    expect((await a.engine.status()).differs).toHaveLength(1);
+  });
+});
