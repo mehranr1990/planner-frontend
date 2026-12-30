@@ -6,11 +6,12 @@ import { RepositoryError } from "@/data/repositories";
 import { addDaysToDay, dayOfInstant, diffDays, parseDay } from "@/lib/dates/clock-time";
 import { getPlannerTimeZone } from "@/lib/dates/zone";
 import { LocalStorageError, type LocalDb } from "../../db";
-import { isRecurrenceDefinition, matchesDate, type RecurrenceDefinition } from "../../rules/recurrence";
+import { isRecurrenceDefinition, type RecurrenceDefinition } from "../../rules/recurrence";
 import { isValidTimeZone } from "../../rules/wall-time";
 import type { LocalRepoContext } from "../shared/context";
 import { tasksTable, type TaskRow } from "../shared/task-rows";
 import { insertBlock, removeBlock, updateBlock } from "./block-store";
+import { moveExceptions } from "./series-exceptions";
 import { expandSeries, occurrenceAt, occurrenceId, occurrenceKey, scheduleInstants } from "./calendar-expansion";
 import { blockTombstones, blocksTable, byStart, overlapsDay, toBlock, transact, type BlockRow, type CalendarExtras, type CalendarScheduleValue } from "./rows";
 import { createLocalWorkingHoursRepository, saveWorkingHoursAtRevision } from "./working-hours-repo";
@@ -126,7 +127,8 @@ function normalizeSchedule(input: ScheduleInput | undefined, timedOnly = false):
 function normalizeRecurrence(input: unknown, schedule: CalendarScheduleValue): RecurrenceDefinition {
   const raw = input as Record<string, unknown> | null;
   if (!raw || typeof raw !== "object") throw bad();
-  const def = { ...raw, version: 1, timezone: schedule.timezone, localTime: schedule.kind === "ALL_DAY" ? "00:00" : schedule.localStart.slice(11, 16) };
+  const startDate = schedule.kind === "ALL_DAY" ? schedule.startDate : schedule.localStart.slice(0, 10);
+  const def = { ...raw, version: 1, startDate, timezone: schedule.timezone, localTime: schedule.kind === "ALL_DAY" ? "00:00" : schedule.localStart.slice(11, 16) };
   if (!isRecurrenceDefinition(def)) throw bad();
   return def;
 }
@@ -299,7 +301,10 @@ export function createLocalCalendarGap(db: LocalDb, ctx: LocalRepoContext) {
     const schedule = patch.schedule === undefined ? scheduleOf(row) : normalizeSchedule(patch.schedule);
     const next: CalendarExtras = { ...extras, description: patch.description === undefined ? extras.description : cleanDescription(patch.description), status: patch.status ?? extras.status };
     // Not in the API's PATCH, but the Event screen sends it when a one-off event gets a repeat rule.
-    if ("recurrence" in patch && patch.recurrence) next.recurrence = normalizeRecurrence(patch.recurrence, schedule);
+    if ("recurrence" in patch && patch.recurrence) {
+      next.recurrence = normalizeRecurrence(patch.recurrence, schedule);
+      delete next.identityTime;
+    }
     return transact(db, tables(), async (emit) => {
       const current = await blocksTable(db).get(row.id);
       if (!current || current.rev !== row.rev) throw stale();
@@ -361,10 +366,36 @@ export function createLocalCalendarGap(db: LocalDb, ctx: LocalRepoContext) {
         const now = ctx.clock();
 
         if (body.scope === "ENTIRE_SERIES") {
-          const def = normalizeRecurrence(eventBody!.recurrence ?? extras.recurrence, schedule!);
-          // Exceptions whose occurrence no longer exists under the new definition would be orphans.
-          const exceptions = Object.fromEntries(Object.entries(extras.exceptions).filter(([key]) => key === occurrenceKey(key.slice(0, 10), def.localTime) && matchesDate(def, key.slice(0, 10))));
-          const next: CalendarExtras = { ...extras, description: description!, recurrence: def, exceptions };
+          // `recurrence: null` = stop repeating; absent = keep the rule.
+          const removed = (eventBody as { recurrence?: unknown }).recurrence === null;
+          const next: CalendarExtras = { ...extras, description: description! };
+          if (removed) {
+            next.recurrence = null;
+            next.exceptions = {};
+            delete next.identityTime;
+            delete next.splitBefore;
+            delete next.fromKey;
+          } else {
+            const before = extras.recurrence!;
+            const def = normalizeRecurrence(eventBody!.recurrence ?? before, schedule!);
+            // A time change keeps the occurrence keys (as the server does), so single-occurrence edits stay attached.
+            const time = extras.identityTime ?? before.localTime;
+            next.recurrence = def;
+            if (time === def.localTime) delete next.identityTime;
+            else next.identityTime = time;
+            // As online, an edited occurrence is a copy of its own: a later change of the series does not alter it.
+            const changes = master.title !== title || extras.description !== description || JSON.stringify(scheduleOf(master)) !== JSON.stringify(schedule);
+            const own = changes
+              ? Object.fromEntries(
+                  Object.entries(extras.exceptions).map(([at, exception]) => {
+                    const found = occurrenceAt(master, at);
+                    return [at, found ? { ...exception, title: found.title, description: found.description, schedule: found.schedule } : exception];
+                  }),
+                )
+              : extras.exceptions;
+            next.exceptions = moveExceptions(own, master, def, time);
+            if (next.fromKey && def.startDate !== before.startDate) next.fromKey = occurrenceKey(def.startDate, time);
+          }
           const row = await updateBlock(db, master, withSchedule(toBlock(master), title!, schedule!), now, emit, next);
           return { event: eventDto(row), exception: null, successor: null };
         }
@@ -394,18 +425,25 @@ export function createLocalCalendarGap(db: LocalDb, ctx: LocalRepoContext) {
         }
 
         // THIS_AND_FUTURE: the old series stops before the occurrence, a new one (same owner) starts from it.
-        const def = normalizeRecurrence(eventBody!.recurrence ?? extras.recurrence, schedule!);
+        const rule = normalizeRecurrence(eventBody!.recurrence ?? extras.recurrence, schedule!);
+        // As the Backend: a day with its own edit stays with the old series, the new one leaves it out.
+        const edited = Object.keys(extras.exceptions).filter((at) => at >= key).map((at) => at.slice(0, 10));
+        const def = edited.length ? { ...rule, exclusionDates: [...new Set([...rule.exclusionDates, ...edited])].sort() } : rule;
         const successorId = ctx.newId();
         const successorBase: TimeBlock = { id: successorId, title: title!, start: "", end: "", scope: master.scope, kind: "event", calendarKind: "EVENT", calendarResourceId: successorId };
         if (master.energy) successorBase.energy = master.energy;
+        // Splitting again, earlier: the new series goes between this one and the series that continues it, and ends
+        // where that one begins (a series has one direct successor).
+        const later = extras.splitBefore && key < extras.splitBefore ? (await blocksTable(db).toArray()).find((row) => row.calendar?.previousSeriesId === master.id) : undefined;
         const successor = await insertBlock(
           db,
           withSchedule(successorBase, title!, schedule!),
           now,
           emit,
           // The successor's own first key: a later/earlier time or another start day must not hide its first occurrence.
-          { description: description!, status: "ACTIVE", createdAt: ctx.now(), recurrence: def, exceptions: {}, previousSeriesId: master.id, fromKey: occurrenceKey(schedule!.kind === "ALL_DAY" ? schedule!.startDate : schedule!.localStart.slice(0, 10), def.localTime) },
+          { description: description!, status: "ACTIVE", createdAt: ctx.now(), recurrence: def, exceptions: {}, previousSeriesId: master.id, fromKey: occurrenceKey(schedule!.kind === "ALL_DAY" ? schedule!.startDate : schedule!.localStart.slice(0, 10), def.localTime), ...(later ? { splitBefore: extras.splitBefore } : {}) },
         );
+        if (later) await updateBlock(db, later, toBlock(later), now, emit, { ...later.calendar!, previousSeriesId: successorId });
         const old = await updateBlock(db, master, toBlock(master), now, emit, { ...extras, splitBefore: extras.splitBefore && extras.splitBefore < key ? extras.splitBefore : key });
         return { event: eventDto(old), exception: null, successor: eventDto(successor) };
       });

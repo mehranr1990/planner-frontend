@@ -499,7 +499,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
     const code = result.error?.code ?? "UNKNOWN";
     // A conflict without the server's record that is not a stale revision (e.g. a taken Project key) can only be
     // lifted by changing the item: it is kept as a refusal, so the next edit tries again with a new id.
-    if (outcome === "CONFLICT" && code !== "RECURRENCE_MASTER" && (result.error?.server || code === "STALE_REVISION" || code === "CONFLICT")) {
+    if (outcome === "CONFLICT" && (result.error?.server || code === "STALE_REVISION" || code === "CONFLICT")) {
       await opsTable(db).delete(op.opId);
       const server = result.error?.server;
       record.conflicts = (record.conflicts ?? 0) + 1;

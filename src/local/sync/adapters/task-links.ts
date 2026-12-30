@@ -56,6 +56,18 @@ export async function taskRev(db: LocalDb, taskId: string): Promise<number> {
   return Math.max(own, ...(await recordsUnder(db, "CHECKLIST", `${taskId}/`)).map((r) => r.rev));
 }
 
+/**
+ * The server holds this task as the master of a repeating series: it takes changes only through TASK_MASTER_*
+ * commands. `serverData` = the newest TASK state, when the caller has it.
+ */
+export async function isSeriesMaster(ctx: AdapterCtx, taskId: string, serverData?: unknown): Promise<boolean> {
+  const record = serverData === undefined ? await recordOf(ctx.db, "TASK", taskId) : undefined;
+  const data = (serverData ?? record?.shadow?.data ?? record?.baseData) as { recurrence?: { role?: string } | null } | null | undefined;
+  if (data?.recurrence?.role === "MASTER") return true;
+  for (const own of await ctx.db.table<{ id: string }, string>("taskRecurrences").where("taskId").equals(taskId).toArray()) if ((await ctx.rev("RECURRENCE", own.id)) > 0) return true;
+  return false;
+}
+
 /** A request that changes this task's revision is queued and not answered yet. */
 export async function taskBusy(db: LocalDb, taskId: string): Promise<boolean> {
   const keys = [await recordOf(db, "TASK", taskId), ...(await recordsUnder(db, "CHECKLIST", `${taskId}/`))].flatMap((r) => (r ? [r.key] : []));
@@ -313,9 +325,11 @@ export async function receivedChecklist(db: LocalDb, taskId: string): Promise<Su
 
 export const checklistAdapter: EntityAdapter<ItemFields> = {
   type: "CHECKLIST",
+  // A series master's items were not sent before.
+  version: 2,
   order: 35,
   space: "personal",
-  tables: ["tasks", "projectTasks", "projectTaskTombstones", "syncOps"],
+  tables: ["tasks", "projectTasks", "projectTaskTombstones", "taskRecurrences", "syncOps"],
   important: ["title", "done"],
   text: [],
   outbox: {
@@ -356,9 +370,19 @@ export const checklistAdapter: EntityAdapter<ItemFields> = {
     const queued = await queuedLocalId(ctx.db, "CHECKLIST", serverId);
     if (queued) return queued;
     const taskId = await ctx.localId("TASK", value.taskId);
-    // The server's copy of a repeating task's item is the one this device made at the same place.
+    // The server's copy of a repeating task's item is the one this device made at the same place. Positions differ once
+    // an item of the series was removed, so the title alone decides then (among the copies no server item took yet).
     const list = (await tasksTable(ctx.db).get(taskId))?.checklist ?? [];
-    const own = list.find((item) => item.id === serverId) ?? list.find((item) => Number(COPIED.exec(item.id)?.[1] ?? -1) === value.position && item.title.trim() === value.title);
+    let own = list.find((item) => item.id === serverId);
+    if (!own) {
+      const free: Subtask[] = [];
+      for (const item of list) {
+        if (!COPIED.test(item.id) || item.title.trim() !== value.title) continue;
+        const record = await recordOf(ctx.db, "CHECKLIST", `${taskId}/${item.id}`);
+        if (!record || (!record.rev && !record.shadow)) free.push(item);
+      }
+      own = free.find((item) => Number(COPIED.exec(item.id)![1]) === value.position) ?? free[0];
+    }
     if (own && own.id !== serverId && (await ctx.rev("CHECKLIST", `${taskId}/${own.id}`))) return `${taskId}/${serverId}`;
     return `${taskId}/${own?.id ?? serverId}`;
   },
@@ -377,18 +401,19 @@ export const checklistAdapter: EntityAdapter<ItemFields> = {
     if (!desired && !server) return null;
     const parentId = (desired ?? server)!.taskId;
     const baseRevision = await taskRev(ctx.db, taskId);
-    if (!desired) return { operation: "CHECKLIST_DELETE", parentId, baseRevision, body: {} };
+    const master = (await isSeriesMaster(ctx, taskId)) ? "TASK_MASTER_" : "";
+    if (!desired) return { operation: `${master}CHECKLIST_DELETE`, parentId, baseRevision, body: {} };
     if (!server) {
       // Items of a repeating task's occurrence are created by the server from the series; they arrive by pull.
       if (COPIED.test(itemId)) return null;
       const resourceId = serverDeleted ? crypto.randomUUID() : UUID.test(itemId) ? itemId.toLowerCase() : await ctx.serverId("CHECKLIST_ITEM", itemId);
-      return { operation: "CHECKLIST_CREATE", parentId, resourceId, baseRevision, body: { title: desired.title, position: desired.position } };
+      return { operation: `${master}CHECKLIST_CREATE`, parentId, resourceId, baseRevision, body: { title: desired.title, position: desired.position } };
     }
     const body: Fields = {};
     if (desired.title !== server.title) body.title = desired.title;
     if (desired.done !== server.done) body.completed = desired.done;
     if (desired.position !== server.position) body.position = desired.position;
-    return Object.keys(body).length ? { operation: "CHECKLIST_PATCH", parentId, baseRevision, body } : null;
+    return Object.keys(body).length ? { operation: `${master}CHECKLIST_PATCH`, parentId, baseRevision, body } : null;
   },
   async write(ctx, { localId, fields }) {
     const { taskId, itemId } = splitItem(localId);

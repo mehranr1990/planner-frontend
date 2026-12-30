@@ -31,6 +31,8 @@ export interface CalendarExtras {
   /** ISO instant of creation. */
   createdAt: string;
   recurrence: RecurrenceDefinition | null;
+  /** The time part of occurrence keys when it is no longer `recurrence.localTime` (the series time was changed). */
+  identityTime?: string;
   exceptions: Record<string, OccurrenceException>;
   /** The series stops producing occurrences from this key on (CANCEL_FUTURE / THIS_AND_FUTURE). */
   splitBefore?: string | null;
