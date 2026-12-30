@@ -133,6 +133,13 @@ const targetOfMeasure = (m: Measure): HabitTarget | null =>
     ? null
     : { amount: Number(m.target), unit: m.unit === "COUNT" && m.unitLabel ? m.unitLabel : m.unit.toLowerCase().replace(/_/g, " "), label: m.unit === "COUNT" ? null : m.unitLabel };
 
+/** Whether an amount the cloud counts in `theirs` is counted the same way here. */
+function countedAs(theirs: Measure, mine: HabitTarget | null): boolean {
+  const own = measureOf(mine);
+  if (theirs.type === own.type && theirs.unit === own.unit && (own.unit !== "COUNT" || (theirs.unitLabel ?? null) === own.unitLabel)) return true;
+  return measureKey(targetOfMeasure(theirs)) === measureKey(mine);
+}
+
 /** Whether the habit's type or unit differs from the cloud's. Two units the codes cannot spell differ by label only. */
 function remeasured(desired: HabitFields, server: HabitFields, row: HabitRow | undefined): boolean {
   if (desired.unit !== server.unit || (desired.targetAmount === null) !== (server.targetAmount === null)) return true;
@@ -212,6 +219,7 @@ export const habitAdapter: EntityAdapter<HabitFields> = {
         if (!row.pastTargets) await stampAgreed(ctx, row, server);
         const since = (serverData as ServerHabit).measureRevision ?? 0;
         await asAgreed(ctx, row, (serverData as ServerHabit).schedules.filter((v) => v.revision >= since));
+        await markCounted(ctx, localId, server, (serverData as ServerHabit).schedules.filter((v) => v.revision >= since));
         if (!same(before, row)) await habitsTable(ctx.db).put(row);
       }
       return {
@@ -297,7 +305,8 @@ export const habitAdapter: EntityAdapter<HabitFields> = {
  * others; lowering the day below their sum voids them.
  */
 type Family = "LOG" | "SKIP" | "REST";
-type EntryFields = { habitId: string; day: string; family: Family; value: string | null };
+/** `measure` only when the day is now counted in another type or unit than the cloud's entry: the number alone would not tell. */
+type EntryFields = { habitId: string; day: string; family: Family; value: string | null; measure?: string };
 type ServerEntry = { habitId: string; localDate: string; kind: string; value: string | null; measure?: Measure };
 
 const parse = (localId: string) => {
@@ -344,6 +353,21 @@ async function asAgreed(ctx: AdapterCtx, row: HabitRow, versions: ServerSchedule
     if (!stamp || (record.baseData as ServerEntry | null)?.measure) continue;
     const version = scheduleOn(versions, day!);
     if (version) row.pastTargets![day!] = { ...stamp, amount: Number(version.target) };
+  }
+}
+
+/**
+ * The cloud entries that name no measure are counted in the habit's cloud one, which is about to change: noted on their
+ * records, as the server notes it on the entries, so a day typed again in the new unit is told from the old one.
+ */
+async function markCounted(ctx: AdapterCtx, habitId: string, server: HabitFields, versions: ServerSchedule[]): Promise<void> {
+  for (const record of await recordsTable(ctx.db).where("localKey").startsWith(joinKey("HABIT_ENTRY", `${habitId}|`)).toArray()) {
+    const [, day, family] = record.localId.split("|");
+    const data = record.baseData as ServerEntry | null;
+    if (family !== "LOG" || !record.base || !data || data.measure) continue;
+    const target = scheduleOn(versions, day!)?.target ?? server.targetAmount ?? "1";
+    const measure: Measure = { type: server.targetAmount === null ? "CHECKBOX" : "QUANTITY", unit: server.unit ?? "COUNT", unitLabel: server.unitLabel, target };
+    await recordsTable(ctx.db).put({ ...record, baseData: { ...data, measure } });
   }
 }
 
@@ -431,18 +455,27 @@ export const habitEntryAdapter: EntityAdapter<EntryFields> = {
     const own = all.find((r) => r.localId === localId);
     // Null once the server agrees it is gone, so a later state from the server simply applies.
     const gone = own?.base ? { fields: null } : null;
+    const today = key.family === "LOG" ? targetOn(toHabit(habit), key.day) : null;
+    const otherMeasure = (r: { baseData: unknown }) => {
+      const counted = key.family === "LOG" ? (r.baseData as ServerEntry | null)?.measure : undefined;
+      return !!counted && !countedAs(counted, today);
+    };
     const extras = live.slice(1);
     const extra = extras.find((r) => r.localId === localId);
     if (!extra && localId !== carrier) return gone;
     const value = await dayValue(ctx, habit, key.day, key.family, live.length ? String(num(live.reduce((sum, r) => sum + num(r.base!.value), 0))) : undefined);
     if (value === undefined) return gone;
-    const others = extras.reduce((sum, r) => sum + num(r.base!.value), 0);
-    const keep = key.family === "LOG" && !!targetOn(toHabit(habit), key.day) && others < num(value);
+    // Amounts of another measure are never counted into this one: those entries are replaced.
+    const others = extras.filter((r) => !otherMeasure(r)).reduce((sum, r) => sum + num(r.base!.value), 0);
+    const keep = key.family === "LOG" && !!today && others < num(value) && !(extra && otherMeasure(extra));
     if (extra && !keep) return { fields: null };
     const mine = extra ? (extra.base!.value as string) : keep && value !== null ? decimalText(num(value) - others) : value;
+    const changed = !!own?.base && otherMeasure(own);
     return {
-      fields: { habitId: await ctx.serverId("HABIT", key.habitId), day: key.day, family: key.family, value: mine },
+      fields: { habitId: await ctx.serverId("HABIT", key.habitId), day: key.day, family: key.family, value: mine, ...(changed ? { measure: measureKey(today) || "checkbox" } : {}) },
       requires: [{ type: "HABIT", localId: key.habitId }],
+      // The server takes the new unit for an entry only once the habit has it.
+      ...(changed && !(await agreedMeasure(ctx, habit)) ? { waiting: "Waiting for the habit's new unit to reach the cloud" } : {}),
     };
   },
   toFields(_ctx, data) {
@@ -463,14 +496,14 @@ export const habitEntryAdapter: EntityAdapter<EntryFields> = {
     const local = key && (await habitsTable(ctx.db).get(key.habitId));
     if (!key || !local) return null;
     // After a change of type or unit every amount says what it was counted in.
-    const measured = local.pastTargets && key.family === "LOG" ? { measure: measureOf(targetOn(toHabit(local), key.day)) } : null;
+    const measured = (local.pastTargets || desired?.measure) && key.family === "LOG" ? { measure: measureOf(targetOn(toHabit(local), key.day)) } : null;
     const correct = measured ? "HABIT_ENTRY_CORRECT_MEASURED" : "HABIT_CORRECT";
     const parentId = await ctx.serverId("HABIT", key.habitId);
     const habitRevision = await ctx.rev("HABIT", key.habitId);
     const value = desired && desired.family === "LOG" ? { value: desired.value } : {};
     if (server) {
       if (!desired) return { operation: "HABIT_CORRECT", parentId, body: { habitRevision, void: true } };
-      return desired.value === server.value ? null : { operation: correct, parentId, body: { habitRevision, ...value, ...measured } };
+      return desired.value === server.value && !desired.measure ? null : { operation: correct, parentId, body: { habitRevision, ...value, ...measured } };
     }
     if (!desired) return null;
     // New or revived: wait until the habit itself has arrived (except its archiving, which waits for the entries).

@@ -34,6 +34,8 @@ export function merge3(base: Fields | null, local: Fields, remote: Fields, impor
     if (same(l, r)) fields[key] = l;
     else if (base && key in base && same(base[key], l)) fields[key] = r;
     else if (base && key in base && same(base[key], r)) fields[key] = l;
+    // Named only here (neither the agreed state nor the other side has the key at all): one side changed it.
+    else if (base && !(key in base) && !(key in remote)) fields[key] = l;
     else {
       fields[key] = l;
       if (!base || !(key in base) || important.includes(key)) conflicts.push(key);
