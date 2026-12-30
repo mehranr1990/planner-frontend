@@ -11,7 +11,7 @@ import { joinKey } from "../ctx";
 import { same } from "../merge";
 import { opsTable, recordsTable } from "../tables";
 import type { AdapterCtx, Command, EntityAdapter, Fields, Ref } from "../types";
-import { freshIfDeleted, recordOf } from "./task-links";
+import { forgetDeleted, freshIfDeleted, recordOf } from "./task-links";
 
 const TYPE = "CLIENT_RECORD";
 
@@ -135,7 +135,11 @@ export function createClientRecordAdapter(kinds: readonly RecordKind[]): EntityA
     async localIdOf(ctx, _serverId, data) {
       const value = data as ServerRecord | null;
       const handler = value ? byKind.get(value.kind) : undefined;
-      return value && handler ? join(value.kind, await handler.target(ctx, value.key), value.slot) : null;
+      if (!value || !handler) return null;
+      const localId = join(value.kind, await handler.target(ctx, value.key), value.slot);
+      // The same item recorded again after its record was deleted: the new one must not look older than the old.
+      await forgetDeleted(ctx.db, TYPE, localId);
+      return localId;
     },
     async toFields(ctx, data) {
       const record = data as ServerRecord;

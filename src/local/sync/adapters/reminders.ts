@@ -14,6 +14,7 @@ import { same } from "../merge";
 import { idsTable, opsTable, recordsTable } from "../tables";
 import type { AdapterCtx, Command, EntityAdapter, Fields } from "../types";
 import { changed } from "./goals";
+import { forgetDeleted } from "./task-links";
 import type { RecordKind } from "./client-record";
 import { agreedOnly, say, spoken } from "./client-record-b";
 
@@ -37,6 +38,7 @@ type ServerReminder = {
   state: "ACTIVE" | "PAUSED" | "CANCELED";
   habitId: string | null;
   routineId: string | null;
+  reason?: string | null;
 };
 
 /** One shape for every canceled reminder, so an edit made here against a cancel is a conflict, never lost. */
@@ -116,6 +118,51 @@ function reminderFields(data: unknown): ReminderFields {
   };
 }
 
+/*
+ * A reminder counted from a task the cloud can not name (a Project task, or one deleted here) lives only in the
+ * person's private REMINDER_LOCAL record. One already scheduled in the cloud is MOVED there in one command
+ * (the server cancels its schedule in the same transaction); RETURN is the reverse.
+ */
+const movedData = (data: unknown) => {
+  const r = data as ServerReminder | null | undefined;
+  return r?.state === "CANCELED" && r.reason === "MOVED";
+};
+
+async function unnamedRule(ctx: AdapterCtx, row: ReminderRow, agreedTaskId: string | null | undefined): Promise<boolean> {
+  if (row.schedule.kind !== "task" || !row.taskId) return false;
+  if (await ctx.db.table("projectTasks").get(row.taskId)) return true;
+  return !(await ctx.db.table("tasks").get(row.taskId)) && (await ctx.serverId("TASK", row.taskId)) !== agreedTaskId;
+}
+
+/**
+ * The private record of a moved reminder. A new one always gets a new id: a deleted id stays unavailable, and its
+ * higher revision would make the new record look old on every device that saw it.
+ */
+async function privateRecord(ctx: AdapterCtx, localId: string): Promise<{ recordId: string; recordRevision: number }> {
+  const key = `REMINDER_LOCAL/${localId}`;
+  const record = await recordOf(ctx, "CLIENT_RECORD", key);
+  const rev = record?.shadow?.rev ?? record?.rev ?? 0;
+  if (record && !record.deleted && !record.shadow?.deleted && rev) return { recordId: record.id, recordRevision: rev };
+  await forgetDeleted(ctx.db, "CLIENT_RECORD", key);
+  return { recordId: crypto.randomUUID(), recordRevision: 0 };
+}
+
+/** What the private record holds (null fields are left out of it). */
+async function privateFields(ctx: AdapterCtx, row: ReminderRow): Promise<Fields> {
+  const task = row.taskId ? ((await ctx.db.table("projectTasks").get(row.taskId)) as { projectId: string } | undefined) : undefined;
+  return {
+    title: row.title,
+    body: row.body,
+    rule: ruleOf(row.schedule),
+    channels: row.channels.map((c) => CHANNEL[c]!).sort(),
+    urgent: row.urgent,
+    state: row.state,
+    projectTask: task ? { projectId: await ctx.serverId("PROJECT", task.projectId), taskId: await ctx.serverId("PROJECT_TASK", row.taskId!) } : null,
+    // A task deleted here keeps its id, so the reminder stays the same everywhere.
+    taskId: task ? null : row.taskId,
+  };
+}
+
 const managed = (data: unknown) => {
   const r = data as ServerReminder | null | undefined;
   return !!(r?.habitId || r?.routineId);
@@ -127,7 +174,7 @@ export const reminderAdapter: EntityAdapter<ReminderFields> = {
   type: "REMINDER",
   order: 55,
   space: "personal",
-  tables: ["habitReminders", "habitReminderFires", "tombstones", "tasks", "projectTasks", "syncRecords", "syncOps"],
+  tables: ["habitReminders", "habitReminderFires", "tombstones", "tasks", "projectTasks", "syncRecords", "syncOps", "syncIds"],
   important: ["title", "rule", "taskId", "state"],
   text: ["body"],
   // Cancelling is this entity's deletion: an edit made on the other side is kept as a copy, not merged into it.
@@ -147,9 +194,14 @@ export const reminderAdapter: EntityAdapter<ReminderFields> = {
       return null;
     }
     // The cloud's reminder names neither a Project task nor one already deleted: the Project link travels beside it.
+    const record = await recordOf(ctx, "REMINDER", localId);
+    const agreed = record?.base as ReminderFields | null | undefined;
     const inProject = !!row.taskId && !!(await ctx.db.table("projectTasks").get(row.taskId));
-    const agreed = (await recordOf(ctx, "REMINDER", localId))?.base as ReminderFields | null | undefined;
-    const unnamed = inProject || (!!row.taskId && !(await ctx.db.table("tasks").get(row.taskId)) && !agreed?.taskId);
+    const byRule = await unnamedRule(ctx, row, agreed?.taskId);
+    // A reminder the cloud never had is carried whole by its private record (REMINDER_LOCAL), as is a moved one.
+    if (byRule && !record?.rev) return null;
+    if (byRule && movedData(record!.baseData)) return { fields: agreed! };
+    const unnamed = inProject || byRule || (!!row.taskId && !(await ctx.db.table("tasks").get(row.taskId)) && !agreed?.taskId);
     const taskId = row.taskId && !unnamed ? await ctx.serverId("TASK", row.taskId) : null;
     const fields: ReminderFields = {
       title: row.title,
@@ -160,21 +212,43 @@ export const reminderAdapter: EntityAdapter<ReminderFields> = {
       urgent: row.urgent,
       state: row.state,
     };
-    // A reminder the cloud never had is carried whole by its private record (REMINDER_LOCAL).
-    if (unnamed && row.schedule.kind === "task" && !(await recordOf(ctx, "REMINDER", localId))?.rev) return null;
-    if (unnamed && row.schedule.kind === "task") return { fields, waiting: "A reminder counted from a Project or deleted task is not synced yet" };
+    // Moved to the private record: its Project task goes first, so another device can resolve it.
+    if (byRule && inProject) return { fields, requires: [{ type: "PROJECT_TASK", localId: row.taskId! }] };
     return { fields, requires: taskId ? [{ type: "TASK", localId: row.taskId! }] : [] };
   },
   toFields: (_ctx, data) => reminderFields(data),
-  async command(ctx, { desired, server, serverData }): Promise<Command | null> {
+  async command(ctx, { localId, desired, server, serverData }): Promise<Command | null> {
     if (managed(serverData)) return null;
     if (!desired || desired.state === "canceled") return server && server.state !== "canceled" ? { operation: "REMINDER_CANCEL", body: {} } : null;
-    if (server?.state === "canceled") return null;
+    const moved = movedData(serverData);
+    if (server?.state === "canceled" && !moved) return null;
+    const row = await remindersTable(ctx.db).get(localId);
     const task = async () => {
       if (!desired.taskId) return {};
       const localId = await ctx.localId("TASK", desired.taskId);
       return { taskId: desired.taskId, taskRevision: Math.max(1, await ctx.rev("TASK", localId)) };
     };
+    const exclusions = (serverData as { rule?: { recurrence?: { exclusions?: string[] } | null } } | null)?.rule?.recurrence?.exclusions;
+    const rule = () => {
+      const value = desired.rule as Rule & { recurrence?: Record<string, unknown> | null };
+      return value.recurrence && exclusions?.length ? { ...value, recurrence: { ...value.recurrence, exclusions } } : value;
+    };
+    if (moved) {
+      // Expressible again (moved back here): scheduled again and the private record removed, together.
+      if (!row || (await unnamedRule(ctx, row, null))) return null;
+      return {
+        operation: "REMINDER_RETURN",
+        body: {
+          ...(await privateRecord(ctx, localId)),
+          state: desired.state === "paused" ? "PAUSED" : "ACTIVE",
+          patch: { title: desired.title, body: desired.body, rule: rule(), channels: desired.channels, urgent: desired.urgent, taskId: desired.taskId, ...(await task()) },
+        },
+      };
+    }
+    if (server && row && (await unnamedRule(ctx, row, server.taskId))) {
+      const value = Object.fromEntries(Object.entries(await privateFields(ctx, row)).filter(([, v]) => v !== null));
+      return { operation: "REMINDER_MOVE", body: { ...(await privateRecord(ctx, localId)), value } };
+    }
     if (!server) {
       if (desired.taskId) {
         // The task's newest revision is needed: wait while it is still being changed.
@@ -192,9 +266,7 @@ export const reminderAdapter: EntityAdapter<ReminderFields> = {
       const body: Record<string, unknown> = { ...diff };
       if ("taskId" in diff || "rule" in diff) {
         Object.assign(body, { taskId: desired.taskId }, await task());
-        const exclusions = (serverData as { rule?: { recurrence?: { exclusions?: string[] } | null } }).rule?.recurrence?.exclusions;
-        const rule = desired.rule as Rule & { recurrence?: Record<string, unknown> | null };
-        body.rule = rule.recurrence && exclusions?.length ? { ...rule, recurrence: { ...rule.recurrence, exclusions } } : rule;
+        body.rule = rule();
       }
       return { operation: "REMINDER_PATCH", body };
     }
@@ -202,8 +274,14 @@ export const reminderAdapter: EntityAdapter<ReminderFields> = {
   },
   async write(ctx, { localId, fields, data }) {
     if (managed(data)) return;
+    // "Keep mine" against a move merges this device's changes over the empty canceled shape: the row stays as it
+    // is, and REMINDER_RETURN sends it.
+    if (movedData(data) && !same(fields, CANCELED)) return;
     const stored = await remindersTable(ctx.db).get(localId);
     if (fields.state === "canceled") {
+      // Moved, not gone: the private record is this reminder now. A row still counting from the old task goes
+      // (it must not fire for it) and comes back from that record.
+      if (movedData(data) && stored && (await unnamedRule(ctx, stored, null))) return;
       await remindersTable(ctx.db).delete(localId);
       await firesTable(ctx.db).where("entityId").equals(localId).delete();
       await tombstonesTable(ctx.db).put({ id: localId, entityType: "reminder", deletedAt: ctx.now(), updatedAt: ctx.now(), rev: stored?.rev ?? 1 });
@@ -313,6 +391,8 @@ const reminderKind: RecordKind = {
     const value: Fields = { projectTask: null };
     const requires = [{ type: "REMINDER", localId: target }];
     const task = row.taskId ? await ctx.db.table("projectTasks").get(row.taskId) : undefined;
+    // Counted from that task's dates: the private copy carries the link, even before the cloud has moved it.
+    if (await unnamedRule(ctx, row, null)) return agreedOnly(base);
     if (task) {
       value.projectTask = { projectId: await ctx.serverId("PROJECT", (task as { projectId: string }).projectId), taskId: await ctx.serverId("PROJECT_TASK", row.taskId!) };
       requires.push({ type: "PROJECT_TASK", localId: row.taskId! });
@@ -332,16 +412,16 @@ const reminderKind: RecordKind = {
   },
 };
 
-/** A reminder counted from a task the cloud cannot name: the cloud holds no reminder, only this private copy. */
+/** A reminder counted from a task the cloud cannot name: the cloud schedules none, only this private copy counts. */
 async function localOnly(ctx: AdapterCtx, row: ReminderRow): Promise<boolean> {
-  if (row.schedule.kind !== "task" || !row.taskId) return false;
-  if ((await recordOf(ctx, "REMINDER", row.id))?.rev) return false;
-  return !!(await ctx.db.table("projectTasks").get(row.taskId)) || !(await ctx.db.table("tasks").get(row.taskId));
+  const record = await recordOf(ctx, "REMINDER", row.id);
+  if (record?.rev && !movedData(record.baseData)) return false;
+  return unnamedRule(ctx, row, null);
 }
 
 const localKind: RecordKind = {
   kind: "REMINDER_LOCAL",
-  tables: ["habitReminders", "projectTasks", "tasks", "syncRecords"],
+  tables: ["habitReminders", "projectTasks", "tasks", "tombstones", "syncRecords", "syncOps"],
   shape: ["title", "body", "rule", "channels", "urgent", "state", "projectTask", "taskId"],
   important: ["title", "rule", "state"],
   outbox: { reminder: (op) => [op.entityId] },
@@ -356,22 +436,14 @@ const localKind: RecordKind = {
     const row = await remindersTable(ctx.db).get(target);
     if (!row) return base ? { fields: null } : null;
     if (!(await localOnly(ctx, row))) return agreedOnly(base);
-    const task = row.taskId ? ((await ctx.db.table("projectTasks").get(row.taskId)) as { projectId: string } | undefined) : undefined;
-    const fields: Fields = {
-      title: row.title,
-      body: row.body,
-      rule: ruleOf(row.schedule),
-      channels: row.channels.map((c) => CHANNEL[c]!).sort(),
-      urgent: row.urgent,
-      state: row.state,
-      projectTask: task ? { projectId: await ctx.serverId("PROJECT", task.projectId), taskId: await ctx.serverId("PROJECT_TASK", row.taskId!) } : null,
-      // A task deleted here keeps its id, so the reminder stays the same everywhere.
-      taskId: task ? null : row.taskId,
-    };
-    return { fields, requires: task ? [{ type: "PROJECT_TASK", localId: row.taskId! }] : [] };
+    const fields = await privateFields(ctx, row);
+    return { fields, requires: fields.projectTask ? [{ type: "PROJECT_TASK", localId: row.taskId! }] : [] };
   },
   async write(ctx, { target }, value) {
     const table = remindersTable(ctx.db);
+    // While the reminder itself still has something to settle (or a question for the person), its row is not replaced.
+    const own = await recordOf(ctx, "REMINDER", target);
+    if (own && (own.shadow || own.blocked || own.planned || (await opsTable(ctx.db).where("recordKey").equals(own.key).count()))) return false;
     const stored = await table.get(target);
     const link = value.projectTask as { taskId: string } | null | undefined;
     const taskId = link ? await ctx.localId("PROJECT_TASK", link.taskId) : ((value.taskId as string | null | undefined) ?? null);
@@ -391,10 +463,16 @@ const localKind: RecordKind = {
     };
     if (stored && same(next, Object.fromEntries(Object.keys(next).map((key) => [key, (stored as unknown as Fields)[key]])))) return;
     // A reminder that arrives fires from now on, never for occurrences already past.
+    await tombstonesTable(ctx.db).delete(target);
     await table.put({ ...stored, ...next, nextAt: stored?.nextAt ?? null, armedAt: stored?.armedAt ?? ctx.now(), rev: (stored?.rev ?? 0) + 1, updatedAt: ctx.now() });
   },
   async remove(ctx, { target }) {
+    const row = await remindersTable(ctx.db).get(target);
+    // Returned to the cloud's schedule: the record goes, the reminder stays.
+    const own = await recordOf(ctx, "REMINDER", target);
+    if (!row || (own?.rev && (own.shadow || !movedData(own.baseData))) || !(await unnamedRule(ctx, row, null))) return;
     await remindersTable(ctx.db).delete(target);
+    await tombstonesTable(ctx.db).put({ id: target, entityType: "reminder", deletedAt: ctx.now(), updatedAt: ctx.now(), rev: row.rev });
   },
 };
 

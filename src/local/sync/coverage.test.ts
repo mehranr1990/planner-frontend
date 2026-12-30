@@ -1116,6 +1116,17 @@ describe("synced fields travel", () => {
     proven.add("habits.target");
   });
 
+  it("HABIT_ENTRY an amount logged in an earlier measure keeps it on the other device", async () => {
+    const habit: Row = { id: id(23), title: "H", pinned: false, doneDays: [], restWeekdays: [], startDay: "2026-10-01", rank: 0, reminderArmedAt: 0, target: { amount: 2000, unit: "ml", label: null }, ...bits };
+    const other = await open();
+    await other.table("habits").put(habit);
+    const fields = { habitId: id(23), day, family: "LOG", value: "3" };
+    const data = { habitId: id(23), localDate: day, kind: "QUANTITY", value: "3", measure: { type: "QUANTITY", unit: "GLASSES", unitLabel: null, target: "8" } };
+    await inside(other, habitEntryAdapter, () => habitEntryAdapter.write(createAdapterCtx(other, Date.now), { localId: `${id(23)}|${day}|LOG`, fields: fields as never, data, scopeId: "" }));
+    expect((await other.table("habits").get(id(23))) as Row).toMatchObject({ amounts: { [day]: 3 }, doneDays: [], pastTargets: { [day]: { amount: 8, unit: "glasses" } } });
+    proven.add("habits.pastTargets");
+  });
+
   it("lists every synced field that has no proof", () => {
     const synced: string[] = [];
     for (const [name, value] of Object.entries(TABLE_COVERAGE))

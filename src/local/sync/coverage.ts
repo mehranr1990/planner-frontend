@@ -53,8 +53,6 @@ export type Missing = "client" | "wire" | "server";
 const gapList = <const T extends Record<string, readonly [Domain, Missing, string]>>(value: T) => value;
 
 export const GAPS = gapList({
-  "habit-unit": ["habits", "server", "Change of a habit's type or unit"],
-  "reminder-task-rule": ["habits", "server", "A reminder counted from the dates of a Project task or of a deleted task"],
 });
 
 export type GapId = keyof typeof GAPS;
@@ -464,8 +462,9 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       startDay: sync("HABIT"),
       skippedDays: sync("HABIT_ENTRY"),
       restDays: sync("HABIT_ENTRY"),
-      target: sync("HABIT", "habit-unit"),
+      target: sync("HABIT"),
       amounts: sync("HABIT_ENTRY"),
+      pastTargets: sync("HABIT_ENTRY"),
       timeOfDay: sync("HABIT"),
       preferredTime: sync("HABIT"),
       reminder: sync("HABIT"),
@@ -490,7 +489,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   ),
   habitReminders: table(
     fields<ReminderRow>()({
-      id: sync("REMINDER"), title: sync("REMINDER"), body: sync("REMINDER"), taskId: sync("REMINDER", "reminder-task-rule"),
+      id: sync("REMINDER"), title: sync("REMINDER"), body: sync("REMINDER"), taskId: sync("REMINDER"),
       schedule: sync("REMINDER"), channels: sync("REMINDER"), urgent: sync("REMINDER"), state: sync("REMINDER"), rev, updatedAt,
       nextAt: derived("computed from the schedule"), armedAt: device("when this device may fire it"),
     }),
@@ -867,10 +866,8 @@ export const BEHAVIOUR_GAPS: readonly GapId[] = [
  * reason that is not here.
  */
 export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
-  "A reminder counted from a Project or deleted task": "reminder-task-rule",
   // The person decides: the day the change was made for is gone.
   "this occurrence no longer exists": "transient",
-  "A habit's type and unit": "habit-unit",
   // The person confirms it with the password on the Sync screen.
   "project-delete-needs-password": "transient",
   "project-not-here": "transient",

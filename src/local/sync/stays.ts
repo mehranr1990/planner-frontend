@@ -25,8 +25,6 @@ export const PROBES: Readonly<Record<string, Probe>> = {};
 
 /** Gaps a person sees item by item, or for which this device can hold nothing. */
 export const SHOWN_PER_ITEM: Readonly<Record<string, string>> = {
-  "reminder-task-rule": "waiting",
-  "habit-unit": "waiting",
 };
 
 export const openGaps = (): string[] => [...new Set(knownGaps().map((entry) => entry.slice(entry.lastIndexOf(":") + 1)))];
