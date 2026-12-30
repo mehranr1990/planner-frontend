@@ -2,7 +2,7 @@
 // Keep first: it installs IndexedDB before any module loads Dexie.
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
-import { addDaysToDay } from "@/lib/dates/clock-time";
+import { addDaysToDay, dayOfInstant as dayOf } from "@/lib/dates/clock-time";
 import { expandSeries, occurrenceAt } from "@/local/repos/plan/calendar-expansion";
 import { createLocalCalendarGap } from "@/local/repos/plan/calendar-gap";
 import { makeRepoContext } from "@/local/repos/shared/context";
@@ -385,5 +385,42 @@ describe("calendar recurrence", () => {
       await settle(a, b);
       const second = ((await a.db.table("planBlocks").toArray()) as EventRow[]).find((r) => r.calendar.previousSeriesId === id)!.id;
       expect(await same(account, a, b, [id, second], at(5), 4)).toEqual([`${at(5)} Standup ACTIVE`, `${at(6)} Second ACTIVE`, `${at(7)} Edited ACTIVE`, `${at(8)} Second ACTIVE`]);
+    });
+
+  /** Every event both devices and the server show per day: `day title`. */
+  const agreed = async (account: Account, devices: Device[], first: string, days: number) => {
+    const list = (await shown(account, first, addDaysToDay(first, days))).map((line) => `${line.slice(0, 10)} ${line.split(" ")[1]}`);
+    for (const device of devices) {
+      const masters = (await device.db.table("planBlocks").toArray()) as Parameters<typeof expandSeries>[0][];
+      const own = Array.from({ length: days }, (_, n) => addDaysToDay(first, n)).flatMap((d) =>
+        masters.flatMap((master) => expandSeries(master, d).filter((o) => dayOf(o.start) === d).map((o) => `${d} ${o.title}`)),
+      );
+      expect(own.sort()).toEqual(list);
+    }
+    return list;
+  };
+
+  it("moves the old part of a split series past the split without showing a day twice", async () => {
+    const day = at(3);
+    const { account, a, b, id } = await start(rule(day), day);
+    await series(a, id, { scope: "THIS_AND_FUTURE", recurrenceKey: `${at(6)}T08:00`, event: { title: "Second", description: null, schedule: timed(at(6)), recurrence: rule(at(6)) } });
+    await settle(a, b);
+    await entire(a, id, "Standup", at(7), rule(at(7)));
+    await settle(a, b);
+    expect(await agreed(account, [a, b], day, 7)).toEqual([at(6), at(7), at(8), at(9)].map((d) => `${d} Second`));
+  });
+
+  for (const moves of [[8, 3], [8, 6], [6, 8]])
+    it(`keeps device and cloud on the same days after a canceled series is moved twice offline (${moves.join(", ")})`, async () => {
+      const day = at(3);
+      const { account, a, b, id } = await start(rule(day), day);
+      await series(a, id, { scope: "CANCEL_FUTURE", recurrenceKey: `${at(7)}T08:00` });
+      await settle(a, b);
+      for (const n of moves) await entire(a, id, "Standup", at(n), rule(at(n)));
+      const split = (await row(a, id)).calendar.splitBefore;
+      await settle(a, b);
+      expect((await server(account, id)).splitBefore).toBe(split);
+      expect((await row(a, id)).calendar.splitBefore).toBe(split);
+      expect((await agreed(account, [a, b], day, 14)).length).toBeGreaterThan(0);
     });
 });

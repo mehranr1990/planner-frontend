@@ -407,7 +407,12 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
     const splitBefore = identity ? await alignKeys(ctx, id, identity) : desired.splitBefore;
     if (server.recurrence && desired.recurrence && !(needsReplace(desired, server) && !same(content(desired), content(server)))) await restoreSent(ctx, id);
     if (same(desired, server)) return null;
-    if (needsReplace(desired, server) && !same(content(desired), content(server))) return { operation: "CALENDAR_EVENT_SERIES_REPLACE", body: { event: eventBody(desired), status: desired.status } };
+    // A split the server can only move earlier (CANCEL_FUTURE, a new split): this device's later one, left by moving
+    // the start out and back, travels with a replacement, or the two would end on different days.
+    const ended = server.recurrence && desired.recurrence ? server.splitBefore : null;
+    const movedLater = !!ended && !!splitBefore && splitBefore > ended;
+    if (movedLater || (needsReplace(desired, server) && !same(content(desired), content(server))))
+      return { operation: "CALENDAR_EVENT_SERIES_REPLACE", body: { event: eventBody(desired), status: desired.status, ...(ended && splitBefore && splitBefore >= ended ? { splitBefore } : {}) } };
     if (!server.recurrence) {
       const body: Record<string, unknown> = {};
       for (const field of ["title", "description", "status", "schedule"] as const) if (!same(desired[field], server[field])) body[field] = desired[field];

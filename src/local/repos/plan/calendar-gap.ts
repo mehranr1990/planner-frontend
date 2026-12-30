@@ -395,9 +395,11 @@ export function createLocalCalendarGap(db: LocalDb, ctx: LocalRepoContext) {
               : extras.exceptions;
             // As the Backend: only a rewrite of the definition drops or moves edits; an ordinary edit keeps them.
             next.exceptions = replacesDefinition(extras.splitBefore, scheduleOf(master), schedule!) ? moveExceptions(own, master, def, time) : own;
-            // As the Backend: a start moved to or past the split would leave no occurrence, so the split moves along.
+            // As the Backend: a start moved to or past the split would leave no occurrence, so the split moves along. Not
+            // when a later series continues this one: it has those days, and a moved split would show them twice.
             const delta = diffDays(before.startDate, def.startDate);
-            if (next.splitBefore && delta > 0 && def.startDate >= next.splitBefore.slice(0, 10)) next.splitBefore = occurrenceKey(addDaysToDay(next.splitBefore.slice(0, 10), delta), time);
+            const continued = !!next.splitBefore && (await blocksTable(db).toArray()).some((row) => row.calendar?.previousSeriesId === master.id);
+            if (next.splitBefore && !continued && delta > 0 && def.startDate >= next.splitBefore.slice(0, 10)) next.splitBefore = occurrenceKey(addDaysToDay(next.splitBefore.slice(0, 10), delta), time);
             if (next.fromKey && def.startDate !== before.startDate) next.fromKey = occurrenceKey(def.startDate, time);
           }
           const row = await updateBlock(db, master, withSchedule(toBlock(master), title!, schedule!), now, emit, next);
@@ -433,6 +435,8 @@ export function createLocalCalendarGap(db: LocalDb, ctx: LocalRepoContext) {
         }
 
         // THIS_AND_FUTURE: the old series stops before the occurrence, a new one (same owner) starts from it.
+        // As the Backend: not from an edited day the series already ended before (its days belong to the later one).
+        if (extras.splitBefore && key >= extras.splitBefore) throw stale();
         const rule = normalizeRecurrence(eventBody!.recurrence ?? extras.recurrence, schedule!);
         // As the Backend: a day with its own edit stays with the old series, the new one leaves it out.
         const edited = Object.keys(extras.exceptions).filter((at) => at >= key).map((at) => at.slice(0, 10));

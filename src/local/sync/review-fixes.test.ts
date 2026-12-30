@@ -60,9 +60,15 @@ function fakeServer() {
       const delta = (Date.parse(after) - Date.parse(before)) / 86_400_000;
       const identity = (master.versions as { identityTime: string }[])[0]!.identityTime;
       let splitBefore = master.splitBefore as string | null;
-      if (splitBefore && delta > 0 && after >= splitBefore.slice(0, 10)) splitBefore = `${addDaysToDay(splitBefore.slice(0, 10), delta)}T${identity}`;
+      const continued = all("CALENDAR_EVENT").some((i) => (i.data as Data).previousSeriesId === id);
+      const asked = body.splitBefore as string | undefined;
+      if (splitBefore && !continued) {
+        if (asked && asked >= splitBefore && asked.slice(11) === identity) splitBefore = asked;
+        else if (delta > 0 && after >= splitBefore.slice(0, 10)) splitBefore = `${addDaysToDay(splitBefore.slice(0, 10), delta)}T${identity}`;
+      }
       return { resource: put("CALENDAR_EVENT", id, { ...master, ...body.event, description: body.event.description ?? null, splitBefore, versions: [{ identityTime: identity, fromKey: `${after}T${identity}` }] }) };
     }
+    if (body.scope === "CANCEL_FUTURE" && master.splitBefore && body.recurrenceKey >= (master.splitBefore as string)) return { status: "REJECTED", error: { code: "CONFLICT" } as never };
     if (body.scope === "ENTIRE_SERIES") return { resource: put("CALENDAR_EVENT", id, { ...master, ...body.event, description: body.event.description ?? null }) };
     const key = body.recurrenceKey;
     const own = exceptionsOf(id).find((i) => (i.data as Data).recurrenceKey === key);
@@ -306,6 +312,61 @@ describe("calendar", () => {
       expect(await titlesOn(d, 8)).toEqual(["Standup"]);
       expect(await titlesOn(d, 9)).toEqual([]);
     }
+  });
+
+  it("a split series whose old part is moved past the split shows no day twice", async () => {
+    const server = fakeServer();
+    const [a, b] = [await device(server), await device(server)];
+    const { call } = await standup(a.db);
+    const split = addDaysToDay(day, 3);
+    await call({ scope: "THIS_AND_FUTURE", recurrenceKey: `${split}T09:00`, event: { title: "v2", schedule: timed(split, "09:00", "10:00"), recurrence: daily(split) } });
+    await a.on();
+    await a.run();
+    const start = addDaysToDay(day, 4);
+    await call({ scope: "ENTIRE_SERIES", event: { title: "Standup", schedule: timed(start, "09:00", "10:00"), recurrence: daily(start) } });
+    await a.run();
+    await expectSettled(a);
+    await b.on();
+    await b.run();
+    for (const d of [a, b]) for (const offset of [3, 4, 5, 6, 7]) expect(await titlesOn(d, offset)).toEqual(["v2"]);
+  });
+
+  // Start moved out and back: the split went out with it and stays. The server only sees the net move.
+  for (const [name, moves] of [["back to the first day", [5, 0]], ["back part of the way", [5, 3]], ["out twice", [3, 5]]] as const) {
+    it(`a canceled tail ends on the same day here and in the cloud (${name})`, async () => {
+      const server = fakeServer();
+      const [a, b] = [await device(server), await device(server)];
+      const { call } = await standup(a.db);
+      await call({ scope: "CANCEL_FUTURE", recurrenceKey: `${addDaysToDay(day, 4)}T09:00` });
+      await a.on();
+      await a.run();
+      for (const offset of moves) {
+        const start = addDaysToDay(day, offset);
+        await call({ scope: "ENTIRE_SERIES", event: { title: "Standup", schedule: timed(start, "09:00", "10:00"), recurrence: daily(start) } });
+      }
+      const shown = async (d: Device) => Promise.all(Array.from({ length: 12 }, (_, i) => titlesOn(d, i)));
+      const mine = await shown(a);
+      await a.run(6);
+      await expectSettled(a);
+      expect(await shown(a)).toEqual(mine);
+      await b.on();
+      await b.run();
+      expect(await shown(b)).toEqual(mine);
+    });
+  }
+
+  it("this and following is refused from an edited day the series already ended before", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const { call, edit } = await standup(a.db);
+    await edit(5, "One-off");
+    const split = (offset: number, title: string) => {
+      const at = addDaysToDay(day, offset);
+      return call({ scope: "THIS_AND_FUTURE", recurrenceKey: `${at}T09:00`, event: { title, schedule: timed(at, "09:00", "10:00"), recurrence: daily(at) } });
+    };
+    await split(3, "v2");
+    await expect(split(5, "v3")).rejects.toMatchObject({ status: 409 });
+    expect(await titlesOn(a, 6)).toEqual(["v2"]);
   });
 
   for (const [name, weekday] of [["daily", false], ["weekly on another weekday", true]] as const) {
