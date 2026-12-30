@@ -13,6 +13,7 @@ import { startLocalSignIn } from "../account/sign-in";
 import { cardClass, downloadBlob, mutedClass } from "../device/ui";
 import { BILL_MARK, recordMarkedExpense } from "../sync/bill-marks";
 import type { SyncPreview } from "../sync/engine";
+import { neverRecoverable, type RecoverRefusal } from "../sync/recover";
 import { SyncHttpError, SyncNetworkError } from "../sync/transport";
 import type { RecoveryRow } from "../sync/types";
 import { rememberMode, useRunnerState, type SyncContextValue } from "./context";
@@ -250,6 +251,53 @@ function Sides({ entry }: { entry: RecoveryRow }) {
         </div>
       ))}
     </div>
+  );
+}
+
+/* "Recover as new" of a deletion copy, or why this copy cannot become a new item. */
+function Recover({ sync, entry, disabled }: { sync: SyncContextValue; entry: RecoveryRow; disabled: boolean }) {
+  const t = useTranslations("LocalSync");
+  const format = useFormatter();
+  const [busy, setBusy] = useState(false);
+  const [refused, setRefused] = useState<RecoverRefusal | null>(null);
+  if (entry.recoveredAs) {
+    const lost = entry.recoveredAs.dropped;
+    return (
+      <p role="status" data-sync-recovered={entry.recoveredAs.localId}>
+        {t("recover.done")}
+        {lost.length ? ` ${t("recover.lost", { parts: format.list(lost.map((part) => pick(t, "recover.dropped", part, "link"))) })}` : null}
+      </p>
+    );
+  }
+  const never = neverRecoverable(entry);
+  if (never) return <p className={mutedClass} data-sync-unrecoverable={never}>{pick(t, "recover.reasons", never, "server")}</p>;
+  const recover = async () => {
+    setBusy(true);
+    setRefused(null);
+    try {
+      const result = await sync.engine.recoverAsNew(entry.id);
+      if (result.ok) void sync.runner.syncNow();
+      else setRefused(result.reason);
+    } catch (failure) {
+      console.error("Recover as new failed", failure);
+      setRefused("failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      {refused ? (
+        <p role="alert" className="text-danger-text">
+          {pick(t, "recover.reasons", refused, "failed")}
+        </p>
+      ) : null}
+      <div>
+        <Button size="sm" disabled={disabled || busy} onClick={() => void recover()}>
+          {t("recover.button")}
+        </Button>
+      </div>
+    </>
   );
 }
 
@@ -611,6 +659,7 @@ function OnBody({ sync, overview }: { sync: SyncContextValue; overview: SyncOver
             <li key={entry.id} className={row}>
               {title(entry.recordKey, data.names)}
               <span className={mutedClass}>{t(`kind.${entry.kind as "deleted-elsewhere" | "delete-kept-remote" | "access-revoked"}`)}</span>
+              <Recover sync={sync} entry={entry} disabled={busy} />
               <div className="flex flex-wrap gap-2">
                 {button(t("download"), () => downloadBlob(new Blob([JSON.stringify(entry, null, 2)], { type: "application/json" }), `sync-copy-${entry.localId}.json`))}
                 <ConfirmDialog

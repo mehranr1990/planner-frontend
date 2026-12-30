@@ -9,6 +9,7 @@ import type { LocalDb, ProfileId } from "../db";
 import { createAdapterCtx, joinKey } from "./ctx";
 import { safeLocalStorage } from "../boot/prefs";
 import { merge3, same } from "./merge";
+import { recoverAsNew as recoverCopy, Refused, type RecoverResult } from "./recover";
 import { scanStays, type Stays } from "./stays";
 import { adoptServerId, commit, ensureRecord, evaluate, getRecord, ingest, recordByLocal, setAside, settle, type Core } from "./records";
 import { idsTable, opsTable, readLink, readScopes, recordsTable, recoveryTable, scopeKey, stateTable } from "./tables";
@@ -912,6 +913,16 @@ export function createSyncEngine(options: SyncEngineOptions) {
     });
   }
 
+  /** "Recover as new" of a deletion copy: a new item from it, once (recover.ts). The original stays deleted. */
+  async function recoverAsNew(recoveryId: string): Promise<RecoverResult> {
+    try {
+      return await write(() => recoverCopy(core, recoveryId));
+    } catch (error) {
+      if (error instanceof Refused) return { ok: false, reason: error.reason };
+      throw error;
+    }
+  }
+
   /** Undo of "keep only on this device": the item is offered to the server again. */
   async function shareAgain(recordKey: string): Promise<void> {
     await write(async () => {
@@ -969,7 +980,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
     });
   }
 
-  return { runOnce, preview, enable, disable, resolve, shareAgain, leaveHere, listRecovery, status };
+  return { runOnce, preview, enable, disable, resolve, recoverAsNew, shareAgain, leaveHere, listRecovery, status };
 }
 
 export type SyncEngine = ReturnType<typeof createSyncEngine>;

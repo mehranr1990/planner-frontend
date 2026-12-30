@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render";
 import { openLocalDb } from "../db";
 import type { CycleReport, SyncEngine, SyncPreview } from "../sync/engine";
+import type { RecoverResult } from "../sync/recover";
 import type { RecoveryRow } from "../sync/types";
 import { createSyncContext, type SyncContextValue } from "./context";
 import { SyncSettingsSection, useSyncOverview } from "./sync-section";
@@ -40,6 +41,7 @@ async function setup(options: { status?: EngineStatus; recovery?: RecoveryRow[];
     resolve: vi.fn(async () => undefined),
     shareAgain: vi.fn(async () => undefined),
     leaveHere: vi.fn(async () => undefined),
+    recoverAsNew: vi.fn(async (): Promise<RecoverResult> => ({ ok: false, reason: "parent" })),
   };
   const sync = createSyncContext(db, "acct-test", engine as unknown as SyncEngine);
   sync.runner.start();
@@ -158,6 +160,23 @@ describe("Sync settings", () => {
     expect(engine.runOnce).toHaveBeenCalled();
     expect(sync.runner.getState().lastSyncedAt).not.toBeNull();
     expect(screen.queryByText(/Last fully synced/)).not.toBeInTheDocument();
+  });
+
+  it("offers Recover as new only where it is possible, and says why elsewhere", async () => {
+    const user = userEvent.setup();
+    const entry = (id: string, type: string, extra: Partial<RecoveryRow> = {}): RecoveryRow => ({ id, recordKey: `${type}|${id}`, kind: "deleted-elsewhere", type, localId: id, at: 1, local: { title: "Mine" }, remote: null, base: null, ...extra });
+    const { sync, engine } = await setup({
+      status: linked,
+      recovery: [entry("t", "TASK"), entry("m", "FINANCE_TRANSACTION"), entry("done", "TASK", { recoveredAs: { type: "TASK", localId: "n", at: 2, dropped: ["repeat"] } })],
+    });
+    renderWithProviders(<Harness sync={sync} />, { preferences: { locale: "fa", direction: "rtl" } });
+    await waitFor(() => expect(statusLine()).toBe("attention"));
+    expect(screen.getByText(/رکوردهای مالی دوباره ساخته نمی‌شوند/)).toBeInTheDocument();
+    expect(screen.getByText(/به‌عنوان مورد تازه بازیابی شد.*برنگشت: تکرار/)).toBeInTheDocument();
+    // One button: not for money, not for a copy already used.
+    await user.click(screen.getByRole("button", { name: "بازیابی به‌عنوان مورد تازه" }));
+    expect(engine.recoverAsNew).toHaveBeenCalledWith("t");
+    expect(await screen.findByRole("alert")).toHaveTextContent("اول آن را بازیابی کنید");
   });
 
   it("turns off after a confirmation and keeps to Persian without raw English reasons", async () => {
