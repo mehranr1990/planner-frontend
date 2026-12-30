@@ -1,7 +1,6 @@
 [
   "behaviour:file-target",
   "behaviour:web-writing-history",
-  "habits.target:habit-unit",
   "localFiles.version:file-versions",
   "localFiles.versions:file-versions",
   "localFiles.versions[].note:file-versions",

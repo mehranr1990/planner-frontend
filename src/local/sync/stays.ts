@@ -27,7 +27,6 @@ export const PROBES: Readonly<Record<string, Probe>> = {};
 export const SHOWN_PER_ITEM: Readonly<Record<string, string>> = {
   "recurrence-master-edit": "refused: RECURRENCE_MASTER",
   "calendar-recurrence-edit": "waiting",
-  "habit-unit": "waiting",
   "file-versions": "waiting: versions-not-synced (Project files)",
   "file-target": "waiting: target-not-supported (downloads)",
   "web-writing-history": "cloud only; nothing on this device",

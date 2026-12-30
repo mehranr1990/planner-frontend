@@ -55,7 +55,6 @@ const gapList = <const T extends Record<string, readonly [Domain, Missing, strin
 export const GAPS = gapList({
   "recurrence-master-edit": ["tasks", "server", "Checklist, dates, status and parent of a series master task are refused"],
   "calendar-recurrence-edit": ["calendar", "server", "Adding or removing the repeat rule of an existing event, moving a series start, editing a split series"],
-  "habit-unit": ["habits", "server", "Change of a habit's type or unit"],
   "file-versions": ["files", "server", "Project files with more than one version: the server has version routes and reports them, this app does not yet send or bring down a Project version group (Personal files are carried)"],
   "web-writing-history": ["writing", "client", "Intermediate journal and mood versions made online stay in the cloud history; they are not listed here"],
   "file-target": ["files", "client", "Files of a project goal, document or register item: this app has no screen for them, so they stay in the cloud"],
@@ -469,8 +468,9 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       startDay: sync("HABIT"),
       skippedDays: sync("HABIT_ENTRY"),
       restDays: sync("HABIT_ENTRY"),
-      target: sync("HABIT", "habit-unit"),
+      target: sync("HABIT"),
       amounts: sync("HABIT_ENTRY"),
+      pastTargets: sync("HABIT_ENTRY"),
       timeOfDay: sync("HABIT"),
       preferredTime: sync("HABIT"),
       reminder: sync("HABIT"),
@@ -876,7 +876,6 @@ export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   "add or remove the repeat rule": "calendar-recurrence-edit",
   "move the start of an existing series": "calendar-recurrence-edit",
   "edit a series that was already split": "calendar-recurrence-edit",
-  "A habit's type and unit": "habit-unit",
   // The person confirms it with the password on the Sync screen.
   "project-delete-needs-password": "transient",
   "project-not-here": "transient",

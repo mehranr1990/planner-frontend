@@ -305,6 +305,11 @@ export interface Habit {
   target?: HabitTarget | null;
   /** Amount logged per day ("YYYY-MM-DD" → amount), for habits with a target. */
   amounts?: Record<string, number>;
+  /**
+   * Set once the habit's type or unit has changed: the target each day logged before was logged under (null = it was
+   * a checkbox then). Days not listed are in the current `target`.
+   */
+  pastTargets?: Record<string, HabitTarget | null>;
   /** Part of the day the habit belongs to. */
   timeOfDay?: HabitTimeOfDay;
   /** Preferred time "HH:mm", or null. */

@@ -6,6 +6,12 @@ import type { CalendarSystem } from "@/lib/dates/format";
 import { addCalendarMonths, createCalendarDate, getCalendarParts, getDaysInCalendarMonth, startOfCalendarMonth } from "@/lib/dates/month-grid";
 import { getWeekDates, IRAN_WEEK, type WeekConfig } from "@/lib/dates/week";
 
+/** The target a day is counted in: the one it was logged under, else the current one. */
+export function targetOn(habit: Habit, day: string) {
+  const past = habit.pastTargets?.[day];
+  return past !== undefined ? past : (habit.target ?? null);
+}
+
 /*
  * Habit maths shared by Overview (P01), Goals (P11) and Habits (P12). A rest
  * day (scheduled weekday or one-off) and a skipped day never break a streak

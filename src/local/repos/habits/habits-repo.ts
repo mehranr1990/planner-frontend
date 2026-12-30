@@ -4,7 +4,7 @@ import { parseClockTime, parseDay } from "@/lib/dates/clock-time";
 import type { LocalDb, OutboxOp } from "../../db";
 import type { LocalRepoContext } from "../shared/context";
 import { writeDomain } from "./atomic";
-import { recordedEntry } from "./entries";
+import { dropCleared, keepPast, measureKey, recordedEntry, targetOn } from "./entries";
 import { appendEntryRevisions } from "./entry-revisions";
 import { entryRevisionsTable, habitsTable, toHabit, type HabitRow } from "./rows";
 
@@ -89,6 +89,9 @@ export function createLocalHabitsRepository(db: LocalDb, ctx: LocalRepoContext):
       if (guard) await guard(before);
       const draft = toHabit(before);
       const reminderChanged = edit(draft) === true;
+      // A change of type or unit never re-measures what was already logged.
+      if (measureKey(draft.target) !== measureKey(before.target)) keepPast(toHabit(before), draft);
+      dropCleared(draft);
       if (same(draft, toHabit(before))) return draft;
       const row: HabitRow = {
         ...draft,
@@ -121,7 +124,8 @@ export function createLocalHabitsRepository(db: LocalDb, ctx: LocalRepoContext):
           if (input.value === undefined) return;
           if (!/^(?:0|[1-9]\d{0,8})(?:\.\d{1,3})?$/.test(input.value)) throw new RepositoryError("invalid", "Bad value");
           const amount = Number(input.value);
-          if (!habit.target) {
+          const target = targetOn(habit, day);
+          if (!target) {
             // Checkbox: 1 keeps it done, 0 is "not done" (the local model has no zero-valued entry).
             if (amount !== 0 && amount !== 1) throw new RepositoryError("invalid", "A checkbox value is 0 or 1");
             if (amount === 0) clearDay(habit, day);
@@ -129,7 +133,7 @@ export function createLocalHabitsRepository(db: LocalDb, ctx: LocalRepoContext):
           }
           clearDay(habit, day);
           habit.amounts = { ...habit.amounts, [day]: amount };
-          if (amount >= habit.target.amount) habit.doneDays.push(day);
+          if (amount >= target.amount) habit.doneDays.push(day);
         },
         async (before) => {
           if (before.rev !== input.habitRevision) throw new RepositoryError("conflict", "The habit changed");
@@ -188,10 +192,11 @@ export function createLocalHabitsRepository(db: LocalDb, ctx: LocalRepoContext):
       checkDay(day);
       if (!(amount >= 0)) throw new RepositoryError("invalid", "An amount cannot be negative");
       return change(id, (habit) => {
-        if (!habit.target) throw new RepositoryError("invalid", "This habit has no target");
+        const target = targetOn(habit, day);
+        if (!target) throw new RepositoryError("invalid", "This habit has no target");
         clearDay(habit, day);
         habit.amounts = { ...habit.amounts, [day]: amount };
-        if (amount >= habit.target.amount) habit.doneDays.push(day);
+        if (amount >= target.amount) habit.doneDays.push(day);
       });
     },
   };

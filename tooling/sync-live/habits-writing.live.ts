@@ -584,7 +584,7 @@ describe("changes that must not damage the cloud or get stuck", () => {
   }
   const reasons = async (d: Device) => (await d.engine.status()).waiting.map((w) => `${w.record.split("|")[0]}: ${w.reason}`).sort();
 
-  it("leaves the logged history alone when a habit's target is removed", async () => {
+  it("keeps the logged history when a habit's target is removed, and sends the change", async () => {
     const { account, a } = await linked();
     const habit = await a.repos.habits.create({ title: "Glasses", target: { amount: 8, unit: "glasses" } });
     await a.repos.habits.logAmount(habit.id, ago(1), 8);
@@ -594,9 +594,12 @@ describe("changes that must not damage the cloud or get stuck", () => {
     const before = await recorded();
     await a.repos.habits.update(habit.id, { target: null });
     await a.repos.habits.setDone(habit.id, ago(2), true);
-    await a.run();
-    expect(await recorded()).toEqual(before);
-    expect((await reasons(a)).some((r) => r.startsWith("HABIT_ENTRY"))).toBe(true);
+    await synced(a);
+    // The amounts stay what they were (and keep their unit); only the new checkbox day is added.
+    expect(await recorded()).toEqual([`${ago(2)} RECORDED 1`, ...before]);
+    const units = (await items(account, `habits/${habit.id}/entries?from=${ago(2)}&to=${addDaysToDay(today, 1)}`)).map((e) => `${e.localDate as string} ${(e.measure as { unit: string } | undefined)?.unit ?? "now"}`).sort();
+    expect(units).toEqual([`${ago(2)} now`, `${ago(1)} GLASSES`, `${today} GLASSES`]);
+    expect(await reasons(a)).toEqual([]);
   });
 
   it("uploads a note whose linked task was deleted, and carries a reminder of it to another device", async () => {

@@ -13,7 +13,7 @@ import type { Habit } from "@/data/domain";
 import type { HabitDayMark } from "@/data/repositories";
 import { usePlannerSettings } from "@/features/planner-settings/use-planner-settings";
 import { cn } from "@/lib/cn";
-import { dayOfWeekday, isDoneOn, isRestDay, isScheduledRest, isSkipped, scheduledWeekdays } from "./domain/habits";
+import { dayOfWeekday, isDoneOn, isRestDay, isScheduledRest, isSkipped, scheduledWeekdays, targetOn } from "./domain/habits";
 import { habitIcon } from "./ui/habit-icons";
 import { useHabitFormat } from "./ui/use-habit-format";
 
@@ -45,7 +45,9 @@ export function TodayTile({ habit, today, selected, actions }: { habit: Habit; t
   const scheduledRest = isScheduledRest(habit, today);
   const rest = !done && isRestDay(habit, today);
   const skipped = !done && isSkipped(habit, today);
-  const amount = habit.amounts?.[today] ?? (done && habit.target ? habit.target.amount : 0);
+  // Today keeps the measure it was logged in, even after the habit's unit changes.
+  const target = targetOn(habit, today);
+  const amount = habit.amounts?.[today] ?? (done && target ? target.amount : 0);
 
   const meta: string[] = [];
   if (rest && scheduledRest) {
@@ -55,10 +57,10 @@ export function TodayTile({ habit, today, selected, actions }: { habit: Habit; t
   else {
     if (habit.timeOfDay && habit.timeOfDay !== "anytime") meta.push(tTime(habit.timeOfDay));
     if (habit.preferredTime) meta.push(format.clock(habit.preferredTime));
-    if (habit.target) meta.push(t("amount", { done: format.number(amount), target: format.number(habit.target.amount) }));
+    if (target) meta.push(t("amount", { done: format.number(amount), target: format.number(target.amount) }));
     else if (done) meta.push(t("done"));
   }
-  if (habit.target && !rest && !skipped && meta.length === 1) meta.unshift(t("target", { amount: format.number(habit.target.amount), unit: habit.target.label || habit.target.unit }));
+  if (target && !rest && !skipped && meta.length === 1) meta.unshift(t("target", { amount: format.number(target.amount), unit: target.label || target.unit }));
 
   const state = done ? t("states.done") : rest ? t("states.rest") : skipped ? t("states.skipped") : t("states.open");
   const HabitIcon = habitIcon(habit.icon);
@@ -72,10 +74,10 @@ export function TodayTile({ habit, today, selected, actions }: { habit: Habit; t
 
   return (
     <li className="relative grid min-w-0" data-habit-tile={habit.id} data-state={done ? "done" : rest ? "rest" : skipped ? "skipped" : "open"}>
-      {logging && habit.target ? (
+      {logging && target ? (
         <form method="post" onSubmit={submitLog} className="flex min-h-26 flex-col justify-between gap-2 rounded-card bg-surface p-3.5 inset-ring inset-ring-line">
           <label className="text-xs font-bold text-fg" htmlFor={`log-${habit.id}`}>
-            {t("logLabel", { habit: habit.title, unit: habit.target.label || habit.target.unit })}
+            {t("logLabel", { habit: habit.title, unit: target.label || target.unit })}
           </label>
           <div className="flex items-center gap-2">
             <Input id={`log-${habit.id}`} name="amount" type="number" inputMode="numeric" min={0} defaultValue={amount || ""} autoFocus className="min-w-0 flex-1" />

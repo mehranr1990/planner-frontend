@@ -6,7 +6,7 @@ import { getPlannerTimeZone } from "@/lib/dates/zone";
 import type { LocalDb } from "../../db";
 import { LocalStorageError } from "../../db";
 import type { LocalRepoContext } from "../shared/context";
-import { decimalText, entryDays, habitStats, isWaterHabit, recordedEntry, ruleOf, startOf, targetText, unitCodeOf, type EntryKind } from "./entries";
+import { decimalText, entryDays, habitStats, isWaterHabit, recordedEntry, ruleOf, startOf, targetOn, targetText, unitCodeOf, type EntryKind } from "./entries";
 import type { LocalHabitsRepository } from "./habits-repo";
 import { entryRevisionsTable, habitsTable, toHabit, type EntryRevisionRow, type HabitRow } from "./rows";
 
@@ -48,6 +48,8 @@ function page<T>(all: T[], query: { limit?: string; cursor?: string } | undefine
   const items = all.slice(offset, offset + limit);
   return { items, nextCursor: offset + limit < all.length ? String(offset + limit) : null };
 }
+
+const isWaterDay = (habit: Habit, day: string) => isWaterHabit({ ...habit, target: targetOn(habit, day) });
 
 export function createLocalHabitRecordsGap(db: LocalDb, ctx: LocalRepoContext, habits: Pick<LocalHabitsRepository, "correctEntry">) {
   const zone = () => getPlannerTimeZone();
@@ -202,12 +204,16 @@ export function createLocalHabitRecordsGap(db: LocalDb, ctx: LocalRepoContext, h
         }),
       getWaterSummary: ({ query }: { query: { from: string; to: string; habitId?: string } }) =>
         guard(async () => {
-          const rows = (query.habitId ? [await load(query.habitId)] : await habitsTable(db).orderBy("rank").toArray()).filter((row) => isWaterHabit(toHabit(row)));
+          const rows = (query.habitId ? [await load(query.habitId)] : await habitsTable(db).orderBy("rank").toArray()).filter((row) => {
+            const habit = toHabit(row);
+            return isWaterHabit(habit) || Object.keys(habit.pastTargets ?? {}).some((day) => isWaterDay(habit, day));
+          });
           const ml = (habit: Habit, from: string, to: string) => {
             let total = 0;
             for (let day = from; day < to; day = addDaysToDay(day, 1)) {
               const entry = recordedEntry(habit, day);
-              if (entry && (entry.kind === "CHECKBOX" || entry.kind === "QUANTITY")) total += Number(entry.value ?? 0);
+              // Only what was counted in millilitres, whatever the habit counts now.
+              if (entry && (entry.kind === "CHECKBOX" || entry.kind === "QUANTITY") && isWaterDay(habit, day)) total += Number(entry.value ?? 0);
             }
             return total;
           };
