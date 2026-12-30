@@ -550,6 +550,62 @@ describe("reminders", () => {
     expect(await a.engine.listRecovery()).toEqual([]);
   });
 
+  it("the preview counts a moved reminder once: the cloud's shell and its private record are one reminder", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const reminder = await a.repos.reminders.create(plain);
+    await a.on();
+    await a.run();
+    await moveAway(a, reminder.id);
+    await a.run();
+    expect(copies(server)).toHaveLength(1);
+    const once = async (d: Device, side: "cloudOnly" | "matched") => {
+      const preview = await d.engine.preview("u");
+      const nothing = { localOnly: {}, cloudOnly: {}, matched: {}, differing: {} };
+      expect({ localOnly: preview.localOnly, cloudOnly: preview.cloudOnly, matched: preview.matched, differing: preview.differing }).toEqual({ ...nothing, [side]: { REMINDER: 1 } });
+    };
+    await once(await device(server), "cloudOnly");
+    await a.engine.disable();
+    await once(a, "matched");
+  });
+
+  it("the preview says a moved reminder differs on a device that has not seen the move", async () => {
+    const server = fakeServer();
+    const [a, b] = [await device(server), await device(server)];
+    const reminder = await a.repos.reminders.create(plain);
+    await a.on();
+    await a.run();
+    await b.on();
+    await b.run();
+    await b.engine.disable();
+    await moveAway(a, reminder.id);
+    await a.run();
+    const preview = await b.engine.preview("u");
+    expect({ localOnly: preview.localOnly, cloudOnly: preview.cloudOnly, matched: preview.matched, differing: preview.differing }).toEqual({ localOnly: {}, cloudOnly: {}, matched: { REMINDER: 1 }, differing: { REMINDER: 1 } });
+  });
+
+  it("the preview counts a reminder only this device can name once, before it was ever uploaded", async () => {
+    const d = await device(fakeServer());
+    const reminder = await d.repos.reminders.create(plain);
+    await moveAway(d, reminder.id);
+    expect((await d.engine.preview("u")).localOnly).toEqual({ REMINDER: 1 });
+  });
+
+  // Its own server: the fake one replays its whole history to a device that starts its feed again (the real one does not).
+  it("the preview counts nothing for a reminder that was moved and then deleted", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const reminder = await a.repos.reminders.create(plain);
+    await a.on();
+    await a.run();
+    await moveAway(a, reminder.id);
+    await a.run();
+    await a.repos.reminders.remove((await a.repos.reminders.list())[0]!);
+    await a.run();
+    expect(copies(server)).toHaveLength(0);
+    expect((await (await device(server)).engine.preview("u")).cloudOnly).toEqual({});
+  });
+
   it("a reminder moved back leaves nothing to delete a second time", async () => {
     const server = fakeServer();
     const a = await device(server);

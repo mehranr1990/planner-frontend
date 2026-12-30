@@ -168,6 +168,12 @@ export function createSyncEngine(options: SyncEngineOptions) {
   async function refsOf(row: Parameters<Core["registry"]["adapters"][number]["outbox"][string]>[0]) {
     const refs: { type: string; localId: string }[] = [];
     let handled = false;
+    /*
+     * Dexie follows its transaction only across about a hundred native awaits in a row; after that its next call runs
+     * outside, and the transaction commits under the work (PrematureCommitError). The maps below are mostly plain
+     * functions, and rows of one item need no further read: this request per row starts the count again.
+     */
+    await stateTable(db).get("lease");
     for (const adapter of registry.adapters) {
       const map = adapter.outbox[row.entityType];
       if (!map) continue;
@@ -193,7 +199,8 @@ export function createSyncEngine(options: SyncEngineOptions) {
           await recordsTable(db).put({ ...record, planned: 1 });
         }
         // Records pulled before this adapter existed were kept: apply them now.
-        for (const record of await recordsTable(db).where("type").equals(adapter.type).toArray()) await settle(core, record);
+        // Only what has something to apply: a loop of calls that read nothing would lose the transaction (see refsOf).
+        for (const record of await recordsTable(db).where("type").equals(adapter.type).toArray()) if (record.shadow) await settle(core, record);
       }
       await stateTable(db).put({ ...link, catalog: [...link.catalog, ...missing.map(version)] });
     }, true);
@@ -366,7 +373,8 @@ export function createSyncEngine(options: SyncEngineOptions) {
               }
               else await registry.projects.hold(ctx, local);
             }
-            await stateTable(db).put({ ...known, status: page.status });
+            // Sent only while the deletion can still be taken back.
+            await stateTable(db).put({ ...known, status: page.status, recoverableUntil: page.recoverableUntil });
           }, true);
         return count;
       }
@@ -808,6 +816,14 @@ export function createSyncEngine(options: SyncEngineOptions) {
     const result: SyncPreview = { accountId, action: "nothing", localOnly: {}, cloudOnly: {}, matched: {}, differing: {}, unsupportedCloud: {}, onlyOnThisDevice: {} };
     const add = (into: Record<string, number>, key: string, count = 1) => void (into[key] = (into[key] ?? 0) + count);
     await read(async () => {
+      // Items whose content travels in a second record (cloud key -> data of that record), and the local ids of those.
+      const carried = new Map<string, unknown>();
+      const second = new Set<string>();
+      for (const adapter of registry.adapters) {
+        if (!adapter.previewCopy) continue;
+        const data = new Map(cloud);
+        for (const [key, copy] of adapter.previewCopy.fold(cloud)) carried.set(key, { key: copy, data: data.get(copy) });
+      }
       for (const adapter of registry.adapters) {
         if (adapter.deviceOnly) {
           const count = (await adapter.listLocal(ctx)).length;
@@ -815,13 +831,19 @@ export function createSyncEngine(options: SyncEngineOptions) {
           continue;
         }
         for (const localId of await adapter.listLocal(ctx)) {
+          if (second.has(joinKey(adapter.type, localId))) continue;
           const mapped = await idsTable(db).get(joinKey(adapter.type, localId));
           const key = mapped?.server ?? joinKey(adapter.type, localId.toLowerCase());
+          const copy = adapter.previewCopy;
+          if (copy) second.add(joinKey(copy.type, copy.id(localId)));
           if (!cloud.has(key)) add(result.localOnly, adapter.type);
           else {
             add(result.matched, adapter.type);
-            const local = await adapter.read(ctx, localId);
-            if (!same(local?.fields ?? null, await adapter.toFields(ctx, cloud.get(key)))) add(result.differing, adapter.type);
+            const other = carried.get(key) as { key: string; data: unknown } | undefined;
+            // Carried in a second record: that record is what there is to compare.
+            const holder = other ? byType.get(copy!.type)! : adapter;
+            const local = await holder.read(ctx, other ? copy!.id(localId) : localId);
+            if (!same(local?.fields ?? null, await holder.toFields(ctx, other ? other.data : cloud.get(key)))) add(result.differing, adapter.type);
             cloud.delete(key);
           }
         }

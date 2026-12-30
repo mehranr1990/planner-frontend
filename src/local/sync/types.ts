@@ -113,6 +113,11 @@ export interface EntityAdapter<F extends Fields = Fields> {
   listLocal(ctx: AdapterCtx): Promise<string[]>;
   /** null = no such record and no trace of a deletion. */
   read(ctx: AdapterCtx, localId: string): Promise<LocalRecord<F> | null>;
+  /**
+   * Preview only: an item that travels partly in a record of another type is counted once, as itself. `id` names that
+   * record; `fold` merges the two in the cloud's items and returns, per item key, the record it now takes its data from.
+   */
+  previewCopy?: { type: string; id(localId: string): string; fold(cloud: Map<string, unknown>): Map<string, string> };
   /** Local id for a server record seen for the first time (default: the id mapping, else the server id). */
   localIdOf?(ctx: AdapterCtx, serverId: string, data: unknown): Promise<string | null> | string | null;
   toFields(ctx: AdapterCtx, data: unknown): Promise<F> | F;
@@ -187,6 +192,8 @@ export interface ScopeRow {
   gen: number;
   sweeping: boolean;
   status: string;
+  /** A deleted Project: until when its deletion can be taken back, as the server last said. Absent = it can not. */
+  recoverableUntil?: string;
   mode: "READ_WRITE" | "READ_ONLY";
   /** This account has had write access to the Project here: it is the person's own, not one shared with them. */
   own?: boolean;

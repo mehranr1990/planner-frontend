@@ -6,7 +6,7 @@ import type { LocalDb } from "../db";
 import { joinKey } from "./ctx";
 import type { SyncEngine } from "./engine";
 import { projectsTable } from "../repos/projects/core/rows";
-import { idsTable, readLink, recordsTable, scopeKey, stateTable } from "./tables";
+import { idsTable, readLink, readScopes, recordsTable, scopeKey, stateTable } from "./tables";
 import type { PushResult, SyncTransport } from "./transport";
 import type { ScopeRow } from "./types";
 import { allocationsTable } from "../repos/projects/extras/rows";
@@ -48,8 +48,15 @@ export function createProjectLifecycle(options: { db: LocalDb; engine: Pick<Sync
     /** Projects whose deletion or restoration here still has to be confirmed in the cloud with the password. */
     async pending(): Promise<{ projectId: string; name: string; action: "delete" | "restore" }[]> {
       const out: { projectId: string; name: string; action: "delete" | "restore" }[] = [];
+      const scopes = await readScopes(db);
       for (const project of await projectsTable(db).toArray()) {
         if (project.deletedAt === undefined) continue;
+        const mapped = await idsTable(db).get(joinKey("PROJECT", project.id));
+        const serverId = mapped ? mapped.server.slice("PROJECT|".length) : project.id;
+        const feed = scopes.find((s) => s.projectId === serverId);
+        // Deleted for good (or past its recovery window): nothing to restore, and nothing left to delete. The stored
+        // deadline also covers a device that can not ask again.
+        if (feed?.status === "DELETED" && !(Date.parse(feed.recoverableUntil ?? "") > Date.now())) continue;
         // Gone from the cloud: restoring it there is the only way back (the app's own recovery refuses).
         const gone = project.serverDeleted || !!(await db.meta.get(revisionKey(project.id)));
         if (gone) out.push({ projectId: project.id, name: project.name, action: "restore" });

@@ -97,7 +97,8 @@ const dayRows = (ctx: AdapterCtx, habitId: string, day: string) => entryRevision
 type HabitAdded = Omit<EntryRevisionRow, "id" | "rev"> & { rev?: number };
 
 /** Rewrites one habit day when `added` or folding changes it. `rows` = the day as stored, `server` = its server instants. */
-async function mergeHabitDay(ctx: AdapterCtx, habitId: string, day: string, rows: EntryRevisionRow[], added: readonly HabitAdded[], server: ReadonlySet<number>): Promise<void> {
+/* Not async: an unchanged day must not cost an await, a long run of them would lose the transaction (engine refsOf). */
+function mergeHabitDay(ctx: AdapterCtx, habitId: string, day: string, rows: EntryRevisionRow[], added: readonly HabitAdded[], server: ReadonlySet<number>): Promise<void> | undefined {
   const stored = [...rows].sort((a, b) => a.rev - b.rev);
   const time = (r: HabitAdded) => at(r.recordedAt);
   const fresh = added.map((r) => ({ ...r, id: "", rev: r.rev ?? 0 }));
@@ -105,8 +106,7 @@ async function mergeHabitDay(ctx: AdapterCtx, habitId: string, day: string, rows
   const next = fold(paired, time, habitContent, server).map((row, index) => ({ ...row, id: revisionId(habitId, day, index + 1), rev: index + 1 }));
   if (same(next, stored)) return;
   const table = entryRevisionsTable(ctx.db);
-  await table.bulkDelete(stored.map((r) => r.id));
-  await table.bulkAdd(next);
+  return table.bulkDelete(stored.map((r) => r.id)).then(async () => void (await table.bulkAdd(next)));
 }
 
 /** Pull only. The versions are merged in one pass after the pull, not one at a time. */
@@ -149,7 +149,8 @@ const habitHistoryAdapter: EntityAdapter<Record<string, never>> = {
         const added = [...list.map((v) => ({ ...v, rev: 0 })), ...((sent.get(key) ?? []) as (HabitVersion & { rev: number })[])].map((v) => ({
           habitId, localDate: day, kind: v.kind, state: v.state, value: v.value === null ? null : valueText(v.value), recordedAt: v.recordedAt, rev: v.rev,
         }));
-        await mergeHabitDay(ctx, habitId, day, rows.get(key) ?? [], added, new Set(list.map((v) => at(v.recordedAt))));
+        const writing = mergeHabitDay(ctx, habitId, day, rows.get(key) ?? [], added, new Set(list.map((v) => at(v.recordedAt))));
+        if (writing) await writing;
       }
     });
   },
