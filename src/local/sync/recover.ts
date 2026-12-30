@@ -10,9 +10,9 @@ import type { Fields, KeptChild, RecoveryRow } from "./types";
 
 export type RecoverRefusal =
   | "money" | "naturalKey" | "file" | "server" | "partOf" | "link" | "occurrence" | "useRestore" | "time" | "revoked"
-  | "parent" | "project" | "sameName" | "noCopy" | "failed";
+  | "parent" | "project" | "sameName" | "noCopy" | "failed" | "kept" | "managed";
 /** What could not be brought back with the item. */
-export type RecoverDropped = "parentTask" | "labels" | "repeat" | "folder" | "link" | "task" | "phase" | "milestone" | "history";
+export type RecoverDropped = "parentTask" | "labels" | "repeat" | "folder" | "link" | "task" | "phase" | "milestone" | "history" | "fields" | "time";
 
 export type RecoverResult =
   | { ok: true; type: string; localId: string; dropped: RecoverDropped[] }
@@ -98,6 +98,11 @@ const projectTask: Recoverer = async (source, help) => {
   const localId = uuid();
   const list = childrenOfKind(source, "PROJECT_CHECKLIST")[0];
   const items = ((list?.fields.items as { title: string; completed: boolean }[] | undefined) ?? []).map((item) => ({ ...item, id: uuid() }));
+  const serverId = await help.core.ctx.serverId("PROJECT_TASK", localId);
+  if (childrenOfKind(source, "PROJECT_FIELD_VALUE").length) help.dropped.add("fields");
+  if (childrenOfKind(source, "PROJECT_WORK_LOG").length) help.dropped.add("time");
+  const subtasks = childrenOfKind(source, "PROJECT_TASK").map((child) => ({ type: child.type, localId: uuid(), fields: { ...child.fields, parentId: serverId } }));
+  const comments = childrenOfKind(source, "PROJECT_COMMENT").map((child) => ({ type: child.type, localId: uuid(), fields: { ...child.fields, targetId: serverId } }));
   return {
     localId,
     fields: {
@@ -107,7 +112,7 @@ const projectTask: Recoverer = async (source, help) => {
       parentId: await help.optional("PROJECT_TASK", f.parentId, "parentTask"),
     },
     data: projectData(source, { sectionId: null, createdAt: help.now, completedAt: source.data?.completedAt ?? null }),
-    children: [...(items.length ? [{ type: "PROJECT_CHECKLIST", localId, fields: { items } }] : []), ...(await taskRecords(source, help, localId))],
+    children: [...(items.length ? [{ type: "PROJECT_CHECKLIST", localId, fields: { items } }] : []), ...subtasks, ...comments, ...(await taskRecords(source, help, localId))],
   };
 };
 
@@ -139,6 +144,23 @@ const inProject: Recoverer = async (source, help) => {
   return { localId: uuid(), fields: source.fields, data: projectData(source, { createdAt: help.now }) };
 };
 
+/** A comment on a task or a register item that still exists (or was recovered). */
+const comment: Recoverer = async (source, help) => {
+  const kind = source.fields.targetKind === "TASK" ? "PROJECT_TASK" : source.fields.targetKind === "REGISTER_ITEM" ? "PROJECT_RISK" : null;
+  const targetId = kind ? await help.alive(kind, source.fields.targetId) : null;
+  if (!targetId) throw new Refused("parent");
+  return { localId: uuid(), fields: { ...source.fields, targetId }, data: { createdAt: help.now } };
+};
+
+/** A cancelled reminder that was edited on the other side. */
+const reminder: Recoverer = async (source, help) => {
+  if (source.data?.habitId || source.data?.routineId) throw new Refused("managed");
+  const rule = source.fields.rule as { kind?: string } | null;
+  const taskId = rule?.kind === "TASK" ? await help.alive("TASK", source.fields.taskId) : await help.optional("TASK", source.fields.taskId, "task");
+  if (rule?.kind === "TASK" && !taskId) throw new Refused("parent");
+  return { localId: uuid(), fields: { ...source.fields, taskId }, data: {} };
+};
+
 const NO = (reason: RecoverRefusal) => ({ no: reason });
 
 /**
@@ -149,6 +171,8 @@ export const RECOVERY: Readonly<Record<string, Recoverer | { no: RecoverRefusal 
   TASK: task,
   PROJECT_TASK: projectTask,
   CHECKLIST: checklistItem,
+  PROJECT_COMMENT: comment,
+  REMINDER: reminder,
   CLIENT_RECORD: taskRecord,
   async NOTE(source, help) {
     const f = source.fields;
@@ -220,13 +244,13 @@ export const RECOVERY: Readonly<Record<string, Recoverer | { no: RecoverRefusal 
   RECURRENCE: NO("occurrence"), TASK_OCCURRENCE: NO("occurrence"),
   PROJECT_CHECKLIST: NO("partOf"), PROJECT_FIELD_VALUE: NO("partOf"), GOAL_TARGET: NO("partOf"), PROJECT_COMMENT_VERSION: NO("server"),
   PROJECT_DOCUMENT_VERSION: NO("server"), PROJECT_RISK_HISTORY: NO("server"), PROJECT_ACTIVITY: NO("server"),
-  PROJECT_DEPENDENCY: NO("link"), PROJECT_COMMENT: NO("server"), PROJECT_MEMBER_ASSIGNMENT: NO("link"), PROJECT_FIELD: NO("partOf"),
+  PROJECT_DEPENDENCY: NO("link"), PROJECT_MEMBER_ASSIGNMENT: NO("link"), PROJECT_FIELD: NO("partOf"),
   PROJECT_GOAL: NO("partOf"), PROJECT_CAPACITY_TEMPLATE: NO("naturalKey"), SECTION: NO("server"), PROJECT_EXTRA: NO("partOf"),
   PROJECT_WORKFLOW: NO("partOf"), PROJECT_TASK_ASSIGNMENT: NO("link"), PROJECT_ALLOCATION: NO("link"),
   NOTE_VERSION: NO("server"), HABIT_ENTRY_VERSION: NO("server"), PROJECT_DEVICE_ONLY: NO("server"),
-  GOAL: NO("useRestore"), GOAL_REVIEW: NO("naturalKey"), LIFE_AREA: NO("useRestore"), NOTE_FOLDER: NO("useRestore"),
-  HABIT: NO("useRestore"), ROUTINE: NO("useRestore"), REMINDER: NO("useRestore"),
-  CAPTURE: NO("server"), VOICE_CAPTURE: NO("file"), BRAIN_DUMP: NO("useRestore"),
+  // No delete command exists for these: they are archived or changed.
+  GOAL: NO("kept"), GOAL_REVIEW: NO("naturalKey"), LIFE_AREA: NO("kept"), NOTE_FOLDER: NO("kept"), HABIT: NO("kept"), ROUTINE: NO("kept"),
+  CAPTURE: NO("kept"), VOICE_CAPTURE: NO("file"), BRAIN_DUMP: NO("kept"),
 };
 
 /** The content a copy preserves: what was edited on the side that lost to the deletion. */

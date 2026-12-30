@@ -434,7 +434,8 @@ const checklist: EntityAdapter<ChecklistFields> = {
       : null;
   },
   async write(ctx, { localId, fields }) {
-    const task = await taskRows(ctx.db).get(localId);
+    // A deleted task keeps its rows for Undo: a later change from elsewhere goes there too.
+    const task = (await taskRows(ctx.db).get(localId)) ?? (await taskTombstones(ctx.db).get(localId));
     if (!task) return false;
     const stored = await checklistRows(ctx.db).get(localId);
     const items: Item[] = [];

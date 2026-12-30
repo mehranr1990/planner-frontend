@@ -89,11 +89,18 @@ async function setAside(core: Core, record: RecordRow, kind: RecoveryRow["kind"]
     const found = await recoveryTable(core.db).get(id);
     const children = kind === "access-revoked" ? [] : (await childrenOf(core, record.type, record.localId)).map((child) => ({ type: child.type, localId: child.localId, fields: child.fields }));
     // Something inside changed after the copy was recovered: that is a new copy, not the one already used.
-    if (found && !(same(found.local, local) && same(found.remote, remote) && (!found.recoveredAs || same(found.children ?? [], children)))) id = `${id}|${core.ctx.now()}`;
-    else if (found) kept = { ...(found.data ? { data: found.data } : {}), ...(found.children ? { children: found.children } : {}), ...(found.recoveredAs ? { recoveredAs: found.recoveredAs } : {}) };
-    const data = record.shadow?.data ?? record.baseData;
+    // One open copy of a deletion made here: the content that changed wins over the state both sides had agreed on
+    // (which is all that is known when only something inside the item changed).
+    const open = kind === "delete-kept-remote" && !!found && !found.recoveredAs;
+    if (open && record.base && same(remote, record.base)) remote = found.remote;
+    const newer = open && (record.base === null || same(found.remote, record.base));
+    if (found && !newer && !(same(found.local, local) && same(found.remote, remote) && (!found.recoveredAs || same(found.children ?? [], children)))) id = `${id}|${core.ctx.now()}`;
+    else if (found && !newer) kept = { ...(found.data ? { data: found.data } : {}), ...(found.children ? { children: found.children } : {}), ...(found.recoveredAs ? { recoveredAs: found.recoveredAs } : {}) };
+    const data = record.shadow?.data ?? record.baseData ?? (newer ? found?.data : undefined);
     if (data) kept.data = data;
-    if (children.length) kept.children = children;
+    // Once our delete has been answered, what went with the item can no longer be read here: keep what was saved.
+    const gone = newer && record.base === null ? (found?.children ?? []).filter((old) => !children.some((c) => c.type === old.type && c.localId === old.localId)) : [];
+    if (children.length || gone.length) kept.children = [...children, ...gone];
   }
   await recoveryTable(core.db).put({ id, recordKey: record.key, kind, type: record.type, localId: record.localId, at: core.ctx.now(), local, remote, base: record.base, ...(code ? { code } : {}), ...kept });
 }
@@ -102,7 +109,7 @@ export { setAside };
 async function remoteOf(core: Core, adapter: AnyAdapter, record: RecordRow) {
   const state = record.shadow ?? (record.rev ? { rev: record.rev, deleted: record.deleted, data: record.baseData } : null);
   if (!state) return null;
-  const live = !state.deleted && state.data !== null && state.data !== undefined;
+  const live = !state.deleted && state.data !== null && state.data !== undefined && !adapter.gone?.(state.data);
   return { ...state, deleted: !live, fields: live ? await adapter.toFields(core.ctx, state.data) : null };
 }
 
@@ -121,6 +128,8 @@ export async function settle(core: Core, record: RecordRow): Promise<void> {
   const fields = local?.fields ?? null;
   const write = async () => {
     const done = await adapter.write(core.ctx, { localId: record.localId, fields: remote.fields!, data: remote.data, scopeId: record.scope });
+    // It can not be written because its task was deleted here: the change is still offered with that task.
+    if (done === false && !same(record.base, remote.fields)) await keepOrphanEdit(core, record, remote.fields!);
     return done !== false;
   };
   if (record.base === null) {
@@ -137,7 +146,7 @@ export async function settle(core: Core, record: RecordRow): Promise<void> {
       await adapter.remove(core.ctx, record.localId, record.shadow.removed);
     } else if (!(await write())) return;
   } else if (!(fields === null && remote.deleted)) return;
-  if (!remote.deleted && !same(record.base, remote.fields)) await keepOrphanEdit(core, record);
+  if (!remote.deleted && !same(record.base, remote.fields)) await keepOrphanEdit(core, record, remote.fields!);
   commit(record, { rev: remote.rev, fields: remote.fields, data: remote.data, deleted: remote.deleted });
   delete record.lastCommand;
   record.planned = 0;
@@ -145,11 +154,20 @@ export async function settle(core: Core, record: RecordRow): Promise<void> {
 }
 
 /** Something inside a task deleted here was changed elsewhere: the task's content is set aside with it. */
-async function keepOrphanEdit(core: Core, record: RecordRow): Promise<void> {
+async function keepOrphanEdit(core: Core, record: RecordRow, fields: Fields): Promise<void> {
   const taskId = parentTaskOf(record);
-  if (!taskId || (await core.db.table("tasks").get(taskId)) || !(await core.db.table("tombstones").get(taskId))) return;
-  const task = await recordByLocal(core, "TASK", taskId);
-  if (task?.base) await setAside(core, task, "delete-kept-remote", null, task.base);
+  if (!taskId) return;
+  for (const [type, rows, gone] of [["TASK", "tasks", "tombstones"], ["PROJECT_TASK", "projectTasks", "projectTaskTombstones"]] as const) {
+    const task = await recordByLocal(core, type, taskId);
+    const adapter = core.byType.get(type);
+    if (!task || !adapter || (await core.db.table(rows).get(taskId)) || !(await core.db.table(gone).get(taskId))) continue;
+    const newest = task.shadow && !task.shadow.deleted ? await adapter.toFields(core.ctx, task.shadow.data) : task.base;
+    const content = newest ?? (await recoveryTable(core.db).get(`${task.key}|delete-kept-remote`))?.remote;
+    // The deletion was already sent and no copy exists: the change is at least kept on its own.
+    if (content) await setAside(core, task, "delete-kept-remote", null, content);
+    else await setAside(core, record, "delete-kept-remote", null, fields);
+    return;
+  }
 }
 
 /** Stores a server item (pull page or `affected`) and applies it if that is safe. */
@@ -193,7 +211,7 @@ export async function evaluate(core: Core, record: RecordRow, createdSeq: number
     await recordsTable(core.db).put(record);
     return null;
   }
-  const local = await adapter.read(core.ctx, record.localId);
+  let local = await adapter.read(core.ctx, record.localId);
   if (local?.waiting || record.waiting) {
     record.waiting = local?.waiting;
     record.planned = 0;
@@ -201,7 +219,7 @@ export async function evaluate(core: Core, record: RecordRow, createdSeq: number
     if (local?.waiting) return null;
     delete record.waiting;
   }
-  const localFields = local?.fields ?? null;
+  let localFields = local?.fields ?? null;
   // What hangs on an item the person keeps here (a kept repeat's occurrences and their tasks) can never be sent
   // either: it is kept with it and named, instead of pending for ever.
   if (!record.rev && KEPT_WITH_PARENT.has(record.type) && localFields) {
@@ -222,7 +240,13 @@ export async function evaluate(core: Core, record: RecordRow, createdSeq: number
     delete record.blocked;
   } else if (record.blocked) return null;
 
+  const hadShadow = !!record.shadow;
   await settle(core, record);
+  // Applying the waiting state changes what this device holds: the read above is stale then.
+  if (hadShadow && !record.shadow) {
+    local = await adapter.read(core.ctx, record.localId);
+    localFields = local?.fields ?? null;
+  }
   const remote = await remoteOf(core, adapter, record);
   const table = recordsTable(core.db);
   const done = async () => {

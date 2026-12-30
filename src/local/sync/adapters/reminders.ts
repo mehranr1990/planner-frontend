@@ -130,6 +130,8 @@ export const reminderAdapter: EntityAdapter<ReminderFields> = {
   tables: ["habitReminders", "habitReminderFires", "tombstones", "tasks", "projectTasks", "syncRecords", "syncOps"],
   important: ["title", "rule", "taskId", "state"],
   text: ["body"],
+  // Cancelling is this entity's deletion: an edit made on the other side is kept as a copy, not merged into it.
+  gone: (data) => (data as ServerReminder).state === "CANCELED",
   outbox: { reminder: (op) => [op.entityId] },
   listLocal: async (ctx) => (await remindersTable(ctx.db).toCollection().primaryKeys()) as string[],
   async read(ctx, localId) {
@@ -140,7 +142,7 @@ export const reminderAdapter: EntityAdapter<ReminderFields> = {
       if (base && managed(record!.baseData)) return { fields: base };
       if ((await tombstonesTable(ctx.db).get(localId))?.entityType === "reminder") {
         const remote = (record?.shadow?.data ?? record?.baseData) as ServerReminder | null | undefined;
-        return { fields: remote?.state === "CANCELED" ? CANCELED : null };
+        return { fields: null };
       }
       return null;
     }

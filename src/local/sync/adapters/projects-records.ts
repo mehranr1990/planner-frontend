@@ -9,7 +9,7 @@ import {
   assignmentsTable, capacityTable, goalsTable, milestonesTable, phasesTable, riskCommentsTable, riskHistoryTable, risksTable, type RiskHistoryRow,
   type CapacityRow, type GoalRow, type MemberAssignmentRow, type MilestoneRow, type PhaseRow, type RiskRow,
 } from "../../repos/projects/extras/rows";
-import { commentRows, depRows, taskRows, type ProjectTaskDepRow } from "../../repos/projects/tasks/rows";
+import { commentRows, depRows, taskRows, taskTombstones, type ProjectTaskDepRow } from "../../repos/projects/tasks/rows";
 import { LOCAL_PERSON } from "../../repos/projects/core/rows";
 import { riskProbabilityLevel } from "@/data/project-domain";
 import { same } from "../merge";
@@ -507,7 +507,8 @@ const comment: EntityAdapter<CommentFields> = {
     const created = (data as { createdAt: string }).createdAt ?? at(ctx);
     if (fields.targetKind === "TASK") {
       const taskId = await ctx.localId("PROJECT_TASK", fields.targetId);
-      const task = await taskRows(ctx.db).get(taskId);
+      // A deleted task keeps its rows for Undo: a comment made elsewhere goes there too.
+      const task = (await taskRows(ctx.db).get(taskId)) ?? (await taskTombstones(ctx.db).get(taskId));
       if (!task) return false;
       const stored = await commentRows(ctx.db).get(localId);
       await put(ctx, commentRows(ctx.db), stored, {
@@ -675,7 +676,8 @@ const riskHistory: EntityAdapter<Record<string, never>> = {
     const event = data as RiskEvent;
     const riskId = await ctx.localId("PROJECT_RISK", event.itemId);
     const risk = await risksTable(ctx.db).get(riskId);
-    if (!risk) return false;
+    // History of an item that was deleted has nowhere to be shown: the sync record keeps it.
+    if (!risk) return (await record(ctx, "PROJECT_RISK", riskId))?.deleted ? undefined : false;
     if (await eventRows(ctx, localId).count()) return;
     const actorId = await authorOf(ctx, risk.projectId, event.actorId, LOCAL_PERSON.id);
     const mine = (await riskHistoryTable(ctx.db).where("riskId").equals(riskId).toArray()).filter((row) => !row.id.includes(":"));
@@ -740,7 +742,7 @@ const commentVersion: EntityAdapter<Record<string, never>> = {
     const target = ((comment?.shadow?.data ?? comment?.baseData) as { target?: { kind: string } } | undefined)?.target?.kind;
     if (target && target !== "TASK") return;
     // A register comment has no history here; a task comment may still be on its way.
-    if (!row) return (await riskCommentsTable(ctx.db).get(commentId)) || v.body === null ? undefined : false;
+    if (!row) return (await riskCommentsTable(ctx.db).get(commentId)) || v.body === null || comment?.deleted ? undefined : false;
     if (v.body === null) return;
     const mine = row.versions.find((item) => item.revision === v.revision);
     if (mine?.body === v.body) return;

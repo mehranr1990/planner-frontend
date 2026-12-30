@@ -469,7 +469,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
       }
       if (resource && resource.entity === record.type) {
         record = await adoptServerId(core, record, resource.id);
-        const deleted = resource.deleted || resource.data === null;
+        const deleted = resource.deleted || resource.data === null || !!adapter.gone?.(resource.data);
         // A replayed result (DUPLICATE) can be older than what a pull already brought: that state still has to apply.
         const newer = record.shadow && record.shadow.rev > resource.revision ? record.shadow : undefined;
         const owed = record.unwritten;
@@ -775,7 +775,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
         const page = await transport.pull({ ...(scope ? { scope } : {}), ...(cursor ? { cursor } : {}) });
         for (const item of page.items) {
           const key = joinKey(item.entity, item.id);
-          if (item.deleted || item.removed || byType.get(item.entity)?.untouched?.(item.revision)) cloud.delete(key);
+          if (item.deleted || item.removed || byType.get(item.entity)?.untouched?.(item.revision) || byType.get(item.entity)?.gone?.(item.data)) cloud.delete(key);
           else cloud.set(key, item.data);
         }
         cursor = page.cursor ?? undefined;
