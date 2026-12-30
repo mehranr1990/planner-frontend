@@ -117,8 +117,9 @@ export function occurrenceAt(master: BlockRow, key: string): { schedule: Calenda
   const def = extras?.recurrence;
   if (!extras || !def) return null;
   const date = key.slice(0, 10);
-  if (key !== occurrenceKey(date, extras.identityTime ?? def.localTime) || !matchesDate(def, date)) return null;
   const exception = extras.exceptions[key];
+  // An edited occurrence stays one, also on a day the rule no longer has (it is still shown).
+  if (key !== occurrenceKey(date, extras.identityTime ?? def.localTime) || (!exception && !matchesDate(def, date))) return null;
   if ((extras.splitBefore && key >= extras.splitBefore && !exception) || (extras.fromKey && key < extras.fromKey)) return null;
   const found = exception?.schedule ? withInstants(exception.schedule) : occurrenceSchedule(master, def, date);
   if (!found) return null;

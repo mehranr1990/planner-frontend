@@ -5,12 +5,13 @@ import { ApiHttpError } from "@/api/errors";
 import type { RequestBody } from "@/api/client";
 import type { Repositories } from "@/data/repositories";
 import { setPlannerTimeZone } from "@/lib/dates/zone";
-import { applyMigrations, dbNameFor, listOutbox, openLocalDb, type LocalDb } from "../../db";
+import { applyMigrations, dbNameFor, listOutbox, MIGRATIONS, openLocalDb, type LocalDb } from "../../db";
+import { expectRepaired, splitBeforeUpgrade } from "./split-fixtures";
 import { createLocalCalendarPersonalGap } from "../../routes/screens/calendar-personal-gap";
 import { createLocalRepositories } from "../index";
 import { makeRepoContext } from "../shared/context";
 import { createLocalCalendarGap } from "./calendar-gap";
-import { blocksTable } from "./rows";
+import { blocksTable, type BlockRow } from "./rows";
 
 const TODAY = "2026-10-13";
 const NOW = "2026-10-13T14:35:00+03:30";
@@ -373,6 +374,32 @@ describe("recurring events", () => {
     expect((await day("2026-10-17")).map((b) => b.title)).toEqual(["Standup v2"]);
   });
 
+  it("CANCEL_FUTURE cancels the edited occurrences from there on, and keeps the earlier ones", async () => {
+    const event = await series();
+    const call = (body: object, revision: number) => gapOn().calendar.createEventsByIdSeries({ path: { id: event.id }, header: match(revision), body: body as never });
+    for (const [at, revision] of [["2026-10-14", 1], ["2026-10-16", 2], ["2026-10-18", 3]] as const)
+      await call({ scope: "THIS_OCCURRENCE", recurrenceKey: `${at}T09:00`, exceptionRevision: 0, patch: { title: "One-off" } }, revision);
+    await call({ scope: "CANCEL_FUTURE", recurrenceKey: "2026-10-16T09:00" }, 4);
+    expect((await day("2026-10-14")).map((b) => b.title)).toEqual(["One-off"]);
+    expect(await day("2026-10-16")).toEqual([]);
+    expect(await day("2026-10-18")).toEqual([]);
+    const exceptions = (await blocksTable(db).get(event.id))!.calendar!.exceptions;
+    expect(Object.values(exceptions).map((e) => [e.status ?? "ACTIVE", e.rev])).toEqual([["ACTIVE", 1], ["CANCELED", 2], ["CANCELED", 2]]);
+  });
+
+  it("opening a database from before the upgrade hides edits left past an old split", async () => {
+    const name = dbNameFor(`${profile}-old`);
+    const old = new Dexie(name);
+    applyMigrations(old, MIGRATIONS.filter((m) => m.version < 17));
+    await old.open();
+    await old.table("planBlocks").bulkPut(splitBeforeUpgrade());
+    old.close();
+    const upgraded = await openLocalDb(`${profile}-old`);
+    expectRepaired((await upgraded.table("planBlocks").toArray()) as BlockRow[]);
+    upgraded.close();
+    await Dexie.delete(name);
+  });
+
   it("THIS_AND_FUTURE keeps the split day's occurrence when the series moves earlier or to another day", async () => {
     const event = await series();
     const earlier = await gapOn().calendar.createEventsByIdSeries({
@@ -402,10 +429,18 @@ describe("recurring events", () => {
     expect(entire.event).toMatchObject({ revision: 3, description: "daily", recurrence: { localTime: "10:00" } });
     expect((await day("2026-10-15")).map((b) => [b.title, b.start, b.exceptionRevision])).toEqual([["One-off", "2026-10-15T09:00:00+03:30", 1]]);
     expect((await day("2026-10-16")).map((b) => [b.title, b.start])).toEqual([["Standup", "2026-10-16T10:00:00+03:30"]]);
-    // Weekly from today: the 15th is no longer a day of the series.
-    await call({ scope: "ENTIRE_SERIES", event: { title: "Standup", schedule: timed(TODAY, "10:00", "11:00"), recurrence: { ...daily(TODAY, "10:00"), rule: { kind: "WEEKLY", interval: 1 } } } }, 3);
+    // Weekly from today: the 15th is no longer a day of the rule. The edit made there stays (as the server does on an
+    // ordinary edit) and can still be changed.
+    const weekly = { ...daily(TODAY, "10:00"), rule: { kind: "WEEKLY" as const, interval: 1 } };
+    await call({ scope: "ENTIRE_SERIES", event: { title: "Standup", schedule: timed(TODAY, "10:00", "11:00"), recurrence: weekly } }, 3);
+    expect((await day("2026-10-15")).map((b) => b.title)).toEqual(["One-off"]);
+    await call({ scope: "THIS_OCCURRENCE", recurrenceKey: "2026-10-15T09:00", exceptionRevision: 1, patch: { title: "Still mine" } }, 4);
+    expect((await day("2026-10-15")).map((b) => b.title)).toEqual(["Still mine"]);
+    // A moved start rewrites the definition: an edit whose day is gone then is dropped.
+    await call({ scope: "ENTIRE_SERIES", event: { title: "Standup", schedule: timed("2026-10-14", "10:00", "11:00"), recurrence: { ...weekly, startDate: "2026-10-14" } } }, 5);
     expect(await day("2026-10-15")).toEqual([]);
-    expect(await status(call({ scope: "ENTIRE_SERIES", event: { title: "", schedule: timed(TODAY, "10:00", "11:00") } }, 4))).toBe(400);
+    expect(await day("2026-10-16")).toEqual([]);
+    expect(await status(call({ scope: "ENTIRE_SERIES", event: { title: "", schedule: timed(TODAY, "10:00", "11:00") } }, 6))).toBe(400);
     expect(await status(gapOn().calendar.createEventsByIdSeries({ path: { id: "nope" }, header: match(1), body: { scope: "CANCEL_FUTURE", recurrenceKey: "k" } }))).toBe(404);
   });
 });

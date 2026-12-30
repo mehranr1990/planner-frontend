@@ -11,7 +11,7 @@ import { isValidTimeZone } from "../../rules/wall-time";
 import type { LocalRepoContext } from "../shared/context";
 import { tasksTable, type TaskRow } from "../shared/task-rows";
 import { insertBlock, removeBlock, updateBlock } from "./block-store";
-import { moveExceptions } from "./series-exceptions";
+import { moveExceptions, replacesDefinition } from "./series-exceptions";
 import { expandSeries, occurrenceAt, occurrenceId, occurrenceKey, scheduleInstants } from "./calendar-expansion";
 import { blockTombstones, blocksTable, byStart, overlapsDay, toBlock, transact, type BlockRow, type CalendarExtras, type CalendarScheduleValue } from "./rows";
 import { createLocalWorkingHoursRepository, saveWorkingHoursAtRevision } from "./working-hours-repo";
@@ -393,7 +393,8 @@ export function createLocalCalendarGap(db: LocalDb, ctx: LocalRepoContext) {
                   }),
                 )
               : extras.exceptions;
-            next.exceptions = moveExceptions(own, master, def, time);
+            // As the Backend: only a rewrite of the definition drops or moves edits; an ordinary edit keeps them.
+            next.exceptions = replacesDefinition(extras.splitBefore, scheduleOf(master), schedule!) ? moveExceptions(own, master, def, time) : own;
             if (next.fromKey && def.startDate !== before.startDate) next.fromKey = occurrenceKey(def.startDate, time);
           }
           const row = await updateBlock(db, master, withSchedule(toBlock(master), title!, schedule!), now, emit, next);
@@ -405,7 +406,11 @@ export function createLocalCalendarGap(db: LocalDb, ctx: LocalRepoContext) {
         if (!occurrence) throw missing();
 
         if (body.scope === "CANCEL_FUTURE") {
-          const row = await updateBlock(db, master, toBlock(master), now, emit, { ...extras, splitBefore: extras.splitBefore && extras.splitBefore < key ? extras.splitBefore : key });
+          // Edited occurrences from there on are canceled with the rest.
+          const exceptions = Object.fromEntries(
+            Object.entries(extras.exceptions).map(([at, exception]) => [at, at >= key && exception.status !== "CANCELED" ? { ...exception, status: "CANCELED" as const, rev: exception.rev + 1 } : exception]),
+          );
+          const row = await updateBlock(db, master, toBlock(master), now, emit, { ...extras, exceptions, splitBefore: extras.splitBefore && extras.splitBefore < key ? extras.splitBefore : key });
           return { event: eventDto(row), exception: null, successor: null };
         }
 

@@ -17,6 +17,61 @@ const shiftSchedule = (value: CalendarScheduleValue, days: number): CalendarSche
 
 const wall = (value: CalendarScheduleValue) => (value.kind === "ALL_DAY" ? `${value.startDate}/${value.endDate}` : `${value.localStart}/${value.localEnd}`);
 
+const startDayOf = (value: CalendarScheduleValue) => (value.kind === "ALL_DAY" ? value.startDate : value.localStart.slice(0, 10));
+
+/** A change of a series an ordinary edit cannot express (the Backend's SERIES_REPLACE): only it drops occurrence edits. */
+export const replacesDefinition = (splitBefore: string | null | undefined, before: CalendarScheduleValue, after: CalendarScheduleValue): boolean =>
+  !!splitBefore || startDayOf(before) !== startDayOf(after) || before.kind !== after.kind;
+
+/**
+ * Repairs splits made before schema v17: a "this and following" split left days edited earlier in the old series
+ * without leaving them out of the new one, and those edits are now shown past the split. Where the series that covers
+ * the day can leave it out, it does; otherwise (an edit of its own, a canceled rest) the old edit is canceled, which
+ * is how it looked before. Changes `rows` in place and returns the changed ones.
+ */
+export function hideSplitEdits(rows: BlockRow[]): BlockRow[] {
+  const next = new Map<string, BlockRow[]>();
+  for (const row of rows) {
+    const previous = row.calendar?.previousSeriesId;
+    if (previous) next.set(previous, [...(next.get(previous) ?? []), row]);
+  }
+  const startOf = (row: BlockRow) => (row.calendar!.fromKey ?? row.calendar!.recurrence?.startDate ?? "").slice(0, 10);
+  const endedOn = (row: BlockRow, date: string) => !!row.calendar!.splitBefore && date >= row.calendar!.splitBefore.slice(0, 10);
+  /** The series that continues `row` on `date`, if any. */
+  const covering = (row: BlockRow, date: string): BlockRow | null => {
+    let found = row;
+    const seen = new Set<string>([row.id]);
+    while (endedOn(found, date)) {
+      const successor: BlockRow | undefined = (next.get(found.id) ?? []).filter((r) => !seen.has(r.id) && startOf(r) <= date).sort((a, b) => startOf(b).localeCompare(startOf(a)))[0];
+      if (!successor) return null;
+      seen.add(successor.id);
+      found = successor;
+    }
+    return found;
+  };
+  const changed = new Set<BlockRow>();
+  for (const row of rows) {
+    const extras = row.calendar;
+    if (!extras?.splitBefore) continue;
+    for (const [key, exception] of Object.entries(extras.exceptions)) {
+      if (key < extras.splitBefore || exception.status === "CANCELED") continue;
+      const date = key.slice(0, 10);
+      const successor = covering(row, date);
+      const rule = successor?.calendar!.recurrence;
+      if (successor && successor !== row && rule && successor.calendar!.status !== "CANCELED" && !Object.keys(successor.calendar!.exceptions).some((at) => at.startsWith(date))) {
+        if (!rule.exclusionDates.includes(date)) {
+          successor.calendar!.recurrence = { ...rule, exclusionDates: [...rule.exclusionDates, date].sort() };
+          changed.add(successor);
+        }
+      } else {
+        extras.exceptions[key] = { ...exception, status: "CANCELED", rev: exception.rev + 1 };
+        changed.add(row);
+      }
+    }
+  }
+  return [...changed];
+}
+
 /**
  * `old` = the series before the change. `time` = the time part of the keys (the series' identity time, which a later
  * time change does not alter). A moved occurrence that had only followed its series follows it to the new day.

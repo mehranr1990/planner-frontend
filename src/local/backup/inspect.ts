@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { SCHEMA_VERSION } from "../db/schema";
+import { hideSplitEdits } from "../repos/plan/series-exceptions";
+import type { BlockRow } from "../repos/plan/rows";
 import { bytesTablesOf } from "./files-adapter";
 import type { FileTableForBackup } from "../files/backup-description";
 import { BackupError, decodeRows, sha256Hex } from "./codec";
@@ -188,6 +190,9 @@ async function inspect(file: Blob, supported: number, chain: readonly FormatMigr
   if (!full.success) return fatal("manifest-invalid", `manifest.json is invalid at ${full.error.issues[0]?.path.join(".") || "root"}: ${full.error.issues[0]?.message ?? ""}`);
   const manifest = full.data;
   const data = doc.rows as Record<string, Row[]>;
+
+  // A backup from before schema v17 needs the repair the upgrade makes (a restore writes rows, it runs no upgrade).
+  if (head.data.dbSchemaVersion < 17) hideSplitEdits((data.planBlocks ?? []) as unknown as BlockRow[]);
 
   validateRows(data, add);
   referential(data, manifest, add, options);
