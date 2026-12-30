@@ -507,7 +507,16 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
   async function planVersions(ctx: AdapterCtx, type: FileType): Promise<void> {
     const space = type === "FILE" ? "personal" : "project";
     for (const row of await files(ctx.db).toArray()) {
-      if (row.removed || row.versions.length < 2 || (await placeOf(ctx.db, row))?.space !== space || !(await allConfirmed(ctx.db, type, row))) continue;
+      if (row.removed || row.versions.length < 2 || (await placeOf(ctx.db, row))?.space !== space) continue;
+      // A version's number arrives with the pull after its upload: the notes kept under those numbers are read again.
+      // (Also for a group with a version that will never go.)
+      const signature = [...(await serverNumbers(ctx.db, type, row))].map(([mine, theirs]) => `${mine}=${theirs}`).sort().join();
+      const journal = await readJournal(ctx.db, row.id);
+      if (journal.numbers !== signature) {
+        await writeJournal(ctx.db, row.id, { ...journal, numbers: signature });
+        await planRecord(ctx.db, "CLIENT_RECORD", `FILE/${row.id}`);
+      }
+      if (!(await allConfirmed(ctx.db, type, row))) continue;
       const root = await recordOf(ctx.db, type, row.id);
       const loose: string[] = [];
       const group: { number: number; version: number }[] = [];
@@ -526,13 +535,6 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
         }
         if (root) await recordsTable(ctx.db).where("key").equals(root.key).modify({ planned: 1 });
         continue;
-      }
-      // A version's number arrives with the pull after its upload: the notes kept under those numbers are read again.
-      const signature = group.map((g) => `${g.version}=${g.number}`).sort().join();
-      const journal = await readJournal(ctx.db, row.id);
-      if (journal.numbers !== signature) {
-        await writeJournal(ctx.db, row.id, { ...journal, numbers: signature });
-        await planRecord(ctx.db, "CLIENT_RECORD", `FILE/${row.id}`);
       }
       const top = group.sort((x, y) => y.number - x.number)[0];
       const current = row.versions.find((v) => v.version === top?.version);
@@ -998,8 +1000,9 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
             const done = await upload(ctx, "PROJECT_FILE", one, assertAccount, body, initiate, (id, blob) => bytes.completeProject(projectId, target, id, blob));
             if (done.requested) budget -= 1;
             stop = done.stop;
-            // Oldest first: a later version never goes before this one.
-            if (!(await confirmed(db, "PROJECT_FILE", one))) break;
+            // Oldest first: a later version never goes before one that may still go. One the server refused never will,
+            // and must not keep the later ones here.
+            if (!(await confirmed(db, "PROJECT_FILE", one)) && !(await readJournal(db, one.id)).refused) break;
           }
           if (stop) break;
         }
@@ -1140,7 +1143,11 @@ const fileKind: RecordKind = {
       }
       versions = said.size ? [...said.values()].sort((a, b) => b.version - a.version) : null;
     }
-    return say(FILE_SHAPE, base, { ...(createdAt ? { createdAt } : {}), ...(versions ? { versions } : {}) }, [{ type, localId: target }]);
+    // The file has to be in the cloud first. Once it is, a later version of it that can not go does not hold its notes.
+    // (A record kept waiting never takes the cloud's revision in: the cloud's copy of it counts too.)
+    const there = await recordOf(ctx.db, type, target);
+    const requires = there?.rev || there?.shadow?.rev ? [] : [{ type, localId: target }];
+    return say(FILE_SHAPE, base, { ...(createdAt ? { createdAt } : {}), ...(versions ? { versions } : {}) }, requires);
   },
   async write(ctx, { target }, fields) {
     const row = await files(ctx.db).get(target);
@@ -1152,10 +1159,21 @@ const fileKind: RecordKind = {
       if (next.versions.length === 1) next.versions[0]!.at = next.createdAt;
       await voices(ctx.db).where("fileId").equals(target).modify({ createdAt: next.createdAt });
     }
-    const numbers = await serverNumbers(ctx.db, await fileType(ctx, row, target), row);
+    const type = await fileType(ctx, row, target);
+    const numbers = await serverNumbers(ctx.db, type, row);
     const local = new Map([...numbers].map(([mine, server]) => [server, mine]));
-    // A version that has not come down yet: taken in once it has.
-    if (row.versions.length < said.size) return false;
+    // A version that may still come down is waited for. One the cloud cannot hand out (refused, never finished) is not.
+    const missing = [...said.keys()].filter((number) => !local.has(number));
+    if (missing.length) {
+      const root = await recordOf(ctx.db, type, target);
+      const group = (await recordsTable(ctx.db).where("type").equals(type).toArray())
+        .map((record) => dataOf(record) as (FileData & { versionNumber?: number | null }) | null)
+        .filter((data) => data && (data.id === root?.id || data.versionOf === root?.id));
+      for (const number of missing) {
+        const data = group.find((d) => (d!.versionNumber ?? 1) === number);
+        if (!data || (data.status === "READY" && data.scan === "CLEAN")) return false;
+      }
+    }
     for (const version of next.versions) {
       const theirs = said.get(numbers.get(version.version) ?? -1);
       if (!theirs) continue;

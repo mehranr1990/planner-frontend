@@ -892,7 +892,6 @@ export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   "file-still-used": "transient",
   "folder-not-empty-on-server": "transient",
   "delete-in-undo-window": "transient",
-  "target-not-supported": "file-target",
   // adapters/projects-device.ts
   // The file on this device is damaged (nothing to send), and the scan mark of local files (not a reason).
   "damaged-bytes": "transient",

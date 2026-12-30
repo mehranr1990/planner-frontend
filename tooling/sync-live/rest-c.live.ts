@@ -8,6 +8,7 @@ import { createFileStore, sweepExpiredFileRemovals } from "@/local/files/file-st
 import { projectScope } from "@/local/repos/files-slots/scopes";
 import { makeRepoContext } from "@/local/repos/shared/context";
 import { createHttpFileBytes, type ProjectTarget } from "@/local/sync/adapters/file-bytes";
+import { dropUploadedFile } from "@/local/sync/adapters/files";
 import { createSyncEngine } from "@/local/sync/engine";
 import { createSyncRegistry } from "@/local/sync/registry";
 import { createHttpTransport } from "@/local/sync/transport";
@@ -51,7 +52,15 @@ type Dev = Awaited<ReturnType<typeof device>>;
 
 const drain = async (d: Dev, cycles = 8) => {
   let state = "";
-  for (let cycle = 0; cycle < cycles; cycle++) state = (await d.engine.runOnce()).state;
+  for (let cycle = 0, waits = 0; cycle < cycles; cycle++) {
+    const report = await d.engine.runOnce();
+    state = report.state;
+    // Only the rate limit is waited out (as device.run does); any other backoff is a result the test must see.
+    if (report.state === "backoff" && report.reason === "rate-limited" && waits++ < 5) {
+      await new Promise((resolve) => setTimeout(resolve, (report.retryAfterSeconds ?? 5) * 1000));
+      cycle--;
+    } else if (report.state === "backoff") console.log("backoff", report.reason);
+  }
   const status = await d.engine.status();
   return { state, waiting: status.waiting, refused: status.refused, unapplied: status.unapplied, conflicts: status.conflicts };
 };
@@ -188,6 +197,57 @@ describe.skipIf(!process.env.SYNC_LIVE_WITH_SCANNER)("Project file versions", ()
     expect(await current(b, first.id)).toBe("two");
     // The refused one is still named, not silently complete.
     expect(there.state).not.toBe("synced");
+  });
+
+  it("still uploads the versions after a refused one, and their notes", { timeout: 600_000 }, async () => {
+    const { account, a, pid } = await pair("MIDL");
+    const first = await store(a).put({ scope: library(a, pid), name: "notes.txt", blob: txt("one") });
+    await add(a, pid, first.id, INFECTED);
+    await add(a, pid, first.id, "three", "good one");
+    await a.turnOn();
+    const left = await drain(a, 6);
+    expect(left.state).not.toBe("synced");
+    expect(left.waiting.map((w) => w.reason)).toContain("upload-blocked:BAD_REQUEST");
+
+    const b = await device(account);
+    await b.turnOn();
+    const there = await drain(b);
+    expect(await contents(b, first.id)).toEqual(["one", "three"]);
+    expect(await current(b, first.id)).toBe("three");
+    expect(await notes(b, first.id)).toEqual({ "good one": "three" });
+    expect(there.state).not.toBe("synced");
+  });
+
+  it("keeps a version not yet sent when the file is deleted on the other device", { timeout: 600_000 }, async () => {
+    const { account, a, pid } = await pair("GONE");
+    const first = await store(a).put({ scope: library(a, pid), name: "notes.txt", blob: txt("one") });
+    await a.turnOn();
+    expect(await drain(a)).toEqual(DONE);
+    const b = await device(account);
+    await b.turnOn();
+    expect(await drain(b)).toEqual(DONE);
+    await add(a, pid, first.id, "only here");
+    await store(b).remove(library(b, pid), first.id);
+    await sweep(b);
+    expect((await drain(b)).refused).toEqual([]);
+    const left = await drain(a);
+    expect(left.state).not.toBe("synced");
+    expect([...left.waiting.map((w) => w.record), ...left.refused.map((r) => r.record)].join()).toContain(first.id);
+    expect(await contents(a, first.id)).toContain("only here");
+  });
+
+  it("drops a fully uploaded file when access ends, and keeps one with an unsent version", { timeout: 600_000 }, async () => {
+    const { a, pid } = await pair("DROP");
+    const sent = await store(a).put({ scope: library(a, pid), name: "notes.txt", blob: txt("one") });
+    await add(a, pid, sent.id, "two");
+    const kept = await store(a).put({ scope: library(a, pid), name: "other.txt", blob: txt("alpha", "other.txt") });
+    await a.turnOn();
+    expect(await drain(a)).toEqual(DONE);
+    await store(a).put({ scope: library(a, pid), name: "other.txt", blob: txt("beta", "other.txt"), asNewVersionOf: kept.id });
+    expect(await dropUploadedFile(a.db, sent.id)).toBe(true);
+    expect(await dropUploadedFile(a.db, kept.id)).toBe(false);
+    expect((await rows(a)).map((r) => r.id)).toEqual([kept.id]);
+    expect(await contents(a, kept.id)).toEqual(["alpha", "beta"]);
   });
 
   it("carries the versions of a task's file", { timeout: 600_000 }, async () => {
