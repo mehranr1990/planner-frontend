@@ -196,15 +196,18 @@ export const RECOVERY: Readonly<Record<string, Recoverer | { no: RecoverRefusal 
     if (source.localId.includes("/")) throw new Refused("occurrence");
     const localId = uuid();
     const serverId = await help.core.ctx.serverId("CALENDAR_EVENT", localId);
+    // The new series is keyed by its own time of day; the old one may have kept an earlier time in its keys.
+    const time = (source.fields.recurrence as { localTime?: string } | null)?.localTime;
+    const rekey = (key: string) => (time ? `${key.slice(0, 10)}T${time}` : key);
+    const split = source.fields.splitBefore as string | null | undefined;
     return {
       localId,
-      fields: { ...source.fields, previousSeriesId: null },
+      fields: { ...source.fields, previousSeriesId: null, ...(split ? { splitBefore: rekey(split) } : {}) },
       data: { createdAt: help.now },
-      children: childrenOfKind(source, "CALENDAR_EVENT").map((child) => ({
-        type: child.type,
-        localId: `${localId}/${child.localId.slice(child.localId.indexOf("/") + 1)}`,
-        fields: { ...child.fields, seriesId: serverId },
-      })),
+      children: childrenOfKind(source, "CALENDAR_EVENT").map((child) => {
+        const key = rekey(child.localId.slice(child.localId.indexOf("/") + 1));
+        return { type: child.type, localId: `${localId}/${key}`, fields: { ...child.fields, seriesId: serverId, recurrenceKey: key } };
+      }),
     };
   },
   async TIME_BLOCK(source, help) {

@@ -11,7 +11,8 @@ import { dayOfInstant, formatClockTime, minutesOfInstant } from "@/lib/dates/clo
 import { getPlannerTimeZone } from "@/lib/dates/zone";
 import type { LocalDb } from "../../db";
 import { occurrenceAt, occurrenceKey, scheduleInstants } from "../../repos/plan/calendar-expansion";
-import { moveExceptions, rekeySeries } from "../../repos/plan/series-exceptions";
+import { moveExceptions, rekeySeries, replacesDefinition } from "../../repos/plan/series-exceptions";
+import { matchesDate, type RecurrenceDefinition } from "../../rules/recurrence";
 import { blocksTable, blockTombstones, type BlockRow, type CalendarExtras, type CalendarScheduleValue } from "../../repos/plan/rows";
 import { tasksTable } from "../../repos/shared/task-rows";
 import { opsTable } from "../tables";
@@ -225,7 +226,17 @@ const eventBody = (fields: EventFields) => ({
 
 /** What an ordinary edit of the whole series can not express. */
 const needsReplace = (desired: EventFields, server: EventFields) =>
-  !server.recurrence !== !desired.recurrence || (!!server.recurrence && (!!server.splitBefore || startDay(server.schedule) !== startDay(desired.schedule) || server.schedule.kind !== desired.schedule.kind));
+  !server.recurrence !== !desired.recurrence || (!!server.recurrence && replacesDefinition(server.splitBefore, server.schedule, desired.schedule));
+
+/** The rule has `day`; false for anything that is not a rule. */
+const ruleHas = (rule: unknown, day: string) => !!rule && matchesDate(rule as RecurrenceDefinition, day);
+
+/** An edit never sent, on a day this device's rule no longer has but the cloud's still does: it must go first. */
+async function editsLeftBehind(ctx: AdapterCtx, id: string, desired: unknown, server: unknown): Promise<boolean> {
+  for (const key of Object.keys((await blocksTable(ctx.db).get(id))?.calendar?.exceptions ?? {}))
+    if (!ruleHas(desired, key.slice(0, 10)) && ruleHas(server, key.slice(0, 10)) && !(await recordOf(ctx.db, "CALENDAR_EVENT", `${id}/${key}`))?.base) return true;
+  return false;
+}
 
 export const calendarEventAdapter: EntityAdapter<EventFields> = {
   type: "CALENDAR_EVENT",
@@ -286,6 +297,11 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
         };
         return base ? { fields: own } : { fields: own, waiting: "The repeat was changed on another device: this occurrence no longer exists" };
       }
+      // Never sent, and the cloud has no such day either (the rule was changed before the series was ever sent, or the
+      // cloud's already changed): it takes no edit there.
+      const date = key.slice(0, 10);
+      const offRule = !base && !ruleHas(row.calendar!.recurrence, date) && !ruleHas(((await recordOf(ctx.db, "CALENDAR_EVENT", id))?.base as EventFields | null | undefined)?.recurrence, date);
+      if (offRule && occurrence.status === "CANCELED") return null;
       const fields: EventFields = {
         title: occurrence.title,
         description: occurrence.description,
@@ -299,6 +315,7 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
       };
       const requires: Ref[] = [{ type: "CALENDAR_EVENT", localId: id }, ...((await seriesBusy(ctx.db, id)) ? [WAIT(id)] : [])];
       const cancelled = base?.status === "CANCELED";
+      if (offRule) return { fields, waiting: "The repeat no longer has this day: this edited occurrence stays on this device" };
       // A cancelled occurrence is shown nowhere: a later change of the series does not make it an edit.
       if (cancelled && fields.status === "CANCELED") return { fields: base, requires };
       return { fields, requires };
@@ -378,7 +395,12 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
       for (const field of ["title", "description", "status", "schedule"] as const) if (!same(desired[field], server[field])) body[field] = desired[field];
       return Object.keys(body).length ? { operation: "CALENDAR_EVENT_PATCH", body } : null;
     }
-    if (!same(content(desired), content(server))) return { operation: "CALENDAR_EVENT_SERIES_EDIT", body: { scope: "ENTIRE_SERIES", event: eventBody(desired), status: desired.status } };
+    if (!same(content(desired), content(server)))
+      return {
+        ...((await editsLeftBehind(ctx, id, desired.recurrence, server.recurrence)) ? { afterChildren: true } : {}),
+        operation: "CALENDAR_EVENT_SERIES_EDIT",
+        body: { scope: "ENTIRE_SERIES", event: eventBody(desired), status: desired.status },
+      };
     if (splitBefore && splitBefore !== server.splitBefore) {
       let successor: BlockRow | undefined;
       for (const row of await blocksTable(ctx.db).toArray()) if (row.calendar?.previousSeriesId === id && !(await ctx.rev("CALENDAR_EVENT", row.id))) successor = row;
