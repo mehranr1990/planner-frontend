@@ -61,7 +61,7 @@ export function withNotice(adapter: AnyAdapter, kinds: readonly NoticedKind[]): 
     async prepare(ctx, assertAccount) {
       await adapter.prepare?.(ctx, assertAccount);
       await ctx.db.transaction("rw", adapter.tables.map((name) => ctx.db.table(name)), async () => {
-        for (const kind of kinds) await kind.allocate?.(ctx);
+        for (const kind of kinds) if (kind.allocate) await kind.allocate(ctx);
         const records = await recordsTable(ctx.db).where("type").equals(adapter.type).toArray();
         for (const kind of kinds) {
           const ids = new Set((await kind.keys(ctx)).map((target) => `${kind.kind}/${target}`));

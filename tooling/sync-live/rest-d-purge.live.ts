@@ -113,6 +113,31 @@ describe("private records of a deleted Project", () => {
     expect((await records(account)).filter((r) => r.kind === "TASK_NOTE")).toHaveLength(2);
   });
 
+  it("stops offering a cloud restore once the Project is deleted for good, on every device", async () => {
+    const { account, a, b, pid } = await seeded("OFF");
+    // c is away through both the deletion and the purge.
+    const c = await createDevice(account);
+    await c.turnOn();
+    await settle(a, b, c);
+    c.state.fault = "offline";
+    const offered = async (device: Device) => (await lifecycle(device, account).pending()).map((p) => `${p.action} ${p.projectId}`);
+    await lifecycle(a, account).remove(pid, PASSWORD);
+    await settle(a, b);
+    for (const device of [a, b]) expect(await offered(device)).toEqual([`restore ${pid}`]);
+    await admin(`/purge-project?id=${pid}`);
+    await settle(a, b);
+    for (const device of [a, b]) expect(await offered(device)).toEqual([]);
+    c.state.fault = "none";
+    await settle(c);
+    expect(await offered(c)).toEqual([]);
+    expect(await c.db.table("projects").get(pid)).toMatchObject({ serverDeleted: true });
+    // Also after Sync off and on, when the deleted feed is not asked for again.
+    await b.engine.disable();
+    await b.turnOn();
+    await settle(b);
+    expect(await offered(b)).toEqual([]);
+  });
+
   it("refuses a record built before the purge and sent after it", async () => {
     const { account, a, b, pid, one } = await seeded("LATE");
     await b.repos.tasks.addNote(one, "built before the purge");

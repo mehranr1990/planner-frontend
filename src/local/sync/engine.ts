@@ -168,6 +168,12 @@ export function createSyncEngine(options: SyncEngineOptions) {
   async function refsOf(row: Parameters<Core["registry"]["adapters"][number]["outbox"][string]>[0]) {
     const refs: { type: string; localId: string }[] = [];
     let handled = false;
+    /*
+     * Dexie follows its transaction only across about a hundred native awaits in a row; after that its next call runs
+     * outside, and the transaction commits under the work (PrematureCommitError). The maps below are mostly plain
+     * functions, and rows of one item need no further read: this request per row starts the count again.
+     */
+    await stateTable(db).get("lease");
     for (const adapter of registry.adapters) {
       const map = adapter.outbox[row.entityType];
       if (!map) continue;
@@ -193,7 +199,8 @@ export function createSyncEngine(options: SyncEngineOptions) {
           await recordsTable(db).put({ ...record, planned: 1 });
         }
         // Records pulled before this adapter existed were kept: apply them now.
-        for (const record of await recordsTable(db).where("type").equals(adapter.type).toArray()) await settle(core, record);
+        // Only what has something to apply: a loop of calls that read nothing would lose the transaction (see refsOf).
+        for (const record of await recordsTable(db).where("type").equals(adapter.type).toArray()) if (record.shadow) await settle(core, record);
       }
       await stateTable(db).put({ ...link, catalog: [...link.catalog, ...missing.map(version)] });
     }, true);

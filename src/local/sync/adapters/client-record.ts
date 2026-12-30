@@ -91,12 +91,15 @@ export async function refillRecords(ctx: AdapterCtx, kinds: readonly RecordKind[
 export function createClientRecordAdapter(kinds: readonly RecordKind[]): EntityAdapter<Fields> {
   const byKind = new Map(kinds.map((k) => [k.kind, k]));
   const outbox: Record<string, (op: OutboxRecord, db: LocalDb) => Promise<string[]>> = {};
-  for (const entity of new Set(kinds.flatMap((k) => Object.keys(k.outbox))))
+  for (const entity of new Set(kinds.flatMap((k) => Object.keys(k.outbox)))) {
+    // Only the kinds that map this entity: an await per other kind would lose the transaction (see the engine's refsOf).
+    const mapping = kinds.filter((k) => k.outbox[entity]);
     outbox[entity] = async (op, db) => {
       const out: string[] = [];
-      for (const kind of kinds) for (const id of (await kind.outbox[entity]?.(op, db)) ?? []) out.push(`${kind.kind}/${id}`);
+      for (const kind of mapping) for (const id of await kind.outbox[entity]!(op, db)) out.push(`${kind.kind}/${id}`);
       return out;
     };
+  }
   const at = async (ctx: AdapterCtx, localId: string) => {
     const { kind, target, slot } = parse(localId);
     const handler = byKind.get(kind);
