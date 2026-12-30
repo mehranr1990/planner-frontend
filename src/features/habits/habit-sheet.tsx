@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { isLocalTree } from "@/api/local-tree";
 import { isLiveApi } from "@/api/runtime";
 import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -114,8 +115,9 @@ function HabitForm({ habit, initialTitle, onClose }: { habit: Habit | null; init
   const [failed, setFailed] = useState<"failed" | "conflict" | null>(null);
   const [unitError, setUnitError] = useState(false);
   // Live API: units are canonical Latin codes (COUNT, PAGES) fixed after create;
-  // the free-text label (Persian or English) is what people see.
-  const live = isLiveApi();
+  // the free-text label (Persian or English) is what people see. The on-device
+  // tree changes them freely: each past day keeps its own target.
+  const live = isLiveApi() && !isLocalTree();
   const unitLocked = live && Boolean(habit?.target);
   const ids = useId();
   const busy = create.isPending || update.isPending;
