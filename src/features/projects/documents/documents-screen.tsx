@@ -17,6 +17,7 @@ import type { ProjectDocument } from "@/data/project-work-domain";
 import { useProjectDocuments } from "@/data/project-work-queries";
 import { useRecoveryFormat } from "@/features/recovery/recovery-format";
 import { cn } from "@/lib/cn";
+import { RecordFiles } from "../files/record-files";
 import { useProject } from "../project-gate";
 import { ProjectPageHeader } from "../project-page-header";
 import { useWorkError } from "../work/task-work-panels";
@@ -156,6 +157,7 @@ function DocumentEditor({ doc, canWrite, onGone }: { doc: ProjectDocument; canWr
       <Input dir="auto" value={title} maxLength={300} disabled={!canWrite} aria-label={t("titleField")} onChange={(event) => setTitle(event.target.value)} />
       <Textarea dir="auto" rows={14} value={body} disabled={!canWrite} aria-label={t("bodyField")} onChange={(event) => setBody(event.target.value)} />
       {error ? <InlineAlert tone="danger" title={error} /> : null}
+      <RecordFiles target={{ kind: "DOCUMENT", id: doc.id }} />
       <div className="sticky bottom-0 flex flex-wrap items-center gap-2 bg-surface pt-2">
         {canWrite ? (
           <Button type="submit" disabled={!dirty || !title.trim() || docs.save.isPending}>

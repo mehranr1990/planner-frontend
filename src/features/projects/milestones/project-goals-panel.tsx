@@ -12,6 +12,7 @@ import { toast } from "@/components/ui/toast";
 import type { ProjectGoal, ProjectGoalStatus } from "@/data/personal-services";
 import { useProjectGoalActions, useProjectGoals } from "@/data/personal-services-queries";
 import { useProjectMilestones } from "@/data/project-queries";
+import { RecordFiles } from "../files/record-files";
 import { useProjectFormat } from "../format";
 import { useProject } from "../project-gate";
 
@@ -55,6 +56,9 @@ export function ProjectGoalsPanel() {
             <Button size="sm" variant="ghost" onClick={() => setEditing(goal)}>
               {t("edit")}
             </Button>
+            <div className="w-full empty:hidden">
+              <RecordFiles target={{ kind: "GOAL", id: goal.id }} />
+            </div>
           </li>
         ))}
       </ul>

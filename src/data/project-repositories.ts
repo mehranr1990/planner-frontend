@@ -240,10 +240,14 @@ export interface FileUploadInput {
   asNewVersionOf?: string;
   /** The bytes (live adapters stream them; the mock ignores them). */
   file?: Blob;
+  /** A new file of a goal or a document (only where `FileRepository.recordTargets`). */
+  target?: ProjectFile["target"];
 }
 
 /** PJ-10 (D14): one folder level, versions by re-upload, scan before download, limits from the server. */
 export interface FileRepository {
+  /** `upload` can name a goal or a document, and listed files say which they belong to. */
+  readonly recordTargets?: true;
   /** Guests get only guest-shared folders and files linked to their tasks. */
   list(projectId: string, options?: ProjectAccessOptions): Promise<FileLibrary>;
   /** Technical limits from the server (never hard-coded in the UI). */

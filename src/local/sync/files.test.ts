@@ -134,6 +134,10 @@ function fakeServer() {
         const scope = scopes[0]!;
         return { resource: put(scope.scopeId, "PROJECT_TASK", id, { projectId: scope.projectId, title: body.title, priority: body.priority, status: "OPEN", estimatedMinutes: null }) };
       }
+      case "PROJECT_GOAL_CREATE":
+        return { resource: put(scopes[0]!.scopeId, "PROJECT_GOAL", id, { id, projectId: scopes[0]!.projectId, status: "PLANNED", manualProgress: "0", ...body }) };
+      case "PROJECT_DOCUMENT_CREATE":
+        return { resource: put(scopes[0]!.scopeId, "PROJECT_DOCUMENT", id, { id, projectId: scopes[0]!.projectId, ...body }) };
       case "PROJECT_TASK_PATCH":
         return { resource: put(scopes[0]!.scopeId, "PROJECT_TASK", id, { ...dataOf("PROJECT_TASK", id), ...body }) };
       case "SECTION_CREATE":
@@ -602,6 +606,50 @@ describe("individual Project files (fake server)", () => {
     expect((await comparable(a.db)).map((f) => f.name)).toEqual(["notes.txt"]);
     expect(await a.engine.listRecovery()).toEqual([]);
     expect(await b.engine.listRecovery()).toEqual([]);
+  });
+});
+
+describe("files of a goal and of a document (fake server)", () => {
+  it("wait for their record, upload under it and keep it on a second device", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const project = await a.repos.projectCreate.create({ name: "P", key: "GOAL", template: "blank", startDate: "", endDate: "" });
+    const goal = await a.repos.projectGoals.create(project.id, { title: "G", horizon: "SHORT_TERM", description: "", milestoneId: null });
+    const doc = await a.repos.projectWork.createDocument!(project.id, { title: "D", body: "b" });
+    expect(a.repos.files.recordTargets).toBe(true);
+    await a.repos.files.upload(project.id, { name: "goal.txt", sizeBytes: 4, folderId: null, file: text("goal"), target: { kind: "GOAL", id: goal.id } });
+    await a.repos.files.upload(project.id, { name: "doc.txt", sizeBytes: 3, folderId: null, file: text("doc"), target: { kind: "DOCUMENT", id: doc.id } });
+    await expect(a.repos.files.upload(project.id, { name: "x.txt", sizeBytes: 1, folderId: null, file: text("x"), target: { kind: "GOAL", id: doc.id } })).rejects.toMatchObject({ code: "not-found" });
+    await a.on();
+    await a.run(6);
+
+    const sent = server.files("PROJECT_FILE").map((i) => i.data as { filename: string; target: unknown }).sort((x, y) => x.filename.localeCompare(y.filename));
+    expect(sent).toMatchObject([
+      { filename: "doc.txt", target: { kind: "DOCUMENT", id: server.files("PROJECT_DOCUMENT")[0]!.id } },
+      { filename: "goal.txt", target: { kind: "GOAL", id: server.files("PROJECT_GOAL")[0]!.id } },
+    ]);
+    expect((await a.engine.runOnce()).state).toBe("synced");
+
+    const b = await device(server);
+    await b.on();
+    await b.run();
+    const listed = (await b.repos.files.list(project.id)).files.map((f) => [f.name, f.target]).sort();
+    expect(listed).toEqual([["doc.txt", { kind: "DOCUMENT", id: doc.id }], ["goal.txt", { kind: "GOAL", id: goal.id }]]);
+    expect(await a.engine.listRecovery()).toEqual([]);
+    expect(await b.engine.listRecovery()).toEqual([]);
+  });
+
+  it("go to the library when their document was deleted before the upload", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const project = await a.repos.projectCreate.create({ name: "P", key: "GONE", template: "blank", startDate: "", endDate: "" });
+    const doc = await a.repos.projectWork.createDocument!(project.id, { title: "D", body: "b" });
+    await a.repos.files.upload(project.id, { name: "doc.txt", sizeBytes: 3, folderId: null, file: text("doc"), target: { kind: "DOCUMENT", id: doc.id } });
+    await a.repos.projectWork.retireDocument!(project.id, doc.id, doc.revision);
+    await a.on();
+    await a.run(6);
+    expect(server.files("PROJECT_FILE").map((i) => i.data)).toMatchObject([{ filename: "doc.txt", target: { kind: "PROJECT" } }]);
+    expect((await a.engine.runOnce()).state).toBe("synced");
   });
 });
 

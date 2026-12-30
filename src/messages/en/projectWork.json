@@ -280,5 +280,11 @@
     "deleteBody": "It leaves the list. Earlier versions are kept by the server.",
     "deleted": "Document deleted",
     "retry": "Try again"
+  },
+  "recordFiles": {
+    "add": "Add file",
+    "added": "File added",
+    "newVersion": "Saved as a new version",
+    "failed": "The file was not added"
   }
 }

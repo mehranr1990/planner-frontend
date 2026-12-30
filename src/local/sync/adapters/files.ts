@@ -92,6 +92,9 @@ type FileData = {
 type FileType = "FILE" | "PROJECT_FILE";
 type ProjectFileData = FileData & { projectId: string; target: ProjectTarget; folderId: string | null };
 
+/** Where a goal's or a document's file is kept here, and its record type. */
+const RECORD_TARGET = { GOAL: { type: "PROJECT_GOAL", table: "projectGoals" }, DOCUMENT: { type: "PROJECT_DOCUMENT", table: "projectDocuments" } } as const;
+
 const recordOf = (db: LocalDb, type: string, localId: string) => recordsTable(db).where("localKey").equals(joinKey(type, localId)).first();
 /** The server's current data of a record, applied or not. */
 const dataOf = (record: RecordRow) => (record.shadow ? record.shadow.data : record.baseData);
@@ -391,7 +394,7 @@ async function download(
   assertAccount: () => Promise<void>,
   fetchBytes: () => Promise<Blob>,
   localId: string,
-  owner: Pick<LocalFileRow, "ownerType" | "ownerId" | "folderId">,
+  owner: Pick<LocalFileRow, "ownerType" | "ownerId" | "folderId" | "target">,
   extra: (bytes: ArrayBuffer) => Promise<void>,
   failed: () => void,
 ): Promise<boolean> {
@@ -867,7 +870,7 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
     type: "PROJECT_FILE",
     order: 80,
     space: "project",
-    tables: ["projects", "tasks", "projectTasks", "projectTaskTombstones", "localFiles", "localFileBlobs", "localFileFolders", "localTaskFileLinks", "localVoiceCaptures", "tombstones", "meta"],
+    tables: ["projects", "tasks", "projectTasks", "projectTaskTombstones", "projectGoals", "projectDocuments", "localFiles", "localFileBlobs", "localFileFolders", "localTaskFileLinks", "localVoiceCaptures", "tombstones", "meta"],
     important: ["filename", "folderId"],
     text: [],
     outbox: {
@@ -975,6 +978,16 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
           if (!scopes.some((s) => s.projectId === projectId && s.status === "ACTIVE" && s.mode === "READ_WRITE")) continue;
           if (row.folderId && !(await ctx.rev("PROJECT_FILE_FOLDER", row.folderId))) continue;
           if (place.taskId && !(await ctx.rev("PROJECT_TASK", place.taskId))) continue;
+          // A goal's or document's new file waits for it to reach the cloud; a retired document's stays in the library.
+          let own: { kind: "GOAL" | "DOCUMENT"; type: string; localId: string } | undefined;
+          if (row.target && !(await recordOf(db, "PROJECT_FILE", row.id))?.rev) {
+            const { type, table } = RECORD_TARGET[row.target.kind];
+            const found = (await db.table(table).get(row.target.id)) as { retiredAt?: string | null } | undefined;
+            if (found && !found.retiredAt) {
+              if (!(await ctx.rev(type, row.target.id))) continue;
+              own = { kind: row.target.kind, type, localId: row.target.id };
+            }
+          }
           const rootId = await ctx.serverId("PROJECT_FILE", row.id);
           const folderId = row.folderId ? await ctx.serverId("PROJECT_FILE_FOLDER", row.folderId) : null;
           let stop = false;
@@ -984,7 +997,7 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
             if (await confirmed(db, "PROJECT_FILE", one)) continue;
             // A file never changes what it belongs to; the server says it, or it is where this device keeps it.
             const root = await recordOf(db, "PROJECT_FILE", row.id);
-            const target: ProjectTarget = (root && (dataOf(root) as ProjectFileData | null)?.target) || (place.taskId ? { kind: "TASK", id: await ctx.serverId("PROJECT_TASK", place.taskId) } : { kind: "PROJECT", id: projectId });
+            const target: ProjectTarget = (root && (dataOf(root) as ProjectFileData | null)?.target) || (own ? { kind: own.kind, id: await ctx.serverId(own.type, own.localId) } : place.taskId ? { kind: "TASK", id: await ctx.serverId("PROJECT_TASK", place.taskId) } : { kind: "PROJECT", id: projectId });
             const content = { filename: one.name, mimeType: one.mime, expectedSize: one.sizeBytes, sha256: one.sha256 };
             const body = m.isRoot
               ? async () => ({ id: rootId, ...content, target, folderId })
@@ -1019,7 +1032,9 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
           const attach = async () => {
             if (taskId) await links(db).put({ id: `${taskId}:${record.localId}`, taskId, fileId: record.localId, attachedAt: Date.parse(data.createdAt) || ctx.now(), rev: 1 });
           };
-          const owner = taskId ? { ownerType: "task" as const, ownerId: taskId, folderId: null } : { ownerType: "project" as const, ownerId: projectId, folderId };
+          const kind = data.target.kind === "GOAL" || data.target.kind === "DOCUMENT" ? data.target.kind : null;
+          const target = kind ? { target: { kind, id: await ctx.localId(RECORD_TARGET[kind].type, data.target.id) } } : {};
+          const owner = taskId ? { ownerType: "task" as const, ownerId: taskId, folderId: null } : { ownerType: "project" as const, ownerId: projectId, folderId, ...target };
           if (!(await download(ctx, data, assertAccount, () => bytes.downloadProject(data.projectId, data.id, data.id), record.localId, owner, attach, failed(record.key)))) break;
         }
         await downloadVersions(ctx, "PROJECT_FILE", bytes, assertAccount);

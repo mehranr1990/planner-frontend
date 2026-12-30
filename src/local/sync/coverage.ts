@@ -686,7 +686,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   // ── files and voice ─────────────────────────────────────────────────────────────────────────────────────────
   localFiles: table(
     fields<LocalFileRow>()({
-      id: sync("FILE"), ownerType: sync("FILE_LINK"), ownerId: sync("FILE_LINK"), folderId: sync("PROJECT_FILE"), name: sync("FILE"),
+      id: sync("FILE"), ownerType: sync("FILE_LINK"), ownerId: sync("FILE_LINK"), folderId: sync("PROJECT_FILE"), target: sync("PROJECT_FILE"), name: sync("FILE"),
       mime: sync("FILE"), sizeBytes: sync("FILE"), sha256: sync("FILE"), version: sync("FILE"), versions: sync("FILE"),
       scan: device("local files are not scanned"), rev, createdAt: sync("CLIENT_RECORD"), updatedAt,
       removed: device("10 second undo window"), removedUntil: device("10 second undo window"),

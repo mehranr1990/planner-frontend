@@ -688,6 +688,8 @@ export interface ProjectFile {
   uploadedBy: ProjectPerson;
   updatedAt: string;
   taskIds: readonly string[];
+  /** The goal or document the file belongs to, where the repository knows it. */
+  target?: { kind: "GOAL" | "DOCUMENT"; id: string };
 }
 
 /** Technical limits returned by the server (no quotas, no storage meter). */

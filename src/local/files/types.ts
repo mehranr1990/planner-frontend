@@ -16,11 +16,18 @@ export interface LocalFileVersion {
   restoredFrom?: number;
 }
 
+export interface RecordTarget {
+  kind: "GOAL" | "DOCUMENT";
+  id: string;
+}
+
 export interface LocalFileRow {
   id: string;
   ownerType: FileOwnerType;
   ownerId: string;
   folderId: string | null;
+  /** A Project file that belongs to one of the Project's goals or documents (local id). Set once, with the file. */
+  target?: RecordTarget;
   name: string;
   mime: string;
   sizeBytes: number;

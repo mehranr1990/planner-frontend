@@ -47,6 +47,8 @@ export interface PutInput {
   note?: string;
   /** Also attach the file to this task in the same transaction. */
   attachToTaskId?: string;
+  /** The goal or document a new Project file belongs to. */
+  target?: LocalFileRow["target"];
 }
 
 export const invalid = (message: string) => new RepositoryError("invalid", message);
@@ -164,7 +166,7 @@ export function createFileStore(db: LocalDb, ctx: LocalRepoContext): FileStore {
   };
 
   const store: FileStore = {
-    async put({ scope, name: rawName, blob, folderId = null, asNewVersionOf, note, attachToTaskId }) {
+    async put({ scope, name: rawName, blob, folderId = null, asNewVersionOf, note, attachToTaskId, target }) {
       const name = cleanName(rawName);
       const check = checkUpload({ name, type: blob.type, size: blob.size });
       if (!check.ok) throw invalid(PROBLEM[check.problem]);
@@ -193,6 +195,7 @@ export function createFileStore(db: LocalDb, ctx: LocalRepoContext): FileStore {
           ownerType: scope.ownerType,
           ownerId: scope.ownerId,
           folderId,
+          ...(target ? { target } : {}),
           name,
           mime: check.mime,
           sizeBytes: blob.size,

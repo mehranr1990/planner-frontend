@@ -28,6 +28,7 @@ function toProjectFile(row: LocalFileRow, taskIds: readonly string[]): ProjectFi
     uploadedBy: LOCAL_PERSON,
     updatedAt: iso(row.updatedAt),
     taskIds,
+    ...(row.target ? { target: row.target } : {}),
   };
 }
 
@@ -45,7 +46,14 @@ export function createLocalFileRepository(db: LocalDb, ctx: LocalRepoContext): F
     if (!(await readProjectGate(db, projectId))) throw new RepositoryError("not-found", `No project ${projectId}`);
   };
 
+  /** The goal or (not retired) document must be this Project's own. */
+  const requireTarget = async (projectId: string, target: NonNullable<LocalFileRow["target"]>) => {
+    const found = (await db.table(target.kind === "GOAL" ? "projectGoals" : "projectDocuments").get(target.id)) as { projectId: string; retiredAt?: string | null } | undefined;
+    if (!found || found.projectId !== projectId || found.retiredAt) throw new RepositoryError("not-found", `No ${target.kind.toLowerCase()} ${target.id}`);
+  };
+
   return {
+    recordTargets: true,
     async list(projectId) {
       await requireProject(projectId);
       const [rows, folders, allRows] = await Promise.all([store.list("project", projectId), store.listFolders(projectId), T.files(db).where("[ownerType+ownerId]").equals(["project", projectId]).toArray()]);
@@ -77,7 +85,9 @@ export function createLocalFileRepository(db: LocalDb, ctx: LocalRepoContext): F
 
     async upload(projectId, input) {
       if (!input.file) throw new RepositoryError("invalid", "The file's bytes are needed to upload");
+      if (input.target) await requireTarget(projectId, input.target);
       const row = await store.put({
+        ...(input.target ? { target: input.target } : {}),
         scope: projectScope(db, projectId),
         name: input.name,
         blob: input.file,
