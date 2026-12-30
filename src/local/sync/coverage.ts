@@ -56,9 +56,7 @@ export const GAPS = gapList({
   "recurrence-master-edit": ["tasks", "server", "Checklist, dates, status and parent of a series master task are refused"],
   "calendar-recurrence-edit": ["calendar", "server", "Adding or removing the repeat rule of an existing event, moving a series start, editing a split series"],
   "habit-unit": ["habits", "server", "Change of a habit's type or unit"],
-  "file-versions": ["files", "server", "Project files with more than one version: the server has version routes and reports them, this app does not yet send or bring down a Project version group (Personal files are carried)"],
   "web-writing-history": ["writing", "client", "Intermediate journal and mood versions made online stay in the cloud history; they are not listed here"],
-  "file-target": ["files", "client", "Files of a project goal, document or register item: this app has no screen for them, so they stay in the cloud"],
   "reminder-task-rule": ["habits", "server", "A reminder counted from the dates of a Project task or of a deleted task"],
 });
 
@@ -694,7 +692,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   localFiles: table(
     fields<LocalFileRow>()({
       id: sync("FILE"), ownerType: sync("FILE_LINK"), ownerId: sync("FILE_LINK"), folderId: sync("PROJECT_FILE"), name: sync("FILE"),
-      mime: sync("FILE"), sizeBytes: sync("FILE"), sha256: sync("FILE"), version: sync("FILE", "file-versions"), versions: sync("FILE", "file-versions"),
+      mime: sync("FILE"), sizeBytes: sync("FILE"), sha256: sync("FILE"), version: sync("FILE"), versions: sync("FILE"),
       scan: device("local files are not scanned"), rev, createdAt: sync("CLIENT_RECORD"), updatedAt,
       removed: device("10 second undo window"), removedUntil: device("10 second undo window"),
     }),
@@ -788,8 +786,8 @@ export const NESTED_COVERAGE: Readonly<Record<string, FieldMap>> = {
     parentId: sync("NOTE_FOLDER"), position: sync("NOTE_FOLDER"), state: sync("NOTE_FOLDER"),
   }),
   "localFiles.versions[]": fields<LocalFileVersion>()({
-    version: gap("file-versions"), blobId: derived("new per device"), sizeBytes: sync("FILE"), sha256: sync("FILE"), mime: sync("FILE"),
-    name: sync("FILE"), at: sync("CLIENT_RECORD"), note: sync("CLIENT_RECORD", "file-versions"), restoredFrom: sync("CLIENT_RECORD", "file-versions"),
+    version: derived("counted on each device; the order comes from the server's version numbers"), blobId: derived("new per device"), sizeBytes: sync("FILE"), sha256: sync("FILE"), mime: sync("FILE"),
+    name: sync("FILE"), at: sync("CLIENT_RECORD"), note: sync("CLIENT_RECORD"), restoredFrom: sync("CLIENT_RECORD"),
   }),
   "financeLedger.postings[]": fields<PostingRow>()({
     id: derived("server posting id"), accountId: sync("FINANCE_TRANSACTION"), currency: sync("FINANCE_TRANSACTION"), scale: derived("of the currency"),
@@ -865,7 +863,7 @@ export const PLANNER_COVERAGE = fields<PlannerSettings>()({
 
 /** Things a field map cannot show. They count as gaps until they are implemented. */
 export const BEHAVIOUR_GAPS: readonly GapId[] = [
-  "file-target", "web-writing-history",
+  "web-writing-history",
 ];
 
 /**
@@ -882,7 +880,7 @@ export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   // The person confirms it with the password on the Sync screen.
   "project-delete-needs-password": "transient",
   "project-not-here": "transient",
-  "versions-not-synced": "file-versions",
+  "versions-not-synced": "transient",
   "upload-blocked:": "transient",
   "upload-pending": "transient",
   "upload-not-finished": "transient",
@@ -894,7 +892,6 @@ export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   "file-still-used": "transient",
   "folder-not-empty-on-server": "transient",
   "delete-in-undo-window": "transient",
-  "target-not-supported": "file-target",
   // adapters/projects-device.ts
   // The file on this device is damaged (nothing to send), and the scan mark of local files (not a reason).
   "damaged-bytes": "transient",

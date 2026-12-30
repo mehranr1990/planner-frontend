@@ -63,7 +63,7 @@
   },
   "lastSynced": "Last fully synced: {time}",
   "retryAt": "Next attempt: {time}",
-  "alwaysLocal": "These are not synced yet and stay marked until they are: a habit changed to another type or unit, adding or removing the repeat rule of a saved calendar event, the checklist and dates of a repeating task's main entry, several versions of a project file, and files on a project goal or document.",
+  "alwaysLocal": "These are not synced yet and stay marked until they are: a habit changed to another type or unit, adding or removing the repeat rule of a saved calendar event, and the checklist and dates of a repeating task's main entry.",
   "section": {
     "conflicts": "Changed in two places: your decision",
     "refused": "Refused by the server",
@@ -130,7 +130,7 @@
     "dayPlanProjectTask": "A day plan with a project task stays on this device.",
     "bill-mark-only": "A bill marked paid before its expense was recorded: choose whether to record it.",
     "delete-in-undo-window": "The deletion can still be undone; it is sent afterwards.",
-    "versions-not-synced": "Project files with several versions are not synced.",
+    "versions-not-synced": "A version of this file has not been synced yet.",
     "upload-pending": "The file is waiting to be uploaded.",
     "upload-blocked": "The server did not accept this file upload (size, type, a limit or the security scan).",
     "upload-not-finished": "The file has not finished uploading from the other device.",
@@ -142,7 +142,6 @@
     "detach-not-supported": "Removing a file from a project task is not synced.",
     "project-delete-needs-password": "Deleting a project needs your password online.",
     "project-not-here": "Its project is not on this device yet.",
-    "target-not-supported": "This version cannot sync what the file is attached to.",
     "project-file-link-not-supported": "Attaching a project library file to a task is not synced.",
     "task-file-link": "This file link is not synced.",
     "file-not-on-this-device": "The file content is not on this device.",
@@ -298,7 +297,6 @@
   },
   "unsent": "{count} changes made here are not sent.",
   "gaps": {
-    "file-versions": "Files with several versions",
     "file-owner-unknown": "Files whose task is no longer here",
     "unchecked": "Could not check everything on this device",
     "other": "Other data"

@@ -10,7 +10,7 @@ export interface ServerUpload {
   uploadExpiresAt?: string;
 }
 
-export type ProjectTarget = { kind: "PROJECT" | "TASK"; id: string };
+export type ProjectTarget = { kind: "PROJECT" | "TASK" | "GOAL" | "DOCUMENT"; id: string };
 
 export interface FileBytes {
   /** Idempotent: the same key and body return the same server file. */
@@ -20,13 +20,17 @@ export interface FileBytes {
   download(voice: boolean, id: string): Promise<Blob>;
   initiateProject(projectId: string, body: Record<string, unknown>, key: string): Promise<ServerUpload>;
   completeProject(projectId: string, target: ProjectTarget, id: string, bytes: Blob | null): Promise<ServerUpload>;
-  downloadProject(projectId: string, id: string): Promise<Blob>;
+  /** The revision a new version of this Project file must be added on. */
+  projectFileRevision(projectId: string, fileId: string): Promise<number>;
+  initiateProjectVersion(projectId: string, fileId: string, revision: number, body: Record<string, unknown>, key: string): Promise<ServerUpload>;
+  /** `versionId` = the file itself for its first version. */
+  downloadProject(projectId: string, fileId: string, versionId: string): Promise<Blob>;
 }
 
 export function createHttpFileBytes(options: { baseUrl: string; fetch?: typeof fetch }): FileBytes {
   const request = options.fetch ?? ((input, init) => fetch(input, init));
 
-  async function call<T>(method: "GET" | "POST", path: string, body?: Blob | Record<string, unknown> | null, key?: string, binary = false): Promise<T> {
+  async function call<T>(method: "GET" | "POST", path: string, body?: Blob | Record<string, unknown> | null, key?: string, binary = false, match?: number): Promise<T> {
     const raw = typeof Blob !== "undefined" && body instanceof Blob;
     let response: Response;
     let payload: unknown;
@@ -38,6 +42,7 @@ export function createHttpFileBytes(options: { baseUrl: string; fetch?: typeof f
         headers: {
           ...(body ? { "Content-Type": raw ? "application/octet-stream" : "application/json" } : {}),
           ...(key ? { "Idempotency-Key": key } : {}),
+          ...(match !== undefined ? { "If-Match": `"${match}"` } : {}),
         },
         ...(body ? { body: raw ? (body as Blob) : JSON.stringify(body) } : {}),
       });
@@ -66,6 +71,8 @@ export function createHttpFileBytes(options: { baseUrl: string; fetch?: typeof f
     },
     initiateProject: (projectId, body, key) => call("POST", `projects/${projectId}/files`, body, key),
     completeProject: (projectId, target, id, bytes) => call("POST", `projects/${projectId}/content/${target.kind}/${target.id}/files/${id}/complete`, bytes ?? {}),
-    downloadProject: (projectId, id) => call("GET", `projects/${projectId}/files/${id}/versions/${id}/download`, undefined, undefined, true),
+    projectFileRevision: async (projectId, fileId) => (await call<{ revision: number }>("GET", `projects/${projectId}/files/${fileId}/metadata`)).revision,
+    initiateProjectVersion: (projectId, fileId, revision, body, key) => call("POST", `projects/${projectId}/files/${fileId}/versions`, body, key, false, revision),
+    downloadProject: (projectId, fileId, versionId) => call("GET", `projects/${projectId}/files/${fileId}/versions/${versionId}/download`, undefined, undefined, true),
   };
 }
