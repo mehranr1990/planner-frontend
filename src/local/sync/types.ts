@@ -267,4 +267,15 @@ export interface RecoveryRow {
   remote: unknown;
   base: unknown;
   code?: string;
+  /** Deletion copies: the server's own data of the item, and what hung on it (read by "Recover as new"). */
+  data?: unknown;
+  children?: KeptChild[];
+  /** The new record the person made from this copy. The link to the original exists on this device only. */
+  recoveredAs?: { type: string; localId: string; at: number; dropped: string[] };
+}
+
+export interface KeptChild {
+  type: string;
+  localId: string;
+  fields: Fields;
 }

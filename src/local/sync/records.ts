@@ -7,6 +7,7 @@
 import type { LocalDb } from "../db";
 import { joinKey } from "./ctx";
 import { canonical, merge3, same } from "./merge";
+import { childrenOf, parentTaskOf } from "./preserve";
 import { idsTable, opsTable, recordsTable, recoveryTable } from "./tables";
 import type { AdapterCtx, AnyAdapter, Fields, OpRow, RecordRow, RecoveryRow, ServerItem, SyncRegistry } from "./types";
 
@@ -82,11 +83,19 @@ async function setAside(core: Core, record: RecordRow, kind: RecoveryRow["kind"]
   // One open question per record and kind: a repeated pull refreshes it instead of piling up.
   let id = `${record.key}|${kind}`;
   // A saved copy is the only place those words are: one with other content is added beside it, never over it.
-  if (kind === "deleted-elsewhere" || kind === "delete-kept-remote" || kind === "access-revoked") {
+  const copy = kind === "deleted-elsewhere" || kind === "delete-kept-remote" || kind === "access-revoked";
+  let kept: Pick<RecoveryRow, "data" | "children" | "recoveredAs"> = {};
+  if (copy) {
     const found = await recoveryTable(core.db).get(id);
-    if (found && !(same(found.local, local) && same(found.remote, remote))) id = `${id}|${core.ctx.now()}`;
+    const children = kind === "access-revoked" ? [] : (await childrenOf(core, record.type, record.localId)).map((child) => ({ type: child.type, localId: child.localId, fields: child.fields }));
+    // Something inside changed after the copy was recovered: that is a new copy, not the one already used.
+    if (found && !(same(found.local, local) && same(found.remote, remote) && (!found.recoveredAs || same(found.children ?? [], children)))) id = `${id}|${core.ctx.now()}`;
+    else if (found) kept = { ...(found.data ? { data: found.data } : {}), ...(found.children ? { children: found.children } : {}), ...(found.recoveredAs ? { recoveredAs: found.recoveredAs } : {}) };
+    const data = record.shadow?.data ?? record.baseData;
+    if (data) kept.data = data;
+    if (children.length) kept.children = children;
   }
-  await recoveryTable(core.db).put({ id, recordKey: record.key, kind, type: record.type, localId: record.localId, at: core.ctx.now(), local, remote, base: record.base, ...(code ? { code } : {}) });
+  await recoveryTable(core.db).put({ id, recordKey: record.key, kind, type: record.type, localId: record.localId, at: core.ctx.now(), local, remote, base: record.base, ...(code ? { code } : {}), ...kept });
 }
 export { setAside };
 
@@ -122,13 +131,25 @@ export async function settle(core: Core, record: RecordRow): Promise<void> {
     } else if (!(fields && remote.fields && same(fields, remote.fields))) return; // two sides, no common base: the push phase decides
     else if (!(await write())) return; // equal fields, but the state also carries data the row lacks (e.g. a repeat)
   } else if (fields && same(fields, record.base)) {
-    if (remote.deleted) await adapter.remove(core.ctx, record.localId, record.shadow.removed);
-    else if (!(await write())) return;
+    if (remote.deleted) {
+      // Unchanged itself, but something inside it was added or edited here: that goes with it, so it is kept.
+      if (!record.shadow.removed && (await childrenOf(core, record.type, record.localId)).some((child) => child.changed)) await setAside(core, record, "deleted-elsewhere", fields, null);
+      await adapter.remove(core.ctx, record.localId, record.shadow.removed);
+    } else if (!(await write())) return;
   } else if (!(fields === null && remote.deleted)) return;
+  if (!remote.deleted && !same(record.base, remote.fields)) await keepOrphanEdit(core, record);
   commit(record, { rev: remote.rev, fields: remote.fields, data: remote.data, deleted: remote.deleted });
   delete record.lastCommand;
   record.planned = 0;
   await recordsTable(core.db).put(record);
+}
+
+/** Something inside a task deleted here was changed elsewhere: the task's content is set aside with it. */
+async function keepOrphanEdit(core: Core, record: RecordRow): Promise<void> {
+  const taskId = parentTaskOf(record);
+  if (!taskId || (await core.db.table("tasks").get(taskId)) || !(await core.db.table("tombstones").get(taskId))) return;
+  const task = await recordByLocal(core, "TASK", taskId);
+  if (task?.base) await setAside(core, task, "delete-kept-remote", null, task.base);
 }
 
 /** Stores a server item (pull page or `affected`) and applies it if that is safe. */
