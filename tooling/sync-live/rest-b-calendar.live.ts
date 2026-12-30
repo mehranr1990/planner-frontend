@@ -277,7 +277,9 @@ describe("calendar recurrence", () => {
     await series(a, id, { scope: "THIS_AND_FUTURE", recurrenceKey: `${at(5)}T08:00`, event: { title: "Between", description: null, schedule: timed(at(5)), recurrence: rule(at(5)) } });
     await settle(a, b);
     const between = ((await a.db.table("planBlocks").toArray()) as EventRow[]).find((r) => r.calendar.previousSeriesId === id)!.id;
-    expect((await server(account, between)).splitBefore).toBeNull();
+    // The deleted later half stays deleted: the new series ends where the first one did.
+    expect((await server(account, between)).splitBefore).toBe(`${at(8)}T08:00`);
+    expect((await shown(account, day, at(12))).map((k) => k.replace(/T\d\d:\d\d/, ""))).toEqual([...[3, 4].map((n) => `${at(n)} Standup ACTIVE`), ...[5, 6, 7].map((n) => `${at(n)} Between ACTIVE`)]);
     for (const event of [id, between]) expect(await facts(b, event)).toEqual(await facts(a, event));
   });
 
@@ -300,6 +302,55 @@ describe("calendar recurrence", () => {
     for (const d of [a, b, c]) expect(await local(d, from, days)).toEqual(view);
     return view.map((k) => k.replace("T08:00", ""));
   };
+
+  const split = (d: Device, id: string, on: string, title: string, time: string, kind: "DAILY" | "WEEKLY" = "DAILY") =>
+    series(d, id, { scope: "THIS_AND_FUTURE", recurrenceKey: `${on}T08:00`, event: { title, description: null, schedule: timed(on, time), recurrence: rule(on, kind, time) } });
+  const successor = async (d: Device, from: string) => ((await d.db.table("planBlocks").toArray()) as EventRow[]).find((r) => r.calendar.previousSeriesId === from)!.id;
+  /** `n title` per day, the time kept when it is not the first series' 08:00. */
+  const each = (from: number, to: number, title: string, time = "") => Array.from({ length: to - from + 1 }, (_, i) => `${at(from + i)}${time} ${title} ACTIVE`);
+
+  it("splits again earlier, at an earlier time, and keeps the later half", async () => {
+    const day = at(3);
+    const { account, a, b, id } = await start(rule(day), day);
+    await split(a, id, at(8), "Second", "08:00");
+    await settle(a, b);
+    const second = await successor(a, id);
+    await split(a, id, at(5), "Between", "07:00");
+    await settle(a, b);
+    const between = await successor(a, id);
+    expect(between).not.toBe(second);
+    expect((await row(a, second)).calendar.previousSeriesId).toBe(between);
+    expect(await same(account, a, b, [id, between, second], day, 8)).toEqual([...each(3, 4, "Standup"), ...each(5, 7, "Between", "T07:00"), ...each(8, 10, "Second")]);
+  });
+
+  it("splits a sent series with a cancelled tail at an earlier time: the tail stays cancelled", async () => {
+    const day = at(3);
+    const { account, a, b, id } = await start(rule(day), day);
+    await series(a, id, { scope: "CANCEL_FUTURE", recurrenceKey: `${at(8)}T08:00` });
+    await settle(a, b);
+    await split(a, id, at(5), "Early", "07:00");
+    await settle(a, b);
+    const early = await successor(a, id);
+    expect((await server(account, early)).splitBefore).toBe(`${at(8)}T07:00`);
+    expect(await same(account, a, b, [id, early], day, 12)).toEqual([...each(3, 4, "Standup"), ...each(5, 7, "Early", "T07:00")]);
+  });
+
+  for (const kind of ["DAILY", "WEEKLY"] as const)
+    it(`cancels a tail and splits earlier before Sync is on (${kind} successor)`, async () => {
+      const day = at(3);
+      const { account, a, b } = await pair();
+      const id = ((await gap(a).createEvents({ body: { title: "Standup", schedule: timed(day), recurrence: rule(day) } } as never)) as { id: string }).id;
+      await series(a, id, { scope: "CANCEL_FUTURE", recurrenceKey: `${at(17)}T08:00` });
+      await split(a, id, at(5), "Early", "07:00", kind);
+      await a.turnOn();
+      await synced(a);
+      await b.turnOn();
+      await synced(b);
+      await synced(a);
+      const early = await successor(a, id);
+      const tail = kind === "DAILY" ? each(5, 16, "Early", "T07:00") : [...each(5, 5, "Early", "T07:00"), ...each(12, 12, "Early", "T07:00")];
+      expect(await same(account, a, b, [id, early], day, 25)).toEqual([...each(3, 4, "Standup"), ...tail].sort());
+    });
 
   it("keeps a sent occurrence edit when the rule is removed and re-added before syncing", async () => {
     for (const changedRule of [false, true]) {

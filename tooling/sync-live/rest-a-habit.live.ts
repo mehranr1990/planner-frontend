@@ -337,3 +337,38 @@ describe("a habit's type and unit change", () => {
     expect(await seen(b, id)).toEqual(want);
   });
 });
+
+describe("the same number after a unit change", () => {
+  it("logged again with no sync in between, it is sent in the new unit", async () => {
+    const me = await account();
+    const a = await createDevice(me);
+    const habit = await a.repos.habits.create({ title: "Again", target: { amount: 8, unit: "pages" } });
+    await a.db.table("habits").update(habit.id, { startDay: day(10) });
+    await a.repos.habits.logAmount(habit.id, day(2), 8);
+    await a.repos.habits.logAmount(habit.id, today, 8);
+    await a.turnOn();
+    await synced(a);
+    const b = await start(me);
+
+    await a.repos.habits.update(habit.id, { target: { amount: 10, unit: "minutes" } });
+    await a.repos.habits.setDone(habit.id, today, false);
+    await a.repos.habits.logAmount(habit.id, today, 8);
+    await synced(a);
+    await synced(b);
+    await synced(a);
+    const cloud = (await cloudHabit(me, "Again")).id as string;
+    const entries = await cloudDays(me, cloud);
+    expect(entries[day(2)]).toEqual(["QUANTITY", "8", "PAGES"]);
+    expect(entries[today]![1]).toBe("8");
+    expect(entries[today]![2]).not.toBe("PAGES");
+    const stats = (await rest(me, "GET", `habits/${cloud}/stats?from=${day(2)}&to=${addDaysToDay(today, 1)}`)) as unknown as { days: Row[] };
+    const targets = Object.fromEntries(stats.days.map((d) => [d.localDate as string, d.target]));
+    expect([targets[day(2)], targets[today]]).toEqual(["8", "10"]);
+    const c = await start(me);
+    for (const device of [a, b, c]) expect(await seen(device, habit.id)).toEqual({ [day(2)]: ["QUANTITY", "8", "8 pages"], [today]: ["QUANTITY", "8", "10 minutes"] });
+    const sent = a.pushes.length;
+    await synced(a);
+    expect(a.pushes.length).toBe(sent);
+    for (const device of [a, b, c]) expect(await device.engine.listRecovery()).toEqual([]);
+  });
+});

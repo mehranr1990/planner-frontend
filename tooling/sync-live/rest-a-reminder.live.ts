@@ -6,6 +6,7 @@ import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import { getPlannerToday } from "@/data/clock";
 import { addDaysToDay } from "@/lib/dates/clock-time";
+import { SYNC_PROTOCOL } from "@/local/sync/transport";
 import { admin, createAccount, createDevice, rest, sleep, type Account, type Device } from "./device";
 
 type Row = Record<string, unknown>;
@@ -176,5 +177,47 @@ describe("a cloud reminder moved to a task the cloud cannot name", () => {
     await settleBoth(b, a);
     for (const device of [a, b]) expect((await local(device, reminder.id))!).toMatchObject({ title: "Call from B", taskId: gone.id });
     expect((await cloud(account, "Call from B"))[0]).toMatchObject({ state: "CANCELED", reason: "MOVED" });
+  });
+});
+
+describe("a private reminder copy left in the cloud beside the live reminder", () => {
+  it("does not overwrite it on a fresh device, and is removed", async () => {
+    const { account, a, task, projectTask, reminder } = await setup({ date: tomorrow, time: "09:00" });
+    const records = async () => (JSON.parse(await admin(`/records?email=${encodeURIComponent(account.email)}`)) as Row[]).filter((r) => r.kind === "REMINDER_LOCAL");
+    // A genuine copy, as a device sends it.
+    await moveTo(a, reminder.id, projectTask.id);
+    await synced(a);
+    const sent = a.pushes
+      .flatMap((body) => (JSON.parse(body) as { operations: { operation: string; resourceId: string; body: Row }[] }).operations.map((op) => ({ envelope: JSON.parse(body) as Row, op })))
+      .find(({ op }) => op.operation === "REMINDER_MOVE")!;
+    expect(await records()).toHaveLength(1);
+    await moveTo(a, reminder.id, task.id);
+    await synced(a);
+    expect(await records()).toEqual([]);
+    const [live] = await cloud(account, "Call");
+
+    // The same copy again with old content, as an earlier version could leave it.
+    const stale = {
+      clientMutationId: crypto.randomUUID(),
+      operation: "CLIENT_RECORD_PUT",
+      resourceId: crypto.randomUUID(),
+      baseRevision: 0,
+      body: { kind: "REMINDER_LOCAL", key: sent.op.resourceId, value: { ...(sent.op.body.value as Row), title: "Stale" } },
+    };
+    const answer = (await rest(account, "POST", "sync/push", { ...sent.envelope, operations: [stale] }, { "X-Planexa-Sync-Protocol": String(SYNC_PROTOCOL) })) as unknown as { results: Row[] };
+    expect(answer.results[0], JSON.stringify(answer)).toMatchObject({ status: "APPLIED" });
+    expect((await records()).map((r) => (r.value as Row).title)).toEqual(["Stale"]);
+
+    const c = await createDevice(account);
+    await c.turnOn();
+    await synced(c);
+    expect((await c.db.table("habitReminders").toArray()).map((r: Row) => [r.title, r.taskId])).toEqual([["Call", task.id]]);
+    await synced(c);
+    expect(await records()).toEqual([]);
+    await synced(a);
+    expect((await local(a, reminder.id))!).toMatchObject({ title: "Call", taskId: task.id });
+    expect((await cloud(account, "Call"))[0]).toEqual(live);
+    expect(await cloud(account, "Stale")).toEqual([]);
+    for (const device of [a, c]) expect(await device.engine.listRecovery()).toEqual([]);
   });
 });

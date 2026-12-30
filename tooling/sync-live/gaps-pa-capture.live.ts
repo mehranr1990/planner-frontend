@@ -3,6 +3,8 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import { getPlannerToday } from "@/data/clock";
+import { pageDayOf } from "@/features/brain-dump/domain/brain-dump";
+import { makeRepoContext } from "@/local/repos/shared/context";
 import { createAccount, createDevice, rest, type Device } from "./device";
 
 const today = getPlannerToday();
@@ -55,4 +57,37 @@ describe("capture", () => {
     expect(await a.engine.listRecovery()).toEqual([]);
     expect(await b.engine.listRecovery()).toEqual([]);
   });
+});
+
+describe("an item the Inbox screen marks as sent to a page", () => {
+  for (const to of ["journal", "brain-dump"] as const)
+    for (const known of [false, true])
+      it(`${to}, ${known ? "already in the cloud" : "before Sync is on"}: processed everywhere, never archived`, async () => {
+        const account = await createAccount();
+        const a = await createDevice(account);
+        const item = await a.repos.inbox.capture({ text: "a line" });
+        if (known) {
+          await a.turnOn();
+          expect((await upload(a)).state).toBe("synced");
+        }
+        // As the screen does: write the line, then mark the item.
+        const ctx = makeRepoContext();
+        if (to === "journal") await a.repos.journal.saveEntry(today, { text: "a line" });
+        else await a.repos.brainDump.add(pageDayOf(ctx.now()), "a line");
+        await a.repos.inbox.process(item.id, { to });
+        if (!known) await a.turnOn();
+        expect((await upload(a)).state).toBe("synced");
+        const inState = async (state: string) => ((await rest(account, "GET", `capture?limit=50&state=${state}`)) as unknown as { items: { id: string }[] }).items.map((i) => i.id);
+        expect(await inState("TRIAGED")).toEqual([item.id]);
+        expect(await inState("ARCHIVED")).toEqual([]);
+        const b = await createDevice(account);
+        await b.turnOn();
+        expect((await upload(b)).state).toBe("synced");
+        expect(await inbox(b)).toEqual(await inbox(a));
+        expect((await inbox(b))[0]).toMatchObject({ state: "processed", processedTo: to });
+        for (const device of [a, b]) {
+          expect((await device.engine.status()).differs).toEqual([]);
+          expect(await device.engine.listRecovery()).toEqual([]);
+        }
+      });
 });
