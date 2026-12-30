@@ -395,6 +395,9 @@ export function createLocalCalendarGap(db: LocalDb, ctx: LocalRepoContext) {
               : extras.exceptions;
             // As the Backend: only a rewrite of the definition drops or moves edits; an ordinary edit keeps them.
             next.exceptions = replacesDefinition(extras.splitBefore, scheduleOf(master), schedule!) ? moveExceptions(own, master, def, time) : own;
+            // As the Backend: a start moved to or past the split would leave no occurrence, so the split moves along.
+            const delta = diffDays(before.startDate, def.startDate);
+            if (next.splitBefore && delta > 0 && def.startDate >= next.splitBefore.slice(0, 10)) next.splitBefore = occurrenceKey(addDaysToDay(next.splitBefore.slice(0, 10), delta), time);
             if (next.fromKey && def.startDate !== before.startDate) next.fromKey = occurrenceKey(def.startDate, time);
           }
           const row = await updateBlock(db, master, withSchedule(toBlock(master), title!, schedule!), now, emit, next);
@@ -437,8 +440,10 @@ export function createLocalCalendarGap(db: LocalDb, ctx: LocalRepoContext) {
         const successorId = ctx.newId();
         const successorBase: TimeBlock = { id: successorId, title: title!, start: "", end: "", scope: master.scope, kind: "event", calendarKind: "EVENT", calendarResourceId: successorId };
         if (master.energy) successorBase.energy = master.energy;
-        // Splitting again, earlier: the new series goes between this one and the series that continues it, and ends
-        // where that one begins (a series has one direct successor).
+        // As the Backend: splitting before the day this series already ends on (canceled, or continued by a later
+        // series), the new one ends on that day too, keyed by its own time. It goes between this one and a later one
+        // (a series has one direct successor).
+        const bound = extras.splitBefore && key < extras.splitBefore ? occurrenceKey(extras.splitBefore.slice(0, 10), def.localTime) : undefined;
         const later = extras.splitBefore && key < extras.splitBefore ? (await blocksTable(db).toArray()).find((row) => row.calendar?.previousSeriesId === master.id) : undefined;
         const successor = await insertBlock(
           db,
@@ -446,7 +451,7 @@ export function createLocalCalendarGap(db: LocalDb, ctx: LocalRepoContext) {
           now,
           emit,
           // The successor's own first key: a later/earlier time or another start day must not hide its first occurrence.
-          { description: description!, status: "ACTIVE", createdAt: ctx.now(), recurrence: def, exceptions: {}, previousSeriesId: master.id, fromKey: occurrenceKey(schedule!.kind === "ALL_DAY" ? schedule!.startDate : schedule!.localStart.slice(0, 10), def.localTime), ...(later ? { splitBefore: extras.splitBefore } : {}) },
+          { description: description!, status: "ACTIVE", createdAt: ctx.now(), recurrence: def, exceptions: {}, previousSeriesId: master.id, fromKey: occurrenceKey(schedule!.kind === "ALL_DAY" ? schedule!.startDate : schedule!.localStart.slice(0, 10), def.localTime), ...(bound ? { splitBefore: bound } : {}) },
         );
         if (later) await updateBlock(db, later, toBlock(later), now, emit, { ...later.calendar!, previousSeriesId: successorId });
         const old = await updateBlock(db, master, toBlock(master), now, emit, { ...extras, splitBefore: extras.splitBefore && extras.splitBefore < key ? extras.splitBefore : key });

@@ -54,11 +54,22 @@ function fakeServer() {
     const id = op.resourceId!;
     const master = data("CALENDAR_EVENT", id);
     const body = op.body as Data & { recurrenceKey: string; event: Data; patch: Data; scope: string };
+    if (op.operation === "CALENDAR_EVENT_SERIES_REPLACE") {
+      const before = (master.recurrence as RecurrenceDefinition).startDate;
+      const after = (body.event.recurrence as RecurrenceDefinition).startDate;
+      const delta = (Date.parse(after) - Date.parse(before)) / 86_400_000;
+      const identity = (master.versions as { identityTime: string }[])[0]!.identityTime;
+      let splitBefore = master.splitBefore as string | null;
+      if (splitBefore && delta > 0 && after >= splitBefore.slice(0, 10)) splitBefore = `${addDaysToDay(splitBefore.slice(0, 10), delta)}T${identity}`;
+      return { resource: put("CALENDAR_EVENT", id, { ...master, ...body.event, description: body.event.description ?? null, splitBefore, versions: [{ identityTime: identity, fromKey: `${after}T${identity}` }] }) };
+    }
     if (body.scope === "ENTIRE_SERIES") return { resource: put("CALENDAR_EVENT", id, { ...master, ...body.event, description: body.event.description ?? null }) };
     const key = body.recurrenceKey;
     const own = exceptionsOf(id).find((i) => (i.data as Data).recurrenceKey === key);
     const rule = master.recurrence as RecurrenceDefinition;
-    if (!matchesDate(rule, key.slice(0, 10)) || (master.splitBefore && key >= (master.splitBefore as string) && !own)) return { status: "REJECTED", error: { code: "NOT_FOUND" } as never };
+    const bound = master.splitBefore as string | null;
+    const past = !!bound && key >= bound && (body.scope !== "THIS_OCCURRENCE" || !own);
+    if ((!own && !matchesDate(rule, key.slice(0, 10))) || past) return { status: "REJECTED", error: { code: "NOT_FOUND" } as never };
     if (body.scope === "THIS_OCCURRENCE") {
       const made = put("CALENDAR_EVENT", own?.id ?? op.clientEntryId!, event({ ...body.patch }, { status: body.patch.status, seriesId: id, recurrenceKey: key }));
       return { resource: made, affected: [put("CALENDAR_EVENT", id, master)] };
@@ -67,7 +78,7 @@ function fakeServer() {
     if (body.scope === "CANCEL_FUTURE") return { resource: updated };
     const next = body.event.recurrence as RecurrenceDefinition;
     const exclusionDates = [...new Set([...next.exclusionDates, ...exceptionsOf(id).map((i) => (i.data as Data).recurrenceKey as string).filter((k) => k >= key).map((k) => k.slice(0, 10))])].sort();
-    put("CALENDAR_EVENT", op.clientEntryId!, event({ ...body.event, recurrence: { ...next, exclusionDates } }, { previousSeriesId: id }));
+    put("CALENDAR_EVENT", op.clientEntryId!, event({ ...body.event, recurrence: { ...next, exclusionDates } }, { previousSeriesId: id, splitBefore: bound ? `${bound.slice(0, 10)}T${next.localTime}` : null }));
     return { resource: updated, affected: [get("CALENDAR_EVENT", op.clientEntryId!)] };
   }
 
@@ -87,6 +98,7 @@ function fakeServer() {
       case "CALENDAR_EVENT_CREATE":
         return { resource: put("CALENDAR_EVENT", id, event(body, {})) };
       case "CALENDAR_EVENT_SERIES_EDIT":
+      case "CALENDAR_EVENT_SERIES_REPLACE":
         return series(op);
       case "HABIT_CREATE":
         return {
@@ -234,6 +246,63 @@ describe("calendar", () => {
     expect(await titlesOn(a, 2)).toEqual(["Changed again"]);
     expect(server.sent.slice(-2).map((op) => op.body.scope)).toEqual(["THIS_OCCURRENCE", "ENTIRE_SERIES"]);
   });
+
+  it("an edit the cloud holds off its changed rule is still sent", async () => {
+    const server = fakeServer();
+    const a = await device(server);
+    const { call, edit } = await standup(a.db);
+    await edit(2, "One-off");
+    await a.on();
+    await a.run();
+    await call(weekly());
+    await a.run();
+    await call({ scope: "THIS_OCCURRENCE", recurrenceKey: `${addDaysToDay(day, 2)}T09:00`, exceptionRevision: 1, patch: { title: "Later edit" } });
+    await a.run();
+    await expectSettled(a);
+    expect(server.all("CALENDAR_EVENT").map((i) => (i.data as Data).title)).toContain("Later edit");
+  });
+
+  it("a synced split series moved past its split ends on the same day here and in the cloud", async () => {
+    const server = fakeServer();
+    const [a, b] = [await device(server), await device(server)];
+    const { call } = await standup(a.db);
+    await call({ scope: "CANCEL_FUTURE", recurrenceKey: `${addDaysToDay(day, 4)}T09:00` });
+    await a.on();
+    await a.run();
+    const start = addDaysToDay(day, 5);
+    await call({ scope: "ENTIRE_SERIES", event: { title: "Standup", schedule: timed(start, "09:00", "10:00"), recurrence: daily(start) } });
+    await a.run();
+    await expectSettled(a);
+    expect(server.operations()).toEqual(expect.arrayContaining(["CALENDAR_EVENT_SERIES_REPLACE"]));
+    await b.on();
+    await b.run();
+    for (const d of [a, b]) {
+      expect(await titlesOn(d, 8)).toEqual(["Standup"]);
+      expect(await titlesOn(d, 9)).toEqual([]);
+    }
+  });
+
+  for (const [name, weekday] of [["daily", false], ["weekly on another weekday", true]] as const) {
+    it(`a canceled tail survives an earlier split made before Sync (${name})`, async () => {
+      const server = fakeServer();
+      const [a, b] = [await device(server), await device(server)];
+      const { call } = await standup(a.db);
+      await call({ scope: "CANCEL_FUTURE", recurrenceKey: `${addDaysToDay(day, 14)}T09:00` });
+      const start = addDaysToDay(day, 2);
+      const rule = { ...daily(start, "08:00"), ...(weekday ? { rule: { kind: "WEEKLY" as const, interval: 1 } } : {}) };
+      await call({ scope: "THIS_AND_FUTURE", recurrenceKey: `${start}T09:00`, event: { title: "v2", schedule: timed(start, "08:00", "08:30"), recurrence: rule } });
+      await a.on();
+      await a.run(6);
+      await expectSettled(a);
+      await b.on();
+      await b.run(6);
+      for (const d of [a, b]) {
+        expect(await titlesOn(d, 9)).toEqual(["v2"]);
+        expect(await titlesOn(d, 16)).toEqual([]);
+        expect(await titlesOn(d, 23)).toEqual([]);
+      }
+    });
+  }
 
   it("series repaired by the upgrade upload and arrive elsewhere looking the same", async () => {
     const server = fakeServer();

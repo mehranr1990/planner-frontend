@@ -387,6 +387,29 @@ describe("recurring events", () => {
     expect(Object.values(exceptions).map((e) => [e.status ?? "ACTIVE", e.rev])).toEqual([["ACTIVE", 1], ["CANCELED", 2], ["CANCELED", 2]]);
   });
 
+  it("a start moved to or past the split moves the split with it, as the server does", async () => {
+    const event = await series();
+    const call = (body: object, revision: number) => gapOn().calendar.createEventsByIdSeries({ path: { id: event.id }, header: match(revision), body: body as never });
+    const move = (start: string, revision: number) => call({ scope: "ENTIRE_SERIES", event: { title: "Standup", schedule: timed(start, "10:00", "11:00"), recurrence: daily(start, "10:00") } }, revision);
+    await call({ scope: "CANCEL_FUTURE", recurrenceKey: "2026-10-17T09:00" }, 1);
+    expect((await move("2026-10-15", 2)).event.splitBefore).toBe("2026-10-17T09:00");
+    // Two days on, onto the split day: the split goes two days on, keyed by the series' first time.
+    expect((await move("2026-10-17", 3)).event.splitBefore).toBe("2026-10-19T09:00");
+    expect((await day("2026-10-18")).map((b) => b.title)).toEqual(["Standup"]);
+    expect(await day("2026-10-19")).toEqual([]);
+  });
+
+  it("splitting earlier keeps the end the series already had, in the new series' own time", async () => {
+    const event = await series();
+    const call = (body: object, revision: number) => gapOn().calendar.createEventsByIdSeries({ path: { id: event.id }, header: match(revision), body: body as never });
+    await call({ scope: "CANCEL_FUTURE", recurrenceKey: "2026-10-20T09:00" }, 1);
+    const split = await call({ scope: "THIS_AND_FUTURE", recurrenceKey: "2026-10-16T09:00", event: { title: "v2", schedule: timed("2026-10-16", "08:00", "08:30"), recurrence: daily("2026-10-16", "08:00") } }, 2);
+    expect(split.successor!.splitBefore).toBe("2026-10-20T08:00");
+    expect((await day("2026-10-19")).map((b) => b.title)).toEqual(["v2"]);
+    expect(await day("2026-10-20")).toEqual([]);
+    expect(await day("2026-10-22")).toEqual([]);
+  });
+
   it("opening a database from before the upgrade hides edits left past an old split", async () => {
     const name = dbNameFor(`${profile}-old`);
     const old = new Dexie(name);

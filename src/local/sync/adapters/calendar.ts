@@ -7,7 +7,7 @@
  */
 import Dexie from "dexie";
 import type { TimeBlock } from "@/data/domain";
-import { dayOfInstant, formatClockTime, minutesOfInstant } from "@/lib/dates/clock-time";
+import { addDaysToDay, dayOfInstant, formatClockTime, minutesOfInstant } from "@/lib/dates/clock-time";
 import { getPlannerTimeZone } from "@/lib/dates/zone";
 import type { LocalDb } from "../../db";
 import { occurrenceAt, occurrenceKey, scheduleInstants } from "../../repos/plan/calendar-expansion";
@@ -241,6 +241,17 @@ async function editsLeftBehind(ctx: AdapterCtx, id: string, desired: unknown, se
   return false;
 }
 
+/**
+ * The server cancels only from an occurrence it has. A boundary carried into a series made by an earlier split can fall
+ * between two of them (another weekday, a day left out): the next one stops the series at the same place.
+ */
+async function cancelKey(ctx: AdapterCtx, id: string, rule: unknown, key: string): Promise<string> {
+  if ((await blocksTable(ctx.db).get(id))?.calendar?.exceptions[key] || !rule) return key;
+  let date = key.slice(0, 10);
+  for (let i = 0; i < 400 && !ruleHas(rule, date); i++) date = addDaysToDay(date, 1);
+  return ruleHas(rule, date) ? occurrenceKey(date, key.slice(11)) : key;
+}
+
 export const calendarEventAdapter: EntityAdapter<EventFields> = {
   type: "CALENDAR_EVENT",
   // Rows that used to be skipped or waiting are planned again.
@@ -427,7 +438,7 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
           },
         };
       }
-      return { afterChildren: true, operation: "CALENDAR_EVENT_SERIES_EDIT", body: { scope: "CANCEL_FUTURE", recurrenceKey: splitBefore } };
+      return { afterChildren: true, operation: "CALENDAR_EVENT_SERIES_EDIT", body: { scope: "CANCEL_FUTURE", recurrenceKey: await cancelKey(ctx, id, desired.recurrence, splitBefore) } };
     }
     return null;
   },
