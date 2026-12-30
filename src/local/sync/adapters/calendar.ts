@@ -2,13 +2,16 @@
  * TIME_BLOCK and CALENDAR_EVENT. Both live in `planBlocks`; a row is one or the other by its kind. A recurring event's
  * single-occurrence edit is its own server record (local id "<seriesId>/<recurrenceKey>").
  * Energy, done mark, routine/break and the Project task of a block are its private record (record-plan.ts).
- * Not wired: source name/link, older definition versions of an edited series.
+ * Not wired: source name/link, older definition versions of an edited series. Adding or removing a repeat rule, moving
+ * the start of a series and editing a split one are one command that rewrites the definition (SERIES_REPLACE).
  */
+import Dexie from "dexie";
 import type { TimeBlock } from "@/data/domain";
 import { dayOfInstant, formatClockTime, minutesOfInstant } from "@/lib/dates/clock-time";
 import { getPlannerTimeZone } from "@/lib/dates/zone";
 import type { LocalDb } from "../../db";
 import { occurrenceAt, occurrenceKey, scheduleInstants } from "../../repos/plan/calendar-expansion";
+import { moveExceptions, rekeySeries } from "../../repos/plan/series-exceptions";
 import { blocksTable, blockTombstones, type BlockRow, type CalendarExtras, type CalendarScheduleValue } from "../../repos/plan/rows";
 import { tasksTable } from "../../repos/shared/task-rows";
 import { opsTable } from "../tables";
@@ -164,6 +167,19 @@ export const splitEvent = (localId: string) => {
 };
 const startDay = (schedule: CalendarScheduleValue) => (schedule.kind === "ALL_DAY" ? schedule.startDate : schedule.localStart.slice(0, 10));
 
+/** Puts the local occurrence keys on the time the server will know them by. Returns the split boundary. */
+async function alignKeys(ctx: AdapterCtx, id: string, time: string): Promise<string | null> {
+  const row = await blocksTable(ctx.db).get(id);
+  const next = row?.calendar && rekeySeries(row.calendar, time);
+  if (row && next) await putBlock(ctx, row, { ...row, calendar: next });
+  return (next || row?.calendar)?.splitBefore ?? null;
+}
+/** A series the server does not hold yet is keyed by its own time of day. */
+async function alignNew(ctx: AdapterCtx, id: string): Promise<void> {
+  const rule = (await blocksTable(ctx.db).get(id))?.calendar?.recurrence;
+  if (rule) await alignKeys(ctx, id, rule.localTime);
+}
+
 /** One series edit per series at a time: each changes the series revision. */
 async function seriesBusy(db: LocalDb, id: string): Promise<boolean> {
   const records = [await recordOf(db, "CALENDAR_EVENT", id), ...(await recordsUnder(db, "CALENDAR_EVENT", `${id}/`))];
@@ -175,13 +191,27 @@ const eventBody = (fields: EventFields) => ({
   title: fields.title,
   description: fields.description,
   schedule: fields.schedule,
-  ...(fields.recurrence ? { recurrence: fields.recurrence } : {}),
+  // The server wants the rule to name the event's own start, time and zone.
+  ...(fields.recurrence
+    ? {
+        recurrence: {
+          ...(fields.recurrence as object),
+          startDate: startDay(fields.schedule),
+          localTime: fields.schedule.kind === "ALL_DAY" ? "00:00" : fields.schedule.localStart.slice(11, 16),
+          timezone: fields.schedule.timezone,
+        },
+      }
+    : {}),
 });
+
+/** What an ordinary edit of the whole series can not express. */
+const needsReplace = (desired: EventFields, server: EventFields) =>
+  !server.recurrence !== !desired.recurrence || (!!server.recurrence && (!!server.splitBefore || startDay(server.schedule) !== startDay(desired.schedule) || server.schedule.kind !== desired.schedule.kind));
 
 export const calendarEventAdapter: EntityAdapter<EventFields> = {
   type: "CALENDAR_EVENT",
   // Rows that used to be skipped or waiting are planned again.
-  version: 2,
+  version: 3,
   order: 60,
   space: "personal",
   tables: ["planBlocks", "planTombstones", "syncOps"],
@@ -196,6 +226,10 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
     },
   },
   async listLocal(ctx) {
+    // A series changed while Sync was off: its keys are settled before they are listed for the first upload (the
+    // preview only counts, in a read-only transaction).
+    if (Dexie.currentTransaction?.mode !== "readonly")
+      for (const row of await blocksTable(ctx.db).toArray()) if (isEvent(row) && row.calendar?.recurrence && !(await ctx.rev("CALENDAR_EVENT", row.id))) await alignNew(ctx, row.id);
     const rows = (await blocksTable(ctx.db).toArray()).filter(isEvent);
     // A series before the one that continues it.
     rows.sort((a, b) => Number(!!a.calendar?.previousSeriesId) - Number(!!b.calendar?.previousSeriesId));
@@ -217,7 +251,22 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
       // Gone after an edit of the whole series: the server keeps its own.
       if (!exception) return base ? { fields: base } : null;
       const occurrence = occurrenceAt(row, key);
-      if (!occurrence) return base ? { fields: base } : null;
+      if (!occurrence) {
+        // The series no longer has this day. What was changed here is never dropped silently: an edit of a sent one
+        // shows against the server's answer, one never sent is named.
+        const own: EventFields = {
+          title: exception.title ?? base?.title ?? row.title.trim(),
+          description: exception.description !== undefined ? exception.description : (base?.description ?? null),
+          status: exception.status ?? base?.status ?? "ACTIVE",
+          schedule: exception.schedule ? plainSchedule(exception.schedule) : (base?.schedule ?? plainSchedule(scheduleOf(row))),
+          recurrence: null,
+          splitBefore: null,
+          previousSeriesId: null,
+          seriesId: await ctx.serverId("CALENDAR_EVENT", id),
+          recurrenceKey: key,
+        };
+        return base ? { fields: own } : { fields: own, waiting: "The repeat was changed on another device: this occurrence no longer exists" };
+      }
       const fields: EventFields = {
         title: occurrence.title,
         description: occurrence.description,
@@ -247,14 +296,7 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
       seriesId: null,
       recurrenceKey: null,
     };
-    let waiting: string | undefined;
-    if (base) {
-      if (!base.recurrence !== !fields.recurrence) waiting = "The server can not add or remove the repeat rule of an existing event";
-      else if (base.recurrence && (startDay(base.schedule) !== startDay(fields.schedule) || base.schedule.kind !== fields.schedule.kind)) waiting = "The server can not move the start of an existing series";
-      else if (base.splitBefore && !same([base.title, base.description, base.status, base.schedule, base.recurrence], [fields.title, fields.description, fields.status, fields.schedule, fields.recurrence]))
-        waiting = "The server can not edit a series that was already split";
-    }
-    return { fields, requires: (await seriesBusy(ctx.db, id)) ? [WAIT(id)] : [], ...(waiting ? { waiting } : {}) };
+    return { fields, requires: (await seriesBusy(ctx.db, id)) ? [WAIT(id)] : [] };
   },
   async localIdOf(ctx, serverId, data) {
     const queued = await queuedLocalId(ctx.db, "CALENDAR_EVENT", serverId);
@@ -276,7 +318,7 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
       recurrenceKey: event.recurrenceKey,
     };
   },
-  async command(ctx, { localId, desired, server, rev, serverDeleted }): Promise<Command | null> {
+  async command(ctx, { localId, desired, server, serverData, rev, serverDeleted }): Promise<Command | null> {
     const { id, key } = splitEvent(localId);
     if (key) {
       if (!desired || (server && same(desired, server))) return null;
@@ -297,42 +339,49 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
     if (!server) {
       // The series that continues another one is created by that series' split.
       const previous = desired.previousSeriesId ? (await blocksTable(ctx.db).get(id))?.calendar?.previousSeriesId : null;
-      if (previous && (await blocksTable(ctx.db).get(previous))?.calendar?.recurrence) {
+      const head = previous ? (await blocksTable(ctx.db).get(previous))?.calendar : null;
+      if (previous && head?.recurrence) {
         const theirs = (await recordOf(ctx.db, "CALENDAR_EVENT", previous))?.base as EventFields | null | undefined;
-        if (!theirs?.splitBefore) return null;
+        if (!theirs?.splitBefore || theirs.splitBefore !== head.splitBefore) return null;
       }
+      await alignNew(ctx, id);
       return { operation: "CALENDAR_EVENT_CREATE", ...freshIfDeleted(serverDeleted), baseRevision: 0, body: eventBody(desired) };
     }
+    // A series the server holds keeps its identity time; a rule it does not have yet gets the event's own.
+    const identity = server.recurrence ? (serverData as { versions?: { identityTime: string }[] } | null)?.versions?.at(-1)?.identityTime : (eventBody(desired).recurrence as { localTime: string } | undefined)?.localTime;
+    const splitBefore = identity ? await alignKeys(ctx, id, identity) : desired.splitBefore;
     if (same(desired, server)) return null;
     const content = (f: EventFields) => [f.title, f.description, f.status, f.schedule, f.recurrence];
+    if (needsReplace(desired, server) && !same(content(desired), content(server))) return { operation: "CALENDAR_EVENT_SERIES_REPLACE", body: { event: eventBody(desired), status: desired.status } };
     if (!server.recurrence) {
-      // Adding a rule is refused by the server (and shown), never dropped.
-      if (desired.recurrence) return { operation: "CALENDAR_EVENT_SERIES_EDIT", body: { scope: "ENTIRE_SERIES", event: eventBody(desired) } };
       const body: Record<string, unknown> = {};
       for (const field of ["title", "description", "status", "schedule"] as const) if (!same(desired[field], server[field])) body[field] = desired[field];
       return Object.keys(body).length ? { operation: "CALENDAR_EVENT_PATCH", body } : null;
     }
     if (!same(content(desired), content(server))) return { operation: "CALENDAR_EVENT_SERIES_EDIT", body: { scope: "ENTIRE_SERIES", event: eventBody(desired), status: desired.status } };
-    if (desired.splitBefore && desired.splitBefore !== server.splitBefore) {
-      const successor = (await blocksTable(ctx.db).toArray()).find((row) => row.calendar?.previousSeriesId === id);
-      if (successor && !(await ctx.rev("CALENDAR_EVENT", successor.id))) {
+    if (splitBefore && splitBefore !== server.splitBefore) {
+      let successor: BlockRow | undefined;
+      for (const row of await blocksTable(ctx.db).toArray()) if (row.calendar?.previousSeriesId === id && !(await ctx.rev("CALENDAR_EVENT", row.id))) successor = row;
+      if (successor) {
+        await alignNew(ctx, successor.id);
+        successor = (await blocksTable(ctx.db).get(successor.id))!;
         const extras = extrasOf(successor, "");
         return {
           operation: "CALENDAR_EVENT_SERIES_EDIT",
           clientEntryId: await ctx.serverId("CALENDAR_EVENT", successor.id),
           body: {
             scope: "THIS_AND_FUTURE",
-            recurrenceKey: desired.splitBefore,
+            recurrenceKey: splitBefore,
             event: { title: successor.title.trim(), description: extras.description, schedule: plainSchedule(scheduleOf(successor)), recurrence: extras.recurrence },
           },
         };
       }
-      return { operation: "CALENDAR_EVENT_SERIES_EDIT", body: { scope: "CANCEL_FUTURE", recurrenceKey: desired.splitBefore } };
+      return { operation: "CALENDAR_EVENT_SERIES_EDIT", body: { scope: "CANCEL_FUTURE", recurrenceKey: splitBefore } };
     }
     return null;
   },
   async write(ctx, { localId, fields, data }) {
-    const value = data as { createdAt: string };
+    const value = data as { createdAt: string; versions?: { identityTime: string; fromKey: string }[] };
     const { id, key } = splitEvent(localId);
     const stored = await blocksTable(ctx.db).get(id);
     if (key) {
@@ -350,9 +399,21 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
     const calendar: CalendarExtras = { ...extrasOf(stored, value.createdAt), description: fields.description, status: fields.status, recurrence: fields.recurrence as CalendarExtras["recurrence"] };
     if (fields.splitBefore) calendar.splitBefore = fields.splitBefore;
     else delete calendar.splitBefore;
+    // The keys keep the series' first time of day (the server's `identityTime`) when the time is changed later.
+    const identity = value.versions?.at(-1)?.identityTime;
+    if (identity && calendar.recurrence && identity !== calendar.recurrence.localTime) calendar.identityTime = identity;
+    else delete calendar.identityTime;
     if (fields.previousSeriesId) {
       calendar.previousSeriesId = await ctx.localId("CALENDAR_EVENT", fields.previousSeriesId);
-      if (calendar.recurrence) calendar.fromKey ??= occurrenceKey(startDay(fields.schedule), calendar.recurrence.localTime);
+      if (calendar.recurrence) calendar.fromKey = value.versions?.[0]?.fromKey ?? occurrenceKey(startDay(fields.schedule), calendar.identityTime ?? calendar.recurrence.localTime);
+    }
+    if (!calendar.recurrence) delete calendar.fromKey;
+    // Edits of single occurrences that were never sent follow a moved start; sent ones are moved by the server.
+    const before = stored?.calendar?.recurrence;
+    if (before && calendar.recurrence && before.startDate !== calendar.recurrence.startDate) {
+      const sent = new Set<string>();
+      for (const record of await recordsUnder(ctx.db, "CALENDAR_EVENT", `${id}/`)) if (record.base) sent.add(splitEvent(record.localId).key!);
+      calendar.exceptions = moveExceptions(calendar.exceptions, stored!, calendar.recurrence, calendar.identityTime ?? calendar.recurrence.localTime, (at) => !sent.has(at));
     }
     const next: TimeBlock & Pick<BlockRow, "calendar" | "rev" | "updatedAt"> = stored
       ? structuredClone(stored)
@@ -369,7 +430,7 @@ export const calendarEventAdapter: EntityAdapter<EventFields> = {
     if (stored && (stored.title !== fields.title || stored.calendar?.description !== fields.description || !same(plainSchedule(scheduleOf(stored)), fields.schedule))) {
       for (const [at, exception] of Object.entries(calendar.exceptions)) {
         const own = occurrenceAt(stored, at);
-        if (own) calendar.exceptions = { ...calendar.exceptions, [at]: { ...exception, title: own.title, description: own.description, schedule: plainSchedule(own.schedule) } };
+        if (own && calendar.exceptions[at]) calendar.exceptions = { ...calendar.exceptions, [at]: { ...exception, title: own.title, description: own.description, schedule: plainSchedule(own.schedule) } };
       }
     }
     next.calendar = calendar;

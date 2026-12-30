@@ -53,8 +53,6 @@ export type Missing = "client" | "wire" | "server";
 const gapList = <const T extends Record<string, readonly [Domain, Missing, string]>>(value: T) => value;
 
 export const GAPS = gapList({
-  "recurrence-master-edit": ["tasks", "server", "Checklist, dates, status and parent of a series master task are refused"],
-  "calendar-recurrence-edit": ["calendar", "server", "Adding or removing the repeat rule of an existing event, moving a series start, editing a split series"],
   "habit-unit": ["habits", "server", "Change of a habit's type or unit"],
   "file-versions": ["files", "server", "Project files with more than one version: the server has version routes and reports them, this app does not yet send or bring down a Project version group (Personal files are carried)"],
   "web-writing-history": ["writing", "client", "Intermediate journal and mood versions made online stay in the cloud history; they are not listed here"],
@@ -176,7 +174,6 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
       updatedAt,
       done: derived("index of status"),
     }),
-    "recurrence-master-edit",
   ),
   tombstones: table(
     fields<TombstoneRecord & { deletedAt?: number; extras?: unknown }>()({
@@ -734,7 +731,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
 export const NESTED_COVERAGE: Readonly<Record<string, FieldMap>> = {
   "planBlocks.calendar": fields<CalendarExtras>()({
     description: sync("CALENDAR_EVENT"), status: sync("CALENDAR_EVENT"), createdAt: derived("server creation time"),
-    recurrence: sync("CALENDAR_EVENT", "calendar-recurrence-edit"), exceptions: sync("CALENDAR_EVENT"),
+    recurrence: sync("CALENDAR_EVENT"), identityTime: derived("the series first time of day, sent back by the server"), exceptions: sync("CALENDAR_EVENT"),
     splitBefore: sync("CALENDAR_EVENT"), previousSeriesId: sync("CALENDAR_EVENT"),
     fromKey: derived("from the split"), selectedTaskRevision: derived("local task revision"),
   }),
@@ -875,9 +872,8 @@ export const BEHAVIOUR_GAPS: readonly GapId[] = [
  */
 export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
   "A reminder counted from a Project or deleted task": "reminder-task-rule",
-  "add or remove the repeat rule": "calendar-recurrence-edit",
-  "move the start of an existing series": "calendar-recurrence-edit",
-  "edit a series that was already split": "calendar-recurrence-edit",
+  // The person decides: the day the change was made for is gone.
+  "this occurrence no longer exists": "transient",
   "A habit's type and unit": "habit-unit",
   // The person confirms it with the password on the Sync screen.
   "project-delete-needs-password": "transient",

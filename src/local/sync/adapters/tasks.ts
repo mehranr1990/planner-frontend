@@ -83,6 +83,7 @@ async function hasUnsentSeries(db: LocalDb, taskId: string): Promise<boolean> {
 }
 
 const DUE_TIME = "23:59";
+const MASTER_SCHEDULE = ["parentId", "date", "time", "deadline"];
 
 function taskBody(fields: Partial<TaskFields>, full: TaskFields): Record<string, unknown> {
   const body: Record<string, unknown> = {};
@@ -233,7 +234,12 @@ export const taskAdapter: EntityAdapter<TaskFields> = {
     // A series master takes its changes through its own commands (the server refuses TASK_* with RECURRENCE_MASTER).
     const master = await isSeriesMaster(ctx, localId, serverData);
     const diff = changed(desired, server, ["status", "labelIds"]);
-    if (diff) return { operation: master ? "TASK_MASTER_PATCH" : "TASK_PATCH", body: taskBody(diff, desired) };
+    if (diff && !master) return { operation: "TASK_PATCH", body: taskBody(diff, desired) };
+    if (diff) {
+      // Content and schedule of a master are two commands; the second goes in the next round.
+      const content = Object.entries(diff).filter(([key]) => !MASTER_SCHEDULE.includes(key));
+      return { operation: content.length ? "TASK_MASTER_PATCH" : "TASK_MASTER_SCHEDULE_PATCH", body: taskBody(content.length ? Object.fromEntries(content) : diff, desired) };
+    }
     const added = desired.labelIds.find((id) => !server.labelIds.includes(id));
     const gone = server.labelIds.find((id) => !desired.labelIds.includes(id));
     const label = added ?? gone;

@@ -7,7 +7,5 @@
   "localFiles.versions:file-versions",
   "localFiles.versions[].note:file-versions",
   "localFiles.versions[].restoredFrom:file-versions",
-  "localFiles.versions[].version:file-versions",
-  "planBlocks.calendar.recurrence:calendar-recurrence-edit",
-  "tasks:recurrence-master-edit"
+  "localFiles.versions[].version:file-versions"
 ]

@@ -1,4 +1,5 @@
 "use client";
+import { isLocalTree } from "@/api/local-tree";
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -51,7 +52,7 @@ function EventEditor({event,day,selected,onClose,initialTitle=""}:{event?:Event;
   const [to,setTo]=useState(schedule?.kind==="ALL_DAY"?addDaysToDay(schedule.endDate,-1):schedule?.kind==="TIMED"?schedule.localEnd.slice(0,10):day);
   const [start,setStart]=useState(schedule?.kind==="TIMED"?schedule.localStart.slice(11,16):"");const [end,setEnd]=useState(schedule?.kind==="TIMED"?schedule.localEnd.slice(11,16):"");
   const timezone=schedule?.timezone??getPlannerTimeZone();
-  const [rule,setRule]=useState<"NONE"|"DAILY"|"WEEKLY">("NONE");const [interval,setInterval]=useState("1");
+  const [rule,setRule]=useState<"NONE"|"DAILY"|"WEEKLY"|"STOP">("NONE");const [interval,setInterval]=useState("1");
   const [scope,setScope]=useState<"ENTIRE_SERIES"|"THIS_OCCURRENCE"|"THIS_AND_FUTURE">("ENTIRE_SERIES");
   const [check,setCheck]=useState(false);
   const applySchedule=(next:NonNullable<DayBlock["calendarSchedule"]>)=>{
@@ -73,7 +74,8 @@ function EventEditor({event,day,selected,onClose,initialTitle=""}:{event?:Event;
   const payload=():RequestBody<"/api/v1/calendar/events","post">=>{
     if(!title.trim()||from>to||(!allDay&&(!start||!end||`${to}T${end}`<=`${from}T${start}`)))throw new Error("Invalid event details");
     const body:RequestBody<"/api/v1/calendar/events","post">={title:title.trim(),description:description.trim()||null,schedule:allDay?{kind:"ALL_DAY",timezone,startDate:from,endDate:addDaysToDay(to,1)}:{kind:"TIMED",timezone,localStart:`${from}T${start}`,localEnd:`${to}T${end}`}};
-    if(rule!=="NONE")body.recurrence={version:1,startDate:from,endDate:null,localTime:allDay?"00:00":start,timezone,rule:{kind:rule,interval:Number(interval)},exclusionDates:[]};
+    if(rule==="STOP")(body as {recurrence:unknown}).recurrence=null;
+    else if(rule!=="NONE")body.recurrence={version:1,startDate:from,endDate:null,localTime:allDay?"00:00":start,timezone,rule:{kind:rule,interval:Number(interval)},exclusionDates:[]};
     else if(event?.recurrence)body.recurrence=event.recurrence;
     return body;
   };
@@ -96,7 +98,7 @@ function EventEditor({event,day,selected,onClose,initialTitle=""}:{event?:Event;
     <Switch label={t("allDay")} checked={allDay} onCheckedChange={setAllDay}/><p className="text-xs text-fg-muted">{timezone}</p>
     <div className="grid gap-3 sm:grid-cols-2"><RuntimeField label={t("from")}><DatePicker value={dayToLocalDate(from)} onValueChange={d=>setFrom(localDateToDay(d))}/></RuntimeField><RuntimeField label={t("toInclusive")}><DatePicker value={dayToLocalDate(to)} onValueChange={d=>setTo(localDateToDay(d))}/></RuntimeField></div>
     {!allDay?<div className="grid grid-cols-2 gap-3"><RuntimeField label={t("startTime")}><Input type="time" required value={start} onChange={e=>setStart(e.target.value)}/></RuntimeField><RuntimeField label={t("endTime")}><Input type="time" required value={end} onChange={e=>setEnd(e.target.value)}/></RuntimeField></div>:null}
-    <Select aria-label={t("repeat")} disabled={scope==="THIS_OCCURRENCE"} value={rule} onValueChange={v=>setRule(v as typeof rule)}><SelectItem value="NONE">{event?.recurrence?t("keepRecurrence"):t("noRepeat")}</SelectItem><SelectItem value="DAILY">{t("scheduleRules.DAILY")}</SelectItem><SelectItem value="WEEKLY">{t("scheduleRules.WEEKLY")}</SelectItem></Select>{rule!=="NONE"?<RuntimeField label={t("interval")}><Input type="number" min={1} max={1000} value={interval} onChange={e=>setInterval(e.target.value)} required/></RuntimeField>:null}
+    <Select aria-label={t("repeat")} disabled={scope==="THIS_OCCURRENCE"} value={rule} onValueChange={v=>setRule(v as typeof rule)}><SelectItem value="NONE">{event?.recurrence?t("keepRecurrence"):t("noRepeat")}</SelectItem>{event?.recurrence&&scope==="ENTIRE_SERIES"&&isLocalTree()?<SelectItem value="STOP">{t("noRepeat")}</SelectItem>:null}<SelectItem value="DAILY">{t("scheduleRules.DAILY")}</SelectItem><SelectItem value="WEEKLY">{t("scheduleRules.WEEKLY")}</SelectItem></Select>{rule!=="NONE"&&rule!=="STOP"?<RuntimeField label={t("interval")}><Input type="number" min={1} max={1000} value={interval} onChange={e=>setInterval(e.target.value)} required/></RuntimeField>:null}
     {event?.recurrence?<Select aria-label={t("seriesScope")} value={scope} onValueChange={v=>changeScope(v as typeof scope)}><SelectItem value="ENTIRE_SERIES">{t("entireSeries")}</SelectItem>{selected?.block.recurrenceKey?<><SelectItem value="THIS_OCCURRENCE">{t("thisOccurrence")}</SelectItem><SelectItem value="THIS_AND_FUTURE">{t("thisAndFuture")}</SelectItem></>:null}</Select>:null}
     <Button variant="secondary" onClick={()=>setCheck(true)}>{t("checkConflicts")}</Button>{check?<><p className="text-xs text-fg-muted">{t("conflictsAdvisory")}</p>{conflicts.isPending?<LoadingState/>:conflicts.error?<RuntimeError error={conflicts.error} retry={()=>void conflicts.refetch()}/>:conflicts.data?.pages.flatMap(p=>p.items).map((c,i)=><p key={i} className="text-sm text-warning-text">{format.dateHeader(dayOfInstant(c.startAt))} · {format.clock(instantToClockTime(c.startAt))} – {format.clock(instantToClockTime(c.endAt))}</p>)}{conflicts.hasNextPage?<Button disabled={conflicts.isFetchingNextPage} onClick={()=>void conflicts.fetchNextPage()}>{t("more")}</Button>:null}</>:null}
     {save.error?<RuntimeError error={save.error} retry={()=>{void client.invalidateQueries({queryKey:["calendar-event"]});void client.invalidateQueries({queryKey:["blocks"]});}}/>:null}

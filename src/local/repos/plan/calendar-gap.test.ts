@@ -393,15 +393,19 @@ describe("recurring events", () => {
     expect((await day("2026-10-17")).map((b) => b.title)).toEqual(["Early"]);
   });
 
-  it("ENTIRE_SERIES replaces the definition and drops exceptions that no longer exist", async () => {
+  it("ENTIRE_SERIES replaces the definition, keeps occurrence edits over a time change and drops those whose day is gone", async () => {
     const event = await series();
     const call = (body: object, revision: number) => gapOn().calendar.createEventsByIdSeries({ path: { id: event.id }, header: match(revision), body: body as never });
     await call({ scope: "THIS_OCCURRENCE", recurrenceKey: "2026-10-15T09:00", exceptionRevision: 0, patch: { title: "One-off" } }, 1);
     const entire = await call({ scope: "ENTIRE_SERIES", event: { title: "Standup", description: "daily", schedule: timed(TODAY, "10:00", "11:00"), recurrence: daily(TODAY, "09:00") } }, 2);
-    // The occurrence time follows the event's schedule (10:00), so the 09:00 exception is orphaned.
+    // The series moves to 10:00; the edited occurrence keeps its key and stays as it was (as the server does).
     expect(entire.event).toMatchObject({ revision: 3, description: "daily", recurrence: { localTime: "10:00" } });
-    expect((await day("2026-10-15")).map((b) => [b.title, b.start, b.exceptionRevision])).toEqual([["Standup", "2026-10-15T10:00:00+03:30", 0]]);
-    expect(await status(call({ scope: "ENTIRE_SERIES", event: { title: "", schedule: timed(TODAY, "10:00", "11:00") } }, 3))).toBe(400);
+    expect((await day("2026-10-15")).map((b) => [b.title, b.start, b.exceptionRevision])).toEqual([["One-off", "2026-10-15T09:00:00+03:30", 1]]);
+    expect((await day("2026-10-16")).map((b) => [b.title, b.start])).toEqual([["Standup", "2026-10-16T10:00:00+03:30"]]);
+    // Weekly from today: the 15th is no longer a day of the series.
+    await call({ scope: "ENTIRE_SERIES", event: { title: "Standup", schedule: timed(TODAY, "10:00", "11:00"), recurrence: { ...daily(TODAY, "10:00"), rule: { kind: "WEEKLY", interval: 1 } } } }, 3);
+    expect(await day("2026-10-15")).toEqual([]);
+    expect(await status(call({ scope: "ENTIRE_SERIES", event: { title: "", schedule: timed(TODAY, "10:00", "11:00") } }, 4))).toBe(400);
     expect(await status(gapOn().calendar.createEventsByIdSeries({ path: { id: "nope" }, header: match(1), body: { scope: "CANCEL_FUTURE", recurrenceKey: "k" } }))).toBe(404);
   });
 });

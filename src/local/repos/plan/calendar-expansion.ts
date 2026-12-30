@@ -95,7 +95,7 @@ export function expandSeries(master: BlockRow, day: string): TimeBlock[] {
   const out: TimeBlock[] = [];
   const last = addDaysToDay(day, 2);
   for (let date = addDaysToDay(day, -durationDays - 2); date <= last; date = addDaysToDay(date, 1)) {
-    const key = occurrenceKey(date, def.localTime);
+    const key = occurrenceKey(date, extras.identityTime ?? def.localTime);
     if (stopped(key) || extras.exceptions[key] || !matchesDate(def, date)) continue;
     const block = occurrenceBlock(master, key, occurrenceSchedule(master, def, date), master.title, 0);
     if (block && overlapsDay(block, day)) out.push(block);
@@ -116,7 +116,7 @@ export function occurrenceAt(master: BlockRow, key: string): { schedule: Calenda
   const def = extras?.recurrence;
   if (!extras || !def) return null;
   const date = key.slice(0, 10);
-  if (key !== occurrenceKey(date, def.localTime) || !matchesDate(def, date)) return null;
+  if (key !== occurrenceKey(date, extras.identityTime ?? def.localTime) || !matchesDate(def, date)) return null;
   if ((extras.splitBefore && key >= extras.splitBefore) || (extras.fromKey && key < extras.fromKey)) return null;
   const exception = extras.exceptions[key];
   const found = exception?.schedule ? withInstants(exception.schedule) : occurrenceSchedule(master, def, date);

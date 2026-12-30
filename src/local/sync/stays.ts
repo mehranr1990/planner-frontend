@@ -25,8 +25,6 @@ export const PROBES: Readonly<Record<string, Probe>> = {};
 
 /** Gaps a person sees item by item, or for which this device can hold nothing. */
 export const SHOWN_PER_ITEM: Readonly<Record<string, string>> = {
-  "recurrence-master-edit": "refused: RECURRENCE_MASTER",
-  "calendar-recurrence-edit": "waiting",
   "reminder-task-rule": "waiting",
   "habit-unit": "waiting",
   "file-versions": "waiting: versions-not-synced (Project files)",
