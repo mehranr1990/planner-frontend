@@ -162,6 +162,7 @@
     "DUPLICATE_ON_SERVER": "The cloud already has another item like this.",
     "NATURAL_KEY_EXISTS": "The cloud already has another item like this.",
     "ID_UNAVAILABLE": "The server already used this identifier.",
+    "TARGET_DELETED": "What this belonged to was permanently deleted in the cloud.",
     "INVALID_OPERATION": "The server does not allow this change.",
     "VALIDATION_FAILED": "A value is not accepted by the server. Edit the item, then retry.",
     "STALE_REVISION": "It kept changing in the cloud.",
@@ -209,6 +210,8 @@
     "SAVINGS_GOAL_VERSION": "Savings goal history",
     "HABIT_ENTRY_VERSION": "Habit history",
     "NOTE_VERSION": "Note history",
+    "JOURNAL_VERSION": "Journal history",
+    "MOOD_VERSION": "Mood history",
     "CLIENT_RECORD": "Extra details",
     "PROJECT_RISK_HISTORY": "Risk history",
     "PROJECT_WORKFLOW": "Project boards",
@@ -313,7 +316,8 @@
     "GOAL": "Comment on goal",
     "DOCUMENT": "Comment on document",
     "MORNING": "Morning review",
-    "EVENING": "Evening review"
+    "EVENING": "Evening review",
+    "MOOD": "Note on a mood"
   },
   "notSyncedParts": {
     "review-or-blocked-status": "in-review or blocked status",

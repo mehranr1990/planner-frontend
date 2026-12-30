@@ -27,7 +27,6 @@ export const PROBES: Readonly<Record<string, Probe>> = {};
 export const SHOWN_PER_ITEM: Readonly<Record<string, string>> = {
   "reminder-task-rule": "waiting",
   "habit-unit": "waiting",
-  "web-writing-history": "cloud only; nothing on this device",
 };
 
 export const openGaps = (): string[] => [...new Set(knownGaps().map((entry) => entry.slice(entry.lastIndexOf(":") + 1)))];

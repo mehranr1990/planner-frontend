@@ -8,6 +8,8 @@
  * device's clock), else added. Then neighbours that say the same thing are folded: the history never records "no
  * change", so two equal neighbours are one version seen twice.
  */
+import type { EnergyLevel, JournalEntry, MoodLevel } from "@/data/domain";
+import { blankEntry, isBlankEntry } from "@/data/mock/mock-journal";
 import { decimalText } from "../../repos/habits/entries";
 import { revisionId } from "../../repos/habits/entry-revisions";
 import { entryRevisionsTable, habitsTable, type EntryRevisionRow } from "../../repos/habits/rows";
@@ -17,6 +19,7 @@ import { readLink, recordsTable } from "../tables";
 import type { AdapterCtx, EntityAdapter, Fields } from "../types";
 import type { RecordKind } from "./client-record";
 import { agreedOnly, recordOf } from "./client-record-b";
+import { dayFields, journalAdapter, levelOf } from "./writing";
 
 type HabitVersion = { entryId: string; habitId: string; kind: EntryRevisionRow["kind"]; state: EntryRevisionRow["state"]; localDate: string; value: string | null; recordedAt: string };
 type NoteVersion = { noteId: string; title: string; content: string; state: NoteDto["state"]; folderId: string | null; taskId: string | null; goalId: string | null; createdAt: string; recordedAt: string };
@@ -364,30 +367,36 @@ const snapshotContent = (row: Pick<JournalRevisionRow, "deleted" | "entry" | "fr
 const snapshotSlot = (row: JournalRevisionRow) => safe(`${row.at}:${digest(snapshotContent(row))}`);
 const ofRef = (ctx: AdapterCtx, ref: string) => journalRevisionsTable(ctx.db).where("ref").equals(ref).toArray();
 
-/** Puts another device's snapshot into the list: by time, equal neighbours folded, what is current now stays last. */
-async function mergeSnapshot(ctx: AdapterCtx, ref: string, incoming: Omit<JournalRevisionRow, "id">): Promise<void> {
-  const table = journalRevisionsTable(ctx.db);
-  const stored = await ofRef(ctx, ref);
-  if (stored.some((row) => row.at === incoming.at && snapshotContent(row) === snapshotContent(incoming))) return;
-  // What sync itself wrote with the same words is this edit's echo here (or the step before its mood arrived).
-  const words = (row: Pick<JournalRevisionRow, "deleted" | "entry" | "free">) => JSON.stringify(row.entry ? [row.deleted, row.entry.wentWell, row.entry.text] : [row.deleted, row.free?.content]);
+type Snapshot = Omit<JournalRevisionRow, "id">;
+
+/** The day's (or record's) current row and tombstone. */
+async function currentOf(ctx: AdapterCtx, ref: string) {
   const day = DAY.test(ref) ? await journalTable(ctx.db).get(ref) : undefined;
   const free = DAY.test(ref) ? undefined : await journalRecordsTable(ctx.db).get(ref);
   const tombstone = DAY.test(ref) && !day ? await tombstoneTable(ctx.db).get(ref) : undefined;
-  const current = day
-    ? { deleted: false, entry: day.entry, at: day.updatedAt }
+  const current: Snapshot | null = day
+    ? { ref, rev: day.rev, deleted: false, entry: day.entry, at: day.updatedAt }
     : free
-      ? { deleted: free.deleted, free: { title: free.title, content: free.content, localDate: free.day, timezone: free.timezone, deleted: free.deleted }, at: free.updatedAt }
+      ? { ref, rev: free.rev, deleted: free.deleted, free: { title: free.title, content: free.content, localDate: free.day, timezone: free.timezone, deleted: free.deleted }, at: free.updatedAt }
       : null;
+  return { day, free, tombstone, current };
+}
+
+/**
+ * Numbers the list in time order (equal neighbours folded, what is current now last) and stores it when it differs.
+ * The current row's number follows the list and is never lowered (screens hold it).
+ */
+async function storeList(ctx: AdapterCtx, ref: string, stored: JournalRevisionRow[], rows: readonly Snapshot[]): Promise<void> {
+  const table = journalRevisionsTable(ctx.db);
+  const { day, free, tombstone, current } = await currentOf(ctx, ref);
   // What is current now is part of the list even where no snapshot of it was taken.
-  const known = current && [...stored, incoming].some((row) => snapshotContent(row) === snapshotContent(current));
-  const extra = current && !known ? [{ ...current, ref, id: "", rev: 0, arrived: true }] : [];
-  const sorted = [...extra, ...stored.filter((row) => !row.arrived || words(row) !== words(incoming)), { ...incoming, id: "" }].sort((a, b) => a.at - b.at || a.rev - b.rev);
+  const known = current && rows.some((row) => snapshotContent(row) === snapshotContent(current));
+  const extra = current && !known ? [{ ...current, rev: 0, arrived: true }] : [];
+  const sorted = [...extra, ...rows].map((row) => ({ ...row, id: "" })).sort((a, b) => a.at - b.at || a.rev - b.rev);
   const list: JournalRevisionRow[] = [];
   for (const row of sorted) if (!list.length || snapshotContent(list.at(-1)!) !== snapshotContent(row)) list.push(row);
   const at = current ? list.findLastIndex((row) => snapshotContent(row) === snapshotContent(current)) : -1;
   if (at >= 0) list.push(...list.splice(at, 1));
-  // Screens hold the current number: it is never lowered.
   const numbered = list.filter((row) => !(row.entry && row.deleted)).length;
   let rev = Math.max(0, (day?.rev ?? free?.rev ?? tombstone?.rev ?? 0) - numbered);
   const next = list.map((row) => {
@@ -396,12 +405,188 @@ async function mergeSnapshot(ctx: AdapterCtx, ref: string, incoming: Omit<Journa
     if (!removal || !rev) rev += 1;
     return { ...row, rev, id: removal ? `${ref}:${rev}:d` : `${ref}:${rev}` };
   });
-  await table.bulkDelete(stored.map((row) => row.id));
-  await table.bulkPut(next);
-  if (day) await journalTable(ctx.db).put({ ...day, rev });
-  if (free) await journalRecordsTable(ctx.db).put({ ...free, rev });
-  if (tombstone) await tombstoneTable(ctx.db).put({ ...tombstone, rev });
+  const byRev = (a: JournalRevisionRow, b: JournalRevisionRow) => a.id.localeCompare(b.id);
+  if (!same([...next].sort(byRev), [...stored].sort(byRev))) {
+    await table.bulkDelete(stored.map((row) => row.id));
+    await table.bulkPut(next);
+  }
+  if (day && day.rev !== rev) await journalTable(ctx.db).put({ ...day, rev });
+  if (free && free.rev !== rev) await journalRecordsTable(ctx.db).put({ ...free, rev });
+  if (tombstone && tombstone.rev !== rev) await tombstoneTable(ctx.db).put({ ...tombstone, rev });
 }
+
+/** Puts another device's snapshot into the list. */
+async function mergeSnapshot(ctx: AdapterCtx, ref: string, incoming: Snapshot): Promise<void> {
+  const stored = await ofRef(ctx, ref);
+  if (stored.some((row) => row.at === incoming.at && snapshotContent(row) === snapshotContent(incoming))) return;
+  // What sync itself wrote with the same words is this edit's echo here (or the step before its mood arrived).
+  const words = (row: Pick<JournalRevisionRow, "deleted" | "entry" | "free">) => JSON.stringify(row.entry ? [row.deleted, row.entry.wentWell, row.entry.text] : [row.deleted, row.free?.content]);
+  await storeList(ctx, ref, stored, [...stored.filter((row) => !row.arrived || words(row) !== words(incoming)), incoming]);
+}
+
+// ── journal and mood versions of the server ──────────────────────────────────────────────────────────────────
+
+/*
+ * JOURNAL_VERSION / MOOD_VERSION (pull only): every version the server keeps, including those made online, in two
+ * separate streams (text, mood). The list of a day is what devices saved, plus, for each version those saves do not
+ * account for, the whole snapshot the server had at that instant. Each stream is matched on its own, by content and
+ * count (one save reaches the server as two versions). The snapshots sync wrote itself (`arrived`) are rebuilt from
+ * these each time: they carry this device's clock and steps between the two streams that never existed.
+ */
+const JOURNAL_VERSION = "JOURNAL_VERSION";
+const MOOD_VERSION = "MOOD_VERSION";
+type JournalVersion = {
+  entryId: string; revision: number; kind: "CHECK_IN" | "FREEFORM"; localDate: string; timezone: string; title: string | null;
+  content: string; tags: string[]; prompts: JournalEntry["prompts"]; deleted: boolean; recordedAt: string;
+};
+type MoodVersion = { moodId: string; revision: number; mood: number; energy: number | null; localDate: string; state: string; recordedAt: string };
+type Text = { deleted: boolean; wentWell: string; text: string; prompts: JournalEntry["prompts"]; tags: string[] };
+type Mood = { mood: MoodLevel; energy: EnergyLevel | null; at: string } | null;
+
+const NO_TEXT: Text = { deleted: false, wentWell: "", text: "", prompts: [], tags: [] };
+const textKey = (t: Text) => JSON.stringify([t.deleted, t.wentWell, t.text, t.prompts.map((p) => [p.id, p.answer]), t.tags]);
+const moodKey = (m: { mood: number | null; energy: EnergyLevel | null } | null) => (m?.mood == null ? "none" : `${m.mood}|${m.energy}`);
+function localText(row: Snapshot): Text {
+  if (!row.entry) return NO_TEXT;
+  const { wentWell, text, prompts, tags } = dayFields(row.ref, row.entry);
+  return { deleted: row.deleted, wentWell, text, prompts, tags };
+}
+function serverText(ctx: AdapterCtx, v: JournalVersion): Text {
+  const { text, wentWell, prompts, tags } = journalAdapter.toFields(ctx, { ...v, content: { content: v.content } }) as unknown as Text;
+  return { deleted: v.deleted, wentWell, text, prompts, tags };
+}
+
+type Run = { at: number; content: string };
+/** The values one stream went through: repeats folded, a leading "nothing" left out. */
+function runs(list: readonly Run[], nothing: string): Run[] {
+  const out: Run[] = [];
+  for (const item of list) if (item.content !== (out.at(-1)?.content ?? nothing)) out.push(item);
+  return out;
+}
+/**
+ * The server versions no save of this device stands for. A save reaches the server at or after it is made: each takes
+ * the earliest such version of the same words, or (clocks apart) the latest one before it.
+ */
+function unlisted(server: readonly Run[], local: readonly Run[]): number[] {
+  const free = [...server];
+  for (const save of [...local].sort((a, b) => a.at - b.at)) {
+    let found = free.findIndex((v) => v.content === save.content && v.at >= save.at);
+    if (found < 0) found = free.findLastIndex((v) => v.content === save.content);
+    if (found >= 0) free.splice(found, 1);
+  }
+  return free.map((v) => v.at);
+}
+const inOrder = (a: { recordedAt: string; revision: number }, b: { recordedAt: string; revision: number }) => at(a.recordedAt) - at(b.recordedAt) || a.revision - b.revision;
+
+/** A day entry: the two streams interleaved by the server's instants. */
+async function mergeDayVersions(ctx: AdapterCtx, day: string, journal: JournalVersion[], moods: MoodVersion[]): Promise<void> {
+  const events = [...journal.map((v) => ({ ...v, text: v })), ...moods.map((v) => ({ ...v, felt: v }))].sort(inOrder) as ({ recordedAt: string; revision: number; text?: JournalVersion; felt?: MoodVersion })[];
+  let text = NO_TEXT;
+  const feelings = new Map<string, MoodVersion>();
+  const states: { at: number; text: Text; mood: Mood }[] = [];
+  for (const event of events) {
+    if (event.text) text = serverText(ctx, event.text);
+    if (event.felt) feelings.set(event.felt.moodId, event.felt);
+    // The day's mood is the newest one still recorded, as both apps show it.
+    const newest = [...feelings.values()].filter((m) => m.state !== "VOID").sort(inOrder).at(-1);
+    states.push({ at: at(event.recordedAt), text, mood: newest ? { mood: newest.mood as MoodLevel, energy: levelOf(newest.energy), at: newest.recordedAt } : null });
+  }
+  if (!states.length) return;
+  const stored = (await ofRef(ctx, day)).sort((a, b) => a.rev - b.rev || Number(a.deleted) - Number(b.deleted));
+  const { day: row, tombstone } = await currentOf(ctx, day);
+  const final = states.at(-1)!;
+  // Not here yet, although the server has it: its own record brings it first.
+  if (!row && !tombstone && !stored.length && (!final.text.deleted || final.mood)) return;
+  const kept = stored.filter((r) => !r.arrived);
+  const texts = (list: readonly { at: number; text: Text }[]) => runs(list.map((s) => ({ at: s.at, content: textKey(s.text) })), textKey(NO_TEXT));
+  const felt = (list: readonly { at: number; mood: { mood: number | null; energy: EnergyLevel | null } | null }[]) => runs(list.map((s) => ({ at: s.at, content: moodKey(s.mood) })), "none");
+  const here = kept.map((r) => ({ at: r.at, text: localText(r), mood: r.entry ?? null }));
+  const missing = new Set([...unlisted(texts(states), texts(here)), ...unlisted(felt(states), felt(here))]);
+  const added: Snapshot[] = [];
+  for (const state of states) {
+    if (!missing.has(state.at)) continue;
+    const entry: JournalEntry = {
+      ...blankEntry(day, new Date(state.at).toISOString()),
+      wentWell: state.text.wentWell, text: state.text.text, prompts: state.text.prompts, tags: state.text.tags,
+      mood: state.mood?.mood ?? null, energy: state.mood?.energy ?? null, checkedInAt: state.mood?.at ?? null,
+    };
+    if (!state.text.deleted && isBlankEntry(entry) && !felt(states).some((r) => r.at === state.at)) continue;
+    added.push({ ref: day, rev: 0, at: state.at, deleted: state.text.deleted, entry, arrived: true });
+  }
+  await storeList(ctx, day, stored, [...kept, ...added]);
+  // Written and removed online before this device saw the day: it is listed among the removed ones.
+  if (!row && !tombstone && !stored.length) {
+    const last = (await ofRef(ctx, day)).filter((r) => r.deleted).sort((a, b) => b.rev - a.rev)[0];
+    if (last) await tombstoneTable(ctx.db).put({ id: day, kind: "journal", rev: last.rev, deletedAt: last.at });
+  }
+}
+
+/** A freeform record: one stream. */
+async function mergeRecordVersions(ctx: AdapterCtx, ref: string, list: JournalVersion[]): Promise<void> {
+  const sorted = [...list].sort(inOrder);
+  const free = (v: JournalVersion) => ({ title: v.title, content: v.content, localDate: v.localDate, timezone: v.timezone, deleted: v.deleted });
+  const contentOf = (r: Pick<JournalRevisionRow, "deleted" | "free">) => snapshotContent(r);
+  const server = runs(sorted.map((v) => ({ at: at(v.recordedAt), content: contentOf({ deleted: v.deleted, free: free(v) }) })), "");
+  const stored = (await ofRef(ctx, ref)).sort((a, b) => a.rev - b.rev);
+  let row = (await currentOf(ctx, ref)).free;
+  const last = sorted.at(-1)!;
+  if (!row) {
+    // Live on the server: its own record brings it first.
+    if (!last.deleted) return;
+    const made = sorted[0]!;
+    row = { id: ref, day: last.localDate, createdAt: made.recordedAt, recordedAt: last.recordedAt, updatedAt: at(last.recordedAt), rev: 1, deleted: true, title: last.title, content: last.content, timezone: last.timezone };
+    await journalRecordsTable(ctx.db).put(row);
+  }
+  const kept = stored.filter((r) => !r.arrived);
+  const missing = new Set(unlisted(server, runs(kept.map((r) => ({ at: r.at, content: contentOf(r) })), "")));
+  const added = sorted.filter((v) => missing.has(at(v.recordedAt))).map((v) => ({ ref, rev: 0, at: at(v.recordedAt), deleted: v.deleted, free: free(v), arrived: true }));
+  await storeList(ctx, ref, stored, [...kept, ...added]);
+}
+
+/** The record's own change is still on its way here (or waits for the person): merged after it. */
+const behind = async (ctx: AdapterCtx, type: string, localId: string) => !!(await recordOf(ctx, type, localId))?.shadow;
+
+function versionAdapter(type: string, order: number, prepare?: (ctx: AdapterCtx) => Promise<void>): EntityAdapter<Record<string, never>> {
+  return {
+    type,
+    order,
+    space: "personal",
+    tables: ["notesJournal", "notesJournalRecords", "notesJournalRevisions", "notesTombstones", "syncRecords", "syncIds"],
+    important: [],
+    text: [],
+    outbox: {},
+    listLocal: async () => [],
+    read: async (ctx, localId) => ((await recordOf(ctx, type, localId))?.base ? { fields: {} } : null),
+    toFields: () => ({}),
+    command: () => null,
+    write: async () => {},
+    async remove() {},
+    ...(prepare ? { prepare } : {}),
+  };
+}
+
+const journalVersionAdapter = versionAdapter(JOURNAL_VERSION, 65);
+/** One transaction per day or record: an interrupted pass leaves whole lists only. */
+const moodVersionAdapter = versionAdapter(MOOD_VERSION, 66, async (ctx) => {
+  const days = new Map<string, { journal: JournalVersion[]; moods: MoodVersion[] }>();
+  const day = (id: string) => days.get(id) ?? days.set(id, { journal: [], moods: [] }).get(id)!;
+  const records = new Map<string, JournalVersion[]>();
+  for (const v of await versions<JournalVersion>(ctx, JOURNAL_VERSION)) {
+    if (v.kind === "CHECK_IN") day(v.localDate).journal.push(v);
+    else records.set(v.entryId, [...(records.get(v.entryId) ?? []), v]);
+  }
+  for (const v of await versions<MoodVersion>(ctx, MOOD_VERSION)) day(v.localDate).moods.push(v);
+  const whole = (work: () => Promise<void>) => ctx.db.transaction("rw", moodVersionAdapter.tables.map((name) => ctx.db.table(name)), work);
+  for (const [id, { journal, moods }] of days)
+    await whole(async () => {
+      if (!(await behind(ctx, "JOURNAL", id)) && !(await behind(ctx, "MOOD", id))) await mergeDayVersions(ctx, id, journal, moods);
+    });
+  for (const [serverId, list] of records)
+    await whole(async () => {
+      const ref = await ctx.localId("JOURNAL", serverId);
+      if (!(await behind(ctx, "JOURNAL", ref))) await mergeRecordVersions(ctx, ref, list);
+    });
+});
 
 const journalRevisionKind: RecordKind = {
   kind: "JOURNAL_REVISION",
@@ -448,5 +633,5 @@ const journalRevisionKind: RecordKind = {
   remove: async () => {},
 };
 
-export const historyAdapters = [habitHistoryAdapter, noteHistoryAdapter];
+export const historyAdapters = [habitHistoryAdapter, noteHistoryAdapter, journalVersionAdapter, moodVersionAdapter];
 export const historyKinds: readonly RecordKind[] = [habitRevisionKind, noteRevisionKind, journalRevisionKind];

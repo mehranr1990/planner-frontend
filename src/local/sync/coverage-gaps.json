@@ -1,5 +1,4 @@
 [
-  "behaviour:web-writing-history",
   "habitReminders.taskId:reminder-task-rule",
   "habits.target:habit-unit"
 ]

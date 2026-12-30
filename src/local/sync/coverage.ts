@@ -54,7 +54,6 @@ const gapList = <const T extends Record<string, readonly [Domain, Missing, strin
 
 export const GAPS = gapList({
   "habit-unit": ["habits", "server", "Change of a habit's type or unit"],
-  "web-writing-history": ["writing", "client", "Intermediate journal and mood versions made online stay in the cloud history; they are not listed here"],
   "reminder-task-rule": ["habits", "server", "A reminder counted from the dates of a Project task or of a deleted task"],
 });
 
@@ -860,7 +859,6 @@ export const PLANNER_COVERAGE = fields<PlannerSettings>()({
 
 /** Things a field map cannot show. They count as gaps until they are implemented. */
 export const BEHAVIOUR_GAPS: readonly GapId[] = [
-  "web-writing-history",
 ];
 
 /**
