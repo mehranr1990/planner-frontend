@@ -187,6 +187,8 @@ export interface ScopeRow {
   gen: number;
   sweeping: boolean;
   status: string;
+  /** A deleted Project: until when its deletion can be taken back, as the server last said. Absent = it can not. */
+  recoverableUntil?: string;
   mode: "READ_WRITE" | "READ_ONLY";
   /** This account has had write access to the Project here: it is the person's own, not one shared with them. */
   own?: boolean;

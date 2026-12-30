@@ -7,6 +7,7 @@ import { assertAdapterContract } from "./adapter-contract";
 import { goalAdapter, lifeAreaAdapter } from "./adapters/goals";
 import { taskAdapter } from "./adapters/tasks";
 import { createSyncEngine } from "./engine";
+import { createProjectLifecycle } from "./project-lifecycle";
 import { merge3 } from "./merge";
 import { createSyncRegistry } from "./registry";
 import { resetSyncLink } from "./reset";
@@ -68,6 +69,34 @@ describe("sync engine gating", () => {
     release();
     expect((await first).state).toBe("offline");
     expect(await db.table("syncState").get("lease")).toBeUndefined();
+  });
+});
+
+describe("a deleted Project", () => {
+  it("is offered for a cloud restore only while the server says the deletion can be taken back", async () => {
+    const db = await open();
+    const project = await createLocalRepositories(db).projectCreate.create({ name: "Gone", key: "GON", template: "kanban", startDate: "", endDate: "" });
+    await db.table("syncState").put({ key: "link", accountId: "u", status: "linked", watermark: (await db.outbox.orderBy("seq").last())!.seq, consent: { textVersion: "p18-1", at: 1 }, catalog: registry.adapters.map((a) => `${a.type}@${a.version ?? 1}`) });
+    await db.table("syncState").put({ key: "scope:s", scopeId: "s", projectId: project.id, cursor: "1", gen: 1, sweeping: false, status: "ACTIVE", mode: "READ_WRITE", own: true });
+    let recoverableUntil: string | undefined = new Date(Date.now() + 86_400_000).toISOString();
+    const page = (extra: object) => ({ scopeId: null, phase: "INCREMENTAL", reset: false, epoch: "e", cursor: "1", hasMore: false, items: [], ...extra });
+    const transport: SyncTransport = {
+      status: async () => ({ epoch: "e", entities: [], operations: [] }),
+      scopes: async () => [],
+      pull: async ({ scope }) => page(scope ? { status: "DELETED", ...(recoverableUntil ? { recoverableUntil } : {}) } : { status: "ACTIVE" }) as never,
+      push: async () => [],
+    };
+    const engine = createSyncEngine({ db, registry, transport, sessionAccountId: async () => "u", storage: null });
+    const lifecycle = createProjectLifecycle({ db, engine, transport, sessionAccountId: async () => "u" });
+    await engine.runOnce();
+    expect(await lifecycle.pending()).toEqual([{ projectId: project.id, name: "Gone", action: "restore" }]);
+    // Known from before and not asked again (Sync off and on drops the cursor): the deadline still holds.
+    await db.table("syncState").update("scope:s", { recoverableUntil: new Date(Date.now() - 1000).toISOString() });
+    expect(await lifecycle.pending()).toEqual([]);
+    // Deleted for good.
+    recoverableUntil = undefined;
+    await engine.runOnce();
+    expect(await lifecycle.pending()).toEqual([]);
   });
 });
 

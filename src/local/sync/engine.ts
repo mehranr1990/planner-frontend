@@ -366,7 +366,8 @@ export function createSyncEngine(options: SyncEngineOptions) {
               }
               else await registry.projects.hold(ctx, local);
             }
-            await stateTable(db).put({ ...known, status: page.status });
+            // Sent only while the deletion can still be taken back.
+            await stateTable(db).put({ ...known, status: page.status, recoverableUntil: page.recoverableUntil });
           }, true);
         return count;
       }
