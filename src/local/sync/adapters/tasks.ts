@@ -14,7 +14,7 @@ import type { AdapterCtx, Command, EntityAdapter, Ref } from "../types";
 import { refillRecords } from "./client-record";
 import { changed } from "./goals";
 import { taskRecordKinds } from "./record-tasks";
-import { WAIT, isProjectTask, labelLocalId, labelServerId, labelsOfTask, receivedChecklist, recordOf, taskBusy, taskRev, tasksUnderLabel } from "./task-links";
+import { WAIT, isProjectTask, isSeriesMaster, labelLocalId, labelServerId, labelsOfTask, receivedChecklist, recordOf, taskBusy, taskRev, tasksUnderLabel } from "./task-links";
 
 const series = (db: LocalDb) => db.table<RecurrenceRow, string>("taskRecurrences");
 const occurrences = (db: LocalDb) => db.table<OccurrenceRow, string>("taskRecurrenceOccurrences");
@@ -72,8 +72,17 @@ async function masterUnsent(db: LocalDb, taskId: string): Promise<boolean> {
   return false;
 }
 
+/** A repeat made here that the server has not taken yet: it accepts only an open task, so a completion waits for it. */
+async function hasUnsentSeries(db: LocalDb, taskId: string): Promise<boolean> {
+  for (const own of await series(db).where("taskId").equals(taskId).toArray()) {
+    if (own.retiredAt) continue;
+    const record = await recordOf(db, "RECURRENCE", own.id);
+    if (!record?.rev && !record?.blocked && !record?.keptLocal) return true;
+  }
+  return false;
+}
+
 const DUE_TIME = "23:59";
-const MASTER_FIELDS = ["title", "description", "priority", "energy", "context", "estimatedMinutes", "category"];
 
 function taskBody(fields: Partial<TaskFields>, full: TaskFields): Record<string, unknown> {
   const body: Record<string, unknown> = {};
@@ -98,7 +107,7 @@ const decisionOf = (row: Pick<OccurrenceRow, "state" | "reason">): "SKIPPED" | "
 
 export const taskAdapter: EntityAdapter<TaskFields> = {
   type: "TASK",
-  version: 3,
+  version: 4,
   order: 30,
   space: "personal",
   tables: ["tasks", "tombstones", "projectTasks", "projectTaskTombstones", "taskRecurrences", "taskRecurrenceOccurrences", "taskLabels", "planBlocks", "planDays", "syncOps"],
@@ -150,6 +159,7 @@ export const taskAdapter: EntityAdapter<TaskFields> = {
       if (record?.rev) requires.push({ type: "LABEL", localId: label });
     }
     if (record?.rev && row.status === "done" && (record.base as TaskFields | null)?.status === "open" && (await hasUnsentPlanning(ctx.db, localId))) requires.push(WAIT(localId));
+    if (record?.rev && row.status === "done" && (record.base as TaskFields | null)?.status === "open" && (await hasUnsentSeries(ctx.db, localId))) requires.push(WAIT(localId));
     if (row.parentTaskId) requires.push({ type: "TASK", localId: row.parentTaskId });
     if (row.recurrenceOccurrenceId) requires.push({ type: "TASK_OCCURRENCE", localId: row.recurrenceOccurrenceId });
     return {
@@ -206,8 +216,6 @@ export const taskAdapter: EntityAdapter<TaskFields> = {
     };
   },
   async command(ctx, { localId, desired, server, serverData, serverDeleted }): Promise<Command | null> {
-    // A series master takes no TASK_* command (the server refuses RECURRENCE_MASTER, which is then shown to the
-    // person): an edit made before this device learnt the task repeats is never dropped silently.
     const row = await tasksTable(ctx.db).get(localId);
     if (!desired) {
       if (!server) return null;
@@ -222,24 +230,18 @@ export const taskAdapter: EntityAdapter<TaskFields> = {
       const body = Object.fromEntries(Object.entries(taskBody(rest, desired)).filter(([key, value]) => key === "title" || (value !== null && value !== "NONE")));
       return { operation: "TASK_CREATE", baseRevision: 0, body };
     }
-    // A series master takes content and labels through its own commands (what later occurrences copy).
-    const master =
-      (serverData as { recurrence?: { role?: string } | null } | null)?.recurrence?.role === "MASTER" ||
-      (await Promise.all((await series(ctx.db).where("taskId").equals(localId).toArray()).map((own) => ctx.rev("RECURRENCE", own.id)))).some((rev) => rev > 0);
+    // A series master takes its changes through its own commands (the server refuses TASK_* with RECURRENCE_MASTER).
+    const master = await isSeriesMaster(ctx, localId, serverData);
     const diff = changed(desired, server, ["status", "labelIds"]);
-    if (diff && master) {
-      const content = Object.fromEntries(Object.entries(diff).filter(([key]) => MASTER_FIELDS.includes(key)));
-      if (Object.keys(content).length) return { operation: "TASK_MASTER_PATCH", body: taskBody(content, desired) };
-    }
-    // Anything else of a master (dates, parent) is refused by the server and shown.
-    if (diff) return { operation: "TASK_PATCH", body: taskBody(diff, desired) };
+    if (diff) return { operation: master ? "TASK_MASTER_PATCH" : "TASK_PATCH", body: taskBody(diff, desired) };
     const added = desired.labelIds.find((id) => !server.labelIds.includes(id));
     const gone = server.labelIds.find((id) => !desired.labelIds.includes(id));
     const label = added ?? gone;
     // `parentId` only tells two label commands apart for the engine's repeat check.
     if (label) return { operation: master ? "TASK_MASTER_LABEL_SET" : "TASK_LABEL_SET", parentId: label, body: { labelId: label, present: !!added } };
-    if (desired.status !== server.status) return { operation: desired.status === "done" ? "TASK_COMPLETE" : "TASK_REOPEN", body: {} };
-    return null;
+    if (desired.status === server.status) return null;
+    const operation = desired.status === "done" ? "COMPLETE" : "REOPEN";
+    return { operation: master ? `TASK_MASTER_${operation}` : `TASK_${operation}`, body: {} };
   },
   async write(ctx, { localId, fields, data }) {
     const server = data as {
@@ -426,7 +428,7 @@ export const occurrenceAdapter: EntityAdapter<OccurrenceFields> = {
   type: "TASK_OCCURRENCE",
   order: 50,
   space: "personal",
-  tables: ["taskRecurrenceOccurrences", "taskRecurrences"],
+  tables: ["taskRecurrenceOccurrences", "taskRecurrences", "tasks", "taskLabels", "syncOps"],
   important: [],
   text: [],
   outbox: { taskRecurrenceOccurrence: (op) => [op.entityId] },
@@ -440,7 +442,11 @@ export const occurrenceAdapter: EntityAdapter<OccurrenceFields> = {
   async read(ctx, localId) {
     const row = await occurrences(ctx.db).get(localId);
     if (!row || (row.taskId === null && !decisionOf(row))) return null;
-    return { fields: { decision: decisionOf(row) }, requires: [{ type: "RECURRENCE", localId: row.seriesId }] };
+    const requires: Ref[] = [{ type: "RECURRENCE", localId: row.seriesId }];
+    // A new occurrence is copied from the master on the server: the master's own unsent changes go first.
+    const taskId = (await series(ctx.db).get(row.seriesId))?.taskId;
+    if (taskId && !(await ctx.rev("TASK_OCCURRENCE", localId)) && (await ctx.rev("RECURRENCE", row.seriesId)) && (await masterUnsent(ctx.db, taskId))) requires.push(WAIT(taskId));
+    return { fields: { decision: decisionOf(row) }, requires };
   },
   async localIdOf(ctx: AdapterCtx, _serverId, data) {
     const value = data as { seriesId: string; occurrenceDate: string } | null;
