@@ -22,7 +22,9 @@ import { idsTable, recordsTable } from "../tables";
 import type { AdapterCtx, AnyAdapter, Command, EntityAdapter, LocalRecord } from "../types";
 import { readSubtask, removeSubtask, subtaskIds, writeSubtask } from "./projects-subtasks";
 import { UNPLACED } from "./projects-unplaced";
+import { refillRecords } from "./client-record";
 import { clientValue } from "./client-record-b";
+import { taskRecordKinds } from "./record-tasks";
 import { busy, checklistChange, keptForUndo, gate, missing, record, sectionOf, serverDataOf, TABLES, taskRevision, WAIT_DELETE } from "./projects-shared";
 
 export type TaskFields = {
@@ -381,6 +383,8 @@ const projectTask: EntityAdapter<TaskFields> = {
       await tasksTable(ctx.db).put({ ...next, rev: (personal?.rev ?? 0) + 1, updatedAt: now });
       await ctx.db.table("tombstones").delete(localId);
     }
+    // Private words that arrived while the task was away from here are not in what was kept for Undo.
+    if (!live) await refillRecords(ctx, taskRecordKinds, localId);
   },
   async remove(ctx, localId) {
     const row = await taskRows(ctx.db).get(localId);

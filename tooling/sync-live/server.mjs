@@ -64,6 +64,21 @@ await configureApp(app);
 if (!fs.existsSync(path.join(data, "control"))) await app.get(SharedControl).initialize();
 await app.listen(config.PORT, config.HOST);
 const db = app.get(DatabaseService).client;
+const { ProjectCleanupService } = await load("modules/projects/application/project-cleanup.service.js");
+
+/** Ends the recovery window of a deleted Project and runs the real purge worker (this process runs no worker). */
+async function purgeProject(id) {
+  const project = await db.project.findUniqueOrThrow({ where: { id } });
+  const job = await db.sharedLifecycleJob.findFirstOrThrow({ where: { spaceId: project.spaceId }, orderBy: { generation: "desc" } });
+  const past = Date.now() - 31 * 86400000;
+  await db.sharedLifecycleJob.update({ where: { id: job.id }, data: { effectiveDepartureAt: new Date(past), recoveryDeadline: new Date(past + 2592000000) } });
+  for (let n = 0; n < 200; n++) {
+    await db.sharedLifecycleJob.updateMany({ where: { id: job.id, state: { not: "DELETED" } }, data: { nextAt: new Date(Date.now() - 1000) } });
+    if ((await db.sharedLifecycleJob.findUniqueOrThrow({ where: { id: job.id } })).state === "DELETED") return;
+    await app.get(ProjectCleanupService, { strict: false }).consume();
+  }
+  throw new Error("the purge did not finish");
+}
 
 const VERSION = "synthetic-p18-project";
 async function seedPolicy() {
@@ -101,6 +116,12 @@ const admin = createServer(async (request, response) => {
       // Simulates a server restore: the user's personal feed gets a new epoch (receipts stay).
       const user = await db.user.findUniqueOrThrow({ where: { email: target.searchParams.get("email") } });
       await db.space.updateMany({ where: { ownerUserId: user.id, kind: "PERSONAL" }, data: { syncEpoch: crypto.randomUUID() } });
+    } else if (request.method === "POST" && target.pathname === "/purge-project") {
+      await purgeProject(target.searchParams.get("id"));
+    } else if (request.method === "POST" && target.pathname === "/records") {
+      const user = await db.user.findUniqueOrThrow({ where: { email: target.searchParams.get("email") } });
+      const rows = await db.syncClientRecord.findMany({ where: { createdByUserId: user.id }, select: { kind: true, key: true, slot: true, revision: true, value: true }, orderBy: [{ kind: "asc" }, { key: "asc" }, { slot: "asc" }] });
+      return void response.writeHead(200).end(JSON.stringify(rows));
     } else if (target.pathname !== "/ready") return void response.writeHead(404).end();
     response.writeHead(200).end(VERSION);
   } catch (error) {

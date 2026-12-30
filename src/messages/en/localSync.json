@@ -163,6 +163,7 @@
     "DUPLICATE_ON_SERVER": "The cloud already has another item like this.",
     "NATURAL_KEY_EXISTS": "The cloud already has another item like this.",
     "ID_UNAVAILABLE": "The server already used this identifier.",
+    "TARGET_DELETED": "What this belonged to was permanently deleted in the cloud.",
     "INVALID_OPERATION": "The server does not allow this change.",
     "VALIDATION_FAILED": "A value is not accepted by the server. Edit the item, then retry.",
     "STALE_REVISION": "It kept changing in the cloud.",

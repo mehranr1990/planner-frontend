@@ -305,9 +305,32 @@ export function createSyncEngine(options: SyncEngineOptions) {
       for (const op of await opsTable(db).where("recordKey").equals(record.key).toArray()) await opsTable(db).delete(op.opId);
       await recordsTable(db).delete(record.key);
     }
+    await keepPrivate(projectLocalId, gone);
     // Rows made here and never sent have no record yet; their outbox rows go too (the soft delete keeps the data).
     await registry.projects!.softDelete(ctx, projectLocalId);
     await db.outbox.where(":id").above(link.watermark).filter((row) => gone.has(row.entityId) || (row.payload as { projectId?: string } | null)?.projectId === projectLocalId).delete();
+  }
+
+  /**
+   * Private words about a task of a deleted Project that never reached the server. Their records are in the personal
+   * feed, so they are still sent: the server takes them while the Project can be restored (and the restored task
+   * gets them back), and refuses them, which the person is shown, once it is gone for good. A change to words the
+   * server already has is set aside as a copy instead.
+   */
+  async function keepPrivate(projectLocalId: string, gone: ReadonlySet<string>): Promise<void> {
+    const adapter = byType.get("CLIENT_RECORD");
+    if (!adapter) return;
+    const tasks = new Set([...gone, ...((await db.table("projectTasks").where("projectId").equals(projectLocalId).primaryKeys()) as string[])]);
+    for (const localId of await adapter.listLocal(ctx)) {
+      const [kind, target] = localId.split("/");
+      if ((kind !== "TASK_NOTE" && kind !== "TASK_LINK") || !tasks.has(target!)) continue;
+      const found = await recordByLocal(core, adapter.type, localId);
+      const local = await adapter.read(ctx, localId);
+      if (!local?.fields || same(local.fields, found?.base ?? null)) continue;
+      if (found?.rev) await setAside(core, found, "deleted-elsewhere", local.fields, null);
+      // The row goes with the Project: from here the record itself holds the words until the server answers.
+      else await recordsTable(db).put({ ...(found ?? (await ensureRecord(core, adapter.type, localId))), base: local.fields, planned: 1 });
+    }
   }
 
   async function pullScope(scopeId: string, info: ScopeInfo | undefined): Promise<number> {
