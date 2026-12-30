@@ -248,6 +248,7 @@ export const RECOVERY: Readonly<Record<string, Recoverer | { no: RecoverRefusal 
   PROJECT_GOAL: NO("partOf"), PROJECT_CAPACITY_TEMPLATE: NO("naturalKey"), SECTION: NO("server"), PROJECT_EXTRA: NO("partOf"),
   PROJECT_WORKFLOW: NO("partOf"), PROJECT_TASK_ASSIGNMENT: NO("link"), PROJECT_ALLOCATION: NO("link"),
   NOTE_VERSION: NO("server"), HABIT_ENTRY_VERSION: NO("server"), PROJECT_DEVICE_ONLY: NO("server"),
+  JOURNAL_VERSION: NO("server"), MOOD_VERSION: NO("server"),
   // No delete command exists for these: they are archived or changed.
   GOAL: NO("kept"), GOAL_REVIEW: NO("naturalKey"), LIFE_AREA: NO("kept"), NOTE_FOLDER: NO("kept"), HABIT: NO("kept"), ROUTINE: NO("kept"),
   CAPTURE: NO("kept"), VOICE_CAPTURE: NO("file"), BRAIN_DUMP: NO("kept"),
