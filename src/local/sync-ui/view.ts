@@ -74,7 +74,7 @@ const REASONS: Record<string, string> = {
 const CODES = new Set([
   "bill-mark-only", "delete-in-undo-window", "versions-not-synced", "upload-pending", "upload-blocked", "upload-not-finished", "server-rejected-upload", "not-downloaded",
   "file-not-downloaded", "file-still-used", "folder-not-empty-on-server", "detach-not-supported", "project-delete-needs-password", "project-not-here",
-  "target-not-supported", "project-file-link-not-supported", "task-file-link", "file-not-on-this-device", "file-not-uploaded", "not-synced",
+  "project-file-link-not-supported", "task-file-link", "file-not-on-this-device", "file-not-uploaded", "not-synced",
   "ACCOUNT_SUSPENDED", "WORKSPACE_READ_ONLY", "COMMERCIAL_ENTITLEMENT_REQUIRED", "FEATURE_KILLED", "FEATURE_DISABLED", "NOTIFICATIONS_PAUSED",
   "SHARED_ACTIVATION_GATED", "PROJECT_NOT_INDIVIDUAL", "FUTURE_DATE", "ACCOUNT_ARCHIVED", "BUDGET_ARCHIVED", "PAYLOAD_TOO_LARGE",
   "DUPLICATE_ON_SERVER", "NATURAL_KEY_EXISTS", "ID_UNAVAILABLE", "INVALID_OPERATION", "VALIDATION_FAILED", "STALE_REVISION", "CONFLICT",

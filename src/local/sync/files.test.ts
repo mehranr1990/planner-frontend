@@ -91,7 +91,9 @@ function fakeServer() {
     initiateProject: async (projectId, body, key) =>
       initiate(key, () => newFile(scopeOf(projectId), "PROJECT_FILE", body.id as string, body, { projectId, target: body.target, folderId: body.folderId }).id),
     completeProject: (projectId, _target, id, blob) => complete(scopeOf(projectId), "PROJECT_FILE", id, blob),
-    downloadProject: async (_projectId, id) => download(id),
+    downloadProject: async (_projectId, _fileId, id) => download(id),
+    projectFileRevision: async () => 1,
+    initiateProjectVersion: async (projectId, _fileId, _revision, body, key) => initiate(key, () => newFile(scopeOf(projectId), "PROJECT_FILE", body.id as string, body, { projectId }).id),
   };
 
   function apply(op: Record<string, unknown> & { operation: string; body: Record<string, unknown> }): Partial<PushResult> {
@@ -527,7 +529,7 @@ describe("HTTP byte routes (request shapes only, no server)", () => {
     await http.download(true, "x");
     await http.initiateProject("p", { id: "x" }, "k2");
     await http.completeProject("p", { kind: "TASK", id: "t" }, "x", null);
-    await http.downloadProject("p", "x");
+    await http.downloadProject("p", "x", "x");
     expect(seen.map((r) => `${r.method} ${r.url.replace("http://s/api/v1/", "")}`)).toEqual([
       "POST files/uploads",
       "POST files/x/complete",
