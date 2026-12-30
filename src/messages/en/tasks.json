@@ -408,7 +408,17 @@
       "body": "{count, plural, =0 {“{title}”. You can undo for {seconds} seconds.} one {“{title}” and its subtask. You can undo for {seconds} seconds.} other {“{title}” and its {n} subtasks. You can undo for {seconds} seconds.}}"
     },
     "loading": "Loading task",
-    "keyboard": "Esc close · Ctrl/⌘ Enter complete · F focus · D date"
+    "keyboard": "Esc close · Ctrl/⌘ Enter complete · F focus · D date",
+    "seriesDate": {
+      "title": "Date of the series task",
+      "hint": "Only this series task's date changes. The repeating days stay as the repeat rule sets them.",
+      "day": "Date",
+      "noDay": "No date",
+      "clear": "Remove the date",
+      "time": "Time",
+      "cancel": "Cancel",
+      "save": "Save"
+    }
   },
   "quickAdd": {
     "inputLabel": "Capture one line",

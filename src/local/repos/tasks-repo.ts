@@ -330,6 +330,7 @@ export function createLocalTasksRepository(db: LocalDb, options: LocalTasksOptio
   }
 
   return {
+    seriesDates: true,
     async list(query = {}) {
       const rows = (await visibleRows()).map(toTask);
       const day = query.day ?? today();

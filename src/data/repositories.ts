@@ -205,6 +205,8 @@ export interface UnscheduledQuery {
 }
 
 export interface TasksRepository {
+  /** The date of a repeating task's series master can be changed here (the online app can not). */
+  readonly seriesDates?: true;
   list(query?: TaskQuery): Promise<Task[]>;
   get(id: string): Promise<Task | null>;
   /**

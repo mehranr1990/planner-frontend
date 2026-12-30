@@ -581,3 +581,20 @@ describe("panel services over occurrence tasks", () => {
     expect((await api.recurrence.getById({ path: { id: series.id } })).retiredAt).not.toBeNull();
   });
 });
+
+describe("the series task's own date", () => {
+  it("changes by an ordinary local update and leaves the occurrences alone", async () => {
+    const { tasks, series } = repos();
+    const master = await tasks.create({ title: "Water", date: "2026-10-10" });
+    await series.create({ taskId: master.id, definition: daily });
+    const occurrences = async () => JSON.stringify(await db.table("taskRecurrenceOccurrences").toArray());
+    const before = await occurrences();
+
+
+    await tasks.update(master.id, { date: "2027-02-01", time: "10:30" });
+
+    expect(await tasks.get(master.id)).toMatchObject({ date: "2027-02-01", time: "10:30", recurring: true });
+    expect(await occurrences()).toBe(before);
+    expect(tasks.seriesDates).toBe(true);
+  });
+});

@@ -60,6 +60,7 @@ import { taskDotClass } from "../list/task-parts";
 import { DELETE_TOAST_MS, useTaskActions } from "../list/use-task-actions";
 import { priorityStyle } from "../ui/priority-style";
 import { useTasksFormat } from "../ui/use-tasks-format";
+import { SeriesDateDialog } from "./series-date-dialog";
 import { DetailTabs } from "./detail-tabs";
 import { ChildTasksPanel, readChildTasks } from "./child-tasks-panel";
 import { ReportAction } from "@/features/support/moderation-reports";
@@ -112,7 +113,7 @@ function TaskDetailContent({ task, variant, closeControl, onDismiss }: TaskDetai
   const tEdit = useTranslations("Tasks.edit");
   const tUndo = useTranslations("Tasks.undo");
   const tRuntime = useTranslations("Personal.runtime");
-  const { personalGap } = useRepositories();
+  const { personalGap, tasks } = useRepositories();
   const router = useRouter();
   const format = useTasksFormat();
   const actions = useTaskActions();
@@ -126,10 +127,15 @@ function TaskDetailContent({ task, variant, closeControl, onDismiss }: TaskDetai
 
   const [phase, setPhase] = useState<Phase>("idle");
   const [reschedule, setReschedule] = useState<RescheduleRequest | null>(null);
-  // A series master is hidden from the task lists Reschedule reads: its days belong to its occurrences.
+  // A series master is hidden from the task lists Reschedule reads: it gets a plain date dialog, where the
+  // repository can change it (the server refuses the ordinary task write for a master).
   const seriesMaster = Boolean(task.recurrenceSeriesId) && !task.recurrenceOccurrenceId;
+  const canReschedule = !seriesMaster || Boolean(tasks.seriesDates);
+  const [seriesDate, setSeriesDate] = useState(false);
   const openReschedule = (anchor: HTMLElement | null) => {
-    if (!seriesMaster) setReschedule({ target: { kind: "task", id: task.id }, anchor });
+    if (!canReschedule) return;
+    if (seriesMaster) setSeriesDate(true);
+    else setReschedule({ target: { kind: "task", id: task.id }, anchor });
   };
   const [confirmDelete, setConfirmDelete] = useState(false);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -288,7 +294,7 @@ function TaskDetailContent({ task, variant, closeControl, onDismiss }: TaskDetai
               </Link>
             </Button>
           )}
-          {seriesMaster ? null : (
+          {!canReschedule ? null : (
             <Button
               size="sm"
               variant="outline"
@@ -396,7 +402,7 @@ function TaskDetailContent({ task, variant, closeControl, onDismiss }: TaskDetai
             label={t("schedule")}
             value={task.date ? <When label={format.dateHeader(task.date)} range={range} /> : tEdit("noDate")}
             hint={task.date === today && task.time ? t("inMyDay") : undefined}
-            onActivate={seriesMaster ? undefined : openReschedule}
+            onActivate={canReschedule ? openReschedule : undefined}
           />
           <PropertyRow
             icon={Clock}
@@ -499,6 +505,8 @@ function TaskDetailContent({ task, variant, closeControl, onDismiss }: TaskDetai
           onClose={() => setReschedule(null)}
         />
       ) : null}
+
+      {seriesDate ? <SeriesDateDialog task={task} onSave={apply} onClose={() => setSeriesDate(false)} /> : null}
 
       <ConfirmDialog
         open={confirmDelete}
