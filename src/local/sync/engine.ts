@@ -840,13 +840,10 @@ export function createSyncEngine(options: SyncEngineOptions) {
           else {
             add(result.matched, adapter.type);
             const other = carried.get(key) as { key: string; data: unknown } | undefined;
-            // Carried in a second record: that record is what there is to compare, when this device holds it.
+            // Carried in a second record: that record is what there is to compare.
             const holder = other ? byType.get(copy!.type)! : adapter;
-            const id = other ? copy!.id(localId) : localId;
-            if (!other || (await idsTable(db).get(joinKey(holder.type, id)))?.server === other.key) {
-              const local = await holder.read(ctx, id);
-              if (!same(local?.fields ?? null, await holder.toFields(ctx, other ? other.data : cloud.get(key)))) add(result.differing, adapter.type);
-            }
+            const local = await holder.read(ctx, other ? copy!.id(localId) : localId);
+            if (!same(local?.fields ?? null, await holder.toFields(ctx, other ? other.data : cloud.get(key)))) add(result.differing, adapter.type);
             cloud.delete(key);
           }
         }
