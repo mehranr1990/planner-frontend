@@ -9,6 +9,7 @@ import type { LocalDb, ProfileId } from "../db";
 import { createAdapterCtx, joinKey } from "./ctx";
 import { safeLocalStorage } from "../boot/prefs";
 import { merge3, same } from "./merge";
+import { recoverAsNew as recoverCopy, Refused, type RecoverResult } from "./recover";
 import { scanStays, type Stays } from "./stays";
 import { adoptServerId, commit, ensureRecord, evaluate, getRecord, ingest, recordByLocal, setAside, settle, type Core } from "./records";
 import { idsTable, opsTable, readLink, readScopes, recordsTable, recoveryTable, scopeKey, stateTable } from "./tables";
@@ -491,7 +492,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
       }
       if (resource && resource.entity === record.type) {
         record = await adoptServerId(core, record, resource.id);
-        const deleted = resource.deleted || resource.data === null;
+        const deleted = resource.deleted || resource.data === null || !!adapter.gone?.(resource.data);
         // A replayed result (DUPLICATE) can be older than what a pull already brought: that state still has to apply.
         const newer = record.shadow && record.shadow.rev > resource.revision ? record.shadow : undefined;
         const owed = record.unwritten;
@@ -797,7 +798,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
         const page = await transport.pull({ ...(scope ? { scope } : {}), ...(cursor ? { cursor } : {}) });
         for (const item of page.items) {
           const key = joinKey(item.entity, item.id);
-          if (item.deleted || item.removed || byType.get(item.entity)?.untouched?.(item.revision)) cloud.delete(key);
+          if (item.deleted || item.removed || byType.get(item.entity)?.untouched?.(item.revision) || byType.get(item.entity)?.gone?.(item.data)) cloud.delete(key);
           else cloud.set(key, item.data);
         }
         cursor = page.cursor ?? undefined;
@@ -935,6 +936,16 @@ export function createSyncEngine(options: SyncEngineOptions) {
     });
   }
 
+  /** "Recover as new" of a deletion copy: a new item from it, once (recover.ts). The original stays deleted. */
+  async function recoverAsNew(recoveryId: string): Promise<RecoverResult> {
+    try {
+      return await write(() => recoverCopy(core, recoveryId));
+    } catch (error) {
+      if (error instanceof Refused) return { ok: false, reason: error.reason };
+      throw error;
+    }
+  }
+
   /** Undo of "keep only on this device": the item is offered to the server again. */
   async function shareAgain(recordKey: string): Promise<void> {
     await write(async () => {
@@ -992,7 +1003,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
     });
   }
 
-  return { runOnce, preview, enable, disable, resolve, shareAgain, leaveHere, listRecovery, status };
+  return { runOnce, preview, enable, disable, resolve, recoverAsNew, shareAgain, leaveHere, listRecovery, status };
 }
 
 export type SyncEngine = ReturnType<typeof createSyncEngine>;

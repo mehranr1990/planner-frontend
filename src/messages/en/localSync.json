@@ -105,6 +105,43 @@
     "delete-kept-remote": "You deleted it, but it had a newer change in the cloud. A copy of that change is kept.",
     "access-revoked": "Access to a project was removed. What existed only on this device is kept as a copy."
   },
+  "recover": {
+    "button": "Recover as new",
+    "done": "Recovered as a new item. The original stays deleted.",
+    "lost": "Not brought back: {parts}.",
+    "reasons": {
+      "money": "Money records are not recreated, so the same money is never counted twice. Enter it again if it is still needed.",
+      "naturalKey": "There is only one of this per day, week or setting. Edit the current one instead.",
+      "file": "A file or folder cannot be recreated from this copy; add it again.",
+      "server": "This record is made by the app or the cloud and cannot be recreated by hand.",
+      "partOf": "This is a part of another item and cannot be recovered on its own.",
+      "link": "This only links two items; link them again if needed.",
+      "occurrence": "One occurrence or the repeat rule cannot be recovered on its own.",
+      "useRestore": "A deleted project is brought back with Restore, not from a copy.",
+      "time": "Recorded time is not recreated, so it is never counted twice.",
+      "revoked": "Access to the project was removed, so it cannot be recreated there.",
+      "parent": "What it belonged to no longer exists. If a copy of it is listed here, recover that first; otherwise download this copy.",
+      "project": "Its project is deleted or cannot be written to. Restore the project first.",
+      "sameName": "A label with this name already exists.",
+      "noCopy": "This copy does not hold enough to recreate the item.",
+      "failed": "It could not be recreated. Nothing was changed; the copy is kept.",
+      "kept": "This kind of item is archived or changed, not deleted, so it is not recreated from a copy.",
+      "managed": "This reminder belongs to a habit or routine; set it there."
+    },
+    "dropped": {
+      "parentTask": "its place under a parent task",
+      "labels": "a deleted label",
+      "repeat": "the repeat",
+      "folder": "its folder",
+      "link": "a link to a goal",
+      "task": "its link to tasks",
+      "phase": "its phase",
+      "milestone": "its milestone",
+      "history": "its version history",
+      "fields": "custom field values",
+      "time": "recorded work time"
+    }
+  },
   "error": {
     "changed": "The data changed since the preview. Please check the new preview.",
     "notSignedIn": "You are not signed in with this account. Sign in and try again.",

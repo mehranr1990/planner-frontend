@@ -46,7 +46,7 @@ export function headlineOf(run: RunnerState, status: EngineStatus | null, recove
   if (report.state === "backoff") return report.reason === "rate-limited" ? "rateLimited" : "serverError";
   if (report.state === "busy") return "syncing";
   const attention =
-    status.held.length || status.refused.length || status.conflicts || status.waiting.length || status.keptLocal.length || recovery.length || report.scopeErrors?.length ||
+    status.held.length || status.refused.length || status.conflicts || status.waiting.length || status.keptLocal.length || recovery.some((entry) => !entry.recoveredAs) || report.scopeErrors?.length ||
     status.unapplied?.length || status.unsupported?.length || status.unsent?.length || status.differs?.length || unreadScopes(status);
   if (attention) return "attention";
   if (report.state === "synced" && status.link!.status === "linked" && !run.changed) return status.stays?.length || status.acknowledged?.length ? "partial" : "synced";
