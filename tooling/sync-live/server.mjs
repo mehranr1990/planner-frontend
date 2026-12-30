@@ -90,6 +90,15 @@ async function seedPolicy() {
 }
 await seedPolicy();
 
+const { NotificationsPort } = await load("modules/notifications/application/notifications.port.js");
+/** One pass of the notification worker (no queue here): reconcile, outbox, then every delivery that is due. */
+async function work() {
+  const port = app.get(NotificationsPort);
+  await port.sweep();
+  while (await port.consumeOutbox());
+  for (const row of await port.pending()) if (row.at.getTime() <= Date.now()) await port.dispatch(row.id);
+}
+
 const admin = createServer(async (request, response) => {
   const target = new URL(request.url, "http://localhost");
   try {
@@ -97,6 +106,8 @@ const admin = createServer(async (request, response) => {
       const email = target.searchParams.get("email");
       if (!email?.endsWith("@example.test")) throw new Error("synthetic users only");
       await db.user.update({ where: { email }, data: { emailVerified: true } });
+    } else if (request.method === "POST" && target.pathname === "/work") {
+      await work();
     } else if (request.method === "POST" && target.pathname === "/new-epoch") {
       // Simulates a server restore: the user's personal feed gets a new epoch (receipts stay).
       const user = await db.user.findUniqueOrThrow({ where: { email: target.searchParams.get("email") } });

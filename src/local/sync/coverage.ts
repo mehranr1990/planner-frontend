@@ -59,7 +59,6 @@ export const GAPS = gapList({
   "file-versions": ["files", "server", "Project files with more than one version: the server has version routes and reports them, this app does not yet send or bring down a Project version group (Personal files are carried)"],
   "web-writing-history": ["writing", "client", "Intermediate journal and mood versions made online stay in the cloud history; they are not listed here"],
   "file-target": ["files", "client", "Files of a project goal, document or register item: this app has no screen for them, so they stay in the cloud"],
-  "reminder-task-rule": ["habits", "server", "A reminder counted from the dates of a Project task or of a deleted task"],
 });
 
 export type GapId = keyof typeof GAPS;
@@ -496,7 +495,7 @@ export const TABLE_COVERAGE: Readonly<Record<string, TableCoverage>> = {
   ),
   habitReminders: table(
     fields<ReminderRow>()({
-      id: sync("REMINDER"), title: sync("REMINDER"), body: sync("REMINDER"), taskId: sync("REMINDER", "reminder-task-rule"),
+      id: sync("REMINDER"), title: sync("REMINDER"), body: sync("REMINDER"), taskId: sync("REMINDER"),
       schedule: sync("REMINDER"), channels: sync("REMINDER"), urgent: sync("REMINDER"), state: sync("REMINDER"), rev, updatedAt,
       nextAt: derived("computed from the schedule"), armedAt: device("when this device may fire it"),
     }),
@@ -874,7 +873,6 @@ export const BEHAVIOUR_GAPS: readonly GapId[] = [
  * reason that is not here.
  */
 export const WAITING_REASONS: Readonly<Record<string, GapId | "transient">> = {
-  "A reminder counted from a Project or deleted task": "reminder-task-rule",
   "add or remove the repeat rule": "calendar-recurrence-edit",
   "move the start of an existing series": "calendar-recurrence-edit",
   "edit a series that was already split": "calendar-recurrence-edit",

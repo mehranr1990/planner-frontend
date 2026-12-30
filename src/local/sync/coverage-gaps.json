@@ -1,7 +1,6 @@
 [
   "behaviour:file-target",
   "behaviour:web-writing-history",
-  "habitReminders.taskId:reminder-task-rule",
   "habits.target:habit-unit",
   "localFiles.version:file-versions",
   "localFiles.versions:file-versions",
