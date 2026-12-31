@@ -29,7 +29,7 @@ export function createAppSyncEngine(options: { db: LocalDb; profileId: ProfileId
       if (probe.kind === "signed-in") return probe.userId;
       if (probe.kind === "signed-out") return null;
       // "Wait" is not "offline": the person is told which it is.
-      if (probe.reason === "rate-limited") throw new SyncHttpError(429, "RATE_LIMITED", 60);
+      if (probe.reason === "rate-limited") throw new SyncHttpError(429, "RATE_LIMITED", probe.retryAfterSeconds ?? 60);
       throw new Error("session unknown");
     },
     sessionStamp,

@@ -299,7 +299,7 @@ async function upload(
   ctx: AdapterCtx,
   type: string,
   row: LocalFileRow,
-  assertAccount: () => Promise<void>,
+  assertAccount: (fresh?: boolean) => Promise<void>,
   body: () => Promise<Record<string, unknown>>,
   initiate: (body: Record<string, unknown>, key: string) => Promise<ServerUpload>,
   complete: (id: string, bytes: Blob | null) => Promise<ServerUpload>,
@@ -308,6 +308,7 @@ async function upload(
   const stored = await blobs(db).get(row.versions[0]!.blobId);
   let journal = await readJournal(db, row.id);
   const skip = { requested: false, stop: false };
+  if (ctx.failed?.has(row.id)) return skip;
   if (!stored || (await sha256Hex(stored.bytes)) !== row.sha256) {
     await writeJournal(db, row.id, { ...journal, error: stored ? "damaged-bytes" : "missing-bytes" });
     return skip;
@@ -330,6 +331,8 @@ async function upload(
     // Stored before the first request, so a lost answer is retried with exactly this key and body.
     if (!journal.idem) journal = { ...journal, idem: crypto.randomUUID(), body: await body() };
     await writeJournal(db, row.id, journal);
+    // A new personal file belongs to whoever owns the cookie: nothing on the server would refuse another account.
+    if (type === "FILE") await assertAccount(true);
     const started = await initiate(journal.body!, journal.idem!);
     initiated = true;
     journal.maybe = true;
@@ -363,6 +366,7 @@ async function upload(
   } catch (error) {
     const failure = transferFailure(error);
     noteThrottle(ctx, error);
+    ctx.failed?.add(row.id);
     const status = error instanceof SyncHttpError ? error.status : 0;
     const failed = { error: failure.code, failedAt: ctx.now() };
     if (status === 400 || status === 413) await writeJournal(db, row.id, { ...failed, refused: signature });
@@ -592,8 +596,10 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
           delete moved.waiting;
           await recordsTable(db).put(moved);
         });
+        ctx.moved = (ctx.moved ?? 0) + 1;
       } catch (error) {
         failed(record.key)();
+        noteThrottle(ctx, error);
         if (classifyStorageError(error).kind !== "unknown" || transferFailure(error).stop) return;
       }
     }

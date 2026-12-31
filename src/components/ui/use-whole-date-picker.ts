@@ -11,13 +11,19 @@ import { useEffect, useState } from "react";
 export function useWholeDatePicker(content: HTMLElement | null): number {
   const [overlap, setOverlap] = useState(0);
   useEffect(() => {
-    if (!content?.querySelector("[data-date-picker]")) return;
+    if (!content) return;
     let frame = 0;
     let last = "";
     let tries = 0;
     // The room is known only once the popover is placed, and it changes with the window and the month shown.
     const watch = () => {
       frame = requestAnimationFrame(watch);
+      // Looked for each time: a menu may show the picker only as its second step.
+      if (!content.querySelector("[data-date-picker]")) {
+        last = "";
+        setOverlap(0);
+        return;
+      }
       const room = parseFloat(getComputedStyle(content).getPropertyValue("--radix-popover-content-available-height"));
       if (!Number.isFinite(room)) return;
       const whole = content.scrollHeight + content.offsetHeight - content.clientHeight;

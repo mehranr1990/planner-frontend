@@ -697,4 +697,37 @@ describe("one cycle", () => {
     expect(await a.engine.runOnce()).toMatchObject({ state: "backoff", reason: "rate-limited", retryAfterSeconds: 17 });
     expect(asked).toBe(1);
   });
+
+  it("tries a failed upload once in a cycle while others keep moving", async () => {
+    const { server, a } = await withFiles(6);
+    const send = server.bytes.initiateProject;
+    let refused = 0;
+    server.bytes.initiateProject = async (projectId, body, key) => {
+      if (body.filename !== "f0.txt") return send(projectId, body, key);
+      refused += 1;
+      throw new SyncHttpError(422, "CONFLICT", undefined);
+    };
+    await a.engine.runOnce();
+    expect(refused).toBe(1);
+    expect(server.files("PROJECT_FILE")).toHaveLength(5);
+  });
+
+  it("asks anew before a new personal file, so none is made under another account", async () => {
+    const server = fakeServer();
+    const db = await open();
+    let account = "u";
+    let made = 0;
+    const send = server.bytes.initiate;
+    server.bytes.initiate = async (voice, body, key) => {
+      made += 1;
+      // Signed in elsewhere in a way the stamp did not see (an older page, no storage).
+      account = "u2";
+      return send(voice, body, key);
+    };
+    const engine = createSyncEngine({ db, registry: createSyncRegistry({ retentionPolicyVersion: async () => "v", files: server.bytes }), transport: server.transport, sessionAccountId: async () => account, sessionStamp: () => "unchanged" });
+    for (const n of [1, 2]) await createVoiceStore(db, makeRepoContext()).save({ blob: new Blob([encodeWav(new Int16Array(n * 8000), 16000) as BlobPart], { type: "audio/wav" }), durationMs: n * 500, sampleRate: 16000 });
+    await engine.enable({ accountId: "u", confirm: (await engine.preview("u")).action });
+    expect(await engine.runOnce()).toMatchObject({ state: "paused", reason: "account" });
+    expect(made).toBe(1);
+  });
 });

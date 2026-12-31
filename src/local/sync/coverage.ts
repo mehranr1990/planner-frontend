@@ -830,6 +830,7 @@ export const STORAGE_COVERAGE: Readonly<Record<string, Entry>> = {
   "mp-calendar-layers": device("change event name for the hidden calendar layers"),
   "mp-msg-search-history": device("recent message searches on this device (online app)"),
   "mp-sheet-opened": device("history mark of an open sheet"),
+  "mp-session-stamp": device("says to other tabs that who is signed in may have changed"),
   "planexa-local": device("channel between the tabs of this browser"),
   "planexa-local:msg": device("message between the tabs of this browser"),
   "planexa-local:update-later:": device("app update postponed in this tab"),

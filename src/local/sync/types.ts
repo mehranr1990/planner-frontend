@@ -62,6 +62,8 @@ export interface AdapterCtx {
   /** Set by `prepare` of one pass: files it moved (worth another pass), and a "wait this many seconds" answer. */
   moved?: number;
   throttled?: number;
+  /** Files whose transfer failed in this cycle: a further pass leaves them alone. */
+  failed?: Set<string>;
 }
 
 export interface CommandInput<F extends Fields = Fields> {
@@ -109,9 +111,10 @@ export interface EntityAdapter<F extends Fields = Fields> {
   /**
    * Network work `command` depends on (it runs inside a transaction), e.g. a policy version or file bytes. Called once
    * per cycle, after the pull and before building. Await `assertAccount()` immediately before every request that
-   * carries user data: cookies are shared by tabs.
+   * carries user data: cookies are shared by tabs. `fresh` asks the server anew: for a request it would accept under
+   * any account (a new personal file).
    */
-  prepare?(ctx: AdapterCtx, assertAccount: () => Promise<void>): Promise<void>;
+  prepare?(ctx: AdapterCtx, assertAccount: (fresh?: boolean) => Promise<void>): Promise<void>;
   /** Every live local record (first upload is built from this, never from old outbox rows). */
   listLocal(ctx: AdapterCtx): Promise<string[]>;
   /** null = no such record and no trace of a deletion. */

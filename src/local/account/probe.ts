@@ -12,7 +12,7 @@ export type UnknownReason = "offline" | "timeout" | "forbidden" | "server" | "ra
 export type SessionProbe =
   | { kind: "signed-in"; userId: string; label?: string; expiresAt?: string }
   | { kind: "signed-out" }
-  | { kind: "unknown"; reason: UnknownReason };
+  | { kind: "unknown"; reason: UnknownReason; retryAfterSeconds?: number };
 
 export const DEFAULT_PROBE_TIMEOUT_MS = 2500;
 
@@ -31,7 +31,8 @@ export async function probeLocalSession(client: ApiClient, opts: { timeoutMs?: n
     if (error instanceof ApiHttpError) {
       if (error.status === 401) return { kind: "signed-out" };
       if (error.status === 403) return { kind: "unknown", reason: "forbidden" };
-      return { kind: "unknown", reason: error.status === 429 ? "rate-limited" : "server" };
+      if (error.status !== 429) return { kind: "unknown", reason: "server" };
+      return { kind: "unknown", reason: "rate-limited", ...(error.retryAfter ? { retryAfterSeconds: error.retryAfter } : {}) };
     }
     if (error instanceof ApiNetworkError) return { kind: "unknown", reason: "offline" };
     return { kind: "unknown", reason: "invalid" };

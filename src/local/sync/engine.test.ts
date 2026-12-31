@@ -135,6 +135,20 @@ describe("one session answer per cycle", () => {
     expect(await d.engine.runOnce()).toMatchObject({ state: "backoff", reason: "rate-limited", retryAfterSeconds: 42 });
   });
 
+  it("sends a held command once in a cycle, however many rounds it takes", async () => {
+    const d = await linked();
+    let held = 0;
+    d.transport.push.mockImplementation((async (body: string) => {
+      const { operations } = JSON.parse(body) as { operations: { clientMutationId: string; operation: string }[] };
+      return operations.map((op) => {
+        if (op.operation === "TASK_CREATE") held += 1;
+        return { clientMutationId: op.clientMutationId, status: "REJECTED", originalStatus: null, resource: null, resultExpired: false, error: { code: op.operation === "TASK_CREATE" ? "RATE_LIMITED" : "INVALID_OPERATION", server: null, client: null } };
+      });
+    }) as never);
+    await d.engine.runOnce();
+    expect(held).toBe(1);
+  });
+
   it("takes over the lease a reloaded page left behind, since the Web Lock is free", async () => {
     vi.stubGlobal("navigator", { locks: { request: (_name: string, _options: unknown, run: (lock: object) => unknown) => run({}) } });
     const d = await linked();

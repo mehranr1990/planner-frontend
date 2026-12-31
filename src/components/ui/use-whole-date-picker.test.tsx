@@ -32,4 +32,14 @@ describe("useWholeDatePicker", () => {
       expect(result.current).toBe(0);
     }
   });
+
+  it("finds a picker a menu shows later, and lets go when it is taken away", async () => {
+    const node = popover(() => 316, 493, false);
+    const { result } = renderHook(() => useWholeDatePicker(node));
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    node.innerHTML = '<div data-date-picker=""></div>';
+    await waitFor(() => expect(result.current).toBe(177));
+    node.innerHTML = "";
+    await waitFor(() => expect(result.current).toBe(0));
+  });
 });

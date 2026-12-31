@@ -764,10 +764,12 @@ export function createSyncEngine(options: SyncEngineOptions) {
        * records for the files, and a few files go at a time. So it goes round again while something moved, instead of
        * leaving the rest to the next timed cycle.
        */
+      // Both once per cycle, not per pass: a held command is sent once, a failed transfer is tried once.
+      const sentHeld = new Set<string>();
+      ctx.failed = new Set();
       for (let pass = 0; ; pass++) {
         ctx.moved = 0;
-        for (const adapter of registry.adapters) await adapter.prepare?.(ctx, () => assertAccount());
-        const sentHeld = new Set<string>();
+        for (const adapter of registry.adapters) await adapter.prepare?.(ctx, (fresh) => assertAccount(fresh));
         let sent = 0;
         for (let round = 0; round < 40; round++) {
           const built = await build();
