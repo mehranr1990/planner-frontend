@@ -52,7 +52,8 @@ export function createHttpFileBytes(options: { baseUrl: string; fetch?: typeof f
     }
     if (!response.ok) {
       const envelope = payload as { error?: { code?: string; details?: { code?: string }[] }; code?: string } | null;
-      const retry = Number(response.headers.get("Retry-After") ?? "");
+      // The upload routes' own limit names its header after itself.
+      const retry = Number(response.headers.get("Retry-After") ?? response.headers.get("Retry-After-files") ?? "");
       throw new SyncHttpError(response.status, envelope?.error?.details?.[0]?.code ?? envelope?.error?.code ?? envelope?.code, Number.isFinite(retry) && retry > 0 ? retry : undefined);
     }
     return payload as T;

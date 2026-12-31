@@ -18,6 +18,10 @@ import type { Fields, LeaseRow, LinkRow, OpRow, RecordRow, RecoveryRow, ScopeRow
 
 export const CONSENT_VERSION = "p18-1";
 const LEASE_MS = 60_000;
+/** Further rounds of one cycle while the last one moved something (a parent before its files, files before records). */
+const MAX_PASSES = 10;
+/** How long one session answer serves a cycle, at most (and only while the session stamp has not moved). */
+const SESSION_SHARE_MS = 10_000;
 const BATCH_OPS = 50;
 const BATCH_BYTES = 120 * 1024;
 /** Refusals that store no server receipt: the same opId is sent again later. */
@@ -39,6 +43,8 @@ export interface SyncEngineOptions {
   transport: SyncTransport;
   /** The signed-in server user id (from the session, never from /sync), or null. */
   sessionAccountId: () => Promise<string | null>;
+  /** Moves when any tab changes who is signed in; null = ask every time. Absent = ask every time. */
+  sessionStamp?: () => string | null;
   /** Id of the open profile: an account profile only ever links to its own account. */
   profileId?: ProfileId;
   now?: () => number;
@@ -55,6 +61,8 @@ export interface CycleReport {
   retryAfterSeconds?: number;
   /** Local changes sync cannot send (see status().waiting); never reported as synced. */
   waiting?: number;
+  /** Stopped while still moving: run again soon. */
+  more?: boolean;
   /** Project feeds that could not be read this time. */
   scopeErrors?: string[];
   applied: number;
@@ -129,10 +137,11 @@ export function createSyncEngine(options: SyncEngineOptions) {
     return result;
   }
 
-  const acquireLease = () =>
+  /** `alone` = the Web Lock is held, so another tab's row was left by a page that is gone (a reload mid-cycle). */
+  const acquireLease = (alone: boolean) =>
     write(async () => {
       const lease = (await stateTable(db).get("lease")) as LeaseRow | undefined;
-      if (lease && lease.owner !== tabId && lease.until > now()) return false;
+      if (!alone && lease && lease.owner !== tabId && lease.until > now()) return false;
       await stateTable(db).put({ key: "lease", owner: tabId, until: now() + LEASE_MS });
       return true;
     });
@@ -142,9 +151,26 @@ export function createSyncEngine(options: SyncEngineOptions) {
       if (lease?.owner === tabId) await stateTable(db).delete("lease");
     });
 
-  /** Cookies are shared by tabs: the account is checked again before anything that could cross accounts. */
-  async function assertAccount(): Promise<void> {
-    const account = await options.sessionAccountId().catch(() => {
+  /** The answer this cycle shares. */
+  let session: { account: string | null; stamp: string; at: number } | null = null;
+  async function askAccount(): Promise<string | null> {
+    // Read before asking: a change made while the answer is under way retires it.
+    const stamp = options.sessionStamp?.() ?? null;
+    session = null;
+    const account = await options.sessionAccountId();
+    if (stamp !== null) session = { account, stamp, at: now() };
+    return account;
+  }
+
+  /**
+   * Cookies are shared by tabs: the account is checked again before anything that could cross accounts. The cycle's
+   * answer is reused only while no tab has touched the session; `fresh` where the server itself would not refuse
+   * another account (a feed read from its start).
+   */
+  async function assertAccount(fresh = false): Promise<void> {
+    const shared = !fresh && session && session.stamp === options.sessionStamp?.() && now() - session.at < SESSION_SHARE_MS ? session : null;
+    const account = shared ? shared.account : await askAccount().catch((error: unknown) => {
+      if (error instanceof SyncHttpError) throw error;
       throw new SyncNetworkError();
     });
     const link = await read(() => readLink(db));
@@ -347,7 +373,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
     for (;;) {
       const scope = await scopeRow(scopeId);
       if (scopeId && !info && !scope.cursor) return count;
-      if (!scope.cursor) await assertAccount();
+      if (!scope.cursor) await assertAccount(true);
       let page: PullPage;
       try {
         page = await transport.pull({ ...(scopeId ? { scope: scopeId } : {}), ...(scope.cursor ? { cursor: scope.cursor } : {}), ...(options.pageLimit ? { limit: options.pageLimit } : {}) });
@@ -378,7 +404,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
           }, true);
         return count;
       }
-      if (page.reset) await assertAccount();
+      if (page.reset) await assertAccount(true);
       await applyPage(scopeId, page, info);
       count += page.items.length;
       if (!page.hasMore) return count;
@@ -613,6 +639,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
           results = await transport.push(body);
         } catch (error) {
           if (isResync(error)) {
+            session = null;
             // Keep every op; drop the cursor so the next pull brings the new epoch.
             await write(async () => stateTable(db).put({ ...(await scopeRow(scopeId)), cursor: undefined, epoch: undefined }), true);
             break;
@@ -705,11 +732,16 @@ export function createSyncEngine(options: SyncEngineOptions) {
   /** A command was answered RATE_LIMITED: its op is kept and sent again after a pause. */
   let limited = false;
 
-  async function cycle(): Promise<CycleReport> {
+  async function cycle(alone: boolean): Promise<CycleReport> {
     const report: CycleReport = { state: "off", applied: 0, pushed: 0 };
     const link = await read(() => readLink(db));
     if (!link || link.status === "off") return report;
-    const account = await options.sessionAccountId().catch(() => undefined);
+    let waitFor: number | undefined;
+    const account = await askAccount().catch((error: unknown) => {
+      if (error instanceof SyncHttpError && error.status === 429) waitFor = error.retryAfter ?? 60;
+      return undefined;
+    });
+    if (waitFor !== undefined) return { ...report, state: "backoff", reason: "rate-limited", retryAfterSeconds: waitFor };
     if (account === undefined) return { ...report, state: "offline" };
     if (account !== link.accountId) {
       // Signed out, or somebody else: nothing of this profile is ever sent to another account.
@@ -718,31 +750,49 @@ export function createSyncEngine(options: SyncEngineOptions) {
       return { ...report, state: "paused", reason };
     }
     if (link.status === "paused" && link.pausedReason === "user") return { ...report, state: "paused", reason: "user" };
-    if (!(await acquireLease())) return { ...report, state: "busy" };
+    if (!(await acquireLease(alone))) return { ...report, state: "busy" };
     try {
       const status = await transport.status();
       await write(async () => stateTable(db).put({ ...(await scopeRow("")), epoch: status.epoch }), true);
       await planTypes();
       const errors = new Set<string>();
       report.applied += await pullAll(errors);
-      for (const adapter of registry.adapters) await adapter.prepare?.(ctx, assertAccount);
-      const sentHeld = new Set<string>();
       limited = false;
-      for (let round = 0; round < 40; round++) {
-        const built = await build();
-        const acked = await send(sentHeld);
-        report.pushed += acked;
-        if (!acked && !built) break;
-        if (!acked) break;
+      ctx.throttled = undefined;
+      /*
+       * One pass can only do what the last one made possible: files wait for their Project to reach the cloud, their
+       * records for the files, and a few files go at a time. So it goes round again while something moved, instead of
+       * leaving the rest to the next timed cycle.
+       */
+      for (let pass = 0; ; pass++) {
+        ctx.moved = 0;
+        for (const adapter of registry.adapters) await adapter.prepare?.(ctx, () => assertAccount());
+        const sentHeld = new Set<string>();
+        let sent = 0;
+        for (let round = 0; round < 40; round++) {
+          const built = await build();
+          const acked = await send(sentHeld);
+          sent += acked;
+          if (!acked && !built) break;
+          if (!acked) break;
+        }
+        report.pushed += sent;
+        if (!sent && !ctx.moved) break;
+        report.applied += await pullAll(errors);
+        if (limited || ctx.throttled !== undefined) break;
+        if (pass + 1 >= MAX_PASSES) {
+          report.more = true;
+          break;
+        }
       }
-      if (report.pushed) report.applied += await pullAll(errors);
       if (errors.size) report.scopeErrors = [...errors];
       const { pending } = await tidy();
       await scan();
       await setLink({ status: "linked", pausedReason: undefined });
       const waiting = await read(() => recordsTable(db).filter((r) => !!r.waiting && !r.acknowledged).count());
       if (waiting) report.waiting = waiting;
-      if (limited) return { ...report, state: "backoff", reason: "rate-limited", retryAfterSeconds: 60 };
+      const wait = Math.max(limited ? 60 : 0, ctx.throttled ?? 0);
+      if (wait) return { ...report, state: "backoff", reason: "rate-limited", retryAfterSeconds: wait };
       return { ...report, state: pending || waiting ? "pending" : "synced" };
     } catch (error) {
       if (error instanceof LeaseLost) return { ...report, state: "busy" };
@@ -753,7 +803,7 @@ export function createSyncEngine(options: SyncEngineOptions) {
       }
       if (error instanceof SyncHttpError) {
         // A refusal right after another tab changed the cookie (e.g. a cursor signed for the owner) is that, nothing else.
-        const account = await options.sessionAccountId().catch(() => undefined);
+        const account = await askAccount().catch(() => undefined);
         if (account !== undefined && account !== link.accountId) {
           const reason = account === null ? "auth" : "account";
           await setLink({ status: "paused", pausedReason: reason });
@@ -779,9 +829,9 @@ export function createSyncEngine(options: SyncEngineOptions) {
   /** One cycle; only one tab of the profile runs at a time (Web Locks when present, the DB lease always). */
   function runOnce(): Promise<CycleReport> {
     const locks = (globalThis.navigator as Navigator | undefined)?.locks;
-    if (!locks) return cycle();
+    if (!locks) return cycle(false);
     return locks.request(`planexa-sync-${db.name}`, { ifAvailable: true }, async (lock): Promise<CycleReport> =>
-      lock ? cycle() : { state: "busy", applied: 0, pushed: 0 },
+      lock ? cycle(true) : { state: "busy", applied: 0, pushed: 0 },
     ) as unknown as Promise<CycleReport>;
   }
 

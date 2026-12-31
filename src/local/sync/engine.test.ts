@@ -1,6 +1,7 @@
 /* Unit checks that need no server. End-to-end behaviour is proven against the real Backend in tooling/sync-live. */
 import "fake-indexeddb/auto";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { changingSession, noteSessionUser, sessionStamp } from "@/api/session-stamp";
 import { openLocalDb } from "../db";
 import { createLocalRepositories } from "../repos/create";
 import { assertAdapterContract } from "./adapter-contract";
@@ -13,7 +14,7 @@ import { createProjectLifecycle } from "./project-lifecycle";
 import { merge3 } from "./merge";
 import { createSyncRegistry } from "./registry";
 import { resetSyncLink } from "./reset";
-import { SyncNetworkError, type SyncTransport } from "./transport";
+import { SyncHttpError, SyncNetworkError, type SyncTransport } from "./transport";
 
 const registry = createSyncRegistry({ retentionPolicyVersion: async () => "v" });
 let seq = 0;
@@ -71,6 +72,75 @@ describe("sync engine gating", () => {
     release();
     expect((await first).state).toBe("offline");
     expect(await db.table("syncState").get("lease")).toBeUndefined();
+  });
+});
+
+describe("one session answer per cycle", () => {
+  /** A linked device with one task to send; `during` runs inside the first pull, between two requests of the cycle. */
+  async function linked(during: () => Promise<void> = async () => {}, stamp: (() => string | null) | undefined = sessionStamp) {
+    const db = await open();
+    const state = { account: "u" as string | null, switched: false };
+    const transport = {
+      status: async () => ({ epoch: "e", entities: [], operations: [] }),
+      scopes: async () => [],
+      pull: vi.fn(async () => {
+        await during();
+        return { status: "ACTIVE", scopeId: null, phase: "INCREMENTAL", reset: false, epoch: "e", cursor: "1", hasMore: false, items: [] } as never;
+      }),
+      push: vi.fn(async () => []),
+    };
+    const session = vi.fn(async () => state.account);
+    const engine = createSyncEngine({ db, registry, transport: transport as unknown as SyncTransport, sessionAccountId: session, ...(stamp ? { sessionStamp: stamp } : {}), storage: null });
+    await db.table("syncState").put({ key: "link", accountId: "u", status: "linked", watermark: 0, consent: { textVersion: "p18-1", at: 1 }, catalog: [] });
+    await db.table("syncState").put({ key: "scope:", scopeId: "", cursor: "1", gen: 0, sweeping: false, status: "ACTIVE", mode: "READ_WRITE" });
+    await createLocalRepositories(db).tasks.create({ title: "to send" });
+    return { db, engine, transport, session, state };
+  }
+
+  it("asks once for a whole cycle", async () => {
+    const d = await linked();
+    await d.engine.runOnce();
+    expect(d.transport.push).toHaveBeenCalled();
+    expect(d.session).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends nothing more once another tab has switched the account", async () => {
+    let switching = false;
+    const d: Awaited<ReturnType<typeof linked>> = await linked(async () => {
+      if (switching) return;
+      switching = true;
+      // The other tab signs in as somebody else: the cookie is theirs from here on.
+      await changingSession(async () => void (d.state.account = "u2"));
+    });
+    expect(await d.engine.runOnce()).toMatchObject({ state: "paused", reason: "account" });
+    expect(d.transport.push).not.toHaveBeenCalled();
+    expect((await d.engine.status()).link).toMatchObject({ accountId: "u", status: "paused" });
+  });
+
+  it("asks every time while a sign-in is under way, and again when a read saw another user", async () => {
+    noteSessionUser("u");
+    const before = sessionStamp();
+    await changingSession(async () => expect(sessionStamp()).toBeNull());
+    expect(sessionStamp()).not.toBe(before);
+    const after = sessionStamp();
+    noteSessionUser("u");
+    expect(sessionStamp()).toBe(after);
+    noteSessionUser("u2");
+    expect(sessionStamp()).not.toBe(after);
+  });
+
+  it("says to wait, not offline, when the session read is rate limited", async () => {
+    const d = await linked();
+    d.session.mockRejectedValueOnce(new SyncHttpError(429, "RATE_LIMITED", 42));
+    expect(await d.engine.runOnce()).toMatchObject({ state: "backoff", reason: "rate-limited", retryAfterSeconds: 42 });
+  });
+
+  it("takes over the lease a reloaded page left behind, since the Web Lock is free", async () => {
+    vi.stubGlobal("navigator", { locks: { request: (_name: string, _options: unknown, run: (lock: object) => unknown) => run({}) } });
+    const d = await linked();
+    await d.db.table("syncState").put({ key: "lease", owner: "the-page-before", until: Date.now() + 60_000 });
+    expect((await d.engine.runOnce()).state).not.toBe("busy");
+    expect(d.transport.push).toHaveBeenCalled();
   });
 });
 

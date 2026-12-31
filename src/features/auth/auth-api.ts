@@ -1,4 +1,5 @@
 import type { ApiClient, RequestBody, ResponseData } from "@/api/client";
+import { changingSession } from "@/api/session-stamp";
 
 /*
  * Typed wrappers over the auth and account operations (OpenAPI tags auth,
@@ -19,17 +20,17 @@ export interface VersionedSettings {
 }
 
 export async function signIn(client: ApiClient, body: { email: string; password: string; rememberMe?: boolean }) {
-  const { data } = await client.request("post", "/api/v1/auth/sign-in/email", { body });
+  const { data } = await changingSession(() => client.request("post", "/api/v1/auth/sign-in/email", { body }));
   return data?.user;
 }
 
 export async function signUp(client: ApiClient, body: { name: string; email: string; password: string; callbackURL?: string }) {
-  const { data } = await client.request("post", "/api/v1/auth/sign-up/email", { body });
+  const { data } = await changingSession(() => client.request("post", "/api/v1/auth/sign-up/email", { body }));
   return data?.user;
 }
 
 export async function signOut(client: ApiClient) {
-  await client.request("post", "/api/v1/auth/sign-out", { body: {} });
+  await changingSession(() => client.request("post", "/api/v1/auth/sign-out", { body: {} }));
 }
 
 export async function sendVerificationEmail(client: ApiClient, body: { email: string; callbackURL?: string }) {
@@ -63,7 +64,7 @@ export async function listSessions(client: ApiClient): Promise<AuthSession[]> {
 }
 
 export async function revokeSession(client: ApiClient, token: string) {
-  await client.request("post", "/api/v1/auth/revoke-session", { body: { token } });
+  await changingSession(() => client.request("post", "/api/v1/auth/revoke-session", { body: { token } }));
 }
 
 export async function revokeOtherSessions(client: ApiClient) {
@@ -71,7 +72,7 @@ export async function revokeOtherSessions(client: ApiClient) {
 }
 
 export async function revokeAllSessions(client: ApiClient) {
-  const { data } = await client.request("post", "/api/v1/auth/revoke-sessions", { body: {} });
+  const { data } = await changingSession(() => client.request("post", "/api/v1/auth/revoke-sessions", { body: {} }));
   if (!data.status) throw new Error("revocation refused");
 }
 

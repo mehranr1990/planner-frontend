@@ -59,6 +59,9 @@ export interface AdapterCtx {
   /** Server revision last seen for a record (0 = not on the server yet). */
   rev(type: string, localId: string): Promise<number>;
   now(): number;
+  /** Set by `prepare` of one pass: files it moved (worth another pass), and a "wait this many seconds" answer. */
+  moved?: number;
+  throttled?: number;
 }
 
 export interface CommandInput<F extends Fields = Fields> {

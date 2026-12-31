@@ -37,11 +37,12 @@ enableRealPlannerClock();
  * Which cached queries a committed local write refreshes: all of them, except a review SNAPSHOT. The rollover preview
  * (Shutdown dialog) is what the person confirmed: a refetch after the confirmed MOVE no longer lists the moved items,
  * so the exact task revisions the dialog hands on to the finishing writes would be lost ("Couldn't close the day").
- * The dialog refreshes its own preview explicitly when it wants to.
+ * The dialog refreshes its own preview explicitly when it wants to. The session is not refreshed either: no local
+ * write changes who is signed in, and each refresh would ask the server.
  */
 markLocalTree();
 
-export const refreshesOnLocalWrite = (queryKey: readonly unknown[]): boolean => queryKey[0] !== "rollover-preview";
+export const refreshesOnLocalWrite = (queryKey: readonly unknown[]): boolean => queryKey[0] !== "rollover-preview" && queryKey[0] !== "auth";
 
 export function createLocalQueryClient(): QueryClient {
   // networkMode "always": the data is on this device, and navigator.onLine is not a usable signal (spike R5).

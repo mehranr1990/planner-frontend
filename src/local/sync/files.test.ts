@@ -670,3 +670,31 @@ describe("files adapter contract", () => {
     await assertAdapterContract(db, projectFile!, (fields, id) => ({ id, ...base, ...fields }));
   });
 });
+
+describe("one cycle", () => {
+  async function withFiles(count: number) {
+    const server = fakeServer();
+    const a = await device(server);
+    const project = await a.repos.projectCreate.create({ name: "Files", key: "FIL", template: "kanban", startDate: "", endDate: "" });
+    for (let i = 0; i < count; i++) await a.repos.files.upload(project.id, { name: `f${i}.txt`, folderId: null, file: new File([`content ${i}`], `f${i}.txt`, { type: "text/plain" }) } as never);
+    await a.on();
+    return { server, a };
+  }
+
+  it("takes a new Project and more files than go at a time all the way, without waiting for later cycles", async () => {
+    const { server, a } = await withFiles(6);
+    expect((await a.engine.runOnce()).state).toBe("synced");
+    expect(server.files("PROJECT_FILE").filter((f) => (f.data as { status: string }).status === "READY")).toHaveLength(6);
+  });
+
+  it("stops and says how long to wait when an upload is rate limited, and does not go round again", async () => {
+    const { server, a } = await withFiles(2);
+    let asked = 0;
+    server.bytes.initiateProject = async () => {
+      asked += 1;
+      throw new SyncHttpError(429, "RATE_LIMITED", 17);
+    };
+    expect(await a.engine.runOnce()).toMatchObject({ state: "backoff", reason: "rate-limited", retryAfterSeconds: 17 });
+    expect(asked).toBe(1);
+  });
+});

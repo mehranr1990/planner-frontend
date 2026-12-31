@@ -18,6 +18,8 @@ describe("a committed local write refreshes cached queries except the rollover p
     expect(preview).toHaveBeenCalledTimes(1);
     expect(refreshesOnLocalWrite(["rollover-preview", "a", "b"])).toBe(false);
     expect(refreshesOnLocalWrite(["tasks"])).toBe(true);
+    // Who is signed in is not a local record: asking again after every write only loads the server.
+    expect(refreshesOnLocalWrite(["auth", "session"])).toBe(false);
     stops.forEach((stop) => stop());
   });
 });

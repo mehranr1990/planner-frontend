@@ -119,7 +119,7 @@ export function createSyncRunner(deps: RunnerDeps) {
     } else {
       failures = 0;
       if (on && report?.state === "busy") after(BUSY_RETRY_MS);
-      else if (on && changed && report?.state !== "paused") schedule();
+      else if (on && (changed || report?.more) && report?.state !== "paused") schedule();
     }
     set({
       on,

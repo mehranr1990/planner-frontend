@@ -269,6 +269,11 @@ function transferFailure(error: unknown): { code: string; stop: boolean } {
   return { code: error.code ?? `HTTP_${error.status}`, stop: error.status === 429 || error.status >= 500 || error.code === "UNSCANNED_FILES_BLOCKED" };
 }
 
+/** The server asked to wait: the cycle says so and the next one is not started before then. */
+function noteThrottle(ctx: AdapterCtx, error: unknown): void {
+  if (error instanceof SyncHttpError && error.status === 429) ctx.throttled = error.retryAfter ?? 60;
+}
+
 /**
  * Maps the local file to the server file of its upload. When an earlier answer was lost, a pull may already have
  * recorded that server file as somebody else's: the record is taken over, so it is never downloaded as a second file.
@@ -350,10 +355,14 @@ async function upload(
       await assertAccount();
       state = await complete(started.id, new Blob([stored.bytes], { type: row.mime }));
     }
-    if (state.status === "READY") await writeJournal(db, row.id, { ...journal, confirmed: row.sha256 });
+    if (state.status === "READY") {
+      await writeJournal(db, row.id, { ...journal, confirmed: row.sha256 });
+      ctx.moved = (ctx.moved ?? 0) + 1;
+    }
     return { requested: true, stop: false };
   } catch (error) {
     const failure = transferFailure(error);
+    noteThrottle(ctx, error);
     const status = error instanceof SyncHttpError ? error.status : 0;
     const failed = { error: failure.code, failedAt: ctx.now() };
     if (status === 400 || status === 413) await writeJournal(db, row.id, { ...failed, refused: signature });
@@ -431,9 +440,11 @@ async function download(
       await writeJournal(db, localId, { confirmed: version.sha256 });
       await extra(bytes);
     });
+    ctx.moved = (ctx.moved ?? 0) + 1;
     return true;
   } catch (error) {
     failed();
+    noteThrottle(ctx, error);
     // A full or closed device database stops downloading; it must not stop the rest of sync.
     if (classifyStorageError(error).kind !== "unknown") return false;
     return !transferFailure(error).stop;

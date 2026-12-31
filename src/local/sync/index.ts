@@ -10,7 +10,8 @@ import { probeLocalSession } from "../account/probe";
 import { createSyncEngine, type SyncEngine } from "./engine";
 import { createSyncRegistry } from "./registry";
 import { createSaturdayWeek } from "./week-start";
-import { createHttpTransport } from "./transport";
+import { createHttpTransport, SyncHttpError } from "./transport";
+import { sessionStamp } from "@/api/session-stamp";
 
 export * from "./engine";
 export * from "./types";
@@ -27,8 +28,11 @@ export function createAppSyncEngine(options: { db: LocalDb; profileId: ProfileId
       const probe = await probeLocalSession(options.client);
       if (probe.kind === "signed-in") return probe.userId;
       if (probe.kind === "signed-out") return null;
+      // "Wait" is not "offline": the person is told which it is.
+      if (probe.reason === "rate-limited") throw new SyncHttpError(429, "RATE_LIMITED", 60);
       throw new Error("session unknown");
     },
+    sessionStamp,
   });
 }
 import { createProjectLifecycle } from "./project-lifecycle";

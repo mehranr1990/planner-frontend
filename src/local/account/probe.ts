@@ -7,7 +7,7 @@ import { probeSession } from "@/api/session";
  * timeout. The result is a plain value, never a throw: every failure is "unknown", which the local tree
  * treats as "keep what is open". 401 and a null body both mean "signed out" (as features/auth/session.tsx).
  */
-export type UnknownReason = "offline" | "timeout" | "forbidden" | "server" | "no-api" | "no-account" | "invalid";
+export type UnknownReason = "offline" | "timeout" | "forbidden" | "server" | "rate-limited" | "no-api" | "no-account" | "invalid";
 
 export type SessionProbe =
   | { kind: "signed-in"; userId: string; label?: string; expiresAt?: string }
@@ -31,7 +31,7 @@ export async function probeLocalSession(client: ApiClient, opts: { timeoutMs?: n
     if (error instanceof ApiHttpError) {
       if (error.status === 401) return { kind: "signed-out" };
       if (error.status === 403) return { kind: "unknown", reason: "forbidden" };
-      return { kind: "unknown", reason: "server" };
+      return { kind: "unknown", reason: error.status === 429 ? "rate-limited" : "server" };
     }
     if (error instanceof ApiNetworkError) return { kind: "unknown", reason: "offline" };
     return { kind: "unknown", reason: "invalid" };
