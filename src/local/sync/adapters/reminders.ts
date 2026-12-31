@@ -333,14 +333,16 @@ export const reminderAdapter: EntityAdapter<ReminderFields> = {
       return;
     }
     const schedule = stored && same(ruleOf(stored.schedule), fields.rule) ? stored.schedule : scheduleOf(fields.rule!);
-    const rearm = !stored || schedule !== stored.schedule || (stored.state === "paused" && fields.state === "active");
+    const taskId = fields.taskId ? await ctx.localId("TASK", fields.taskId) : stored?.taskId && !(await ctx.db.table("tasks").get(stored.taskId)) ? stored.taskId : null;
+    // Another task means other instants: as with a change made here, one already past must not fire.
+    const rearm = !stored || schedule !== stored.schedule || (schedule.kind === "task" && taskId !== stored.taskId) || (stored.state === "paused" && fields.state === "active");
     const row: ReminderRow = {
       ...stored,
       id: localId,
       title: fields.title!,
       body: fields.body,
       // A link the cloud cannot name (Project or deleted task) stays.
-      taskId: fields.taskId ? await ctx.localId("TASK", fields.taskId) : stored?.taskId && !(await ctx.db.table("tasks").get(stored.taskId)) ? stored.taskId : null,
+      taskId,
       schedule,
       channels: Object.keys(CHANNEL).filter((c) => fields.channels!.includes(CHANNEL[c]!)) as ReminderRow["channels"],
       urgent: fields.urgent!,
@@ -517,7 +519,7 @@ const localKind: RecordKind = {
     if (stored && same(next, Object.fromEntries(Object.keys(next).map((key) => [key, (stored as unknown as Fields)[key]])))) return;
     // A reminder that arrives fires from now on, never for occurrences already past.
     await tombstonesTable(ctx.db).delete(target);
-    await table.put({ ...stored, ...next, nextAt: stored?.nextAt ?? null, armedAt: stored?.armedAt ?? ctx.now(), rev: (stored?.rev ?? 0) + 1, updatedAt: ctx.now() });
+    await table.put({ ...stored, ...next, nextAt: stored?.nextAt ?? null, armedAt: stored?.armedAt ?? ctx.now(), rev: (stored?.rev ?? 0) + 1, updatedAt: ctx.now(), ...(stored && schedule.kind === "task" && stored.taskId !== taskId ? { armedAt: ctx.now() } : {}) });
   },
   async remove(ctx, { target }) {
     const row = await remindersTable(ctx.db).get(target);

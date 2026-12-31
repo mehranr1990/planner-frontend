@@ -411,10 +411,13 @@ async function download(
   extra: (bytes: ArrayBuffer) => Promise<void>,
   failed: () => void,
 ): Promise<boolean> {
+  // A further pass of the same cycle leaves a failed transfer alone.
+  if (ctx.failed?.has(localId)) return true;
   try {
     await assertAccount();
     const bytes = await (await fetchBytes()).arrayBuffer();
     if (bytes.byteLength !== data.actualSize || (await sha256Hex(bytes)) !== data.sha256) {
+      ctx.failed?.add(localId);
       failed();
       return true;
     }
@@ -447,6 +450,7 @@ async function download(
     ctx.moved = (ctx.moved ?? 0) + 1;
     return true;
   } catch (error) {
+    ctx.failed?.add(localId);
     failed();
     noteThrottle(ctx, error);
     // A full or closed device database stops downloading; it must not stop the rest of sync.
@@ -571,12 +575,15 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
     let budget = TRANSFERS;
     for (const { record, data } of later) {
       const fileId = await ctx.localId(type, data.versionOf!);
-      if (!(await files(db).get(fileId)) || !budget) continue;
+      if (!(await files(db).get(fileId)) || !budget || ctx.failed?.has(record.key)) continue;
       budget -= 1;
       try {
         await assertAccount();
         const content = await (await (type === "FILE" ? bytes.download(false, data.id) : bytes.downloadProject(data.projectId, data.versionOf!, data.id))).arrayBuffer();
-        if (content.byteLength !== data.actualSize || (await sha256Hex(content)) !== data.sha256) continue;
+        if (content.byteLength !== data.actualSize || (await sha256Hex(content)) !== data.sha256) {
+          ctx.failed?.add(record.key);
+          continue;
+        }
         await assertAccount();
         await db.transaction("rw", [files(db), blobs(db), db.table("meta"), db.table("syncIds"), db.table("syncRecords")], async () => {
           const row = await files(db).get(fileId);
@@ -598,6 +605,7 @@ export function createFileAdapters(options: { files?: FileBytes } = {}): AnyAdap
         });
         ctx.moved = (ctx.moved ?? 0) + 1;
       } catch (error) {
+        ctx.failed?.add(record.key);
         failed(record.key)();
         noteThrottle(ctx, error);
         if (classifyStorageError(error).kind !== "unknown" || transferFailure(error).stop) return;

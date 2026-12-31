@@ -277,7 +277,7 @@
     "loading": "Loading…",
     "delete": "Delete",
     "deleteTitle": "Delete “{name}”?",
-    "deleteBody": "It leaves the list. Earlier versions are kept by the server.",
+    "deleteBody": "It leaves the list. Its attached files are removed too (with sync, from every device). Earlier versions are kept by the server.",
     "deleted": "Document deleted",
     "retry": "Try again"
   },

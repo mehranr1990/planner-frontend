@@ -56,6 +56,23 @@ async function moveTo(device: Device, id: string, taskId: string) {
   await device.db.table("outbox").add({ entityType: "reminder", entityId: id, op: "update", baseRev: mine.rev, payload: { id }, createdAt: new Date().toISOString() } as never);
 }
 
+describe("a reminder moved elsewhere to a task whose instant has passed", () => {
+  it("is armed anew on the other device, for a personal task and for a Project task", async () => {
+    const { a, b, projectTask, reminder } = await setup({ date: tomorrow, time: "09:00" });
+    const past = await a.repos.tasks.create({ title: "Past", date: addDaysToDay(today, -1) } as never);
+    await synced(a);
+    await synced(b);
+    for (const target of [past.id, projectTask.id]) {
+      const armed = (await local(b, reminder.id))!.armedAt as number;
+      await moveTo(a, reminder.id, target);
+      await settleBoth(a, b);
+      const moved = (await local(b, reminder.id))!;
+      expect(moved.taskId).toBe(target);
+      expect(moved.armedAt as number).toBeGreaterThan(armed);
+    }
+  });
+});
+
 describe("a cloud reminder moved to a task the cloud cannot name", () => {
   it("Project task: cancelled and kept privately in one command; a lost response; edits on both sides; never fires; and back", async () => {
     // Due about a minute from now, so a schedule left behind would really fire during this test.

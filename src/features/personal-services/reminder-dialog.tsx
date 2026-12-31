@@ -25,7 +25,7 @@ import {
 } from "@/data/personal-services";
 import { useNotificationPreferences, useReminderWrite } from "@/data/personal-services-queries";
 import { useRepositories } from "@/data/provider";
-import { useTasks } from "@/data/queries";
+import { useTask, useTasks } from "@/data/queries";
 import { DayField } from "@/features/goals/goal-sheet";
 import { dayOfInstant, instantToClockTime, isClockTimeString } from "./reminder-model";
 import { RepeatFields } from "./repeat-fields";
@@ -270,8 +270,12 @@ function TaskPicker({ value, initial, counted, onChange }: { value: string | nul
   const t = useTranslations("Services.reminders");
   const id = useId();
   const tasks = useTasks({ view: "all" });
-  if (!tasks.data) return null;
+  // The list leaves out some tasks that still exist (the series task of a repeat): ask for it before calling it deleted.
+  const unlisted = initial !== null && !!tasks.data && !tasks.data.some((task) => task.id === initial);
+  const current = useTask(unlisted ? initial : null);
+  if (!tasks.data || (unlisted && current.isPending)) return null;
   const listed = tasks.data.filter((task) => task.status === "open" || task.id === initial);
+  if (unlisted && current.data) listed.unshift(current.data);
   const gone = initial !== null && !listed.some((task) => task.id === initial) ? initial : null;
   const selected = listed.find((task) => task.id === value);
   // A deleted task takes no more changes; a date the cloud does not hold is one it never sends from.

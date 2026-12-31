@@ -51,6 +51,7 @@ function LoginGate({ lang, onDone }: { lang: BootLang; onDone: (name: string) =>
         </>
       ) : (
         <form
+          method="post"
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();

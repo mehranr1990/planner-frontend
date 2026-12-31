@@ -730,4 +730,23 @@ describe("one cycle", () => {
     expect(await engine.runOnce()).toMatchObject({ state: "paused", reason: "account" });
     expect(made).toBe(1);
   });
+
+  it.each(["not found", "wrong bytes"])("asks once for a download that fails (%s) while the other files keep arriving", async (how) => {
+    const { server, a } = await withFiles(12);
+    await a.run();
+    const bad = server.files("PROJECT_FILE").find((f) => (f.data as { filename: string }).filename === "f0.txt")!.id;
+    const fetch = server.bytes.downloadProject;
+    let asked = 0;
+    server.bytes.downloadProject = async (projectId, fileId, id) => {
+      if (id !== bad) return fetch(projectId, fileId, id);
+      asked += 1;
+      if (how === "not found") throw new SyncHttpError(404, "NOT_FOUND", undefined);
+      return new Blob(["other"]);
+    };
+    const b = await device(server);
+    await b.on();
+    await b.engine.runOnce();
+    expect(asked).toBe(1);
+    expect(await rows(b.db, "localFiles")).toHaveLength(11);
+  });
 });

@@ -48,7 +48,7 @@ function fetchEvent(url: string, init: { method?: string; mode?: string; headers
   const headers = init.headers ?? {};
   return {
     respondWith,
-    event: { request: { method: init.method ?? "GET", url, mode: init.mode ?? "no-cors", headers: { get: (k: string) => headers[k] ?? null } }, respondWith },
+    event: { request: { method: init.method ?? "GET", url, mode: init.mode ?? "no-cors", headers: { get: (k: string) => headers[k] ?? null } }, respondWith, waitUntil: (p: Promise<unknown>) => void p.catch(() => undefined) },
   };
 }
 
