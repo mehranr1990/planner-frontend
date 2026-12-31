@@ -45,7 +45,7 @@ async function step(device: Device, pick: (n: number) => number, label: string) 
 }
 
 describe("three devices converge", () => {
-  for (const seed of [7, 2026]) {
+  for (const seed of process.env.SYNC_LIVE_SEEDS?.split(",").map(Number) ?? [7, 2026]) {
     it(`seed ${seed}`, async () => {
       const pick = random(seed);
       const account = await createAccount();

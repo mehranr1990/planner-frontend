@@ -339,3 +339,41 @@ describe("a repeat the person keeps on this device", () => {
     expect((await snapshot(b)).series).toEqual((await snapshot(a)).series);
   });
 });
+
+describe("a repeat made while its task has an open question", () => {
+  it("waits for the answer instead of being refused and staying on one device", async () => {
+    const { a, b } = await pair();
+    const task = await a.repos.tasks.create({ title: "asked about" });
+    await start(a, b);
+    await b.repos.tasks.update(task.id, { description: "theirs" });
+    expect((await b.run()).state).toBe("synced");
+    await a.repos.tasks.update(task.id, { description: "mine" });
+    await a.recurrences.create({ taskId: task.id, definition: daily() });
+    await a.run();
+    const entries = await a.engine.listRecovery();
+    expect(entries.map((e) => `${e.kind} ${e.type}`)).toEqual(["conflict TASK"]);
+    await a.engine.resolve(entries[0]!.id, "mine");
+    expect((await a.run()).state).toBe("synced");
+    expect((await b.run()).state).toBe("synced");
+    expect((await a.run()).state).toBe("synced");
+    expect((await snapshot(b)).series).toHaveLength(1);
+    expect(await snapshot(b)).toEqual(await snapshot(a));
+  });
+});
+
+describe("an occurrence deleted before its repeat was ever sent", () => {
+  it("stays deleted everywhere, without asking about the copy this device's own request made", async () => {
+    const { a, b } = await pair();
+    const task = await a.repos.tasks.create({ title: "daily, one day dropped" });
+    await start(a, b);
+    await a.recurrences.create({ taskId: task.id, definition: daily() });
+    const dropped = (await a.db.table("tasks").toArray()).find((t) => t.recurrenceOccurrenceId && t.date! > getPlannerToday())!;
+    await a.repos.tasks.remove([dropped.id as string]);
+    expect((await a.run()).state).toBe("synced");
+    expect((await b.run()).state).toBe("synced");
+    expect((await a.run()).state).toBe("synced");
+    expect(await a.engine.listRecovery()).toEqual([]);
+    expect((await snapshot(b)).tasks.map((t) => t.id)).not.toContain(dropped.id);
+    expect(await snapshot(b)).toEqual(await snapshot(a));
+  });
+});

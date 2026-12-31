@@ -88,6 +88,11 @@ export interface EntityAdapter<F extends Fields = Fields> {
   pristine?(ctx: AdapterCtx, localId: string): Promise<boolean>;
   /** The server row at this revision was never edited: on first contact this device's values win without asking. */
   untouched?(rev: number): boolean;
+  /**
+   * The server row is exactly the copy the server makes by itself (an occurrence task nobody has changed). A deletion
+   * made here before the row was ever synced is then sent: this device's own request is what created it there.
+   */
+  untouchedCopy?(ctx: AdapterCtx, data: unknown): Promise<boolean>;
   /** A server state that is a deletion by another name (a cancelled reminder): treated exactly like one. */
   gone?(data: unknown): boolean;
   /** Two local rows turned out to be one server record (natural key): move references to `into`, drop `from`. */
