@@ -377,3 +377,21 @@ describe("an occurrence deleted before its repeat was ever sent", () => {
     expect(await snapshot(b)).toEqual(await snapshot(a));
   });
 });
+
+describe("a repeat whose task was completed elsewhere before it was sent", () => {
+  it("is taken by the cloud, so every device holds the done task and its series", async () => {
+    const { a, b } = await pair();
+    const task = await a.repos.tasks.create({ title: "done elsewhere first" });
+    await start(a, b);
+    await a.recurrences.create({ taskId: task.id, definition: daily() });
+    await b.repos.tasks.setDone(task.id, true);
+    expect((await b.run()).state).toBe("synced");
+    expect((await a.run()).state).toBe("synced");
+    expect((await b.run()).state).toBe("synced");
+    expect(await a.engine.listRecovery()).toEqual([]);
+    const seen = await snapshot(b);
+    expect(seen.series).toHaveLength(1);
+    expect(seen.tasks.find((t) => t.id === task.id)).toMatchObject({ status: "done" });
+    expect(seen).toEqual(await snapshot(a));
+  });
+});
