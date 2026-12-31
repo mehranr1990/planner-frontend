@@ -119,6 +119,17 @@ export const taskAdapter: EntityAdapter<TaskFields> = {
     if (!row?.recurrenceOccurrenceId || row.status !== "open") return false;
     return (await occurrences(ctx.db).get(row.recurrenceOccurrenceId))?.exception === false;
   },
+  async untouchedCopy(ctx, data) {
+    const value = data as { recurrence?: { seriesId: string; role: string; occurrenceDate: string | null } | null };
+    const mark = value.recurrence;
+    if (mark?.role !== "OCCURRENCE" || !mark.occurrenceDate) return false;
+    const own = await series(ctx.db).get(await ctx.localId("RECURRENCE", mark.seriesId));
+    const master = own && ((await recordOf(ctx.db, "TASK", own.taskId))?.base as TaskFields | null | undefined);
+    if (!master) return false;
+    // What the server's copy of the master carries; anything else was changed by somebody.
+    const copy: TaskFields = { ...master, parentId: null, date: mark.occurrenceDate, deadline: mark.occurrenceDate, time: null, estimatedMinutes: null, category: null, status: "open" };
+    return same(await taskAdapter.toFields(ctx, data), copy);
+  },
   outbox: {
     task: async (op, db) => ((await isProjectTask(db, op.entityId, await tasksTable(db).get(op.entityId))) ? [] : [op.entityId]),
     taskLabel: (op, db) => tasksUnderLabel(db, op.entityId),

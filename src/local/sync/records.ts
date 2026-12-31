@@ -264,11 +264,14 @@ export async function evaluate(core: Core, record: RecordRow, createdSeq: number
   if (gone) {
     if (!remote || remote.deleted) return done();
     if (record.base === null) {
-      // Deleted here before this record was ever synced, but the cloud has it: never decide silently.
-      await setAside(core, record, "conflict", null, remote.fields);
-      record.blocked = "conflict";
-      await table.put(record);
-      return null;
+      if (!(await adapter.untouchedCopy?.(core.ctx, remote.data))) {
+        // Deleted here before this record was ever synced, but the cloud has it: never decide silently.
+        await setAside(core, record, "conflict", null, remote.fields);
+        record.blocked = "conflict";
+        await table.put(record);
+        return null;
+      }
+      record.base = remote.fields; // nothing of anyone's to keep: the deletion is simply sent
     }
     if (!same(record.base, remote.fields)) await setAside(core, record, "delete-kept-remote", null, remote.fields);
     // The delete stands, on top of the newest server revision.
@@ -343,7 +346,10 @@ export async function evaluate(core: Core, record: RecordRow, createdSeq: number
     return null;
   }
   for (const ref of local?.requires ?? []) {
-    if (!(await core.ctx.rev(ref.type, ref.localId))) {
+    // While a task has an open question its revision here is behind the cloud's: a command naming it would be refused
+    // as stale and set aside for good (a repeat would then stay on this device only). It waits for the answer.
+    const asked = ref.type === "TASK" && record.type !== "TASK" && (await recordByLocal(core, ref.type, ref.localId))?.blocked === "conflict";
+    if (asked || !(await core.ctx.rev(ref.type, ref.localId))) {
       await table.put(record);
       return null;
     }
