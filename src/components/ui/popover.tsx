@@ -1,7 +1,8 @@
 "use client";
 
 import { Direction, Popover as PopoverPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
+import { useWholeDatePicker } from "./use-whole-date-picker";
 import { cn } from "@/lib/cn";
 
 /*
@@ -35,16 +36,24 @@ export function PopoverContent({
   collisionPadding = 16,
   className,
   children,
+  ref,
   ...props
 }: PopoverContentProps) {
   const dir = Direction.useDirection();
+  const [content, setContent] = useState<HTMLDivElement | null>(null);
+  const overlap = useWholeDatePicker(content);
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
+        ref={(node) => {
+          setContent(node);
+          if (typeof ref === "function") return ref(node);
+          if (ref) ref.current = node;
+        }}
         dir={dir}
         side={side}
         align={align}
-        sideOffset={sideOffset}
+        sideOffset={sideOffset - overlap}
         collisionPadding={collisionPadding}
         className={cn(
           "z-(--z-overlay) origin-(--radix-popover-content-transform-origin)",

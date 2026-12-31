@@ -90,7 +90,7 @@ export function DatePicker({
   };
 
   return (
-    <div className={cn("flex flex-col gap-3.5", className)}>
+    <div data-date-picker="" className={cn("flex flex-col gap-3.5", className)}>
       <div className={cn("flex items-center gap-2", title ? "justify-between" : "justify-end")}>
         {title ? <h2 className="text-lg font-semibold text-fg">{title}</h2> : null}
         <Segmented<CalendarSystem>
